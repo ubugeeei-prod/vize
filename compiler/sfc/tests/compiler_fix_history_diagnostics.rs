@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 use vize_atelier_core::{CodegenOptions, options::CustomElementMatcher};
-use vize_atelier_sfc::{SfcParseOptions, compile_sfc, parse_sfc};
+use vize_compiler_sfc::{SfcParseOptions, compile_sfc, parse_sfc};
 
 mod support;
 use support::fix_history_options as fixture_options;

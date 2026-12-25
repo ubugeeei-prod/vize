@@ -2,7 +2,7 @@
  * Real corpora of the type-check pair, copied from pinned submodules. Each
  * tsconfig restates the project's own type-check config with
  * `incremental: false`, so no run reads or writes a tsbuildinfo. Each corpus
- * resolves its `packages` from tools/benchmarks/typecheck-corpora, copied as
+ * resolves its `packages` from .x/benchmarks/typecheck-corpora, copied as
  * their own lockfile closure: misskey and n8n get vue and @types/node, the two
  * libraries also the dependencies their types are written against. Every
  * other import is unresolved in every lane alike.

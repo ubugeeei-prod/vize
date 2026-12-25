@@ -2,8 +2,8 @@
 
 use crate::support;
 
-use vize_l0::Span;
-use vize_l2::dump::{Expr as DumpExpr, Op as DumpOp};
+use vize_ir_l2::dump::{Expr as DumpExpr, Op as DumpOp};
+use vize_shared_lib::Span;
 
 use support::{assert_transformed_sound, with_transformed};
 

@@ -5,10 +5,10 @@
 //! interpolation is quadratic when a walk reruns. One index per [`L2Markup`]
 //! makes the lookup a binary search.
 
-use vize_l0::id::NodeId;
-use vize_l0::side_table::SideTable;
-use vize_l0::{Allocator, Span};
-use vize_l1_to_l2::lower::TextParts;
+use vize_ir_l1_to_l2::lower::TextParts;
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::side_table::SideTable;
+use vize_shared_lib::{Allocator, Span};
 
 /// One compound run, addressed by the span its parts tile.
 #[derive(Clone, Copy)]
@@ -54,13 +54,13 @@ pub(super) fn lookup<'a>(
 #[cfg(test)]
 mod tests {
     use crate::markup::LintL2Template;
-    use vize_l0::Allocator;
-    use vize_l1_to_l2::lower::TextParts;
-    use vize_l2::op::Op;
+    use vize_ir_l1_to_l2::lower::TextParts;
+    use vize_ir_l2::op::Op;
+    use vize_shared_lib::Allocator;
 
     fn brute(
-        texts: &vize_l0::side_table::SideTable<TextParts>,
-        span: vize_l0::Span,
+        texts: &vize_shared_lib::side_table::SideTable<TextParts>,
+        span: vize_shared_lib::Span,
     ) -> Option<&TextParts> {
         texts.iter().map(|(_, parts)| parts).find(|parts| {
             matches!(
@@ -71,7 +71,7 @@ mod tests {
         })
     }
 
-    fn walk_interpolations<'a>(ops: &'a [Op<'a>], visit: &mut impl FnMut(vize_l0::Span)) {
+    fn walk_interpolations<'a>(ops: &'a [Op<'a>], visit: &mut impl FnMut(vize_shared_lib::Span)) {
         for op in ops {
             match op {
                 Op::Interpolation(interpolation) | Op::ChildValue(interpolation) => {

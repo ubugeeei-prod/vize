@@ -6,7 +6,7 @@ use crate::file::{
     vue::{ExposureIssue, ExposureIssueKind as Kind},
 };
 use crate::lang::js::SetupAnnotation;
-use vize_l0::SourceBlock;
+use vize_shared_lib::SourceBlock;
 
 impl<'owner, 'arena> NativeSelectedSetup<'owner, 'arena> {
     #[must_use]

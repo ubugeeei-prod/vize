@@ -1,5 +1,5 @@
 ---
-source: crates/vize_vitrine/src/plugin_transform/tests.rs
+source: ffi/ffi/src/plugin_transform/tests.rs
 expression: "format!(\"{}\\n{}\\n{}\", output.result.preamble, output.result.code,\nserde_json::to_string_pretty(&map).expect(\"JSON\"))"
 ---
 import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"

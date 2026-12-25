@@ -1,5 +1,5 @@
 use alloc::vec::Vec;
-use vize_l0::{Allocator, SourceRoot, String, ToCompactString};
+use vize_shared_lib::{Allocator, SourceRoot, String, ToCompactString};
 
 use super::super::DocumentHtmlStructure;
 use super::super::{DocumentHtmlRefusal, ParsedDocument};

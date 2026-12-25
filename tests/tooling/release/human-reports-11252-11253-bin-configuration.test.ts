@@ -9,10 +9,10 @@ import {
   recheckBinConfiguration,
   validateBinConfiguration,
   safeAgeWorkspace,
-} from "../../../tools/support/release/human_reports_11252_11253_public/bin-configuration.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/bin-configuration.ts";
 import { configurationFixture } from "./human-reports-11252-11253-bin.fixture.ts";
-import { sha256 } from "../../../tools/support/release/human_reports_11252_11253_public/value.ts";
-import { cleanEnvironment } from "../../../tools/support/release/human_reports_11252_11253_public/capture.ts";
+import { sha256 } from "../../../.x/support/release/human_reports_11252_11253_public/value.ts";
+import { cleanEnvironment } from "../../../.x/support/release/human_reports_11252_11253_public/capture.ts";
 
 const manifest = Buffer.from(
   '{"name":"synthetic-original-consumer","devDependencies":{"vize":"0.0.0"}}\n',

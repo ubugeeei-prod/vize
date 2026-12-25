@@ -1,6 +1,6 @@
 // Current expectations for the frozen n8n CLI envelopes. The fixtures keep their recorded bytes.
 import assert from "node:assert/strict";
-import { asArray, asNumber, asRecord } from "../../../tools/support/json-value.ts";
+import { asArray, asNumber, asRecord } from "../../../.x/support/json-value.ts";
 import { currentRuleDocumentationPacket } from "./current-rule-documentation.ts";
 
 // These rules now report the independent provider's own range: the start tag's name instead of

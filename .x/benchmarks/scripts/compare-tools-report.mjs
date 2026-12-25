@@ -6,7 +6,7 @@ import {
   publishedRatio,
 } from "./benchmark-comparability.ts";
 /**
- * Reporting half of the tool comparison benchmark (tools/benchmarks/scripts/compare-tools.mjs).
+ * Reporting half of the tool comparison benchmark (.x/benchmarks/scripts/compare-tools.mjs).
  *
  * Every surface publishes its ratio against the incumbent it declares — the
  * tool a reader is actually running today. For type checking that is
@@ -33,7 +33,7 @@ import { OPTIONAL_TYPECHECK_VARIANTS } from "./typecheck-readiness.mjs";
 /**
  * Which surfaces span engine classes, and which class each of their variants
  * belongs to. Declared here rather than at the measurement site so a recorded
- * artifact can be re-rendered (tools/benchmarks/scripts/render-results.mjs) with the same
+ * artifact can be re-rendered (.x/benchmarks/scripts/render-results.mjs) with the same
  * classification that produced it. `large-check` is `check` re-run over one
  * large SFC, so it carries the same variant ids.
  */

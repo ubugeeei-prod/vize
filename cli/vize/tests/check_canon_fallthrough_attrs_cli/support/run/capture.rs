@@ -5,7 +5,7 @@ use std::{
     path::Path,
     process::{Command, Output},
 };
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 pub(super) fn retain(
     root: &Path,
@@ -70,7 +70,7 @@ fn copy_inputs(source: &Path, target: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
-fn digest(path: &Path) -> std::io::Result<vize_l0::String> {
+fn digest(path: &Path) -> std::io::Result<vize_shared_lib::String> {
     use sha2::{Digest, Sha256};
     Ok(Sha256::digest(std::fs::read(path)?)
         .iter()

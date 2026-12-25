@@ -9,7 +9,7 @@ import { parse } from "yaml";
 import {
   aggregateCheckNeedsResults,
   aggregateNeedsResults,
-} from "../../tools/support/compat/github/require-needs-success.ts";
+} from "../../.x/support/compat/github/require-needs-success.ts";
 import { readRepoFile, root } from "./support/github-workflows.ts";
 
 type Workflow = {
@@ -87,7 +87,7 @@ test("retiring the WIT lane preserves the required source report and existing Ch
   const reportSteps = check.jobs["test-report"].steps ?? [];
   const aggregate = reportSteps.find((step) => step.name === "Require every needed job to succeed");
   assert.ok(aggregate);
-  assert.equal(aggregate.run, "node tools/support/compat/github/composed-check-report.ts");
+  assert.equal(aggregate.run, "node .x/support/compat/github/composed-check-report.ts");
   assert.equal(aggregate["continue-on-error"], undefined);
   assert.deepEqual(
     reportSteps.slice(reportSteps.indexOf(aggregate) + 1).map((step) => step["continue-on-error"]),
@@ -169,7 +169,7 @@ test("queue refusals, absent results and unknown events fail closed", () => {
 });
 
 test("the actual Check CLI fails queue omissions while the shared strict mode stays exact", () => {
-  const script = "tools/support/compat/github/require-needs-success.ts";
+  const script = ".x/support/compat/github/require-needs-success.ts";
   const run = (args: string[], event: string, rows: Record<string, { result: string }>) =>
     spawnSync(process.execPath, [script, ...args], {
       cwd: root,
@@ -192,16 +192,16 @@ test("retired experimental dialect runtimes and bootstrap have no active filesys
     "davinci/vize_extension_host",
     "davinci/vize_guest",
     "davinci/vize_dialect_moonbit",
-    "davinci/vize_l0/src/extension",
-    "davinci/vize_l1/src/lang.rs",
-    "davinci/vize_l2/src/lang/moonbit",
+    "shared/shared_lib/src/extension",
+    "next/l1/src/lang.rs",
+    "next/l2/src/lang/moonbit",
     "npm/extension-sdk",
     "examples/volt-target",
     ".github/workflows/davinci-contracts.yml",
     ".github/workflows/level-moonbit.yml",
     ".github/actions/setup-moonbit",
     ".moonbit-version",
-    "tools/nix/moonbit.nix",
+    ".x/nix/moonbit.nix",
   ]) {
     assert.equal(fs.existsSync(path.join(root, relative)), false, relative);
   }

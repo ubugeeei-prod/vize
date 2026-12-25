@@ -1,9 +1,9 @@
 //! JSX text children. The whitespace rule is the shared L1→L2 lowering's.
 
 use oxc_ast::ast::JSXText;
-use vize_l0::Box;
-use vize_l1_to_l2::framework::vue::jsx::clean_text as clean_jsx_text;
-use vize_relief::{TemplateChildNode, TextNode};
+use vize_ast::{TemplateChildNode, TextNode};
+use vize_ir_l1_to_l2::framework::vue::jsx::clean_text as clean_jsx_text;
+use vize_shared_lib::Box;
 
 use super::Lowerer;
 

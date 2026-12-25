@@ -3,7 +3,7 @@
 //!
 //! Output formatters derive line and column from **file-absolute** byte
 //! offsets. A range measured in another frame renders on the wrong line —
-//! FP-1 (`docs/davinci/plan/ledger-fp.md`): `type/require-typed-emits` and
+//! FP-1 (`docs/next/plan/ledger-fp.md`): `type/require-typed-emits` and
 //! `type/require-typed-props` reported script-analysis offsets shifted by the
 //! *template's* start, so squiggles landed on innocent template text.
 //!
@@ -12,8 +12,8 @@
 //! [`SourceBlock`]) that the Davinci stages key their spans on: a range that
 //! is not inside the block it claims is refused, never guessed.
 
-use vize_atelier_sfc::SfcDescriptor;
-use vize_l0::{SourceBlock, SourceRoot, Span};
+use vize_compiler_sfc::SfcDescriptor;
+use vize_shared_lib::{SourceBlock, SourceRoot, Span};
 
 use crate::diagnostic::LintDiagnostic;
 
@@ -38,7 +38,7 @@ impl<'a> ScriptFrame<'a> {
     #[must_use]
     pub fn for_lint(descriptor: &'a SfcDescriptor<'a>) -> Option<Self> {
         let root = SourceRoot::new(descriptor.source.as_ref()).ok()?;
-        let block = |script: Option<&'a vize_atelier_sfc::SfcScriptBlock<'a>>| {
+        let block = |script: Option<&'a vize_compiler_sfc::SfcScriptBlock<'a>>| {
             script.map(|script| {
                 let text = descriptor.source.get(script.loc.start..script.loc.end)?;
                 if text != script.content.as_ref() {

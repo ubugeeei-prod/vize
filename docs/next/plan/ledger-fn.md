@@ -5,7 +5,7 @@
 > the FN oracle"). Every defect class the seeded-defect generator injects is
 > asserted by **identity, not count**: the manifest records each injection's
 > file, span, and expected rule id, and the `--assert` mode of
-> `tools/commands/davinci/seed-defects.rs` compares the exact diagnostic set against
+> `.x/commands/next/seed-defects.rs` compares the exact diagnostic set against
 > it. A measured miss lands here with a disposition (`fixed` /
 > `justified-with-witness` / `deferred-with-issue`) and is never left
 > ambient.
@@ -13,7 +13,7 @@
 ## Pilot scan scope (P0-13, measured 2026-08-14)
 
 Tool output quoted verbatim (`scope-proof` lines are printed by
-`tools/commands/davinci/seed-defects.rs`); the corpus-shard run is local/nightly,
+`.x/commands/next/seed-defects.rs`); the corpus-shard run is local/nightly,
 the committed miniature set runs in CI via
 `tests/tooling/davinci-fpfn-pilots.test.ts`.
 
@@ -34,12 +34,12 @@ still required before replacing that historical number.
 
 **Historical witness (the former registration gap, verified against the
 sources and the CLI):** the rule was implemented
-(`crates/vize_patina/src/rules/vue/no_undefined_refs.rs`), exported, and
+(`linter/linter/src/rules/vue/no_undefined_refs.rs`), exported, and
 listed in `SEMANTIC_TEMPLATE_RULES`
-(`crates/vize_patina/src/linter/engine/rule_sets.rs`), but no former
-`RuleRegistry` preset constructor (`crates/vize_patina/src/rule.rs`) and no
+(`linter/linter/src/linter/engine/rule_sets.rs`), but no former
+`RuleRegistry` preset constructor (`linter/linter/src/rule.rs`) and no
 opt-in registration path (`register_opt_in` in
-`crates/vize_patina/src/rules/vue.rs`) instantiated it. Config-enabling
+`linter/linter/src/rules/vue.rs`) instantiated it. Config-enabling
 `"vue/no-undefined-refs": "warn"` was therefore a no-op: `with_additional_rules`
 only added rule _names_ to the enabled set and could not summon an
 unregistered rule instance.
@@ -83,7 +83,7 @@ default-preset closure.
 ## FN-3 — exact/sound rules without a seeded defect class (P4-15a)
 
 **Measured 2026-09-22:** `--check-classes` reads every `Exact` and `Sound` row of
-`crates/vize_patina/src/rule_contracts/table.rs`.
+`linter/linter/src/rule_contracts/table.rs`.
 `scope-proof: exact=199 sound=0 classed-rules=20 classed-classes=40 unclassed=179 untriaged=0 stale=0`.
 The 20 classed rules are the HTML-nesting generator (`vue/permitted-contents`,
 recall on `--html-nesting`) and 19 snippet classes.
@@ -122,7 +122,7 @@ rules as unclassed and returns failure until their independent classes exist.
 | `vue/valid-model-definition`         | Vue 2 model-option tests reject unknown static keys; seed those keys without claiming to validate their values.                  |
 
 The complete public bad/good report packets are retained in
-`crates/vize_patina/tests/fixtures/documented-catalogue-additions/reports.json`.
+`linter/linter/tests/fixtures/documented-catalogue-additions/reports.json`.
 This is triage of a class-registration gap, not a zero-FN claim.
 
 <!-- p4-15a-unclassed -->

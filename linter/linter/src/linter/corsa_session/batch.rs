@@ -14,7 +14,7 @@ use corsa::{
     api::{DocumentIdentifier, FileChangeSummary, FileChanges, OverlayChanges, OverlayUpdate},
     runtime::block_on,
 };
-use vize_l0::{FxHashSet, String, ToCompactString, profile};
+use vize_shared_lib::{FxHashSet, String, ToCompactString, profile};
 
 impl CorsaTypeAwareSession {
     /// `(generated text, authored filename)` pairs in deterministic source order.
@@ -26,7 +26,7 @@ impl CorsaTypeAwareSession {
         for (_, filename) in inputs {
             let path = virtual_file_path(&self.session_root, &self.project_root, filename);
             if !identities.insert(path) {
-                return Err(vize_l0::cstr!(
+                return Err(vize_shared_lib::cstr!(
                     "Duplicate authored document in patina snapshot batch: {filename}"
                 ));
             }

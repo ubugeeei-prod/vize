@@ -1,10 +1,10 @@
 //! Original third-party #8328 and neighboring component-casting semantics.
 use crate::support;
 use support::with_lowered;
-use vize_l0::{Allocator, Span};
-use vize_l1::embed::Lang;
-use vize_l1_to_l2::native::lower_component_native;
-use vize_l2::op::Op;
+use vize_ir_l1::embed::Lang;
+use vize_ir_l1_to_l2::native::lower_component_native;
+use vize_ir_l2::op::Op;
+use vize_shared_lib::{Allocator, Span};
 
 const ORIGINAL: &str = include_str!(
     "../../../tests/_fixtures/differential/compiler/vue-is-component-8328/original.template.txt"
@@ -113,7 +113,7 @@ fn native_construction_casts_from_once_prepared_attributes() {
         let lowered = lower_component_native(&allocator, source, Lang::Js).unwrap();
         assert!(lowered.is_supported(), "{:?}", lowered.holes);
         assert_eq!(
-            vize_l1::markup::check_fidelity(&lowered.component.tree),
+            vize_ir_l1::markup::check_fidelity(&lowered.component.tree),
             Ok(())
         );
         let root = lowered.artifact.root();
@@ -199,7 +199,7 @@ fn reserved_static_casts_keep_authored_identity_in_both_semantic_paths() {
             };
             assert_eq!(component.name, name);
             assert_eq!(component.span.slice(source), source);
-            assert!(!vize_l0::general::is_authored_tag(
+            assert!(!vize_shared_lib::general::is_authored_tag(
                 source,
                 component.span,
                 name
@@ -346,7 +346,7 @@ fn ordinary_template_casts_and_special_authored_tags_keep_distinct_kinds() {
             lowered
                 .holes
                 .iter()
-                .any(|hole| hole.kind == vize_l1_to_l2::native::NativeHoleKind::UnsupportedTag)
+                .any(|hole| hole.kind == vize_ir_l1_to_l2::native::NativeHoleKind::UnsupportedTag)
         );
     }
 }

@@ -1,12 +1,15 @@
 <h1 align="center">
-  <img src="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/assets/crates/vize_musea.svg" alt="vize_musea logo" width="120" height="120" /><br>
-  vize_musea
+  <img src="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/assets/crates/vize_musea.svg" alt="vize_gallery logo" width="120" height="120" /><br>
+  vize_gallery
 </h1>
+
+> **Experimental.** This package can change in any release. See the
+> [support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#rust-crate-support-tiers).
 
 Support and deprecation guarantees are defined in the
 [Rust crate support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#rust-crate-support-tiers).
 
-`vize_musea` is the Rust core for Musea art files, docs, palette generation, autogen, and VRT
+`vize_gallery` is the Rust core for Musea art files, docs, palette generation, autogen, and VRT
 support.
 
 ## Highlights
@@ -58,8 +61,8 @@ The gallery UI and dev-server integration live in the JavaScript package
 
 ## Related Crates
 
-- `vize_vitrine` exposes Musea functionality to Node.js and WASM
-- `vize_patina` includes Musea-specific lint rules
+- `vize_ffi` exposes Musea functionality to Node.js and WASM
+- `vize_linter` includes Musea-specific lint rules
 - `@vizejs/musea-mcp-server` consumes Musea metadata for AI integrations
 
 ## License

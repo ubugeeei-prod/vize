@@ -8,7 +8,7 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 use crate::{CapabilityCacheKey, ContentFingerprint};
 

@@ -8,7 +8,7 @@ import { hash7502 } from "./native-attribute-values-7502-inputs.ts";
 
 export const root7502 = path.resolve(fileURLToPath(new URL("../../..", import.meta.url)));
 export const testName7502 = "native_attribute_values_7502";
-export const sourcePath7502 = `crates/vize_atelier_sfc/tests/${testName7502}.rs`;
+export const sourcePath7502 = `compiler/sfc/tests/${testName7502}.rs`;
 const scopes = [
   "Cargo.lock",
   "Cargo.toml",
@@ -22,8 +22,8 @@ const scopes = [
   "tools",
   ".github",
   "package.json",
-  "npm/ui/package.json",
-  "npm/plugin-sdk",
+  "ui/ui/package.json",
+  "linter/plugin-sdk",
   "pnpm-lock.yaml",
   "pnpm-workspace.yaml",
 ];
@@ -50,12 +50,12 @@ export function source7502() {
     "untracked source inputs cannot enter an observation",
   );
   assert.equal(git(["ls-files", "--error-unmatch", "--", sourcePath7502]), sourcePath7502);
-  const input = "crates/vize_atelier_sfc/tests/fixtures/native_attribute_values_7502";
+  const input = "compiler/sfc/tests/fixtures/native_attribute_values_7502";
   const sha = (file: string) => hash7502(readFileSync(path.join(root7502, file)));
   return {
     sourceRevision: git(["rev-parse", "HEAD"]),
     sourceTree: git(["rev-parse", "HEAD^{tree}"]),
-    productSourceTree: git(["rev-parse", "HEAD:crates/vize_atelier_sfc/src"]),
+    productSourceTree: git(["rev-parse", "HEAD:compiler/sfc/src"]),
     observerSourceBlob: git(["rev-parse", `HEAD:${sourcePath7502}`]),
     fixtureSourceTree: git(["rev-parse", `HEAD:${input}`]),
     sourcePath: sourcePath7502,
@@ -64,17 +64,14 @@ export function source7502() {
     inputPackSha256: sha(`${input}/original_inputs.json`),
     originalReviewedOutputSha256: sha(`${input}/reviewed_output.json`),
     successorReviewedOutputSha256: sha(`${input}/reviewed_output_v3.json`),
-    runtimePackageSha256: sha("npm/ui/package.json"),
+    runtimePackageSha256: sha("ui/ui/package.json"),
     runtimeLockSha256: sha("pnpm-lock.yaml"),
   };
 }
 export function workspacePackage7502(packageId: string) {
   assert(packageId.startsWith("path+file:"), "actual workspace package is mandatory");
   const url = new URL(packageId.slice(5));
-  assert.match(url.hash, /^#(?:vize_atelier_sfc@)?\d+\.\d+\.\d+(?:[-+][\w.+-]+)?$/);
+  assert.match(url.hash, /^#(?:vize_compiler_sfc@)?\d+\.\d+\.\d+(?:[-+][\w.+-]+)?$/);
   url.hash = "";
-  assert.equal(
-    realpathSync(fileURLToPath(url)),
-    realpathSync(path.join(root7502, "crates/vize_atelier_sfc")),
-  );
+  assert.equal(realpathSync(fileURLToPath(url)), realpathSync(path.join(root7502, "compiler/sfc")));
 }

@@ -1,5 +1,7 @@
 use tower_lsp::lsp_types::{Location, Position, Range, Url};
-use vize_canon::{ImportSourceMap, LspLocation, LspPosition, LspRange, virtual_ts::VizeMapping};
+use vize_typechecker::{
+    ImportSourceMap, LspLocation, LspPosition, LspRange, virtual_ts::VizeMapping,
+};
 
 use super::{CanonicalVirtualDocument, map_complete_locations};
 use crate::ide::{IdeContext, diagnostics::VirtualTsResult};

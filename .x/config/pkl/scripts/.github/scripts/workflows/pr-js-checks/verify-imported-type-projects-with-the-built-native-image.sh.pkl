@@ -6,7 +6,7 @@ commands {
   module.strictMode
   #"""
   shopt -s nullglob
-  bindings=("$GITHUB_WORKSPACE"/npm/native/*.node)
+  bindings=("$GITHUB_WORKSPACE"/ffi/node/*.node)
   test "${#bindings[@]}" -eq 1
   capture="$RUNNER_TEMP/imported-type-project"
   mkdir -p "$capture"

@@ -45,7 +45,7 @@ export async function playInVsCode(
   assert.ok(code, "CODE_EXE names the VS Code to run");
   assert.ok(vsix, "the packaged extension");
   const contract = (await import(
-    path.join(checkout, "editors/vscode/test/packaged-host-contract.mjs")
+    path.join(checkout, "language_tools/editors/vscode/test/packaged-host-contract.mjs")
   )) as Contract;
   return inEditor(server, files, async ({ at, env }): Promise<Ended> => {
     writeSettings(app, at("bin/vize"));

@@ -7,15 +7,15 @@ use crate::{
 };
 use oxc_span::SourceType;
 use tower_lsp::lsp_types::{Hover, Position, Range};
-use vize_l0::{Allocator, SourceBlock, SourceRoot, Span};
-use vize_l1::{
+use vize_ir_l1::{
     container::vue::{L1Ir, ScriptRole},
     embed::{Lang, authored_program::AuthoredProgram},
 };
-use vize_l2::query::script::assignments::{
+use vize_ir_l2::query::script::assignments::{
     AssignmentError, LiteralAssignments, ScriptRefusal, Verdict,
     prefix::{LiteralPrefixIndex, PrefixOpenError, PrefixRefusal, UnchangedLiterals},
 };
+use vize_shared_lib::{Allocator, SourceBlock, SourceRoot, Span};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RecoveredScriptError {
@@ -187,7 +187,7 @@ impl RecoveredScript<'_, '_> {
                         self.snapshot.source(),
                         self.local.current().span(),
                         role,
-                        vize_canon::literal_assignments::BindingType::from(&row),
+                        vize_typechecker::literal_assignments::BindingType::from(&row),
                         range(row.binding)?,
                     )
                 } else {

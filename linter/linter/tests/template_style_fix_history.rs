@@ -1,10 +1,10 @@
 //! #7905: authored HTML closing and component casing edits.
 
 use serde::Deserialize;
-use vize_patina::rules::{
+use vize_linter::rules::{
     ComponentCasing, HtmlSelfClosingHtmlOptions, HtmlSelfClosingOptions, HtmlSelfClosingStyle,
 };
-use vize_patina::{HelpLevel, JsxLang, LintPreset, LintResult, Linter, Severity};
+use vize_linter::{HelpLevel, JsxLang, LintPreset, LintResult, Linter, Severity};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

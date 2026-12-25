@@ -6,9 +6,9 @@ commands {
   "set +e"
   module.cargoTest("ci-opt", "vize", List("--test", "integration"), List("--", "check_reference_path_cli::"))
   "cli_exit=$?"
-  module.cargoTest("ci-opt", "vize_canon", List("--lib"), List("reference_paths::"))
+  module.cargoTest("ci-opt", "vize_typechecker", List("--lib"), List("reference_paths::"))
   "native_exit=$?"
-  module.cargoTest("ci-opt", "vize_canon", List("--lib"), List("css_side_effect_import::"))
+  module.cargoTest("ci-opt", "vize_typechecker", List("--lib"), List("css_side_effect_import::"))
   #"""
   assets_exit=$?
   [[ "$cli_exit" == 0 && "$native_exit" == 0 && "$assets_exit" == 0 ]] && VIZE_NESTED_BATCH_CAPTURE_DIR="$RUNNER_TEMP/outside-import-types/nested-batch-config" bash .github/actions/check-batch-generated-config/run.sh &&

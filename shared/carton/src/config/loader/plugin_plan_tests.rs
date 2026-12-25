@@ -91,7 +91,7 @@ fn stale_malformed_and_unprojected_plans_fail_closed() {
 fn the_editor_admits_plugin_lint_rules() {
     let dir = tempfile::tempdir().unwrap();
     let sdk = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../npm/plugin-sdk/v2.js")
+        .join("../../linter/plugin-sdk/v2.js")
         .canonicalize()
         .unwrap();
     let config = crate::cstr!(

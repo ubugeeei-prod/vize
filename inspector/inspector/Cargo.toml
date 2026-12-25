@@ -1,5 +1,5 @@
 [package]
-name = "vize_curator"
+name = "vize_inspector"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -17,14 +17,14 @@ oxc_span = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 vize_atelier_core = { workspace = true }
-vize_atelier_sfc = { workspace = true }
-vize_l0 = { workspace = true }
-vize_croquis = { workspace = true }
-vize_croquis_cf = { workspace = true }
+vize_compiler_sfc = { workspace = true }
+vize_shared_lib = { workspace = true }
+vize_semantic = { workspace = true }
+vize_semantic_project = { workspace = true }
 # The L1 surface tree observed by the inspector.
-vize_l1 = { workspace = true }
+vize_ir_l1 = { workspace = true }
 # The L2 transform pipeline whose optimization remarks (P3-13) the stage feed carries.
-vize_l1_to_l2 = { workspace = true }
+vize_ir_l1_to_l2 = { workspace = true }
 
 [dev-dependencies]
 davinci_test_support.workspace = true

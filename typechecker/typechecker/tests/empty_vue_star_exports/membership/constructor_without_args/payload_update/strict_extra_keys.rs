@@ -140,7 +140,7 @@ mod tests {
             assert_eq!(previous.replacen(file.before, file.after, 1), body);
         }
         let preamble = super::super::canon_leftovers::preamble_before(
-            vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
+            vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS,
         );
         assert_eq!(
             preamble_before(&preamble).replacen(super::CANONICAL_BEFORE, super::CANONICAL_AFTER, 1),

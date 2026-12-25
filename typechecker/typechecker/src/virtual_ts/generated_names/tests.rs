@@ -80,7 +80,7 @@ fn authored_types_keep_their_spelling() {
 
 #[test]
 fn a_shadowed_emits_contract_takes_its_resolved_name_without_a_reexport() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup("import { Emits } from './events';\nvoid Emits;\n");

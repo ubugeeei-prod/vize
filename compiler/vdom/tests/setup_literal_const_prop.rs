@@ -5,8 +5,8 @@
 //! no `PROPS` flag.
 
 use vize_atelier_core::options::{BindingMetadata, BindingType, CodegenMode};
-use vize_atelier_dom::{DomCompilerOptions, compile_template_with_options};
-use vize_l0::{Allocator, FxHashMap};
+use vize_compiler_vdom::{DomCompilerOptions, compile_template_with_options};
+use vize_shared_lib::{Allocator, FxHashMap};
 
 #[test]
 fn non_inline_setup_component_and_literal_const_prop_match_vue() {

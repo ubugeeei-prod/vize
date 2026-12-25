@@ -2,7 +2,7 @@
 use super::tree::Collected;
 use corsa::lint::LintNode;
 use serde_json::Value;
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 
 pub(super) struct Gap {
     pub rule: &'static str,

@@ -23,7 +23,7 @@ runs {
     new Dynamic {
       name = "Collect test inventory"
       shell = "bash"
-      run = #"node tools/benchmarks/scripts/test-inventory.ts --json test-inventory.json --markdown "$GITHUB_STEP_SUMMARY""#
+      run = #"node .x/benchmarks/scripts/test-inventory.ts --json test-inventory.json --markdown "$GITHUB_STEP_SUMMARY""#
     }
     new Dynamic {
       name = "Upload test inventory"

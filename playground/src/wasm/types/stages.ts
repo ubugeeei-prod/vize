@@ -1,6 +1,6 @@
 // Stage feed (Davinci P2-18, C-2/C-5): the compiler's stage pages as one
 // schema-versioned document. The committed schema is
-// `docs/davinci/plan/stage-ladder-feed.schema.json`. The stage tab reads
+// `docs/next/plan/stage-ladder-feed.schema.json`. The stage tab reads
 // `negotiateProductCapture`; this module only keeps the page shape the
 // ladder still places.
 

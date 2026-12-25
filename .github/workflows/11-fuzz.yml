@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/11-fuzz/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/11-fuzz/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Fuzz
 
 on:
@@ -68,7 +68,7 @@ jobs:
             folio_parse,
           ]
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/11-fuzz/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/11-fuzz/scripts"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
 
@@ -105,7 +105,7 @@ jobs:
           run-install: false
 
       - name: Seed fuzz corpus from repository fixtures
-        run: node tools/ci/commands/fuzz/seed-corpus.ts
+        run: node .x/ci/commands/fuzz/seed-corpus.ts
 
       - name: Restore grown corpus cache
         if: ${{ github.event_name != 'merge_group' }}
@@ -163,4 +163,4 @@ jobs:
           FUZZ_EVENT_NAME: ${{ github.event_name }}
           FUZZ_OUTCOME: ${{ steps.fuzz.outcome || 'skipped' }}
           FUZZ_TARGET: ${{ matrix.target }}
-        run: node tools/ci/commands/fuzz/enforce-result.ts "$FUZZ_EVENT_NAME" "$FUZZ_TARGET" "$FUZZ_OUTCOME"
+        run: node .x/ci/commands/fuzz/enforce-result.ts "$FUZZ_EVENT_NAME" "$FUZZ_TARGET" "$FUZZ_OUTCOME"

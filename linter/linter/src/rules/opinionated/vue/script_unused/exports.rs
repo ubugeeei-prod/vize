@@ -5,7 +5,7 @@ use oxc_ast::ast::{
     TSModuleDeclaration, TSModuleDeclarationBody, TSModuleDeclarationName, VariableDeclaration,
 };
 use oxc_syntax::symbol::SymbolId;
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 use super::classify::BindingInfo;
 

@@ -1,12 +1,7 @@
 //! Explicit original primitive setup SFC through its same-owner SSR collector.
 
 use crate::{NativeSsrSfcCompileOptions, NativeSsrSfcOutput};
-use vize_l0::Allocator;
-use vize_l1_to_l2::native_file::{
-    NativeSelectedSetupSfcObservation, NativeSelectedSfcIssue, lower_selected_setup_sfc_native,
-};
-use vize_l3::decision::ssr::{SsrTemplateBuildError, build_selected_setup_ssr_decisions};
-use vize_l4::{
+use vize_compiler_emitter::{
     module::{
         AssemblyError, ModuleParts, RenderFunctionName, ScriptPart, assemble,
         setup::{COMPONENT_BINDING, SetupEmitError, emit_selected_setup},
@@ -15,6 +10,11 @@ use vize_l4::{
     targets::ssr::{SsrError, emit_selected_setup_template},
     write::{LinkSink, NoLinks, Recorded},
 };
+use vize_ir_l1_to_l2::native_file::{
+    NativeSelectedSetupSfcObservation, NativeSelectedSfcIssue, lower_selected_setup_sfc_native,
+};
+use vize_ir_l3::decision::ssr::{SsrTemplateBuildError, build_selected_setup_ssr_decisions};
+use vize_shared_lib::Allocator;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NativeSetupSsrSfcCompileError {
@@ -29,8 +29,8 @@ pub enum NativeSetupSsrSfcCompileError {
 /// The original whole descriptor, Program and completed/partial File stay owned.
 /// Maps always derive this original root; no external source pair is accepted.
 /// ```compile_fail
-/// use vize_atelier_sfc::{NativeSetupSsrSfcCompilation, NativeSetupSsrSfcCompileError};
-/// use vize_l1_to_l2::native_file::NativeSelectedSetupSfcObservation;
+/// use vize_compiler_sfc::{NativeSetupSsrSfcCompilation, NativeSetupSsrSfcCompileError};
+/// use vize_ir_l1_to_l2::native_file::NativeSelectedSetupSfcObservation;
 /// fn forge(observation: NativeSelectedSetupSfcObservation<'_>) {
 ///     let _ = NativeSetupSsrSfcCompilation {
 ///         observation, result: Err(NativeSetupSsrSfcCompileError::Custody),
@@ -38,7 +38,7 @@ pub enum NativeSetupSsrSfcCompileError {
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_atelier_sfc::NativeSetupSsrSfcCompilation;
+/// use vize_compiler_sfc::NativeSetupSsrSfcCompilation;
 /// fn discard(compilation: NativeSetupSsrSfcCompilation<'_>) {
 ///     let view = compilation.observation().admitted().unwrap();
 ///     drop(compilation);

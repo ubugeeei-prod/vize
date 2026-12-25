@@ -19,7 +19,7 @@
 use std::sync::Arc;
 
 use tower_lsp::lsp_types::{PrepareRenameResponse, WorkspaceEdit};
-use vize_canon::CorsaBridge;
+use vize_typechecker::CorsaBridge;
 
 use super::service::JsxService;
 use super::service_project::prepare_navigation_request;
@@ -174,14 +174,14 @@ mod tests {
                 [("count", "count"), ("foo-bar", "fooBar"), ("名称", "名称")]
             {
                 let source =
-                    vize_l0::cstr!("// 🧭\nconst view = <Child {authored}={{value}} />;\n")
+                    vize_shared_lib::cstr!("// 🧭\nconst view = <Child {authored}={{value}} />;\n")
                         .replace('\n', newline);
                 let generated = super::super::virtual_ts::generate_jsx_virtual_ts(
                     &source,
-                    vize_atelier_jsx::JsxLang::Tsx,
+                    vize_compiler_jsx::JsxLang::Tsx,
                 )
                 .unwrap();
-                let quoted = vize_l0::cstr!("\"{generated_name}\"");
+                let quoted = vize_shared_lib::cstr!("\"{generated_name}\"");
                 let key = generated.code.find(quoted.as_str()).unwrap();
                 let state = ServerState::new();
                 let uri = Url::parse("file:///tmp/Props.tsx").unwrap();

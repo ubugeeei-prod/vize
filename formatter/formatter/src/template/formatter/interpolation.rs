@@ -9,7 +9,7 @@ use super::TemplateFormatter;
 use crate::template::helpers::sub_slice;
 use crate::template::helpers::{byte_at, find_bytes};
 use crate::{options::FormatOptions, script};
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 impl TemplateFormatter<'_> {
     /// Render the lines of a formatted interpolation expression at `depth + 1`,

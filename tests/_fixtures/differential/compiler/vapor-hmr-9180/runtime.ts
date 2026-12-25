@@ -6,7 +6,7 @@ import { Window } from "happy-dom";
 
 // This report predates rc.11. Exercise today's supported runtime explicitly;
 // the historical vue-vapor-runtime alias intentionally still resolves rc.9.
-const fromUi = createRequire(new URL("../../../../../npm/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../../../ui/ui/package.json", import.meta.url));
 const version = fromUi("vue-vapor-runtime-supported/package.json").version;
 assert.equal(version, "3.6.0-rc.17");
 const chunks = [];

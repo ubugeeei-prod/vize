@@ -1,6 +1,6 @@
 //! Compare every checker option, completion item and Patina rule result for a single open source.
 use super::*;
-use vize_patina::{
+use vize_linter::{
     LintDiagnostic,
     rules::css::{CssLintResult, CssLinter},
 };
@@ -8,7 +8,7 @@ use vize_patina::{
 fn original_lint(ctx: &IdeContext<'_>, rules: &CssLinter, respect_comments: bool) -> CssLintResult {
     let mut result = CssLintResult::default();
     for style in &ctx.descriptor().unwrap().styles {
-        let Ok(language) = vize_l1::container::lang::style_lang(style.lang.as_deref()) else {
+        let Ok(language) = vize_ir_l1::container::lang::style_lang(style.lang.as_deref()) else {
             continue;
         };
         if style.src.is_some() || !rules.reads(language) || style.content.trim().is_empty() {
@@ -136,7 +136,7 @@ fn mixed_blocks_preserve_rule_order_absolute_spans_and_inline_disables() {
 
 #[test]
 fn custom_rules_keep_labels_edits_and_both_counting_policies() {
-    use vize_patina::{
+    use vize_linter::{
         Fix, TextEdit,
         rules::css::{CssRuleMeta, NoImportant, StyleRule},
     };
@@ -145,7 +145,7 @@ fn custom_rules_keep_labels_edits_and_both_counting_policies() {
         fn meta(&self) -> &'static CssRuleMeta {
             NoImportant.meta()
         }
-        fn check(&self, sheet: &vize_l1::css::StyleSheet<'_>, result: &mut CssLintResult) {
+        fn check(&self, sheet: &vize_ir_l1::css::StyleSheet<'_>, result: &mut CssLintResult) {
             let start = sheet.source_start();
             // Third-party rules can push directly into the public result.
             result.diagnostics.push(

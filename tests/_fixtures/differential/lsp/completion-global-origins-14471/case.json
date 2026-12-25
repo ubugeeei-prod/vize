@@ -3,7 +3,7 @@
   "id": "lsp/regression/completion-global-origins-14471",
   "provenance": {
     "fixCommit": "3286fc2f1521b51efe6dcf4e017069f2080c628b",
-    "witnessPath": "crates/vize_maestro/src/ide/completion/component_member_visibility_tests.rs",
+    "witnessPath": "language_tools/server/src/ide/completion/component_member_visibility_tests.rs",
     "witnessTest": "script_completion_hides_owned_globals_and_preserves_authored_shadowing",
     "inputOrigin": "Minimal setup completion input with an owned-helper shadow module and a distinct foreign global; source checker regression consumes these exact bytes",
     "contractOrigin": "Authored folding region is a completed request barrier; checker-backed visibility and shadowing assertions belong to the named source witness, not this folding packet"

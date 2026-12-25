@@ -9,8 +9,8 @@
 //! splitting its output by block, which is the next step. This commit lands
 //! the change-detection model so both sides can be developed independently.
 
-use vize_atelier_sfc::SfcDescriptor;
 use vize_carton::hash::content_hash;
+use vize_compiler_sfc::SfcDescriptor;
 
 /// Block-level content signature for an SFC.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -59,7 +59,7 @@ impl VirtualTsCacheKey {
 #[cfg(test)]
 mod tests {
     use super::VirtualTsCacheKey;
-    use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
+    use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 
     fn key_for(source: &str) -> VirtualTsCacheKey {
         let descriptor = parse_sfc(source, SfcParseOptions::default()).unwrap();

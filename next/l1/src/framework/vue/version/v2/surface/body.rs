@@ -44,7 +44,7 @@ impl ExactSizeIterator for TextChildren<'_, '_> {}
 /// Sealed original component, direct parent and ordinal membership.
 ///
 /// ```compile_fail
-/// use vize_l1::{framework::vue::version::v2::surface::TextChild, markup::SurfaceChild};
+/// use vize_ir_l1::{framework::vue::version::v2::surface::TextChild, markup::SurfaceChild};
 /// fn forge<'o, 'a>(raw: &'o SurfaceChild<'a>) -> TextChild<'o, 'a> { raw.into() }
 /// ```
 #[derive(Debug)]
@@ -95,8 +95,8 @@ impl<'a> ComponentParse<'a> {
     /// The original source and arena must outlive the component and its views.
     ///
     /// ```compile_fail
-    /// use vize_l0::Allocator;
-    /// use vize_l1::framework::vue::version::v2::surface;
+    /// use vize_shared_lib::Allocator;
+    /// use vize_ir_l1::framework::vue::version::v2::surface;
     /// let arena = Allocator::default();
     /// let owner = {
     ///     let source = String::from("{{ x }}");
@@ -105,8 +105,8 @@ impl<'a> ComponentParse<'a> {
     /// println!("{:?}", owner.tree());
     /// ```
     /// ```compile_fail
-    /// use vize_l0::Allocator;
-    /// use vize_l1::framework::vue::version::v2::surface;
+    /// use vize_shared_lib::Allocator;
+    /// use vize_ir_l1::framework::vue::version::v2::surface;
     /// let owner = {
     ///     let arena = Allocator::default();
     ///     surface::parse_component(&arena, "{{ x }}").unwrap()
@@ -208,8 +208,8 @@ impl<'a> ComponentParse<'a> {
 /// Borrowed original chain/CST custody; registry/runtime/File meaning is absent.
 ///
 /// ```compile_fail
-/// use vize_l0::Allocator;
-/// use vize_l1::framework::vue::version::v2::surface;
+/// use vize_shared_lib::Allocator;
+/// use vize_ir_l1::framework::vue::version::v2::surface;
 /// let arena = Allocator::default();
 /// let view = {
 ///     let owner = surface::parse_component(&arena, "{{ x | upper }}").unwrap();
@@ -218,8 +218,8 @@ impl<'a> ComponentParse<'a> {
 /// println!("{:?}", view.chain());
 /// ```
 /// ```compile_fail
-/// use vize_l0::Allocator;
-/// use vize_l1::framework::vue::version::v2::surface;
+/// use vize_shared_lib::Allocator;
+/// use vize_ir_l1::framework::vue::version::v2::surface;
 /// let arena = Allocator::default();
 /// let owner = surface::parse_component(&arena, "{{ x }}").unwrap();
 /// let view = owner.text_for(owner.children().next().unwrap()).unwrap();
@@ -227,7 +227,7 @@ impl<'a> ComponentParse<'a> {
 /// println!("{:?}", view.chain());
 /// ```
 /// ```compile_fail
-/// use vize_l1::framework::vue::version::v2::{surface::{TextChild, TextView}, text::{FilterChain, TextBinding}};
+/// use vize_ir_l1::framework::vue::version::v2::{surface::{TextChild, TextView}, text::{FilterChain, TextBinding}};
 /// fn forge<'o, 'a>(binding: &'o TextBinding<'a>, child: TextChild<'o, 'a>, chain: &'o FilterChain<'a>) -> TextView<'o, 'a> {
 ///     TextView { binding, child, chain }
 /// }

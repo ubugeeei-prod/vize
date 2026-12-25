@@ -26,8 +26,8 @@ fn snapshot(locale: Locale) -> PathBuf {
         .join(format!("{}.txt", locale.code()))
 }
 
-fn strip_ansi(text: &str) -> vize_l0::String {
-    let mut out = vize_l0::String::new("");
+fn strip_ansi(text: &str) -> vize_shared_lib::String {
+    let mut out = vize_shared_lib::String::new("");
     let mut chars = text.chars();
     while let Some(ch) = chars.next() {
         if ch == '\u{1b}' {
@@ -107,7 +107,7 @@ fn every_page_in_every_locale_equals_its_committed_snapshot() {
 
 // Preserve the frozen documentation baselines; only the exact help block
 // for the affected rule is replaced in the current-output comparison.
-fn v_if_with_v_for_help_successor(current: &str, locale: Locale) -> vize_l0::String {
+fn v_if_with_v_for_help_successor(current: &str, locale: Locale) -> vize_shared_lib::String {
     let (former, updated) = match locale {
         Locale::En => (
             include_str!("v-if-v-for-help-12020/en-former.txt"),
@@ -241,7 +241,7 @@ fn every_new_producer_page_uses_its_localized_message_and_help() {
                 "{output}"
             );
             assert!(output.contains(message.trim()), "{output}");
-            let rendered = vize_patina::render_help(help, vize_patina::HelpRenderTarget::PlainText);
+            let rendered = vize_linter::render_help(help, vize_linter::HelpRenderTarget::PlainText);
             for line in rendered.lines().filter(|line| !line.trim().is_empty()) {
                 assert!(output.contains(line.trim()), "{output}");
             }

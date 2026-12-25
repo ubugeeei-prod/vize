@@ -1,4 +1,4 @@
-//! Diagnostic types for vize_patina linter.
+//! Diagnostic types for vize_linter linter.
 //!
 //! Uses `CompactString` for efficient small string storage.
 //! Split into:
@@ -18,7 +18,7 @@ pub use types::{Fix, HelpLevel, LintDiagnostic, LintSummary, Severity, TextEdit}
 #[cfg(test)]
 mod tests {
     use super::{HelpLevel, HelpRenderTarget, compact_help, formatting, render_help};
-    use vize_l0::ToCompactString;
+    use vize_shared_lib::ToCompactString;
 
     #[test]
     fn test_help_level_full() {

@@ -10,7 +10,7 @@ import {
 } from "../differential/formatter-sorting-config.mjs";
 import { retainedFormatterFunction } from "../differential/formatter-history-source-artifact.ts";
 import { sha256 } from "../differential/manifest.mjs";
-import { planToolingTests } from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+import { planToolingTests } from "../../.x/support/compat/github/plan-tooling-tests.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const manifestPath =

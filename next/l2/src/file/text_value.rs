@@ -3,8 +3,8 @@
 use super::{L2Ir, RejectedL2Ir};
 use crate::{lang::js::NativeTemplateIssueKind, op::TextOp};
 use core::ptr::NonNull;
-use vize_l0::id::NodeId;
-use vize_l1::markup::{TextValue, TextValueFailure};
+use vize_ir_l1::markup::{TextValue, TextValueFailure};
+use vize_shared_lib::id::NodeId;
 
 /// Bounded source policy, independent of target or whitespace condensation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -28,12 +28,12 @@ pub enum NativeL2IrTextValueState {
 /// Whole results remain normally owned on failure and caught unwind.
 /// This row alone grants no File completion or native output profile.
 /// ```compile_fail
-/// use vize_l2::file::NativeL2IrTextValue;
+/// use vize_ir_l2::file::NativeL2IrTextValue;
 /// fn clone<T: Clone>() {}
 /// clone::<NativeL2IrTextValue<'static>>();
 /// ```
 /// ```compile_fail
-/// use vize_l2::file::{NativeL2IrTextValue, NativeL2IrTextValueState};
+/// use vize_ir_l2::file::{NativeL2IrTextValue, NativeL2IrTextValueState};
 /// let _ = NativeL2IrTextValue {
 ///     observation: panic!(), state: NativeL2IrTextValueState::Pending, text: None,
 /// };
@@ -61,8 +61,8 @@ impl<'a> NativeL2IrTextValue<'a> {
 /// Same actual File, NodeId and arena Text allocation, with whole preparation.
 /// Equal bytes, a numeric node or a copied Text cannot construct this view.
 /// ```compile_fail
-/// use vize_l2::{file::{L2Ir, L2IrTextValue}, op::TextOp};
-/// use vize_l0::id::NodeId;
+/// use vize_ir_l2::{file::{L2Ir, L2IrTextValue}, op::TextOp};
+/// use vize_shared_lib::id::NodeId;
 /// fn forge<'f, 'a>(l2ir: &'f L2Ir<'a>, text: &'f TextOp<'a>) {
 ///     let _ = L2IrTextValue { l2ir, text, node: NodeId::FIRST };
 /// }

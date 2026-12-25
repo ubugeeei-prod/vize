@@ -1,9 +1,9 @@
 //! Export slot payloads from the lexical scopes that infer their types.
 
+use vize_ast::{RootNode, TemplateChildNode};
 use vize_carton::{String, append, cstr};
-use vize_croquis::{Croquis, ScopeId, ScopeKind};
-use vize_l0::ts;
-use vize_relief::{RootNode, TemplateChildNode};
+use vize_semantic::{Croquis, ScopeId, ScopeKind};
+use vize_shared_lib::ts;
 
 use super::SlotOutletChecks;
 use crate::virtual_ts::helpers::push_ts_string_literal;

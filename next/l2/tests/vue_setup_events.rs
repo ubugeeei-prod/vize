@@ -9,8 +9,8 @@ mod support {
 }
 
 use support::vue_setup::{corpus, observe, slice, text};
-use vize_l0::{Span, String, cstr};
-use vize_l2::framework::vue::{ModelName, SetupAnalysis};
+use vize_ir_l2::framework::vue::{ModelName, SetupAnalysis};
+use vize_shared_lib::{Span, String, cstr};
 
 fn facts(script: &str) -> (String, u32, SetupAnalysis) {
     let source = cstr!("<script setup lang=\"ts\">{script}</script>");
@@ -242,7 +242,7 @@ fn slots_expose_and_options_keep_their_calls() {
 /// `DefineEmitsMethodInterface`), of a function type (`#4387`) or of a
 /// union of event literals (`union_type`).
 const CROQUIS_DIFFERENCES: &[&str] = &[
-    "crates/vize/tests/fixtures/component_api_hover/src/InterfaceChild.vue",
+    "cli/vize/tests/fixtures/component_api_hover/src/InterfaceChild.vue",
     "tests/_fixtures/_projects/compiler-macros/src/DefineEmitsMethodInterface.vue",
     "tests/_fixtures/_projects/typecheck-errors/src/DefineEmitsMethodInterfaceError.vue",
     "tests/_fixtures/vue-language-tools/upstream/test-workspace/tsc/#4387/component.vue",
@@ -281,7 +281,7 @@ fn every_corpus_emits_and_model_contract_matches_croquis() {
             continue;
         };
         let text_of = |span: Span| slice(&content, base, span).unwrap_or_default();
-        let parsed = vize_croquis::script_parser::parse_script_setup(&content);
+        let parsed = vize_semantic::script_parser::parse_script_setup(&content);
         let contract = facts.contract();
         let mut agrees = true;
         if let Some(declared) = &contract.emits {

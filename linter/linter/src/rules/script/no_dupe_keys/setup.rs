@@ -18,7 +18,7 @@ use oxc_syntax::symbol::SymbolId;
 use super::{META, ScriptLintResult, SfcScriptContext};
 use crate::diagnostic::LintDiagnostic;
 use crate::linter::sfc_scripts::BlockSemantic;
-use vize_l0::{CompactString, FxHashSet, cstr};
+use vize_shared_lib::{CompactString, FxHashSet, cstr};
 
 /// Normal-script evidence, borrowed from the existing SFC script pass.
 #[derive(Clone, Copy)]

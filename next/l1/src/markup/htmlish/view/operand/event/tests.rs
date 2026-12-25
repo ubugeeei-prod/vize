@@ -5,7 +5,7 @@ use crate::embed::{Lang, Shape, syntax::EmbedHole};
 use crate::markup::{SelectedTemplateComponent, TemplateGrammar};
 use oxc_ast::ast::{Expression, Statement};
 use oxc_span::GetSpan;
-use vize_l0::{
+use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},
 };

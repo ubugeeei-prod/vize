@@ -69,7 +69,7 @@
         "source": "original reported fallback:1 and independently authored value/update controls"
       },
       "runtime": {
-        "rustTarget": "crates/vize_atelier_sfc/tests/vapor_slot_defaults.rs",
+        "rustTarget": "compiler/sfc/tests/vapor_slot_defaults.rs",
         "helper": "tests/tooling/support/vapor-slot-defaults-7886.mjs",
         "lockedVue": "3.6.0-rc.9",
         "nativeHandled": 0

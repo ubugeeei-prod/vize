@@ -12,7 +12,7 @@ use vize_carton::nuxt::{
     NUXT_CONFIG_NAMES,
     auto_imports::{self, NuxtRoots},
 };
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::ServerState;
 

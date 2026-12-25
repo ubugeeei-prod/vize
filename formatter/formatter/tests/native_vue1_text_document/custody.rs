@@ -1,9 +1,9 @@
 //! Same original callback/source/stock AST remains owned through print/unwind.
 
-use vize_glyph::native_doc::{PrintOptions, vue1_text_document};
-use vize_l0::{Allocator, SourceRoot, Span, String};
-use vize_l1::embed::{Grammar, source::DecodeSegmentKind, syntax::EmbedSyntax};
-use vize_l1::framework::vue::version::v1::surface;
+use vize_formatter::native_doc::{PrintOptions, vue1_text_document};
+use vize_ir_l1::embed::{Grammar, source::DecodeSegmentKind, syntax::EmbedSyntax};
+use vize_ir_l1::framework::vue::version::v1::surface;
+use vize_shared_lib::{Allocator, SourceRoot, Span, String};
 
 #[derive(Debug, PartialEq)]
 struct Facts {
@@ -20,7 +20,7 @@ struct Facts {
     legacy: bool,
     stock_comments: (*const (), usize),
     stock_diagnostics: (*const (), usize),
-    map_pointer: Option<*const vize_l1::embed::source::DecodeSegment>,
+    map_pointer: Option<*const vize_ir_l1::embed::source::DecodeSegment>,
     map: std::vec::Vec<(Span, Span, DecodeSegmentKind)>,
     comments: std::vec::Vec<(Span, Span, *const u8, usize)>,
     diagnostics: std::vec::Vec<(*const u8, usize)>,

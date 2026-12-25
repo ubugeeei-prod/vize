@@ -1,5 +1,5 @@
-use vize_l0::Allocator;
-use vize_l1::container::{ContainerFormat, ContainerSegment, Vue};
+use vize_ir_l1::container::{ContainerFormat, ContainerSegment, Vue};
+use vize_shared_lib::Allocator;
 
 const SOURCE: &str = include_str!("fixtures/container/lossless-blocks.vue");
 

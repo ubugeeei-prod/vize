@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/ci/workflows/07-level-dependencies/scripts/fetch-dependency-policy-comparison-base.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/07-level-dependencies/scripts/fetch-dependency-policy-comparison-base.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 dependency_base="$BASE_SHA"
 if [[ -z "$dependency_base" ]]; then
   dependency_base="$(git rev-parse HEAD^)"

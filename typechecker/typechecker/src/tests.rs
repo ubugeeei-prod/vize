@@ -1,4 +1,4 @@
-//! Snapshot tests for vize_canon.
+//! Snapshot tests for vize_typechecker.
 
 mod slot_scope;
 

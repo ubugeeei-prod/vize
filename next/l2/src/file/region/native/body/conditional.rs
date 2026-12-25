@@ -8,8 +8,8 @@ use crate::file::{NativeL2IrConditionalState, TemplateBody, TemplateChildRegion}
 use crate::lang::js::NativeTemplateIssueKind as Kind;
 use crate::op::Namespace;
 use core::ops::DerefMut;
-use vize_l0::{Span, id::NodeId};
-use vize_l1::markup::{ElementView, SelectedTemplateComponent, SurfaceChild};
+use vize_ir_l1::markup::{ElementView, SelectedTemplateComponent, SurfaceChild};
+use vize_shared_lib::{Span, id::NodeId};
 
 pub(super) fn construct<'a: 'b, 'b, R>(
     original: ElementView<'_, 'a>,

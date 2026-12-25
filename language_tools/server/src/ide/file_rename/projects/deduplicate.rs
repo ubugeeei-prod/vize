@@ -2,7 +2,7 @@
 use tower_lsp::lsp_types::{
     DocumentChangeOperation, DocumentChanges, OneOf, TextEdit, Url, WorkspaceEdit,
 };
-use vize_l0::{FxHashSet, String};
+use vize_shared_lib::{FxHashSet, String};
 
 #[derive(Hash, Eq, PartialEq)]
 struct Identity {

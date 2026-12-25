@@ -1,10 +1,10 @@
 //! Shared emitter context helpers kept out of `emit.rs` for the source budget.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::id::NodeId;
-use vize_l0::{String, ToCompactString};
-use vize_l2::expr::{ExprRef, JsExpr};
-use vize_l2::op::ForOp;
+use vize_ir_l2::expr::{ExprRef, JsExpr};
+use vize_ir_l2::op::ForOp;
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::{String, ToCompactString};
 
 use super::js::RawJs;
 use super::prefix::{self, ScopeMark, Site};

@@ -10,16 +10,16 @@ use davinci_test_support::schema;
 use vize_atelier_core::options::{
     CodegenExperimentalOptions, CodegenOptions, CustomElementMatcher, TemplateSyntaxMode,
 };
-use vize_atelier_dom::{
-    DomCompilerOptions,
-    compile_template_with_custom_elements_template_syntax_codegen_and_experimental_options_with_stage_capture,
-};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileExperimentalOptions, SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode,
     compile_sfc_for_adapter_with_stage_capture_and_clock, parse_sfc,
 };
-use vize_curator::inspector::{ProductCaptureSource, product_capture_value};
-use vize_l0::{Allocator, dump::capture::StageCapture};
+use vize_compiler_vdom::{
+    DomCompilerOptions,
+    compile_template_with_custom_elements_template_syntax_codegen_and_experimental_options_with_stage_capture,
+};
+use vize_inspector::inspector::{ProductCaptureSource, product_capture_value};
+use vize_shared_lib::{Allocator, dump::capture::StageCapture};
 
 fn zero_clock() -> u64 {
     0
@@ -98,7 +98,7 @@ fn raw_template_uses_the_product_capture_constructor() {
         &fs::read(
             Path::new(env!("CARGO_MANIFEST_DIR"))
                 .join("../..")
-                .join("docs/davinci/plan/product-stage-feed.schema.json"),
+                .join("docs/next/plan/product-stage-feed.schema.json"),
         )
         .unwrap(),
     )
@@ -316,7 +316,7 @@ fn scoped_sfc_capture_matches_filename_configured_product_compile() {
                 container: "vue-sfc",
                 authored_syntax: "vue-template",
                 compiled_syntax: "vue-template",
-                template_span: Some(vize_l0::Span::new(
+                template_span: Some(vize_shared_lib::Span::new(
                     source.find("<p>").unwrap() as u32,
                     (source.find("<p>").unwrap() + "<p>hi</p>".len()) as u32,
                 )),

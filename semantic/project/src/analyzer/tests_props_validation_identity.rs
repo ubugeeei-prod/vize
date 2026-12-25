@@ -2,7 +2,7 @@ use super::{CrossFileAnalyzer, CrossFileOptions};
 use crate::{DependencyEdge, FileId, PropsValidationIssueKind};
 use std::path::Path;
 use vize_carton::{CompactString, smallvec};
-use vize_croquis::{AnalyzerOptions, ScopeId, analysis::ComponentUsage};
+use vize_semantic::{AnalyzerOptions, ScopeId, analysis::ComponentUsage};
 
 #[test]
 fn prop_contracts_are_keyed_by_component_identity() {
@@ -158,8 +158,8 @@ fn expected_missing_props() -> Vec<(&'static str, CompactString)> {
     ]
 }
 
-fn analyze(script: &str, component: Option<&str>) -> vize_croquis::Croquis {
-    let mut analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+fn analyze(script: &str, component: Option<&str>) -> vize_semantic::Croquis {
+    let mut analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     let mut analysis = analyzer.finish();
     if let Some(component) = component {

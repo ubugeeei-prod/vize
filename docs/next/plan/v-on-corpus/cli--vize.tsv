@@ -1,0 +1,13 @@
+file	spelling
+cli/vize/src/commands/check/runner/diagnostics/tests.rs	@click.prevent
+cli/vize/src/commands/check/runner/diagnostics/tests.rs	@click.prevent
+cli/vize/tests/diagnostic_render/cases/markup.rs	v-on:submit.prevent
+cli/vize/tests/diagnostic_render/cases/markup.rs	v-on:keydown.enter
+cli/vize/tests/fmt_lint_agreement_cli.rs	v-on:keyup.space
+cli/vize/tests/fmt_lint_agreement_cli.rs	v-on:keyup.32
+cli/vize/tests/fmt_lint_agreement_cli.rs	v-on:keyup.custom
+cli/vize/tests/lint_rule_option_extensions_cli.rs	@click.stop
+cli/vize/tests/lint_rule_option_extensions_cli.rs	v-on:click.stop.prevent
+cli/vize/tests/lint_rule_option_extensions_cli.rs	@click.stop
+cli/vize/tests/plugin_template_products/main.rs	@click.once
+cli/vize/tests/project_config_cli/vue_version_modes.rs	@click.prevent

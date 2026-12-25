@@ -1,11 +1,11 @@
 //! Module-specifier scanning for the `vize check` transitive import walk.
 
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(in crate::commands::check) struct ModuleSpecifierOccurrence {
     pub(in crate::commands::check) specifier: String,
-    pub(in crate::commands::check) mode: vize_canon::PackageResolutionMode,
+    pub(in crate::commands::check) mode: vize_typechecker::PackageResolutionMode,
 }
 
 /// Collect module specifiers of `source`'s import/export/dynamic-imports.
@@ -50,11 +50,11 @@ pub(in crate::commands::check) fn extract_module_specifier_occurrences(
             _ => {}
         }
         let (keyword_len, keyword_mode) = if matches_keyword(bytes, i, b"from") {
-            (4, vize_canon::PackageResolutionMode::Contextual)
+            (4, vize_typechecker::PackageResolutionMode::Contextual)
         } else if matches_keyword(bytes, i, b"import") {
-            (6, vize_canon::PackageResolutionMode::Contextual)
+            (6, vize_typechecker::PackageResolutionMode::Contextual)
         } else if matches_keyword(bytes, i, b"require") {
-            (7, vize_canon::PackageResolutionMode::Require)
+            (7, vize_typechecker::PackageResolutionMode::Require)
         } else {
             i += 1;
             continue;
@@ -76,11 +76,11 @@ pub(in crate::commands::check) fn extract_module_specifier_occurrences(
             if k < len {
                 let specifier = source.get(start..k).unwrap_or_default();
                 let default_mode = if call_import {
-                    vize_canon::PackageResolutionMode::Import
+                    vize_typechecker::PackageResolutionMode::Import
                 } else {
                     keyword_mode
                 };
-                let mode = if keyword_mode != vize_canon::PackageResolutionMode::Require {
+                let mode = if keyword_mode != vize_typechecker::PackageResolutionMode::Require {
                     explicit_resolution_mode(source, k + 1, call_import).unwrap_or(default_mode)
                 } else {
                     keyword_mode
@@ -104,7 +104,7 @@ fn explicit_resolution_mode(
     source: &str,
     after_specifier: usize,
     call_import: bool,
-) -> Option<vize_canon::PackageResolutionMode> {
+) -> Option<vize_typechecker::PackageResolutionMode> {
     let bytes = source.as_bytes();
     let mut cursor = skip_trivia(bytes, after_specifier);
     if call_import {
@@ -140,7 +140,7 @@ fn explicit_resolution_mode(
         }
         let value_start = skip_trivia(bytes, colon + 1);
         let (value, _) = string_literal_at(source, value_start)?;
-        return vize_canon::PackageResolutionMode::from_explicit_attribute(value);
+        return vize_typechecker::PackageResolutionMode::from_explicit_attribute(value);
     }
     None
 }
@@ -286,7 +286,7 @@ mod tests {
     #![expect(clippy::disallowed_macros, reason = "fixtures use std strings")]
     #![expect(clippy::disallowed_methods, reason = "fixtures use std strings")]
     use super::extract_module_specifier_occurrences;
-    use vize_canon::PackageResolutionMode::{Contextual, Import, Require};
+    use vize_typechecker::PackageResolutionMode::{Contextual, Import, Require};
 
     #[test]
     fn preserves_import_and_require_occurrence_modes() {

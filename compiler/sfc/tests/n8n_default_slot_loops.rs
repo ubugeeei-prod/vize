@@ -15,8 +15,8 @@ use std::{
     path::Path,
     process::{Command, Stdio},
 };
-use vize_atelier_dom::{DomCompilerOptions, compile_template_legacy_with_options};
-use vize_l0::{Allocator, pass::BudgetObserver};
+use vize_compiler_vdom::{DomCompilerOptions, compile_template_legacy_with_options};
+use vize_shared_lib::{Allocator, pass::BudgetObserver};
 
 const SOURCE: &str = include_str!(
     "../../../tests/_fixtures/differential/compiler/n8n-default-slot-loop/template.vue.txt"
@@ -27,13 +27,17 @@ const EXPECTED: &str = include_str!(
 
 fn current_module() -> String {
     let allocator = Allocator::new();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, SOURCE);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, SOURCE);
     assert!(errors.is_empty(), "{errors:?}");
-    let mut lowered =
-        vize_l1_to_l2::lower_with_caps(&allocator, &tree, &errors, vize_l1_to_l2::LegacyCaps::VUE3);
+    let mut lowered = vize_ir_l1_to_l2::lower_with_caps(
+        &allocator,
+        &tree,
+        &errors,
+        vize_ir_l1_to_l2::LegacyCaps::VUE3,
+    );
     assert!(lowered.diagnostics.is_empty(), "{:?}", lowered.diagnostics);
-    let facts = vize_l1_to_l2::pass::run_transform(&mut lowered, &mut BudgetObserver::new());
-    vize_l4::targets::dom::artifact::emit_dom(&lowered, &facts)
+    let facts = vize_ir_l1_to_l2::pass::run_transform(&mut lowered, &mut BudgetObserver::new());
+    vize_compiler_emitter::targets::dom::artifact::emit_dom(&lowered, &facts)
         .expect("complete native module")
         .assembled()
         .to_string()

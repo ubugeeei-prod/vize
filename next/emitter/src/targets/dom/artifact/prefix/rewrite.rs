@@ -9,15 +9,17 @@ use oxc_ast::ast::Expression;
 use oxc_ast_visit::Visit;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::expression_guard::{expression_exceeds_max_depth, expression_has_balanced_delimiters};
-use vize_l0::{Allocator, String};
+use vize_shared_lib::expression_guard::{
+    expression_exceeds_max_depth, expression_has_balanced_delimiters,
+};
+use vize_shared_lib::{Allocator, String};
 
 use super::Erased;
 use super::collector::IdentifierCollector;
 use super::globals::{is_generated_filter_helper, is_simple_identifier};
 use super::scope::PrefixScope;
 use super::splice::splice_insertions;
-use vize_l2::expr::js::js_module_compatible;
+use vize_ir_l2::expr::js::js_module_compatible;
 
 mod reparse;
 use reparse::rewrite_reparsed;
@@ -217,7 +219,7 @@ pub(super) fn with_prefix_parse<T>(
     content: &str,
     decide: impl FnOnce(&Expression<'_>) -> T,
 ) -> Option<T> {
-    if !vize_l0::expression_guard::expression_is_safe_to_parse(content) {
+    if !vize_shared_lib::expression_guard::expression_is_safe_to_parse(content) {
         return None;
     }
     let allocator = Allocator::new();
@@ -233,11 +235,11 @@ pub(super) fn with_whole_expression<T>(
     decide: impl FnOnce(&Expression<'_>) -> T,
 ) -> Option<T> {
     use oxc_span::GetSpan;
-    if !vize_l0::expression_guard::expression_is_safe_to_parse(content) {
+    if !vize_shared_lib::expression_guard::expression_is_safe_to_parse(content) {
         return None;
     }
     let allocator = Allocator::new();
-    let wrapped = vize_l0::cstr!("({content}\n)");
+    let wrapped = vize_shared_lib::cstr!("({content}\n)");
     let expr = Parser::new(allocator.as_oxc(), &wrapped, js_module())
         .parse_expression()
         .ok()?;
@@ -250,9 +252,9 @@ mod tests {
     use super::{js_module, parses_as_params, slot_params_syntax_valid};
     use oxc_ast::ast::{Expression, Statement};
     use oxc_span::GetSpan;
-    use vize_l0::{Allocator, Span};
-    use vize_l2::expr::JsExpr;
-    use vize_l2::expr::js::JsCoordinates;
+    use vize_ir_l2::expr::JsExpr;
+    use vize_ir_l2::expr::js::JsCoordinates;
+    use vize_shared_lib::{Allocator, Span};
 
     /// A host program keeps its expressions' file-absolute spans; L2 retains
     /// them with identity coordinates whose prefix is the expression start.

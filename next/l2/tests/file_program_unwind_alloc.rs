@@ -7,15 +7,15 @@ use std::alloc::{GlobalAlloc, Layout, System};
 use std::any::Any;
 use std::cell::RefCell;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l2::artifact::ComponentFactory;
-use vize_l2::expr::JsExpr;
-use vize_l2::file::{Declaration, ScriptUnit, TemplatePolicy, TemplateScope};
-use vize_l2::lang::js::{
+use vize_ir_l2::artifact::ComponentFactory;
+use vize_ir_l2::expr::JsExpr;
+use vize_ir_l2::file::{Declaration, ScriptUnit, TemplatePolicy, TemplateScope};
+use vize_ir_l2::lang::js::{
     CallEvent, DeclaredEvent, L2IrObserver, L2IrProducer, ProgramInput, ProgramScope,
     StatementEvent,
 };
-use vize_l2::resolution::ResolutionErrorKind;
+use vize_ir_l2::resolution::ResolutionErrorKind;
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 static ENABLED: AtomicBool = AtomicBool::new(false);
 static ALLOCATIONS: AtomicUsize = AtomicUsize::new(0);

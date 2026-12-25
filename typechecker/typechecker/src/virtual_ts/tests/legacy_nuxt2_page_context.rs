@@ -2,7 +2,7 @@ use super::{
     VirtualTsGenerationOptions, VirtualTsOptions, generate_virtual_ts,
     generate_virtual_ts_with_offsets_and_checks, generate_virtual_ts_with_offsets_legacy_vue2,
 };
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 #[test]
 fn test_legacy_nuxt2_page_validate_gets_contextual_type() {

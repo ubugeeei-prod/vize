@@ -9,7 +9,7 @@ use super::{
 use alloc::vec::Vec;
 use oxc_ast::ast::{Argument, Expression, TSType};
 use oxc_span::GetSpan;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 /// A prop while its declaration is read, with its key's text.
 #[derive(Debug, Clone, Copy)]

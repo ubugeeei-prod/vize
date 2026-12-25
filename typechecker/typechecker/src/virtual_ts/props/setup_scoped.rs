@@ -1,5 +1,5 @@
 use vize_carton::{String, cstr};
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 use super::append_model_props_type_literal;
 use super::model_base::append_model_base;

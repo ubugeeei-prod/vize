@@ -14,7 +14,7 @@ const PREFIX: &str = "handled method 'shutdown' (";
 
 pub(super) fn drain(events: &BroadcastReceiver<InboundEvent>) -> corsa_lsp::Result<()> {
     let deadline = Instant::now() + TIMEOUT;
-    vize_l0::profile!("canon.editor_lsp.shutdown_completion", {
+    vize_shared_lib::profile!("canon.editor_lsp.shutdown_completion", {
         loop {
             let Some(remaining) = deadline.checked_duration_since(Instant::now()) else {
                 return Err(CorsaError::timeout("native shutdown completion", TIMEOUT));
@@ -62,7 +62,7 @@ fn completion(params: &Value) -> corsa_lsp::Result<bool> {
             });
     if !valid {
         return Err(CorsaError::Protocol(
-            vize_l0::cstr!("Malformed authenticated native shutdown completion: {params}")
+            vize_shared_lib::cstr!("Malformed authenticated native shutdown completion: {params}")
                 .as_str()
                 .into(),
         ));

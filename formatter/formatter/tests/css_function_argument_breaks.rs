@@ -1,7 +1,7 @@
 //! A function argument list authored one argument per line keeps the line
 //! breaks at both of its parentheses, instead of pulling the first argument
 //! onto the opening line and the closing parenthesis onto the last argument.
-use vize_glyph::{EndOfLine, FormatOptions, format_sfc, format_style};
+use vize_formatter::{EndOfLine, FormatOptions, format_sfc, format_style};
 
 fn assert_style_fixed_point(input: &str, expected: &str, options: &FormatOptions) {
     let first = format_style(input, options).expect("first pass");
@@ -19,7 +19,7 @@ fn sfc_style_keeps_multiline_function_arguments() {
         "../../../tests/_fixtures/differential/formatter/sfc-multiline-style-function-arguments/reference.expected.txt"
     );
     let options = FormatOptions::default();
-    let mut current: vize_l0::String = input.into();
+    let mut current: vize_shared_lib::String = input.into();
     for pass in 0..3 {
         let result = format_sfc(&current, &options).expect("format");
         assert_eq!(result.code.as_str(), expected, "pass {pass}");

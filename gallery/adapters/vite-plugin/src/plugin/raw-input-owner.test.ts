@@ -5,12 +5,12 @@ import path from "node:path";
 import test from "node:test";
 import { createRawArtInputOwner } from "./raw-input-owner.ts";
 import { loadNative } from "../native-loader.ts";
-import { compileAll } from "../../../vite/src/plugin/precompile-run.ts";
-import { snapshotPrecompileInputOwners } from "../../../vite/src/plugin/precompile-owner.ts";
+import { compileAll } from "../../../../../builders/vite/src/plugin/precompile-run.ts";
+import { snapshotPrecompileInputOwners } from "../../../../../builders/vite/src/plugin/precompile-owner.ts";
 import {
   DEFAULT_PRECOMPILE_BATCH_SIZE,
   type VizePluginState,
-} from "../../../vite/src/plugin/state.ts";
+} from "../../../../../builders/vite/src/plugin/state.ts";
 
 const raw = '<art title="Owned"><variant name="Default"><div>preview</div></variant></art>';
 const normal = "<template><div>ordinary component</div></template>";

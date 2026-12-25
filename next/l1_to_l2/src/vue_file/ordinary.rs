@@ -1,7 +1,7 @@
 //! Only the original default statement's staged Options refusal may resolve.
 
 use super::{VueL2IrIssue, VueL2IrIssueKind, VueScriptReceipt};
-use vize_l2::lang::js::OrdinaryEmptyScript;
+use vize_ir_l2::lang::js::OrdinaryEmptyScript;
 
 pub(super) fn staged_options(
     ordinary: Option<VueScriptReceipt>,

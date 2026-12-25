@@ -1,5 +1,5 @@
 use super::{AttributeOperandError, AttributeView};
-use vize_l0::{SourceBlock, Span};
+use vize_shared_lib::{SourceBlock, Span};
 
 /// Normally owned preparation failure with the actual token's authored input.
 /// The selected Component still owns its complete original surface/diagnostics.

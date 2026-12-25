@@ -6,13 +6,14 @@ use std::ops::Range;
 
 fn binding() -> (InputOwner, Range<usize>) {
     let template = "<Child :count=\"items[0].length\" />";
-    let allocator = vize_l0::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
-    let mut analyzer = vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+    let allocator = vize_shared_lib::Allocator::new();
+    let (root, _) = vize_parser::parse(&allocator, template);
+    let mut analyzer =
+        vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full());
     analyzer.analyze_script_setup("import Child from './Child.vue'; const items: string[] = [];");
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();
-    let usages = vize_croquis::facts::component_usage_list(&summary);
+    let usages = vize_semantic::facts::component_usage_list(&summary);
     let usage = usages.first().expect("real component usage");
     let prop = usage.props.first().expect("real passed prop");
     let owner = InputOwner::for_prop(usage, prop).expect("context-free component input");

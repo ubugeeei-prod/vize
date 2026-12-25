@@ -68,7 +68,7 @@ export function analyzeConsumers(products: Products): Analysis {
 
       // (1) Fully qualified paths in code (masked text has use decls removed).
       let text = file.masked;
-      const fqRe = /\bvize_croquis(?:::[a-z_][a-z0-9_]*)*::([A-Za-z_][A-Za-z0-9_]*)/g;
+      const fqRe = /\bvize_semantic(?:::[a-z_][a-z0-9_]*)*::([A-Za-z_][A-Za-z0-9_]*)/g;
       const fqCounts = new Map<string, number>();
       text = text.replace(fqRe, (whole: string, item: string) => {
         fqCounts.set(item, (fqCounts.get(item) ?? 0) + 1);
@@ -100,7 +100,7 @@ export function analyzeConsumers(products: Products): Analysis {
         for (const [local, { item }] of file.itemAliases) {
           if (item === "Croquis") croquisTypeNames.push(local);
         }
-        croquisTypeNames.push("vize_croquis::Croquis", "vize_croquis::croquis::Croquis");
+        croquisTypeNames.push("vize_semantic::Croquis", "vize_semantic::croquis::Croquis");
         const receivers = new Set<string>();
         const croquisMethods = new Set<string>();
         for (const typeName of croquisTypeNames) {

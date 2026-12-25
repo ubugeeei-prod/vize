@@ -4,9 +4,9 @@ use std::io::Write;
 use std::path::{Component, Path, PathBuf};
 
 use serde_json::Value;
-use vize_l0::String;
-use vize_l0::cstr;
-use vize_l0::dump::capture::{CaptureOutcome, StageCapture};
+use vize_shared_lib::String;
+use vize_shared_lib::cstr;
+use vize_shared_lib::dump::capture::{CaptureOutcome, StageCapture};
 
 /// Clear a previous owned capture before compiling. A failed compile must
 /// never leave the prior accepted feed beside its fallback module.
@@ -212,8 +212,8 @@ fn page_filename(index: usize, level: &str, step: &str) -> Result<PathBuf, Strin
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vize_l0::dump::capture::StageCapturePage;
-    use vize_l0::level::Level;
+    use vize_shared_lib::dump::capture::StageCapturePage;
+    use vize_shared_lib::level::Level;
 
     #[test]
     fn after_change_filters_files_but_preserves_all_executed_feed_pages() {

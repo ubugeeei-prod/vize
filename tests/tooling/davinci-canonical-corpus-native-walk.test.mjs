@@ -6,7 +6,7 @@ import { join, posix } from "node:path";
 import { test } from "node:test";
 import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
-import { gitObjectId } from "../../tools/support/compat/github/canonical-corpus-inventory.mjs";
+import { gitObjectId } from "../../.x/support/compat/github/canonical-corpus-inventory.mjs";
 import {
   cycleOwner,
   kernelPrefixWitness,
@@ -15,14 +15,14 @@ import {
   resolveLogical,
   validateLogicalGraph,
   walkCommittedGraph,
-} from "../../tools/support/compat/github/canonical-corpus-logical-walk.ts";
+} from "../../.x/support/compat/github/canonical-corpus-logical-walk.ts";
 import {
   collectorHarness,
   collectFinitePhysical,
   collectNativePhysical,
   parseNativeVector,
   validateFiniteNativeVector,
-} from "../../tools/support/compat/github/canonical-corpus-native-walk.ts";
+} from "../../.x/support/compat/github/canonical-corpus-native-walk.ts";
 import { captureKernelObservation } from "./support/kernel-prefix-assertions.ts";
 import { kernelPrefixObserver } from "./support/kernel-prefix-observation.ts";
 import { expectedNativeFiles } from "./support/canonical-native-layout.ts";

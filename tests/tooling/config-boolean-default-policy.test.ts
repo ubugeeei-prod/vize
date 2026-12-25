@@ -3,7 +3,7 @@ import { test } from "node:test";
 import {
   mergeVueConfigOptions,
   vueConfigOptions,
-} from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
+} from "../../shared/carton/src/config/loader/vite-runtime.mjs";
 
 const rule = "script/no-boolean-default";
 

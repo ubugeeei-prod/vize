@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_ssr/src/l4/differential_tests/scoped_dynamic.rs
+source: compiler/ssr/src/l4/differential_tests/scoped_dynamic.rs
 expression: "std::format!(\"preamble:\\n{}\\ncode:\\n{}\\nmap:{:?}\", result.preamble,\nresult.code, result.map)"
 ---
 preamble:

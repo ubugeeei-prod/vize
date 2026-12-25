@@ -8,23 +8,23 @@ import path from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
 
-import type { CompilerAttempt } from "../../tools/support/compat/v1/compiler-five-case-receipts.ts";
+import type { CompilerAttempt } from "../../.x/support/compat/v1/compiler-five-case-receipts.ts";
 import {
   readCompilerOracle,
   assertCompilerOracle,
   type CompilerPacket,
-} from "../../tools/support/compat/v1/compiler-five-case-validation.ts";
+} from "../../.x/support/compat/v1/compiler-five-case-validation.ts";
 import {
   authoredOffset,
   authoredPosition,
-} from "../../tools/support/compat/v1/compiler-five-case-runtime.ts";
+} from "../../.x/support/compat/v1/compiler-five-case-runtime.ts";
 import {
   compilerFiveCaseConfiguration,
   VDOM_SOURCE_KINDS,
-} from "../../tools/support/compat/v1/compiler-five-case-plan.ts";
-import { admitV1Qualification } from "../../tools/support/compat/v1/qualification-admission.ts";
+} from "../../.x/support/compat/v1/compiler-five-case-plan.ts";
+import { admitV1Qualification } from "../../.x/support/compat/v1/qualification-admission.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
-import { assertGeneratedNativeProducts } from "../../tools/commands/release/v1-compiler-five-case.ts";
+import { assertGeneratedNativeProducts } from "../../.x/commands/release/v1-compiler-five-case.ts";
 import {
   attempt,
   bundle,
@@ -130,15 +130,15 @@ void test("Git checkouts preserve every pinned fixture with autocrlf enabled or 
 
 void test("only the two actual native build products may differ from clean source inputs", () => {
   assertGeneratedNativeProducts([]);
-  assertGeneratedNativeProducts(["npm/native/index.js", "npm/native/index.d.ts"]);
+  assertGeneratedNativeProducts(["ffi/node/index.js", "ffi/node/index.d.ts"]);
   for (const file of [
     "Cargo.lock",
-    "crates/vize_vitrine/src/napi.rs",
-    "npm/native/scripts/build-ci.mjs",
-    "npm/native/other.js",
+    "ffi/ffi/src/napi.rs",
+    "ffi/node/scripts/build-ci.mjs",
+    "ffi/node/other.js",
   ])
     assert.throws(
-      () => assertGeneratedNativeProducts(["npm/native/index.d.ts", file]),
+      () => assertGeneratedNativeProducts(["ffi/node/index.d.ts", file]),
       /source input changed/u,
     );
 });
@@ -303,11 +303,9 @@ void test("the real source producer uploads bundles before same-run partial admi
     .map((step: { run: string }) => step.run)
     .join("\n");
   assert.ok(inventoryRuns.includes("tests/tooling/v1-compiler-five-case-families.test.ts"));
+  assert.ok(inventoryRuns.includes("node .x/support/typescript/check-project.ts .x/tsconfig.json"));
   assert.ok(
-    inventoryRuns.includes("node tools/support/typescript/check-project.ts tools/tsconfig.json"),
-  );
-  assert.ok(
-    inventoryRuns.includes("node tools/support/typescript/check-project.ts tests/tsconfig.json"),
+    inventoryRuns.includes("node .x/support/typescript/check-project.ts tests/tsconfig.json"),
   );
   const producer = workflow.jobs["compiler-vdom-five-case"];
   assert.equal(producer.needs, "inventory-contract");
@@ -354,11 +352,11 @@ void test("the real source producer uploads bundles before same-run partial admi
   const runs = producer.steps
     .filter((step: { run?: string }) => step.run)
     .map((step: { run: string }) => step.run);
-  assert.ok(runs.includes("vp run --filter './npm/native' build:ci"));
+  assert.ok(runs.includes("vp run --filter './ffi/node' build:ci"));
   assert.ok(
-    runs.includes('GITHUB_SHA="$SOURCE_SHA" node npm/native/scripts/native-build-receipt.mjs'),
+    runs.includes('GITHUB_SHA="$SOURCE_SHA" node ffi/node/scripts/native-build-receipt.mjs'),
   );
-  assert.ok(runs.includes("node tools/commands/release/v1-compiler-five-case.ts"));
+  assert.ok(runs.includes("node .x/commands/release/v1-compiler-five-case.ts"));
   assert.ok(
     producer.steps.some(
       (step: { with?: Record<string, string> }) => step.with?.["node-version"] === "24",
@@ -391,12 +389,12 @@ void test("the real source producer uploads bundles before same-run partial admi
   }
   assert.ok(raw.with.name.includes("${{ matrix.platform }}-${{ matrix.arch }}"));
   assert.equal(raw.if, "${{ !cancelled() }}");
-  assert.match(raw.with.path, /npm\/native\/\*\.node/u);
+  assert.match(raw.with.path, /ffi\/node\/\*\.node/u);
   const alpine = workflow.jobs["compiler-musl"];
   assert.equal(alpine.needs, "inventory-contract");
   const alpineRuns = alpine.steps.map((step: { run?: string }) => step.run ?? "");
   const compile = alpineRuns.findIndex((run: string) => run.includes("--cross-compile"));
-  const sync = alpineRuns.indexOf("node npm/native/scripts/sync-entrypoint.mjs");
+  const sync = alpineRuns.indexOf("node ffi/node/scripts/sync-entrypoint.mjs");
   const observe = alpineRuns.findIndex((run: string) => run.includes("node:24-alpine@sha256:"));
   assert.ok(compile >= 0 && compile < sync && sync < observe);
   assert.deepEqual(

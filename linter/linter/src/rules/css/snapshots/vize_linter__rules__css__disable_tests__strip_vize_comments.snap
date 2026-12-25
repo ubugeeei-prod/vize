@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/css.rs
+source: linter/linter/src/rules/css.rs
 expression: stripped.as_str()
 ---
 .foo { color: red; } 

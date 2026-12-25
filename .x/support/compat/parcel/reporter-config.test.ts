@@ -11,7 +11,7 @@ import {
 } from "./reporter-config.ts";
 
 const parcelRequire = createRequire(
-  new URL("../../../../npm/builder/parcel/package.json", import.meta.url),
+  new URL("../../../../builders/parcel/package.json", import.meta.url),
 );
 const coreManifest = parcelRequire.resolve("@parcel/core/package.json");
 const schema: {
@@ -40,7 +40,7 @@ void test("the consumer CJS adapter forwards the public export without changing 
   const directory = await mkdtemp(join(tmpdir(), "vize-parcel reporter 😺 "));
   try {
     const manifest = await readFile(
-      new URL("../../../../npm/builder/parcel/package.json", import.meta.url),
+      new URL("../../../../builders/parcel/package.json", import.meta.url),
       "utf8",
     );
     const packageRoot = join(directory, "node_modules/@vizejs/parcel-transformer");

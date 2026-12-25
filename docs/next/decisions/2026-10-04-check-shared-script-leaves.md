@@ -54,7 +54,7 @@ The [superseding correctness decision](https://github.com/ubugeeei-prod/vize/iss
 rejects the earlier `bf8c8b92bf` candidate before queue adoption. Actual backend
 probes found additional shared-leaf errors from template literal module loads,
 nearest nested Vue packages, trivia in global declarations, JS optional require,
-and native recovery of malformed imports/exports. The [local unfixed probe receipt](../../../tools/benchmarks/results/typechecker-shared-script-leaves-guard-probes.json)
+and native recovery of malformed imports/exports. The [local unfixed probe receipt](../../../.x/benchmarks/results/typechecker-shared-script-leaves-guard-probes.json)
 preserves complete reports and binary hashes; it is not exact-head acceptance or
 a timing receipt.
 
@@ -147,7 +147,7 @@ helper; the fresh hosted zero-warning budget remains required. The release owner
 has lifted the global publication freeze; the complete five-layer hold remains.
 
 The historical [measured hold decision](https://github.com/ubugeeei-prod/vize/issues/7698#issuecomment-5976127642)
-preserves the [full paired receipt](../../../tools/benchmarks/results/typechecker-shared-script-leaves-cli-paired.json).
+preserves the [full paired receipt](../../../.x/benchmarks/results/typechecker-shared-script-leaves-cli-paired.json).
 Exact source/protocol head `5099e67572d50fd4ccae4951bee88d062d9cfb5d`
 and full Stack baseline `da66dc241cb7e6ad25fc52fbb4a1b2c1effec9e5`
 passed [paired Actions](https://github.com/ubugeeei-prod/vize/actions/runs/37173211386)

@@ -6,8 +6,8 @@
 //! manager's traversal count against the numbers this probe recorded, so the
 //! quantity has to be pinned before the work that could bias it - the P0-3
 //! precedent ([`crate::expr_parse_probe`]), whose baseline lives in
-//! `docs/davinci/plan/expr-reparse-baseline.md` exactly the same way. This
-//! probe's baseline is `docs/davinci/plan/walk-baseline.md`, and
+//! `docs/next/plan/expr-reparse-baseline.md` exactly the same way. This
+//! probe's baseline is `docs/next/plan/walk-baseline.md`, and
 //! `budgets.toml [traversal]` gates it.
 //!
 //! # The counting rule
@@ -50,7 +50,7 @@
 //! - **Subtree queries** - `codegen::generate::collect_helpers`,
 //!   `codegen::slots::detect`, `codegen::element::helpers`'s namespace check,
 //!   `codegen::generate::static_vnode`, `steps::hoist_static` (and its
-//!   `static_type` classifier), `vize_atelier_vapor`'s
+//!   `static_type` classifier), `vize_compiler_vapor`'s
 //!   `count_dynamic_element_children`, `is_static_element` and
 //!   `generate_element_template`. These walk a subtree to answer a question or
 //!   build a static string, not to run a stage over it.
@@ -60,8 +60,8 @@
 //!   leaf child inside the parent's visit instead of descending into it, so
 //!   the parent's visit already accounts for them.
 //!
-//! `vize_atelier_vapor::generate` walks Vapor IR rather than the template
-//! tree, and `vize_croquis` walks the script AST; both are out of scope.
+//! `vize_compiler_vapor::generate` walks Vapor IR rather than the template
+//! tree, and `vize_semantic` walks the script AST; both are out of scope.
 //!
 //! The exclusions make this an approximation of total traversal work, pinned
 //! exactly and reproducibly rather than estimated - which is what the phase
@@ -83,9 +83,9 @@ pub enum WalkStage {
     Transform = 0,
     /// Base / DOM code generation (`crate::codegen`).
     Codegen = 1,
-    /// SSR code generation (`vize_atelier_ssr::codegen`).
+    /// SSR code generation (`vize_compiler_ssr::codegen`).
     SsrCodegen = 2,
-    /// Vapor IR lowering (`vize_atelier_vapor::lower`).
+    /// Vapor IR lowering (`vize_compiler_vapor::lower`).
     VaporLower = 3,
 }
 

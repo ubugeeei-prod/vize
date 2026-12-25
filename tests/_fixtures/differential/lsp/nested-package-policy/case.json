@@ -4,8 +4,8 @@
   "provenance": {
     "fixCommit": "584ba9ecaeffa5508d3b58ffea21a9a60a2be36b",
     "witness": {
-      "path": "crates/vize/tests/project_config_cli/nested_lsp/package_policy.rs",
-      "sha256": "7f4ccf0fb89182e4acc1cef3d8982463426d4284b6a2c96cfbb9a1454ae66505"
+      "path": "cli/vize/tests/project_config_cli/nested_lsp/package_policy.rs",
+      "sha256": "91f5f98f59587db62ad550c7134f055f34d021e7f9564f749aeb0be5fd6d1092"
     }
   },
   "documentVersion": 1,
@@ -51,7 +51,7 @@
   "sourceSession": {
     "kind": "reported-nested-package-policy-source-unit-v1",
     "state": "source-inspected",
-    "executor": "crates/vize/tests/project_config_cli/nested_lsp/package_policy.rs",
+    "executor": "cli/vize/tests/project_config_cli/nested_lsp/package_policy.rs",
     "test": "project_config_cli::nested_lsp::package_policy::nested_package_preserves_complete_cli_and_editor_lint_reports",
     "sourceVariants": 2,
     "plannedClientRpcCount": 0,

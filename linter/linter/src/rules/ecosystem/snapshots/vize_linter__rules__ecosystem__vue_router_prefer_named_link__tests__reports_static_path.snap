@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/ecosystem/vue_router_prefer_named_link.rs
+source: linter/linter/src/rules/ecosystem/vue_router_prefer_named_link.rs
 expression: result.diagnostics
 ---
 [

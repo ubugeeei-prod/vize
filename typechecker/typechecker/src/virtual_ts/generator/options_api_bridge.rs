@@ -27,14 +27,14 @@ mod inherited;
 
 use std::ops::Range;
 
-use vize_croquis::{BindingType, Croquis};
+use vize_semantic::{BindingType, Croquis};
 
 use self::collect::collect_options_api_bridge;
 use self::inherited::{INHERITED_MEMBER_HELPERS, InheritedComponent};
 use super::options_api_support::{extend_options_api_descriptor_names, is_safe_value_identifier};
 use crate::virtual_ts::types::VizeMapping;
 use vize_carton::{CompactString, String, append, profile};
-use vize_l0::ts;
+use vize_shared_lib::ts;
 
 /// The public members of a Vue 2 component instance, as `vue@2.7` declares
 /// them on `Vue`. Their types come from Vue in the authored copy.

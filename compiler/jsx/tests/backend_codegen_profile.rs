@@ -8,10 +8,10 @@
 use std::{hint::black_box, time::Instant};
 
 use serde_json::json;
-use vize_atelier_jsx::{
+use vize_compiler_jsx::{
     JsxLang, SsrCompileOptions, VaporCompileOptions, compile_to_ssr, compile_to_vapor,
 };
-use vize_l0::{Allocator, profiler::global_profiler};
+use vize_shared_lib::{Allocator, profiler::global_profiler};
 
 fn emit(source: &str, ssr: bool) -> Vec<std::string::String> {
     let allocator = Allocator::new();

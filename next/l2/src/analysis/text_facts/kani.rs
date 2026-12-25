@@ -26,7 +26,7 @@ use super::{TextPart, delimiters, fill};
 #[cfg(kani)]
 use core::mem::MaybeUninit;
 #[cfg(kani)]
-use vize_l0::{Span, String};
+use vize_shared_lib::{Span, String};
 
 #[cfg(kani)]
 const TEXTS: [&str; 2] = ["é", "日"];

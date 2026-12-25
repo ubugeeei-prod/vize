@@ -1,11 +1,11 @@
 //! Original Vue 1 callback/CST/expression ownership, without runtime credit.
 
 use oxc_span::GetSpan;
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1::embed::{Grammar, Lang, Shape, syntax::EmbedHole};
-use vize_l1::framework::vue::version::v1::surface::{self, TextRefusal};
-use vize_l1::framework::vue::version::v1::text::{TextBinding, TextBoundaryKind};
-use vize_l1::markup::{SurfaceChild, check_fidelity};
+use vize_ir_l1::embed::{Grammar, Lang, Shape, syntax::EmbedHole};
+use vize_ir_l1::framework::vue::version::v1::surface::{self, TextRefusal};
+use vize_ir_l1::framework::vue::version::v1::text::{TextBinding, TextBoundaryKind};
+use vize_ir_l1::markup::{SurfaceChild, check_fidelity};
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 #[test]
 fn original_callback_cst_and_actual_expression_keep_nonzero_unicode_root_coordinates() {

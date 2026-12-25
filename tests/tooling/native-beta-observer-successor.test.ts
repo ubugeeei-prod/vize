@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { analyzeLegacyFix } from "../../tools/support/compat/github/report-legacy-fix-fixtures.ts";
+import { analyzeLegacyFix } from "../../.x/support/compat/github/report-legacy-fix-fixtures.ts";
 import {
   NATIVE_BETA_DTO_PROTOCOL_ID,
   nativeBetaDtoObserverBoundary,
   nativeBetaDtoProducerCustody,
-} from "../../tools/support/compat/github/native-beta-dto-fixtures.ts";
-import { currentNativeBetaDtoObserver } from "../../tools/support/compat/github/native-beta-dto-observer-successor.ts";
+} from "../../.x/support/compat/github/native-beta-dto-fixtures.ts";
+import { currentNativeBetaDtoObserver } from "../../.x/support/compat/github/native-beta-dto-observer-successor.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
+import { recordedPath } from "../../.x/support/role-move-source.ts";
 
 const manifestPath = "tests/_fixtures/differential/typechecker/manifest.json";
 const headManifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
@@ -22,11 +24,14 @@ const key = (side: string, path: string) => side + ":" + path;
 // Synthetic source-boundary controls use actual committed fixture/producer bytes.
 // Real b51->cfa Git ancestry/equality is separately replayed, never inferred here.
 function read(side: "base" | "head", path: string, override: Override = new Map()) {
-  if (override.has(key(side, path))) return override.get(key(side, path))!;
+  // An override stands for the source at its present place too.
+  const named = [path, recordedPath(path)].map((name) => key(side, name));
+  const overridden = named.find((name) => override.has(name));
+  if (overridden !== undefined) return override.get(overridden)!;
   if (path === manifestPath)
     return Buffer.from(JSON.stringify(side === "base" ? baseManifest : headManifest));
   try {
-    return fs.readFileSync(path);
+    return fs.readFileSync(recordedSource(path));
   } catch {
     return null;
   }
@@ -70,7 +75,10 @@ test("only the exact current observer pair is classified separately from new ABI
 test("every real or unreadable ABI production change keeps the original registration requirement", () => {
   for (const path of boundary.production) {
     for (const bytes of [
-      Buffer.concat([fs.readFileSync(path), Buffer.from("\n// changed ABI source\n")]),
+      Buffer.concat([
+        fs.readFileSync(recordedSource(path)),
+        Buffer.from("\n// changed ABI source\n"),
+      ]),
       null,
     ]) {
       const override = new Map([[key("head", path), bytes]]);
@@ -110,7 +118,10 @@ test("historical row, all four ABI inputs and all five original producer archive
   for (const path of [...boundary.inputs, ...custody.map((row) => row.archivedPath)])
     for (const side of ["base", "head"] as const) {
       const override = new Map([
-        [key(side, path), Buffer.concat([fs.readFileSync(path), Buffer.from("changed")])],
+        [
+          key(side, path),
+          Buffer.concat([fs.readFileSync(recordedSource(path)), Buffer.from("changed")]),
+        ],
       ]);
       assert.equal(
         report(boundary.observers, override).state,

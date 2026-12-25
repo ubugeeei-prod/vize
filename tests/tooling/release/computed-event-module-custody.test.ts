@@ -6,7 +6,7 @@ import { test } from "node:test";
 import {
   assertDeclarationCustody,
   captureDeclarationGraph,
-} from "../../../tools/support/release/computed_event_custody.ts";
+} from "../../../.x/support/release/computed_event_custody.ts";
 
 const typeImport = (specifier: string, mode = "import") =>
   `import type {} from ${JSON.stringify(specifier)} with { "resolution-mode": "${mode}" };\n`;

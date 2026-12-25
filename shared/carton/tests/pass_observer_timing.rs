@@ -9,10 +9,10 @@
 //!
 //! # Why this test does not re-validate the export schema
 //!
-//! `TimingObserver` records through `vize_l0::profiler::record_attributed`,
+//! `TimingObserver` records through `vize_shared_lib::profiler::record_attributed`,
 //! which is the same serializer path P0-11's
-//! `crates/vize_carton/tests/davinci_profile_export.rs` already validates
-//! against `docs/davinci/plan/profile-export.schema.json` — with a strict
+//! `shared/carton/tests/davinci_profile_export.rs` already validates
+//! against `docs/next/plan/profile-export.schema.json` — with a strict
 //! validator that errors on any schema keyword it does not implement. Copying
 //! that validator here would be a second implementation of the thing whose
 //! duplication P0-11 exists to prevent, so this test proves the observer's
@@ -24,10 +24,10 @@
 
 use vize_carton::profile_export::{ProfileExportBudget, ProfileExportOptions, export_report};
 use vize_carton::timing_observer::TimingObserver;
-use vize_l0::pass::{
+use vize_shared_lib::pass::{
     BudgetObserver, Fusability, Pair, PassDesc, PassKind, Pipeline, Preserved, run_pipeline,
 };
-use vize_l0::profiler::global_profiler;
+use vize_shared_lib::profiler::global_profiler;
 
 const NORMALIZE: PassDesc = PassDesc::new(
     "normalize",

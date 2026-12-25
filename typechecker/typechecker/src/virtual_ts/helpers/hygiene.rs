@@ -1,7 +1,7 @@
 //! Keep generated helper bindings separate from authored module bindings.
 
 use vize_carton::{String, cstr};
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 pub(in crate::virtual_ts) fn authored_binding(summary: &Croquis, name: &str) -> bool {
     let definitions = summary.types.definitions();
@@ -136,7 +136,7 @@ mod tests {
         CONTENT_MAPPER_TYPE_HELPERS, EMIT_OVERLOAD_HELPERS, VUE_TYPE_HELPERS,
     };
     use oxc_syntax::identifier::is_identifier_part;
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     const INFERENCE: &str = include_str!("declarations/emit-inference.d.ts.txt");
     const LEGACY_TYPE_HELPERS: &str = concat!(

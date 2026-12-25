@@ -23,7 +23,7 @@ pub(super) fn extract_identifiers_oxc_ast(expr: &str) -> Vec<CompactString> {
 ///
 /// The walk is the same [`walk`] the re-parse path runs; the oxc parse and
 /// its throwaway `Allocator::default()` die here for nodes that carry
-/// [`vize_relief::JsExpression`] (Davinci P1-6). The fallback classes —
+/// [`vize_ast::JsExpression`] (Davinci P1-6). The fallback classes —
 /// shapes without a retained AST (v-for sub-expressions, v-on statement
 /// bodies, guard-refused or invalid text, compound expressions) and
 /// comment-carrying text (see `extract_identifiers_retained`) — stay on

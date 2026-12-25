@@ -1,8 +1,8 @@
 use crate::native::{NativeHole, NativeHoleKind, lower_component_native};
 use alloc::vec::Vec;
-use vize_l0::{Allocator, Span, String, cstr};
-use vize_l1::embed::Lang;
-use vize_l2::op::Op;
+use vize_ir_l1::embed::Lang;
+use vize_ir_l2::op::Op;
+use vize_shared_lib::{Allocator, Span, String, cstr};
 
 fn ignored_head() -> String {
     cstr!("v-bind:[{}{}]", "([".repeat(33), "])".repeat(33))
@@ -20,15 +20,15 @@ fn check_refused_owner(attributes: &str) -> usize {
     assert_eq!(lowered.component.errors.len(), 0);
     assert_eq!(lowered.component.unsupported.len(), 0);
     assert_eq!(
-        vize_l1::markup::check_fidelity(&lowered.component.tree),
+        vize_ir_l1::markup::check_fidelity(&lowered.component.tree),
         Ok(())
     );
     let mut rendered = String::default();
-    vize_l1::markup::render(&lowered.component.tree, &mut |piece| {
+    vize_ir_l1::markup::render(&lowered.component.tree, &mut |piece| {
         rendered.push_str(piece)
     });
     assert_eq!(rendered, source);
-    let Some(vize_l1::markup::SurfaceChild::Element(carrier)) =
+    let Some(vize_ir_l1::markup::SurfaceChild::Element(carrier)) =
         lowered.component.tree.children.first()
     else {
         panic!("original verbatim owner");
@@ -154,7 +154,7 @@ fn full_pre_arguments_and_shorthands_keep_their_distinct_lexical_control() {
         let source = cstr!("<div {head}>{{{{value}}}}</div>");
         let allocator = Allocator::default();
         let lowered = lower_component_native(&allocator, &source, Lang::Js).unwrap();
-        let Some(vize_l1::markup::SurfaceChild::Element(carrier)) =
+        let Some(vize_ir_l1::markup::SurfaceChild::Element(carrier)) =
             lowered.component.tree.children.first()
         else {
             panic!("non-control source owner");

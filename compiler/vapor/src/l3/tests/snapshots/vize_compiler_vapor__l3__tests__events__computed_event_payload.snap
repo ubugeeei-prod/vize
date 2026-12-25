@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_vapor/src/s3/tests/events.rs
+source: compiler/vapor/src/s3/tests/events.rs
 expression: code
 ---
 import { onBinding as _onBinding, renderEffect as _renderEffect, template as _template } from 'vue';

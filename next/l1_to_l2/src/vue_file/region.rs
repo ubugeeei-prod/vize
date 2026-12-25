@@ -1,27 +1,27 @@
 //! Opaque public diagnostic facade over the private authoritative recorder.
 use super::policy::Visibility;
 use super::profile::NativeTemplateProfile;
-use vize_l0::{Span, id::NodeId};
-use vize_l2::artifact::{ComponentBody, ComponentFactory, L2TemplateError};
-use vize_l2::expr::JsExpr;
-use vize_l2::file::TemplateRegion;
-use vize_l2::op::{Attribute, Namespace};
-use vize_l2::provenance::ProvenanceRecord;
+use vize_ir_l2::artifact::{ComponentBody, ComponentFactory, L2TemplateError};
+use vize_ir_l2::expr::JsExpr;
+use vize_ir_l2::file::TemplateRegion;
+use vize_ir_l2::op::{Attribute, Namespace};
+use vize_ir_l2::provenance::ProvenanceRecord;
+use vize_shared_lib::{Span, id::NodeId};
 mod native;
 mod walk;
 
 /// Its ordinary diagnostic factory grants no native construction receipt.
 ///
 /// ```compile_fail
-/// use vize_l1::embed::Lang;
-/// use vize_l1_to_l2::{native::NativeComponent, vue_file::VueL2IrRegion};
+/// use vize_ir_l1::embed::Lang;
+/// use vize_ir_l1_to_l2::{native::NativeComponent, vue_file::VueL2IrRegion};
 /// fn override_lang<'a>(component: NativeComponent<'a>, region: &mut VueL2IrRegion<'_, 'a>) {
 ///     let _ = component.construct_vue_file_in(region, Lang::Ts);
 /// }
 /// ```
 ///
 /// ```compile_fail
-/// use vize_l1_to_l2::vue_file::NativeTemplateProfile;
+/// use vize_ir_l1_to_l2::vue_file::NativeTemplateProfile;
 /// ```
 pub struct VueL2IrRegion<'f, 'a> {
     inner: TemplateRegion<'f, 'a, Visibility>,
@@ -68,7 +68,7 @@ impl<'a> ComponentFactory<'a> for VueL2IrRegion<'_, 'a> {
         &mut self,
         tag: &'a str,
         namespace: Namespace,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {
@@ -77,7 +77,7 @@ impl<'a> ComponentFactory<'a> for VueL2IrRegion<'_, 'a> {
     fn component<B: ComponentBody<'a>>(
         &mut self,
         name: &'a str,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {

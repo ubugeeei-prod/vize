@@ -2,7 +2,7 @@ use super::support::{ORDERS, ORIGINAL, Order, RULE, case, configured, observe, p
 use crate::native::template::NativeTemplateLintRefusal as Refusal;
 use crate::rules::vue::{NoDeprecatedHtmlElementIs, ValidVOn};
 use crate::{Linter, RuleRegistry};
-use vize_l0::config::VueVersion;
+use vize_shared_lib::config::VueVersion;
 
 #[test]
 fn original_clean_form_retains_the_existing_whole_owner_refusal() {
@@ -50,7 +50,7 @@ fn second_on_or_any_value_refuses_wholesale_even_after_numeric_first_findings() 
             assert_eq!(
                 actual.unwrap_err(),
                 Refusal::UnsupportedAttribute {
-                    span: vize_l0::Span::new(start, start + rejected.len() as u32)
+                    span: vize_shared_lib::Span::new(start, start + rejected.len() as u32)
                 }
             );
         }

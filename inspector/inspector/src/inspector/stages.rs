@@ -2,7 +2,7 @@
 //!
 //! The inspector's stage pages, in the feed shape this inspector owns
 //! (`folio::feed::StageFeed`, committed schema
-//! `docs/davinci/plan/stage-ladder-feed.schema.json`). There is exactly one
+//! `docs/next/plan/stage-ladder-feed.schema.json`). There is exactly one
 //! serializer of that shape - `StageFeed::to_json` - so this module
 //! builds pages and parses the feed's own output into the
 //! `serde_json::Value` the payload embeds; it never re-encodes the shape.
@@ -10,7 +10,7 @@
 //! # What the feed carries today
 //!
 //! - **L1**: one page per `.vue` file with a template block, produced by
-//!   parsing the template into `vize_l1`'s lossless surface tree and
+//!   parsing the template into `vize_ir_l1`'s lossless surface tree and
 //!   rendering it back (`stage: "s1"`, `pass: "parse"` - a parse product,
 //!   not a pass product). By the L1 byte-fidelity law (TS-19) the text
 //!   equals the authored template bytes, malformed input included - which
@@ -27,10 +27,10 @@
 //! contribute no page: the feed is a stage-dump channel, not a diagnostics
 //! channel (diagnostics stay on their own surfaces).
 
-use vize_l0::pass::RemarkCollector;
-use vize_l0::{Allocator, String, cstr};
+use vize_shared_lib::pass::RemarkCollector;
+use vize_shared_lib::{Allocator, String, cstr};
 
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 
 use super::feed::{StageFeed, StagePage, StageRemark};
 use super::payload::InspectorSourceFile;
@@ -38,9 +38,9 @@ use super::payload::InspectorSourceFile;
 /// The L1 page for one template: L1 parse + byte-faithful render.
 fn l1_page(path: &str, template: &str) -> StagePage {
     let allocator = Allocator::default();
-    let (tree, _errors) = vize_l1::markup::parse(&allocator, template);
+    let (tree, _errors) = vize_ir_l1::markup::parse(&allocator, template);
     let mut text = String::default();
-    vize_l1::markup::htmlish::render::render(&tree, &mut |slice| text.push_str(slice));
+    vize_ir_l1::markup::htmlish::render::render(&tree, &mut |slice| text.push_str(slice));
     StagePage {
         path: Some(String::from(path)),
         stage: cstr!("s1"),
@@ -56,11 +56,15 @@ fn l1_page(path: &str, template: &str) -> StagePage {
 /// remark and the page lines it explains highlight the same source bytes.
 fn template_remarks(path: &str, template: &str) -> Vec<StageRemark> {
     let allocator = Allocator::default();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, template);
-    let mut lowered =
-        vize_l1_to_l2::lower_with_caps(&allocator, &tree, &errors, vize_l1_to_l2::LegacyCaps::VUE3);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, template);
+    let mut lowered = vize_ir_l1_to_l2::lower_with_caps(
+        &allocator,
+        &tree,
+        &errors,
+        vize_ir_l1_to_l2::LegacyCaps::VUE3,
+    );
     let mut collector = RemarkCollector::new();
-    let _facts = vize_l1_to_l2::pass::run_transform(&mut lowered, &mut collector);
+    let _facts = vize_ir_l1_to_l2::pass::run_transform(&mut lowered, &mut collector);
     collector
         .finish()
         .into_iter()
@@ -103,7 +107,7 @@ pub(super) fn payload_stage_feed(files: &[InspectorSourceFile]) -> serde_json::V
         };
         if let Some(template) = descriptor.template.as_ref() {
             pages.push(l1_page(file.path.as_str(), template.content.as_ref()));
-            let html = vize_l1::container::lang::is_html_template(template.lang.as_deref());
+            let html = vize_ir_l1::container::lang::is_html_template(template.lang.as_deref());
             if template.src.is_none() && html {
                 remarks.extend(template_remarks(
                     file.path.as_str(),

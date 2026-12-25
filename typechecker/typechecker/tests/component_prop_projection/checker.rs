@@ -5,9 +5,9 @@ use std::{
     io::Write,
     process::{Command, Stdio},
 };
-use vize_canon::{batch::JsxDocumentVirtualTs, virtual_ts::ProjectionMapping};
-use vize_l0::{Span, line_index::utf16_offset};
-use vize_l4::targets::ts::{COMPONENT_HELPERS, TsDocument};
+use vize_compiler_emitter::targets::ts::{COMPONENT_HELPERS, TsDocument};
+use vize_shared_lib::{Span, line_index::utf16_offset};
+use vize_typechecker::{batch::JsxDocumentVirtualTs, virtual_ts::ProjectionMapping};
 
 pub(super) struct Comparison {
     name: String,
@@ -79,7 +79,7 @@ pub(super) fn compare_checker(documents: Vec<Comparison>) -> Vec<Vec<u32>> {
     for helper in after["helpers"].as_array().unwrap() {
         assert_eq!(
             helper["declarations"],
-            json!(["npm/cli/virtual-ts-globals.d.ts"])
+            json!(["cli/npm/vize/virtual-ts-globals.d.ts"])
         );
     }
     assert_eq!(before["cases"].as_array().unwrap().len(), documents.len());

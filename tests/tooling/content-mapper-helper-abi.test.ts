@@ -6,7 +6,7 @@ import path from "node:path";
 import fs from "node:fs";
 import os from "node:os";
 import ts from "typescript";
-import { contentMapperHelperAbi } from "../../npm/cli/scripts/content-mapper-helper-abi.ts";
+import { contentMapperHelperAbi } from "../../cli/npm/vize/scripts/content-mapper-helper-abi.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const source = (file: string) => readFileSync(path.join(root, file), "utf8");
@@ -18,7 +18,7 @@ void test("the native ABI snapshot qualifies all conditional entries and private
 
 for (const extension of ["ts", "mts", "cts"]) {
   void test(`a missing consumed export invalidates the .d.${extension} entry`, () => {
-    const file = `npm/cli/virtual-ts.d.${extension}`;
+    const file = `cli/npm/vize/virtual-ts.d.${extension}`;
     const changed = source(file).replace(
       "type $ComponentRawProps<",
       "type $MissingComponentRawProps<",
@@ -32,7 +32,7 @@ for (const extension of ["ts", "mts", "cts"]) {
 }
 
 void test("private bindings participate in the same dependency contract", () => {
-  const file = "npm/cli/virtual-ts-slots.d.ts";
+  const file = "cli/npm/vize/virtual-ts-slots.d.ts";
   const changed = source(file).replace(
     "type $NativeSlotsFactory<",
     "type $MissingNativeSlotsFactory<",
@@ -45,7 +45,7 @@ void test("private bindings participate in the same dependency contract", () => 
 });
 
 void test("core imports must be public through every helper frontend", () => {
-  const file = "npm/cli/generated/content-mapper-types.d.ts";
+  const file = "cli/npm/vize/generated/content-mapper-types.d.ts";
   const changed = source(file).replace("  $ComponentInput,\n", "");
   assert.notEqual(changed, source(file));
   assert.throws(
@@ -55,7 +55,7 @@ void test("core imports must be public through every helper frontend", () => {
 });
 
 void test("every relative import must have an installed declaration target", () => {
-  const file = "npm/cli/virtual-ts.d.mts";
+  const file = "cli/npm/vize/virtual-ts.d.mts";
   const changed = source(file).replace("./virtual-ts-slots.js", "./absent-emit-dependency.js");
   assert.notEqual(changed, source(file));
   assert.throws(
@@ -67,7 +67,7 @@ void test("every relative import must have an installed declaration target", () 
 void test("ambient implicit exports are qualified by TypeScript rather than modifier text", () => {
   const pending = new Map(
     ["ts", "mts", "cts"].map((extension) => {
-      const file = `npm/cli/virtual-ts.d.${extension}`;
+      const file = `cli/npm/vize/virtual-ts.d.${extension}`;
       const changed = source(file).replace(
         "export type $ComponentRawProps<",
         "type $ComponentRawProps<",
@@ -94,8 +94,8 @@ for (const [name, samePeer, preserveSymlinks, externalSdkManifest, sharedVueMani
       const sdk = path.join(store, "vize");
       fs.mkdirSync(path.join(project, "node_modules"), { recursive: true });
       fs.mkdirSync(sdk, { recursive: true });
-      const sdkSource = path.join(root, "npm/cli");
-      const manifest = JSON.parse(source("npm/cli/package.json")) as { files: string[] };
+      const sdkSource = path.join(root, "cli/npm/vize");
+      const manifest = JSON.parse(source("cli/npm/vize/package.json")) as { files: string[] };
       fs.copyFileSync(path.join(sdkSource, "package.json"), path.join(sdk, "package.json"));
       for (const file of manifest.files.filter((file) => /\.d\.(?:ts|mts|cts)$/u.test(file))) {
         fs.mkdirSync(path.dirname(path.join(sdk, file)), { recursive: true });

@@ -13,7 +13,7 @@ const target =
       : undefined;
 if (process.platform !== "darwin" || target === undefined)
   throw new Error("The first native host requires a supported macOS build host.");
-const nativeDirectory = path.join(repositoryRoot, "npm/native");
+const nativeDirectory = path.join(repositoryRoot, "ffi/node");
 const nativePackage = JSON.parse(
   readFileSync(path.join(nativeDirectory, "package.json"), "utf8"),
 ) as { readonly version: string };
@@ -23,10 +23,10 @@ mkdirSync(path.dirname(receipt), { recursive: true });
 const result = spawnSync(
   process.execPath,
   [
-    path.join(repositoryRoot, "tools/support/github/build-napi-package.ts"),
+    path.join(repositoryRoot, ".x/support/github/build-napi-package.ts"),
     nativeDirectory,
-    path.join(repositoryRoot, "crates/vize_vitrine/Cargo.toml"),
-    "vize_vitrine",
+    path.join(repositoryRoot, "ffi/ffi/Cargo.toml"),
+    "vize_ffi",
     target,
   ],
   {

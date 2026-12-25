@@ -1,4 +1,4 @@
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 use super::{PugErrorCode, check_pug_fidelity, parse_pug_within};
 

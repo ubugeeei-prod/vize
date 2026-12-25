@@ -1,7 +1,7 @@
 use std::time::Instant;
 
 use serde_json::{Value, json};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use super::helper_abi::INSTALLS_MAX_AGE;
 use super::helper_abi_fixture::{InstalledSdk, Mode};
@@ -221,7 +221,7 @@ fn sdk_without_its_vue_peer_reports_the_installation_problem_and_recovers() {
     assert_eq!(diagnostics[0]["path"], json!([]));
     let message = diagnostics[0]["messageText"].as_str().unwrap();
     let package = sdk.package.canonicalize().unwrap();
-    let expected = vize_l0::cstr!(
+    let expected = vize_shared_lib::cstr!(
         "Cannot resolve vue from the installed Vize SDK at {}. Install vue alongside vize, or install vize in the project being checked. The Vize SDK declarations cannot be loaded safely from this installation.",
         package.display()
     );

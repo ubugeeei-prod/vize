@@ -42,8 +42,8 @@ and after fixing `selct()` to `select()`. Fixing the local template-ref key stil
 reporting an untyped member. The unresolved-import example intentionally keeps its missing import
 after fixing the property read. These distinctions matter when interpreting diagnostic counts.
 
-[Exact versions and all 20 combinations](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/vue-tsc-feature-audit-latest.json)
-are retained alongside the [pinned reference provider](https://github.com/ubugeeei-prod/vize/tree/main/tools/benchmarks/vue-tsc-current).
+[Exact versions and all 20 combinations](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/vue-tsc-feature-audit-latest.json)
+are retained alongside the [pinned reference provider](https://github.com/ubugeeei-prod/vize/tree/main/.x/benchmarks/vue-tsc-current).
 
 ### Changes in vue-tsc 3.4.0
 

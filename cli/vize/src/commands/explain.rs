@@ -3,7 +3,7 @@
 //!
 //! Every lint rule, compiler code, Canon type code, L3 invariant and cross-file
 //! code has a page, generated
-//! from the producer's own metadata, its [`RuleContract`](vize_l0::diag::RuleContract)
+//! from the producer's own metadata, its [`RuleContract`](vize_shared_lib::diag::RuleContract)
 //! and the diagnostic catalogue. The page list is that generation — never a
 //! hand-written table.
 
@@ -18,7 +18,7 @@ mod tests;
 use std::io::Write as _;
 
 use clap::Args;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use catalog::{LocaleCatalog, color_enabled, parse_locale};
 

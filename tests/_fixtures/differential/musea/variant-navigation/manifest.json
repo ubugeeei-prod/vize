@@ -1,7 +1,7 @@
 {
   "version": 1,
   "sourceBase": "9708be553d7dcf5ae3a546bde6061e5630be02ba",
-  "producer": "npm/builder/vite-musea/gallery/views/ComponentView.vue",
+  "producer": "gallery/adapters/vite-plugin/gallery/views/ComponentView.vue",
   "beforeSourceSha256": "0b1c2518b59848ad5988fd97b055ab6cdedc33b22a49c5d96507ec151eebf07c",
   "beforeScriptSha256": "2e30c7098da8d15432766b36a580534e18d4f9dfdf1a571aae46a107c232cdfc",
   "originalFailure": {

@@ -5,7 +5,7 @@ use crate::expr::ExprRef;
 use crate::file::NativeL2IrModelKind;
 use crate::lang::js::NativeModelInput;
 use crate::op::{Attribute, BindingContract, BindingOp, ModelOp, Namespace};
-use vize_l0::{Box, id::NodeId};
+use vize_shared_lib::{Box, id::NodeId};
 
 impl<'a> Builder<'a> {
     pub(in crate::artifact::builder) fn native_model(
@@ -63,7 +63,7 @@ impl<'a> Builder<'a> {
             Some(span),
         )?;
         check::expression(self.parts.source, id, ExprRef::Js(expression), span)?;
-        let mut attributes = vize_l0::Vec::new_in(&self.allocator);
+        let mut attributes = vize_shared_lib::Vec::new_in(&self.allocator);
         if let Some(modifier) = input
             .operand()
             .trim_span()

@@ -35,11 +35,11 @@
 //! # Example
 //!
 //! ```
-//! use vize_l0::analysis::{
+//! use vize_shared_lib::analysis::{
 //!     Demand, AnalysisConsumer, Analysis, AnalysisManager, AnalysisProducer, AnalysisRegistry, AnalysisTable,
 //!     AnalysisView, ProducerEntry,
 //! };
-//! use vize_l0::pass::AnalysisId;
+//! use vize_shared_lib::pass::AnalysisId;
 //!
 //! /// Stratum 0: the length of every word.
 //! struct Lengths;

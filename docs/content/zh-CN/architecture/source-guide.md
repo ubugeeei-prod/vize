@@ -21,8 +21,8 @@ Vize 将大多数产品行为保留在 Rust 工作区中，JavaScript 包充当
 | `npm/`    | 用于 Vite、Nuxt、编辑器扩展、Musea 集成和已发布的包包装器的 JavaScript 包      |
 | `docs/`   | 用户文档、架构说明、发行说明和文档站点主题                                     |
 | `tests/`  | 跨包装置、实际项目、工具测试和快照治理                                         |
-| `tools/benchmarks/scripts/`  | 性能比较脚本和 PR 基准预算执行                                                 |
-| `tools/`  | 不属于已发货产品的存储库自动化                                                 |
+| `.x/benchmarks/scripts/`  | 性能比较脚本和 PR 基准预算执行                                                 |
+| `.x/`  | 不属于已发货产品的存储库自动化                                                 |
 
 当更改跨越目录时，所有者通常是创建用户可见的层
 行为。例如，编译器输出更改属于 `crates/`，即使重现来自
@@ -34,12 +34,12 @@ npm 包测试。
 
 ```mermaid
 graph LR
-    Source[".vue source"] --> Armature["vize_armature<br/>tokenize and parse"]
-    Armature --> Relief["vize_relief<br/>AST and options"]
-    Relief --> Croquis["vize_croquis<br/>semantic analysis"]
+    Source[".vue source"] --> Armature["vize_parser<br/>tokenize and parse"]
+    Armature --> Relief["vize_ast<br/>AST and options"]
+    Relief --> Croquis["vize_semantic<br/>semantic analysis"]
     Croquis --> Atelier["atelier crates<br/>compile output"]
     Croquis --> Tools["patina / canon / maestro<br/>tool features"]
-    Atelier --> Vitrine["vize_vitrine<br/>NAPI and WASM"]
+    Atelier --> Vitrine["vize_ffi<br/>NAPI and WASM"]
     Vitrine --> Packages["npm packages"]
 ```
 
@@ -50,20 +50,20 @@ graph LR
 
 | 更改区域             | 从这里开始                             | 然后检查                                 |
 | -------------------- | -------------------------------------- | ---------------------------------------- |
-| 模板解析             | `crates/vize_armature/src/lib.rs`      | 解析器装置和预期的 AST 快照              |
-| AST 形状和编译器选项 | `crates/vize_relief/src/lib.rs`        | 下游编译器、lint 和格式化程序调用程序    |
-| 模板语义             | `crates/vize_croquis/src/lib.rs`       | 范围、绑定、反应性和虚拟 TypeScript 助手 |
-| 共享编译器行为       | `crates/vize_atelier_core/src/lib.rs`  | 后端特定工作室箱                         |
-| 客户端模板输出       | `crates/vize_atelier_dom/src/lib.rs`   | 生成的代码快照和运行时夹具测试           |
-| 蒸汽输出             | `crates/vize_atelier_vapor/src/lib.rs` | 特定于蒸汽的规则和现实世界的夹具输出     |
-| 固态继电器输出       | `crates/vize_atelier_ssr/src/lib.rs`   | SSR 快照、逃逸和水合行为                 |
-| 证监会编排           | `crates/vize_atelier_sfc/src/lib.rs`   | 脚本、模板、样式、HMR 和源映射路径       |
-| 皮棉规则             | `crates/vize_patina/src/lib.rs`        | 规则快照和本地化诊断                     |
-| 类型检查             | `crates/vize_canon/src/lib.rs`         | 生成虚拟TS和`corsa-bind`诊断             |
-| LSP 行为             | `crates/vize_maestro/src/lib.rs`       | 服务器处理程序、虚拟文档和编辑器冒烟测试 |
-| 格式化               | `crates/vize_glyph/src/lib.rs`         | 黄金格式快照                             |
-| 本机和 WASM 绑定     | `crates/vize_vitrine/src/lib.rs`       | npm 包包装器和生成的类型声明             |
-| CLI 行为             | `crates/vize/src/main.rs`              | 命令模块、快照和构建/检查/lint 集成测试  |
+| 模板解析             | `compiler/parser/src/lib.rs`      | 解析器装置和预期的 AST 快照              |
+| AST 形状和编译器选项 | `compiler/ast/src/lib.rs`        | 下游编译器、lint 和格式化程序调用程序    |
+| 模板语义             | `semantic/semantic/src/lib.rs`       | 范围、绑定、反应性和虚拟 TypeScript 助手 |
+| 共享编译器行为       | `compiler/legacy/atelier_core/src/lib.rs`  | 后端特定工作室箱                         |
+| 客户端模板输出       | `compiler/vdom/src/lib.rs`   | 生成的代码快照和运行时夹具测试           |
+| 蒸汽输出             | `compiler/vapor/src/lib.rs` | 特定于蒸汽的规则和现实世界的夹具输出     |
+| 固态继电器输出       | `compiler/ssr/src/lib.rs`   | SSR 快照、逃逸和水合行为                 |
+| 证监会编排           | `compiler/sfc/src/lib.rs`   | 脚本、模板、样式、HMR 和源映射路径       |
+| 皮棉规则             | `linter/linter/src/lib.rs`        | 规则快照和本地化诊断                     |
+| 类型检查             | `typechecker/typechecker/src/lib.rs`         | 生成虚拟TS和`corsa-bind`诊断             |
+| LSP 行为             | `language_tools/server/src/lib.rs`       | 服务器处理程序、虚拟文档和编辑器冒烟测试 |
+| 格式化               | `formatter/formatter/src/lib.rs`         | 黄金格式快照                             |
+| 本机和 WASM 绑定     | `ffi/ffi/src/lib.rs`       | npm 包包装器和生成的类型声明             |
+| CLI 行为             | `cli/vize/src/main.rs`              | 命令模块、快照和构建/检查/lint 集成测试  |
 
 更喜欢首先遵循公共板条箱入口点。许多板条箱都有紧凑型 `lib.rs` 模块，
 重新导出贡献者预期接触的内部模块。
@@ -72,11 +72,11 @@ graph LR
 
 |套餐 |源码入口|铁锈边界|
 | ------------------------ | | -------------------------------------------------------------------------- | -------------------------------------------------------- |
-| `@vizejs/vite-plugin` | `npm/builder/vite/src/index.ts` | `@vizejs/native` 至 `vize_vitrine` |
-| `@vizejs/nuxt` | `npm/framework/nuxt/src/index.ts` | Vite 插件选项和组件集成 |
-| `@vizejs/wasm` |围绕 `vize_vitrine` WASM 导出生成的包 | `crates/vize_vitrine/src/wasm` |
-| `@vizejs/vite-plugin-musea` | `npm/builder/vite-musea/src/index.ts` 及相关封装代码 | `vize_musea` 通过绑定公开的 API |
-| `oxlint-plugin-vize` | `npm/linter/oxlint/src/index.ts` | `vize_patina` 通过绑定进行诊断 |
+| `@vizejs/vite-plugin` | `builders/vite/src/index.ts` | `@vizejs/native` 至 `vize_ffi` |
+| `@vizejs/nuxt` | `builders/nuxt/src/index.ts` | Vite 插件选项和组件集成 |
+| `@vizejs/wasm` |围绕 `vize_ffi` WASM 导出生成的包 | `ffi/ffi/src/wasm` |
+| `@vizejs/vite-plugin-musea` | `gallery/adapters/vite-plugin/src/index.ts` 及相关封装代码 | `vize_gallery` 通过绑定公开的 API |
+| `oxlint-plugin-vize` | `linter/adapters/oxlint/src/index.ts` | `vize_linter` 通过绑定进行诊断 |
 
 使用包测试进行集成连接，但在 Rust 测试中保留语言语义。套餐
 层应该主要证明选项、虚拟模块、HMR 和本机调用是连接的。
@@ -117,7 +117,7 @@ vp run --workspace-root source:lengths
 正常包路径（`moon run --target native tools/moon/cmd/<name> -- <args>`），分享工具链
 已经构建了编译器，并被 `tests/tooling/*.test.ts` 套件覆盖
 它们通过 `moon run` 并断言完整的预期输出。根任务使用 `moonScript` 调用它们
-`tools/config/vite-plus/task-commands.ts` 中的助手，因此每个消费者都保持稳定的任务名称而不是
+`.x/config/vite-plus/task-commands.ts` 中的助手，因此每个消费者都保持稳定的任务名称而不是
 内联命令。
 
 好的 MoonBit 候选者是小、纯粹且依赖轻：参数解析、JSON 或文本
@@ -126,7 +126,7 @@ vp run --workspace-root source:lengths
 当 MoonBit 会增加摩擦而不是删除它时，在 Node (`.mjs`) 中保留一个脚本：
 
 - 它由其他 JavaScript 或 `node --test` 套件作为模块导入（例如
-  `tools/ci/commands/github/release-platforms.rs`），因此重写它会将一个源代码拆分为两种语言。
+  `.x/ci/commands/github/release-platforms.rs`），因此重写它会将一个源代码拆分为两种语言。
 - 这取决于 npm 生态系统（全局库、包工具、GitHub Action SDK）或
   仅节点 API，没有 MoonBit 等效项。
 - 它足够大或具有探索性，其行为尚未通过全输出测试来确定；不

@@ -12,13 +12,13 @@
     reason = "fixture helpers assert retained parser ownership by panicking"
 )]
 
-use vize_armature::{
+use vize_ast::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
+use vize_parser::{
     Parser,
     parser::{TemplateSyntax, TemplateSyntaxFacts},
 };
-use vize_croquis::drawer::{TemplateReferenceOwner, collect_template_references};
-use vize_l0::{Allocator, profiler::global_profiler};
-use vize_relief::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
+use vize_semantic::drawer::{TemplateReferenceOwner, collect_template_references};
+use vize_shared_lib::{Allocator, profiler::global_profiler};
 
 const SOURCE: &str = concat!(
     "<Panel v-slot=\"{ slot = fallback }\" :value=\"&#36;listeners\" ",
@@ -252,8 +252,8 @@ fn collection_keeps_original_owners_and_never_reenters_expression_parsing() {
     let (root, errors, facts) = Parser::with_options(
         &allocator,
         SOURCE,
-        vize_relief::options::ParserOptions {
-            dialect: vize_l0::config::VueVersion::V2,
+        vize_ast::options::ParserOptions {
+            dialect: vize_shared_lib::config::VueVersion::V2,
             ..Default::default()
         },
     )

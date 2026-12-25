@@ -26,5 +26,5 @@ Each command writes a self-contained preview under `dist/<builder>/index.html`. 
 any static file server. The package test builds esbuild and webpack concurrently and verifies both
 JavaScript and scoped CSS output, so the checked-in configurations stay executable.
 
-Vite has its own example in `npm/builder/vite/example`, while Rspack uses the dedicated example in
-`npm/builder/rspack/example` because its loader and HMR contracts differ from webpack.
+Vite has its own example in `builders/vite/example`, while Rspack uses the dedicated example in
+`builders/rspack/example` because its loader and HMR contracts differ from webpack.

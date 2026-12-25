@@ -14,7 +14,7 @@ interface Diagnostic {
   readonly relatedInformation?: readonly Diagnostic[];
 }
 
-const fromUi = createRequire(path.join(process.cwd(), "npm/ui/package.json"));
+const fromUi = createRequire(path.join(process.cwd(), "ui/ui/package.json"));
 const ts = process.env.VIZE_TYPESCRIPT_PACKAGE
   ? createRequire(process.env.VIZE_TYPESCRIPT_PACKAGE)("./lib/typescript.js")
   : fromUi("typescript");

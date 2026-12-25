@@ -3,7 +3,7 @@
  * one text edit in a real misskey or n8n component with the one diagnostic it
  * must produce. A mutated run must report every plant exactly once at its
  * position and code, and report every other diagnostic as the unmutated run
- * of the same build does. The sets live in tools/benchmarks/typecheck-corpora
+ * of the same build does. The sets live in .x/benchmarks/typecheck-corpora
  * and are pinned to the corpus revisions the lane checks out.
  */
 

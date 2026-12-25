@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 
 use sha2::Digest as _;
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 
 use super::{TSGO_ENV, check_project, install_mapper_manifest, output_text, workspace_root};
 
@@ -39,11 +39,12 @@ fn project(suffix: &str, newline: &str) -> tempfile::TempDir {
     )
     .unwrap();
     for name in ["App", "Child", "Setup"] {
-        let source = fixture(&vize_l0::cstr!("{name}{suffix}.vue.txt")).replace('\n', newline);
+        let source =
+            fixture(&vize_shared_lib::cstr!("{name}{suffix}.vue.txt")).replace('\n', newline);
         std::fs::write(
             project
                 .path()
-                .join(vize_l0::cstr!("src/{name}.vue").as_str()),
+                .join(vize_shared_lib::cstr!("src/{name}.vue").as_str()),
             source,
         )
         .unwrap();
@@ -72,7 +73,7 @@ fn install_vue27(modules: &Path) {
             sha2::Sha256::digest(&bytes)
                 .iter()
                 .fold(CompactString::default(), |mut hex, byte| {
-                    hex.push_str(&vize_l0::cstr!("{byte:02x}"));
+                    hex.push_str(&vize_shared_lib::cstr!("{byte:02x}"));
                     hex
                 });
         assert_eq!(digest, file["sha256"].as_str().unwrap(), "{path}");

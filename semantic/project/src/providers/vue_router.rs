@@ -34,8 +34,8 @@ pub use path::{RouteParam, join_route_path, parse_route_params};
 pub use typing::{RouteDiagnostic, RouteTyping};
 
 use vize_carton::{CompactString, FxHashMap, Span};
-use vize_l0::analysis::{Analysis, AnalysisProducer, AnalysisTable, AnalysisView, Demand};
-use vize_l0::pass::AnalysisId;
+use vize_shared_lib::analysis::{Analysis, AnalysisProducer, AnalysisTable, AnalysisView, Demand};
+use vize_shared_lib::pass::AnalysisId;
 
 use super::{AmbientInput, ModuleId, ProjectSources, Provider, ids};
 

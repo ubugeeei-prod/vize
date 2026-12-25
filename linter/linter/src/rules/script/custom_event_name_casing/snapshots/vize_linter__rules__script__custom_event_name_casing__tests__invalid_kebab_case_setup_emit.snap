@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/script/custom_event_name_casing/tests.rs
+source: linter/linter/src/rules/script/custom_event_name_casing/tests.rs
 expression: result.diagnostics
 ---
 [

@@ -5,8 +5,8 @@
 //! source budget.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::id::NodeId;
-use vize_l2::op::{ElementOp, ForOp, IfOp};
+use vize_ir_l2::op::{ElementOp, ForOp, IfOp};
+use vize_shared_lib::id::NodeId;
 
 use super::{EmitCx, EmitError, vfor, vfor_item, vif, vnode};
 

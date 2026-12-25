@@ -7,7 +7,7 @@ import { test } from "node:test";
 import {
   nativeHistoryReceipt,
   validateNativeHistoryBuild,
-} from "../../npm/native/scripts/formatter-history-build.mts";
+} from "../../ffi/node/scripts/formatter-history-build.mts";
 import {
   captureWholeValue,
   domConsumer,
@@ -22,7 +22,7 @@ import {
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 function nativeProvider() {
-  const directory = path.join(root, "npm/native");
+  const directory = path.join(root, "ffi/node");
   const receiptBytes = fs.readFileSync(nativeHistoryReceipt(directory));
   const receipt: unknown = JSON.parse(receiptBytes.toString("utf8"));
   validateNativeHistoryBuild(directory, receipt);

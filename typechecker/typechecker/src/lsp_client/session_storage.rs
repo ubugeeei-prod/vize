@@ -7,7 +7,7 @@ use std::{
     path::{Component, Path, PathBuf},
     sync::atomic::{AtomicBool, Ordering},
 };
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 pub(super) struct SessionStorage {
     root: PathBuf,

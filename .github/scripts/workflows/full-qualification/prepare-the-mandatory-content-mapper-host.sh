@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/.github/scripts/workflows/full-qualification/prepare-the-mandatory-content-mapper-host.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.github/scripts/workflows/full-qualification/prepare-the-mandatory-content-mapper-host.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set -euo pipefail
 provider="$RUNNER_TEMP/mq-content-mapper-host"
 proof="$RUNNER_TEMP/mq-content-mapper-host-proof"
 env -u GH_TOKEN -u GITHUB_TOKEN -u NODE_AUTH_TOKEN -u NPM_TOKEN -u NODE_OPTIONS -u NODE_PATH \
-  node tools/support/release/type-admission-mapper-host.ts "$provider" "$proof"
+  node .x/support/release/type-admission-mapper-host.ts "$provider" "$proof"
 runtime="$provider/node_modules/@typescript/typescript-linux-x64/lib/tsc"
 test -x "$runtime"
 # Projection parity, memo and adjacent-attribute cases use this qualified published beta.

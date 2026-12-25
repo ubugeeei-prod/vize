@@ -108,7 +108,7 @@ mod tests {
                 assert!(std::panic::catch_unwind(|| inverse(&changed, entry)).is_err());
             }
         }
-        let physical = vize_canon::virtual_ts::SHARED_PREAMBLE_DTS;
+        let physical = vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS;
         let canon_predecessor = super::super::canon_leftovers::preamble_before(physical);
         let previous = inverse(&canon_predecessor, &record["preamble"]);
         assert_eq!(preamble_before(physical), previous);

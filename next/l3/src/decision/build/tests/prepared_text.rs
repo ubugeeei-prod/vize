@@ -1,14 +1,14 @@
 //! New source custody cannot bypass any existing original native entry.
 use crate::decision::{DecisionBuildError as Error, policy::TargetPolicy, ssr, template, vapor};
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
 };
-use vize_l2::lang::js::{NativeTemplateL2Ir, NativeTemplateOwner};
+use vize_ir_l2::lang::js::{NativeTemplateL2Ir, NativeTemplateOwner};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
+};
 type Test = Result<(), &'static str>;
 fn check(value: bool) -> Test {
     if value {

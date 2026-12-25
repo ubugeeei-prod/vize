@@ -7,10 +7,10 @@
 
 use alloc::vec::Vec;
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::{Fingerprint, digest};
-use vize_l0::analysis::ids::{COMPONENT_USAGES, PROVIDE_INJECT};
+use vize_shared_lib::analysis::ids::{COMPONENT_USAGES, PROVIDE_INJECT};
 
 const DOMAIN: &[u8] = b"vize.global-summary.v2\0";
 

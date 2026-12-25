@@ -113,7 +113,7 @@ fn a_kept_cache_follows_added_renamed_and_deleted_components() {
         return;
     };
     let directory = tempfile::tempdir().unwrap();
-    let root = vize_l0::path::canonicalize_non_verbatim(directory.path()).join("work");
+    let root = vize_shared_lib::path::canonicalize_non_verbatim(directory.path()).join("work");
     let caches = tempfile::tempdir().unwrap();
     let kept = caches.path().join("kept");
     fs::create_dir_all(&kept).unwrap();
@@ -166,7 +166,7 @@ fn a_package_that_imports_itself_by_name_keeps_one_identity() {
         return;
     };
     let directory = tempfile::tempdir().unwrap();
-    let root = vize_l0::path::canonicalize_non_verbatim(directory.path()).join("work");
+    let root = vize_shared_lib::path::canonicalize_non_verbatim(directory.path()).join("work");
     let cache = tempfile::tempdir().unwrap();
     workspace(&root);
     write(

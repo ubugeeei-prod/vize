@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { nativeProjectSource } from "../../npm/builder/vite/src/plugin/host-config-source.ts";
-import { projectViteConfigSource } from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
+import { nativeProjectSource } from "../../builders/vite/src/plugin/host-config-source.ts";
+import { projectViteConfigSource } from "../../shared/carton/src/config/loader/vite-runtime.mjs";
 import { elkSetupSfcViteConfig } from "../_fixtures/differential/config/nuxt-elk-host-options/resolved-vite-config.ts";
 
 void test("Elk setupSFC host options project in development and both build environments", async () => {

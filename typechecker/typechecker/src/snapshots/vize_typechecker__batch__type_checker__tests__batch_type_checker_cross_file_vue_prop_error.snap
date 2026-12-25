@@ -1,5 +1,5 @@
 ---
-source: crates/vize_canon/src/batch/type_checker/tests.rs
+source: typechecker/typechecker/src/batch/type_checker/tests.rs
 assertion_line: 1217
 expression: snapshot
 ---

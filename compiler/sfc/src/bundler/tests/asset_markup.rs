@@ -1,7 +1,7 @@
 //! Only real template elements own asset URLs (#10761).
 
 use super::*;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 fn urls(template: &str) -> Vec<String> {
     let source = ["<template>", template, "</template>"].concat();

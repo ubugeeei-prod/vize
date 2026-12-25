@@ -23,7 +23,7 @@ pub use decision::{
     build_dom_file_decisions,
 };
 pub use lower::{Lowered, lower};
-pub use vize_l3::jsx::{JsxAnalysis, RejectedJsxAnalysis, build_jsx_decisions};
+pub use vize_ir_l3::jsx::{JsxAnalysis, RejectedJsxAnalysis, build_jsx_decisions};
 
 #[cfg(feature = "graph-queries")]
 mod graph;

@@ -27,7 +27,7 @@ use crate::markup::{
     MarkupBindingKind, MarkupContext, MarkupElement, MarkupElementKind, MarkupRule, MarkupTraversal,
 };
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::{ElementNode, ElementType, ExpressionNode, PropNode};
+use vize_ast::{ElementNode, ElementType, ExpressionNode, PropNode};
 
 use super::helpers::{get_required_aria_props, get_static_or_bound_literal_attribute_value};
 use super::markup_helpers::{

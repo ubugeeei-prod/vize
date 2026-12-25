@@ -48,7 +48,7 @@ const test = spawnSync(
   [
     "test",
     "-p",
-    "vize_canon",
+    "vize_typechecker",
     "--lib",
     "official_sdk_reports_error_repair_and_scoped_neighbor_with_the_same_owned_snapshot",
     "--",

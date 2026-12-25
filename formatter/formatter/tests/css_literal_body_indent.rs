@@ -1,5 +1,5 @@
 use lightningcss::stylesheet::{ParserOptions, PrinterOptions, StyleSheet};
-use vize_glyph::{EndOfLine, FormatOptions, format_sfc};
+use vize_formatter::{EndOfLine, FormatOptions, format_sfc};
 
 const SOURCE: &str = "<style>\na {\n  content: \"a\\\nb\";\n}\n</style>\n";
 const EXPECTED: &str = "<style>\n  a {\n    content: \"a\\\nb\";\n  }\n</style>\n";
@@ -23,7 +23,7 @@ fn indented() -> FormatOptions {
     }
 }
 
-fn minified_body(source: &str) -> vize_l0::String {
+fn minified_body(source: &str) -> vize_shared_lib::String {
     let (_, rest) = source.split_once('>').unwrap();
     let (body, _) = rest.rsplit_once("</style>").unwrap();
     StyleSheet::parse(body, ParserOptions::default())
@@ -78,13 +78,13 @@ fn authored_multiline_custom_values_keep_their_relative_indentation() {
 
 #[test]
 fn declined_css_keeps_literal_bytes_with_either_indentation_option() {
-    let depth = vize_l1::css::nesting::MAX_CSS_NESTING_DEPTH + 1;
+    let depth = vize_ir_l1::css::nesting::MAX_CSS_NESTING_DEPTH + 1;
     let opening = "(".repeat(depth);
     let closing = ")".repeat(depth);
-    let source = vize_l0::cstr!(
+    let source = vize_shared_lib::cstr!(
         "<style>\n  a {{\n    content: \"a\\\n    b\";\n    --deep: {opening}0{closing};\n  }}\n</style>\n"
     );
-    let expected = vize_l0::cstr!(
+    let expected = vize_shared_lib::cstr!(
         "<style>\na {{\n  content: \"a\\\n    b\";\n  --deep: {opening}0{closing};\n}}\n</style>\n"
     );
     check(&source, &source, &indented());
@@ -99,7 +99,7 @@ fn indentation_disabled_keeps_the_same_literal_value_and_fixed_point() {
 #[test]
 fn css_and_postcss_languages_use_the_same_token_ownership() {
     for lang in ["css", "postcss"] {
-        let opening = vize_l0::cstr!("<style lang=\"{lang}\">");
+        let opening = vize_shared_lib::cstr!("<style lang=\"{lang}\">");
         let source = SOURCE.replacen("<style>", &opening, 1);
         let expected = EXPECTED.replacen("<style>", &opening, 1);
         check(&source, &expected, &indented());

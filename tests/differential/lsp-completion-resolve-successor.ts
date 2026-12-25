@@ -15,13 +15,13 @@ const cases: Record<
   { caseSha256: string; expectedSha256: string; semanticSha256: string; count: number }
 > = {
   "lsp/regression/component-member-completion-12581": {
-    caseSha256: "3fd6b1169cc16d627eb4369740f4b8e8ab52267e398d801b4792ef3407123521",
+    caseSha256: "99faca6673ea74992448655fc9be753530c08b58b36de8cc312cd01c4c247699",
     expectedSha256: "1bbd8af6d9cec91d1a6e2696eaa65674825edc0e1756738fec4f50f927110a93",
     semanticSha256: "d6417c8a9838ca0bb6ccfe9b3e9be96c34d0562e6c1eb485b90f04e3076f95fe",
     count: 30,
   },
   "lsp/regression/template-string-literal-completion": {
-    caseSha256: "7d52e21784becebdcc1bb8c1c5c6c4b8a74490e7afcd8d775ca5638a64245539",
+    caseSha256: "b5dbf4c331e452bc90d687f5271d51897e562ba04413110d9905cf1132adc904",
     expectedSha256: "07a4173f5155c3ccb1be0ba81dec97951d7c8aac4d555c342f5aa48826999a5e",
     semanticSha256: "102b304fdab4936a7d6d0a84e736c35d573a226b3a5a8ffd7002230fa6ee60fb",
     count: 2,

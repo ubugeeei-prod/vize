@@ -29,7 +29,7 @@ export function rustString(literal: string): string {
  * `@vizejs/locale-<code>`): the text of every key in those locales. */
 export function localizedCatalogs(): Record<"ja" | "zh", Record<string, string>> {
   const catalog = (code: string): Record<string, string> =>
-    JSON.parse(read("crates", "vize_carton", "src", "i18n", `${code}.json`));
+    JSON.parse(read("shared", "carton", "src", "i18n", `${code}.json`));
   return { ja: catalog("ja"), zh: catalog("zh") };
 }
 
@@ -72,7 +72,7 @@ export function catalogEntries(): Array<[string, Entry]> {
     "i18n_croquis_more.rs",
     "i18n_croquis_rest.rs",
     "i18n_croquis_last.rs",
-  ].flatMap((file) => parseEntries(read("crates", "vize_carton", "src", file), catalogs));
+  ].flatMap((file) => parseEntries(read("shared", "carton", "src", file), catalogs));
 }
 
 /** Every translation shipped by the older sources: `i18n/en.json` and the
@@ -81,7 +81,7 @@ export function catalogEntries(): Array<[string, Entry]> {
 export function legacyTranslations(): Map<string, Partial<Entry>> {
   const catalogs = localizedCatalogs();
   const merged = new Map<string, Partial<Entry>>();
-  const english = JSON.parse(read("crates", "vize_carton", "src", "i18n", "en.json"));
+  const english = JSON.parse(read("shared", "carton", "src", "i18n", "en.json"));
   for (const [key, en] of Object.entries(english as Record<string, string>)) {
     const entry: Partial<Entry> = { en };
     if (key in catalogs.ja) entry.ja = catalogs.ja[key];
@@ -93,7 +93,7 @@ export function legacyTranslations(): Map<string, Partial<Entry>> {
     "i18n_supplemental_extra.rs",
     "i18n_supplemental_extra2.rs",
   ]) {
-    for (const [key, entry] of parseEntries(read("crates", "vize_carton", "src", file), catalogs)) {
+    for (const [key, entry] of parseEntries(read("shared", "carton", "src", file), catalogs)) {
       merged.set(key, entry);
     }
   }
@@ -154,7 +154,7 @@ export function parseRuleDescriptions(source: string): Array<[string, string]> {
 /** Every lint rule's name and `RuleMeta`-family English description. */
 export function parseRules(): Map<string, string> {
   const rules = new Map<string, string>();
-  for (const file of rustFiles(path.join("crates", "vize_patina", "src", "rules")).sort()) {
+  for (const file of rustFiles(path.join("linter", "linter", "src", "rules")).sort()) {
     for (const [name, description] of parseRuleDescriptions(read(file)))
       rules.set(name, description);
   }
@@ -295,10 +295,10 @@ export interface CompilerCodes {
   messages: Map<string, string>;
 }
 
-/** `vize_relief::ErrorCode`: variants, `ALL`, `code()` and `message()`. */
+/** `vize_ast::ErrorCode`: variants, `ALL`, `code()` and `message()`. */
 export function parseCompilerCodes(): CompilerCodes {
-  const errors = read("davinci", "vize_l0", "src", "compiler_error.rs");
-  const codes = read("davinci", "vize_l0", "src", "compiler_error", "codes.rs");
+  const errors = read("shared", "shared_lib", "src", "compiler_error.rs");
+  const codes = read("shared", "shared_lib", "src", "compiler_error", "codes.rs");
   const variants = [...block(errors, "pub enum ErrorCode").matchAll(/^\s*(\w+) = \d+,$/gmu)].map(
     (match) => match[1],
   );

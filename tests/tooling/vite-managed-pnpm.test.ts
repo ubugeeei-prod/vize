@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { viteManagedPnpmImage } from "../../tools/support/compat/package-managers/vite-managed-pnpm.ts";
+import { viteManagedPnpmImage } from "../../.x/support/compat/package-managers/vite-managed-pnpm.ts";
 
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), "vize-managed-pnpm-refusal-"));

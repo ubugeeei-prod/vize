@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/script/require_function_return_type.rs
+source: linter/linter/src/rules/script/require_function_return_type.rs
 expression: result.diagnostics
 ---
 [

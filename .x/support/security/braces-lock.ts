@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { protectedBracesModule } from "./braces-consumers.ts";
 
 export const bracesAdvisoryId = "GHSA-vfj7-8cjw-p6xm";
-export const bracesPatchPath = "patches/braces@3.0.3.patch";
+export const bracesPatchPath = ".x/upstream/patches/braces@3.0.3.patch";
 export const bracesPatchHash = "4164fc10a66e95450b372dda14add9e336b8daa6ef49d472caed0f6d9bc28d74";
 const integrity =
   "sha512-yQbXgO/OSZVD2IsiLlro+7Hf6Q18EJrKSEsdoMzKePKXct3gvD8oLcOQdIzGupr5Fj+EDe8gO/lxc1BzfMpxvA==";

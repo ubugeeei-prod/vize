@@ -100,7 +100,7 @@ impl UriSnapshotCache {
     }
 
     pub(super) fn stripe_index(&self, uri: &Url) -> usize {
-        (vize_l0::hash::hash_str(uri.as_str()) as usize) & (MUTATION_STRIPES - 1)
+        (vize_shared_lib::hash::hash_str(uri.as_str()) as usize) & (MUTATION_STRIPES - 1)
     }
 
     fn stripe(&self, index: usize) -> &Mutex<()> {

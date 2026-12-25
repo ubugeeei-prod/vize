@@ -8,13 +8,13 @@ import {
   rustFeatureRow,
   rustFeatureRows,
   selectRustFeatureRows,
-} from "../../tools/support/ci/rust-feature-tests.ts";
+} from "../../.x/support/ci/rust-feature-tests.ts";
 import {
   RUST_FEATURE_BATCH_SECONDS,
   rustFeatureBatches,
   rustFeatureJobRows,
   rustFeatureRowSeconds,
-} from "../../tools/support/ci/rust-feature-batches.ts";
+} from "../../.x/support/ci/rust-feature-batches.ts";
 
 const root = new URL("../../", import.meta.url);
 const workspaceMembers = /^members = \[([^\]]*)\]/mu
@@ -49,10 +49,10 @@ test("commands are locked, use the CI profile unless they name one, and deny Cli
   assert.deepEqual(
     rustFeatureCommands({
       id: "example",
-      packages: ["vize_l0"],
+      packages: ["vize_shared_lib"],
       commands: [
-        "clippy -p vize_l0 --features a --lib --no-deps",
-        "test -p vize_l0 --features a --test t -- --test-threads=1",
+        "clippy -p vize_shared_lib --features a --lib --no-deps",
+        "test -p vize_shared_lib --features a --test t -- --test-threads=1",
         "test --profile ci-opt --manifest-path other/Cargo.toml",
       ],
     }),
@@ -63,7 +63,7 @@ test("commands are locked, use the CI profile unless they name one, and deny Cli
         "--profile",
         "ci",
         "-p",
-        "vize_l0",
+        "vize_shared_lib",
         "--features",
         "a",
         "--lib",
@@ -78,7 +78,7 @@ test("commands are locked, use the CI profile unless they name one, and deny Cli
         "--profile",
         "ci",
         "-p",
-        "vize_l0",
+        "vize_shared_lib",
         "--features",
         "a",
         "--test",
@@ -103,8 +103,10 @@ test("changes select the rows whose crates they affect", () => {
     assert.deepEqual(rows([input], []), every, `${input} runs every row`);
   assert.deepEqual(rows(["docs/guide.md"], undefined), []);
   assert.deepEqual(selectRustFeatureRows(["docs/guide.md"], undefined).include, []);
-  assert.deepEqual(rows(["crates/vize_musea/src/lib.rs"], ["vize_musea"]), ["art-sources"]);
-  assert.ok(rows(["davinci/vize_l0/src/lib.rs"], ["vize_l0"]).includes("profile-allocations"));
+  assert.deepEqual(rows(["gallery/gallery/src/lib.rs"], ["vize_gallery"]), ["art-sources"]);
+  assert.ok(
+    rows(["shared/shared_lib/src/lib.rs"], ["vize_shared_lib"]).includes("profile-allocations"),
+  );
 });
 
 test("lane inputs name files that exist", () => {

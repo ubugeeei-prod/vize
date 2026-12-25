@@ -2,7 +2,7 @@
 //!
 //! Transforms v-bind (: shorthand) directives for dynamic props.
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use crate::lane::TransformContext;
 use crate::{DirectiveNode, ExpressionNode, RuntimeHelper};
@@ -84,7 +84,7 @@ pub fn is_dynamic_binding(dir: &DirectiveNode<'_>) -> bool {
 }
 
 // Re-export camelize from L0.
-pub use vize_l0::camelize;
+pub use vize_shared_lib::camelize;
 
 #[cfg(test)]
 mod tests {

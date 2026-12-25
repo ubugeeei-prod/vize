@@ -3,10 +3,10 @@
 
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
-use vize_croquis_cf::{
+use vize_semantic_project::{
     CrossFileAnalyzer, CrossFileDiagnosticKind, CrossFileOptions, NuxtRenderDirs,
 };
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::super::super::sfc::analyze_sfc_for_cross_file;
 use super::super::admit_with_environment;

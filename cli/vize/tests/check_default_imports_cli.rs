@@ -9,7 +9,7 @@ mod workspace_package_vue_exports;
 
 use std::{path::Path, process::Command};
 
-use {vize_carton::path::canonicalize_non_verbatim, vize_l0::cstr};
+use {vize_carton::path::canonicalize_non_verbatim, vize_shared_lib::cstr};
 
 #[test]
 fn default_check_reports_diagnostics_from_imports_outside_tsconfig_include() {

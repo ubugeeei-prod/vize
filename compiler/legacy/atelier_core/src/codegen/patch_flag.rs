@@ -13,7 +13,7 @@ use super::context::CodegenContext;
 use super::helpers::camelize;
 use crate::options::{BindingMetadata, BindingType};
 use crate::{DirectiveNode, ElementNode, ElementType, ExpressionNode, PropNode, TemplateChildNode};
-use vize_l0::{String, ToCompactString, is_builtin_directive};
+use vize_shared_lib::{String, ToCompactString, is_builtin_directive};
 
 /// Check if an event handler references a constant binding (SetupConst or LiteralConst)
 fn is_const_handler(expr: &ExpressionNode<'_>, bindings: Option<&BindingMetadata>) -> bool {

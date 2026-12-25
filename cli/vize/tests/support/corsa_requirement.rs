@@ -23,7 +23,7 @@ impl CorsaPathValue for String {
     }
 }
 
-impl CorsaPathValue for vize_l0::String {
+impl CorsaPathValue for vize_shared_lib::String {
     fn from_corsa_path(path: PathBuf) -> Self {
         path.display().to_string().into()
     }

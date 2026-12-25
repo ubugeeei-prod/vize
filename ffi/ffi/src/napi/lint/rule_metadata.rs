@@ -1,8 +1,8 @@
-use vize_l0::FxHashSet;
-use vize_patina::{
+use vize_linter::{
     LintPreset, RuleCategory, RuleRegistry, Severity, builtin_css_rules, builtin_musea_rules,
     builtin_script_rules,
 };
+use vize_shared_lib::FxHashSet;
 
 pub(super) struct PatinaRuleMetaNapi<'a> {
     pub(super) name: &'a str,

@@ -180,7 +180,7 @@ fn jsx_hosts_use_the_standalone_editor_dispatcher() {
         for second in ["s", "S"] {
             for third in ["x", "X"] {
                 for prefix in ["", "/projects/雪🌱", "/projects/many.dots/App.vue"] {
-                    let path = vize_l0::cstr!("{prefix}.{first}{second}{third}");
+                    let path = vize_shared_lib::cstr!("{prefix}.{first}{second}{third}");
                     assert!(crate::utils::is_jsx_path(&path));
                 }
             }
@@ -205,7 +205,7 @@ fn jsx_hosts_use_the_standalone_editor_dispatcher() {
     let cache = SourceSnapshotCache::default();
     let text = "<script setup>import './leaf';</script>";
     for (name, standalone) in [(".JsX", true), ("Leaf.tSX", true), ("Leaf.tsx.vue", false)] {
-        let uri = Url::parse(&vize_l0::cstr!("file:///projects/{name}")).unwrap();
+        let uri = Url::parse(&vize_shared_lib::cstr!("file:///projects/{name}")).unwrap();
         state
             .documents
             .open(uri.clone(), text.into(), 1, "vue".into());

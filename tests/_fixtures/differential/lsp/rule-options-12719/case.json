@@ -4,7 +4,7 @@
   "provenance": {
     "fixCommit": "4fc7b33aeba97b769dd0e51ef0e55dc442fecb8a",
     "issue": 12719,
-    "witnessPath": "crates/vize_maestro/src/ide/diagnostics/linter_options.rs",
+    "witnessPath": "language_tools/server/src/ide/diagnostics/linter_options.rs",
     "witnessTest": "lsp_custom_macro_order_reaches_the_configured_rule",
     "inputOrigin": "same authored SFC bytes as lsp/fix-history/folding-multi-block",
     "contractOrigin": "folding is the structural control for the shared linter.ruleOptions path"

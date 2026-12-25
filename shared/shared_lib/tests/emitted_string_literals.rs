@@ -3,7 +3,7 @@ use std::{
     io::{BufWriter, Write},
 };
 
-use vize_l0::{String, cstr, js_string::push_js_string_literal};
+use vize_shared_lib::{String, cstr, js_string::push_js_string_literal};
 
 #[test]
 fn all_scalar_values_and_escape_boundaries() {

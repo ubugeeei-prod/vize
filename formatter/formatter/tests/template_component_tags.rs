@@ -1,4 +1,4 @@
-use vize_glyph::{FormatOptions, format_template};
+use vize_formatter::{FormatOptions, format_template};
 
 #[test]
 fn dotted_component_tags_are_preserved() {

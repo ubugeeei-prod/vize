@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/src/vite_plugin/hmr.rs
+source: compiler/sfc/src/vite_plugin/hmr.rs
 expression: "generate_hmr_code(\"abc123\", \"template-only\")"
 ---
 

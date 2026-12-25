@@ -1,4 +1,4 @@
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcParseOptions, compile_sfc,
     css::{CssCompileOptions, compile_css},
     parse_sfc,

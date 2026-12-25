@@ -4,7 +4,7 @@ use super::super::{
 };
 use serde_json::json;
 use std::path::PathBuf;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 const ORIGINAL: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),

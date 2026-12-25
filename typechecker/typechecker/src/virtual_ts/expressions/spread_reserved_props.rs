@@ -17,7 +17,7 @@ use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 use references::ReferenceCollector;
 use vize_carton::{FxHashSet, String, append};
-use vize_croquis::{ScopeChain, ScopeId};
+use vize_semantic::{ScopeChain, ScopeId};
 
 const PARSE_PREFIX: &str = "const __vize_spread = (";
 const PARSE_SUFFIX: &str = ");";

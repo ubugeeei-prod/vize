@@ -13,9 +13,9 @@ import {
   readDir,
   replaceEvery,
   replaceFirst,
-} from "../../tools/support/release/command_runtime.ts";
-import { ioErrorMessage, spawnErrorText } from "../../tools/support/release/command_io.ts";
-import { bumpVersion } from "../../tools/support/release/release/versions.ts";
+} from "../../.x/support/release/command_runtime.ts";
+import { ioErrorMessage, spawnErrorText } from "../../.x/support/release/command_io.ts";
+import { bumpVersion } from "../../.x/support/release/release/versions.ts";
 import { runReleaseCommand } from "./support/release-command.ts";
 
 test("integers follow the original sign, prefix, underscore and 32-bit grammar", () => {
@@ -106,10 +106,7 @@ test("directory reads keep raw entries and report opendir failures like the orig
     fs.writeFileSync(path.join(root, "b"), "");
     fs.mkdirSync(path.join(root, "a"));
     assert.deepEqual(readDir(root).sort(), ["a", "b"]);
-    const runtime = path.join(
-      import.meta.dirname,
-      "../../tools/support/release/command_runtime.ts",
-    );
+    const runtime = path.join(import.meta.dirname, "../../.x/support/release/command_runtime.ts");
     const missing = spawnSync(
       process.execPath,
       [toolingProgram("release/read-missing-release-directory.js"), runtime],

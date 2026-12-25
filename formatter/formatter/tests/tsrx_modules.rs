@@ -9,9 +9,9 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_glyph::{EndOfLine, FormatError, FormatOptions, format_tsrx};
-use vize_l0::Allocator;
-use vize_l1::markup::tsrx;
+use vize_formatter::{EndOfLine, FormatError, FormatOptions, format_tsrx};
+use vize_ir_l1::markup::tsrx;
+use vize_shared_lib::Allocator;
 
 fn corpus(directory: &str) -> Vec<PathBuf> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/_fixtures/tsrx");
@@ -27,7 +27,7 @@ fn corpus(directory: &str) -> Vec<PathBuf> {
     files
 }
 
-fn format(source: &str) -> Result<vize_l0::String, FormatError> {
+fn format(source: &str) -> Result<vize_shared_lib::String, FormatError> {
     format_tsrx(
         source,
         &FormatOptions::default(),
@@ -42,7 +42,7 @@ fn assert_clean(source: &str) {
     assert!(module.is_clean(), "formatted output must parse:\n{source}");
 }
 
-fn assert_formats(name: &str, source: &str) -> vize_l0::String {
+fn assert_formats(name: &str, source: &str) -> vize_shared_lib::String {
     let formatted = format(source).unwrap_or_else(|error| panic!("{name}: {error}"));
     assert_clean(&formatted);
     let again = format(&formatted).unwrap_or_else(|error| panic!("{name} repeat: {error}"));

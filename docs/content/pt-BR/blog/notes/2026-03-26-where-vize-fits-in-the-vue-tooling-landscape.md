@@ -60,7 +60,7 @@ Sua ambição é ampla:
 
 Essa amplitude é o que diferencia a Vize da maioria dos projetos nesta comparação. Não é apenas uma integração com editores, nem apenas um verificador de tipos, nem apenas um plugin de bundler. Está tentando ser uma cadeia de ferramentas coerente nativa do Vue, com um centro arquitetônico.
 
-É também por isso que a recente orientação de verificação de tipos é importante. A Vize não está apenas tentando "fazer `vue-tsc` mais rápido." A direção atual é manter a geração de arquivos virtuais conscientes do Vue, o mapeamento de diagnósticos e as informações voltadas para editores dentro de `vize_canon`, com sessões nativas de projeto alimentadas por [`corsa-bind`](https://github.com/ubugeeei/corsa-bind).
+É também por isso que a recente orientação de verificação de tipos é importante. A Vize não está apenas tentando "fazer `vue-tsc` mais rápido." A direção atual é manter a geração de arquivos virtuais conscientes do Vue, o mapeamento de diagnósticos e as informações voltadas para editores dentro de `vize_typechecker`, com sessões nativas de projeto alimentadas por [`corsa-bind`](https://github.com/ubugeeei/corsa-bind).
 
 ## Como a Vize está se aproximando da `tsgo`
 
@@ -71,9 +71,9 @@ Esse enquadramento é muito próximo de como a Vize está abordando `tsgo`.
 Vize não está tentando transformar `tsgo` em toda a história do produto, nem tratando como uma CLI one-shot que é reexecutada para cada longa. A direção está mais próxima de tratar o processamento do TypeScript como um serviço nativo reutilizável dentro de uma cadeia de ferramentas mais ampla do Vue:
 
 - `vize check` materializa um projeto virtual TypeScript compatível com o Vue, abre uma sessão de projeto Corsa e solicita diagnósticos em lote.
-- `vize_maestro` pode manter uma ponte Corsa para passar o curso, completar, definir, referenciar e renomear quando a verificação nativa de tipos estiver ativada.
-- `vize_patina` usa sessões nativas preguiçosas de Corsa para regras de lint conscientes de tipos, sondando apenas os tipos necessários em vez de reconstruir tudo em uma pilha hospedada em JavaScript.
-- `vize_canon` mantém a propriedade da geração de arquivos virtuais específicos do Vue e do mapeamento de código-fonte, enquanto `corsa-bind` e `tsgo` respondem às perguntas do lado do TypeScript.
+- `vize_language_server` pode manter uma ponte Corsa para passar o curso, completar, definir, referenciar e renomear quando a verificação nativa de tipos estiver ativada.
+- `vize_linter` usa sessões nativas preguiçosas de Corsa para regras de lint conscientes de tipos, sondando apenas os tipos necessários em vez de reconstruir tudo em uma pilha hospedada em JavaScript.
+- `vize_typechecker` mantém a propriedade da geração de arquivos virtuais específicos do Vue e do mapeamento de código-fonte, enquanto `corsa-bind` e `tsgo` respondem às perguntas do lado do TypeScript.
 
 Então, a `tsgo` história da Vize não é apenas "trocar `vue-tsc` por um binário mais rápido." É mais próximo de construir uma camada de controle nativa do Vue em torno de um processador TypeScript residente, e depois reutilizar essa camada em checagens em lote, recursos do editor e linting consciente de tipos.
 
@@ -127,7 +127,7 @@ Vize está tentando possuir uma fatia muito maior da cadeia de ferramentas do Vu
 O Golar reutiliza deliberadamente as ferramentas oficiais do Vue para geração de código do Vue.
 Vize está tentando construir mais do stack específico da Vue em Rust.
 
-Também começa a aparecer uma diferença prática na camada de execução. O Golar está intimamente associado à integração `typescript-go` para linguagens embarcadas. O caminho nativo atual de verificação de tipos do Vize está sendo moldado em torno de `vize_canon` mais `corsa-bind`, o que torna a questão menos "como reutilizar a pilha oficial com um motor TS mais rápido?" e mais "quanto da cadeia de ferramentas do Vue pode estar dentro de uma arquitetura nativa?"
+Também começa a aparecer uma diferença prática na camada de execução. O Golar está intimamente associado à integração `typescript-go` para linguagens embarcadas. O caminho nativo atual de verificação de tipos do Vize está sendo moldado em torno de `vize_typechecker` mais `corsa-bind`, o que torna a questão menos "como reutilizar a pilha oficial com um motor TS mais rápido?" e mais "quanto da cadeia de ferramentas do Vue pode estar dentro de uma arquitetura nativa?"
 
 Assim, o Golar está mais próximo de "fazer `tsgo` funcionarem bem para linguagens embarcadas", enquanto o Vize está mais próximo de "construir uma cadeia nativa de ferramentas do Vue de ponta a ponta."
 

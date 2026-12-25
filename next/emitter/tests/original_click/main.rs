@@ -2,24 +2,24 @@
 
 mod refusal;
 
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
-    container::{Vue, vue::DescriptorOptions},
-    markup::{SelectedTemplateComponent, SurfaceParseOptions},
-};
-use vize_l2::{
-    lang::js::{NativeTemplateL2Ir, NativeTemplateOwner},
-    op::{BindingOp, OnOp, Op, Region},
-};
-use vize_l3::decision::{dom::PropertyRole, template::build_template_dom_decisions};
-use vize_l4::{
+use vize_compiler_emitter::{
     module::assemble_template,
     runtime::{Runtime, vocabulary},
     targets::dom::emit_template,
     write::{NoLinks, Recorded},
+};
+use vize_ir_l1::{
+    container::{Vue, vue::DescriptorOptions},
+    markup::{SelectedTemplateComponent, SurfaceParseOptions},
+};
+use vize_ir_l2::{
+    lang::js::{NativeTemplateL2Ir, NativeTemplateOwner},
+    op::{BindingOp, OnOp, Op, Region},
+};
+use vize_ir_l3::decision::{dom::PropertyRole, template::build_template_dom_decisions};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
 };
 
 fn completed<'a>(arena: &'a Allocator, source: &'a str) -> NativeTemplateL2Ir<'a> {

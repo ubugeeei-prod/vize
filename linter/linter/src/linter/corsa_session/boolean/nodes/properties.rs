@@ -7,7 +7,7 @@ use std::borrow::Cow;
 
 use super::{NODE, Tree, invalid};
 use corsa::api::NodeHandle;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 /// typescript-go 7.0 `ast.Kind` values. Every one sits below `SOURCE_FILE`,
 /// so a runtime whose root is another kind numbers them differently and its

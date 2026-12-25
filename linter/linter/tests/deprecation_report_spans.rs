@@ -2,7 +2,7 @@
 
 use serde::Deserialize;
 use serde_json::{Value, json};
-use vize_patina::{
+use vize_linter::{
     HelpLevel, LintResult, Linter, Locale, RuleRegistry, Severity,
     rules::vue::{
         NoDeprecatedFunctionalTemplate, NoDeprecatedSlotScopeAttribute, NoDeprecatedVBindSync,

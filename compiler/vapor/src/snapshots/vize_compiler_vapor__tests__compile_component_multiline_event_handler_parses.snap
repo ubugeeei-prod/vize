@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_vapor/src/tests.rs
+source: compiler/vapor/src/tests.rs
 expression: code.as_str()
 ---
 import { resolveComponent as _resolveComponent, createComponentWithFallback as _createComponentWithFallback, withModifiers as _withModifiers } from 'vue';

@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/actions/install-formatter-css-browser.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/actions/install-formatter-css-browser.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Install CSS formatter reference browser
 description: Provision the Chromium owned by the selected tests package
 runs:
@@ -13,7 +13,7 @@ runs:
       id: formatter-css-browser
       if: env.VIZE_TOOLING_TEST_PLAN != ''
       shell: bash
-      run: node tools/support/compat/github/formatter-css-browser-plan.ts
+      run: node .x/support/compat/github/formatter-css-browser-plan.ts
     - uses: ./.github/actions/setup-ubuntu-archive
       if: env.VIZE_TOOLING_TEST_PLAN == '' || steps.formatter-css-browser.outputs.required == 'true'
     - name: Install the actual tests-package Chromium

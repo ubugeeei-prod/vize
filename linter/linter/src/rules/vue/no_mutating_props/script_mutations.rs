@@ -32,7 +32,7 @@ use oxc_semantic::{Scoping, SemanticBuilderReturn};
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::operator::UnaryOperator;
 use oxc_syntax::symbol::SymbolId;
-use vize_l0::{FxHashMap, FxHashSet, String};
+use vize_shared_lib::{FxHashMap, FxHashSet, String};
 
 pub(super) struct ScriptPropMutation {
     pub(super) target: String,

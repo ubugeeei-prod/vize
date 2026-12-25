@@ -2,26 +2,26 @@
 
 use super::fixture::{assert_same_root, lower};
 use crate::{JsxCompatMode, JsxOutputMode};
-use vize_l0::Allocator;
-use vize_relief::TemplateChildNode;
+use vize_ast::TemplateChildNode;
+use vize_shared_lib::Allocator;
 
 const CALL: &str = "rows.map(function(value) { return <i title={false && this}/>; })";
 
 #[test]
 fn quoted_template_slot_and_late_or_suppressed_profiles_keep_the_complete_old_packet() {
     for source in [
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "const App = () => <Comp><template v-slot=\"{{_createElementVNode}}\">{{{CALL}}}</template></Comp>;"
         ),
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "const App = () => <main>{{{CALL}}}<Comp><template v-slot=\"{{_createElementVNode}}\"><b/></template></Comp></main>;"
         ),
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "const App = () => <Comp v-slots={{{{default: () => <b/>}}}}>{{{CALL}}}</Comp>;"
         ),
-        vize_l0::cstr!("const App = () => <main>{{{CALL}}}<b v-show={{visible}}/></main>;"),
-        vize_l0::cstr!("const App = () => <main>{{{CALL}}}<b title=\"&amp;\"/></main>;"),
-        vize_l0::cstr!("const App = () => <main>{{{CALL}}}<b>literal\rtext</b></main>;"),
+        vize_shared_lib::cstr!("const App = () => <main>{{{CALL}}}<b v-show={{visible}}/></main>;"),
+        vize_shared_lib::cstr!("const App = () => <main>{{{CALL}}}<b title=\"&amp;\"/></main>;"),
+        vize_shared_lib::cstr!("const App = () => <main>{{{CALL}}}<b>literal\rtext</b></main>;"),
     ] {
         let arena = Allocator::new();
         let old = lower(
@@ -45,7 +45,7 @@ fn quoted_template_slot_and_late_or_suppressed_profiles_keep_the_complete_old_pa
         assert!(actual.payload.ensure_consumed().is_ok());
     }
 
-    let source = vize_l0::cstr!(
+    let source = vize_shared_lib::cstr!(
         "const App = () => <Comp><template v-slot=\"{{_createElementVNode}}\">{{{CALL}}}</template></Comp>;"
     );
     let arena = Allocator::new();
@@ -76,14 +76,14 @@ fn quoted_template_slot_and_late_or_suppressed_profiles_keep_the_complete_old_pa
 #[test]
 fn compatibility_is_attached_to_each_actual_root_including_later_roots() {
     for unsafe_first in [false, true] {
-        let safe = vize_l0::cstr!("const Safe = () => <ul>{{{CALL}}}<b/>{{{CALL}}}</ul>;");
-        let unsafe_root = vize_l0::cstr!(
+        let safe = vize_shared_lib::cstr!("const Safe = () => <ul>{{{CALL}}}<b/>{{{CALL}}}</ul>;");
+        let unsafe_root = vize_shared_lib::cstr!(
             "const Unsafe = () => <Comp><template v-slot=\"{{_createElementVNode}}\">{{{CALL}}}</template></Comp>;"
         );
         let source = if unsafe_first {
-            vize_l0::cstr!("{unsafe_root} {safe}")
+            vize_shared_lib::cstr!("{unsafe_root} {safe}")
         } else {
-            vize_l0::cstr!("{safe} {unsafe_root}")
+            vize_shared_lib::cstr!("{safe} {unsafe_root}")
         };
         let arena = Allocator::new();
         let old = lower(

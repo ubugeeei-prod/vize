@@ -1,5 +1,5 @@
 use vize_carton::{FxHashSet, String};
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 use super::super::helpers::is_reserved_identifier;
 use super::template_bindings::should_skip_template_prop_binding;
@@ -46,7 +46,7 @@ pub(crate) fn collect_template_prop_names(summary: &Croquis) -> FxHashSet<String
         insert_reserved_prop_name(summary, &mut names, model.name.as_str());
     }
 
-    for usage in vize_croquis::facts::component_usage_slice(summary) {
+    for usage in vize_semantic::facts::component_usage_slice(summary) {
         for prop in &usage.props {
             if !prop.name_is_dynamic
                 && prop.is_dynamic

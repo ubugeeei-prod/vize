@@ -20,7 +20,7 @@ Um único artefato versionado alimenta o README e todos os idiomas. A quantidade
 | ---------------------------------------- | ------------------------ | -------- | ------------ |
 | `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-24T04:23:48.540Z | 5        | 1            |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/tool-benchmark-latest.json)
 
 As medições locais de linter, formatador e os perfis abaixo são históricos e não pertencem a este snapshot. Ambiente registrado: MacBook Pro M2 Max (12 núcleos, 96 GB RAM), macOS 15.3.2, Node v24.14.0, Vite v8.0.0 e Vue v3.6.0-beta.10.
 
@@ -56,7 +56,7 @@ Arquivos: **15,000** (61,516,500 bytes).
 | Prettier                 | <code>3.9.10</code>                                                        | <code>fae650a932b8b2d526c2fa52584945576c9d1c7f7ced65dac4e5061c4ec575ec</code> |
 | Node.js                  | <code>v24.14.0</code>                                                      | n/a                                                                           |
 
-Backend: native TypeScript engine ready at <code>/home/runner/&#95;work/vize/vize/node&#95;modules/@typescript/typescript-linux-x64/lib/tsc</code>. Planted-diagnostic gating for the type-check rows lives in tools/benchmarks/scripts/check-gate.mjs (.github/workflows/03-check-gate.yml).
+Backend: native TypeScript engine ready at <code>/home/runner/&#95;work/vize/vize/node&#95;modules/@typescript/typescript-linux-x64/lib/tsc</code>. Planted-diagnostic gating for the type-check rows lives in .x/benchmarks/scripts/check-gate.mjs (.github/workflows/03-check-gate.yml).
 
 </details>
 
@@ -66,7 +66,7 @@ Backend: native TypeScript engine ready at <code>/home/runner/&#95;work/vize/viz
 
 ### Abstrações de custo zero
 
-O modelo de propriedade do Rust elimina pausas de coleta de lixo. Os nós da AST do template vivem em uma arena por compilação (`vize_carton`) e tomam emprestado seu texto do código-fonte do template, de modo que um nó é dado puro, sem alocações de heap próprias (`crates/vize_relief/src/relief/elements.rs`). Isso significa:
+O modelo de propriedade do Rust elimina pausas de coleta de lixo. Os nós da AST do template vivem em uma arena por compilação (`vize_carton`) e tomam emprestado seu texto do código-fonte do template, de modo que um nó é dado puro, sem alocações de heap próprias (`compiler/ast/src/relief/elements.rs`). Isso significa:
 
 - **Sem pausas de GC** — Em compiladores baseados em V8, a coleta de lixo pode causar picos imprevisíveis de latência. O Vize não tem overhead de GC.
 - **Sem aquecimento JIT** — O compilador JIT do V8 precisa de tempo para otimizar os caminhos quentes. O Vize roda em velocidade máxima desde a primeira instrução.
@@ -74,20 +74,20 @@ O modelo de propriedade do Rust elimina pausas de coleta de lixo. Os nós da AST
 
 ### Multithreading nativo
 
-O Vize usa [Rayon](https://docs.rs/rayon) para compilação paralela de dados. Cada arquivo SFC é compilado de forma independente, tornando a carga de trabalho trivialmente paralela, e o driver de lote em `crates/vize/src/commands/build/runner.rs` distribui as entradas planejadas pelo pool:
+O Vize usa [Rayon](https://docs.rs/rayon) para compilação paralela de dados. Cada arquivo SFC é compilado de forma independente, tornando a carga de trabalho trivialmente paralela, e o driver de lote em `cli/vize/src/commands/build/runner.rs` distribui as entradas planejadas pelo pool:
 
 ```rust
-// crates/vize/src/commands/build/runner.rs — o driver de lote
+// cli/vize/src/commands/build/runner.rs — o driver de lote
 planned_inputs
     .par_iter()
     .map(|input| compile_file_with_profile(&input.source, compile_settings, &stats))
     .collect()
 ```
 
-A arena não é criada aqui. Ela é adquirida onde nasce — nos pontos de entrada de template, script e estilo dentro de `vize_atelier_sfc` — a partir de um pool por worker:
+A arena não é criada aqui. Ela é adquirida onde nasce — nos pontos de entrada de template, script e estilo dentro de `vize_compiler_sfc` — a partir de um pool por worker:
 
 ```rust
-// por exemplo, crates/vize_atelier_sfc/src/compile.rs
+// por exemplo, compiler/sfc/src/compile.rs
 let allocator = vize_carton::pool::acquire();
 ```
 
@@ -95,33 +95,33 @@ A abordagem de roubo de trabalho significa que, se um arquivo for significativam
 
 ### Layout de memória eficiente
 
-O layout de structs e os discriminantes de enum do Rust são compactos. A representação da AST em `vize_relief` é amigável ao cache, reduzindo gargalos de largura de banda de memória:
+O layout de structs e os discriminantes de enum do Rust são compactos. A representação da AST em `vize_ast` é amigável ao cache, reduzindo gargalos de largura de banda de memória:
 
-- **Discriminantes de um byte** — `NodeType` é um `#[repr(u8)]` com 27 variantes (`crates/vize_relief/src/relief/core.rs`), então o tipo de um nó custa um byte, não uma string alocada no heap.
-- **Tamanhos de nó fixados** — cada nó de template carrega uma asserção `const` de tamanho, de modo que um campo que faz o nó crescer quebra a build em vez do orçamento. `ElementNode` tem 104 bytes, `SimpleExpressionNode` 88, `AttributeNode` 56, `TextNode` 24 e `SourceLocation` 8 (`crates/vize_relief/src/relief/{elements,expressions,control_flow,nodes}.rs`).
+- **Discriminantes de um byte** — `NodeType` é um `#[repr(u8)]` com 27 variantes (`compiler/ast/src/relief/core.rs`), então o tipo de um nó custa um byte, não uma string alocada no heap.
+- **Tamanhos de nó fixados** — cada nó de template carrega uma asserção `const` de tamanho, de modo que um campo que faz o nó crescer quebra a build em vez do orçamento. `ElementNode` tem 104 bytes, `SimpleExpressionNode` 88, `AttributeNode` 56, `TextNode` 24 e `SourceLocation` 8 (`compiler/ast/src/relief/{elements,expressions,control_flow,nodes}.rs`).
 - **Sem cabeçalhos de objeto** — Ao contrário dos objetos JavaScript (que carregam cadeias de protótipos, mapas de propriedades e ponteiros de classe oculta), structs Rust são dados puros com overhead zero.
 
 ### Sem overhead de tempo de execução
 
-Diferente dos compiladores baseados em JavaScript que rodam na V8, o Vize compila diretamente para código nativo. Não há aquecimento JIT, nem coletor de lixo, nem contenção de loop de eventos. A CLI é distribuída como um executável nativo autocontido por plataforma — totalmente estático nos alvos Linux musl, o que a CI verifica (`tools/ci/commands/github/verify-musl-cli-binary.ts`), e ligado dinamicamente à biblioteca C do sistema nos alvos glibc, macOS e Windows. O plugin do Vite carrega o mesmo compilador como um addon nativo do Node (`@vizejs/native`), e não como um processo separado.
+Diferente dos compiladores baseados em JavaScript que rodam na V8, o Vize compila diretamente para código nativo. Não há aquecimento JIT, nem coletor de lixo, nem contenção de loop de eventos. A CLI é distribuída como um executável nativo autocontido por plataforma — totalmente estático nos alvos Linux musl, o que a CI verifica (`.x/ci/commands/github/verify-musl-cli-binary.ts`), e ligado dinamicamente à biblioteca C do sistema nos alvos glibc, macOS e Windows. O plugin do Vite carrega o mesmo compilador como um addon nativo do Node (`@vizejs/native`), e não como um processo separado.
 
 ## Escolhas de Arquitetura para Desempenho
 
 ### Alocação em Arena
 
-`vize_carton::Allocator` é um alocador de bump para nós da AST que encapsula o [`oxc_allocator`](https://docs.rs/oxc_allocator), de modo que os nós de template e as expressões JavaScript retidas compartilham uma arena e um tempo de vida (`davinci/vize_l0/src/allocator.rs`). Isso significa:
+`vize_carton::Allocator` é um alocador de bump para nós da AST que encapsula o [`oxc_allocator`](https://docs.rs/oxc_allocator), de modo que os nós de template e as expressões JavaScript retidas compartilham uma arena e um tempo de vida (`shared/shared_lib/src/allocator.rs`). Isso significa:
 
 - **A alocação é O(1)** — Basta avançar um ponteiro. Sem percorrer listas livres, sem gerenciamento de fragmentação.
-- **A recuperação é O(1) e reutilizada** — Ao fim de uma compilação a arena sofre `reset()`, não é descartada: o ponteiro de bump volta ao início do bloco e a arena retorna a uma lista livre por worker (`davinci/vize_l0/src/pool.rs`, limitada a 4 arenas ociosas por worker). O arquivo seguinte reutiliza a mesma memória em vez de pedir mais ao sistema operacional.
+- **A recuperação é O(1) e reutilizada** — Ao fim de uma compilação a arena sofre `reset()`, não é descartada: o ponteiro de bump volta ao início do bloco e a arena retorna a uma lista livre por worker (`shared/shared_lib/src/pool.rs`, limitada a 4 arenas ociosas por worker). O arquivo seguinte reutiliza a mesma memória em vez de pedir mais ao sistema operacional.
 - **A localidade de memória é excelente** — Os nós são empacotados de forma contígua na memória, maximizando os acertos de cache L1/L2 durante a travessia da árvore.
 
-Valores apoiados na arena não podem sobreviver à sua compilação. Esse contrato é imposto pelo compilador (`reset` recebe `&mut self`, e o guard do pool é dono da sua arena) e, em builds de depuração, por um carimbo de geração que causa panic se um valor for lido depois que sua arena foi reciclada (`davinci/vize_l0/src/allocator/generation.rs`).
+Valores apoiados na arena não podem sobreviver à sua compilação. Esse contrato é imposto pelo compilador (`reset` recebe `&mut self`, e o guard do pool é dono da sua arena) e, em builds de depuração, por um carimbo de geração que causa panic se um valor for lido depois que sua arena foi reciclada (`shared/shared_lib/src/allocator/generation.rs`).
 
 Nada na AST implementa `Drop` — os tipos de contêiner da arena rejeitam payloads que precisem ser destruídos, então isso é um erro de compilação, e não uma convenção.
 
 ### Tokenizador de passagem única
 
-O tokenizador do `vize_armature` é uma máquina de estados orientada a bytes sobre `&[u8]` (`crates/vize_armature/src/tokenizer.rs`). Ele nunca materializa um token: não existe tipo `Token` nem vetor de tokens em lugar algum do compilador. Em vez disso, `tokenize()` executa uma passagem até o fim da entrada e envia eventos a um receptor `Callbacks`, que o parser implementa — assim cada evento é tratado de forma síncrona conforme é produzido, e o array intermediário que um projeto de duas fases exigiria simplesmente nunca existe.
+O tokenizador do `vize_parser` é uma máquina de estados orientada a bytes sobre `&[u8]` (`compiler/parser/src/tokenizer.rs`). Ele nunca materializa um token: não existe tipo `Token` nem vetor de tokens em lugar algum do compilador. Em vez disso, `tokenize()` executa uma passagem até o fim da entrada e envia eventos a um receptor `Callbacks`, que o parser implementa — assim cada evento é tratado de forma síncrona conforme é produzido, e o array intermediário que um projeto de duas fases exigiria simplesmente nunca existe.
 
 Note que isso é baseado em push, não em uma leitura preguiçosa: o parser não pede tokens e não pode interromper o laço no meio.
 
@@ -132,7 +132,7 @@ Nomes que se repetem dentro de uma compilação — nomes de diretiva normalizad
 - Nomes computados repetidos compartilham uma única alocação na arena
 - As buscas por nomes bem conhecidos são um hash perfeito de tempo de compilação, sem alocação
 
-A internação é o caminho de fallback, não o caso comum. A maioria dos nomes nunca é copiada: um nome de tag, um nome de atributo e a maior parte do conteúdo de expressões são fatias `&'a str` emprestadas diretamente do código-fonte do template, então o caminho comum não aloca nada (`davinci/vize_l0/src/interner.rs` documenta a política campo a campo).
+A internação é o caminho de fallback, não o caso comum. A maioria dos nomes nunca é copiada: um nome de tag, um nome de atributo e a maior parte do conteúdo de expressões são fatias `&'a str` emprestadas diretamente do código-fonte do template, então o caminho comum não aloca nada (`shared/shared_lib/src/interner.rs` documenta a política campo a campo).
 
 Átomos são `&'a str` comuns, então comparações de nome são comparações de conteúdo, não de identidade de ponteiro. A internação compra economia de alocação e localidade de cache — ela não é um atalho rápido para `==`.
 
@@ -140,15 +140,15 @@ A internação é o caminho de fallback, não o caso comum. A maioria dos nomes 
 
 O plugin do Vite (`@vizejs/vite-plugin`) faz cache em nível de arquivo, em duas camadas com chaves diferentes:
 
-- **Em memória, para dev e HMR** — indexado pelo caminho resolvido do arquivo (`npm/builder/vite/src/plugin/compiled-module-cache.ts`). As entradas são removidas explicitamente em hot update, em vez de reindexadas, de modo que um arquivo alterado é recompilado e seus vizinhos não.
-- **Detecção de mudança na pré-compilação** — indexada por `mtime` + tamanho, comparados em Rust (`crates/vize_atelier_sfc/src/vite_plugin/precompile.rs`). É esse portão que decide quais arquivos um lote recompila.
-- **Em disco, entre processos** — `node_modules/.vize/vite-precompile`, indexado por um hash SHA-256 do código-fonte mais uma chave de manifesto que cobre a identidade do binário do compilador e as opções resolvidas (`npm/builder/vite/src/plugin/precompile-cache-key.ts`). O hash de conteúdo é usado aqui justamente porque `mtime` não é confiável entre máquinas e checkouts.
+- **Em memória, para dev e HMR** — indexado pelo caminho resolvido do arquivo (`builders/vite/src/plugin/compiled-module-cache.ts`). As entradas são removidas explicitamente em hot update, em vez de reindexadas, de modo que um arquivo alterado é recompilado e seus vizinhos não.
+- **Detecção de mudança na pré-compilação** — indexada por `mtime` + tamanho, comparados em Rust (`compiler/sfc/src/vite_plugin/precompile.rs`). É esse portão que decide quais arquivos um lote recompila.
+- **Em disco, entre processos** — `node_modules/.vize/vite-precompile`, indexado por um hash SHA-256 do código-fonte mais uma chave de manifesto que cobre a identidade do binário do compilador e as opções resolvidas (`builders/vite/src/plugin/precompile-cache-key.ts`). O hash de conteúdo é usado aqui justamente porque `mtime` não é confiável entre máquinas e checkouts.
 
 ## Medido: trabalho de arena e de expressões
 
-O trabalho interno do compilador descrito acima é medido por um harness de microbenchmarks por crate (`cargo bench --bench davinci`) sobre uma escada fixa de seis fixtures, `tools/benchmarks/crates/davinci_harness/fixtures/{small,medium,large,stress-deep,stress-wide,stress-interp}.vue`.
+O trabalho interno do compilador descrito acima é medido por um harness de microbenchmarks por crate (`cargo bench --bench davinci`) sobre uma escada fixa de seis fixtures, `.x/benchmarks/crates/davinci_harness/fixtures/{small,medium,large,stress-deep,stress-wide,stress-interp}.vue`.
 
-**Como ler estes números.** As contagens de alocação são determinísticas e independentes de máquina, portanto são fatos exatos e servem como catraca de regressão. Os tempos de parede foram tomados em uma máquina de desenvolvimento compartilhada com amostragem `--quick` e são **apenas indicativos** — as gravações no runner de referência (Blacksmith) ainda estão pendentes, e é por isso que cada entrada `wall_p50_ns` e `allocs` em `docs/davinci/plan/budgets.toml` continua em `0`, significando "ainda não gravado, apenas informativo". Os arquivos de resultado de cada execução caem em `tools/benchmarks/results/davinci/` e são artefatos locais, não baselines versionadas.
+**Como ler estes números.** As contagens de alocação são determinísticas e independentes de máquina, portanto são fatos exatos e servem como catraca de regressão. Os tempos de parede foram tomados em uma máquina de desenvolvimento compartilhada com amostragem `--quick` e são **apenas indicativos** — as gravações no runner de referência (Blacksmith) ainda estão pendentes, e é por isso que cada entrada `wall_p50_ns` e `allocs` em `docs/next/plan/budgets.toml` continua em `0`, significando "ainda não gravado, apenas informativo". Os arquivos de resultado de cada execução caem em `.x/benchmarks/results/next/` e são artefatos locais, não baselines versionadas.
 
 Chamadas de alocação por compilação, antes e depois do trabalho de strings e arena (exatas, mesmas fixtures):
 
@@ -219,7 +219,7 @@ Um único artefato versionado alimenta o README e todos os idiomas. A quantidade
 | ---------------------------------------- | ------------------------ | -------- | ------------ |
 | `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-24T04:23:48.540Z | 5        | 1            |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/tool-benchmark-latest.json)
 
 | Medição              | Arquivos | Ferramenta comparada | Mediana comparada | Vize 1T | Vize max | Razão     |
 | -------------------- | -------- | -------------------- | ----------------- | ------- | -------- | --------- |
@@ -255,7 +255,7 @@ Corsa ser ativada.
 
 ### Luminária e2e com muitos diagnósticos
 
-`tools/benchmarks/scripts/check.ts` também mede o aplicativo `tests/_fixtures/_git/npmx.dev` quando o aparelho está presente. Isso captura o caminho de mapeamento de diagnóstico em um dispositivo real de aplicação:
+`.x/benchmarks/scripts/check.ts` também mede o aplicativo `tests/_fixtures/_git/npmx.dev` quando o aparelho está presente. Isso captura o caminho de mapeamento de diagnóstico em um dispositivo real de aplicação:
 
 | Jogos               | Arquivos SFC fonte | Arquivos virtuais | Diagnósticos | Cânone Vize |
 | ------------------- | ------------------ | ----------------- | ------------ | ----------- |
@@ -273,7 +273,7 @@ Um único artefato versionado alimenta o README e todos os idiomas. A quantidade
 | ---------------------------------------- | ------------------------ | -------- | ------------ |
 | `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-24T04:23:48.540Z | 5        | 1            |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/tool-benchmark-latest.json)
 
 Arquivos: **5,000**.
 
@@ -292,4 +292,4 @@ Arquivos: **5,000**.
 
 <!-- benchmark:vite:end -->
 
-O número publicado aqui até agora — `957ms` / `479ms` / `2.0x` — veio de `tools/benchmarks/scripts/vite.ts` antes de #3392, que media o Vize com um cache de pré-compilação persistente deixado quente pelo próprio warmup enquanto o `@vitejs/plugin-vue` compilava do zero. Esse harness agora reporta linhas separadas de cold e warm na máquina em que roda, então produz um diagnóstico local, não um speedup publicável. Use `vp run --workspace-root bench:vite` para comparar uma mudança consigo mesma.
+O número publicado aqui até agora — `957ms` / `479ms` / `2.0x` — veio de `.x/benchmarks/scripts/vite.ts` antes de #3392, que media o Vize com um cache de pré-compilação persistente deixado quente pelo próprio warmup enquanto o `@vitejs/plugin-vue` compilava do zero. Esse harness agora reporta linhas separadas de cold e warm na máquina em que roda, então produz um diagnóstico local, não um speedup publicável. Use `vp run --workspace-root bench:vite` para comparar uma mudança consigo mesma.

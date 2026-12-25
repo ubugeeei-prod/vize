@@ -223,7 +223,7 @@ mod tests {
         CompactString, ScopeBinding, ScopeChain, ScopeId, ScopeVisitSet, SmallVec, smallvec,
     };
     use crate::scope::types::ScopeKind;
-    use vize_relief::BindingType;
+    use vize_ast::BindingType;
 
     fn graph(cycle: bool) -> ScopeChain {
         let mut chain = ScopeChain::new();

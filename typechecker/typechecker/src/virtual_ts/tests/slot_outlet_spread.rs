@@ -15,8 +15,9 @@ const DYNAMIC_PAYLOAD_ALIASES: [&str; 3] = [
 
 fn generate(script: &str, template: &str) -> vize_carton::String {
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
-    let mut analyzer = vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+    let (root, _) = vize_parser::parse(&allocator, template);
+    let mut analyzer =
+        vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();

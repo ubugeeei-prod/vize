@@ -1,7 +1,7 @@
 //! Host-neutral metric readbacks retain the collector's existing buckets.
 
 use core::time::Duration;
-use vize_l0::profiler::{CounterMetrics, Metrics, Profiler, SpanAttribution};
+use vize_shared_lib::profiler::{CounterMetrics, Metrics, Profiler, SpanAttribution};
 
 #[test]
 fn owned_readbacks_keep_plain_attributed_and_counter_buckets_distinct() {

@@ -2,7 +2,7 @@ use super::*;
 
 #[test]
 fn test_inject_object_destructure_pattern() {
-    use vize_croquis::provide::InjectPattern;
+    use vize_semantic::provide::InjectPattern;
 
     let mut analyzer =
         CrossFileAnalyzer::new(CrossFileOptions::default().with_reactivity_tracking(true));
@@ -21,7 +21,7 @@ const { count, name } = inject('state') as { count: number; name: string }"#,
         .unwrap();
 
     // Should detect the inject with ObjectDestructure pattern
-    let injects = vize_croquis::facts::inject_entries(analysis);
+    let injects = vize_semantic::facts::inject_entries(analysis);
     assert_eq!(injects.len(), 1, "Should have 1 inject");
     match &injects[0].pattern {
         InjectPattern::ObjectDestructure(props) => {
@@ -37,7 +37,7 @@ const { count, name } = inject('state') as { count: number; name: string }"#,
 
 #[test]
 fn test_inject_simple_pattern() {
-    use vize_croquis::provide::InjectPattern;
+    use vize_semantic::provide::InjectPattern;
 
     let mut analyzer =
         CrossFileAnalyzer::new(CrossFileOptions::default().with_provide_inject(true));
@@ -55,14 +55,14 @@ const state = inject('state')"#,
         .get_analysis(analyzer.registry().iter().next().unwrap().id)
         .unwrap();
 
-    let injects = vize_croquis::facts::inject_entries(analysis);
+    let injects = vize_semantic::facts::inject_entries(analysis);
     assert_eq!(injects.len(), 1);
     assert!(matches!(injects[0].pattern, InjectPattern::Simple));
 }
 
 #[test]
 fn test_inject_destructure_with_type_assertion() {
-    use vize_croquis::provide::InjectPattern;
+    use vize_semantic::provide::InjectPattern;
 
     let mut analyzer =
         CrossFileAnalyzer::new(CrossFileOptions::default().with_reactivity_tracking(true));
@@ -80,7 +80,7 @@ const { foo } = inject('data') as { foo: string }"#,
         .get_analysis(analyzer.registry().iter().next().unwrap().id)
         .unwrap();
 
-    let injects = vize_croquis::facts::inject_entries(analysis);
+    let injects = vize_semantic::facts::inject_entries(analysis);
     assert_eq!(injects.len(), 1);
     match &injects[0].pattern {
         InjectPattern::ObjectDestructure(props) => {
@@ -92,7 +92,7 @@ const { foo } = inject('data') as { foo: string }"#,
 
 #[test]
 fn test_inject_destructure_in_vue_sfc() {
-    use vize_croquis::provide::InjectPattern;
+    use vize_semantic::provide::InjectPattern;
 
     let mut analyzer =
         CrossFileAnalyzer::new(CrossFileOptions::default().with_reactivity_tracking(true));
@@ -112,7 +112,7 @@ const { name } = inject('user') as { name: string; id: number }"#,
         .get_analysis(analyzer.registry().iter().next().unwrap().id)
         .unwrap();
 
-    let injects = vize_croquis::facts::inject_entries(analysis);
+    let injects = vize_semantic::facts::inject_entries(analysis);
     assert_eq!(injects.len(), 1, "Should have 1 inject");
     match &injects[0].pattern {
         InjectPattern::ObjectDestructure(props) => {
@@ -127,7 +127,7 @@ const { name } = inject('user') as { name: string; id: number }"#,
 
 #[test]
 fn test_inject_wrapped_in_torefs_tracks_inject_without_loss() {
-    use vize_croquis::provide::InjectPattern;
+    use vize_semantic::provide::InjectPattern;
 
     let mut analyzer =
         CrossFileAnalyzer::new(CrossFileOptions::default().with_reactivity_tracking(true));
@@ -143,7 +143,7 @@ const { count } = toRefs(inject('state') as { count: number })"#,
         .get_analysis(analyzer.registry().iter().next().unwrap().id)
         .unwrap();
 
-    let injects = vize_croquis::facts::inject_entries(analysis);
+    let injects = vize_semantic::facts::inject_entries(analysis);
     assert_eq!(injects.len(), 1);
     assert!(matches!(injects[0].pattern, InjectPattern::Simple));
     assert!(

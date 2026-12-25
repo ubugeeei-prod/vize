@@ -3,7 +3,7 @@
   "id": "lsp/regression/unparsed-art-script-component",
   "provenance": {
     "fixCommit": "30858c5bf39341e007fe6949968cbd1c876768b2",
-    "witnessPath": "crates/vize_maestro/src/ide/diagnostics/editor_unparsed_art_script_tests.rs",
+    "witnessPath": "language_tools/server/src/ide/diagnostics/editor_unparsed_art_script_tests.rs",
     "witnessTest": "an_unfinished_art_script_beside_its_component_reports_its_syntax_error_alone",
     "inputOrigin": "minimal art file whose setup script holds a statement being typed (`const count: number = ;`) and imports the component the variant renders",
     "contractOrigin": "authored folding ranges of the pinned art file"

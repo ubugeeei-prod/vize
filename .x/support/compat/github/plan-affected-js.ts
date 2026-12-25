@@ -71,21 +71,21 @@ export function planAffectedJs(
   const reasons = new Set<string>();
   let full = paths.length === 0;
   const nativeBindings = new Map([
-    ["vize_vitrine", "@vizejs/native"],
-    ["vize_fresco", "@vizejs/fresco-native"],
+    ["vize_ffi", "@vizejs/native"],
+    ["vize_tui", "@vizejs/fresco-native"],
   ]);
   for (const [crate, pkg] of nativeBindings) {
     if (rust?.packages.includes(crate)) changed.add(pkg);
   }
   for (const path of paths) {
-    if (path === "tools/support/compat/package-managers/pnpm-pack-provider.ts") {
+    if (path === ".x/support/compat/package-managers/pnpm-pack-provider.ts") {
       changed.add("@vizejs/nuxt");
       reasons.add(`Nuxt 2 packed-package tests read the PNPM provider: ${path}`);
     }
     if (
       [
-        "tools/support/compat/content-mapper/direct-child-props-11809.ts",
-        "tools/support/compat/content-mapper/direct-child-props-runtime-11809.ts",
+        ".x/support/compat/content-mapper/direct-child-props-11809.ts",
+        ".x/support/compat/content-mapper/direct-child-props-runtime-11809.ts",
         "tests/tooling/content-mapper-direct-child-props.test.ts",
       ].includes(path)
     ) {
@@ -109,7 +109,7 @@ export function planAffectedJs(
       continue;
     }
     // Every canonical package group executes this shared filtered installer.
-    if (path === "tools/support/compat/github/install-js-checks.ts") {
+    if (path === ".x/support/compat/github/install-js-checks.ts") {
       for (const pkg of workspace) {
         if (
           testedPackageGroups.some((group) =>
@@ -122,18 +122,22 @@ export function planAffectedJs(
       reasons.add(`shared JS package installer: ${path}`);
       continue;
     }
-    const owner = workspace
-      .filter((pkg) => path.startsWith(`${pkg.path}/`))
-      .sort((a, b) => b.path.length - a.path.length)[0];
+    // The upstream forks, patches and pins and the base tsconfig of every
+    // package lie below the tools but do not belong to them.
+    const owner = /^\.x\/(?:upstream\/|config\/packages\.tsconfig\.json$)/u.test(path)
+      ? undefined
+      : workspace
+          .filter((pkg) => path.startsWith(`${pkg.path}/`))
+          .sort((a, b) => b.path.length - a.path.length)[0];
     if (owner) {
       // Docs have their own scheduled build and do not consume product exports
       // in a way that can affect another workspace package.
       if (owner.path !== "docs") changed.add(owner.name);
       continue;
     }
-    if ((inRustRoots(path) || path.startsWith("upstream/forks/")) && rust) continue;
+    if ((inRustRoots(path) || path.startsWith(".x/upstream/forks/")) && rust) continue;
     if (isToolingOnlyInput(path)) continue;
-    if (path.startsWith("editors/")) continue;
+    if (/^(?:language_tools\/editors|gallery\/adapters\/vscode-art)\//.test(path)) continue;
     full = true;
     reasons.add(`shared or unknown input: ${path}`);
   }
@@ -158,8 +162,8 @@ export function planAffectedJs(
     groups,
     matrix: { group: groups.length ? groups : ["none"] },
     conformance: {
-      fresco: packages.includes("npm/fresco-native"),
-      ui: packages.includes("npm/ui"),
+      fresco: packages.includes("tui/native"),
+      ui: packages.includes("ui/ui"),
     },
     native: full || affected.has("@vizejs/native"),
     reasons: [...reasons].sort(),

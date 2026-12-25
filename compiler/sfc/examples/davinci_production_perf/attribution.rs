@@ -8,7 +8,7 @@ use super::{
 use serde_json::{Value, json};
 use std::hint::black_box;
 use vize_carton::profile_export::{ProfileExportOptions, export_report};
-use vize_l0::profiler::{allocation_snapshot, global_profiler, reset_allocation_counters};
+use vize_shared_lib::profiler::{allocation_snapshot, global_profiler, reset_allocation_counters};
 
 pub(super) fn profile(inputs: &[&Input], shape: Shape, force_retained: bool) -> Value {
     let profiler = global_profiler();
@@ -44,7 +44,7 @@ pub fn run(inputs: &[Input], shape: Shape) -> Result<Value, Box<dyn std::error::
     let mut accepted = Vec::new();
     let mut input_spans = Vec::new();
     for input in inputs {
-        let descriptor = vize_atelier_sfc::parse_sfc(&input.source, Default::default());
+        let descriptor = vize_compiler_sfc::parse_sfc(&input.source, Default::default());
         let backend = if shape.is_dom() && descriptor.as_ref().is_ok_and(explicit_vapor_source) {
             Shape::Vapor
         } else {
@@ -74,7 +74,7 @@ pub fn run(inputs: &[Input], shape: Shape) -> Result<Value, Box<dyn std::error::
         profiler.clear();
         let legacy = retained(shape, || compile_source(input, shape));
         let clean =
-            |result: &Result<vize_atelier_sfc::SfcCompileResult, vize_atelier_sfc::SfcError>| {
+            |result: &Result<vize_compiler_sfc::SfcCompileResult, vize_compiler_sfc::SfcError>| {
                 result
                     .as_ref()
                     .is_ok_and(|result| result.errors.is_empty() && result.warnings.is_empty())

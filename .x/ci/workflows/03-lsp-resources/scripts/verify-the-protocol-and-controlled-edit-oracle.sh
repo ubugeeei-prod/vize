@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/ci/workflows/03-lsp-resources/scripts/verify-the-protocol-and-controlled-edit-oracle.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-vp exec node tools/support/compat/davinci/lsp-resources.ts \
+# DO NOT EDIT. Generated from .x/ci/workflows/03-lsp-resources/scripts/verify-the-protocol-and-controlled-edit-oracle.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
+vp exec node .x/support/compat/next/lsp-resources.ts \
   --server target/ci-opt/vize \
   --files 2 \
   --runs 1 \

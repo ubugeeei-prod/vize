@@ -104,7 +104,7 @@ export const CORPUS_TSCONFIG = {
 export function prepareCorpus(inputDir, fileCount, workRoot, vuePackageDir) {
   if (!existsSync(inputDir)) {
     throw new Error(
-      `check-gate: input corpus not found: ${inputDir} (run tools/benchmarks/scripts/generate.mjs first)`,
+      `check-gate: input corpus not found: ${inputDir} (run .x/benchmarks/scripts/generate.mjs first)`,
     );
   }
   const files = readdirSync(inputDir)

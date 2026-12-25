@@ -2,7 +2,7 @@
 //! (#13295). The compiled rendering keeps pug's exact entities; the
 //! authored-order view keeps the authored bytes Vue reads the same way.
 
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::{PugRendering, PugTemplate, derive_template_source_with};
 

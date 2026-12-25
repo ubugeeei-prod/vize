@@ -1,6 +1,6 @@
 //! Lexical boundaries for bracketed directive arguments, without reparsing JS.
 
-use vize_l0::SmallVec;
+use vize_shared_lib::SmallVec;
 
 use super::{Lexer, State, types::is_end_of_tag_section};
 use crate::markup::profile::Profile;
@@ -110,7 +110,7 @@ mod tests {
     };
     use super::scan_argument;
     use crate::markup::token::LexErrorCode;
-    use vize_l0::{SmallVec, cstr};
+    use vize_shared_lib::{SmallVec, cstr};
 
     #[test]
     fn emits_one_complete_argument_and_preserves_modifiers() {

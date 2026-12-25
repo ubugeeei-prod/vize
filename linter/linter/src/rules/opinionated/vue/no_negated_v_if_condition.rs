@@ -33,10 +33,10 @@ use crate::rule::{Rule, RuleCategory, RuleMeta};
 use oxc_ast::ast::Expression;
 use oxc_span::GetSpan;
 use oxc_syntax::operator::{BinaryOperator, UnaryOperator};
-use vize_armature::patterns::attribute_source_span;
-use vize_relief::{
+use vize_ast::{
     ElementNode, ExpressionNode, PropNode, RootNode, SourceLocation, TemplateChildNode,
 };
+use vize_parser::patterns::attribute_source_span;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-negated-v-if-condition",

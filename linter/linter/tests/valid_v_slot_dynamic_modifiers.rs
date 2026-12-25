@@ -1,6 +1,6 @@
 //! Authored syntax-only whole packets alongside the unchanged n8n 51-rule corpus.
 use serde_json::{Value, json};
-use vize_patina::{HelpLevel, LintPreset, LintResult, Linter, Locale};
+use vize_linter::{HelpLevel, LintPreset, LintResult, Linter, Locale};
 
 const HELP: &str = "Remove the modifiers or enable allowModifiers";
 

@@ -32,8 +32,8 @@ pub(crate) fn format_range(
     content: &str,
     filename: &str,
     range: Range,
-    options: &vize_glyph::FormatOptions,
-    vue_version: vize_glyph::VueVersion,
+    options: &vize_formatter::FormatOptions,
+    vue_version: vize_formatter::VueVersion,
 ) -> Option<Vec<TextEdit>> {
     format_range_with_template_whitespace(content, filename, range, options, vue_version, false)
 }
@@ -43,8 +43,8 @@ pub(crate) fn format_range_with_template_whitespace(
     content: &str,
     filename: &str,
     range: Range,
-    options: &vize_glyph::FormatOptions,
-    vue_version: vize_glyph::VueVersion,
+    options: &vize_formatter::FormatOptions,
+    vue_version: vize_formatter::VueVersion,
     preserve_template_whitespace: bool,
 ) -> Option<Vec<TextEdit>> {
     format_range_with_context(
@@ -61,7 +61,7 @@ pub(crate) fn format_range_with_context(
     filename: &str,
     range: Range,
     context: &super::FormatterContext,
-    vue_version: vize_glyph::VueVersion,
+    vue_version: vize_formatter::VueVersion,
 ) -> Option<Vec<TextEdit>> {
     let start = position_to_offset(content, range.start.line, range.start.character)?;
     let end = position_to_offset(content, range.end.line, range.end.character)?;
@@ -72,7 +72,7 @@ pub(crate) fn format_range_with_context(
         (end, start)
     };
 
-    let allocator = vize_glyph::Allocator::with_capacity(content.len());
+    let allocator = vize_formatter::Allocator::with_capacity(content.len());
     let formatted = context
         .formatter(&allocator, vue_version)
         .format(content)
@@ -180,8 +180,8 @@ mod tests {
             source,
             "/App.vue",
             range,
-            &vize_glyph::FormatOptions::default(),
-            vize_glyph::VueVersion::V3,
+            &vize_formatter::FormatOptions::default(),
+            vize_formatter::VueVersion::V3,
         )
     }
 

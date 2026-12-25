@@ -1,10 +1,10 @@
 //! L2 indexes consumed while projecting the lossless L1 structure.
 
+use vize_ast::Namespace;
 use vize_carton::FxHashMap;
-use vize_l0::{Allocator, Span};
-use vize_l2::expr::{ExprRef, JsExpr};
-use vize_l2::op::{BindingOp, DynamicName, Op, Region};
-use vize_relief::Namespace;
+use vize_ir_l2::expr::{ExprRef, JsExpr};
+use vize_ir_l2::op::{BindingOp, DynamicName, Op, Region};
+use vize_shared_lib::{Allocator, Span};
 
 use super::LintTemplate;
 
@@ -86,9 +86,9 @@ fn collect_region<'a>(
                 elements.push(ElementIdentity {
                     start: element.span.start,
                     namespace: match element.namespace {
-                        vize_l2::op::Namespace::Html => Namespace::Html,
-                        vize_l2::op::Namespace::Svg => Namespace::Svg,
-                        vize_l2::op::Namespace::MathMl => Namespace::MathMl,
+                        vize_ir_l2::op::Namespace::Html => Namespace::Html,
+                        vize_ir_l2::op::Namespace::Svg => Namespace::Svg,
+                        vize_ir_l2::op::Namespace::MathMl => Namespace::MathMl,
                     },
                 });
                 collect_bindings(&element.bindings, expressions);

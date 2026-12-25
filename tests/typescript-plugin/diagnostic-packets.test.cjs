@@ -3,8 +3,10 @@ const { mkdtempSync, readFileSync, rmSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
 const { test } = require("node:test");
-const { createMappedLanguageService } = require("../../npm/typescript-plugin/language-service.cjs");
-const helper = require("../../npm/native/language-projection.js");
+const {
+  createMappedLanguageService,
+} = require("../../typechecker/adapters/typescript-plugin/language-service.cjs");
+const helper = require("../../ffi/node/language-projection.js");
 const ts = require("../node_modules/typescript");
 
 void test("one project version shares the complete diagnostic pass and invalidates atomically", () => {

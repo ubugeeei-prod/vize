@@ -69,7 +69,7 @@ mod tests {
     #[test]
     fn other_messages_are_not_template_error_lists() {
         assert_eq!(template_error_details("Script compilation failed"), None);
-        let mut prefixed = vize_l0::String::from(TEMPLATE_ERRORS_PREFIX);
+        let mut prefixed = vize_shared_lib::String::from(TEMPLATE_ERRORS_PREFIX);
         prefixed.push_str("not a list");
         assert_eq!(template_error_details(&prefixed), None);
     }

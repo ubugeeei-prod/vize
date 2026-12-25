@@ -5,12 +5,12 @@ import { fileURLToPath } from "node:url";
 import {
   expectedBuildIdentity,
   validateBuildReceipt,
-} from "../../../../tests/differential/build-receipt.ts";
+} from "../../../tests/differential/build-receipt.ts";
 import {
   CLI_MEMBERS,
   regularMember,
   sharedOracleAuthority,
-} from "../../../../tools/support/compat/github/source-cli-identity.ts";
+} from "../../../.x/support/compat/github/source-cli-identity.ts";
 
 export function taskCacheSourceBinarySha256(root: string, sourceCli: string): string {
   assert.equal(sourceCli, path.join(root, CLI_MEMBERS[0]), "same restored source CLI path");
@@ -30,7 +30,7 @@ export function taskCacheSourceBinarySha256(root: string, sourceCli: string): st
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   assert.equal(process.argv.length, 2);
-  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
   const sourceCli = process.env.VIZE_TASK_CACHE_SOURCE_CLI;
   assert.ok(sourceCli, "same restored source CLI is required");
   const digest = taskCacheSourceBinarySha256(root, sourceCli);

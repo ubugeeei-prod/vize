@@ -1,10 +1,10 @@
 use super::*;
 use core::cell::Cell;
-use vize_l0::config::{VueDialect, VueVersion};
-use vize_l0::{Allocator, Span};
-use vize_l1::container::{Vue, vue::DescriptorOptions};
-use vize_l1::embed::Lang;
-use vize_l1::markup::SelectedTemplateComponent;
+use vize_ir_l1::container::{Vue, vue::DescriptorOptions};
+use vize_ir_l1::embed::Lang;
+use vize_ir_l1::markup::SelectedTemplateComponent;
+use vize_shared_lib::config::{VueDialect, VueVersion};
+use vize_shared_lib::{Allocator, Span};
 
 fn selected<'a>(arena: &'a Allocator, source: &'a str) -> SelectedTemplateComponent<'a> {
     let descriptor = Vue.observe_descriptor(
@@ -13,7 +13,7 @@ fn selected<'a>(arena: &'a Allocator, source: &'a str) -> SelectedTemplateCompon
         DescriptorOptions {
             version: VueVersion::V3,
             dialect: VueDialect::Vue,
-            template: vize_l1::markup::SurfaceParseOptions::default(),
+            template: vize_ir_l1::markup::SurfaceParseOptions::default(),
         },
     );
     SelectedTemplateComponent::parse_in(arena, descriptor.admitted().unwrap())

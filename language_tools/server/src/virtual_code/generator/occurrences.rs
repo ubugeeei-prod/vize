@@ -1,8 +1,8 @@
 //! Checked physical projections of the existing authored occurrence producer.
 
-use vize_atelier_sfc::{SfcDescriptor, croquis::SfcCroquisAnalysis};
-use vize_croquis::binding_occurrences::{BindingIdentity, BindingOccurrences, OccurrenceBlock};
-use vize_l0::{CompactString, FxHashMap, FxHashSet};
+use vize_compiler_sfc::{SfcDescriptor, croquis::SfcCroquisAnalysis};
+use vize_semantic::binding_occurrences::{BindingIdentity, BindingOccurrences, OccurrenceBlock};
+use vize_shared_lib::{CompactString, FxHashMap, FxHashSet};
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(crate) struct PhysicalReference {
@@ -47,7 +47,7 @@ impl PhysicalOccurrences {
         match descriptor.template.as_ref() {
             Some(template) => {
                 template.src.is_none()
-                    && vize_l1::container::lang::is_html_template(template.lang.as_deref())
+                    && vize_ir_l1::container::lang::is_html_template(template.lang.as_deref())
                     && !template.has_root_match()
             }
             None => {

@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { CONFIG_FREE_PROJECT_SHAPES } from "../../../tools/support/compat/npm/smoke-release-init-config-free.ts";
-import { freshProjectFiles } from "../../../tools/support/compat/npm/smoke-release-init-fresh.mjs";
-import { PACKAGE_MANAGERS } from "../../../tools/support/compat/npm/smoke-release-init-managers.ts";
-import { expectedInitOutput } from "../../../tools/support/compat/npm/smoke-release-init-project.ts";
+import { CONFIG_FREE_PROJECT_SHAPES } from "../../../.x/support/compat/npm/smoke-release-init-config-free.ts";
+import { freshProjectFiles } from "../../../.x/support/compat/npm/smoke-release-init-fresh.mjs";
+import { PACKAGE_MANAGERS } from "../../../.x/support/compat/npm/smoke-release-init-managers.ts";
+import { expectedInitOutput } from "../../../.x/support/compat/npm/smoke-release-init-project.ts";
 
 // Authored complete plans for the ordinary Vite JavaScript project. Running
 // its package manager through vp does not make the project a Vite+ scaffold.

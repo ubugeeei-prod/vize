@@ -1,4 +1,4 @@
-//! Catalog of the template compiler's diagnostic codes (`vize_relief::ErrorCode`).
+//! Catalog of the template compiler's diagnostic codes (`vize_ast::ErrorCode`).
 //!
 //! Every code has a `compiler/<name>.message` — its headline, whose `en` text
 //! is byte-identical to `ErrorCode::message()` so English output never moves —

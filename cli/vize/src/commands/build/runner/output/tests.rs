@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 
 use super::{OutputError, plan_inputs, preflight_outputs};
 use crate::commands::build::{OutputFormat, ScriptExtension};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 #[test]
 fn preserves_directories_for_duplicate_basenames() {

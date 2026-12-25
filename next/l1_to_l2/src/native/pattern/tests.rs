@@ -1,10 +1,10 @@
 use crate::native::{NativeHoleKind, lower_component_native};
-use vize_l0::{Allocator, Span, cstr};
-use vize_l1::embed::Lang;
-use vize_l1::embed::syntax::EmbedHole;
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{BindingOp, DynamicName, Op};
-use vize_l2::walk::NodeRef;
+use vize_ir_l1::embed::Lang;
+use vize_ir_l1::embed::syntax::EmbedHole;
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{BindingOp, DynamicName, Op};
+use vize_ir_l2::walk::NodeRef;
+use vize_shared_lib::{Allocator, Span, cstr};
 
 #[test]
 fn actual_const_bind_patterns_preserve_once_ast_entities_and_attached_order() {
@@ -246,14 +246,14 @@ fn pre_on_missing_owners_keeps_missing_source_without_parsing_descendants() {
         assert!(lowered.embeds.first().unwrap().syntax.hole().is_none());
         assert_eq!(lowered.artifact.node_count(), 2);
         assert_eq!(lowered.component.tree.children.len(), 2);
-        let Some(vize_l1::markup::SurfaceChild::Element(carrier)) =
+        let Some(vize_ir_l1::markup::SurfaceChild::Element(carrier)) =
             lowered.component.tree.children.get(1)
         else {
             panic!("retained carrier");
         };
         assert!(matches!(
             carrier.close,
-            vize_l1::markup::ElementClose::Missing
+            vize_ir_l1::markup::ElementClose::Missing
         ));
         assert!(
             lowered

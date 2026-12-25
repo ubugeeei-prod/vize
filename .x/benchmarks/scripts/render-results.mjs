@@ -10,8 +10,8 @@
  * without inventing replacement timings and without waiting for a fresh
  * Blacksmith run.
  *
- *   node tools/benchmarks/scripts/render-results.mjs \
- *     --json tools/benchmarks/results/tool-benchmark-latest.json \
+ *   node .x/benchmarks/scripts/render-results.mjs \
+ *     --json .x/benchmarks/results/tool-benchmark-latest.json \
  *     --doc docs/content/architecture/performance-blacksmith.md
  */
 

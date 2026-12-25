@@ -25,7 +25,7 @@ const errorValue = (error) =>
 try {
   assert.equal(process.env.NODE_ENV, "production");
   evidence.process.executableSha256 = hash(readFileSync(process.execPath));
-  const fromUi = createRequire(new URL("../../../npm/ui/package.json", import.meta.url));
+  const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
   const fromVue = createRequire(fromUi.resolve("vue-vapor-runtime/package.json"));
   const compiler = fromVue("vue/compiler-sfc");
   const vue = fromVue("vue");

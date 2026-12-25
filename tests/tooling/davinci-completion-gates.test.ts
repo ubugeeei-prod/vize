@@ -4,7 +4,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { rustProofReferences } from "../../tools/support/retired-tooling-languages.ts";
+import { rustProofReferences } from "../../.x/support/retired-tooling-languages.ts";
 import {
   codenames,
   evaluate,
@@ -12,10 +12,10 @@ import {
   type Repo,
   scanCodenames,
   workspaceMembers,
-} from "../../tools/commands/davinci/completion-gates.ts";
+} from "../../.x/commands/next/completion-gates.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const doc = fs.readFileSync(path.join(root, "docs/davinci/completion-gates.md"), "utf8");
+const doc = fs.readFileSync(path.join(root, "docs/next/completion-gates.md"), "utf8");
 
 const memory = (files: Record<string, string>): Repo => ({
   paths: Object.keys(files),
@@ -54,13 +54,13 @@ void test("codename scan counts paths and lines but not aliases, history or the 
   const title = (word: string) => word[0].toUpperCase() + word.slice(1);
   const report = scanCodenames(
     memory({
-      "levels/vize_l3/src/lib.rs": `//! L3 - reactivity IR (codename: ${title(l3)})\npub struct ${title(dump)};\n`,
-      [`crates/vize_curator/tests/${stages}_payload.rs`]: "fn main() {}\n",
-      "levels/vize_l2/src/lib.rs": `//! L2 - the ${title(program)} IR (codename: ${title(l3)})\n`,
-      "crates/vize/src/profile.rs": `record("${program}.expr.parses");\n`,
-      [`docs/${program}/plan/${dump}-format.md`]: `${title(dump)} and ${title(program)}\n`,
+      "levels/vize_ir_l3/src/lib.rs": `//! L3 - reactivity IR (codename: ${title(l3)})\npub struct ${title(dump)};\n`,
+      [`inspector/inspector/tests/${stages}_payload.rs`]: "fn main() {}\n",
+      "levels/vize_ir_l2/src/lib.rs": `//! L2 - the ${title(program)} IR (codename: ${title(l3)})\n`,
+      "cli/vize/src/profile.rs": `record("${program}.expr.parses");\n`,
+      [`docs/next/plan/${dump}-format.md`]: `${title(dump)} and ${title(program)}\n`,
       "docs/content/guide.md": `${title(l3)} and ${title(program)}\n`,
-      [`tools/commands/${program}/completion-gates.ts`]: JSON.stringify(l3) + ",\n",
+      ".x/commands/next/completion-gates.ts": JSON.stringify(l3) + ",\n",
       "tests/_fixtures/run/cargo.jsonl": `{"${l3}": 1}\n`,
       "tests/_fixtures/differential/compiler/case/observed-base.json": `"${program}.x.y"\n`,
     }),
@@ -79,17 +79,17 @@ void test("measured gates fail on a legacy edge and pass once it is gone", () =>
       ?.measure?.(memory({ "Cargo.toml": cargo(members) }));
   const home = (dir: string) =>
     [
-      "vize_l0",
-      "vize_l0_derive",
-      "vize_l1",
-      "vize_l1_to_l2",
-      "vize_l2",
-      "vize_l2_to_l3",
-      "vize_l3",
-      "vize_l4",
+      "vize_shared_lib",
+      "vize_shared_lib_derive",
+      "vize_ir_l1",
+      "vize_ir_l1_to_l2",
+      "vize_ir_l2",
+      "vize_ir_l2_to_l3",
+      "vize_ir_l3",
+      "vize_compiler_emitter",
     ].map((name) => `${dir}/${name}`);
   assert.equal(levels(home("levels"))?.pass, true);
-  const extra = levels([...home("levels"), "levels/vize_substrate", "crates/vize_croquis"]);
+  const extra = levels([...home("levels"), "levels/vize_substrate", "semantic/semantic"]);
   assert.equal(extra?.pass, false);
   assert.match(extra?.detail ?? "", /extra \[vize_substrate\]/);
 
@@ -98,12 +98,12 @@ void test("measured gates fail on a legacy edge and pass once it is gone", () =>
       .find((gate) => gate.id === "products.dependencies")
       ?.measure?.(
         memory({
-          "docs/davinci/plan/product-dependency-allowlists/vize_glyph.json": JSON.stringify({
+          "docs/next/plan/product-dependency-allowlists/vize_formatter.json": JSON.stringify({
             entries,
           }),
         }),
       );
-  assert.equal(products([{ from: "vize_glyph", to: "vize_atelier_sfc" }])?.pass, false);
+  assert.equal(products([{ from: "vize_formatter", to: "vize_compiler_sfc" }])?.pass, false);
   assert.equal(products([])?.pass, true);
 });
 
@@ -150,7 +150,7 @@ void test("issue gates are unknown offline and fail while an issue is open", () 
 
 void test("workspace members are read from the real Cargo.toml", () => {
   const members = workspaceMembers(fs.readFileSync(path.join(root, "Cargo.toml"), "utf8"));
-  assert.ok(members.includes("davinci/vize_l0"));
+  assert.ok(members.includes("shared/shared_lib"));
 });
 
 void test("every supplemental theorem requires its own Rust implementation and Kani harness", () => {

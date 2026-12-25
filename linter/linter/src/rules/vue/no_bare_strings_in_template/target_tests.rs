@@ -1,6 +1,6 @@
 use super::NoBareStringsInTemplate;
 use crate::{linter::Linter, rule::RuleRegistry};
-use vize_l0::config::NoBareStringsInTemplateOptions;
+use vize_shared_lib::config::NoBareStringsInTemplateOptions;
 
 fn configured(options: serde_json::Value) -> Linter {
     let options: NoBareStringsInTemplateOptions = serde_json::from_value(options).unwrap();
@@ -148,7 +148,7 @@ fn listed_structural_directives_are_checked_like_any_other() {
     }));
     assert_warnings(&listed, cases);
     for (source, expected) in cases {
-        let sfc = vize_l0::cstr!("<template>{source}</template>");
+        let sfc = vize_shared_lib::cstr!("<template>{source}</template>");
         let result = listed.lint_sfc(sfc.as_str(), "App.vue");
         assert_eq!(
             result.warning_count, *expected,

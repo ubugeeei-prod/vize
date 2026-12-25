@@ -7,8 +7,8 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { chromium } from "playwright";
-import { observeBrowser } from "../../../../../tools/support/release/public_acceptance/browser_observation.ts";
-import { frames } from "../../../../../tools/support/release/public_acceptance/gallery.ts";
+import { observeBrowser } from "../../../../../.x/support/release/public_acceptance/browser_observation.ts";
+import { frames } from "../../../../../.x/support/release/public_acceptance/gallery.ts";
 
 void test(
   "an actual unchanged public readiness failure retains whole iframe and HTTP evidence without a success receipt",

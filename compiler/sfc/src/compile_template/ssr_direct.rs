@@ -4,11 +4,11 @@ use vize_atelier_core::{
     CodegenOptions, CompilerError,
     options::{CustomElementMatcher, TemplateSyntaxMode},
 };
-use vize_atelier_ssr::{
+use vize_compiler_ssr::{
     SsrCodegenResult, SsrCompilerExperimentalOptions, SsrCompilerOptions, SsrSfcContext,
 };
-use vize_l0::Allocator;
-use vize_l0::dump::capture::StageCapture;
+use vize_shared_lib::Allocator;
+use vize_shared_lib::dump::capture::StageCapture;
 
 /// Compile `source` for SSR, asking for the direct lane when
 /// `VIZE_SSR_DIRECT_LANE=1` and the source passes the SFC fast path's test.
@@ -23,9 +23,9 @@ pub(super) fn compile(
     context: SsrSfcContext,
     codegen_options: &CodegenOptions,
 ) -> (Vec<CompilerError>, SsrCodegenResult) {
-    let direct = vize_atelier_ssr::sfc_direct_lane_enabled()
-        && vize_atelier_dom::sfc_template_source_is_direct(source, &options.directive_contracts);
-    vize_atelier_ssr::compile_ssr_sfc_template(
+    let direct = vize_compiler_ssr::sfc_direct_lane_enabled()
+        && vize_compiler_vdom::sfc_template_source_is_direct(source, &options.directive_contracts);
+    vize_compiler_ssr::compile_ssr_sfc_template(
         allocator,
         source,
         options,
@@ -52,7 +52,7 @@ pub(super) fn compile_captured(
     capture: &mut StageCapture,
 ) -> (Vec<CompilerError>, SsrCodegenResult) {
     let (_, errors, result) =
-        vize_atelier_ssr::compile_ssr_with_sfc_context_codegen_options_and_capture(
+        vize_compiler_ssr::compile_ssr_with_sfc_context_codegen_options_and_capture(
             allocator,
             source,
             options,

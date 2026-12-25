@@ -1,7 +1,7 @@
 //! `script/no-duplicate-attr-inheritance` in SFCs with both `<script>` and
 //! `<script setup>`: `inheritAttrs` may be declared in either block.
 
-use vize_patina::{LintPreset, Linter};
+use vize_linter::{LintPreset, Linter};
 
 const RULE: &str = "script/no-duplicate-attr-inheritance";
 const TEMPLATE: &str = "<template>\n  <Presence>\n    <Primitive v-bind=\"$attrs\"><slot /></Primitive>\n  </Presence>\n</template>\n";

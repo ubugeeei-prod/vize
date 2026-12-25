@@ -112,14 +112,14 @@ async function main(): Promise<void> {
   assert.ok(combination);
   assert.deepEqual(more, [], "one window shows one Vue");
   const runtime = path.join(workspace, VITE_VUE_FIXTURES[combination.vue]!);
-  installPackage(path.join(checkout, "npm/builder/vite"), "@vizejs/vite-plugin", runtime);
+  installPackage(path.join(checkout, "builders/vite"), "@vizejs/vite-plugin", runtime);
   const plugin = installPackage(
-    path.join(checkout, "npm/builder/vite-musea"),
+    path.join(checkout, "gallery/adapters/vite-plugin"),
     "@vizejs/vite-plugin-musea",
     runtime,
   );
   const toolchain = { runtime, plugin };
-  const extension = path.join(checkout, "editors/vscode-art");
+  const extension = path.join(checkout, "gallery/adapters/vscode-art");
   await capture("musea-editor", output, [toolchain], platformPackage, async (_token, directory) => [
     await observe(combination, toolchain, extension, directory),
   ]);

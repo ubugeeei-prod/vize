@@ -7,23 +7,20 @@ import { parse } from "yaml";
 import {
   validateAutomationSteps,
   automationProgramReferences,
-} from "../../tools/support/ci/automation-commands.ts";
+} from "../../.x/support/ci/automation-commands.ts";
 
 import {
   githubHeadingAnchor,
   readWorkflowEntries,
   renderWorkflowCatalog,
-} from "../../tools/ci/commands/workflow-catalog.ts";
-import {
-  legacyWorkflowNames,
-  workflowNameViolations,
-} from "../../tools/support/ci/workflow-names.ts";
+} from "../../.x/ci/commands/workflow-catalog.ts";
+import { legacyWorkflowNames, workflowNameViolations } from "../../.x/support/ci/workflow-names.ts";
 import {
   parseTapCounts,
   writePreviewReadinessReceipt,
-} from "../../tools/support/github/docs-preview-readiness.ts";
+} from "../../.x/support/github/docs-preview-readiness.ts";
 import { readRepoFile, root } from "./support/github-workflows.ts";
-import { withoutGeneratedHeader } from "../../tools/support/ci/generated-header.ts";
+import { withoutGeneratedHeader } from "../../.x/support/ci/generated-header.ts";
 
 test("the flat GitHub workflow directory has a generated navigation catalog", () => {
   const expected = renderWorkflowCatalog(readWorkflowEntries(root));
@@ -79,7 +76,7 @@ test("every named automation program is available in the same checkout as its ca
       // A shared program, a program of its own, or the build of an ush program.
       assert.match(
         name,
-        /^(?:(?:\.\.\/){3,4}(?:tools\/ci\/)?lib\/scripts\/|compiled\/)?[\w.-]+$/u,
+        /^(?:(?:\.\.\/){3,4}(?:\.x\/ci\/)?lib\/scripts\/|compiled\/)?[\w.-]+$/u,
         name,
       );
       const program = path.join(directory, name);
@@ -89,7 +86,7 @@ test("every named automation program is available in the same checkout as its ca
   const workflows = path.join(root, ".github/workflows");
   for (const file of fs.readdirSync(workflows).filter((file) => file.endsWith(".yml"))) {
     const stem = path.basename(file, ".yml");
-    const moved = path.join(root, "tools/ci/workflows", stem, "scripts");
+    const moved = path.join(root, ".x/ci/workflows", stem, "scripts");
     const directory = fs.existsSync(moved)
       ? moved
       : path.join(root, ".github/scripts/workflows", stem);

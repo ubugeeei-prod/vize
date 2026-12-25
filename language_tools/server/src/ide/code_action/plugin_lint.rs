@@ -77,7 +77,7 @@ impl CodeActionService {
     }
 }
 
-fn unversioned_edit(ctx: &IdeContext, edits: &[vize_patina::TextEdit]) -> WorkspaceEdit {
+fn unversioned_edit(ctx: &IdeContext, edits: &[vize_linter::TextEdit]) -> WorkspaceEdit {
     let edits = edits
         .iter()
         .map(|edit| TextEdit {

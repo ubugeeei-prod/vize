@@ -4,7 +4,7 @@ use super::{ReferenceSink, ReferenceSource, Resolver, Usage};
 use crate::lang::js::NativeModelInput;
 use crate::resolution::{ResolutionError, ResolutionErrorKind};
 use oxc_ast::ast::Expression;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 pub(in crate::resolution) fn original<'a>(
     input: &NativeModelInput<'a>,

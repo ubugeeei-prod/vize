@@ -3,7 +3,7 @@
 use std::ops::Range;
 
 use tower_lsp::lsp_types::{Location, WorkspaceEdit};
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
 
 use super::super::CanonicalFailure;
 use crate::ide::{IdeContext, corsa_support::CanonicalVirtualDocument};

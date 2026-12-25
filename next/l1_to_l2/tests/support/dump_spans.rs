@@ -1,12 +1,12 @@
 //! Owned folio span oracle: every span that survives into the lifetime-free
 //! L2 folio must resolve against the authored source.
 
-use vize_l0::{SourceRoot, Span};
-use vize_l2::dump::{
+use vize_ir_l2::dump::{
     Attribute as DumpAttribute, Binding as DumpBinding, Expr as DumpExpr,
     ForBinding as DumpForBinding, Name as DumpName, Op as DumpOp, Page as L2Page,
 };
-use vize_l2::expr::OpaqueReason;
+use vize_ir_l2::expr::OpaqueReason;
+use vize_shared_lib::{SourceRoot, Span};
 
 pub fn assert_folio_spans_resolve(source: &str, folio: &L2Page, context: &str) {
     let root = SourceRoot::new(source).expect("authored source");
@@ -233,7 +233,7 @@ fn assert_expr_source(source: &str, span: Span, expr_source: &str, context: &str
     if slice == expr_source
         || is_normalized_same_name_expr(slice, expr_source)
         // Admission decodes character references, as the shipped parser does.
-        || vize_l4::targets::dom::artifact::decode_template_entities(slice).as_str() == expr_source
+        || vize_compiler_emitter::targets::dom::artifact::decode_template_entities(slice).as_str() == expr_source
         || is_legacy_synthetic_expr(slice, expr_source)
     {
         return;

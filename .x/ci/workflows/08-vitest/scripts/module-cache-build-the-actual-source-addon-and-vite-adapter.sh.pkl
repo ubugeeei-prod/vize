@@ -5,5 +5,5 @@ interpreter = "bash"
 commands {
   module.command("vp", List("run", "--workspace-root", "build:native:test"))
   module.command("vp", List("run", "--workspace-root", "build:vite-plugin"))
-  module.command("node", List("npm/builder/vite/scripts/run-tests.ts", "--require-prepared"))
+  module.command("node", List("builders/vite/scripts/run-tests.ts", "--require-prepared"))
 }

@@ -4,12 +4,12 @@
 //! live in their own module so `parser.rs` stays within the repository's
 //! per-file source budget.
 
-use vize_l0::Allocator;
-use vize_relief::{
+use vize_ast::{
     RootNode,
     errors::CompilerError,
     options::{CustomElementMatcher, ParserOptions, TemplateSyntaxMode},
 };
+use vize_shared_lib::Allocator;
 
 use super::Parser;
 

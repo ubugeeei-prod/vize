@@ -15,7 +15,7 @@ import {
 } from "./development-processes.ts";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
-const relative = "tools/support/compat/nuxt/fixtures/nuxt5-dev-runtime";
+const relative = ".x/support/compat/nuxt/fixtures/nuxt5-dev-runtime";
 const fixture = path.join(root, relative);
 assert.ok(
   process.argv[2] && process.argv[3],
@@ -86,8 +86,8 @@ for (const [name, version] of [
 write("versions.json", versions);
 const source = prepareNuxtSourceBinding(root, output, { fixtureDirectory: relative });
 const swaps = [
-  ["nuxt", "npm/framework/nuxt"],
-  ["vite-plugin", "npm/builder/vite"],
+  ["nuxt", "builders/nuxt"],
+  ["vite-plugin", "builders/vite"],
 ] as const;
 const swapped: string[] = [];
 let server: ReturnType<typeof spawn> | undefined;

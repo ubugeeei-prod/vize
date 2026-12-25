@@ -121,9 +121,9 @@ async function observe(
 
 /** The packages of the checkout in one gallery project, which the server reads. */
 const PACKAGES = {
-  "@vizejs/vite-plugin": "npm/builder/vite",
-  "@vizejs/vite-plugin-musea": "npm/builder/vite-musea",
-  "@vizejs/musea-mcp-server": "npm/mcp-musea",
+  "@vizejs/vite-plugin": "builders/vite",
+  "@vizejs/vite-plugin-musea": "gallery/adapters/vite-plugin",
+  "@vizejs/musea-mcp-server": "gallery/mcp",
 };
 
 /** argv: <checkout> <installed workspace> <output> [platform package] */

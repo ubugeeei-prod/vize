@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/.github/actions/check-reference-path/run.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.github/actions/check-reference-path/run.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set +e
 cargo test --locked --profile ci-opt -p vize --test integration -- check_reference_path_cli::
 cli_exit=$?
-cargo test --locked --profile ci-opt -p vize_canon --lib reference_paths::
+cargo test --locked --profile ci-opt -p vize_typechecker --lib reference_paths::
 native_exit=$?
-cargo test --locked --profile ci-opt -p vize_canon --lib css_side_effect_import::
+cargo test --locked --profile ci-opt -p vize_typechecker --lib css_side_effect_import::
 assets_exit=$?
 [[ "$cli_exit" == 0 && "$native_exit" == 0 && "$assets_exit" == 0 ]] && VIZE_NESTED_BATCH_CAPTURE_DIR="$RUNNER_TEMP/outside-import-types/nested-batch-config" bash .github/actions/check-batch-generated-config/run.sh &&
   bash .github/actions/check-computed-inlay/run.sh && \

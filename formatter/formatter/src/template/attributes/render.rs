@@ -2,8 +2,8 @@
 
 use super::{ParsedAttribute, rendered_attribute_is_multiline};
 use crate::template::literal_spans::ValueLines;
-use vize_l0::String;
-use vize_l0::string_builder::TextBuf;
+use vize_shared_lib::String;
+use vize_shared_lib::string_builder::TextBuf;
 
 mod value_layout;
 

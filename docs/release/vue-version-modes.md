@@ -9,7 +9,7 @@ This page records what each product does with each mode today. It is an audit, n
 - Audited source: `582a7e5119`, published as v0.928.0.
 - "Run" cells come from the published npm CLI on macOS arm64. "Read" cells come from the source.
 - Mode `4` was added after that release. Its column describes the source, checked by
-  `crates/vize/tests/project_config_cli/vue_version_modes.rs` for build, lint, format and check.
+  `cli/vize/tests/project_config_cli/vue_version_modes.rs` for build, lint, format and check.
 
 ## What the words mean
 

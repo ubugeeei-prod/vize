@@ -76,7 +76,7 @@ fn same_source_reparse_copied_source_and_sibling_slots_cannot_supply_foreign_ori
         .prepare_condensed_root_text(child)
         .map_err(|_| "original receipt")?;
     assert!(receipt.admitted_for_root_at(&owner, 2).is_none());
-    let copied = vize_l0::String::from(source);
+    let copied = vize_shared_lib::String::from(source);
     for foreign_source in [source, copied.as_str()] {
         let foreign = selected(&arena, foreign_source)?;
         assert!(receipt.admitted_for_root_at(&foreign, 0).is_none());

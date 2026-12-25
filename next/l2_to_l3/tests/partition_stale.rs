@@ -1,19 +1,19 @@
 //! P3-3 export contract: `PartitionAnalysis::stale` names the first fact that
 //! stops describing the program, and optional passes never produce one.
 
-use vize_l0::pass::NoObserver;
-use vize_l0::{Allocator, Span};
-use vize_l2_to_l3::{Lowered, PartitionInfo, PartitionKind, lower};
-use vize_l3::extract::OptTier;
-use vize_l3::op::{EffectId, OpId};
-use vize_l3::optimize::optimize;
+use vize_ir_l2_to_l3::{Lowered, PartitionInfo, PartitionKind, lower};
+use vize_ir_l3::extract::OptTier;
+use vize_ir_l3::op::{EffectId, OpId};
+use vize_ir_l3::optimize::optimize;
+use vize_shared_lib::pass::NoObserver;
+use vize_shared_lib::{Allocator, Span};
 
 const SOURCE: &str = r#"<section><p v-if="ready"><b>ok</b></p><i :title="n">{{ n }}</i></section>"#;
 
 fn with_lowered(check: impl FnOnce(Lowered<'_>)) {
     let allocator = Allocator::default();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, SOURCE);
-    let s2 = vize_l1_to_l2::lower(&allocator, &tree, &errors);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, SOURCE);
+    let s2 = vize_ir_l1_to_l2::lower(&allocator, &tree, &errors);
     check(lower(&allocator, &s2.artifact.root));
 }
 

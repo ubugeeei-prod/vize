@@ -6,7 +6,7 @@
 > `Display` mode elides. The trait lives in
 > `davinci/vize_davinci/src/folio.rs`; the hand-written page is the croquis
 > folio (`davinci/vize_davinci/src/folio/croquis.rs`), which absorbs the
-> croquis "VIR" dump (`crates/vize_croquis/src/croquis/vir.rs`), and since
+> croquis "VIR" dump (`semantic/semantic/src/croquis/vir.rs`), and since
 > P2-4 `#[derive(Folio)]` generates pages under the "Derived pages"
 > contract below.
 
@@ -131,7 +131,7 @@ grammar at parse time), `failed-stage=`, `failed-pass=`, `reason=`
 a sorted `key=value` map. A missing final newline on the artifact is added
 by the first print, and `ReproFolio::normalize` applies the same to
 hand-built values — the `CroquisFolio::normalize` precedent. Round-trip
-laws pinned by `crates/vize_curator/tests/repro_dump.rs`.
+laws pinned by `inspector/inspector/tests/repro_dump.rs`.
 
 ## Croquis folio grammar
 
@@ -178,12 +178,12 @@ value.
 
 `davinci/vize_davinci/tests/fixtures/croquis/` holds `.vue` inputs with
 their committed canonical `.folio` dumps. The harness
-(`cargo test -p vize_croquis --test croquis_dump`) re-analyzes each input
+(`cargo test -p vize_semantic --test croquis_dump`) re-analyzes each input
 with the inspector recipe, checks the parser accepts the live renderer's
 output, and asserts the committed folio equals the canonical print plus
 both round-trip laws. Regenerate after a deliberate renderer change with
 `UPDATE_FOLIO_FIXTURES=1`. Verify the committed pages with
-`cargo test -p vize_croquis --test dump_croquis`.
+`cargo test -p vize_semantic --test dump_croquis`.
 
 Provenance (P0-2's fixture ladder had not landed when these were drawn, so
 the inputs come from the e2e project fixtures plus two written for
@@ -209,7 +209,7 @@ coverage):
 ## Disegno page (P2-5a; expression payloads P2-5b)
 
 The L2 stage dump: an owned document model (`DisegnoFolio`,
-`davinci/vize_l2/src/folio.rs`) of one op tree. Hand-written under the
+`next/l2/src/folio.rs`) of one op tree. Hand-written under the
 "Derived pages" boundary, because the derived grammar is flat (header
 scalars plus one-level sections) while the L2 artifact is region-nested by
 its central design decision — ops own their regions — and flattening the
@@ -258,7 +258,7 @@ below):
 **Expression payloads** (P2-5b): every expression position serializes as
 owned text + span, never an AST, because arena references cannot persist
 across a compile (P1-11) — a `js` payload re-parses into the arena on
-load (`vize_l2::expr::JsExpr::parse_in`; the total fallback is
+load (`vize_ir_l2::expr::JsExpr::parse_in`; the total fallback is
 `ExprRef::parse_js_in`, which loads unadmitted text as `opaque` with the
 text-classified reason).
 
@@ -278,19 +278,19 @@ embedding other control characters are outside the contract. The folio
 models the dump, not the analysis: tree shape is validated, semantic
 invariants (branch ordering, region well-formedness beyond the grammar)
 belong to the L2 verifier (P2-6). The committed reference page is
-`davinci/vize_l2/tests/fixtures/reference.folio`, pinned by TS-16 in
-`davinci/vize_l2/tests/dump_laws.rs` (which also pins every opaque
+`next/l2/tests/fixtures/reference.folio`, pinned by TS-16 in
+`next/l2/tests/dump_laws.rs` (which also pins every opaque
 reason spelling both directions) and mirrored from a live arena tree in
 `tests/dump_mirror.rs`; the arena-reset replay law is
 `tests/expr_replay.rs`. Provenance records get their own derived page,
 `[s2-provenance-folio]` (`rule=… node=… before="…" after="…" @s:e`, this
-page's escapes; grammar in `vize_l2::folio::provenance`, TS-16 laws in
+page's escapes; grammar in `vize_ir_l2::folio::provenance`, TS-16 laws in
 `tests/provenance_folio.rs`).
 
 ## L2 verifier invariants (P2-6)
 
 The semantic invariants the disegno grammar deliberately does not encode,
-checked by `vize_l2::verify` between passes in debug/CI builds only
+checked by `vize_ir_l2::verify` between passes in debug/CI builds only
 (guardrail 5: verification never ships — the release shape of
 `VerifyObserver` is a ZST with empty check bodies, const-asserted at the
 type). Checks are local in the GHC `-dcore-lint` sense — a line plus the
@@ -327,17 +327,17 @@ own).
 
 **Expr-ref liveness** is the one check with no code of its own: it reuses
 the P1-11 debug arena-generation stamp (`Allocator::stamp` /
-`assert_stamp_current`, `davinci/vize_l0/src/allocator/generation.rs`)
+`assert_stamp_current`, `shared/shared_lib/src/allocator/generation.rs`)
 and fails with that mechanism's own panic. One stamp covers the whole
 artifact today because `ExprSlot` is zero-sized; the P2-5b seam is
 `VerifyObserver::check_live`, where the walk validates each expression
 position's stamp once `ExprRef` gives the positions identity.
 
-**Invalid fixtures (TS-18).** `davinci/vize_l2/tests/fixtures/invalid/`
+**Invalid fixtures (TS-18).** `next/l2/tests/fixtures/invalid/`
 holds hand-built pages that are grammar-valid and semantically invalid,
 each committed beside its exact expected rendering (`.expected`,
 whole-file equality, no partial matching). The harness is
-`davinci/vize_l2/tests/verifier_fixtures.rs`; the id-resolution and
+`next/l2/tests/verifier_fixtures.rs`; the id-resolution and
 liveness lanes, which no page text can encode, are pinned with the same
 exact oracles in `tests/verifier_observer.rs`.
 

@@ -1,7 +1,7 @@
 //! Protocol DTOs for the TypeScript content mapper.
 
 use serde::Serialize;
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 
 /// The virtual extension a generated Vue module is parsed as.
 ///

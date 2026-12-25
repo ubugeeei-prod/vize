@@ -9,10 +9,10 @@ use std::fs;
 
 use davinci_test_support::surface_fixture as battery;
 use support::{assert_folio_spans_resolve, with_lowered, with_transformed};
-use vize_l0::{Allocator, SourceRoot, Span, String};
-use vize_l2::dump::{
+use vize_ir_l2::dump::{
     Expr as DumpExpr, Interpolation as DumpInterpolation, Op as DumpOp, Page as L2Page,
 };
+use vize_shared_lib::{Allocator, SourceRoot, Span, String};
 
 #[test]
 fn owned_folio_spans_resolve_for_committed_battery() {
@@ -73,8 +73,8 @@ fn owned_folio_expression_sources_resolve_through_sfc_block_offsets() {
         .expect("template block is an authored slice");
 
     let allocator = Allocator::new();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, template);
-    let lowered = vize_l1_to_l2::lower_source_block(&allocator, &tree, &errors, block);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, template);
+    let lowered = vize_ir_l1_to_l2::lower_source_block(&allocator, &tree, &errors, block);
     let folio = L2Page::of(&lowered.artifact.root.ops);
 
     assert_folio_spans_resolve(source, &folio, "sfc-block-expression-slices");

@@ -4,9 +4,9 @@ use super::find_filter_pipe;
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
-use vize_l0::expression_guard::expression_is_safe_to_parse;
-use vize_l1::markup::entity::{EntityContext, decode_one};
-use vize_relief::{SimpleExpressionNode, SourceLocation};
+use vize_ast::{SimpleExpressionNode, SourceLocation};
+use vize_ir_l1::markup::entity::{EntityContext, decode_one};
+use vize_shared_lib::expression_guard::expression_is_safe_to_parse;
 
 pub(super) fn filter_location(
     expression: &SimpleExpressionNode<'_>,

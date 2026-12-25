@@ -2,10 +2,10 @@ use super::support::{
     HeaderRule, LOCALES, NeverLookup, complete, expected, parity, registered, selected, span,
     warning,
 };
-use vize_l0::{Allocator, Span, cstr};
-use vize_l1::markup::TagAnalysisRefusal;
-use vize_patina::Locale;
-use vize_patina::native::{NativeLintRefusal, NativeSyntaxLint};
+use vize_ir_l1::markup::TagAnalysisRefusal;
+use vize_linter::Locale;
+use vize_linter::native::{NativeLintRefusal, NativeSyntaxLint};
+use vize_shared_lib::{Allocator, Span, cstr};
 
 #[test]
 fn plain_exact_and_inherited_pre_freeze_bindings_without_exempting_native_tags() {

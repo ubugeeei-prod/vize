@@ -13,7 +13,7 @@ import {
 const ts = createRequire(new URL("../package.json", import.meta.url))("typescript");
 const inputRaw = fs.readFileSync(
   new URL(
-    "../../crates/vize_atelier_sfc/tests/fixtures/native_original_root_if_inputs_vue_3_5_35.json",
+    "../../compiler/sfc/tests/fixtures/native_original_root_if_inputs_vue_3_5_35.json",
     import.meta.url,
   ),
   "utf8",
@@ -22,7 +22,7 @@ const pack = JSON.parse(inputRaw);
 const goldens = JSON.parse(
   fs.readFileSync(
     new URL(
-      "../../crates/vize_atelier_sfc/tests/fixtures/native_original_root_if_sfc_vue_3_5_35.json",
+      "../../compiler/sfc/tests/fixtures/native_original_root_if_sfc_vue_3_5_35.json",
       import.meta.url,
     ),
     "utf8",
@@ -171,7 +171,7 @@ test("nine root If inputs pin providers and eighteen actual mode-specific Rust r
   assert.equal(captured.schema, "vize.native-sfc.original-root-if-capture");
   assert.equal(
     captured.adapter,
-    "vize_atelier_sfc::compile_native_selected_setup_sfc_dom_with_mode",
+    "vize_compiler_sfc::compile_native_selected_setup_sfc_dom_with_mode",
   );
   assert.equal(captured.qualification, "current-complete-native-goldens-matched");
   assert.equal(captured.nativeGoldenComparisonPerformed, true);
@@ -310,7 +310,7 @@ after(() => {
     runtimeAttempts.length === fixtures.length &&
     runtimeAttempts.every((attempt) => attempt.state === "matched");
   const common = {
-    adapter: "vize_atelier_sfc::compile_native_selected_setup_sfc_dom_with_mode",
+    adapter: "vize_compiler_sfc::compile_native_selected_setup_sfc_dom_with_mode",
     qualification:
       nativeGoldensMatched && primaryMatched && runtimeMatched
         ? "complete-current-oracles-matched"

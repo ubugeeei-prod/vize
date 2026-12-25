@@ -56,15 +56,16 @@ import {
 } from "./criterion-baselines.ts";
 import { isSuiteManifest, renderSummary } from "./criterion-summary.ts";
 import type { CliArgs } from "./script-types.ts";
+import { recordedCrate } from "../../support/role-move-source.ts";
 
 // Criterion benches that exist in workspace benchmark targets and represent
 // hot compiler, analysis, codegen, and presentation paths. Each entry maps a
 // cargo package to the `[[bench]]` targets it owns; the `bench filter` narrows
 // Criterion to the specific group so a full sweep stays inside the job timeout.
 export const CRITERION_SUITES: CriterionSuite[] = [
-  { package: "vize_canon", benches: ["package_route"], label: "Canon package routes" },
+  { package: "vize_typechecker", benches: ["package_route"], label: "Canon package routes" },
   {
-    package: "vize_atelier_sfc",
+    package: "vize_compiler_sfc",
     benches: ["sfc_parse", "sfc_compile"],
     label: "SFC parse + compile",
   },
@@ -73,8 +74,12 @@ export const CRITERION_SUITES: CriterionSuite[] = [
   // markup_ir_bench's `jsx_lint` group covers the Patina rule-traversal cost on
   // JSX. Both targets are A/B-compared so a regression in any of the four JSX
   // cost dimensions surfaces here.
-  { package: "vize_atelier_jsx", benches: ["jsx_compile"], label: "JSX compile" },
-  { package: "vize_croquis_cf", benches: ["cross_file"], label: "Cross-file analysis" },
+  { package: "vize_compiler_jsx", benches: ["jsx_compile"], label: "JSX compile" },
+  {
+    package: "vize_semantic_project",
+    benches: ["cross_file"],
+    label: "Cross-file analysis",
+  },
   { package: "vize_doctor", benches: ["reporter"], label: "Doctor reporters" },
   {
     package: "vize_benchmarks",
@@ -86,10 +91,10 @@ export const CRITERION_SUITES: CriterionSuite[] = [
       { name: "doctor_tui_input_to_frame_10k/search", maxMedianNs: 1_000_000 },
     ],
   },
-  { package: "vize_glyph", benches: ["formatter"], label: "Formatter" },
-  { package: "vize_patina", benches: ["lint_bench", "markup_ir_bench"], label: "Lint" },
+  { package: "vize_formatter", benches: ["formatter"], label: "Formatter" },
+  { package: "vize_linter", benches: ["lint_bench", "markup_ir_bench"], label: "Lint" },
   {
-    package: "vize_atelier_vapor",
+    package: "vize_compiler_vapor",
     benches: ["davinci"],
     filter: "vapor_native_pair",
     label: "Davinci Vapor native/retained pairs",
@@ -176,11 +181,16 @@ export function criterionBenchRunOptions({ checkoutDir, targetDir }: CriterionCh
   };
 }
 
+/** A checkout from before the role folders knows a package by its earlier name. */
+function packageIn(checkoutDir: string, name: string): string {
+  return existsSync(resolve(checkoutDir, "crates/vize_vitrine")) ? recordedCrate(name) : name;
+}
+
 function benchSide({ side, checkoutDir, baseline, targetDir, suites }: CriterionSide) {
   resetCriterionResults(targetDir);
   for (const suite of suites) {
     const args = cargoBenchArgs({
-      pkg: suite.package,
+      pkg: packageIn(checkoutDir, suite.package),
       benches: suite.benches,
       filter: suite.filter,
       baseline,
@@ -305,7 +315,7 @@ export function main(argv: string[] = process.argv.slice(2)) {
     headExport && absoluteBudgets.length > 0
       ? evaluateAbsoluteBudgets(headExport, absoluteBudgets)
       : [];
-  const vaporPairResults = suites.some((suite) => suite.package === "vize_atelier_vapor")
+  const vaporPairResults = suites.some((suite) => suite.package === "vize_compiler_vapor")
     ? compareVaporNativePairs(baseExport!, headExport!) // Vapor selected: both sides exported
     : [];
   const summary = renderSummary({

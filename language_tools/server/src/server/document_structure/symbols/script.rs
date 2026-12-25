@@ -4,8 +4,8 @@ use oxc_ast::ast::{BindingPattern, Declaration, Expression, Statement, VariableD
 use oxc_parser::Parser;
 use oxc_span::{SourceType, Span};
 use tower_lsp::lsp_types::{DocumentSymbol, SymbolKind};
-use vize_atelier_sfc::SfcScriptBlock;
-use vize_l0::line_index::LineIndex;
+use vize_compiler_sfc::SfcScriptBlock;
+use vize_shared_lib::line_index::LineIndex;
 
 mod members;
 

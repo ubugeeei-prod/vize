@@ -1,27 +1,27 @@
 //! Retain the real Descriptor and its original selected content block together.
 
 use super::super::{NativeSfcLintRefusal as Refusal, envelope};
-use vize_l0::{
-    Allocator, SourceRoot,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{
         Vue,
         vue::{DescriptorOptions, L1Ir},
     },
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
 };
+use vize_shared_lib::{
+    Allocator, SourceRoot,
+    config::{VueDialect, VueVersion},
+};
 
 /// A normal original-SFC owner; callers cannot supply raw content spans or
 /// replace it with a same-buffer bare template or setup owner.
 ///
 /// ```compile_fail
-/// use vize_patina::native::sfc::NativeSfcTemplateOwner;
+/// use vize_linter::native::sfc::NativeSfcTemplateOwner;
 /// let owner = NativeSfcTemplateOwner {};
 /// ```
 /// ```compile_fail
-/// use vize_patina::native::sfc::NativeSfcTemplateOwner;
+/// use vize_linter::native::sfc::NativeSfcTemplateOwner;
 /// fn cloneable<T: Clone>() {}
 /// cloneable::<NativeSfcTemplateOwner<'static>>();
 /// ```

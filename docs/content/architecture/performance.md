@@ -18,7 +18,7 @@ One committed artifact supplies the README and every locale. File counts are sta
 | ---------------------------------------- | ------------------------ | ---- | ------- |
 | `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-24T04:23:48.540Z | 5    | 1       |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/tool-benchmark-latest.json)
 
 The local linter, formatter and implementation profiles below are historical measurements, not results from this snapshot. Their recorded workstation is a MacBook Pro M2 Max (12 cores, 96 GB RAM), macOS 15.3.2, Node v24.14.0, Vite v8.0.0 and Vue v3.6.0-beta.10.
 
@@ -54,7 +54,7 @@ Files: **15,000** (61,516,500 bytes).
 | Prettier                 | <code>3.9.10</code>                                                        | <code>fae650a932b8b2d526c2fa52584945576c9d1c7f7ced65dac4e5061c4ec575ec</code> |
 | Node.js                  | <code>v24.14.0</code>                                                      | n/a                                                                           |
 
-Backend: native TypeScript engine ready at <code>/home/runner/&#95;work/vize/vize/node&#95;modules/@typescript/typescript-linux-x64/lib/tsc</code>. Planted-diagnostic gating for the type-check rows lives in tools/benchmarks/scripts/check-gate.mjs (.github/workflows/03-check-gate.yml).
+Backend: native TypeScript engine ready at <code>/home/runner/&#95;work/vize/vize/node&#95;modules/@typescript/typescript-linux-x64/lib/tsc</code>. Planted-diagnostic gating for the type-check rows lives in .x/benchmarks/scripts/check-gate.mjs (.github/workflows/03-check-gate.yml).
 
 </details>
 
@@ -118,7 +118,7 @@ Normal timings use Linux x64, Rust 1.100.0, optimized ci-opt, CPU 0, one Rayon w
 
 A separate instrumented job completes 50 identical worlds: getdents64 falls from 250 calls to 0. Increased direct-probe statx calls remain in the JSON. VM PMU counters fail calibration against known CPU work, so cycles, instructions and cache misses support no speed claim. Traced time is excluded from normal timings.
 
-[Normal timings and raw data](https://github.com/ubugeeei-prod/vize/actions/runs/47659393752) · [Syscalls and PMU calibration](https://github.com/ubugeeei-prod/vize/actions/runs/47659437996) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/linux-directory-costs.json) · [Immutable driver](https://github.com/ubugeeei-prod/vize/blob/e7ee7d90b510642c46331df4bf732c1202d93159/tools/ci/workflows/03-xray-runtime-calibration/scripts/directory-pair.py) · [PR #14537](https://github.com/ubugeeei-prod/vize/pull/14537). Timing artifacts retain 30 days; traces retain 90 days. All prototype campaigns are also identified in the record.
+[Normal timings and raw data](https://github.com/ubugeeei-prod/vize/actions/runs/47659393752) · [Syscalls and PMU calibration](https://github.com/ubugeeei-prod/vize/actions/runs/47659437996) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/linux-directory-costs.json) · [Immutable driver](https://github.com/ubugeeei-prod/vize/blob/e7ee7d90b510642c46331df4bf732c1202d93159/tools/ci/workflows/03-xray-runtime-calibration/scripts/directory-pair.py) · [PR #14537](https://github.com/ubugeeei-prod/vize/pull/14537). Timing artifacts retain 30 days; traces retain 90 days. All prototype campaigns are also identified in the record.
 
 [All build and lint controls from the published CLI comparison](../guide/standalone-cli-directory-performance.md).
 
@@ -161,7 +161,7 @@ Conditions: Linux x64, glibc 2.39, AMD EPYC, Rust 1.100.0, optimized `ci-opt`, C
 
 Jobs are not pooled and ranges are not confidence intervals. This is a source comparison, not a published-binary or whole-LSP benchmark. The JSON retains every pair, CLI elapsed time and peak child RSS, source/image/input identities, and complete artifact hashes.
 
-[Measurement run and raw artifacts](https://github.com/ubugeeei-prod/vize/actions/runs/47643552995) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/linux-directory-worlds.json) · [Immutable driver](https://github.com/ubugeeei-prod/vize/blob/987174b3087cc44bd651e0d31984fe7be9b7c580/tools/ci/workflows/03-xray-runtime-calibration/scripts/directory-pair.py) · [PR #14530](https://github.com/ubugeeei-prod/vize/pull/14530). Artifacts are retained for 30 days. Earlier runs stopped on harness warning assumptions and remain identified in the record.
+[Measurement run and raw artifacts](https://github.com/ubugeeei-prod/vize/actions/runs/47643552995) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/linux-directory-worlds.json) · [Immutable driver](https://github.com/ubugeeei-prod/vize/blob/987174b3087cc44bd651e0d31984fe7be9b7c580/tools/ci/workflows/03-xray-runtime-calibration/scripts/directory-pair.py) · [PR #14530](https://github.com/ubugeeei-prod/vize/pull/14530). Artifacts are retained for 30 days. Earlier runs stopped on harness warning assumptions and remain identified in the record.
 
 <!-- benchmark:directory-worlds:end -->
 
@@ -171,7 +171,7 @@ Jobs are not pooled and ranges are not confidence intervals. This is a source co
 
 Rust's ownership model eliminates garbage collection pauses. Template AST nodes live in a
 per-compile arena (`vize_carton`) and borrow their text from the template source, so a node is
-plain data with no owned heap allocations of its own (`crates/vize_relief/src/relief/elements.rs`).
+plain data with no owned heap allocations of its own (`compiler/ast/src/relief/elements.rs`).
 This means:
 
 - **No GC pauses** — In V8-based compilers, garbage collection can cause unpredictable latency spikes. Vize has zero GC overhead.
@@ -182,10 +182,10 @@ This means:
 
 Vize uses [Rayon](https://docs.rs/rayon) for data-parallel compilation. Each SFC file is compiled
 independently, making the workload embarrassingly parallel, and the batch driver in
-`crates/vize/src/commands/build/runner.rs` fans the planned inputs across the pool:
+`cli/vize/src/commands/build/runner.rs` fans the planned inputs across the pool:
 
 ```rust
-// crates/vize/src/commands/build/runner.rs — the batch driver
+// cli/vize/src/commands/build/runner.rs — the batch driver
 planned_inputs
     .par_iter()
     .map(|input| compile_file_with_profile(&input.source, compile_settings, &stats))
@@ -193,10 +193,10 @@ planned_inputs
 ```
 
 The arena is not created here. It is acquired where it is born — at the template, script, and style
-entry points inside `vize_atelier_sfc` — from a per-worker pool:
+entry points inside `vize_compiler_sfc` — from a per-worker pool:
 
 ```rust
-// e.g. crates/vize_atelier_sfc/src/compile.rs
+// e.g. compiler/sfc/src/compile.rs
 let allocator = vize_carton::pool::acquire();
 ```
 
@@ -204,15 +204,15 @@ The work-stealing approach means that if one file is significantly larger than o
 
 ### Efficient Memory Layout
 
-Rust's struct layout and enum discriminants are compact. The AST representation in `vize_relief` is cache-friendly, reducing memory bandwidth bottlenecks:
+Rust's struct layout and enum discriminants are compact. The AST representation in `vize_ast` is cache-friendly, reducing memory bandwidth bottlenecks:
 
 - **One-byte discriminants** — `NodeType` is `#[repr(u8)]` with 27 variants
-  (`crates/vize_relief/src/relief/core.rs`), so a node's kind costs a byte, not a heap-allocated
+  (`compiler/ast/src/relief/core.rs`), so a node's kind costs a byte, not a heap-allocated
   string.
 - **Pinned node sizes** — every template node carries a `const` size assertion, so a field that
   grows a node fails the build rather than the budget. `ElementNode` is 104 bytes,
   `SimpleExpressionNode` 88, `AttributeNode` 56, `TextNode` 24, `SourceLocation` 8
-  (`crates/vize_relief/src/relief/{elements,expressions,control_flow,nodes}.rs`).
+  (`compiler/ast/src/relief/{elements,expressions,control_flow,nodes}.rs`).
 - **No object headers** — Unlike JavaScript objects (which carry prototype chains, property maps, and hidden class pointers), Rust structs are pure data with zero overhead.
 
 ### No Runtime Overhead
@@ -220,7 +220,7 @@ Rust's struct layout and enum discriminants are compact. The AST representation 
 Unlike JavaScript-based compilers that run in V8, Vize compiles directly to native code. There's no
 JIT warmup, no garbage collector, and no event loop contention. The CLI ships as a self-contained
 native executable per platform — fully static on the musl Linux targets, which CI verifies
-(`tools/ci/commands/github/verify-musl-cli-binary.ts`), and dynamically linked against the system C library on
+(`.x/ci/commands/github/verify-musl-cli-binary.ts`), and dynamically linked against the system C library on
 the glibc, macOS, and Windows targets. The Vite plugin loads the same compiler as a native Node
 addon (`@vizejs/native`) rather than as a separate process.
 
@@ -230,27 +230,27 @@ addon (`@vizejs/native`) rather than as a separate process.
 
 `vize_carton::Allocator` is a bump allocator for AST nodes, wrapping
 [`oxc_allocator`](https://docs.rs/oxc_allocator) so template nodes and retained JavaScript
-expressions share one arena and one lifetime (`davinci/vize_l0/src/allocator.rs`). This means:
+expressions share one arena and one lifetime (`shared/shared_lib/src/allocator.rs`). This means:
 
 - **Allocation is O(1)** — Just bump a pointer forward. No free list traversal, no fragmentation management.
 - **Reclamation is O(1) and reused** — At the end of a compile the arena is `reset()`, not dropped:
   the bump pointer returns to the start of the chunk and the arena goes back to a per-worker free
-  list (`davinci/vize_l0/src/pool.rs`, capped at 4 idle arenas per worker). The next file reuses
+  list (`shared/shared_lib/src/pool.rs`, capped at 4 idle arenas per worker). The next file reuses
   the same memory instead of asking the OS for more.
 - **Memory locality is excellent** — Nodes are packed contiguously in memory, maximizing L1/L2 cache hits during tree traversal.
 
 Arena-backed values may not outlive their compile. That contract is enforced by the compiler
 (`reset` takes `&mut self`, and the pool guard owns its arena) and, in debug builds, by a
 generation stamp that panics if a value is read after its arena was recycled
-(`davinci/vize_l0/src/allocator/generation.rs`).
+(`shared/shared_lib/src/allocator/generation.rs`).
 
 Nothing in the AST implements `Drop` — the arena container types reject payloads that need
 dropping, so this is a compile error rather than a convention.
 
 ### Single-Pass Tokenizer
 
-`vize_armature`'s tokenizer is a byte-oriented state machine over `&[u8]`
-(`crates/vize_armature/src/tokenizer.rs`). It never materializes a token: there is no `Token` type
+`vize_parser`'s tokenizer is a byte-oriented state machine over `&[u8]`
+(`compiler/parser/src/tokenizer.rs`). It never materializes a token: there is no `Token` type
 and no token vector anywhere in the compiler. Instead, `tokenize()` runs one pass to end of input
 and pushes events to a `Callbacks` sink, which the parser implements — so each event is handled
 synchronously as it is produced, and the intermediate array a two-phase design would need never
@@ -272,7 +272,7 @@ literals without touching the arena at all. This means:
 
 Interning is the fallback, not the common case. Most names are never copied at all: a tag name, an
 attribute name, and most expression content are `&'a str` slices borrowed directly from the
-template source, so the common path allocates nothing (`davinci/vize_l0/src/interner.rs`
+template source, so the common path allocates nothing (`shared/shared_lib/src/interner.rs`
 documents the per-field policy).
 
 Atoms are ordinary `&'a str`, so name comparisons are content comparisons, not pointer identity.
@@ -283,29 +283,29 @@ Interning buys allocation savings and cache locality — it is not a fast-path f
 The Vite plugin (`@vizejs/vite-plugin`) caches at file level, in two layers with different keys:
 
 - **In-memory, for dev and HMR** — keyed by resolved file path
-  (`npm/builder/vite/src/plugin/compiled-module-cache.ts`). Entries are evicted explicitly on hot
+  (`builders/vite/src/plugin/compiled-module-cache.ts`). Entries are evicted explicitly on hot
   update rather than re-keyed, so a changed file is recompiled and its neighbours are not.
 - **Pre-compile change detection** — keyed by `mtime` + size, compared in Rust
-  (`crates/vize_atelier_sfc/src/vite_plugin/precompile.rs`). This is the gate that decides which
+  (`compiler/sfc/src/vite_plugin/precompile.rs`). This is the gate that decides which
   files a batch re-compiles.
 - **On disk, across processes** — `node_modules/.vize/vite-precompile`, keyed by a SHA-256 hash of
   the source plus a manifest key covering the compiler binary's identity and the resolved options
-  (`npm/builder/vite/src/plugin/precompile-cache-key.ts`). Content hashing is used here precisely
+  (`builders/vite/src/plugin/precompile-cache-key.ts`). Content hashing is used here precisely
   because `mtime` is not trustworthy across machines and checkouts.
 
 ## Measured: Arena and Expression Work
 
 The compiler-internals work described above is measured by a per-crate microbench harness
 (`cargo bench --bench davinci`) over a fixed six-fixture ladder,
-`tools/benchmarks/crates/davinci_harness/fixtures/{small,medium,large,stress-deep,stress-wide,stress-interp}.vue`.
+`.x/benchmarks/crates/davinci_harness/fixtures/{small,medium,large,stress-deep,stress-wide,stress-interp}.vue`.
 
 **How to read these numbers.** Allocation counts are deterministic and machine-independent, so they
 are exact facts and are used as the regression ratchet. Wall times were taken on a shared
 development machine with `--quick` sampling and are **directional only** — wall-time recordings on the reference runner (Blacksmith) are still
-pending. In `docs/davinci/plan/budgets.toml`, `wall_p50_ns` and `allocs` have different meanings:
+pending. In `docs/next/plan/budgets.toml`, `wall_p50_ns` and `allocs` have different meanings:
 `0` means an unrecorded baseline for wall time, but a measured zero for allocation calls.
 Allocation baselines are already recorded and enforced independently of wall-time baselines.
-Per-run result files land in `tools/benchmarks/results/davinci/` and are local artifacts, not committed baselines.
+Per-run result files land in `.x/benchmarks/results/next/` and are local artifacts, not committed baselines.
 
 Allocation calls per compile, before and after the string-and-arena work (exact, same fixtures):
 
@@ -389,7 +389,7 @@ One committed artifact supplies the README and every locale. File counts are sta
 | ---------------------------------------- | ------------------------ | ---- | ------- |
 | `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-24T04:23:48.540Z | 5    | 1       |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/tool-benchmark-latest.json)
 
 | Surface              | Files  | Existing tool | Existing median | Vize 1T | Vize max | Speedup   |
 | -------------------- | ------ | ------------- | --------------- | ------- | -------- | --------- |
@@ -425,7 +425,7 @@ Corsa is even invoked.
 
 ### Diagnostics-heavy e2e fixture
 
-`tools/benchmarks/scripts/check.ts` also measures the `tests/_fixtures/_git/npmx.dev` app when the fixture is present. This catches the diagnostics mapping path on a real application fixture:
+`.x/benchmarks/scripts/check.ts` also measures the `tests/_fixtures/_git/npmx.dev` app when the fixture is present. This catches the diagnostics mapping path on a real application fixture:
 
 | Fixture      | Source SFC files | Virtual files | Diagnostics | Vize canon |
 | ------------ | ---------------- | ------------- | ----------- | ---------- |
@@ -443,7 +443,7 @@ One committed artifact supplies the README and every locale. File counts are sta
 | ---------------------------------------- | ------------------------ | ---- | ------- |
 | `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-24T04:23:48.540Z | 5    | 1       |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/tool-benchmark-latest.json)
 
 Files: **5,000**.
 
@@ -462,7 +462,7 @@ Files: **5,000**.
 
 <!-- benchmark:vite:end -->
 
-The figure published here until then — `957ms` / `479ms` / `2.0x` — came from `tools/benchmarks/scripts/vite.ts` before #3392, which timed Vize with a warm persistent pre-compile cache left behind by its own warmup while `@vitejs/plugin-vue` compiled from scratch. That harness now reports separate cold and warm rows on the machine it runs on, so it produces a local diagnostic, not a publishable speedup; use `vp run --workspace-root bench:vite` to compare a change against itself, not to source a number for this page.
+The figure published here until then — `957ms` / `479ms` / `2.0x` — came from `.x/benchmarks/scripts/vite.ts` before #3392, which timed Vize with a warm persistent pre-compile cache left behind by its own warmup while `@vitejs/plugin-vue` compiled from scratch. That harness now reports separate cold and warm rows on the machine it runs on, so it produces a local diagnostic, not a publishable speedup; use `vp run --workspace-root bench:vite` to compare a change against itself, not to source a number for this page.
 
 <!-- benchmark:directory-layouts:start -->
 

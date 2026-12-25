@@ -4,7 +4,7 @@
 //! render root, in authored order. Products read these without asking which
 //! input produced them.
 
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use crate::artifact::L2TemplateParts;
 

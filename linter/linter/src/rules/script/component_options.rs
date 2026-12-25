@@ -16,7 +16,7 @@ use oxc_semantic::Semantic;
 use oxc_span::Span;
 
 mod owned;
-use vize_l0::{FxHashMap, FxHashSet};
+use vize_shared_lib::{FxHashMap, FxHashSet};
 
 /// Hand each component definition in `program` to `each`, once: the default
 /// export's options first, then every defining or registering call in walk

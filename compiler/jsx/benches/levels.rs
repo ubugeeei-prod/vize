@@ -11,15 +11,15 @@
 //! errors. The arena is created before the window and the output is dropped
 //! after it.
 //!
-//! Run with: cargo bench -p vize_atelier_jsx --bench levels
+//! Run with: cargo bench -p vize_compiler_jsx --bench levels
 #![expect(clippy::expect_used, reason = "benchmarks abort on fixture errors")]
 
 use criterion::{Criterion, criterion_group};
 use davinci_harness::stage::bench_stage_with_metrics;
-use vize_atelier_jsx::{JsxCompatMode, JsxCompileConfig, JsxLang, JsxOutputMode, compile_jsx};
-use vize_l0::{Allocator, cstr};
+use vize_compiler_jsx::{JsxCompatMode, JsxCompileConfig, JsxLang, JsxOutputMode, compile_jsx};
+use vize_shared_lib::{Allocator, cstr};
 
-const FIXTURE: &str = "crates/vize_atelier_jsx/benches/fixtures/compile-slices.jsx";
+const FIXTURE: &str = "compiler/jsx/benches/fixtures/compile-slices.jsx";
 const SOURCE: &str = include_str!("fixtures/compile-slices.jsx");
 
 fn compile_row(criterion: &mut Criterion, id: &str, config: &JsxCompileConfig) {

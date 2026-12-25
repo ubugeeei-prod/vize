@@ -8,9 +8,9 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use vize_carton::FxHashMap;
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 #[cfg(test)]
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::CorsaMaterializedSource;
 use super::vue_dependencies_alias::recover_lock;

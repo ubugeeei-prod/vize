@@ -116,10 +116,7 @@ async function preparePublishManifest(directory: string): Promise<number> {
   const repoRoot = findRepoRoot(startDir);
   if (repoRoot === null) return 0;
   const nodeBin = toolBin("NODE_BIN", process.execPath);
-  const scriptPath = joinPath(
-    repoRoot,
-    "tools/support/release/prepare_npm_publish_manifest/main.ts",
-  );
+  const scriptPath = joinPath(repoRoot, ".x/support/release/prepare_npm_publish_manifest/main.ts");
   const exitCode = await run(nodeBin, [scriptPath, directory], {
     cwd: repoRoot,
   });
@@ -130,7 +127,7 @@ async function preparePublishManifest(directory: string): Promise<number> {
 }
 
 const USAGE =
-  "Usage: node tools/support/release/publish_npm_package/main.ts <dir> [--provenance] [--no-wait] [--prepared] [--ignore-failure] [--retries N] [--delay N]\n";
+  "Usage: node .x/support/release/publish_npm_package/main.ts <dir> [--provenance] [--no-wait] [--prepared] [--ignore-failure] [--retries N] [--delay N]\n";
 
 /**
  * Main entry point for resilient single-package npm publishing.

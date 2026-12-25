@@ -11,13 +11,13 @@ fn original_art_sources_have_complete_empty_default_and_explicit_cli_results() {
         (
             "my-button.art.vue",
             include_str!(
-                "../../vize_patina/tests/fixtures/musea-component-names/my-button.art.vue.txt"
+                "../../../linter/linter/tests/fixtures/musea-component-names/my-button.art.vue.txt"
             ),
         ),
         (
             "Badge.art.vue",
             include_str!(
-                "../../vize_patina/tests/fixtures/musea-component-names/Badge.art.vue.txt"
+                "../../../linter/linter/tests/fixtures/musea-component-names/Badge.art.vue.txt"
             ),
         ),
     ] {

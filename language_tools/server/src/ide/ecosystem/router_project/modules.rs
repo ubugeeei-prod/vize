@@ -4,9 +4,9 @@ use std::cell::OnceCell;
 use std::path::{Component, Path, PathBuf};
 
 use oxc_span::SourceType;
-use vize_l0::{Allocator, FxHashMap, SourceRoot, String};
-use vize_l1::embed::authored_program::AuthoredProgram;
-use vize_l2::framework::vue_router::{Module, ModuleSyntax, Programs, RouteFacts};
+use vize_ir_l1::embed::authored_program::AuthoredProgram;
+use vize_ir_l2::framework::vue_router::{Module, ModuleSyntax, Programs, RouteFacts};
+use vize_shared_lib::{Allocator, FxHashMap, SourceRoot, String};
 
 use super::{ProjectRoute, SCRIPT_EXTENSIONS};
 

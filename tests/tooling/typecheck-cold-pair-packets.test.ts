@@ -6,9 +6,9 @@ import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { retainDiagnosticPacket } from "../../tools/benchmarks/scripts/typecheck-cold-pair-packets.ts";
-import { summarizeCell } from "../../tools/benchmarks/scripts/typecheck-cold-pair-report.ts";
-import { runOnce } from "../../tools/benchmarks/scripts/typecheck-cold-pair.ts";
+import { retainDiagnosticPacket } from "../../.x/benchmarks/scripts/typecheck-cold-pair-packets.ts";
+import { summarizeCell } from "../../.x/benchmarks/scripts/typecheck-cold-pair-report.ts";
+import { runOnce } from "../../.x/benchmarks/scripts/typecheck-cold-pair.ts";
 
 const stdout = Buffer.from('{"diagnostic":"型 🚀"}\n');
 const stderr = Buffer.concat([Buffer.from("警告 🚀\n"), Buffer.from([0, 255])]);

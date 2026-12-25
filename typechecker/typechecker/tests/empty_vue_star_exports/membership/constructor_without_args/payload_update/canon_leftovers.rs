@@ -94,8 +94,9 @@ pub(super) fn retain_provenance(manifest: &mut Value) {
         identity(&current, &transition["after"]);
         inverse(&current, transition);
     }
-    let preamble =
-        super::instance_input_keys::preamble_before(vize_canon::virtual_ts::SHARED_PREAMBLE_DTS);
+    let preamble = super::instance_input_keys::preamble_before(
+        vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS,
+    );
     identity(&preamble, &receipt["compiledPreamble"]["after"]);
     inverse(&preamble, &receipt["compiledPreamble"]);
     manifest["provenance"]["currentCanonLeftovers11499"] = receipt;
@@ -115,7 +116,7 @@ mod tests {
             assert_eq!(forward(&previous, transition), current);
         }
         let current = super::super::instance_input_keys::preamble_before(
-            vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
+            vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS,
         );
         let transition = &receipt["compiledPreamble"];
         let previous = inverse(&current, transition);
@@ -133,7 +134,7 @@ mod tests {
         {
             let current = if transition["path"] == "vize_canon::virtual_ts::SHARED_PREAMBLE_DTS" {
                 super::super::instance_input_keys::preamble_before(
-                    vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
+                    vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS,
                 )
             } else {
                 let path = transition["path"].as_str().unwrap();

@@ -6,7 +6,7 @@ commands {
   module.requireCheckout("SOURCE_SHA")
   #"""
   test -z "$(git status --porcelain --untracked-files=normal)"
-  node tools/support/compat/parcel/native-target.mjs before "$GITHUB_WORKSPACE"
-  node npm/native/scripts/build-ci.mjs --request-ci-capture
+  node .x/support/compat/parcel/native-target.mjs before "$GITHUB_WORKSPACE"
+  node ffi/node/scripts/build-ci.mjs --request-ci-capture
   """#
 }

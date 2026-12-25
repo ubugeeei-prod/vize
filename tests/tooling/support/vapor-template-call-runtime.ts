@@ -5,7 +5,7 @@ import fs from "node:fs";
 import { createRequire, registerHooks } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { asArray, asRecord, asString, at, readJson } from "../../../tools/support/json-value.ts";
+import { asArray, asRecord, asString, at, readJson } from "../../../.x/support/json-value.ts";
 
 interface Element {
   innerHTML: string;

@@ -11,11 +11,11 @@ import {
   buildInstanceGlobalsSourceHost,
   needsInstanceGlobalsSourceHost,
   sourceCheckout,
-} from "../../tools/support/compat/github/instance-globals-source-host.ts";
+} from "../../.x/support/compat/github/instance-globals-source-host.ts";
 import {
   toolingShardMatrix,
   toolingTestFiles,
-} from "../../tools/support/compat/github/tooling-test-shards.ts";
+} from "../../.x/support/compat/github/tooling-test-shards.ts";
 
 const root = new URL("../../", import.meta.url);
 const campaign = "tests/tooling/content-mapper-instance-globals-10617.test.ts";
@@ -61,9 +61,7 @@ test("the real plan CLI writes the selected and non-selected worker decisions", 
       const result = spawnSync(
         process.execPath,
         [
-          fileURLToPath(
-            new URL("tools/support/compat/github/instance-globals-source-host.ts", root),
-          ),
+          fileURLToPath(new URL(".x/support/compat/github/instance-globals-source-host.ts", root)),
           "plan",
         ],
         {
@@ -127,7 +125,7 @@ test("full qualification builds the selected immutable host and requires its exa
   );
   const go = steps.find((step: { uses?: string }) => step.uses?.startsWith("actions/setup-go@"));
   const execute = steps.find((step: { name?: string }) => step.name === "Test release scripts");
-  assert.equal(select.run, "node tools/support/compat/github/instance-globals-source-host.ts plan");
+  assert.equal(select.run, "node .x/support/compat/github/instance-globals-source-host.ts plan");
   assert.equal(select.env.VIZE_TOOLING_TEST_SHARD, execute.env.VIZE_TOOLING_TEST_SHARD);
   assert.equal(select.env.VIZE_TOOLING_TEST_PLAN, execute.env.VIZE_TOOLING_TEST_PLAN);
   assert.equal(checkout.with.ref, "d6c4afddb2c55f4a9dea7b59293a99a8fdea1799");
@@ -140,7 +138,7 @@ test("full qualification builds the selected immutable host and requires its exa
     }
   }
   assert.equal(go.with["go-version-file"], `${checkout.with.path}/tsc/go.mod`);
-  assert.equal(build.run, "node tools/support/compat/github/instance-globals-source-host.ts build");
+  assert.equal(build.run, "node .x/support/compat/github/instance-globals-source-host.ts build");
   assert.equal(expression(execute.env.VIZE_TEST_GLOBALS_SOURCE_HOST, "true"), "/physical/tsgo");
   assert.equal(
     expression(execute.env.VIZE_TEST_GLOBALS_SOURCE_HOST_RECEIPT, "true"),

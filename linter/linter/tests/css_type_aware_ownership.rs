@@ -3,8 +3,8 @@
 #![cfg(not(target_arch = "wasm32"))]
 
 use serde::Deserialize;
-use vize_l0::String;
-use vize_patina::{HelpLevel, LintDiagnostic, LintPreset, LintResult, Linter, Locale, Severity};
+use vize_linter::{HelpLevel, LintDiagnostic, LintPreset, LintResult, Linter, Locale, Severity};
+use vize_shared_lib::String;
 
 const CSS: &str = "css/no-display-none";
 const PROPS: &str = "type/require-typed-props";

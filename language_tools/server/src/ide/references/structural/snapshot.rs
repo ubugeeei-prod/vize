@@ -10,8 +10,8 @@ use oxc_semantic::Scoping;
 use oxc_syntax::reference::ReferenceId;
 use parking_lot::Mutex;
 use tower_lsp::lsp_types::Url;
-use vize_canon::virtual_ts::{VizeMapping, VizeSemanticLink};
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
+use vize_typechecker::virtual_ts::{VizeMapping, VizeSemanticLink};
 
 use super::Occurrence;
 
@@ -247,7 +247,7 @@ impl Entry {
             add(mapping
                 .sub_spans
                 .capacity()
-                .checked_mul(size_of::<vize_canon::virtual_ts::mapping::VizeSubSpan>())?)?;
+                .checked_mul(size_of::<vize_typechecker::virtual_ts::mapping::VizeSubSpan>())?)?;
         }
         add(self
             .projection

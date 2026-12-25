@@ -43,8 +43,8 @@
 use crate::context::LintContext;
 use crate::diagnostic::{Fix, LintDiagnostic, Severity, TextEdit};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::cstr;
-use vize_relief::{ElementNode, PropNode};
+use vize_ast::{ElementNode, PropNode};
+use vize_shared_lib::cstr;
 
 mod value_range;
 

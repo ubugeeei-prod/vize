@@ -1,9 +1,9 @@
 use super::support::options;
-use vize_l0::Allocator;
-use vize_l1::container::vue::ScriptRole;
-use vize_l1_to_l2::native_file::lower_sfc_native;
-use vize_l1_to_l2::vue_file::VueScriptRole;
-use vize_l2::file::Namespace;
+use vize_ir_l1::container::vue::ScriptRole;
+use vize_ir_l1_to_l2::native_file::lower_sfc_native;
+use vize_ir_l1_to_l2::vue_file::VueScriptRole;
+use vize_ir_l2::file::Namespace;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn setup_only_and_script_only_need_no_synthetic_ordinary_or_template() {

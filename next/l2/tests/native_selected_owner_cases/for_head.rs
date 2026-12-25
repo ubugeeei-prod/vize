@@ -1,5 +1,5 @@
 use super::{Allocator, Kind, check, descriptor, equal, owner, syntax};
-use vize_l2::{
+use vize_ir_l2::{
     file::Namespace,
     lang::js::NativeTemplateL2Ir,
     op::{BindingOp, Op},

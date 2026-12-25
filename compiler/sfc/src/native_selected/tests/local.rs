@@ -15,7 +15,7 @@ fn all_on<'o, 'a>(region: &'o Region<'a>, result: &mut Vec<&'o OnOp<'a>>) {
     }
 }
 
-fn utf16_span(text: &str, span: vize_l0::Span) -> Result<Value, String> {
+fn utf16_span(text: &str, span: vize_shared_lib::Span) -> Result<Value, String> {
     let begin = text.get(..span.start as usize).ok_or("UTF-8 start")?;
     let end = text.get(..span.end as usize).ok_or("UTF-8 end")?;
     Ok(serde_json::json!([
@@ -25,7 +25,7 @@ fn utf16_span(text: &str, span: vize_l0::Span) -> Result<Value, String> {
 }
 
 fn original_facts(
-    resolution: &vize_l2::resolution::HandlerResolution<'_>,
+    resolution: &vize_ir_l2::resolution::HandlerResolution<'_>,
     expected: &Value,
 ) -> Result<(), String> {
     let source = resolution.input().operand().syntax().source();
@@ -45,7 +45,7 @@ fn original_facts(
         "independent original block scope geometry"
     );
     let declarations: Result<Vec<_>, String> = resolution.declarations().iter().map(|declaration| {
-        use vize_l2::resolution::HandlerDeclarationKind;
+        use vize_ir_l2::resolution::HandlerDeclarationKind;
         let kind = match declaration.kind {
             HandlerDeclarationKind::Var => "var",
             HandlerDeclarationKind::Let => "let",
@@ -266,7 +266,7 @@ fn ten_original_block_local_components_and_maps_are_captured() -> Result<(), Str
         );
     }
     if let Some(path) = std::env::var_os("VIZE_NATIVE_HANDLER_LOCAL_SFC_DOM_CAPTURE") {
-        let capture = serde_json::json!({"schema":"vize.native-sfc.handler-local-click-capture","adapter":"vize_atelier_sfc::compile_native_selected_sfc_dom","fixtures":rows});
+        let capture = serde_json::json!({"schema":"vize.native-sfc.handler-local-click-capture","adapter":"vize_compiler_sfc::compile_native_selected_sfc_dom","fixtures":rows});
         std::fs::write(
             path,
             serde_json::to_vec_pretty(&capture).map_err(|error| cstr!("{error}"))?,

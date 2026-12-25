@@ -1,6 +1,6 @@
 //! Shared helpers for template-specific compatibility rules.
 
-use vize_relief::{DirectiveNode, ElementNode, ExpressionNode, PropNode};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, PropNode};
 
 pub(super) fn static_argument<'a>(directive: &'a DirectiveNode<'a>) -> Option<&'a str> {
     match &directive.arg {

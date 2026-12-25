@@ -14,7 +14,7 @@ use oxc_ast_visit::{
     walk::{walk_call_expression, walk_object_property},
 };
 use oxc_span::{GetSpan, Span};
-use vize_croquis::script_parser::collect_options_descriptor;
+use vize_semantic::script_parser::collect_options_descriptor;
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/no-unstable-nested-components",

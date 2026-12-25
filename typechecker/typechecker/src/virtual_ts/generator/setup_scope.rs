@@ -1,6 +1,6 @@
 //! Resolve macro type dependencies in the same scope as their declarations.
 
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 use crate::virtual_ts::type_dependencies;
 

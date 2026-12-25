@@ -14,9 +14,8 @@
 
 use super::{FieldType, RECORDS};
 
-const HEADER: &str =
-    "// DO NOT EDIT. Generated from crates/vize_patina/src/plugin_batch/records.rs.
-// Run `VIZE_UPDATE_PLUGIN_RECORDS=1 cargo test -p vize_patina plugin_batch::records` to update it.
+const HEADER: &str = "// DO NOT EDIT. Generated from linter/linter/src/plugin_batch/records.rs.
+// Run `VIZE_UPDATE_PLUGIN_RECORDS=1 cargo test -p vize_linter plugin_batch::records` to update it.
 ";
 
 const SHARED_TYPES: &str = r#"
@@ -149,8 +148,8 @@ fn pinned(relative: &str, rendered: &str) {
 
 #[test]
 fn sdk_record_declarations_are_rendered_from_the_schema() {
-    pinned("npm/plugin-sdk/v2-records.d.ts", &declarations());
-    pinned("npm/plugin-sdk/v2-records.js", &module());
+    pinned("linter/plugin-sdk/v2-records.d.ts", &declarations());
+    pinned("linter/plugin-sdk/v2-records.js", &module());
 }
 
 #[test]
@@ -158,7 +157,7 @@ fn every_kind_list_is_the_schema_kind_list() {
     let kinds: Vec<&str> = RECORDS.iter().map(|record| record.kind).collect();
     assert_eq!(kinds, crate::plugin_batch::batch::NODE_KINDS);
     let registry: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../../vize_carton/src/config/loader/plugin-registry.json"
+        "../../../../../shared/carton/src/config/loader/plugin-registry.json"
     ))
     .unwrap();
     let registered: Vec<&str> = registry["recordKinds"]

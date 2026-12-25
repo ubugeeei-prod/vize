@@ -1,11 +1,11 @@
 //! JSX spread-child behavior in opt-in Babel compatibility mode (#3391).
 
 use oxc_allocator::Allocator;
-use vize_atelier_jsx::{JsxCompatMode, JsxCompileConfig, JsxLang, compile_jsx, parse_module};
-use vize_l0::String;
+use vize_compiler_jsx::{JsxCompatMode, JsxCompileConfig, JsxLang, compile_jsx, parse_module};
+use vize_shared_lib::String;
 
-fn compile(source: &str, compat: JsxCompatMode) -> (vize_l0::String, Vec<String>) {
-    let bump = vize_l0::Allocator::new();
+fn compile(source: &str, compat: JsxCompatMode) -> (vize_shared_lib::String, Vec<String>) {
+    let bump = vize_shared_lib::Allocator::new();
     let output = compile_jsx(
         &bump,
         source,

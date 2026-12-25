@@ -1,7 +1,7 @@
 // The compatibility adapter for the measured P4-16 proxy arm.
 // Rules and serialized execution use the actual author package.
-import { runRules } from "../../../../npm/plugin-sdk/index.js";
-export { BATCH_SCHEMA, definePlugin, runBatch } from "../../../../npm/plugin-sdk/index.js";
+import { runRules } from "../../../../linter/plugin-sdk/index.js";
+export { BATCH_SCHEMA, definePlugin, runBatch } from "../../../../linter/plugin-sdk/index.js";
 
 /** The proxy arm: the same rules over a native handle, one napi call per read. */
 export function runProxy(plugin, handle) {

@@ -2,7 +2,7 @@
 
 use super::{VaporAnalysis, VaporL2IrAnalysis};
 use crate::decision::{DecisionBuildError, DecisionTables};
-use vize_l2::{
+use vize_ir_l2::{
     artifact::L2Template,
     file::L2Ir,
     lang::js::{NativeTemplateL2Ir, NativeTemplateView},
@@ -12,15 +12,15 @@ use vize_l2::{
 ///
 /// Complete neutral File analysis cannot construct this capability:
 /// ```compile_fail
-/// use vize_l3::decision::vapor::{VaporL2IrAnalysis, TemplateVaporAnalysis};
+/// use vize_ir_l3::decision::vapor::{VaporL2IrAnalysis, TemplateVaporAnalysis};
 /// fn promote(analysis: VaporL2IrAnalysis<'_, '_>) {
 ///     let _ = TemplateVaporAnalysis { analysis };
 /// }
 /// ```
 /// Its original lower owner remains live until the analysis is released:
 /// ```compile_fail
-/// use vize_l2::lang::js::NativeTemplateL2Ir;
-/// use vize_l3::decision::vapor::build_template_vapor_decisions;
+/// use vize_ir_l2::lang::js::NativeTemplateL2Ir;
+/// use vize_ir_l3::decision::vapor::build_template_vapor_decisions;
 /// fn discard(owner: NativeTemplateL2Ir<'_>) {
 ///     let analysis = build_template_vapor_decisions(owner.view().unwrap()).unwrap();
 ///     drop(owner);
@@ -29,8 +29,8 @@ use vize_l2::{
 /// ```
 /// A complete manually populated File is not original template completion:
 /// ```compile_fail
-/// use vize_l2::file::L2Ir;
-/// use vize_l3::decision::vapor::build_template_vapor_decisions;
+/// use vize_ir_l2::file::L2Ir;
+/// use vize_ir_l3::decision::vapor::build_template_vapor_decisions;
 /// fn forge(l2ir: &L2Ir<'_>) { let _ = build_template_vapor_decisions(l2ir); }
 /// ```
 pub struct TemplateVaporAnalysis<'owner, 'arena> {

@@ -1,6 +1,6 @@
 #!/bin/sh
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/tools/ci/commands/run-testbox-checks.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.x/ci/commands/run-testbox-checks.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 run_testbox_checks() {
   unset BLACKSMITH_TESTBOX_ID testbox_output
   "$VIZE_BLACKSMITH_BIN" auth login || return

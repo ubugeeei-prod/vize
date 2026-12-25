@@ -4,7 +4,7 @@ use super::{
 };
 use crate::CompilerOptions;
 use vize_atelier_core::CodegenOptions;
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileOptions, compile_sfc_with_template_syntax_and_codegen_options,
     parse_sfc,
 };

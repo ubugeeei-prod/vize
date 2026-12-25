@@ -2,10 +2,10 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::id::NodeId;
-use vize_l0::side_table::SideTable;
-use vize_l2::op::{BindingOp, Op};
-use vize_l2::provenance::ProvenanceSink;
+use vize_ir_l2::op::{BindingOp, Op};
+use vize_ir_l2::provenance::ProvenanceSink;
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::side_table::SideTable;
 
 use crate::lower::Lowered;
 use crate::pass::walk::{PageWalk, visit_ops};

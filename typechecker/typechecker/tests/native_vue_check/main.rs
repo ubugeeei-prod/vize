@@ -4,15 +4,15 @@
 use corsa::runtime::block_on;
 use lsp_types::{DocumentDiagnosticReport, DocumentDiagnosticReportResult};
 use std::path::{Path, PathBuf};
-use vize_canon::{CorsaBridge, CorsaBridgeConfig};
-use vize_l0::{
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1_to_l2::native_file::lower_sfc_native;
+use vize_shared_lib::{
     Allocator, Span, String,
     config::{VueDialect, VueVersion},
     cstr,
     line_index::LineBreaks,
 };
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-use vize_l1_to_l2::native_file::lower_sfc_native;
+use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
 
 mod configuration;
 mod const_semantics;

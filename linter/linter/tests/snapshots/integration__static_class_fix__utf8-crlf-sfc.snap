@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/tests/static_class_fix.rs
+source: linter/linter/tests/static_class_fix.rs
 expression: "(&case, &initial, &result)"
 ---
 (

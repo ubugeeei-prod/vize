@@ -5,9 +5,9 @@ use super::{
 };
 use crate::context::LintContext;
 use crate::markup::LintInput;
-use vize_croquis::{Croquis, Drawer};
-use vize_l0::{ToCompactString, profile};
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_semantic::{Croquis, Drawer};
+use vize_shared_lib::{ToCompactString, profile};
 
 pub(super) struct TemplateExecution<'a> {
     pub allocator: &'a Allocator,

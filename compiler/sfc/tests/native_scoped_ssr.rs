@@ -1,27 +1,27 @@
-use vize_atelier_sfc::{
+use vize_compiler_emitter::module::AssemblyError;
+use vize_compiler_sfc::{
     NativeScopedSsrSfcCompileError as Error, NativeScopedSsrSfcCompileOptions as Options,
     NativeScopedSsrSfcOutput, NativeSfcCompileError, NativeSsrSfcCompileOptions,
     compile_native_scoped_ssr_sfc, compile_native_ssr_sfc,
 };
-use vize_l0::Allocator;
-use vize_l1_to_l2::native_file::NativeSelectedSfcIssueKind as LowerKind;
-use vize_l2::lang::js::NativeScopedTemplateIssueKind;
-use vize_l3::decision::ssr::{
+use vize_ir_l1_to_l2::native_file::NativeSelectedSfcIssueKind as LowerKind;
+use vize_ir_l2::lang::js::NativeScopedTemplateIssueKind;
+use vize_ir_l3::decision::ssr::{
     SsrPart, SsrTemplateBuildError, build_scoped_template_ssr_decisions,
     build_template_ssr_decisions,
 };
-use vize_l4::module::AssemblyError;
+use vize_shared_lib::Allocator;
 
 fn pack() -> serde_json::Value {
     serde_json::from_str(include_str!("fixtures/native-scoped-ssr-vue-3.5.35.json")).unwrap()
 }
-fn links(document: &vize_l4::write::EmitDocument) -> Vec<serde_json::Value> {
+fn links(document: &vize_compiler_emitter::write::EmitDocument) -> Vec<serde_json::Value> {
     document.links().iter().map(|link| serde_json::json!({"authored":{"start":link.authored.start,"end":link.authored.end},"generated":{"start":link.generated.start,"end":link.generated.end},"name":link.name.as_deref(),"segment":link.segment})).collect()
 }
 fn original_css_bytes_and_generated_scope(
     source: &str,
     original: &str,
-    span: vize_l0::Span,
+    span: vize_shared_lib::Span,
     output: &NativeScopedSsrSfcOutput,
 ) {
     let document = output.css_document().unwrap();

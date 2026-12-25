@@ -9,8 +9,8 @@
 use oxc_sourcemap::SourceMap;
 use serde_json::{Value, json};
 use std::path::PathBuf;
-use vize_atelier_jsx::{JsxCompileConfig, JsxLang, compile_jsx, parse_module};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxCompileConfig, JsxLang, compile_jsx, parse_module};
+use vize_shared_lib::Allocator;
 
 fn position(source: &str, offset: usize) -> (u32, u32) {
     let before = &source[..offset];

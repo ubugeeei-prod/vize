@@ -1,4 +1,4 @@
-use vize_canon::{BatchTypeChecker, BatchTypeCheckerTrait};
+use vize_typechecker::{BatchTypeChecker, BatchTypeCheckerTrait};
 
 #[test]
 fn in_memory_checks_own_directives_from_the_current_document() {

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_ssr/tests/ssr_snapshot.rs
+source: compiler/ssr/tests/ssr_snapshot.rs
 expression: "compile_full(r#\"<component :is=\"headingLevel\" class=\"title\">node</component>\"#)"
 ---
 function ssrRender(_ctx, _push, _parent, _attrs) {

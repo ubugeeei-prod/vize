@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/opinionated/vapor/prefer_static_class.rs
+source: linter/linter/src/rules/opinionated/vapor/prefer_static_class.rs
 expression: result.diagnostics
 ---
 [

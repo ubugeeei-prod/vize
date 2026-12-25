@@ -4,8 +4,8 @@
 
 use super::*;
 use serde_json::{Value, json};
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
 use vize_carton::cstr;
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 
 const CONTROLS: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),

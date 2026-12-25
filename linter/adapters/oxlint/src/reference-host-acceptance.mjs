@@ -13,7 +13,7 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { nativePreparationIsActive } from "../../../native/scripts/test-preparation.mjs";
+import { nativePreparationIsActive } from "../../../../ffi/node/scripts/test-preparation.mjs";
 
 const label = "qualification:js-plugin-host";
 const asset = "https://api.github.com/repositories/357728969/releases/assets/633351903";

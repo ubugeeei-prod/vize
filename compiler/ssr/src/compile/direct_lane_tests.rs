@@ -6,7 +6,7 @@
 //! these tests pin them in every profile and pin which templates decline.
 
 use vize_atelier_core::options::{CustomElementMatcher, TemplateSyntaxMode};
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 use super::{
     SsrLane, compile_ssr_on_lane_with_runtime, compile_ssr_sfc_template, emit_on_direct_lane,

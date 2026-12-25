@@ -94,7 +94,8 @@ fn checked_select_payload_owns_the_model_assignment() {
     for operand in &mut s3.l3ir.operands {
         if matches!(
             operand.role,
-            vize_l3::operand::OperandRole::ModelRead | vize_l3::operand::OperandRole::ModelWrite
+            vize_ir_l3::operand::OperandRole::ModelRead
+                | vize_ir_l3::operand::OperandRole::ModelWrite
         ) {
             operand.value.text = "replacement";
         }

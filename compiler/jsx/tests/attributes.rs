@@ -4,7 +4,7 @@
 mod common;
 
 use common::{as_attribute, as_directive, lower_one, lower_one_tsx, root_element, simple_content};
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn static_string_attribute() {

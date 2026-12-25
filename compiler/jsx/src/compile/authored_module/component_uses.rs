@@ -12,7 +12,7 @@ use oxc_ast::ast::{
 use oxc_ast_visit::{Visit, walk};
 use oxc_semantic::{Scoping, SemanticBuilder};
 use oxc_span::Span;
-use vize_l0::{FxHashSet, profiler::global_profiler};
+use vize_shared_lib::{FxHashSet, profiler::global_profiler};
 
 pub(super) fn check(
     program: &Program<'_>,

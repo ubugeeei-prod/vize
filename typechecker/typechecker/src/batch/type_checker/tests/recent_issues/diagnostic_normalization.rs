@@ -1,6 +1,6 @@
 #![expect(clippy::string_slice, reason = "tests assert by panicking")]
 #![expect(clippy::disallowed_types, reason = "fixtures use std strings")]
-use vize_l0::String;
+use vize_shared_lib::String;
 
 type DiagnosticSnapshot = Vec<(String, Option<u32>, String)>;
 

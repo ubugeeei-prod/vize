@@ -8,8 +8,8 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::{Span, String, cstr};
-use vize_l1::markup::pug::{PugAttrItem, PugTag, PugTagPart};
+use vize_ir_l1::markup::pug::{PugAttrItem, PugTag, PugTagPart};
+use vize_shared_lib::{Span, String, cstr};
 
 use super::PugRendering;
 use super::emit::Emitter;
@@ -107,7 +107,7 @@ impl Collected<'_> {
 /// The body of a quoted literal token, its span and its quote.
 fn literal_body<'s>(
     emitter: &Emitter<'_>,
-    value: &vize_l1::markup::Token<'s>,
+    value: &vize_ir_l1::markup::Token<'s>,
 ) -> Option<(&'s str, Span, char)> {
     let text = value.text;
     if !emitter.is_authored(text) {

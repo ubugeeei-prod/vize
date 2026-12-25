@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use vize_canon::generate_vue_content_mapper_transform;
+use vize_typechecker::generate_vue_content_mapper_transform;
 
 const SOURCE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),

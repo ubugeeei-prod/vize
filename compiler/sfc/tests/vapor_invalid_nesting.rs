@@ -4,7 +4,7 @@
 //! and inserts it at runtime, as `@vue/compiler-vapor` 3.6 does, because
 //! `innerHTML` would re-parent it inside one template string.
 
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, TemplateCompileOptions, compile_sfc, parse_sfc,
 };
 

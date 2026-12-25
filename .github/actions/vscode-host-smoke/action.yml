@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/actions/vscode-host-smoke.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/actions/vscode-host-smoke.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Editor real-server end-to-end
 description: Run VS Code, Zed, Neovim, Vim, and Helix real-server scenarios plus packaged specs
 
@@ -79,7 +79,7 @@ runs:
 
     - name: Validate the Zed extension
       shell: bash
-      working-directory: editors/zed
+      working-directory: language_tools/editors/zed
       env:
         # The pinned 114 MB SDK needs more than the downloader's 90s default on slower runners.
         VIZE_EDITOR_DOWNLOAD_TIMEOUT_SECONDS: "180"
@@ -175,7 +175,7 @@ runs:
         VIZE_SERVER_PATH: ${{ github.workspace }}/target/ci/vize
         VIZE_TEST_VSCODE_VERSION: "1.107.1"
         VIZE_LSP_TRACE_NATIVE_SCOPE: "1"
-        VIZE_REAL_HOST_ARTIFACT_DIR: ${{ github.workspace }}/editors/vscode/.vscode-test/host-smoke-real/failure
+        VIZE_REAL_HOST_ARTIFACT_DIR: ${{ github.workspace }}/language_tools/editors/vscode/.vscode-test/host-smoke-real/failure
         PREBUILT_VSIX: ${{ inputs.prebuilt-vsix }}
         VIZE_RELEASE_HOST_WORKSPACE: ${{ inputs.release-workspace }}
         VIZE_RELEASE_HOST_EVIDENCE: ${{ inputs.release-evidence }}
@@ -187,10 +187,10 @@ runs:
       with:
         name: vscode-real-host-failure
         path: |
-          editors/vscode/.vscode-test/host-smoke-real/failure/
-          editors/vscode/.vscode-test/host-smoke/failure/
-          editors/vscode/.vscode-test/host-smoke/output-channel/
-          editors/vscode/.vscode-test/host-smoke/fake-server/existing-config-events/
+          language_tools/editors/vscode/.vscode-test/host-smoke-real/failure/
+          language_tools/editors/vscode/.vscode-test/host-smoke/failure/
+          language_tools/editors/vscode/.vscode-test/host-smoke/output-channel/
+          language_tools/editors/vscode/.vscode-test/host-smoke/fake-server/existing-config-events/
         include-hidden-files: true
         if-no-files-found: ignore
         retention-days: 7

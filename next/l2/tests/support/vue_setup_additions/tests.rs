@@ -2,9 +2,9 @@ use super::{Additions, DIRECTORY, Manifest, Walk};
 use crate::support::vue_setup::{observe, slice};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
-use vize_croquis::reactivity::ReactiveKind;
-use vize_l0::cstr;
-use vize_l2::framework::vue::{ReactiveSource, SetupBindingKind};
+use vize_ir_l2::framework::vue::{ReactiveSource, SetupBindingKind};
+use vize_semantic::reactivity::ReactiveKind;
+use vize_shared_lib::cstr;
 
 const PATH: &str = "Added.vue";
 const SOURCE: &str = "<script setup>import Child from './Child.vue'; import { ref } from 'vue'; const fresh = ref(1);</script><template><Child /></template>";
@@ -58,7 +58,7 @@ fn registry_consumes_the_actual_native_and_croquis_observations() {
     let fixture = Fixture::new();
     let (content, base, facts) = observe(SOURCE).expect("original setup script");
     let facts = facts.expect("admitted native setup analysis");
-    let oracle = vize_croquis::script_parser::parse_script_setup(&content);
+    let oracle = vize_semantic::script_parser::parse_script_setup(&content);
     let binding = |name| {
         facts
             .bindings()
@@ -70,7 +70,7 @@ fn registry_consumes_the_actual_native_and_croquis_observations() {
     differences.source(Path::new(PATH), SOURCE);
     assert_eq!(
         oracle.bindings.get("ref"),
-        Some(vize_relief::BindingType::SetupMaybeRef)
+        Some(vize_ast::BindingType::SetupMaybeRef)
     );
     assert!(differences.difference(
         Path::new(PATH),

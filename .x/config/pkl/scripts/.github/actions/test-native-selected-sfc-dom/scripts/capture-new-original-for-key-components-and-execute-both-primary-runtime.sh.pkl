@@ -5,7 +5,7 @@ interpreter = "bash"
 commands {
   #"""
   key_rust_status=0
-  cargo test --locked --profile ci -p vize_atelier_sfc native_selected_setup::tests::original_for_key::nine_whole_original_key_sources_capture_real_bindings_and_maps -- --exact --nocapture || key_rust_status=$?
+  cargo test --locked --profile ci -p vize_compiler_sfc native_selected_setup::tests::original_for_key::nine_whole_original_key_sources_capture_real_bindings_and_maps -- --exact --nocapture || key_rust_status=$?
   key_development_status=0
   NODE_ENV=development vp node --test tests/tooling/native-original-for-key-sfc-dom-reference.test.ts || key_development_status=$?
   key_production_status=0

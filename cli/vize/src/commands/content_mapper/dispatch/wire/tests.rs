@@ -1,5 +1,5 @@
 use serde_json::json;
-use vize_canon::{
+use vize_typechecker::{
     ContentMapperDiagnostic, ContentMapperDiagnosticDirective, ContentMapperDiagnosticDirectives,
     ContentMapperSemanticLink, ContentMapperSpan, ContentMapperTransform,
     ContentMapperUnusedExpectDiagnostic,
@@ -223,7 +223,7 @@ fn json_strings_match_serde_json() {
     let mut state = 0x9e37_79b9_7f4a_7c15_u64;
     for length in 0..48 {
         for _ in 0..64 {
-            let text: vize_l0::String = (0..length)
+            let text: vize_shared_lib::String = (0..length)
                 .map(|_| {
                     state ^= state << 13;
                     state ^= state >> 7;
@@ -268,7 +268,10 @@ fn frames_carry_the_exact_body_length() {
     let frame = encode_error(&json!(1), -32603, "雪").unwrap();
     let text = std::str::from_utf8(&frame).unwrap();
     let (header, body) = text.split_once("\r\n\r\n").unwrap();
-    assert_eq!(header, vize_l0::cstr!("Content-Length: {}", body.len()));
+    assert_eq!(
+        header,
+        vize_shared_lib::cstr!("Content-Length: {}", body.len())
+    );
     assert_eq!(
         body,
         r#"{"error":{"code":-32603,"message":"雪"},"id":1,"jsonrpc":"2.0"}"#

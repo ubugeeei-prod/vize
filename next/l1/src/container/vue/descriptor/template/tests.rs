@@ -1,8 +1,8 @@
 use super::*;
 use crate::container::vue::{DescriptorOptions, Vue};
 use crate::markup::SurfaceParseOptions;
-use vize_l0::Allocator;
-use vize_l0::config::{VueDialect, VueVersion};
+use vize_shared_lib::Allocator;
+use vize_shared_lib::config::{VueDialect, VueVersion};
 
 mod custody;
 mod refusals;
@@ -27,7 +27,7 @@ fn utf16(source: &str, offset: u32) -> (usize, usize) {
 fn original_3471_outer_names_keep_complete_source_script_role_and_order() {
     let source = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../crates/vize_maestro/tests/fixtures/native-linked-history-3471.vue"
+        "/../../language_tools/server/tests/fixtures/native-linked-history-3471.vue"
     ));
     assert_eq!(
         source,

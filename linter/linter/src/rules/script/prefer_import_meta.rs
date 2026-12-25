@@ -13,7 +13,7 @@ use oxc_ast_visit::{
     walk::{walk_computed_member_expression, walk_static_member_expression},
 };
 use oxc_span::Span;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "nuxt/prefer-import-meta",
@@ -115,13 +115,13 @@ mod tests {
     use crate::diagnostic::Severity;
     use crate::rules::script::{ScriptLintResult, ScriptLinter, ScriptRule};
     use serde_json::Value;
-    use vize_l0::{String, ToCompactString};
+    use vize_shared_lib::{String, ToCompactString};
 
     const CORPUS: &str = include_str!(
-        "../../../../../npm/framework/nuxt-lint-config/test/nuxt-eslint-compat/fixtures/corpus.json"
+        "../../../../adapters/nuxt-lint-config/test/nuxt-eslint-compat/fixtures/corpus.json"
     );
     const RECORDING: &str = include_str!(
-        "../../../../../npm/framework/nuxt-lint-config/test/nuxt-eslint-compat/fixtures/nuxt-eslint-output.json"
+        "../../../../adapters/nuxt-lint-config/test/nuxt-eslint-compat/fixtures/nuxt-eslint-output.json"
     );
 
     fn lint(source: &str) -> ScriptLintResult {

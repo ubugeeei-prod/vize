@@ -1,15 +1,15 @@
 //! Demand-only custody from the original markup producer, never a second tree walk.
 
 use oxc_span::Span as JsSpan;
-use vize_l0::{SourceRoot, Span};
-use vize_l1::embed::{
+use vize_ast::{
+    JsExpression, RetainedJsAst, RootNode, SimpleExpressionNode, errors::CompilerError,
+};
+use vize_ir_l1::embed::{
     Embed, EmbedSource, Grammar, Lang, Shape, prepare_attribute_value,
     prepare_vue_interpolation_in,
     syntax::{ForHead, ForInput, RetainedHandlerBody, RetainedSlotParams, parse_once},
 };
-use vize_relief::{
-    JsExpression, RetainedJsAst, RootNode, SimpleExpressionNode, errors::CompilerError,
-};
+use vize_shared_lib::{SourceRoot, Span};
 
 use super::Parser;
 

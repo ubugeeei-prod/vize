@@ -23,8 +23,8 @@ use std::borrow::Cow;
 use std::path::{Path, PathBuf};
 
 use crate::script_parse::is_typescript_lang;
-use vize_atelier_sfc::SfcDescriptor;
 use vize_carton::{String, cstr};
+use vize_compiler_sfc::SfcDescriptor;
 
 fn is_jsx_like_lang(lang: &str) -> bool {
     matches!(lang, "jsx" | "tsx")
@@ -87,7 +87,7 @@ fn with_external_script_source(mut descriptor: SfcDescriptor<'_>) -> SfcDescript
 
 /// Drop the script blocks whose language TypeScript cannot read.
 fn without_foreign_script_blocks(mut descriptor: SfcDescriptor<'_>) -> SfcDescriptor<'_> {
-    let foreign = |block: &vize_atelier_sfc::SfcScriptBlock<'_>| {
+    let foreign = |block: &vize_compiler_sfc::SfcScriptBlock<'_>| {
         block
             .lang
             .as_deref()
@@ -256,9 +256,9 @@ mod tests {
         opts_into_type_checking,
     };
     use std::path::Path;
-    use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
+    use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 
-    fn descriptor_for(source: &str) -> vize_atelier_sfc::SfcDescriptor<'_> {
+    fn descriptor_for(source: &str) -> vize_compiler_sfc::SfcDescriptor<'_> {
         parse_sfc(source, SfcParseOptions::default()).expect("SFC must parse")
     }
 
@@ -351,8 +351,8 @@ mod tests {
 #[cfg(test)]
 mod foreign_script_tests {
     use super::{prepare_script_blocks, without_foreign_script_blocks};
-    use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
     use vize_carton::cstr;
+    use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 
     #[test]
     fn an_external_script_source_becomes_its_module_default_export() {

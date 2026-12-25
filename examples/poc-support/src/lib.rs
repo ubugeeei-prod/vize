@@ -9,11 +9,11 @@ use std::fmt;
 use std::process::ExitCode;
 
 use oxc_span::SourceType;
-use vize_l0::{Allocator, Span, String, cstr};
-use vize_l2::op::Region;
-use vize_l2_to_l3::Lowered;
-use vize_l3::op::{L3Ir, Op, OpId, OpKind, RegionId};
-use vize_l3::operand::{Operand, OperandRole, ValueKind};
+use vize_ir_l2::op::Region;
+use vize_ir_l2_to_l3::Lowered;
+use vize_ir_l3::op::{L3Ir, Op, OpId, OpKind, RegionId};
+use vize_ir_l3::operand::{Operand, OperandRole, ValueKind};
+use vize_shared_lib::{Allocator, Span, String, cstr};
 
 pub mod vue;
 
@@ -46,8 +46,8 @@ impl fmt::Display for Error {
 
 /// Lower one neutral L2 region to L3, refusing a program the L3 verifier rejects.
 pub fn lower<'a>(allocator: &'a Allocator, root: &Region<'_>) -> Result<Lowered<'a>, Error> {
-    let lowered = vize_l2_to_l3::lower(allocator, root);
-    match vize_l3::verify::verify(&lowered.l3ir).first() {
+    let lowered = vize_ir_l2_to_l3::lower(allocator, root);
+    match vize_ir_l3::verify::verify(&lowered.l3ir).first() {
         Some(violation) => Err(Error::new(
             cstr!("L3 verifier: {}", violation.code.as_str()),
             violation.span,
@@ -199,7 +199,7 @@ pub fn js<'a>(operand: &Operand<'a>) -> Result<&'a str, Error> {
 #[must_use]
 pub fn js_string(value: &str) -> String {
     let mut out = String::default();
-    vize_l0::js_string::push_js_string_literal(&mut out, value);
+    vize_shared_lib::js_string::push_js_string_literal(&mut out, value);
     out
 }
 

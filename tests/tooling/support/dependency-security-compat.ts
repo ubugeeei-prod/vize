@@ -34,7 +34,7 @@ interface Renderer {
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const fixture = process.argv[2];
 assert.ok(fixture);
-const nuxtPackage = path.join(root, "npm/framework/nuxt/package.json");
+const nuxtPackage = path.join(root, "builders/nuxt/package.json");
 const requireNuxt = createRequire(nuxtPackage);
 const runtimeManifest = requireNuxt.resolve("nuxt/package.json");
 assert.equal(
@@ -70,7 +70,7 @@ assert.equal(devtoolsManifest.name, "@nuxt/devtools");
 assert.equal(devtoolsManifest.version, "3.4.4");
 assert.equal(devtoolsManifest.dependencies?.["simple-git"], undefined);
 fs.symlinkSync(
-  path.join(root, "npm/framework/nuxt/node_modules"),
+  path.join(root, "builders/nuxt/node_modules"),
   path.join(fixture, "node_modules"),
   "dir",
 );
@@ -144,7 +144,7 @@ try {
 } finally {
   await nuxt.close();
 }
-const requireExample = createRequire(path.join(root, "npm/builder/vite/example/package.json"));
+const requireExample = createRequire(path.join(root, "builders/vite/example/package.json"));
 const vueEntry = requireExample.resolve("vue");
 const requireVue = createRequire(vueEntry);
 const ssrEntry = requireVue.resolve("@vue/server-renderer");

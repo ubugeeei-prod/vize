@@ -2,7 +2,7 @@
 //! Rule IDs stay semantic; rendered "cross-file" messages never enter matching.
 
 use std::path::Path;
-use vize_patina::{LintDiagnostic, LintResult, ProjectLintDirectives};
+use vize_linter::{LintDiagnostic, LintResult, ProjectLintDirectives};
 
 use super::super::routes::config::{CrossFileRuleSettings, RuleSetting, report_unused, setting};
 use super::{component, fallthrough};
@@ -69,7 +69,7 @@ pub(super) fn reconcile(state: Option<&ProjectLintDirectives>, result: &mut Lint
         result.error_count = result
             .diagnostics
             .iter()
-            .filter(|diagnostic| diagnostic.severity == vize_patina::Severity::Error)
+            .filter(|diagnostic| diagnostic.severity == vize_linter::Severity::Error)
             .count();
         result.warning_count = result.diagnostics.len() - result.error_count;
     }

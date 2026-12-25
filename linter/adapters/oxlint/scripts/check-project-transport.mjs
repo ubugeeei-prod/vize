@@ -21,7 +21,7 @@ import { parsePreparationOptions, runPreparationBranches } from "./n8n-preparati
 import {
   nativeHistoryReceipt,
   validateNativeHistoryBuild,
-} from "../../../native/scripts/formatter-history-build.mts";
+} from "../../../../ffi/node/scripts/formatter-history-build.mts";
 
 const preparation = parsePreparationOptions(process.argv.slice(2));
 const options = parseHostOptions(preparation.args);
@@ -56,7 +56,7 @@ try {
     "VIZE_OXLINT_NATIVE_CUSTODY",
   ])
     assert.ok(!process.env[key], `ambient ${key} cannot qualify source identity`);
-  const nativeDir = path.join(root, "npm/native");
+  const nativeDir = path.join(root, "ffi/node");
   const receipt = JSON.parse(fs.readFileSync(nativeHistoryReceipt(nativeDir), "utf8"));
   validateNativeHistoryBuild(nativeDir, receipt);
   assert.equal(receipt.source.head, process.env.GITHUB_SHA);

@@ -12,7 +12,7 @@ import {
   toolsArtifactName,
   LAUNCHER_NAME,
   platformOf,
-} from "../../tools/support/github/native-cli.ts";
+} from "../../.x/support/github/native-cli.ts";
 import {
   assertPackageOutput,
   checkBuildReceipt,
@@ -25,13 +25,13 @@ import {
   stageProvider,
   targets,
   type BuildReceipt,
-} from "../../tools/support/editors/typescript-provider/artifacts.ts";
+} from "../../.x/support/editors/typescript-provider/artifacts.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const source = "a".repeat(40),
   token = "b".repeat(32),
   version = JSON.parse(
-    fs.readFileSync(path.join(root, "npm/typescript-plugin/package.json"), "utf8"),
+    fs.readFileSync(path.join(root, "typechecker/adapters/typescript-plugin/package.json"), "utf8"),
   ).version;
 function artifact(target: string) {
   const image = Buffer.from(`controlled test image for ${target}: ${token}`);
@@ -48,7 +48,10 @@ function artifact(target: string) {
   return { image, receipt };
 }
 void test("the packager and the shipped loader accept the same largest native image", () => {
-  const loader = fs.readFileSync(path.join(root, "npm/typescript-plugin/provider.cjs"), "utf8");
+  const loader = fs.readFileSync(
+    path.join(root, "typechecker/adapters/typescript-plugin/provider.cjs"),
+    "utf8",
+  );
   const limits = [...loader.matchAll(/receipt\.nodeFile \? ([0-9_]+) :/gu)].map((match) =>
     Number(match[1]!.replaceAll("_", "")),
   );
@@ -85,7 +88,9 @@ void test("platform size summary distinguishes raw provider and archive headroom
 void test("platform outputs survive the next prepublish and cannot enter another target archive", () => {
   assertPackageOutput(root, path.join(root, ".artifacts/vscode/vize-linux-x64.vsix"));
   for (const output of ["dist/vize-linux-x64.vsix", "vize-win32-x64.vsix", "native/prior.vsix"])
-    assert.throws(() => assertPackageOutput(root, path.join(root, "editors/vscode", output)));
+    assert.throws(() =>
+      assertPackageOutput(root, path.join(root, "language_tools/editors/vscode", output)),
+    );
 });
 void test("all eight controlled native artifacts retain one exact provider inventory", () => {
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "vize native 日本語 paths "));
@@ -115,7 +120,7 @@ void test("all eight controlled native artifacts retain one exact provider inven
       for (const name of providerFiles)
         assert.deepEqual(
           fs.readFileSync(path.join(stage, name)),
-          fs.readFileSync(path.join(root, "npm/native", name)),
+          fs.readFileSync(path.join(root, "ffi/node", name)),
         );
     }
     fs.mkdirSync(path.join(artifacts, "cli"));
@@ -326,7 +331,10 @@ void test("authenticated VSIX layout never executes a workspace nativePath overr
     const plugin = path.join(extension, "node_modules/@vizejs/typescript-vue-plugin");
     fs.mkdirSync(plugin, { recursive: true });
     for (const name of ["provider.cjs", "package.json"])
-      fs.copyFileSync(path.join(root, "npm/typescript-plugin", name), path.join(plugin, name));
+      fs.copyFileSync(
+        path.join(root, "typechecker/adapters/typescript-plugin", name),
+        path.join(plugin, name),
+      );
     const manifest = {
       name: "vize",
       publisher: "ubugeeei",

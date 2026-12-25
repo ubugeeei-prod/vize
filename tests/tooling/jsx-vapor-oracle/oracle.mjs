@@ -19,36 +19,21 @@ import { assertInventory, expectation, traceFields } from "./inventory.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(here, "..", "..", "..");
-const fixtureDir = join(
-  repoRoot,
-  "crates",
-  "vize_atelier_jsx",
-  "tests",
-  "vue_jsx_vapor_compat",
-  "fixtures",
-);
+const fixtureDir = join(repoRoot, "compiler", "jsx", "tests", "vue_jsx_vapor_compat", "fixtures");
 const recordedCorpus = JSON.parse(readFileSync(join(fixtureDir, "corpus.json"), "utf8"));
 const verdicts = JSON.parse(readFileSync(join(fixtureDir, "verdicts.json"), "utf8"));
 const inventory = readFileSync(
-  join(repoRoot, "crates", "vize_atelier_jsx", "tests", "VUE_JSX_VAPOR_COMPAT_INVENTORY.md"),
+  join(repoRoot, "compiler", "jsx", "tests", "VUE_JSX_VAPOR_COMPAT_INVENTORY.md"),
   "utf8",
 );
 const babelCorpus = JSON.parse(
   readFileSync(
-    join(
-      repoRoot,
-      "crates",
-      "vize_atelier_jsx",
-      "tests",
-      "babel_compat",
-      "fixtures",
-      "corpus.json",
-    ),
+    join(repoRoot, "compiler", "jsx", "tests", "babel_compat", "fixtures", "corpus.json"),
     "utf8",
   ),
 );
 const babelVerdicts = readFileSync(
-  join(repoRoot, "crates", "vize_atelier_jsx", "tests", "babel_compat", "verdicts.rs"),
+  join(repoRoot, "compiler", "jsx", "tests", "babel_compat", "verdicts.rs"),
   "utf8",
 );
 

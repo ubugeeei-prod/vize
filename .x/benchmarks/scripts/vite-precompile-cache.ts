@@ -3,12 +3,12 @@
  *
  * `@vizejs/vite-plugin` persists its pre-compile output under
  * `<vite root>/node_modules/.vize/vite-precompile/` (see
- * `npm/builder/vite/src/plugin/precompile-cache.ts`), so a build in a directory
+ * `builders/vite/src/plugin/precompile-cache.ts`), so a build in a directory
  * an earlier build already touched restores compiled modules from disk instead
  * of compiling them. `@vitejs/plugin-vue` has no equivalent, so a benchmark that
  * lets one arm inherit that cache is not measuring the same work on both sides.
  *
- * `tools/benchmarks/scripts/vite.ts` runs a warmup build before the measured build in the same
+ * `.x/benchmarks/scripts/vite.ts` runs a warmup build before the measured build in the same
  * working directory, which is exactly that situation. These helpers let the
  * harness put the cache into a stated, asserted condition before each measured
  * build rather than inheriting whatever the previous build left behind.

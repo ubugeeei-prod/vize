@@ -47,7 +47,7 @@ impl ExactSizeIterator for RetainedTextChildren<'_, '_> {}
 /// Sealed original component, direct parent and ordinal membership.
 ///
 /// ```compile_fail
-/// use vize_l1::{framework::vue::version::v2::surface::RetainedTextChild, markup::SurfaceChild};
+/// use vize_ir_l1::{framework::vue::version::v2::surface::RetainedTextChild, markup::SurfaceChild};
 /// fn forge<'o, 'a>(raw: &'o SurfaceChild<'a>) -> RetainedTextChild<'o, 'a> { raw.into() }
 /// ```
 #[derive(Debug)]
@@ -98,8 +98,8 @@ impl<'a> ComponentExpressionPool<'a> {
     /// The original source and arena must outlive the component and its views.
     ///
     /// ```compile_fail
-    /// use vize_l0::Allocator;
-    /// use vize_l1::framework::vue::version::v2::surface;
+    /// use vize_shared_lib::Allocator;
+    /// use vize_ir_l1::framework::vue::version::v2::surface;
     /// let arena = Allocator::default();
     /// let owner = {
     ///     let source = String::from("{{ x }}");
@@ -108,8 +108,8 @@ impl<'a> ComponentExpressionPool<'a> {
     /// println!("{:?}", owner.tree());
     /// ```
     /// ```compile_fail
-    /// use vize_l0::Allocator;
-    /// use vize_l1::framework::vue::version::v2::surface;
+    /// use vize_shared_lib::Allocator;
+    /// use vize_ir_l1::framework::vue::version::v2::surface;
     /// let owner = {
     ///     let arena = Allocator::default();
     ///     surface::parse_component(&arena, "{{ x }}").unwrap().into_expression_pool()
@@ -224,8 +224,8 @@ impl<'a> ComponentExpressionPool<'a> {
 /// The same actual owning path works while its pool lives; a genuine arena
 /// root obtained through that sealed child/chain may then survive pool drop:
 /// ```
-/// use vize_l0::Allocator;
-/// use vize_l1::framework::vue::version::v2::surface;
+/// use vize_shared_lib::Allocator;
+/// use vize_ir_l1::framework::vue::version::v2::surface;
 /// let arena = Allocator::default();
 /// let pool = surface::parse_component(&arena, "{{ x | upper }}").unwrap().into_expression_pool();
 /// let view = pool.text_for(pool.children().next().unwrap()).unwrap();
@@ -236,8 +236,8 @@ impl<'a> ComponentExpressionPool<'a> {
 /// ```
 ///
 /// ```compile_fail
-/// use vize_l0::Allocator;
-/// use vize_l1::framework::vue::version::v2::surface;
+/// use vize_shared_lib::Allocator;
+/// use vize_ir_l1::framework::vue::version::v2::surface;
 /// let arena = Allocator::default();
 /// let view = {
 ///     let owner = surface::parse_component(&arena, "{{ x | upper }}").unwrap().into_expression_pool();
@@ -246,8 +246,8 @@ impl<'a> ComponentExpressionPool<'a> {
 /// println!("{:?}", view.chain());
 /// ```
 /// ```compile_fail
-/// use vize_l0::Allocator;
-/// use vize_l1::framework::vue::version::v2::surface;
+/// use vize_shared_lib::Allocator;
+/// use vize_ir_l1::framework::vue::version::v2::surface;
 /// let arena = Allocator::default();
 /// let owner = surface::parse_component(&arena, "{{ x }}").unwrap().into_expression_pool();
 /// let view = owner.text_for(owner.children().next().unwrap()).unwrap();
@@ -255,7 +255,7 @@ impl<'a> ComponentExpressionPool<'a> {
 /// println!("{:?}", view.chain());
 /// ```
 /// ```compile_fail
-/// use vize_l1::framework::vue::version::v2::{surface::{RetainedTextChild, RetainedTextView}, text::{RetainedFilterChain, RetainedTextBinding}};
+/// use vize_ir_l1::framework::vue::version::v2::{surface::{RetainedTextChild, RetainedTextView}, text::{RetainedFilterChain, RetainedTextBinding}};
 /// fn forge<'o, 'a>(binding: &'o RetainedTextBinding<'a>, child: RetainedTextChild<'o, 'a>, chain: &'o RetainedFilterChain<'a>) -> RetainedTextView<'o, 'a> {
 ///     RetainedTextView { binding, child, chain }
 /// }

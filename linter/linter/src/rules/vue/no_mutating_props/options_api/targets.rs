@@ -1,7 +1,7 @@
 //! A proved first static property of direct instance `this`, then access depth.
 
 use oxc_ast::ast::{Expression, MemberExpression, SimpleAssignmentTarget};
-use vize_l0::{FxHashSet, String};
+use vize_shared_lib::{FxHashSet, String};
 
 pub(super) fn expression<'a>(
     expression: &'a Expression<'a>,

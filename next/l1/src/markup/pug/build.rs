@@ -14,7 +14,7 @@
 mod tag;
 mod text;
 
-use vize_l0::{Allocator, Box, Vec};
+use vize_shared_lib::{Allocator, Box, Vec};
 
 use super::error::{PugError, PugErrorCode};
 use super::lex::{Tk, Tok};
@@ -189,7 +189,7 @@ impl<'a> Builder<'a, '_> {
     fn push_expr(&mut self, nodes: &mut Vec<'a, PugNode<'a>>) {
         let before = self.at;
         // Nesting (indentation, `a: b: c`, `#[…]`) is recursion depth.
-        let node = vize_l0::ensure_sufficient_stack(|| self.parse_expr());
+        let node = vize_shared_lib::ensure_sufficient_stack(|| self.parse_expr());
         nodes.push(node);
         if self.at == before {
             let token = self.take();

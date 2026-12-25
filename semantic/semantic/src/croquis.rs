@@ -7,11 +7,11 @@
 //! ## Architecture
 //!
 //! ```text
-//! vize_armature (Parse)
+//! vize_parser (Parse)
 //!        |
-//!   vize_relief (AST)
+//!   vize_ast (AST)
 //!        |
-//!  vize_croquis (Semantic Analysis)
+//!  vize_semantic (Semantic Analysis)
 //!        |
 //!   Croquis  <--  This module
 //!        |

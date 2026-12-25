@@ -18,9 +18,9 @@ export interface CanonCodes {
   numbers: Map<string, number>;
 }
 
-/** `vize_canon::TypeErrorCode`: variants, discriminants and `help_key()` arms. */
+/** `vize_typechecker::TypeErrorCode`: variants, discriminants and `help_key()` arms. */
 export function parseCanonCodes(): CanonCodes {
-  const source = read("crates", "vize_canon", "src", "diagnostic.rs");
+  const source = read("typechecker", "typechecker", "src", "diagnostic.rs");
   const variants: string[] = [];
   const numbers = new Map<string, number>();
   for (const match of block(source, "pub enum TypeErrorCode").matchAll(/^\s*(\w+) = (\d+),$/gmu)) {
@@ -64,10 +64,7 @@ export function canonProblems(canon: CanonCodes, legacy: Map<string, Partial<Ent
 
 /** Every `vize:croquis/cf/…` code literal in `CrossFileDiagnostic::code`. */
 export function parseCroquisCodes(): string[] {
-  const body = block(
-    read("crates", "vize_croquis_cf", "src", "diagnostics", "rules.rs"),
-    "pub fn code",
-  );
+  const body = block(read("semantic", "project", "src", "diagnostics", "rules.rs"), "pub fn code");
   return [
     ...new Set([...body.matchAll(/"(vize:croquis\/cf\/[^"]+)"/gu)].map((match) => match[1])),
   ].sort();
@@ -95,7 +92,7 @@ export function croquisProblems(codes: string[], entries: Array<[string, Entry]>
 
 /** `ViolationCode::as_str` arms: variant name to `L3V00N`. */
 export function parseL3Codes(): Map<string, string> {
-  const source = read("davinci", "vize_l3", "src", "verify", "violation.rs");
+  const source = read("next", "l3", "src", "verify", "violation.rs");
   return stringArms(block(source, "pub const fn as_str"), "Self");
 }
 

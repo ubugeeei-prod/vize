@@ -35,7 +35,7 @@ export const original2: Record<string, ProjectExample> = {
       "App.vue":
         '<script setup lang="ts">\nimport { ref, watch } from "vue";\nconst count = ref(0);\nwatch(() => count.value, () => {});\n</script>\n<template><p>{{ count }}</p></template>',
     },
-    evidence: "crates/vize_croquis_cf/src/rules/reactivity/diagnostics.rs: NonReactiveWatchSource",
+    evidence: "semantic/project/src/rules/reactivity/diagnostics.rs: NonReactiveWatchSource",
   },
   "async-boundary": {
     shared: {

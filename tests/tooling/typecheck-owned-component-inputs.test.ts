@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { generateComponentInputProject } from "../../tools/benchmarks/scripts/typecheck-owned-component-inputs.ts";
-import { selectOwnedWorkloads } from "../../tools/benchmarks/scripts/typecheck-owned-pair-projects.ts";
+import { generateComponentInputProject } from "../../.x/benchmarks/scripts/typecheck-owned-component-inputs.ts";
+import { selectOwnedWorkloads } from "../../.x/benchmarks/scripts/typecheck-owned-pair-projects.ts";
 
 test("component-input scaling keeps both SFCs and its independent diagnostic control", () => {
   for (const count of [128, 512, 2048, 8192]) {

@@ -3,7 +3,7 @@
 //! Provides inlay hints for:
 //! - Props destructure (show `#props.` prefix for destructured props in template and script)
 //!
-//! Uses vize_croquis for proper scope analysis to accurately identify destructured props.
+//! Uses vize_semantic for proper scope analysis to accurately identify destructured props.
 //!
 //! SFC blocks come from the resident descriptor (P5-6c): one parse per buffer
 //! revision, shared with the other request paths.
@@ -29,7 +29,7 @@ mod prop_hint_tests;
 mod resident_tests;
 
 use tower_lsp::lsp_types::{InlayHint, Position, Range, Url};
-use vize_croquis::{Drawer, DrawerOptions};
+use vize_semantic::{Drawer, DrawerOptions};
 
 use crate::ide::ecosystem;
 use crate::ide::offset_to_position;
@@ -99,7 +99,7 @@ impl InlayHintService {
         uri: &Url,
         range: Range,
         ecosystem_enabled: bool,
-        descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+        descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
     ) -> Vec<InlayHint> {
         Self::descriptor_hints(
             content,
@@ -116,7 +116,7 @@ impl InlayHintService {
         uri: &Url,
         range: Range,
         ecosystem_enabled: bool,
-        descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+        descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
         reactive_hints: ReactiveHints,
     ) -> Vec<InlayHint> {
         let mut hints = Vec::new();
@@ -222,14 +222,14 @@ impl InlayHintService {
         script: &str,
         script_offset: usize,
         full_content: &str,
-        croquis: &vize_croquis::Croquis,
+        croquis: &vize_semantic::Croquis,
         range: Range,
         hints: &mut Vec<InlayHint>,
     ) {
         use tower_lsp::lsp_types::{InlayHintKind, InlayHintLabel, Position};
-        use vize_croquis::reactivity::ReactiveKind;
+        use vize_semantic::reactivity::ReactiveKind;
 
-        for source in vize_croquis::facts::reactivity_sources(croquis) {
+        for source in vize_semantic::facts::reactivity_sources(croquis) {
             // Only attach the hint to ref-family bindings; reactive() objects
             // are direct, no wrapper to surface.
             let wrapper = match source.kind {
@@ -250,8 +250,8 @@ impl InlayHintService {
 
             // Locate `const NAME =` in the script content. Anchoring on the
             // declaration keyword avoids matching usages inside expressions.
-            let needle_const = vize_l0::cstr!("const {} =", source.name.as_str());
-            let needle_let = vize_l0::cstr!("let {} =", source.name.as_str());
+            let needle_const = vize_shared_lib::cstr!("const {} =", source.name.as_str());
+            let needle_let = vize_shared_lib::cstr!("let {} =", source.name.as_str());
             let pos_in_script = script
                 .find(needle_const.as_str())
                 .map(|p| p + needle_const.len())
@@ -278,14 +278,14 @@ impl InlayHintService {
             if !Self::position_in_range(position, range) {
                 continue;
             }
-            let label = vize_l0::cstr!(": {}<{}>", wrapper, value_type);
+            let label = vize_shared_lib::cstr!(": {}<{}>", wrapper, value_type);
             hints.push(InlayHint {
                 position,
                 label: InlayHintLabel::String(label.into()),
                 kind: Some(InlayHintKind::TYPE),
                 text_edits: None,
                 tooltip: Some(tower_lsp::lsp_types::InlayHintTooltip::String(
-                    vize_l0::cstr!("Vue reactive binding ({})", wrapper).into(),
+                    vize_shared_lib::cstr!("Vue reactive binding ({})", wrapper).into(),
                 )),
                 padding_left: Some(true),
                 padding_right: None,

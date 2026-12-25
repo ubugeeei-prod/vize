@@ -2,23 +2,23 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 
-import { buildMatrix } from "../../tools/support/compat/davinci/lib/rule-parity-matrix.ts";
+import { buildMatrix } from "../../.x/support/compat/next/lib/rule-parity-matrix.ts";
 import {
   derivePlainTypeDispatch,
   PLAIN_TYPE_SOURCES,
   type PlainTypeSources,
-} from "../../tools/support/compat/davinci/lib/rule-parity-plain-types.ts";
-import { renderArtifact } from "../../tools/support/compat/davinci/lib/rule-parity-render.ts";
+} from "../../.x/support/compat/next/lib/rule-parity-plain-types.ts";
+import { renderArtifact } from "../../.x/support/compat/next/lib/rule-parity-render.ts";
 import {
   matchBraceBlock,
   stripRustComments,
-} from "../../tools/support/compat/davinci/lib/rule-parity-rust-text.ts";
-import { stripRust } from "../../tools/support/compat/davinci/lib/rust-source.ts";
+} from "../../.x/support/compat/next/lib/rule-parity-rust-text.ts";
+import { stripRust } from "../../.x/support/compat/next/lib/rust-source.ts";
 
 const sources = Object.fromEntries(
   Object.entries(PLAIN_TYPE_SOURCES).map(([key, relative]) => [
     key,
-    fs.readFileSync(new URL(`../../crates/vize_patina/src/${relative}`, import.meta.url), "utf8"),
+    fs.readFileSync(new URL(`../../linter/linter/src/${relative}`, import.meta.url), "utf8"),
   ]),
 ) as PlainTypeSources;
 type SourceKey = keyof PlainTypeSources;

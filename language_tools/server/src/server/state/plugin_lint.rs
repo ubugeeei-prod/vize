@@ -1,7 +1,7 @@
 //! Plugin lint rules in the editor (#13074), on the shared per-document host.
 
-use vize_patina::LintDiagnostic;
-pub(crate) use vize_patina::plugin_batch::lint::host::{PluginLintHost, PluginLintOutcome};
+use vize_linter::LintDiagnostic;
+pub(crate) use vize_linter::plugin_batch::lint::host::{PluginLintHost, PluginLintOutcome};
 
 impl super::ServerState {
     /// Plugin diagnostics of one Vue document that carry a fix, each with

@@ -17,16 +17,16 @@ use std::fmt;
 use std::path::PathBuf;
 
 use serde::Deserialize;
-use vize_atelier_jsx::{
+use vize_compiler_jsx::{
     BabelIsCustomElement, BabelJsxCustomizations, BabelJsxOptions, JsxCompatMode, JsxCompileConfig,
     JsxLang, compile_jsx_with_babel_customizations,
 };
-use vize_l0::{Allocator, FxHashSet};
+use vize_shared_lib::{Allocator, FxHashSet};
 
 /// The relationship between Vize's default output and babel's for one case.
 ///
 /// This is a *semantic* verdict, not a byte comparison: Vize emits through
-/// `vize_atelier_dom` (block tree, hoisting, lowered control flow) while babel
+/// `vize_compiler_vdom` (block tree, hoisting, lowered control flow) while babel
 /// emits bare `createVNode` calls, so identical bytes are never the goal.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Verdict {

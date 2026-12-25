@@ -13,7 +13,7 @@ use vize_atelier_core::{
 use super::{SsrCodegenContext, css_vars::RootCssVars};
 pub(crate) use destructure::{collect_for_scoped_params, extract_destructure_params};
 pub(crate) use escape::{escape_html, escape_html_attr};
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 impl<'a> SsrCodegenContext<'a> {
     /// Process a list of children nodes

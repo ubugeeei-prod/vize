@@ -285,11 +285,11 @@ spread createVizeLintConfig() into it by hand
 | エディター | 連携方法        |
 | ---------- | --------------- |
 | VS Code    | `ubugeeei.vize` |
-| Zed        | `editors/zed`   |
-| Neovim     | `editors/nvim`  |
-| Vim        | `editors/vim`   |
-| Helix      | `editors/helix` |
-| Emacs      | `editors/emacs` |
+| Zed        | `language_tools/editors/zed`   |
+| Neovim     | `language_tools/editors/nvim`  |
+| Vim        | `language_tools/editors/vim`   |
+| Helix      | `language_tools/editors/helix` |
+| Emacs      | `language_tools/editors/emacs` |
 
 各エディターへの導入手順は [VS Code とその他のエディター](../integrations/vscode.md)を参照してください。
 

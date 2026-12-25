@@ -103,6 +103,6 @@ A CLI não emite este código atualmente, portanto não há uma configuração d
 
 ## Páginas relacionadas
 
-[Explicação pública](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/src/commands/explain/snapshots/en.txt)
+[Explicação pública](https://github.com/ubugeeei-prod/vize/blob/main/cli/vize/src/commands/explain/snapshots/en.txt)
 
 [Índice de verificações entre arquivos](../cross-file.md)

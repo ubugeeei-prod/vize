@@ -23,8 +23,8 @@ use crate::context::LintContext;
 use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::rules::opinionated::vue::authored_element::closing;
-use vize_l0::{Span, is_html_tag, is_math_ml_tag, is_svg_tag, is_void_tag};
-use vize_relief::{ElementNode, ElementType, ExpressionNode, Namespace, PropNode};
+use vize_ast::{ElementNode, ElementType, ExpressionNode, Namespace, PropNode};
+use vize_shared_lib::{Span, is_html_tag, is_math_ml_tag, is_svg_tag, is_void_tag};
 
 mod fix;
 
@@ -242,7 +242,7 @@ fn report(
     help: std::borrow::Cow<'_, str>,
 ) {
     let span = diagnostic_span(ctx, element, style);
-    let message: vize_l0::String = message.as_ref().into();
+    let message: vize_shared_lib::String = message.as_ref().into();
     let mut diagnostic = LintDiagnostic::warn(ctx.current_rule, message, span.start, span.end);
     if let Some(processed) = ctx.help_level().process(&help) {
         diagnostic = diagnostic.with_help(processed);

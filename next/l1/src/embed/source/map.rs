@@ -1,4 +1,4 @@
-use vize_l0::{Allocator, Span, Vec};
+use vize_shared_lib::{Allocator, Span, Vec};
 
 use super::{SourceError, checked_len};
 
@@ -190,7 +190,7 @@ impl<'a> DecodeMap<'a> {
 mod tests {
     use super::{DecodeMap, DecodeSegment, DecodeSegmentKind as Kind, SourceError};
     use alloc::vec;
-    use vize_l0::Span;
+    use vize_shared_lib::Span;
 
     fn segment(decoded: (u32, u32), authored: (u32, u32), kind: Kind) -> DecodeSegment {
         DecodeSegment::new(

@@ -10,14 +10,14 @@
   ],
   "originalTestSource": {
     "revision": "35bdad84760e6251edd52bb2e3e52701974a9d63",
-    "path": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/template_instance_props/options_api.rs",
+    "path": "typechecker/typechecker/src/batch/type_checker/tests/recent_issues/template_instance_props/options_api.rs",
     "blob": "51e900b3ea014869ae412a0cce8ca3669f138d0f",
     "sha256": "c447e7483ad77ed4ee1e93be6963c0a1b813cc697aeae2a57749c56335186ed0",
     "carrier": "original-test.rs.txt"
   },
   "projectHelperSource": {
     "revision": "35bdad84760e6251edd52bb2e3e52701974a9d63",
-    "path": "crates/vize_canon/src/batch/type_checker/tests.rs",
+    "path": "typechecker/typechecker/src/batch/type_checker/tests.rs",
     "blob": "4caefb7832c5dee4c93dd90ef1268cdc6b4bfe8b",
     "sha256": "6501764dede187110cf31ffd3140da4ba2a785e8d748f3f2e5525d07dd0ec453",
     "excerpt": {

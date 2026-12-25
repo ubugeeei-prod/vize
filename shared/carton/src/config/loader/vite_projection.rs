@@ -241,7 +241,7 @@ fn read_embedded_schema(runtime: &str) -> Option<Value> {
     if !tail.strip_prefix(')')?.trim_start().starts_with(';') {
         return None;
     }
-    let mut decoded = vize_l0::String::with_capacity(literal.len());
+    let mut decoded = vize_shared_lib::String::with_capacity(literal.len());
     let mut characters = literal.chars();
     while let Some(character) = characters.next() {
         if matches!(character, '\n' | '\r' | '\u{2028}' | '\u{2029}') {

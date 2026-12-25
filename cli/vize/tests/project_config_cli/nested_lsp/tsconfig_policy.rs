@@ -58,7 +58,7 @@ fn nested_tsconfig_preserves_complete_cli_and_editor_lint_reports() {
             write(
                 root,
                 name,
-                &fs::read_to_string(fixtures().join(vize_l0::cstr!("{name}.txt").as_str()))
+                &fs::read_to_string(fixtures().join(vize_shared_lib::cstr!("{name}.txt").as_str()))
                     .unwrap(),
             );
         }

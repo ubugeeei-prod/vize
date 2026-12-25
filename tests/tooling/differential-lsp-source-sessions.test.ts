@@ -223,7 +223,7 @@ test("the handler compares complete CURRENT CSS documentation and preserves the 
       entry.params?.label === "display",
   ).response;
   const source = fs.readFileSync(
-    path.join(root, "crates/vize_maestro/src/server/handlers/tests/completion_resolve.rs"),
+    path.join(root, "language_tools/server/src/server/handlers/tests/completion_resolve.rs"),
     "utf8",
   );
   const literal = source.match(/documentation\.value,\s*r#"([\s\S]*?)"#/u);

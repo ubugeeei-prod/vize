@@ -3,15 +3,15 @@
 
 use oxc_allocator::HashMap;
 use vize_carton::Allocator;
-use vize_l2::analysis::text_facts::TextPart;
-use vize_l3::operand::{OperandRole, OperandValue, ValueKind};
+use vize_ir_l2::analysis::text_facts::TextPart;
+use vize_ir_l3::operand::{OperandRole, OperandValue, ValueKind};
 
 use super::{AdmissionFailure, LegacyReason, native::validate::reference, retained::Retained};
 
 pub(super) fn capture<'a>(
     allocator: &'a Allocator,
-    s2: &vize_l1_to_l2::Lowered<'_>,
-    s3: &mut vize_l2_to_l3::Lowered<'a>,
+    s2: &vize_ir_l1_to_l2::Lowered<'_>,
+    s3: &mut vize_ir_l2_to_l3::Lowered<'a>,
     retained: &mut Retained<'_, 'a>,
 ) -> Result<(), AdmissionFailure> {
     let mut facts: HashMap<'_, (u32, u32), _> = HashMap::new_in(allocator.as_oxc());
@@ -79,7 +79,7 @@ pub(super) fn capture<'a>(
             if part.dynamic && !reference(text) && !retained.parse(text, part.span) {
                 return Err(LegacyReason::ExpressionOrEncoding.into());
             }
-            operands.push(vize_l3::operand::Operand {
+            operands.push(vize_ir_l3::operand::Operand {
                 value: OperandValue {
                     native_handler: None,
                     kind: if part.dynamic {
@@ -99,7 +99,7 @@ pub(super) fn capture<'a>(
     Ok(())
 }
 
-/// `vize_l2::analysis::text_facts::rebuild_source(parts) == text`, without building
+/// `vize_ir_l2::analysis::text_facts::rebuild_source(parts) == text`, without building
 /// the rebuilt string.
 fn rebuilds(parts: &[TextPart], mut text: &str) -> bool {
     for part in parts {
@@ -123,7 +123,7 @@ mod tests {
     use super::capture;
     use crate::l3::{AdmissionFailure, VaporL3BridgeStatus, admit, retained::Retained};
     use vize_carton::Allocator;
-    use vize_l3::operand::{OperandRole, ValueKind};
+    use vize_ir_l3::operand::{OperandRole, ValueKind};
 
     const SOURCE: &str = "<div>Hello {{ name }}!</div>";
 
@@ -132,13 +132,13 @@ mod tests {
         let allocator = Allocator::new();
         let mut s3 = {
             let scratch = Allocator::new();
-            let (tree, errors) = vize_l1::markup::parse(&scratch, SOURCE);
-            let s2 = vize_l1_to_l2::lower(&scratch, &tree, &errors);
-            let mut s3 = vize_l2_to_l3::lower(&allocator, &s2.artifact.root);
+            let (tree, errors) = vize_ir_l1::markup::parse(&scratch, SOURCE);
+            let s2 = vize_ir_l1_to_l2::lower(&scratch, &tree, &errors);
+            let mut s3 = vize_ir_l2_to_l3::lower(&allocator, &s2.artifact.root);
             capture(&allocator, &s2, &mut s3, &mut Retained::new(&allocator)).unwrap();
             s3
         };
-        assert!(vize_l3::verify::verify(&s3.l3ir).is_empty());
+        assert!(vize_ir_l3::verify::verify(&s3.l3ir).is_empty());
         for operand in &mut s3.l3ir.operands {
             if operand.role == OperandRole::Text && operand.value.kind == ValueKind::Js {
                 operand.value.text = "changed";
@@ -171,9 +171,9 @@ mod tests {
         for mutation in 0..5 {
             let scratch = Allocator::new();
             let allocator = Allocator::new();
-            let (tree, errors) = vize_l1::markup::parse(&scratch, SOURCE);
-            let mut s2 = vize_l1_to_l2::lower(&scratch, &tree, &errors);
-            let mut s3 = vize_l2_to_l3::lower(&allocator, &s2.artifact.root);
+            let (tree, errors) = vize_ir_l1::markup::parse(&scratch, SOURCE);
+            let mut s2 = vize_ir_l1_to_l2::lower(&scratch, &tree, &errors);
+            let mut s3 = vize_ir_l2_to_l3::lower(&allocator, &s2.artifact.root);
             let (_, parts) = s2.artifact.texts.iter_mut().next().unwrap();
             match mutation {
                 0 => parts.parts[0].text = "stale".into(),

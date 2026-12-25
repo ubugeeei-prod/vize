@@ -9,7 +9,7 @@ import test from "node:test";
 const root = fileURLToPath(
   new URL("../_fixtures/differential/lint/overwritten-child-content-8285/", import.meta.url),
 );
-const req = createRequire(new URL("../../tools/benchmarks/scripts/package.json", import.meta.url));
+const req = createRequire(new URL("../../.x/benchmarks/scripts/package.json", import.meta.url));
 type LintResult = { filePath: string; [key: string]: unknown };
 type Observation =
   | { ok: true; result: LintResult[] }

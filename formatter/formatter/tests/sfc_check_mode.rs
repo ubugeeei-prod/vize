@@ -4,7 +4,7 @@
 //! identical to the stabilizing (`--write`) path, including for files that only
 //! reach a fixed point after the second pass.
 
-use vize_glyph::{FormatOptions, format_sfc};
+use vize_formatter::{FormatOptions, format_sfc};
 
 fn check_options() -> FormatOptions {
     FormatOptions {

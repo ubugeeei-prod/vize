@@ -8,7 +8,7 @@ use corsa::{
     fast::{CompactString as CorsaString, ToCompactString as _},
     runtime::block_on,
 };
-use vize_l0::{FxHashMap, String, profile};
+use vize_shared_lib::{FxHashMap, String, profile};
 
 const SNAPSHOT_REGISTRY_NOT_FOUND: &str = "not found in snapshot registry";
 

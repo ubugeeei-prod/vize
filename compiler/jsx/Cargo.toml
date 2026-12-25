@@ -1,5 +1,5 @@
 [package]
-name = "vize_atelier_jsx"
+name = "vize_compiler_jsx"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,23 +9,23 @@ description = "Atelier JSX - Shared JSX/TSX lowering layer for Vize"
 metadata.vize.stability = "compatibility-preview"
 
 [dependencies]
-vize_l4 = { workspace = true }
+vize_compiler_emitter = { workspace = true }
 # Internal crates
-vize_l0 = { workspace = true }
-vize_l2 = { workspace = true }
-vize_relief = { workspace = true }
-vize_croquis = { workspace = true }
+vize_shared_lib = { workspace = true }
+vize_ir_l2 = { workspace = true }
+vize_ast = { workspace = true }
+vize_semantic = { workspace = true }
 vize_atelier_core = { workspace = true }
-vize_l1_to_l2 = { workspace = true }
-vize_atelier_vapor = { workspace = true }
+vize_ir_l1_to_l2 = { workspace = true }
+vize_compiler_vapor = { workspace = true }
 # Reused for the first-cut JSX Vapor SSR render path (#1533): the lowered
-# RootNode is the same `vize_relief` type the SSR codegen consumes, so the
+# RootNode is the same `vize_ast` type the SSR codegen consumes, so the
 # `ssrRender` HTML-string generator is shared rather than reimplemented.
-vize_atelier_ssr = { workspace = true }
+vize_compiler_ssr = { workspace = true }
 # Reused for scoped-CSS rewriting (`style::apply_scoped_css`) and scope-id
 # generation (`generate_bundler_scope_id`). No template/CSS preprocessing is
 # needed here, so the heavy `native`/lightningcss default feature is dropped.
-vize_atelier_sfc = { workspace = true, default-features = false }
+vize_compiler_sfc = { workspace = true, default-features = false }
 
 # OXC for JSX/TSX parsing and diagnostics
 oxc_allocator = { workspace = true }
@@ -39,7 +39,7 @@ oxc_diagnostics = { workspace = true }
 oxc_sourcemap = { workspace = true }
 
 [dev-dependencies]
-vize_l1 = { workspace = true }
+vize_ir_l1 = { workspace = true }
 criterion = { workspace = true }
 davinci_harness = { workspace = true }
 insta = { workspace = true }
@@ -54,7 +54,7 @@ legacy-differential = []
 # Deprecated published feature spelling; keep as a compatibility alias.
 davinci-differential = ["legacy-differential"]
 # Mirror the legacy parser/AST surface across the SFC and SSR dependencies.
-legacy = ["vize_atelier_sfc/legacy", "vize_atelier_ssr/legacy"]
+legacy = ["vize_compiler_sfc/legacy", "vize_compiler_ssr/legacy"]
 
 [[bench]]
 name = "jsx_compile"

@@ -14,8 +14,8 @@
 //! of the flattened elements here so their end tags can be consumed silently,
 //! and reports the limit once per over-limit region instead of once per element.
 
-use vize_l0::ErrorCode;
-use vize_relief::{ElementNode, errors::CompilerError};
+use vize_ast::{ElementNode, errors::CompilerError};
+use vize_shared_lib::ErrorCode;
 
 use super::super::Parser;
 
@@ -26,7 +26,7 @@ use super::super::Parser;
 /// thread stack, and one level past whatever the constant said, the failure mode
 /// was `fatal runtime error: stack overflow` — `SIGABRT`, not a diagnostic
 /// (#3480). Those passes now grow onto the heap when the stack runs low
-/// (`vize_l0::recursion`), so nesting depth no longer costs stack and the
+/// (`vize_shared_lib::recursion`), so nesting depth no longer costs stack and the
 /// limit is free to be chosen for what it actually bounds: output size.
 ///
 /// 4096 is that choice. It is ~3.7x the representative element-only nesting

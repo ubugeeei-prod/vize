@@ -16,7 +16,7 @@
 use std::{fs, path::Path, process::Command};
 
 use serde_json::Value;
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
 
 use crate::support::{corsa_requirement, lsp_vue_project::Fixture};
 
@@ -88,7 +88,7 @@ fn every_row_compiles_under_jade_with_a_located_warning() {
 fn the_formatter_keeps_both_profiles_opaque_alike() {
     for (body, _, _) in ROWS {
         let format = |lang: &str| {
-            vize_glyph::format_sfc(&sfc(lang, body), &vize_glyph::FormatOptions::default())
+            vize_formatter::format_sfc(&sfc(lang, body), &vize_formatter::FormatOptions::default())
                 .expect("formats")
                 .code
                 .replace("lang=\"jade\"", "lang=\"pug\"")

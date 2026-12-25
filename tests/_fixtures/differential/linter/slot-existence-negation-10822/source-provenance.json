@@ -68,7 +68,7 @@
     "originalTargetRuleMessages": []
   },
   "sourceContinuity": {
-    "rulePath": "crates/vize_patina/src/rules/script/require_slots_as_functions.rs",
+    "rulePath": "linter/linter/src/rules/script/require_slots_as_functions.rs",
     "bytes": 10431,
     "sha256": "b371e6c4bd97e2193996543790a77297716a0e94a79932c0b9b84a47bb5f7086",
     "wholeEqualHistoricalAndActualPreimage": true

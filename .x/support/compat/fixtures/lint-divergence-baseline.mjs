@@ -7,7 +7,7 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", ".
 /**
  * The `eslint-plugin-vue` half of a lint divergence run.
  *
- * The plugin, ESLint, and both parsers are pinned in `tools/benchmarks/scripts/package.json`.
+ * The plugin, ESLint, and both parsers are pinned in `.x/benchmarks/scripts/package.json`.
  * The reference corpus deliberately retains its historical provider even when the rule map grows;
  * `runBaseline` intersects the requested rules with that provider's actual exports.
  *
@@ -22,7 +22,7 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", ".
  */
 export function resolveBaselineRuntime() {
   const requireFromBench = createRequire(
-    join(repoRoot, "tools", "benchmarks", "scripts", "package.json"),
+    join(repoRoot, ".x", "benchmarks", "scripts", "package.json"),
   );
   const manifest = requireFromBench("eslint-plugin-vue/package.json");
   return {
@@ -150,7 +150,7 @@ export function baselineConfig(runtime, rules) {
         },
       },
       // Inline `eslint-disable` comments stay in force: patina honors them too
-      // (`crates/vize_patina/src/context/eslint_directive.rs`), so switching them
+      // (`linter/linter/src/context/eslint_directive.rs`), so switching them
       // off on one side alone would report every suppressed finding as a
       // divergence. Unused-directive reporting is off because it is a lint on the
       // configuration, not a finding about the code.

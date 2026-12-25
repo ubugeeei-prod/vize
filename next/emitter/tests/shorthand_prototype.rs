@@ -1,13 +1,13 @@
 use std::io::Write;
 use std::process::{Command, Stdio};
 
-use vize_l0::{Allocator, Span};
-use vize_l2::expr::JsExpr;
-use vize_l2::resolution::{BindingId, BindingLookup, resolve_expression};
-use vize_l4::expr::vue::{Access, AccessStyle, Binding, VueAccess};
-use vize_l4::expr::{AccessError, EmitErrorKind, write_expression};
-use vize_l4::runtime::Vocabulary;
-use vize_l4::write::{NoLinks, Recorded, Writer};
+use vize_compiler_emitter::expr::vue::{Access, AccessStyle, Binding, VueAccess};
+use vize_compiler_emitter::expr::{AccessError, EmitErrorKind, write_expression};
+use vize_compiler_emitter::runtime::Vocabulary;
+use vize_compiler_emitter::write::{NoLinks, Recorded, Writer};
+use vize_ir_l2::expr::JsExpr;
+use vize_ir_l2::resolution::{BindingId, BindingLookup, resolve_expression};
+use vize_shared_lib::{Allocator, Span};
 
 struct Names;
 impl BindingLookup for Names {
@@ -51,7 +51,7 @@ fn actual_shorthand_output_keeps_own_properties_and_object_prototype_in_js() {
             "({ [\"__proto__\"]: _ctx.\\u005f_proto__, other: _ctx.other })",
         ),
     ] {
-        let file = vize_l0::cstr!("前{source}後");
+        let file = vize_shared_lib::cstr!("前{source}後");
         let expression =
             JsExpr::parse_in(&arena, source, Span::new(3, 3 + source.len() as u32)).unwrap();
         let table = resolve_expression(expression, &Names).unwrap();

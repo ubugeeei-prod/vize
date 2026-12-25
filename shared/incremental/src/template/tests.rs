@@ -4,13 +4,13 @@
 )]
 use super::*;
 use std::{fs, path::Path, sync::Arc};
-use vize_l0::{
+use vize_ir_l1::container::{Vue, vue::DescriptorOptions};
+use vize_ir_l1_to_l2::pass::template::OriginalTemplate;
+use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},
     pass::{NoObserver, PassEvent, PassObserver},
 };
-use vize_l1::container::{Vue, vue::DescriptorOptions};
-use vize_l1_to_l2::pass::template::OriginalTemplate;
 type Counts = (usize, usize, usize);
 
 #[derive(Default)]
@@ -141,8 +141,10 @@ fn source_owners_preserve_identity_and_release_edited_text() {
 
 #[test]
 fn diagnostic_labels_and_each_proof_link_follow_the_current_body() {
-    use vize_l0::diag::{DiagnosticPart, PartKind, Stage, WitnessChain, WitnessKey, WitnessLink};
-    use vize_l0::pass::AnalysisId;
+    use vize_shared_lib::diag::{
+        DiagnosticPart, PartKind, Stage, WitnessChain, WitnessKey, WitnessLink,
+    };
+    use vize_shared_lib::pass::AnalysisId;
 
     let diagnostic = |offset, last| {
         let span = |start, end| Span::new(offset + start, offset + end);

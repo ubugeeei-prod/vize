@@ -4,8 +4,8 @@ import { test } from "node:test";
 import {
   booleanDefaultFromImportedContract,
   propFindingFromImportedContract,
-} from "../../tools/support/fixtures/lint_divergence/imported_prop_contract.ts";
-import { patinaIntentionalReason } from "../../tools/support/fixtures/lint_divergence/records.ts";
+} from "../../.x/support/fixtures/lint_divergence/imported_prop_contract.ts";
+import { patinaIntentionalReason } from "../../.x/support/fixtures/lint_divergence/records.ts";
 
 const imported = /type contract imported from another module/u;
 

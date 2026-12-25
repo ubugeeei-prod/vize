@@ -182,7 +182,7 @@ export function assertStandaloneOutput(fixture, format, output, repository) {
         .readFileSync(
           path.join(
             repository,
-            "npm/linter/oxlint/src/__snapshots__/stylish-standalone-html-output.txt",
+            "linter/adapters/oxlint/src/__snapshots__/stylish-standalone-html-output.txt",
           ),
           "utf8",
         )

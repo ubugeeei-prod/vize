@@ -1,5 +1,5 @@
 ---
-source: crates/vize_maestro/src/ide/completion/tests.rs
+source: language_tools/server/src/ide/completion/tests.rs
 expression: detail
 ---
  (ref)

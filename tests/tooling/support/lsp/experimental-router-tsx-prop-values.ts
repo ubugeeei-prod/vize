@@ -7,7 +7,7 @@ import {
   componentDisplayNamesExpectedPredecessor,
   componentDisplayNamesPredecessor,
 } from "./experimental-router-component-display-names.ts";
-import { applyTsxPropValues } from "../../../../tools/support/compat/content-mapper/tsx-prop-values-transition.ts";
+import { applyTsxPropValues } from "../../../../.x/support/compat/content-mapper/tsx-prop-values-transition.ts";
 export { applyTsxPropValues };
 
 type Entry = { file: string; sha256: string; bytes?: number };

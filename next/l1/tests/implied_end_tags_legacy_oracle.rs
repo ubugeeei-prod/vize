@@ -6,14 +6,14 @@
 //! `tbody`/`tr` owners with no source bytes are inserted by L1->L2 lowering,
 //! so the comparison skips them.
 
-use vize_armature::{
-    ParserOptions, TemplateChildNode, TemplateSyntaxMode, parse_with_options_and_template_syntax,
-};
-use vize_l0::{Allocator, is_platform_tag};
-use vize_l1::markup::{
+use vize_ir_l1::markup::{
     SurfaceChild, SurfaceParseOptions, SurfaceTree, check_fidelity, parse_with_authored,
     parse_with_options,
 };
+use vize_parser::{
+    ParserOptions, TemplateChildNode, TemplateSyntaxMode, parse_with_options_and_template_syntax,
+};
+use vize_shared_lib::{Allocator, is_platform_tag};
 
 type Rows<'a> = Vec<(&'a str, usize)>;
 

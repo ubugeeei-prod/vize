@@ -90,7 +90,7 @@ fn module_link_consumer_held_zero_operands_and_read_refusal_both_require_origina
         if source.is_empty() {
             assert!(
                 matches!(ready.prepared(),Err(ModuleOperandRefusal::Sources(error))
-                if error.kind == vize_l2::lang::js::ModuleSourceErrorKind::EmptyProgram)
+                if error.kind == vize_ir_l2::lang::js::ModuleSourceErrorKind::EmptyProgram)
             );
         } else {
             assert!(ready.prepared().as_ref().unwrap().is_empty());
@@ -264,7 +264,7 @@ fn module_link_consumer_actual_checker_load_origin_and_config_aba_guard_original
     let first = r#"{"typeChecker":{"strict":true,"lspRequestTimeoutMs":91000}}"#;
     std::fs::write(
         &path,
-        vize_l0::cstr!("export default {{ vue: {} }};", first).as_bytes(),
+        vize_shared_lib::cstr!("export default {{ vue: {} }};", first).as_bytes(),
     )
     .unwrap();
     state.load_workspace_config(&root);
@@ -275,7 +275,7 @@ fn module_link_consumer_actual_checker_load_origin_and_config_aba_guard_original
     assert_eq!(context.timeout_ms(), 91000);
     assert_eq!(
         context.checker(),
-        &vize_l0::config::TypeCheckerConfig {
+        &vize_shared_lib::config::TypeCheckerConfig {
             strict: true,
             ..Default::default()
         }
@@ -302,7 +302,7 @@ fn module_link_consumer_actual_checker_load_origin_and_config_aba_guard_original
     state.load_workspace_config(&root);
     std::fs::write(
         &path,
-        vize_l0::cstr!("export default {{ vue: {} }};", first).as_bytes(),
+        vize_shared_lib::cstr!("export default {{ vue: {} }};", first).as_bytes(),
     )
     .unwrap();
     state.load_workspace_config(&root);

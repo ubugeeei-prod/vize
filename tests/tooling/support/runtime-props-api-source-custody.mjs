@@ -13,23 +13,23 @@ import {
 } from "./props-deep-source-custody.mjs";
 
 const directory = "tests/_fixtures/differential/lint/runtime-prop-defaults-8564/source-custody";
-const manifestHash = "ea908f5de1c09c19ad59bf9f64bbbabccab676940f584fe754bb8e10f79828cb";
+const manifestHash = "6c36f18d30695c53aef1975cc2c1c3d1e852c38a81053bc47d047d882d2c6174";
 const carriers = [
-  "crates/vize_patina/src/linter/script_rules.rs",
-  "crates/vize_patina/src/linter/script_rules/sfc.rs",
+  "linter/linter/src/linter/script_rules.rs",
+  "linter/linter/src/linter/script_rules/sfc.rs",
 ];
 const sources = [
-  "crates/vize_patina/src/rules/script/props_emits.rs",
-  "crates/vize_patina/src/rules/script/props_emits/compiler_macro_bindings.rs",
-  "crates/vize_patina/src/rules/script/props_emits/return_in_emits_validator/setup.rs",
-  "crates/vize_patina/src/rules/script/props_emits/no_required_prop_with_default.rs",
-  "crates/vize_patina/src/rules/script/props_emits/no_required_prop_with_default/runtime.rs",
-  "crates/vize_patina/src/rules/script.rs",
+  "linter/linter/src/rules/script/props_emits.rs",
+  "linter/linter/src/rules/script/props_emits/compiler_macro_bindings.rs",
+  "linter/linter/src/rules/script/props_emits/return_in_emits_validator/setup.rs",
+  "linter/linter/src/rules/script/props_emits/no_required_prop_with_default.rs",
+  "linter/linter/src/rules/script/props_emits/no_required_prop_with_default/runtime.rs",
+  "linter/linter/src/rules/script.rs",
   ...carriers,
-  "crates/vize_patina/src/rules/script/props_emits/no_required_prop_with_default/typed.rs",
-  "crates/vize_patina/src/linter/engine/sfc.rs",
-  "crates/vize_patina/src/linter/engine.rs",
-  "crates/vize_patina/src/linter/script_rules/registry/rules.rs",
+  "linter/linter/src/rules/script/props_emits/no_required_prop_with_default/typed.rs",
+  "linter/linter/src/linter/engine/sfc.rs",
+  "linter/linter/src/linter/engine.rs",
+  "linter/linter/src/linter/script_rules/registry/rules.rs",
 ];
 const reader = (root) => (name) => fs.readFileSync(path.join(root, name));
 const matches = (bytes, identity) =>

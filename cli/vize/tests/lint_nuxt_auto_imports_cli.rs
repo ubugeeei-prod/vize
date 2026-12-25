@@ -127,7 +127,7 @@ fn undefined_refs(output: &Output) -> Vec<Value> {
 }
 
 fn undefined(file: &str, line: u32, column: u32, name: &str) -> Value {
-    let message = vize_l0::cstr!("[vize:{RULE}] Variable '{name}' is not defined");
+    let message = vize_shared_lib::cstr!("[vize:{RULE}] Variable '{name}' is not defined");
     json!([file, line, column, message.as_str()])
 }
 
@@ -188,7 +188,7 @@ fn a_project_without_generated_declarations_skips_the_rule_and_says_so() {
     let (_directory, root) = nuxt_project();
 
     let output = lint(&root, &["--no-config"]);
-    let expected = vize_l0::cstr!(
+    let expected = vize_shared_lib::cstr!(
         "[vize] Skipping vue/no-undefined-refs in {}: Nuxt has not generated {} yet, so \
          auto-imported names cannot be told from undefined ones. Run `nuxi prepare` to generate \
          it.\n",

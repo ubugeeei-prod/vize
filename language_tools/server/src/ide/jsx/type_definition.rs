@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use tower_lsp::lsp_types::GotoDefinitionResponse;
-use vize_canon::CorsaBridge;
+use vize_typechecker::CorsaBridge;
 
 use super::service_project::{map_navigation_locations, prepare_navigation_request};
 use crate::ide::{IdeContext, TypeDefinitionService};

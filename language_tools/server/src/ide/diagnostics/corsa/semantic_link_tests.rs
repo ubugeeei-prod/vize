@@ -23,7 +23,7 @@ fn plain_export_links_join_the_authored_declaration_to_the_public_alias() {
         vec![(
             "shared",
             "shared",
-            vize_canon::virtual_ts::VizeSemanticLinkKind::VuePlainScriptExport
+            vize_typechecker::virtual_ts::VizeSemanticLinkKind::VuePlainScriptExport
         )],
         "code: {}\nmappings: {:?}",
         result.code,
@@ -72,7 +72,7 @@ void Child
 
 #[test]
 fn original_bare_prop_links_keep_emitted_binding_and_native_property_endpoints_after_rewrite() {
-    use vize_canon::virtual_ts::VizeSemanticLinkKind;
+    use vize_typechecker::virtual_ts::VizeSemanticLinkKind;
     let uri = Url::parse("file:///workspace/App.vue").unwrap();
     let imported = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),

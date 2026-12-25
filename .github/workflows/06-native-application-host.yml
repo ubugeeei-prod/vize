@@ -1,11 +1,11 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/06-native-application-host/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/06-native-application-host/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Native application first host
 on:
   pull_request:
     paths:
-      - npm/native-host-fixture/**
-      - tools/ci/workflows/06-native-application-host/**
+      - ffi/native-host-fixture/**
+      - .x/ci/workflows/06-native-application-host/**
       - .github/workflows/06-native-application-host.yml
   workflow_dispatch: null
 permissions:
@@ -26,7 +26,7 @@ jobs:
         with:
           node-version-file: package.json
       - name: Verify target SDK and available simulator runtime
-        run: node tools/ci/workflows/06-native-application-host/scripts/qualify-sdk.ts
+        run: node .x/ci/workflows/06-native-application-host/scripts/qualify-sdk.ts
       - name: Retain SDK qualification
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
@@ -42,7 +42,7 @@ jobs:
     env:
       CARGO_BUILD_JOBS: "8"
       CARGO_INCREMENTAL: "0"
-      VIZE_NATIVE_BUILD_RECEIPT: ${{ github.workspace }}/npm/native-host-fixture/.build/compiler-build.json
+      VIZE_NATIVE_BUILD_RECEIPT: ${{ github.workspace }}/ffi/native-host-fixture/.build/compiler-build.json
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
@@ -59,24 +59,24 @@ jobs:
           key: native-application-host
           cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
       - name: Install the frozen native application graph
-        run: node tools/support/github/vp-install.ts --filter @vizejs/native-host-fixture... --filter @vizejs/vite-plugin...
+        run: node .x/support/github/vp-install.ts --filter @vizejs/native-host-fixture... --filter @vizejs/vite-plugin...
       - name: Build and identify the actual source compiler
-        run: node npm/native-host-fixture/scripts/build-compiler.ts
+        run: node ffi/native-host-fixture/scripts/build-compiler.ts
       - name: Build the native development compiler integration
-        run: vp run --filter './npm/builder/vite' build
+        run: vp run --filter './builders/vite' build
       - name: Check the native application adapter types
-        run: vp run --filter './npm/native-host-fixture' check:types
+        run: vp run --filter './ffi/native-host-fixture' check:types
       - name: Compile canonical SFCs and verify native tree interactions
-        run: node npm/native-host-fixture/scripts/test-application.ts
+        run: node ffi/native-host-fixture/scripts/test-application.ts
       - name: Verify packet admission and real simulator interactions
-        run: node npm/native-host-fixture/scripts/qualify-host.ts
+        run: node ffi/native-host-fixture/scripts/qualify-host.ts
       - name: Retain first-host qualification artifacts
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: native-application-host-${{ github.sha }}
           path: |-
-            npm/native-host-fixture/.build/compiler-build.json
+            ffi/native-host-fixture/.build/compiler-build.json
             ${{ runner.temp }}/vize-native-first-host-*/qualification.json
             ${{ runner.temp }}/vize-native-first-host-*/refresh-source.json
             ${{ runner.temp }}/vize-native-first-host-*/*interaction-summary.json
@@ -85,8 +85,8 @@ jobs:
             ${{ runner.temp }}/vize-native-first-host-*/native-crashes
             ${{ runner.temp }}/vize-native-first-host-*/VizeNativeHostFixture.app
             ${{ runner.temp }}/vize-native-first-host-*/*.xcresult
-            npm/native-host-fixture/.build/application-build.json
-            npm/native-host-fixture/ios/Resources/application.js
+            ffi/native-host-fixture/.build/application-build.json
+            ffi/native-host-fixture/ios/Resources/application.js
           include-hidden-files: true
           if-no-files-found: warn
           compression-level: 1

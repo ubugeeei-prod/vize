@@ -44,7 +44,10 @@ async function withCapabilities(run: (capabilities: ServerCapabilities) => void)
 
 function manifestAutoInsertSubSettingKeys(): string[] {
   const manifest = JSON.parse(
-    fs.readFileSync(path.join(repoRoot, "editors", "vscode", "package.json"), "utf-8"),
+    fs.readFileSync(
+      path.join(repoRoot, "language_tools", "editors", "vscode", "package.json"),
+      "utf-8",
+    ),
   ) as {
     contributes?: {
       configuration?: {

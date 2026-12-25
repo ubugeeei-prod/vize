@@ -18,7 +18,7 @@ const navOrigin = JSON.parse(read("NavSideItem.source.json"));
 const requireVue = createRequire(new URL("../package.json", import.meta.url));
 const compiler = requireVue("vue/compiler-sfc");
 const rust = readFileSync(
-  new URL("../../crates/vize/src/commands/inspector/compare.rs", import.meta.url),
+  new URL("../../cli/vize/src/commands/inspector/compare.rs", import.meta.url),
   "utf8",
 );
 assert.ok(
@@ -27,7 +27,7 @@ assert.ok(
   ),
 );
 const compilerProgram = fileURLToPath(
-  new URL("../../crates/vize/src/commands/inspector/official_compiler.ts", import.meta.url),
+  new URL("../../cli/vize/src/commands/inspector/official_compiler.ts", import.meta.url),
 );
 const cwd = fileURLToPath(new URL("../", import.meta.url));
 

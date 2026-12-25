@@ -1,9 +1,9 @@
 use super::support::{
     LOCALES, NeverLookup, complete, expected, parity, parser, registered, selected, span,
 };
-use vize_l0::{Allocator, Span, cstr};
-use vize_l1::markup::TagAnalysisRefusal;
-use vize_patina::native::{NativeLintRefusal, NativeSyntaxLint, NativeVHtmlLintError};
+use vize_ir_l1::markup::TagAnalysisRefusal;
+use vize_linter::native::{NativeLintRefusal, NativeSyntaxLint, NativeVHtmlLintError};
+use vize_shared_lib::{Allocator, Span, cstr};
 
 #[test]
 fn exact_own_pre_and_exact_plus_modified_pre_freeze_all_sink_spellings() {

@@ -1,6 +1,6 @@
 use super::{Allocator, Kind, check, equal, kind, owner, selected};
-use vize_l0::Span;
-use vize_l2::op::Op;
+use vize_ir_l2::op::Op;
+use vize_shared_lib::Span;
 
 const SOURCE: &str = "<template><section id = 'hé there' hidden data-empty=\"\" data-count=二 aria-label='original'><input disabled/><span title=\"kept\">ok</span></section></template>";
 
@@ -141,7 +141,7 @@ fn refusal_at_the_last_header_never_mints_that_element_or_body() -> Result<(), &
                 let Kind::Handler { span, kind } = refusal.kind else {
                     return Err("precise event refusal");
                 };
-                equal(kind, vize_l2::file::L2IrIssueKind::UnresolvedReference)?;
+                equal(kind, vize_ir_l2::file::L2IrIssueKind::UnresolvedReference)?;
                 equal(span.slice(&source), "handler")?;
                 equal(refusal.span, span)?;
             } else {

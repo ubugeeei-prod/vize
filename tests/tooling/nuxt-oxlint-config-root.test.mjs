@@ -3,8 +3,8 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import test from "node:test";
 
-import { renderNuxtOxlintConfig } from "../../npm/framework/nuxt/src/lint/emitter.ts";
-import { expectedCliDiagnostic } from "../../tools/support/compat/nuxt/lint-config-observer.ts";
+import { renderNuxtOxlintConfig } from "../../builders/nuxt/src/lint/emitter.ts";
+import { expectedCliDiagnostic } from "../../.x/support/compat/nuxt/lint-config-observer.ts";
 
 const directory = new URL(
   "../_fixtures/differential/linter/nuxt-oxlint-config-root/",

@@ -16,7 +16,7 @@ export function validateFormatterHistoryAudit(audit: any, repoRoot: string) {
   assert.equal(audit.version, 2);
   assert.equal(audit.issue, 6882);
   assert.equal(audit.originalScope.revision, "9aaa1fe458a09e0d0c6604dc8835ccf7c737d943");
-  assert.equal(audit.originalScope.path, "crates/vize_glyph");
+  assert.equal(audit.originalScope.path, "formatter/formatter");
   assert.equal(audit.originalScope.commits, 87);
   assert.equal(audit.originalScope.fixes, 56);
   assert.equal(audit.fixes.length, 56);

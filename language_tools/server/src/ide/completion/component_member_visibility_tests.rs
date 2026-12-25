@@ -379,7 +379,8 @@ async fn component_member_completion_labels(
 
     let file_uri = Url::from_file_path(&parent_path).unwrap();
     let uri = if matches!(route, MemberCompletionRoute::NonFileScript) {
-        Url::parse(&vize_l0::cstr!("untitled://workspace{}", file_uri.path())).unwrap()
+        let path = file_uri.path();
+        Url::parse(&vize_shared_lib::cstr!("untitled://workspace{path}")).unwrap()
     } else {
         file_uri
     };
@@ -396,8 +397,8 @@ async fn component_member_completion_labels(
         .open(uri.clone(), parent_source.to_string(), 1, "vue".to_string());
     state.update_virtual_docs(&uri, parent_source);
 
-    let bridge = std::sync::Arc::new(vize_canon::CorsaBridge::with_config(
-        vize_canon::CorsaBridgeConfig {
+    let bridge = std::sync::Arc::new(vize_typechecker::CorsaBridge::with_config(
+        vize_typechecker::CorsaBridgeConfig {
             corsa_path: Some(corsa_path),
             working_dir: Some(dir.path().to_path_buf()),
             timeout_ms: 30_000,

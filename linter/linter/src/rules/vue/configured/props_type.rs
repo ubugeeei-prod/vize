@@ -2,7 +2,7 @@
 
 use oxc_ast::ast::{Declaration, Program, PropertyKey, Statement, TSSignature, TSType, TSTypeName};
 use oxc_span::{GetSpan, Span};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub(super) fn props_from_type(
     program: &Program<'_>,

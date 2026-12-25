@@ -26,7 +26,7 @@ use alloc::vec::Vec;
 use core::fmt;
 use core::str::SplitWhitespace;
 
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 use crate::dump::value::DumpValue;
 use crate::dump::{Dump, Error as DumpError};

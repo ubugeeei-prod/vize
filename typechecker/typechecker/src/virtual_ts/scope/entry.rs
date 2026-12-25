@@ -5,8 +5,8 @@ use super::{ScopeGenerationOptions, ScopeMappings};
 use crate::virtual_ts::VizeSemanticLink;
 use crate::virtual_ts::expressions::align_retained_values;
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
-use vize_croquis::Croquis;
-use vize_croquis::script_parser::ScriptParses;
+use vize_semantic::Croquis;
+use vize_semantic::script_parser::ScriptParses;
 
 pub(crate) fn generate_scope_closures(
     ts: &mut crate::virtual_ts::TextBuf,

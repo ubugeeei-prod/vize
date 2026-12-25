@@ -3,7 +3,7 @@
   "id": "lsp/fix-history/template-colon-props-12068",
   "provenance": {
     "fixCommit": "41e6bc28fc17273d943f6cc4bbe27c13a3a4b363",
-    "witnessPath": "crates/vize_maestro/src/server/handlers/tests/requests/responses.rs",
+    "witnessPath": "language_tools/server/src/server/handlers/tests/requests/responses.rs",
     "witnessTest": "component_prop_colon_completion_does_not_wait_for_a_type_project",
     "inputOrigin": "reported multiline closing tag followed by AfsTextField colon completion",
     "contractOrigin": "complete ordered resident component prop completion response"

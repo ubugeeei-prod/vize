@@ -99,7 +99,7 @@ await test("copied observer requires its immutable workflow bytes and exact sour
     git("init");
     git("config", "user.name", "Observer control");
     git("config", "user.email", "observer-control@example.invalid");
-    const directory = join(root, "tools/benchmarks/scripts");
+    const directory = join(root, ".x/benchmarks/scripts");
     mkdirSync(directory, { recursive: true });
     const helper = join(directory, "typechecker-native-project-retirement.mjs");
     const bytes = readFileSync(
@@ -124,7 +124,7 @@ await test("copied observer requires its immutable workflow bytes and exact sour
       helper,
       Buffer.concat([bytes, Buffer.from("\n// different immutable observer\n")]),
     );
-    git("add", "tools");
+    git("add", ".x");
     git("commit", "-m", "different observer");
     const changed = git("rev-parse", "HEAD");
     writeFileSync(

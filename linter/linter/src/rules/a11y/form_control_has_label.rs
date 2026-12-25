@@ -14,7 +14,7 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::markup::{MarkupBindingKind, MarkupContext, MarkupElement, MarkupRule};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
 
 use super::helpers::string_literal_value;
 use super::markup_helpers::has_static_hidden;
@@ -308,7 +308,7 @@ mod tests {
     use super::FormControlHasLabel;
     use crate::linter::Linter;
     use crate::rule::RuleRegistry;
-    use vize_atelier_jsx::JsxLang;
+    use vize_compiler_jsx::JsxLang;
 
     fn create_linter() -> Linter {
         let mut registry = RuleRegistry::new();

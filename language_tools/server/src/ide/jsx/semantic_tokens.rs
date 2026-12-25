@@ -18,7 +18,7 @@
 use tower_lsp::lsp_types::{
     Range, SemanticTokens, SemanticTokensRangeResult, SemanticTokensResult, Url,
 };
-use vize_atelier_jsx::JsxLang;
+use vize_compiler_jsx::JsxLang;
 
 use super::virtual_ts::collect_jsx_expressions;
 use crate::ide::semantic_tokens::{AbsoluteToken, encode_semantic_tokens, tokenize_expression};

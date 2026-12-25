@@ -3,20 +3,20 @@ export const coreTree = "93d365eaddbaec94bdc2c69fec638393616abbe4";
 // This product child already owns all seven enforced helper registrations.
 export const registryBaseSource = coreSource;
 export const nodeVersion = "v24.14.0";
-export const dataPrefix = "crates/vize/tests/fixtures/upstream_style";
+export const dataPrefix = "cli/vize/tests/fixtures/upstream_style";
 // The reviewed product: every non-lock, non-observer path the workflow is
 // triggered by. A current source qualifies only while these keep the exact
 // bytes of `coreSource`; a directory entry ends with "/".
 export const productPaths = [
-  "crates/vize/Cargo.toml",
-  "crates/vize/src/lib.rs",
-  "crates/vize/src/upstream_style.rs",
-  "crates/vize/src/upstream_style/",
-  "crates/vize/examples/upstream_style_capture.rs",
+  "cli/vize/Cargo.toml",
+  "cli/vize/src/lib.rs",
+  "cli/vize/src/upstream_style.rs",
+  "cli/vize/src/upstream_style/",
+  "cli/vize/examples/upstream_style_capture.rs",
   dataPrefix + "/",
-  "davinci/vize_l1/src/container/vue/descriptor.rs",
-  "davinci/vize_l1_to_l2/src/style.rs",
-  "davinci/vize_l1_to_l2/src/style/",
+  "next/l1/src/container/vue/descriptor.rs",
+  "next/l1_to_l2/src/style.rs",
+  "next/l1_to_l2/src/style/",
 ] as const;
 export const bundleSha256 = "ea36385c4fef39ceb6eba892f0c136c999583f38181e7ccb1ff18bf91ee71ae0";
 export const inputsSha256 = "c8f2461d48f0c9608349ecf8ad4e1229ff287bef08815100fbcdc0a9b91acfe7";
@@ -27,17 +27,18 @@ export const referencePhysicalProject =
   "/private/tmp/vize-upstream-result-reference-project-20261203-03";
 export const locks = {
   "Cargo.lock": "01b582a2a61f8c280d28ff0449f2009ea5bdaab09b9e0109ea247a9431831882",
-  "crates/vize_incremental/providers/graph/Cargo.lock":
+  "shared/incremental/providers/graph/Cargo.lock":
     "850471bff8bfe4dd764c7f606af3075700c6ca9b00d899d00175a6eb517ace9d",
-  "editors/zed/Cargo.lock": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+  "language_tools/editors/zed/Cargo.lock":
+    "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
   "tests/formal/creusot/Cargo.lock":
     "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
 } as const;
 // Resolved package counts of the current locks; the qualified Creusot helper keeps its historical counts.
 export const metadataCounts = {
   "Cargo.lock": 502,
-  "crates/vize_incremental/providers/graph/Cargo.lock": 203,
-  "editors/zed/Cargo.lock": 86,
+  "shared/incremental/providers/graph/Cargo.lock": 203,
+  "language_tools/editors/zed/Cargo.lock": 86,
   "tests/formal/creusot/Cargo.lock": 44,
 } as const;
 export const runtimeTests = [
@@ -82,10 +83,10 @@ export const requestArgs = [
   "--profile",
   "ci-opt",
   "-p",
-  "vize_l1_to_l2",
+  "vize_ir_l1_to_l2",
   "--lib",
   "--features",
-  "original-style-bindings,vize_l1/independent-style-blocks",
+  "original-style-bindings,vize_ir_l1/independent-style-blocks",
   "style::preprocess_inputs::tests::",
 ] as const;
 export const docArgs = [
@@ -117,10 +118,10 @@ export const checkpointArgs = [
   "checkpoint_tests::",
 ] as const;
 export const docNames = [
-  "crates/vize/src/upstream_style.rs - upstream_style::evaluate (line 179)",
-  "crates/vize/src/upstream_style.rs - upstream_style::evaluate (line 195)",
-  "crates/vize/src/upstream_style.rs - upstream_style::EvaluatedStyle (line 140) - compile fail",
-  "crates/vize/src/upstream_style.rs - upstream_style::EvaluatedStyle (line 145) - compile fail",
+  "cli/vize/src/upstream_style.rs - upstream_style::evaluate (line 179)",
+  "cli/vize/src/upstream_style.rs - upstream_style::evaluate (line 195)",
+  "cli/vize/src/upstream_style.rs - upstream_style::EvaluatedStyle (line 140) - compile fail",
+  "cli/vize/src/upstream_style.rs - upstream_style::EvaluatedStyle (line 145) - compile fail",
 ] as const;
 export const captureArgs = [
   "run",

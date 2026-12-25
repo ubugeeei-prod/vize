@@ -3,8 +3,8 @@
 #[cfg(test)]
 mod reuse_tests {
     use crate::html_content_model::{authored_skeleton, built_as_authored, template_skeleton};
-    use vize_armature::Parser;
-    use vize_l0::Allocator;
+    use vize_parser::Parser;
+    use vize_shared_lib::Allocator;
 
     fn reused(source: &str) -> bool {
         let allocator = Allocator::with_capacity(source.len() * 8 + 4096);
@@ -15,9 +15,9 @@ mod reuse_tests {
     /// Whether a tree the HTML tree construction repaired would be reused.
     fn repaired_reused(source: &str) -> bool {
         let allocator = Allocator::with_capacity(source.len() * 8 + 4096);
-        let options = vize_armature::ParserOptions {
+        let options = vize_parser::ParserOptions {
             html_tree_construction: true,
-            ..vize_armature::ParserOptions::default()
+            ..vize_parser::ParserOptions::default()
         };
         let (root, _) = Parser::with_options(&allocator, source, options).parse();
         built_as_authored(&root, source)

@@ -1,6 +1,6 @@
 //! Native Vue component surface construction from the generic lexer.
 
-use vize_l0::{Allocator, Span, Vec};
+use vize_shared_lib::{Allocator, Span, Vec};
 
 use crate::markup::htmlish::event::Recorder;
 use crate::markup::htmlish::parse::{

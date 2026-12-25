@@ -11,7 +11,7 @@ export function assertDocSourceNames(source: Buffer, names: readonly string[]): 
   const items: string[] = [];
   for (const name of names) {
     const match =
-      /^crates\/vize\/src\/upstream_style\.rs - upstream_style::(evaluate|EvaluatedStyle) \(line ([1-9][0-9]*)\)( - compile fail)?$/.exec(
+      /^cli\/vize\/src\/upstream_style\.rs - upstream_style::(evaluate|EvaluatedStyle) \(line ([1-9][0-9]*)\)( - compile fail)?$/.exec(
         name,
       );
     assert(match !== null, "exact public Rustdoc source identity");

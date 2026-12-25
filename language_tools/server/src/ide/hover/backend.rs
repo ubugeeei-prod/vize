@@ -48,7 +48,7 @@ pub(super) fn script_binding_type_hover(ctx: &IdeContext<'_>, word: &str) -> Opt
 }
 
 /// Template-expression type from vize's own inference, gated on provenance.
-pub(super) fn heuristic_type_at(ctx: &IdeContext<'_>) -> Option<vize_canon::TypeInfo> {
+pub(super) fn heuristic_type_at(ctx: &IdeContext<'_>) -> Option<vize_typechecker::TypeInfo> {
     if backend_owns_type_hovers(ctx) {
         return None;
     }

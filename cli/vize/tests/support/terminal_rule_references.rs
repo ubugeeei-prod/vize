@@ -1,6 +1,6 @@
 //! The current CLI terminal envelope applied only to frozen expected stdout.
 //! Original corpus bytes and every non-reference byte remain authoritative.
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 pub(crate) fn expected(historical: &str) -> String {
     historical.split_inclusive('\n').map(|line| {

@@ -3,8 +3,8 @@
 //! This module handles compilation of `<template>` blocks,
 //! supporting both DOM mode and Vapor mode.
 
-use vize_l0::dump::capture::StageCapture;
-use vize_l0::{String, ToCompactString, profile};
+use vize_shared_lib::dump::capture::StageCapture;
+use vize_shared_lib::{String, ToCompactString, profile};
 mod composed;
 mod duplicates;
 mod error_list;
@@ -31,15 +31,15 @@ pub(crate) use vapor::compile_template_block_vapor;
 use fatal_location::fatal_location;
 use vize_atelier_core::TemplateSyntaxMode;
 use vize_atelier_core::{CodegenExperimentalOptions, CodegenOptions};
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 use vize_atelier_core::CompilerErrorWithSource;
-use vize_l1_to_l2::lower::pug::PugSourceMap;
+use vize_ir_l1_to_l2::lower::pug::PugSourceMap;
 
 use crate::module_map::Runs;
 use crate::types::{BindingMetadata, SfcError, SfcTemplateBlock, TemplateCompileOptions};
 use vize_atelier_core::options::CustomElementMatcher;
-use vize_l4::module::OutputModule;
+use vize_compiler_emitter::module::OutputModule;
 
 pub(crate) struct TemplateBlockCompileResult {
     pub(crate) code: String,
@@ -92,7 +92,7 @@ pub(crate) struct TemplateBlockCompileContext<'a> {
     /// Whether the caller composes the backend template map into its result
     /// without one being asked for: the authored Pug a template-only
     /// assembly maps back to. Otherwise a template map is composed only when
-    /// [`vize_atelier_dom::DomCompilerOptions::source_map`] asks for one.
+    /// [`vize_compiler_vdom::DomCompilerOptions::source_map`] asks for one.
     pub(crate) collect_map: bool,
     /// The complete authored SFC, used only when a template diagnostic needs
     /// an exact host-file location.
@@ -182,7 +182,7 @@ pub(crate) fn compile_template_block_with_capture(
     };
 
     if options.ssr {
-        let ssr_opts = vize_atelier_ssr::SsrCompilerOptions {
+        let ssr_opts = vize_compiler_ssr::SsrCompilerOptions {
             scope_id: scope_attr,
             comments: compiler_options.is_some_and(|opts| opts.comments),
             experimental_in_tag_comments: compiler_options
@@ -202,18 +202,18 @@ pub(crate) fn compile_template_block_with_capture(
                 .map(|opts| opts.directive_contracts.clone())
                 .unwrap_or_default(),
         };
-        let ssr_experimental_options = vize_atelier_ssr::SsrCompilerExperimentalOptions {
+        let ssr_experimental_options = vize_compiler_ssr::SsrCompilerExperimentalOptions {
             component_name: component_name.map(|name| name.to_compact_string()),
             self_component: experimental_self_component,
             source_map: compose_map,
-            ..vize_atelier_ssr::SsrCompilerExperimentalOptions::default()
+            ..vize_compiler_ssr::SsrCompilerExperimentalOptions::default()
         };
         // SFC callers own the build target (Vite forwards isProduction here).
         // Unlike JavaScript compiler bundles, native code has no NODE_ENV
         // module-load side effect; mismatched JS build/isProd combinations
         // are not inferred from the process environment.
         let ssr_context =
-            vize_atelier_ssr::SsrSfcContext::new(slotted).with_development(!options.is_prod);
+            vize_compiler_ssr::SsrSfcContext::new(slotted).with_development(!options.is_prod);
 
         // A requested map is composed into the component's, which needs links
         // a template's own map does not carry.
@@ -344,8 +344,9 @@ pub(crate) fn compile_template_block_with_capture(
         !options.dialect.is_legacy(),
         compiler_options.is_some_and(|options| options.experimental_in_tag_comments),
     );
-    let preflight_hook =
-        Some(&mut preflight as &mut dyn vize_l4::targets::dom::artifact::SurfacePreflight);
+    let preflight_hook = Some(
+        &mut preflight as &mut dyn vize_compiler_emitter::targets::dom::artifact::SurfacePreflight,
+    );
     #[cfg(all(test, feature = "legacy-dom-differential"))]
     let preflight_hook = if duplicates::original_preflight_requested() {
         None
@@ -361,7 +362,7 @@ pub(crate) fn compile_template_block_with_capture(
     let composing = compose_map.then(|| composed::ComposedScope::begin(&template.content));
     let (errors, result) = profile!(
         "atelier.sfc.template.dom",
-        vize_atelier_dom::compile_sfc_template_with_preflight_and_environment(
+        vize_compiler_vdom::compile_sfc_template_with_preflight_and_environment(
             allocator,
             &template.content,
             dom_opts,

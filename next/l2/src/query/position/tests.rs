@@ -1,7 +1,7 @@
 use crate::query::Model;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceBlock, SourceRoot, Span};
+use vize_shared_lib::{Allocator, SourceBlock, SourceRoot, Span};
 
 use crate::file::{
     Declaration, L2IrBuilder, L2IrIssueKind, Namespace, TemplatePolicy, TemplateScope,

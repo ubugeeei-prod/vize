@@ -5,8 +5,8 @@
 use crate::context::{CallbackSite, ElementContext, LintContext, TemplateCommentDirectives};
 use crate::rule::{IndexedRulePlans, Rule, RuleHooks};
 use std::borrow::Cow;
-use vize_l0::{CompactString, profile};
-use vize_relief::{ElementNode, PropNode, TemplateChildNode};
+use vize_ast::{ElementNode, PropNode, TemplateChildNode};
+use vize_shared_lib::{CompactString, profile};
 
 pub use crate::visitor_scope::{
     has_free_reference, has_free_reference_retained, parse_slot_scope_variables,
@@ -188,7 +188,7 @@ impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {
 
     #[inline]
     fn visit_child(&mut self, node: &TemplateChildNode<'a>) {
-        vize_l0::recursion::ensure_sufficient_stack(|| self.visit_child_inner(node));
+        vize_shared_lib::recursion::ensure_sufficient_stack(|| self.visit_child_inner(node));
     }
 
     fn visit_child_inner(&mut self, node: &TemplateChildNode<'a>) {

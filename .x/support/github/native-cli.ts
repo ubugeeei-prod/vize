@@ -4,13 +4,13 @@
  * `vize-content-mapper` executable in each `@vizejs/native-<platform>`
  * package and the Windows content-mapper entry in the `vize` package, so
  * TypeScript hosts start the content mapper without Node
- * (npm/cli/bin/vize-content-mapper).
+ * (cli/npm/vize/bin/vize-content-mapper).
  *
  * Usage:
- *   node tools/support/github/native-cli.ts build <target> [--cross-compile]
- *   node tools/support/github/native-cli.ts build-launcher <output> [<target>]
- *   node tools/support/github/native-cli.ts stage <native-dir> <artifacts-dir> <cli-dir> [--require-all]
- *   node tools/support/github/native-cli.ts stage-host <native-dir> <executable> <cli-dir>
+ *   node .x/support/github/native-cli.ts build <target> [--cross-compile]
+ *   node .x/support/github/native-cli.ts build-launcher <output> [<target>]
+ *   node .x/support/github/native-cli.ts stage <native-dir> <artifacts-dir> <cli-dir> [--require-all]
+ *   node .x/support/github/native-cli.ts stage-host <native-dir> <executable> <cli-dir>
  *
  * `build` runs in the release native job beside the N-API build, for the same
  * target, glibc floor and Vize features as the addon (`legacy` included), so
@@ -33,15 +33,15 @@ import {
 import { glibcFloorTarget, isLinuxGnuTarget } from "./glibc-floor.ts";
 
 const usage = [
-  "Usage: node tools/support/github/native-cli.ts build <target> [--cross-compile]",
-  "       node tools/support/github/native-cli.ts build-launcher <output> [<target>]",
-  "       node tools/support/github/native-cli.ts stage <native-dir> <artifacts-dir> <cli-dir> [--require-all]",
-  "       node tools/support/github/native-cli.ts stage-host <native-dir> <executable> <cli-dir>",
+  "Usage: node .x/support/github/native-cli.ts build <target> [--cross-compile]",
+  "       node .x/support/github/native-cli.ts build-launcher <output> [<target>]",
+  "       node .x/support/github/native-cli.ts stage <native-dir> <artifacts-dir> <cli-dir> [--require-all]",
+  "       node .x/support/github/native-cli.ts stage-host <native-dir> <executable> <cli-dir>",
 ].join("\n");
 
 /** The Vize features the release addon builds with (napiFeatures without `napi`). */
 export const NATIVE_CLI_FEATURES = "legacy";
-export const LAUNCHER_SOURCE = "npm/cli/launcher/vize_content_mapper.rs";
+export const LAUNCHER_SOURCE = "cli/npm/vize/launcher/vize_content_mapper.rs";
 export const LAUNCHER_NAME = "vize-content-mapper.exe";
 /** The Windows architecture whose launcher ships; Arm64 Windows runs it emulated. */
 export const LAUNCHER_TARGET = "x86_64-pc-windows-msvc";
@@ -327,7 +327,7 @@ function build(target: string, crossCompile: boolean): number {
   if (isLinuxGnuTarget(target)) {
     for (const executable of [built, toolsBuilt, lspBuilt, mapperBuilt]) {
       const verified = runCommand("node", [
-        "tools/ci/commands/github/verify-glibc-symbols.ts",
+        ".x/ci/commands/github/verify-glibc-symbols.ts",
         executable,
       ]);
       if (verified !== 0) return verified;

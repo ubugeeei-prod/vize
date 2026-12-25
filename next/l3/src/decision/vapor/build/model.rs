@@ -2,11 +2,11 @@
 
 use super::VaporBuilder;
 use crate::decision::vapor::{VaporPart, VaporUnsupported, model};
-use vize_l0::id::NodeId;
-use vize_l2::{
+use vize_ir_l2::{
     file::NativeL2IrModelState,
     op::{BindingOp, ElementOp, ModelOp},
 };
+use vize_shared_lib::id::NodeId;
 
 impl<'owner, 'arena> VaporBuilder<'_, 'owner, 'arena> {
     pub(super) fn model_opening(&self, node: NodeId, element: &'owner ElementOp<'arena>) -> bool {

@@ -1,8 +1,8 @@
 use std::ops::Range;
 
+use vize_ast::{ElementNode, RootNode, TemplateChildNode};
 use vize_carton::{String, append, cstr};
-use vize_croquis::analysis::ComponentUsage;
-use vize_relief::{ElementNode, RootNode, TemplateChildNode};
+use vize_semantic::analysis::ComponentUsage;
 
 use crate::virtual_ts::expressions::ComponentPropCheckContext;
 use crate::virtual_ts::helpers::to_safe_identifier_fragment;

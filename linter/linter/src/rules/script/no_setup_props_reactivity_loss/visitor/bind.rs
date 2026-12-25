@@ -4,7 +4,7 @@ use oxc_ast::ast::{
     FormalParameters, ObjectPattern,
 };
 use oxc_span::Span;
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 impl Visitor<'_> {
     pub(super) fn skip_default<'b>(pattern: &'b BindingPattern<'b>) -> &'b BindingPattern<'b> {

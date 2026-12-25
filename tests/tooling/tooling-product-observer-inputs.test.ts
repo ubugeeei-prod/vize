@@ -6,7 +6,7 @@ import { after, test } from "node:test";
 import {
   localImportInputs,
   planToolingTests,
-} from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+} from "../../.x/support/compat/github/plan-tooling-tests.mjs";
 
 const observers = [
   "tests/tooling/art-lint-public-boundaries.test.mjs",
@@ -16,7 +16,7 @@ const observers = [
 // of unrelated real test bodies for every individual input control.
 const fixtureRoot = mkdtempSync(join(tmpdir(), "vize-product-observer-inputs-"));
 after(() => rmSync(fixtureRoot, { recursive: true, force: true }));
-for (const directory of ["tests/tooling", "tests/tooling/davinci", "tests/tooling/release"])
+for (const directory of ["tests/tooling", "tests/tooling/next", "tests/tooling/release"])
   mkdirSync(join(fixtureRoot, directory), { recursive: true });
 for (const file of observers) writeFileSync(join(fixtureRoot, file), "export {};\n");
 const sourcePlan = (file: string) => planToolingTests([file], { cwd: fixtureRoot });
@@ -25,7 +25,7 @@ void test("release prose and decision changes skip only the audited native produ
   for (const file of [
     "docs/release/2026-10-08-p0-delivery-ledger.md",
     "docs/release/pr-workflow.md",
-    "docs/davinci/decisions/2026-09-27-level-restructure.md",
+    "docs/next/decisions/2026-09-27-level-restructure.md",
   ]) {
     const plan = planToolingTests([file]);
     for (const observer of observers) assert.ok(!plan.tests.includes(observer), file);
@@ -37,25 +37,25 @@ void test("release prose and decision changes skip only the audited native produ
 
 void test("source, fixture, build and manually loaded runtime inputs retain both whole observers", () => {
   for (const file of [
-    "crates/vize_atelier_sfc/src/lib.rs",
-    "davinci/vize_l1_to_l2/src/pass/cfg/source.rs",
-    "npm/native/scripts/build-local.mts",
-    "npm/linter/oxlint/src/index.ts",
-    "npm/ui/package.json",
+    "compiler/sfc/src/lib.rs",
+    "next/l1_to_l2/src/pass/cfg/source.rs",
+    "ffi/node/scripts/build-local.mts",
+    "linter/adapters/oxlint/src/index.ts",
+    "ui/ui/package.json",
     "tests/_fixtures/differential/compiler/enum-template-bindings-7893/Badge.vue.txt",
     "tests/_fixtures/differential/linter/art-public-boundaries-7900/cases.json",
     "tests/tooling/support/enum-template-runtime-7893.mjs",
     "tests/tooling/support/davinci-mounted-trace.mjs",
     "tests/tooling/support/art-lint-source-binding.cjs",
-    "tools/support/compat/github/native-setup-capture.mjs",
+    ".x/support/compat/github/native-setup-capture.mjs",
     ".github/workflows/pr-source-checks.yml",
     ".cargo/config.toml",
     "Cargo.toml",
     "Cargo.lock",
     "rust-toolchain.toml",
     "pnpm-lock.yaml",
-    "docs/davinci/plan/budgets.toml",
-    "docs/davinci/plan/complexity-metrics.md",
+    "docs/next/plan/budgets.toml",
+    "docs/next/plan/complexity-metrics.md",
     "README.md",
     "unclassified-new-product-input",
   ]) {

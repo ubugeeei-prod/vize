@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { asArray, asRecord, parseJson } from "../../tools/support/json-value.ts";
+import { asArray, asRecord, parseJson } from "../../.x/support/json-value.ts";
 import { readPinnedArtifact, sha256 } from "./harness.mjs";
 import type { FixtureData, LspFixture } from "./lsp-types.ts";
 

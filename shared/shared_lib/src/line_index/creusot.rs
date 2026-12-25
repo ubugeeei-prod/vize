@@ -2,7 +2,7 @@
 //! source: UTF-16 columns counted on UTF-8 bytes (`code_units.rs`) and the
 //! line-table lookups behind `LineIndex::line_col` and
 //! `LineIndex::line_col_to_offset` (`line_table.rs`). This file is the library
-//! root of `tests/formal/creusot/line-index` and is not part of `vize_l0`'s
+//! root of `tests/formal/creusot/line-index` and is not part of `vize_shared_lib`'s
 //! module tree, as `kani.rs` beside it is not: the modules below are the ones
 //! `line_index.rs` compiles, found by ordinary module discovery.
 //!
@@ -10,7 +10,7 @@
 //! (`tests/formal/creusot/unicode`). The line table is stated here from its
 //! definition: 0, then the offset after each line feed. The proofs hold for
 //! texts and tables of every length, where Kani ran out of memory at three
-//! bytes. See docs/davinci/decisions/2026-11-17-creusot.md.
+//! bytes. See docs/next/decisions/2026-11-17-creusot.md.
 
 mod code_units;
 mod line_table;

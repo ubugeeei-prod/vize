@@ -11,7 +11,7 @@
 //! into the next token's `leading` slice — the L1 byte-fidelity law holds
 //! over the authored bytes, not over the view.
 
-use vize_l0::{Allocator, Vec};
+use vize_shared_lib::{Allocator, Vec};
 
 /// The dedented, newline-normalized text with its origin map.
 pub(crate) struct Logical<'a> {
@@ -24,7 +24,7 @@ pub(crate) struct Logical<'a> {
 impl<'a> Logical<'a> {
     pub(crate) fn new(allocator: &'a Allocator, source: &'a str) -> Self {
         let min_indent = min_indent(source);
-        let mut text = vize_l0::StringBuilder::with_capacity_in(source.len(), allocator);
+        let mut text = vize_shared_lib::StringBuilder::with_capacity_in(source.len(), allocator);
         let mut origin: Vec<'a, u32> = Vec::with_capacity_in(source.len(), &allocator);
         let mut line_start = 0usize;
         for line in source.split('\n') {
@@ -74,7 +74,7 @@ impl<'a> Logical<'a> {
 }
 
 fn push<'a>(
-    text: &mut vize_l0::StringBuilder<'a>,
+    text: &mut vize_shared_lib::StringBuilder<'a>,
     origin: &mut Vec<'a, u32>,
     piece: &str,
     at: usize,
@@ -88,7 +88,7 @@ fn push<'a>(
 /// Copy one line body, turning every lone `\r` into `\n` and dropping the
 /// `\r` of a `\r\n` pair (the joining `\n` carries that line break).
 fn push_normalized<'a>(
-    text: &mut vize_l0::StringBuilder<'a>,
+    text: &mut vize_shared_lib::StringBuilder<'a>,
     origin: &mut Vec<'a, u32>,
     body: &str,
     base: usize,

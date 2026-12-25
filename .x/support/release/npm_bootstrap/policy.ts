@@ -15,10 +15,10 @@ const fullSha = /^[0-9a-f]{40}$/;
 
 /** Deliberate first-publish exceptions. New packages require a reviewed policy change. */
 export const bootstrapPackages = new Map([
-  ["npm/framework/nuxt-lint-config", "@vizejs/nuxt-lint-config"],
-  ["npm/plugin-sdk", "@vizejs/plugin-sdk"],
-  ["npm/locale/ja", "@vizejs/locale-ja"],
-  ["npm/locale/zh", "@vizejs/locale-zh"],
+  ["linter/adapters/nuxt-lint-config", "@vizejs/nuxt-lint-config"],
+  ["linter/plugin-sdk", "@vizejs/plugin-sdk"],
+  ["shared/i18n/locale-ja", "@vizejs/locale-ja"],
+  ["shared/i18n/locale-zh", "@vizejs/locale-zh"],
 ] as const);
 
 function requireValue(value: unknown, message: string): asserts value {
@@ -369,7 +369,7 @@ async function preflight(env: NodeJS.ProcessEnv): Promise<void> {
     artifact_id: artifact.id,
     candidate_sha: candidate.candidateSha,
     package_name: request.packageName,
-    package_relative_path: request.packagePath.slice("npm/".length),
+    package_relative_path: request.packagePath,
     parent_sha: candidate.parentSha,
   });
 }
@@ -378,7 +378,7 @@ function packageRoot(env: NodeJS.ProcessEnv, request: BootstrapRequest): string 
   const stageRoot = env.BOOTSTRAP_STAGE_ROOT ?? "";
   requireValue(stageRoot !== "", "BOOTSTRAP_STAGE_ROOT required");
   const npmRoot = path.resolve(stageRoot, "npm");
-  const packageRoot = path.resolve(npmRoot, request.packagePath.slice("npm/".length));
+  const packageRoot = path.resolve(npmRoot, request.packagePath);
   requireValue(
     packageRoot.startsWith(`${npmRoot}${path.sep}`),
     "package path escapes artifact root",

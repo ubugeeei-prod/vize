@@ -8,15 +8,15 @@
 use std::sync::Arc;
 
 use tower_lsp::lsp_types::{TextDocumentContentChangeEvent, Url};
-use vize_maestro::document::DocumentStore;
+use vize_language_server::document::DocumentStore;
 
 #[cfg(feature = "micro-profiling")]
 mod workspace_symbol_allocation;
 
 #[cfg(feature = "micro-profiling")]
 #[global_allocator]
-static ALLOCATOR: vize_l0::profiler::ProfilingAllocator<std::alloc::System> =
-    vize_l0::profiler::ProfilingAllocator::from_allocator(std::alloc::System);
+static ALLOCATOR: vize_shared_lib::profiler::ProfilingAllocator<std::alloc::System> =
+    vize_shared_lib::profiler::ProfilingAllocator::from_allocator(std::alloc::System);
 
 type Snapshot = (Arc<[Url]>, Arc<[(Url, Arc<String>)]>);
 
@@ -32,7 +32,7 @@ struct Expected {
 fn capture(store: &DocumentStore, workers: usize, expected: Expected) -> Vec<Snapshot> {
     #[cfg(feature = "micro-profiling")]
     let profiler = {
-        let profiler = vize_l0::profiler::global_profiler();
+        let profiler = vize_shared_lib::profiler::global_profiler();
         profiler.clear();
         profiler.enable();
         profiler
@@ -49,7 +49,7 @@ fn capture(store: &DocumentStore, workers: usize, expected: Expected) -> Vec<Sna
     #[cfg(feature = "micro-profiling")]
     {
         profiler.disable();
-        let entries = vize_l0::profiler::micro::snapshot();
+        let entries = vize_shared_lib::profiler::micro::snapshot();
         let count = workers as u64;
         for (name, units) in [
             ("lsp.document_store.uris.calls", count),
@@ -123,7 +123,7 @@ fn uri(value: &str) -> Url {
 
 #[cfg(feature = "micro-profiling")]
 fn assert_shared_text_snapshot_allocation_law() {
-    use vize_l0::profiler::{
+    use vize_shared_lib::profiler::{
         allocation_snapshot, reset_allocation_counters, set_allocation_tracking_enabled,
     };
 
@@ -186,7 +186,7 @@ fn assert_shared_text_snapshot_allocation_law() {
 
 #[cfg(feature = "micro-profiling")]
 fn assert_shared_uri_snapshot_allocation_law() {
-    use vize_l0::profiler::{
+    use vize_shared_lib::profiler::{
         allocation_snapshot, reset_allocation_counters, set_allocation_tracking_enabled,
     };
 
@@ -194,7 +194,7 @@ fn assert_shared_uri_snapshot_allocation_law() {
     const READS: u64 = 338;
     let store = DocumentStore::new();
     for index in 0..DOCUMENTS {
-        let path = vize_l0::cstr!("file:///fixture/uri-snapshot/{index:04}-%E6%97%A5.vue");
+        let path = vize_shared_lib::cstr!("file:///fixture/uri-snapshot/{index:04}-%E6%97%A5.vue");
         store.open(
             Url::parse(path.as_str()).expect("generated URI is valid"),
             String::new(),
@@ -254,7 +254,7 @@ fn assert_shared_uri_snapshot_allocation_law() {
 
 #[cfg(feature = "micro-profiling")]
 fn assert_shared_vue_text_batch_allocation_law() {
-    use vize_l0::profiler::{
+    use vize_shared_lib::profiler::{
         allocation_snapshot, reset_allocation_counters, set_allocation_tracking_enabled,
     };
 
@@ -266,7 +266,7 @@ fn assert_shared_vue_text_batch_allocation_law() {
     let store = DocumentStore::new();
     for index in 0..DOCUMENTS {
         store.open(
-            uri(vize_l0::cstr!("file:///fixture/batch/{index:03}.vue").as_str()),
+            uri(vize_shared_lib::cstr!("file:///fixture/batch/{index:03}.vue").as_str()),
             source.clone(),
             1,
             String::from("vue"),

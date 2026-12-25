@@ -15,7 +15,7 @@ export function resolveWorkspaceBin(name: string): string {
   const candidates = [
     join(rootDir, "node_modules", ".bin", name),
     join(benchDir, "node_modules", ".bin", name),
-    join(rootDir, "npm", "framework/nuxt", "node_modules", ".bin", name),
+    join(rootDir, "builders", "nuxt", "node_modules", ".bin", name),
   ];
   for (const candidate of candidates) {
     for (const suffix of suffixes) {

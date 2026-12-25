@@ -1,7 +1,7 @@
 //! #7928: complete JSON layout bytes captured from the original report and Oxfmt.
 use serde::Deserialize;
-use vize_glyph::{EndOfLine, FormatOptions, format_json, format_jsonc};
-use vize_l0::String;
+use vize_formatter::{EndOfLine, FormatOptions, format_json, format_jsonc};
+use vize_shared_lib::String;
 
 #[derive(Deserialize)]
 struct Corpus {

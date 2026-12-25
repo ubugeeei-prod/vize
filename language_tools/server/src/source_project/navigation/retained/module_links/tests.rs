@@ -16,12 +16,12 @@ use crate::source_project::{
 use crate::{document::DocumentStore, runtime::block_on};
 use std::sync::Arc;
 use tower_lsp::lsp_types::{Position, Range, Url};
-use vize_l0::{Allocator, SourceRoot};
-use vize_l1::embed::{
+use vize_ir_l1::embed::{
     EmbedSource, Lang,
     syntax::{ProgramOptions, parse_program_once},
 };
-use vize_l2::lang::js::{L2IrProducer, ModuleSourceErrorKind, ProgramInput, ProgramScope};
+use vize_ir_l2::lang::js::{L2IrProducer, ModuleSourceErrorKind, ProgramInput, ProgramScope};
+use vize_shared_lib::{Allocator, SourceRoot};
 
 fn uri() -> Url {
     Url::parse("file:///module-operands.ts").unwrap()
@@ -61,7 +61,7 @@ fn with_original(
         .unwrap();
     let file = producer.finish().unwrap();
     assert!(file.is_complete());
-    let lines = vize_l0::line_index::LineBreaks::Lsp
+    let lines = vize_shared_lib::line_index::LineBreaks::Lsp
         .line_starts(snapshot.source())
         .collect::<Vec<_>>();
     {

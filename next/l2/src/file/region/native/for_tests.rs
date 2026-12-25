@@ -2,8 +2,7 @@
 
 extern crate std;
 use super::*;
-use vize_l0::config::{VueDialect, VueVersion};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     embed::{
         EmbedSource,
@@ -11,6 +10,7 @@ use vize_l1::{
     },
     markup::SurfaceParseOptions,
 };
+use vize_shared_lib::config::{VueDialect, VueVersion};
 
 std::thread_local! {
     static FAULT: std::cell::Cell<u8> = const { std::cell::Cell::new(0) };
@@ -34,7 +34,7 @@ pub(super) fn after_scope() {
 fn caught_original_for_park_and_scope_unwind_preserve_whole_owner_parent_and_prefix() {
     use crate::lang::js::NativeTemplateOwner;
     for point in [1, 2] {
-        let arena = vize_l0::Allocator::default();
+        let arena = vize_shared_lib::Allocator::default();
         let source = "<script setup>const items=2;</script><template>prefix<div @click='item' v-for='item in items'>body</div></template>";
         let descriptor = Vue.observe_descriptor(
             &arena,

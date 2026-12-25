@@ -1,9 +1,9 @@
 use super::support::{
     LOCALES, NeverLookup, complete, error, expected, parity, registered, selected, span,
 };
-use vize_l0::{Allocator, cstr};
-use vize_l1::markup::SurfaceChild;
-use vize_patina::native::{NativeSyntaxLint, NativeTextareaLintError};
+use vize_ir_l1::markup::SurfaceChild;
+use vize_linter::native::{NativeSyntaxLint, NativeTextareaLintError};
+use vize_shared_lib::{Allocator, cstr};
 
 fn refused(source: &str, depth: usize) {
     let arena = Allocator::default();

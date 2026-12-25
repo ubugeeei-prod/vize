@@ -66,7 +66,7 @@ Babel migration compatibility: block structure, control-flow lowering and patch 
 
 The babel plugin's own options have no config-file spelling in Vize. Each one is a parameter of a
 `compile_jsx_with_babel_*` entry point on the
-[`vize_atelier_jsx`](https://github.com/ubugeeei-prod/vize/tree/main/crates/vize_atelier_jsx) crate,
+[`vize_compiler_jsx`](https://github.com/ubugeeei-prod/vize/tree/main/compiler/jsx) crate,
 and every one of them is inert unless `jsxCompat` is `"babel"`.
 
 | `@vue/babel-plugin-jsx` | Vize entry point                            |
@@ -128,22 +128,22 @@ snapshots that recording beside Vize's output with an explicit verdict per row.
 
 | Artifact                                                          | Role                                                     |
 | ----------------------------------------------------------------- | -------------------------------------------------------- |
-| `crates/vize_atelier_jsx/tests/babel_compat/fixtures/corpus.json` | the inputs, and the plugin options each is compiled with |
-| `crates/vize_atelier_jsx/tests/babel_compat/oracle.mjs`           | runs the corpus through the real plugin                  |
-| `crates/vize_atelier_jsx/tests/babel_compat_oracle.rs`            | snapshots babel's output beside Vize's, per row          |
-| `crates/vize_atelier_jsx/tests/BABEL_COMPAT_INVENTORY.md`         | the prose form of the verdict table, and the totals      |
+| `compiler/jsx/tests/babel_compat/fixtures/corpus.json` | the inputs, and the plugin options each is compiled with |
+| `compiler/jsx/tests/babel_compat/oracle.mjs`           | runs the corpus through the real plugin                  |
+| `compiler/jsx/tests/babel_compat_oracle.rs`            | snapshots babel's output beside Vize's, per row          |
+| `compiler/jsx/tests/BABEL_COMPAT_INVENTORY.md`         | the prose form of the verdict table, and the totals      |
 
 The row-by-row verdicts, the global divergences that hold for nearly every row (module shape, block
 tree, patch flags, un-lowered control flow), and the current totals all live in
-[`BABEL_COMPAT_INVENTORY.md`](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_atelier_jsx/tests/BABEL_COMPAT_INVENTORY%2Emd).
+[`BABEL_COMPAT_INVENTORY.md`](https://github.com/ubugeeei-prod/vize/blob/main/compiler/jsx/tests/BABEL_COMPAT_INVENTORY%2Emd).
 Those totals are pinned by the `babel_compat_verdict_totals` test, so they cannot drift from the
 corpus — which is why this page quotes none of them. Read them at the source.
 
 To regenerate or verify the recording locally:
 
 ```bash
-node crates/vize_atelier_jsx/tests/babel_compat/oracle.mjs --check
-cargo test -p vize_atelier_jsx --test babel_compat_oracle
+node compiler/jsx/tests/babel_compat/oracle.mjs --check
+cargo test -p vize_compiler_jsx --test babel_compat_oracle
 node --test tests/tooling/babel-jsx-oracle.test.ts
 ```
 

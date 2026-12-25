@@ -38,7 +38,7 @@ const semanticObligations = [
     issues: [13018, 14150],
     evidenceCandidates: [
       ".github/workflows/04-content-mapper-conformance.yml",
-      "crates/vize/tests/check_vue2_vuetify_props_cli.rs",
+      "cli/vize/tests/check_vue2_vuetify_props_cli.rs",
     ],
   },
   {
@@ -47,8 +47,8 @@ const semanticObligations = [
       "Script setup bindings, macros and public local types retain authored diagnostics.",
     issues: [13018],
     evidenceCandidates: [
-      "crates/vize/tests/content_mapper_tsgo_cli/props_binding.rs",
-      "crates/vize/tests/content_mapper_tsgo_cli/setup_local_public_types.rs",
+      "cli/vize/tests/content_mapper_tsgo_cli/props_binding.rs",
+      "cli/vize/tests/content_mapper_tsgo_cli/setup_local_public_types.rs",
     ],
   },
   {
@@ -56,8 +56,8 @@ const semanticObligations = [
     requirement: "Options API instance bindings and diagnostics retain source ownership.",
     issues: [11655, 13018],
     evidenceCandidates: [
-      "crates/vize/tests/content_mapper_tsgo_cli/options_api_diagnostics.rs",
-      "crates/vize/src/commands/content_mapper/tests.rs",
+      "cli/vize/tests/content_mapper_tsgo_cli/options_api_diagnostics.rs",
+      "cli/vize/src/commands/content_mapper/tests.rs",
     ],
   },
   {
@@ -65,8 +65,8 @@ const semanticObligations = [
     requirement: "Generic components preserve declared inference, fallthrough and authored errors.",
     issues: [11655, 13018],
     evidenceCandidates: [
-      "crates/vize/tests/content_mapper_tsgo_cli/reported_generic_components.rs",
-      "crates/vize/tests/content_mapper_tsgo_cli/generic_constructor_slots.rs",
+      "cli/vize/tests/content_mapper_tsgo_cli/reported_generic_components.rs",
+      "cli/vize/tests/content_mapper_tsgo_cli/generic_constructor_slots.rs",
     ],
   },
   {
@@ -75,8 +75,8 @@ const semanticObligations = [
       "Slot declarations, destructuring and payload diagnostics are neither hidden nor repeated.",
     issues: [11655, 13018],
     evidenceCandidates: [
-      "crates/vize/tests/content_mapper_tsgo_cli/generic_constructor_slots.rs",
-      "crates/vize/tests/content_mapper_tsgo_cli/replayed_pattern_duplicates.rs",
+      "cli/vize/tests/content_mapper_tsgo_cli/generic_constructor_slots.rs",
+      "cli/vize/tests/content_mapper_tsgo_cli/replayed_pattern_duplicates.rs",
     ],
   },
   {
@@ -84,8 +84,8 @@ const semanticObligations = [
     requirement: "Declared, open and dynamic emit payloads retain their exact contracts.",
     issues: [11655, 13018],
     evidenceCandidates: [
-      "crates/vize/tests/content_mapper_tsgo_cli/setup_local_public_types.rs",
-      "crates/vize/tests/content_mapper_tsgo_cli/reported_model_events_11390_11391.rs",
+      "cli/vize/tests/content_mapper_tsgo_cli/setup_local_public_types.rs",
+      "cli/vize/tests/content_mapper_tsgo_cli/reported_model_events_11390_11391.rs",
     ],
   },
   {
@@ -93,8 +93,8 @@ const semanticObligations = [
     requirement: "Model props and update events retain value and listener diagnostics.",
     issues: [13018],
     evidenceCandidates: [
-      "crates/vize/tests/content_mapper_tsgo_cli/template_model_props.rs",
-      "crates/vize/tests/content_mapper_tsgo_cli/reported_model_props_11359.rs",
+      "cli/vize/tests/content_mapper_tsgo_cli/template_model_props.rs",
+      "cli/vize/tests/content_mapper_tsgo_cli/reported_model_props_11359.rs",
     ],
   },
   {
@@ -103,8 +103,8 @@ const semanticObligations = [
       "Ignore, skip and expect directives suppress only their authored diagnostic owners.",
     issues: [6258],
     evidenceCandidates: [
-      "crates/vize/tests/content_mapper_tsgo_cli/directive_tables.rs",
-      "crates/vize/tests/content_mapper_tsgo_directives.rs",
+      "cli/vize/tests/content_mapper_tsgo_cli/directive_tables.rs",
+      "cli/vize/tests/content_mapper_tsgo_directives.rs",
     ],
   },
   {
@@ -118,8 +118,8 @@ const semanticObligations = [
     requirement: "Native attributes and events remain distinct from component props and emits.",
     issues: [11655, 13018],
     evidenceCandidates: [
-      "crates/vize/tests/content_mapper_tsgo_cli/shared_helpers_performance/open_component_event_contracts.rs",
-      "crates/vize/tests/lsp_component_native_events_cli.rs",
+      "cli/vize/tests/content_mapper_tsgo_cli/shared_helpers_performance/open_component_event_contracts.rs",
+      "cli/vize/tests/lsp_component_native_events_cli.rs",
     ],
   },
   {
@@ -127,8 +127,8 @@ const semanticObligations = [
     requirement: "Path, import and template aliases resolve through the opened project.",
     issues: [12102, 13018],
     evidenceCandidates: [
-      "crates/vize/tests/check_canon_path_alias_json_cli.rs",
-      "crates/vize/tests/check_default_imports_cli/aliased_diagnostics.rs",
+      "cli/vize/tests/check_canon_path_alias_json_cli.rs",
+      "cli/vize/tests/check_default_imports_cli/aliased_diagnostics.rs",
     ],
   },
   {
@@ -136,7 +136,7 @@ const semanticObligations = [
     requirement: "Imported SFC packages and declarations preserve importer-scoped resolution.",
     issues: [12102, 13018],
     evidenceCandidates: [
-      "crates/vize/tests/content_mapper_tsgo_cli/shipped_declarations_12968.rs",
+      "cli/vize/tests/content_mapper_tsgo_cli/shipped_declarations_12968.rs",
       ".github/workflows/04-content-mapper-conformance.yml",
     ],
   },
@@ -145,8 +145,8 @@ const semanticObligations = [
     requirement: "Referenced projects are checked once without dropping cross-project diagnostics.",
     issues: [12102],
     evidenceCandidates: [
-      "crates/vize/tests/content_mapper_tsgo_package_references.rs",
-      "crates/vize/src/commands/check/tsconfig_inputs/tests/reference_programs.rs",
+      "cli/vize/tests/content_mapper_tsgo_package_references.rs",
+      "cli/vize/src/commands/check/tsconfig_inputs/tests/reference_programs.rs",
     ],
   },
   {
@@ -155,7 +155,7 @@ const semanticObligations = [
     issues: [13018],
     evidenceCandidates: [
       ".github/workflows/04-content-mapper-conformance.yml",
-      "crates/vize/tests/check_canon_nuxt_parity_cli.rs",
+      "cli/vize/tests/check_canon_nuxt_parity_cli.rs",
     ],
   },
   {
@@ -163,16 +163,16 @@ const semanticObligations = [
     requirement: "An SFC transform failure never hides diagnostics from another project file.",
     issues: [13018],
     evidenceCandidates: [
-      "crates/vize/tests/content_mapper_tsgo_cli/sfc_failure_isolation.rs",
-      "crates/vize/tests/content_mapper_tsgo_cli/semantic_compile_errors_12522.rs",
-      "crates/vize/tests/content_mapper_tsgo_cli/incomplete_tags.rs",
+      "cli/vize/tests/content_mapper_tsgo_cli/sfc_failure_isolation.rs",
+      "cli/vize/tests/content_mapper_tsgo_cli/semantic_compile_errors_12522.rs",
+      "cli/vize/tests/content_mapper_tsgo_cli/incomplete_tags.rs",
     ],
   },
   {
     id: "vue-sfc-jsx-tsx",
     requirement: "JSX and TSX embedded in a Vue SFC retain exact script and template diagnostics.",
     issues: [13018],
-    evidenceCandidates: ["crates/vize/tests/content_mapper_tsgo_cli/tsx_script_syntax.rs"],
+    evidenceCandidates: ["cli/vize/tests/content_mapper_tsgo_cli/tsx_script_syntax.rs"],
   },
 ] as const;
 
@@ -184,7 +184,7 @@ const diagnosticObligations = [
     issues: [11655, 13018, 14150],
     evidenceCandidates: [
       "tests/tooling/content-mapper-replay.test.ts",
-      "crates/vize/tests/content_mapper_tsgo_cli/unicode_prop_bindings.rs",
+      "cli/vize/tests/content_mapper_tsgo_cli/unicode_prop_bindings.rs",
     ],
   },
   {
@@ -203,8 +203,8 @@ const diagnosticObligations = [
       "Suppression is selected by authored ownership and never widens to a generated range.",
     issues: [6258],
     evidenceCandidates: [
-      "crates/vize_canon/src/batch/virtual_project/content_mapper/directives.rs",
-      "crates/vize/src/commands/content_mapper/dispatch/wire.rs",
+      "typechecker/typechecker/src/batch/virtual_project/content_mapper/directives.rs",
+      "cli/vize/src/commands/content_mapper/dispatch/wire.rs",
     ],
   },
   {
@@ -213,7 +213,7 @@ const diagnosticObligations = [
     issues: [13018],
     evidenceCandidates: [
       "tests/tooling/content-mapper-instance-globals-packet-authority.test.ts",
-      "crates/vize/tests/content_mapper_tsgo_cli/semantic_compile_errors_12522.rs",
+      "cli/vize/tests/content_mapper_tsgo_cli/semantic_compile_errors_12522.rs",
     ],
   },
 ] as const;
@@ -297,8 +297,8 @@ export function buildContentMapperV1Qualification(root: string, requiredCases: r
         id: feature,
         issues: [13018],
         evidenceCandidates: [
-          "crates/vize_canon/src/batch/virtual_project/content_mapper/span_features.rs",
-          "crates/vize_canon/src/batch/virtual_project/content_mapper/tests/protocol.rs",
+          "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_features.rs",
+          "typechecker/typechecker/src/batch/virtual_project/content_mapper/tests/protocol.rs",
         ],
       },
       requiredCases,
@@ -314,8 +314,8 @@ export function buildContentMapperV1Qualification(root: string, requiredCases: r
         requirement: "Every file and overlay transition belongs to one monotonic project revision.",
         issues: [12102, 13018],
         evidenceCandidates: [
-          "crates/vize/src/commands/content_mapper/project.rs",
-          "crates/vize/src/commands/content_mapper/project_revision_tests.rs",
+          "cli/vize/src/commands/content_mapper/project.rs",
+          "cli/vize/src/commands/content_mapper/project_revision_tests.rs",
           "tests/tooling/real-project-lsp-file-lifecycle.test.ts",
         ],
       },
@@ -346,7 +346,7 @@ export function buildContentMapperV1Qualification(root: string, requiredCases: r
         issues: [13011, 13018],
         evidenceCandidates: [
           ".github/workflows/pr-js-checks.yml",
-          "npm/cli/tests/content-mapper-bun.test.ts",
+          "cli/npm/vize/tests/content-mapper-bun.test.ts",
         ],
       },
       requiredCases,
@@ -396,8 +396,8 @@ export function buildContentMapperV1Qualification(root: string, requiredCases: r
       diagnosticCodeSelectors: "negotiated",
       legacyPayload: "byte-identical-without-capability",
       evidenceCandidates: [
-        "crates/vize_canon/src/batch/virtual_project/content_mapper/protocol.rs",
-        "crates/vize/src/commands/content_mapper/dispatch/wire.rs",
+        "typechecker/typechecker/src/batch/virtual_project/content_mapper/protocol.rs",
+        "cli/vize/src/commands/content_mapper/dispatch/wire.rs",
       ],
     },
     upstreamBlockers: [

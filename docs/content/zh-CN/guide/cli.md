@@ -59,7 +59,7 @@ nix run github:ubugeeei-prod/vize#vize -- --help
 在本仓库内进行本地开发时，请安装工作区构建：
 
 ```bash
-cargo install --path crates/vize --force --locked
+cargo install --path cli/vize --force --locked
 ```
 
 ## npm 包脚本 vs Rust CLI
@@ -94,7 +94,7 @@ vize [COMMAND]
 | `lsp`          | 启动语言服务器                            |
 | `ide`          | 安装或管理编辑器集成                      |
 
-所有`--profile`终端报告均由本地`vize_curator`箱处理。该
+所有`--profile`终端报告均由本地`vize_inspector`箱处理。该
 Instrumentation Hooks仍`vize_carton`，而Curator则拥有CLI报告表格
 面向探员和特工的文物。
 
@@ -218,7 +218,7 @@ vize check --tsconfig tsconfig.app.json
 vize check --profile src
 ```
 
-`vize check`有通过[`corsa-bind`](https://github.com/ubugeeei/corsa-bind)展示的`vize_canon`和Corsa项目会议支持。Vize为Vue SFC生成虚拟TypeScript，在本地路径上运行项目诊断，并将结果映射回原始源位置。
+`vize check`有通过[`corsa-bind`](https://github.com/ubugeeei/corsa-bind)展示的`vize_typechecker`和Corsa项目会议支持。Vize为Vue SFC生成虚拟TypeScript，在本地路径上运行项目诊断，并将结果映射回原始源位置。
 
 当没有明确路径时，`vize check`使用`tsconfig.json` `files` / `include` /
 如果有的话`exclude`。显式输入可以是文件、目录或块状，可以包括`.vue`，
@@ -286,7 +286,7 @@ vize inspector src --format agent --output inspector-agent.json
 
 当其他本地工具或 AI 代理需要相同的复制品时，可以使用 `--format agent`
 浏览器。报告包含具体的有效载荷、游乐场网址、汇总指标和导入图表。
-有效载荷、图和线差元数据由本地专用`vize_curator`箱构建，因此CLI和
+有效载荷、图和线差元数据由本地专用`vize_inspector`箱构建，因此CLI和
 游乐场检查保持对齐。
 
 关键选项：

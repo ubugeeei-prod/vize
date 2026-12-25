@@ -4,8 +4,8 @@ import fs from "node:fs";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 import { compileTemplate, parse } from "@vue/compiler-sfc";
-import { baselineIntentionalReason } from "../../tools/support/fixtures/lint_divergence/records.ts";
-import { ruleSemanticsBaselineReason } from "../../tools/support/fixtures/lint_divergence/rule_semantics_intentional.ts";
+import { baselineIntentionalReason } from "../../.x/support/fixtures/lint_divergence/records.ts";
+import { ruleSemanticsBaselineReason } from "../../.x/support/fixtures/lint_divergence/rule_semantics_intentional.ts";
 
 const message = "Custom elements in iteration require 'v-bind:key' directives.";
 function finding(source: string, needle = "<slot") {

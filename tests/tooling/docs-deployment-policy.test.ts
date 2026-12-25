@@ -10,7 +10,7 @@ import {
   publicationDecision,
   validateBuild,
   type Comparison,
-} from "../../tools/support/compat/github/docs-deployment-policy.ts";
+} from "../../.x/support/compat/github/docs-deployment-policy.ts";
 import { renamedWorkflowStems } from "./support/workflow-renames.ts";
 import {
   build,

@@ -20,8 +20,8 @@
     reason = "insta and fixtures use format!; fixtures use std strings"
 )]
 
-use vize_atelier_jsx::{JsxCompatMode, JsxCompileConfig, JsxLang, JsxOutputMode, compile_jsx};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxCompatMode, JsxCompileConfig, JsxLang, JsxOutputMode, compile_jsx};
+use vize_shared_lib::Allocator;
 
 /// The diagnostic every non-slots-object `v-slots` value produces.
 fn not_a_slots_object(value: &str) -> String {

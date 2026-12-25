@@ -6,19 +6,19 @@ const file = (path: string) => readFileSync(new URL(`../../${path}`, import.meta
 const fixture = JSON.parse(file("tests/tooling/fixtures/docs-japanese-wasm.json"));
 
 test("WASM locale guidance matches lint and compiler option boundaries", () => {
-  const inventory = file("crates/vize_vitrine/src/wasm/options.rs");
+  const inventory = file("ffi/ffi/src/wasm/options.rs");
   assert.doesNotMatch(inventory, /=>\s*\("locale"/);
-  const declaration = file("npm/wasm/index.d.ts").match(
+  const declaration = file("ffi/wasm/index.d.ts").match(
     /export interface CompilerOptions \{([\s\S]*?)\n\}/,
   )?.[1];
   assert.ok(declaration);
   assert.doesNotMatch(declaration, /\blocale\??:/);
-  assert.match(file("npm/wasm/lint-format.d.ts"), /locale\?: "en" \| "ja" \| "zh"/);
+  assert.match(file("ffi/wasm/lint-format.d.ts"), /locale\?: "en" \| "ja" \| "zh"/);
   assert.match(
-    file("npm/wasm/index.js"),
+    file("ffi/wasm/index.js"),
     /compileSfc\(source, options = \{\}\)[\s\S]*?return wasmCompileSfc\(source, options\)/,
   );
-  assert.match(file("crates/vize_vitrine/src/wasm/lint.rs"), /JsValue::from_str\("locale"\)/);
+  assert.match(file("ffi/ffi/src/wasm/lint.rs"), /JsValue::from_str\("locale"\)/);
   for (const prefix of ["", "ja/"]) {
     const guide = file(`docs/content/${prefix}guide/wasm.md`);
     assert.match(guide, /`lintSfc`[^\n]*`locale`|`locale`[^\n]*`lintSfc`/);
@@ -28,7 +28,7 @@ test("WASM locale guidance matches lint and compiler option boundaries", () => {
       /All WASM APIs that produce diagnostics|診断 .*を生成するすべての WASM API/,
     );
     assert.doesNotMatch(guide, /1\.5 MB/);
-    assert.ok(guide.includes("gzip -c npm/wasm/vize_vitrine_bg.wasm | wc -c"));
+    assert.ok(guide.includes("gzip -c ffi/wasm/vize_vitrine_bg.wasm | wc -c"));
   }
 });
 

@@ -10,8 +10,8 @@ use oxc_ast::ast::{
     Argument, BindingPattern, ExportDefaultDeclarationKind, Expression, ImportDeclarationSpecifier,
     ObjectExpression, ObjectPropertyKind, Program, PropertyKey, Statement,
 };
-use vize_croquis::naming::{names_match, to_pascal_case};
-use vize_l0::FxHashMap;
+use vize_semantic::naming::{names_match, to_pascal_case};
+use vize_shared_lib::FxHashMap;
 
 pub(super) fn options_api_registers(ctx: &LintContext<'_>, tag: &str) -> bool {
     ctx.sfc_scripts()

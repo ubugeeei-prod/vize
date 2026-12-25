@@ -1,14 +1,14 @@
 //! Compatibility lowering retains the same source bridge as the native owner.
 
-use vize_l0::{Allocator, SourceRoot, Span, id::NodeId};
-use vize_l1::embed::Lang;
-use vize_l1_to_l2::{lower_source_block, native::NativeComponent};
-use vize_l2::analysis::template_complexity::{
+use vize_ir_l1::embed::Lang;
+use vize_ir_l1_to_l2::{lower_source_block, native::NativeComponent};
+use vize_ir_l2::analysis::template_complexity::{
     self, ComplexityAnalysis, Contribution, DecisionKind,
 };
-use vize_l2::artifact::Builder;
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{BindingOp, Op};
+use vize_ir_l2::artifact::Builder;
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{BindingOp, Op};
+use vize_shared_lib::{Allocator, SourceRoot, Span, id::NodeId};
 
 fn span(source: &str, text: &str) -> Span {
     let start = source.find(text).unwrap() as u32;
@@ -44,7 +44,7 @@ fn actual_native_and_compatibility_producers_agree_on_complete_encoded_expressio
                     .unwrap()
                     .block(body, start as u32)
                     .unwrap();
-                let (tree, errors) = vize_l1::markup::parse(&a, body);
+                let (tree, errors) = vize_ir_l1::markup::parse(&a, body);
                 assert!(errors.is_empty());
                 let compatibility = lower_source_block(&a, &tree, &errors, block);
                 let facts =
@@ -89,7 +89,7 @@ fn actual_native_and_compatibility_producers_agree_on_complete_encoded_expressio
 fn once_decoding_unknown_references_and_partial_entity_refusals_keep_original_geometry() {
     let a = Allocator::default();
     let source = r#"<p :title="'&amp;amp;' && value">{{ '&fjlig;' && ready }}</p>"#;
-    let (tree, errors) = vize_l1::markup::parse(&a, source);
+    let (tree, errors) = vize_ir_l1::markup::parse(&a, source);
     let block = SourceRoot::new(source).unwrap().whole_block();
     let lowered = lower_source_block(&a, &tree, &errors, block);
     let [Op::Element(element)] = lowered.artifact.root.ops.as_slice() else {
@@ -126,7 +126,7 @@ fn once_decoding_unknown_references_and_partial_entity_refusals_keep_original_ge
     );
 
     let source = r#"<p :title="'&unknown;' && value"/>"#;
-    let (tree, errors) = vize_l1::markup::parse(&a, source);
+    let (tree, errors) = vize_ir_l1::markup::parse(&a, source);
     let lowered = lower_source_block(
         &a,
         &tree,

@@ -8,7 +8,7 @@ import {
   projectViteConfigSource,
   resolveViteConfigExport,
   vueConfigOptions,
-} from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
+} from "../../shared/carton/src/config/loader/vite-runtime.mjs";
 
 const fixture = new URL("../_fixtures/differential/config/vue-options/", import.meta.url);
 const original = await readFile(new URL("original-vite-runtime.mjs.fixture", fixture));

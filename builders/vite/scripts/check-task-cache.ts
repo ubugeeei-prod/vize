@@ -19,7 +19,7 @@ import {
 } from "./task-cache-fixture.ts";
 
 const builder = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const root = path.resolve(builder, "../../..");
+const root = path.resolve(builder, "../..");
 const provider = process.env.VIZE_TASK_CACHE_PROVIDER ?? "1.4.0";
 const installer = (process.env.VIZE_TASK_CACHE_INSTALLER ?? "npm") as FixtureInstaller;
 assert.match(installer, /^(?:bun|npm)$/u, "supported fixture installer");

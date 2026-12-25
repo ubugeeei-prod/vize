@@ -1,7 +1,7 @@
 /**
  * Installs workspace dependencies from the frozen lockfile.
  *
- * Usage: node tools/support/github/vp-install.ts [vp install arguments...]
+ * Usage: node .x/support/github/vp-install.ts [vp install arguments...]
  *
  * Extra arguments, such as `--filter` selections, are appended to
  * `vp install --frozen-lockfile --prefer-offline`.

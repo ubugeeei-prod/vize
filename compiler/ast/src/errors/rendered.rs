@@ -9,7 +9,7 @@
 //! renderer wrote is accepted: an unexpected token makes the whole list
 //! unreadable (`None`), so a caller can always fall back to the raw message.
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// One error read back from a rendered list. Offsets are into the source text
 /// the list was rendered against (the template content for the SFC gate).
@@ -175,7 +175,7 @@ mod tests {
     use super::super::{CompilerError, CompilerErrorWithSource, ErrorCode};
     use super::{RenderedCompilerError, RenderedSpan, parse_rendered_error_list};
     use crate::relief::SourceLocation;
-    use vize_l0::String;
+    use vize_shared_lib::String;
 
     fn rendered(errors: &[CompilerError], source: &str) -> String {
         let mut text = String::default();

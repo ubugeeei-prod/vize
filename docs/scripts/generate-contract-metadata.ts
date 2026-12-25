@@ -10,14 +10,14 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { documentationSourceContractTests } from "./check-source-contracts.ts";
-import { jsrPackages } from "../../tools/support/release/jsr/packages.ts";
-import { publishedCrates } from "../../tools/support/release/publish_crates/main.ts";
+import { jsrPackages } from "../../.x/support/release/jsr/packages.ts";
+import { publishedCrates } from "../../.x/support/release/publish_crates/main.ts";
 
-import { COMPOSABLE_CATALOG } from "../../npm/compose/core/src/catalog.ts";
+import { COMPOSABLE_CATALOG } from "../../ui/compose/core/src/catalog.ts";
 import {
   UI_FAMILY_CATALOG_SCHEMA_VERSION,
   uiFamilyCatalog,
-} from "../../npm/ui/src/catalog/family-catalog.ts";
+} from "../../ui/ui/src/catalog/family-catalog.ts";
 
 const root = resolve(import.meta.dirname, "../..");
 
@@ -55,14 +55,14 @@ function crateInstallation(crateName: string) {
 
 const evidence = {
   compose: [
-    "npm/compose/core/src/catalog.ts",
+    "ui/compose/core/src/catalog.ts",
     "tests/tooling/docs-public-api.test.ts",
-    "npm/ui/scripts/generate-reference-docs.ts",
+    "ui/ui/scripts/generate-reference-docs.ts",
   ],
   ui: [
-    "npm/ui/src/catalog/family-catalog.ts",
-    "npm/ui/scripts/generate-reference-docs.ts",
-    "npm/ui/scripts/check-renderers.ts",
+    "ui/ui/src/catalog/family-catalog.ts",
+    "ui/ui/scripts/generate-reference-docs.ts",
+    "ui/ui/scripts/check-renderers.ts",
   ],
   fresco: [
     "docs/fresco/compatibility.md",
@@ -77,21 +77,21 @@ const evidence = {
   glyph: [
     "docs/content/guide/formatter.md",
     ".github/workflows/pr-rust-checks.yml",
-    "crates/vize_glyph/src/lib.rs",
+    "formatter/formatter/src/lib.rs",
   ],
   davinci: [
-    "docs/davinci/README.md",
+    "docs/next/README.md",
     "tests/tooling/compiled-docs-inputs.test.ts",
-    "docs/davinci/plan/budgets.toml",
+    "docs/next/plan/budgets.toml",
   ],
   devtools: [
-    "npm/devtools/README.md",
+    "inspector/devtools/README.md",
     "tests/tooling/docs-public-api.test.ts",
-    "tools/support/release/jsr/packages.ts",
+    ".x/support/release/jsr/packages.ts",
   ],
   plugins: [
-    "npm/plugin-sdk/README.md",
-    "npm/plugin-sdk/docs/v2.md",
+    "linter/plugin-sdk/README.md",
+    "linter/plugin-sdk/docs/v2.md",
     "tests/tooling/docs-public-api.test.ts",
     "tests/tooling/davinci-plugin-doc-examples.test.ts",
   ],
@@ -99,16 +99,16 @@ const evidence = {
 
 /** Complete serializable contract published by the documentation site. */
 export function documentationContractMetadata() {
-  const fresco = manifest("npm/fresco/package.json");
-  const devtools = manifest("npm/devtools/package.json");
-  const plugins = manifest("npm/plugin-sdk/package.json");
+  const fresco = manifest("tui/fresco/package.json");
+  const devtools = manifest("inspector/devtools/package.json");
+  const plugins = manifest("linter/plugin-sdk/package.json");
 
   return {
     schemaVersion: 1,
     endpoint: "/vize-docs-metadata.json",
     generatedFrom: [
-      "npm/compose/core/src/catalog.ts",
-      "npm/ui/src/catalog/family-catalog.ts",
+      "ui/compose/core/src/catalog.ts",
+      "ui/ui/src/catalog/family-catalog.ts",
       "package export maps",
       "source-owned documentation gates",
     ],
@@ -162,30 +162,30 @@ export function documentationContractMetadata() {
         documentation: "https://github.com/ubugeeei-prod/vize/tree/main/docs/fresco",
         installation: npmInstallation(fresco.name),
         stability: fresco.metadata?.vize?.stability ?? "unknown",
-        publicSubpaths: publicSubpaths("npm/fresco/package.json"),
+        publicSubpaths: publicSubpaths("tui/fresco/package.json"),
         evidence: evidence.fresco,
       },
       {
         id: "patina",
         title: "Patina",
-        packageName: "vize_patina",
+        packageName: "vize_linter",
         documentation: "/rules/",
-        installation: crateInstallation("vize_patina"),
+        installation: crateInstallation("vize_linter"),
         evidence: evidence.patina,
       },
       {
         id: "glyph",
         title: "Glyph",
-        packageName: "vize_glyph",
+        packageName: "vize_formatter",
         documentation: "/guide/formatter.html",
-        installation: crateInstallation("vize_glyph"),
+        installation: crateInstallation("vize_formatter"),
         evidence: evidence.glyph,
       },
       {
         id: "davinci",
         title: "Davinci",
         packageName: "@vizejs/native",
-        documentation: "https://github.com/ubugeeei-prod/vize/tree/main/docs/davinci",
+        documentation: "https://github.com/ubugeeei-prod/vize/tree/main/docs/next",
         installation: { package: "pnpm add @vizejs/native" },
         evidence: evidence.davinci,
       },
@@ -193,20 +193,22 @@ export function documentationContractMetadata() {
         id: "devtools",
         title: "Devtools",
         packageName: devtools.name,
-        documentation: "https://github.com/ubugeeei-prod/vize/tree/main/npm/devtools/README.md",
+        documentation:
+          "https://github.com/ubugeeei-prod/vize/tree/main/inspector/devtools/README.md",
         installation: npmInstallation(devtools.name),
         stability: devtools.metadata?.vize?.stability ?? "unknown",
-        publicSubpaths: publicSubpaths("npm/devtools/package.json"),
+        publicSubpaths: publicSubpaths("inspector/devtools/package.json"),
         evidence: evidence.devtools,
       },
       {
         id: "plugins",
         title: "Plugin SDK",
         packageName: plugins.name,
-        documentation: "https://github.com/ubugeeei-prod/vize/tree/main/npm/plugin-sdk/README.md",
+        documentation:
+          "https://github.com/ubugeeei-prod/vize/tree/main/linter/plugin-sdk/README.md",
         installation: npmInstallation(plugins.name),
         stability: plugins.metadata?.vize?.stability ?? "unknown",
-        publicSubpaths: publicSubpaths("npm/plugin-sdk/package.json"),
+        publicSubpaths: publicSubpaths("linter/plugin-sdk/package.json"),
         evidence: evidence.plugins,
       },
     ],
@@ -220,11 +222,11 @@ export function documentationContractMetadata() {
         lint: "vp check",
         typecheck: "docs UI preview and public API checks",
         render: "docs build and browser preview checks",
-        rust: "cargo test --locked --profile ci -p vize_glyph -p vize_patina --doc",
+        rust: "cargo test --locked --profile ci -p vize_formatter -p vize_linter --doc",
       },
       releaseEvidence: {
         workflow: ".github/workflows/release.yml",
-        notesGenerator: "tools/support/release/github_release_notes.ts",
+        notesGenerator: ".x/support/release/github_release_notes.ts",
         source: "exact merged revision",
       },
     },

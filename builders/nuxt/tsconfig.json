@@ -10,8 +10,8 @@
     "outDir": "dist",
     "rootDir": "src",
     "paths": {
-      "@vizejs/nuxt-lint-config": ["../nuxt-lint-config/src/index.ts"],
-      "@vizejs/vite-plugin-musea": ["../../builder/vite-musea/src/index.ts"]
+      "@vizejs/nuxt-lint-config": ["../../linter/adapters/nuxt-lint-config/src/index.ts"],
+      "@vizejs/vite-plugin-musea": ["../../gallery/adapters/vite-plugin/src/index.ts"]
     }
   },
   "include": ["src"]

@@ -7,7 +7,7 @@ use std::{
     },
     thread,
 };
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 const MAX_IN_FLIGHT: usize = 16;
 

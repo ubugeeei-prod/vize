@@ -3,13 +3,13 @@
 //! default thresholds the metric spec pins.
 //!
 //! Lint (`vue/max-template-complexity`) and cross-file analysis
-//! (`vize_croquis_cf`) both start from a file and a template byte range;
+//! (`vize_semantic_project`) both start from a file and a template byte range;
 //! this is the one place that turns that pair into facts, so neither
 //! consumer re-derives the L1 → L2 → pass pipeline. The facts are read
 //! through the P4-1a fact API ([`super::group`]) under the consumer's own
 //! declared demand.
 
-use vize_l0::analysis::{AnalysisConsumer, AnalysisManager};
+use vize_shared_lib::analysis::{AnalysisConsumer, AnalysisManager};
 
 use super::ComplexityAnalysis;
 use super::group::{TEMPLATE_FACTS, TemplateComplexityGroup};
@@ -47,7 +47,7 @@ pub fn template_facts<C: AnalysisConsumer>(
 mod tests {
     use super::super::group::TemplateComplexityGroup;
     use super::{COGNITIVE_WARN_ABOVE, CYCLOMATIC_WARN_ABOVE, template_facts};
-    use vize_l0::analysis::{Analysis, AnalysisConsumer, Demand};
+    use vize_shared_lib::analysis::{Analysis, AnalysisConsumer, Demand};
 
     struct Probe;
     impl AnalysisConsumer for Probe {
@@ -57,7 +57,7 @@ mod tests {
 
     #[test]
     fn the_thresholds_are_the_ones_the_spec_pins() {
-        let spec = include_str!("../../../../../docs/davinci/plan/complexity-metrics.md");
+        let spec = include_str!("../../../../../docs/next/plan/complexity-metrics.md");
         let cyclomatic = alloc::format!("cyclomatic complexity exceeds {CYCLOMATIC_WARN_ABOVE}**");
         let cognitive = alloc::format!("cognitive\ncomplexity exceeds {COGNITIVE_WARN_ABOVE}**");
         // Each threshold sentence appears exactly once in the spec.

@@ -1,5 +1,5 @@
 use super::{ScriptParserOptions, parse_script_with_options};
-use vize_relief::BindingType;
+use vize_ast::BindingType;
 
 fn parse_legacy(source: &str) -> super::ScriptParseResult {
     parse_script_with_options(

@@ -1,5 +1,5 @@
-use vize_patina::css_ast::stylesheet::{ParserOptions, StyleSheet};
-use vize_patina::style::{ParsedStyleSheet, StyleDocument};
+use vize_linter::css_ast::stylesheet::{ParserOptions, StyleSheet};
+use vize_linter::style::{ParsedStyleSheet, StyleDocument};
 
 fn main() {
     let source = "a{color:red}";

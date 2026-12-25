@@ -6,8 +6,8 @@ mod tabindex_no_positive;
 
 use self::support::{native, owner, parity};
 use vize_carton::i18n::{Locale, translator};
-use vize_l0::{Allocator, Span};
-use vize_patina::native::{NativeLintRefusal, NativeSyntaxLint};
+use vize_linter::native::{NativeLintRefusal, NativeSyntaxLint};
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn full_catalog_diagnostic_and_absolute_authored_span_match() {
@@ -43,7 +43,7 @@ fn static_and_typed_static_alt_bindings_match_without_value_parsing() {
         "alt='&quot;日本語&amp;🦀'",
         ":alt",
     ] {
-        let source = vize_l0::cstr!("<template><img {header} /></template>");
+        let source = vize_shared_lib::cstr!("<template><img {header} /></template>");
         assert!(parity(&source, Locale::En).is_empty(), "{header}");
     }
 }
@@ -119,7 +119,7 @@ fn later_unresolved_headers_refuse_even_after_known_alt() {
             },
         ),
     ] {
-        let source = vize_l0::cstr!("<template><img {header} /></template>");
+        let source = vize_shared_lib::cstr!("<template><img {header} /></template>");
         let arena = Allocator::default();
         let original = owner(&arena, &source);
         let lint = NativeSyntaxLint::new(&original).unwrap();

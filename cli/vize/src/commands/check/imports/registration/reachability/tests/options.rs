@@ -54,7 +54,7 @@ fn enabled_javascript_options_preserve_resolution_and_recording_boundaries() {
             for (specifier, expected) in cases {
                 let tail = specifier.strip_prefix("./").unwrap();
                 let absolute = root.join(tail);
-                let aliased = vize_l0::cstr!("@/{tail}");
+                let aliased = vize_shared_lib::cstr!("@/{tail}");
                 for (spelling, retained_alias) in [
                     (specifier, false),
                     (absolute.to_str().unwrap(), false),

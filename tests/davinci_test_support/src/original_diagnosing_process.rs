@@ -88,7 +88,7 @@ pub fn native_process(root: &Path, executable: &Path, role: &[u8]) -> ProcessLif
             .filter_map(Result::ok)
             .filter_map(|entry| entry.file_name().to_str()?.parse::<u32>().ok())
             .filter_map(|pid| {
-                let base = PathBuf::from(vize_l0::cstr!("/proc/{pid}").as_str());
+                let base = PathBuf::from(vize_shared_lib::cstr!("/proc/{pid}").as_str());
                 let stat = std::fs::read_to_string(base.join("stat")).ok()?;
                 let (_, tail) = stat.rsplit_once(") ")?;
                 let mut fields = tail.split_whitespace();
@@ -126,7 +126,7 @@ pub fn native_process(root: &Path, executable: &Path, role: &[u8]) -> ProcessLif
 }
 
 pub fn assert_reaped(life: &ProcessLife) {
-    let path = PathBuf::from(vize_l0::cstr!("/proc/{}/stat", life.pid).as_str());
+    let path = PathBuf::from(vize_shared_lib::cstr!("/proc/{}/stat", life.pid).as_str());
     let deadline = Instant::now() + Duration::from_secs(5);
     loop {
         let Some(stat) = process_stat_observation::observed(std::fs::read_to_string(&path)) else {

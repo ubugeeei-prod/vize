@@ -13,7 +13,7 @@ use oxc_ast::ast::{
 use oxc_parser::ParserReturn;
 use oxc_span::{GetSpan, SourceType};
 use vize_carton::{CompactString, FxHashSet};
-use vize_croquis::script_parser::{ScriptParses, with_shared_program_for_analysis};
+use vize_semantic::script_parser::{ScriptParses, with_shared_program_for_analysis};
 
 pub(super) use namespace_hoist::NamespaceHoistPlan;
 pub(super) use navigation::mapped_binding_range;
@@ -61,7 +61,7 @@ impl ScriptModulePlan {
 
     pub(super) fn module_spans(
         &self,
-        summary: &vize_croquis::Croquis,
+        summary: &vize_semantic::Croquis,
         namespace_hoist: &NamespaceHoistPlan,
     ) -> Vec<(u32, u32)> {
         summary

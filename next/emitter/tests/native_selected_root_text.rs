@@ -2,21 +2,21 @@
 //! The genuine lower Stack and actually merged selected entry retain all providers.
 
 use serde_json::{Value, json};
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
-    container::{Vue, vue::DescriptorOptions},
-    markup::{SelectedTemplateComponent, SurfaceChild, SurfaceParseOptions},
-};
-use vize_l2::lang::js::NativeTemplateOwner;
-use vize_l3::decision::template::build_template_dom_decisions;
-use vize_l4::{
+use vize_compiler_emitter::{
     module::assemble_template,
     runtime::{Runtime, vocabulary},
     targets::dom::emit_template,
     write::{NoLinks, Recorded},
+};
+use vize_ir_l1::{
+    container::{Vue, vue::DescriptorOptions},
+    markup::{SelectedTemplateComponent, SurfaceChild, SurfaceParseOptions},
+};
+use vize_ir_l2::lang::js::NativeTemplateOwner;
+use vize_ir_l3::decision::template::build_template_dom_decisions;
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
 };
 
 #[test]

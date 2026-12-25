@@ -11,7 +11,7 @@ use std::process::{Command, Stdio};
 
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 pub(super) fn hash(bytes: &[u8]) -> String {
     let mut result = String::with_capacity(64);

@@ -3,8 +3,8 @@
 
 use super::{Vue2Access, Vue2Error, Vue2ErrorKind};
 use crate::expr::{EmitError, ResolvedExpressions};
-use vize_l0::{FxHashSet, Span, String, cstr};
-use vize_l2::{artifact::L2Template, expr::ExprRef, op::Op, walk::NodeRef};
+use vize_ir_l2::{artifact::L2Template, expr::ExprRef, op::Op, walk::NodeRef};
+use vize_shared_lib::{FxHashSet, Span, String, cstr};
 
 pub(super) struct Names {
     pub(super) receiver: String,

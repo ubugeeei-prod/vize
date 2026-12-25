@@ -7,10 +7,10 @@ import type * as TypeScript from "typescript";
 import {
   assertCompilerSuccessors,
   type CompilerSuccessorReference,
-} from "../../tools/commands/fixtures/compiler-successors.ts";
+} from "../../.x/commands/fixtures/compiler-successors.ts";
 
 // The CLI owns this declared test parser; keep it out of ambient project discovery.
-const ts = createRequire(new URL("../../npm/cli/package.json", import.meta.url))(
+const ts = createRequire(new URL("../../cli/npm/vize/package.json", import.meta.url))(
   "typescript",
 ) as typeof TypeScript;
 

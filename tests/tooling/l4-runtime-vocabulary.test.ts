@@ -7,10 +7,10 @@ import { pathToFileURL } from "node:url";
 import { vueVaporBrowserRuntime, vueVaporVersion } from "./support/vue-vapor-release.mjs";
 
 const source = fs.readFileSync(
-  new URL("../../davinci/vize_l4/src/runtime/vue.rs", import.meta.url),
+  new URL("../../next/emitter/src/runtime/vue.rs", import.meta.url),
   "utf8",
 );
-const fromUi = createRequire(new URL("../../npm/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
 const fromVue = createRequire(fromUi.resolve("vue/package.json"));
 
 function names(table: string): string[] {

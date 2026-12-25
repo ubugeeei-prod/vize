@@ -23,7 +23,7 @@ import {
 import {
   readWorkspaceInventory,
   verifyWorkspaceExecution,
-} from "../../tools/support/compat/github/rust-workspace-inventory.ts";
+} from "../../.x/support/compat/github/rust-workspace-inventory.ts";
 
 export type { WorkspaceExecution } from "./typechecker.ts";
 type WorkspaceOptions = {
@@ -124,11 +124,12 @@ function selectedBinary(raw: unknown) {
   )["rust-suites"];
   const selected = Object.values(suites).filter(
     (suite) =>
-      suite["package-name"] === "vize_canon" && suite["binary-name"] === "fix_history_diagnostics",
+      suite["package-name"] === "vize_typechecker" &&
+      suite["binary-name"] === "fix_history_diagnostics",
   );
   assert.equal(selected.length, 1, "one genuine listed Canon fixture executable required");
   const suite = selected[0];
-  assert.equal(suite["binary-id"], "vize_canon::fix_history_diagnostics");
+  assert.equal(suite["binary-id"], "vize_typechecker::fix_history_diagnostics");
   assert.equal(typeof suite["binary-path"], "string");
   return {
     id: suite["binary-id"],
@@ -263,7 +264,7 @@ function ts40Captures(repoRoot: string, captureRoot: string) {
     const snapshot = fs.readFileSync(
       path.join(
         repoRoot,
-        `crates/vize_maestro/tests/snapshots/davinci_ts40_projection__davinci_ts40__${fixture.id}__${feature}.snap`,
+        `language_tools/server/tests/snapshots/davinci_ts40_projection__davinci_ts40__${fixture.id}__${feature}.snap`,
       ),
       "utf8",
     );

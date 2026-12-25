@@ -14,7 +14,7 @@ use std::sync::Arc;
 #[cfg(feature = "native")]
 use tower_lsp::lsp_types::{GotoDefinitionResponse, Location};
 #[cfg(feature = "native")]
-use vize_canon::CorsaBridge;
+use vize_typechecker::CorsaBridge;
 
 #[cfg(feature = "native")]
 use super::IdeContext;
@@ -132,7 +132,7 @@ impl TypeDefinitionService {
         bridge: &CorsaBridge,
         document: &VirtualDocument,
         generated_offset: usize,
-        request_path: vize_l0::String,
+        request_path: vize_shared_lib::String,
     ) -> Option<GotoDefinitionResponse> {
         let (line, character) = super::offset_to_position(&document.content, generated_offset);
         let uri = bridge
@@ -162,7 +162,7 @@ mod tests {
     use std::{fs, sync::Arc};
 
     use tower_lsp::lsp_types::{GotoDefinitionResponse, Location, Url};
-    use vize_canon::{CorsaBridge, CorsaBridgeConfig};
+    use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
 
     use super::TypeDefinitionService;
     use crate::{ide::IdeContext, server::ServerState};

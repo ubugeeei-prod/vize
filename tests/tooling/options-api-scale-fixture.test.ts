@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { posix } from "node:path";
 import test from "node:test";
-import { generateOptionsApiScaleFixture } from "../../tools/benchmarks/scripts/options-api-scale-fixture.ts";
+import { generateOptionsApiScaleFixture } from "../../.x/benchmarks/scripts/options-api-scale-fixture.ts";
 
 test("Options API stress inputs are deterministic and cover every requested component and project", () => {
   const options = { sfcs: 1473, features: 60, rows: 4 };

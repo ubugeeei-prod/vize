@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/script/valid_define_options.rs
+source: linter/linter/src/rules/script/valid_define_options.rs
 expression: result.diagnostics
 ---
 [

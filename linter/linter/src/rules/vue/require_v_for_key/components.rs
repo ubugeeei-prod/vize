@@ -1,8 +1,8 @@
 //! Classify repeated native leaves and custom component key ownership.
 
 use crate::markup::{MarkupBindingKind, MarkupElement};
-use vize_l0::is_platform_tag;
-use vize_relief::{ElementNode, ExpressionNode, PropNode};
+use vize_ast::{ElementNode, ExpressionNode, PropNode};
+use vize_shared_lib::is_platform_tag;
 
 pub(in crate::rules::vue) fn markup_element_is_custom_component(
     element: &MarkupElement<'_>,

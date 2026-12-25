@@ -84,7 +84,7 @@ jobs:
           npm view "@vizejs/native@$PUBLIC_VERSION" --json > "$RUNNER_TEMP/event-receipts/npm-native-metadata.json"
       - name: Compare every complete VNode packet to the frozen official oracle
         run: |
-          node tools/support/release/public_native_events/verify.ts \
+          node .x/support/release/public_native_events/verify.ts \
             "$RUNNER_TEMP/public-event-consumer" "$PUBLIC_VERSION" "$PUBLIC_PHASE" \
             "$RUNNER_TEMP/event-receipts/consumer.json" "$RUNNER_TEMP/event-receipts/release-identity.json"
       - name: Preserve full evidence even on failure
@@ -94,8 +94,8 @@ jobs:
           name: public-native-events-${{ inputs.version }}-${{ inputs.phase }}
           path: |
             ${{ runner.temp }}/event-receipts/
-            tools/support/release/public_native_events/official-vue-3.5.44-prefix-identifiers-reference.json.txt
-            tools/support/release/public_native_events/historical-public-0.599.0.json.txt
+            .x/support/release/public_native_events/official-vue-3.5.44-prefix-identifiers-reference.json.txt
+            .x/support/release/public_native_events/historical-public-0.599.0.json.txt
           if-no-files-found: error
           retention-days: 30
   public-release-contracts:
@@ -127,9 +127,9 @@ jobs:
           assert.equal(valid, true, "an exact public version and matching immutable candidate are required");
           NODE
       - name: Install exact public packages in an independent fresh consumer
-        run: node tools/support/release/public_release_contracts/bootstrap.ts "$RUNNER_TEMP/public-release-consumer" "$PUBLIC_VERSION" "$RUNNER_TEMP/public-release-proof"
+        run: node .x/support/release/public_release_contracts/bootstrap.ts "$RUNNER_TEMP/public-release-consumer" "$PUBLIC_VERSION" "$RUNNER_TEMP/public-release-proof"
       - name: Verify complete packets, runtime controls, and native public custody
-        run: node tools/support/release/public_release_contracts/run.ts "$RUNNER_TEMP/public-release-consumer" "$PUBLIC_VERSION" "$RUNNER_TEMP/public-release-proof" "$PUBLIC_CANDIDATE"
+        run: node .x/support/release/public_release_contracts/run.ts "$RUNNER_TEMP/public-release-consumer" "$PUBLIC_VERSION" "$RUNNER_TEMP/public-release-proof" "$PUBLIC_CANDIDATE"
       - name: Preserve complete consumer evidence
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
@@ -176,7 +176,7 @@ jobs:
           NODE
       - name: Qualify fresh public custom properties and authored directive ownership
         run: |
-          node tools/support/release/public_custom_properties/verify.ts \
+          node .x/support/release/public_custom_properties/verify.ts \
             "$PUBLIC_VERSION" "$RUNNER_TEMP/public-custom-properties-consumer" \
             "$RUNNER_TEMP/cpp-release-identity.json"
       - name: Preserve complete public packets and immutable original witnesses
@@ -195,4 +195,4 @@ jobs:
             ${{ runner.temp }}/public-custom-properties-consumer/*.status
             ${{ runner.temp }}/public-custom-properties-consumer/*.txt
             ${{ runner.temp }}/public-custom-properties-consumer/src/
-            tools/support/release/public_custom_properties/
+            .x/support/release/public_custom_properties/

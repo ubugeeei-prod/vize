@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_vapor/tests/vapor_custom_directive_parity.rs
+source: compiler/vapor/tests/vapor_custom_directive_parity.rs
 expression: parent.code
 ---
 import { createDynamicComponent as _createDynamicComponent, resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives } from 'vue';

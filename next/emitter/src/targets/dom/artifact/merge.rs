@@ -9,9 +9,9 @@ mod args;
 use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::{Span, String};
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{Attribute, BindOp, BindingOp, ModelOp, OnOp};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{Attribute, BindOp, BindingOp, ModelOp, OnOp};
+use vize_shared_lib::{Span, String};
 
 use super::EmitCx;
 use super::EmitError;

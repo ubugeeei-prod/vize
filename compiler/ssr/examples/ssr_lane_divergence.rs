@@ -10,8 +10,8 @@
 
 use std::process::ExitCode;
 
-use vize_atelier_sfc::ssr_differential::compare_production;
-use vize_atelier_ssr::differential::on_both_lanes;
+use vize_compiler_sfc::ssr_differential::compare_production;
+use vize_compiler_ssr::differential::on_both_lanes;
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args().skip(1).collect();

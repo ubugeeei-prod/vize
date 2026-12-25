@@ -6,7 +6,7 @@ export const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)
 
 /** Returns the TypeScript entry point of a release or publishing command. */
 export function releaseCommandPath(name: string): string {
-  return path.join(repoRoot, "tools", "support", "release", name, "main.ts");
+  return path.join(repoRoot, ".x", "support", "release", name, "main.ts");
 }
 
 /** Runs a release command with the current Node.js runtime and collects its output. */

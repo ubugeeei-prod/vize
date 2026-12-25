@@ -13,7 +13,7 @@
 
 **Steps:**
 
-- [ ] `crates/vize_canon/src/projection/reuse.rs`; retire `VirtualTsCacheKey`'s whole-block hashes in favor of block keys
+- [ ] `typechecker/typechecker/src/projection/reuse.rs`; retire `VirtualTsCacheKey`'s whole-block hashes in favor of block keys
 
 **Acceptance:** a template-only edit reuses every script segment (cache-hit assert, the TS-46 pattern) and the projection's diagnostics equal a from-scratch run (TS-42); TS-40 unchanged.
 
@@ -54,8 +54,8 @@
 
 **Steps:**
 
-- [x] `node tools/commands/davinci/incremental-equivalence.ts` with committed edit scripts _(six scripts under `incremental-equivalence/scripts/`; the harness is `vize_incremental::equivalence`)_
-- [x] `.github/workflows/07-incremental.yml` required on PRs touching `crates/vize_incremental/` _(the `incremental-equivalence` job; its shape is pinned by `davinci-incremental-workflow.test.ts`)_
+- [x] `node .x/commands/next/incremental-equivalence.ts` with committed edit scripts _(six scripts under `incremental-equivalence/scripts/`; the harness is `vize_incremental::equivalence`)_
+- [x] `.github/workflows/07-incremental.yml` required on PRs touching `shared/incremental/` _(the `incremental-equivalence` job; its shape is pinned by `davinci-incremental-workflow.test.ts`)_
 
 **Acceptance:** TS-42 green with scope proof (edits applied and artifacts compared are counted; a zero-comparison run fails); a seeded stale-cache bug is caught.
 
@@ -75,7 +75,7 @@
 
 **Steps:**
 
-- [x] `davinci/vize_l1_to_l2/src/partial.rs` exposes the kept fragments to the fact manager
+- [x] `next/l1_to_l2/src/partial.rs` exposes the kept fragments to the fact manager
 - [x] TS-47 scenarios in `tests/tooling/lsp-broken-file*`: hover and completion in a file with a parse error elsewhere
 
 **Acceptance:** TS-47 scenarios exact; no diagnostic regression on the well-formed fixtures (TS-9).
@@ -96,7 +96,7 @@
 
 **Steps:**
 
-- [x] `rust-script tools/commands/davinci/resource-budgets.rs --measure` and `--check`
+- [x] `rust-script .x/commands/next/resource-budgets.rs --measure` and `--check`
 - [x] `tests/tooling/davinci-resource-budgets.test.ts` rejects a number without methodology and a loosened number
 
 **Acceptance:** the section populated with numbers, not adjectives; the checker proven to fail on an injected loosening; results reproducible from the recorded command.
@@ -156,7 +156,7 @@
 
 **Steps:**
 
-- [x] `crates/vize_vitrine/src/napi/plugin_sdk/plugin_cache.rs` keyed by P5-1b manifests
+- [x] `ffi/ffi/src/napi/plugin_sdk/plugin_cache.rs` keyed by P5-1b manifests
 
 **Acceptance:** TS-51 pre-check — deterministic across runs and content-key cached, with the plugin version and declared demands in the key.
 

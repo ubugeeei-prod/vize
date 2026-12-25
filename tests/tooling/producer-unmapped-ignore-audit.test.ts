@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { authoredDirectives } from "../../tools/support/compat/content-mapper/producer-unmapped-ignores.ts";
+import { authoredDirectives } from "../../.x/support/compat/content-mapper/producer-unmapped-ignores.ts";
 
 const text = "ab cd";
 const mappings = [[0, 2, 0, 2, 1, 0]];

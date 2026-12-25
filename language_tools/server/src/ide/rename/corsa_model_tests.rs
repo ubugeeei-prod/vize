@@ -8,7 +8,7 @@ use std::fs;
 use std::sync::Arc;
 
 use tower_lsp::lsp_types::{PrepareRenameResponse, Range, Url, WorkspaceEdit};
-use vize_canon::{CorsaBridge, CorsaBridgeConfig};
+use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
 
 use super::RenameService;
 use crate::ide::IdeContext;

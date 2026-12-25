@@ -5,7 +5,7 @@ mod davinci_production_perf {
     pub mod attribution;
     pub mod corpus;
     pub mod measure;
-    pub use vize_atelier_sfc::dom_differential::shapes;
+    pub use vize_compiler_sfc::dom_differential::shapes;
 }
 
 use davinci_production_perf::{attribution, corpus, measure, shapes::Shape};
@@ -18,8 +18,8 @@ static GLOBAL_ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 #[global_allocator]
 #[cfg(feature = "davinci-production-profile")]
-static GLOBAL_ALLOCATOR: vize_l0::profiler::ProfilingAllocator<mimalloc::MiMalloc> =
-    vize_l0::profiler::ProfilingAllocator::from_allocator(mimalloc::MiMalloc);
+static GLOBAL_ALLOCATOR: vize_shared_lib::profiler::ProfilingAllocator<mimalloc::MiMalloc> =
+    vize_shared_lib::profiler::ProfilingAllocator::from_allocator(mimalloc::MiMalloc);
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");

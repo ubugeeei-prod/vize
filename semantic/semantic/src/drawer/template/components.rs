@@ -5,8 +5,8 @@
 
 use crate::croquis::{ComponentUsage, EventListener, PassedProp, SlotUsage, SpreadProp};
 use crate::drawer::helpers::extract_retained_slot_prop_bindings;
+use vize_ast::{ElementNode, ExpressionNode, PropNode, SimpleExpressionNode, TemplateChildNode};
 use vize_carton::{CompactString, SmallVec, String, cstr};
-use vize_relief::{ElementNode, ExpressionNode, PropNode, SimpleExpressionNode, TemplateChildNode};
 
 use super::super::Drawer;
 use super::slot_names::slot_argument_name;
@@ -235,7 +235,7 @@ fn directive_argument(arg: &ExpressionNode<'_>, source: &str) -> (CompactString,
     }
 }
 
-fn push_slot_usage(usage: &mut ComponentUsage, dir: &vize_relief::DirectiveNode<'_>, source: &str) {
+fn push_slot_usage(usage: &mut ComponentUsage, dir: &vize_ast::DirectiveNode<'_>, source: &str) {
     let (name, name_is_static) = slot_argument_name(dir.arg.as_ref(), source);
     let scope_vars = dir
         .exp

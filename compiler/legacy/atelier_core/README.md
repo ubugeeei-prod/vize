@@ -28,9 +28,9 @@ DOM, Vapor, and SSR compilers.
 
 ## Related Crates
 
-- `vize_armature` parses templates
-- `vize_atelier_dom`, `vize_atelier_vapor`, and `vize_atelier_ssr` provide platform-specific backends
-- `vize_atelier_sfc` orchestrates full `.vue` compilation on top of these building blocks
+- `vize_parser` parses templates
+- `vize_compiler_vdom`, `vize_compiler_vapor`, and `vize_compiler_ssr` provide platform-specific backends
+- `vize_compiler_sfc` orchestrates full `.vue` compilation on top of these building blocks
 
 ## License
 

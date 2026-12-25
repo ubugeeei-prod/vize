@@ -15,8 +15,8 @@ use oxc_ast::ast::{Expression, FormalParameters, Program};
 use oxc_ast_visit::Visit;
 use oxc_span::GetSpan;
 use visitor::CoreVisitor;
-use vize_l1::markup::entity::EntityContext;
-use vize_relief::{DirectiveNode, ExpressionNode, SimpleExpressionNode};
+use vize_ast::{DirectiveNode, ExpressionNode, SimpleExpressionNode};
+use vize_ir_l1::markup::entity::EntityContext;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum CoreKind {
@@ -203,7 +203,7 @@ pub(super) fn check_sfc_styles(ctx: &mut LintContext<'_>, kind: CoreKind) {
         let Some(source) = full_source.get(start..end) else {
             continue;
         };
-        let span = vize_l0::Span::new(start as u32, end as u32);
+        let span = vize_shared_lib::Span::new(start as u32, end as u32);
         let Some(origin) = Origin::new(ctx.source, source, span, EntityContext::Text) else {
             continue;
         };

@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { chromium, type Page } from "playwright";
 import { PNG } from "pngjs";
 import { createServer } from "vite";
-import vize from "../../vite/src/index.ts";
+import vize from "../../../../builders/vite/src/index.ts";
 import { musea } from "./plugin/index.ts";
 import type { VrtSummary } from "./vrt/types.ts";
 import type { MuseaVrtOptions } from "./types/plugin.ts";

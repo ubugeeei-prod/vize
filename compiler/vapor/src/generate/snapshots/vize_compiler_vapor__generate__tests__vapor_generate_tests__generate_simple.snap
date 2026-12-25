@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_vapor/src/generate/tests.rs
+source: compiler/vapor/src/generate/tests.rs
 assertion_line: 20
 expression: result.code.as_str()
 ---

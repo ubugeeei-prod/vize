@@ -1,5 +1,6 @@
 use super::support::*;
-use vize_patina::{
+use vize_ast::ElementNode;
+use vize_linter::{
     HelpLevel, LintContext, Linter, Rule, RuleMeta, RuleRegistry, Severity,
     native::template::NativeTemplateLintRefusal as Refusal,
     rules::{
@@ -7,7 +8,6 @@ use vize_patina::{
         vue::ComponentFileNameCasing,
     },
 };
-use vize_relief::ElementNode;
 
 #[test]
 fn disabled_precedence_and_per_rule_severity_override_keep_full_metadata() {
@@ -61,8 +61,8 @@ fn disabled_precedence_and_per_rule_severity_override_keep_full_metadata() {
 #[test]
 fn empty_or_disabled_callback_sets_keep_static_only_not_inferred_binding_absence() {
     for configured in [
-        linter(false, vize_patina::Locale::En, HelpLevel::Full).with_enabled_rules(Some(vec![])),
-        linter(false, vize_patina::Locale::En, HelpLevel::Full)
+        linter(false, vize_linter::Locale::En, HelpLevel::Full).with_enabled_rules(Some(vec![])),
+        linter(false, vize_linter::Locale::En, HelpLevel::Full)
             .with_disabled_rules(vec![AUTO.into(), KEY.into()]),
     ] {
         pair(
@@ -99,7 +99,7 @@ fn actual_static_only_filename_instance_intersection_preserves_root_and_binding_
             source,
             expected(vec![finding(
                 AUTO,
-                vize_patina::Locale::En,
+                vize_linter::Locale::En,
                 HelpLevel::Full,
                 span(source, ":autofocus='opaque'"),
                 Severity::Warning,
@@ -117,7 +117,7 @@ fn actual_static_only_filename_instance_intersection_preserves_root_and_binding_
             source,
             expected(vec![finding(
                 AUTO,
-                vize_patina::Locale::En,
+                vize_linter::Locale::En,
                 HelpLevel::Full,
                 span(source, "autofocus"),
                 Severity::Warning,

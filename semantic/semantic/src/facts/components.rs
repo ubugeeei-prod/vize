@@ -9,8 +9,10 @@
 //! The cross-file render tree is a later group.
 
 use vize_carton::CompactString;
-use vize_l0::analysis::{Analysis, AnalysisProducer, AnalysisTable, AnalysisView, Demand, ids};
-use vize_l0::pass::AnalysisId;
+use vize_shared_lib::analysis::{
+    Analysis, AnalysisProducer, AnalysisTable, AnalysisView, Demand, ids,
+};
+use vize_shared_lib::pass::AnalysisId;
 
 use crate::Croquis;
 use crate::croquis::ComponentRegistration;
@@ -312,8 +314,8 @@ mod tests {
     use super::ComponentUsages;
     use crate::drawer::{Drawer, DrawerOptions};
     use crate::facts::{Analysis, AnalysisConsumer, CroquisFacts, Demand};
-    use vize_armature::parse;
     use vize_carton::Allocator;
+    use vize_parser::parse;
 
     struct Reader;
     impl AnalysisConsumer for Reader {

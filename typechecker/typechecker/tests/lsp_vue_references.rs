@@ -1,5 +1,5 @@
 #![expect(clippy::string_slice, reason = "tests assert by panicking")]
-use vize_canon::{
+use vize_typechecker::{
     CorsaBridge, CorsaBridgeConfig, ImportRewriter, batch::generate_vue_document_virtual_ts,
     virtual_ts::VirtualTsOptions,
 };

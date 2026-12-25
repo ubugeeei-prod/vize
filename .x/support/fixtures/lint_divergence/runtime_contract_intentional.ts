@@ -3,7 +3,7 @@ import { type Finding, node, nodes, offset, scriptAt, setupScript, statements } 
 
 // The native prefer-use-template-ref rule's supported factory import policy;
 // foreign wrappers and project aliases deliberately remain unsupported. See
-// crates/vize_patina/src/rules/script/prefer_use_template_ref/binding_tests.rs.
+// linter/linter/src/rules/script/prefer_use_template_ref/binding_tests.rs.
 const canonicalModules = new Set([
   "vue",
   "@vue/composition-api",

@@ -46,7 +46,7 @@ runs {
     new Dynamic {
       name = "Install dependencies"
       shell = "bash"
-      run = "vp install --frozen-lockfile --prefer-offline --filter './npm/native...' --filter './npm/fresco-native...'"
+      run = "vp install --frozen-lockfile --prefer-offline --filter './ffi/node...' --filter './tui/native...'"
     }
     new Dynamic {
       name = "Select the Windows target SDK"
@@ -117,7 +117,7 @@ runs {
     new Dynamic {
       name = "Clean native build outputs"
       shell = "bash"
-      run = "node tools/support/github/clean-node-binaries.ts npm/native npm/fresco-native"
+      run = "node .x/support/github/clean-node-binaries.ts ffi/node tui/native"
     }
     new Dynamic {
       name = "Build vize-native"
@@ -135,11 +135,11 @@ runs {
       name = "Collect vize-native artifact"
       `if` = "inputs.part != 'cli'"
       shell = "bash"
-      run = "node tools/support/github/collect-native-artifacts.ts npm/native .artifacts/vize-native vize-native"
+      run = "node .x/support/github/collect-native-artifacts.ts ffi/node .artifacts/vize-native vize-native"
     }
     // The platform package also ships the `vize` executable, so TypeScript
     // hosts start the content mapper without Node. Same target, glibc floor
-    // and Vize features as the addon above (tools/support/github/native-cli.ts).
+    // and Vize features as the addon above (.x/support/github/native-cli.ts).
     new Dynamic {
       name = "Build the platform package's vize executable"
       `if` = "inputs.part != 'addon'"
@@ -183,7 +183,7 @@ runs {
       name = "Collect fresco-native artifact"
       `if` = "inputs.part != 'cli'"
       shell = "bash"
-      run = "node tools/support/github/collect-native-artifacts.ts npm/fresco-native .artifacts/fresco-native fresco-native"
+      run = "node .x/support/github/collect-native-artifacts.ts tui/native .artifacts/fresco-native fresco-native"
     }
     new Dynamic {
       name = "Upload fresco-native artifact"

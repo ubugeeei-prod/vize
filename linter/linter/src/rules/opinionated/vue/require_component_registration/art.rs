@@ -1,8 +1,8 @@
 //! Art registration from the genuine shared descriptor/script summary.
 
 use crate::context::LintContext;
-use vize_croquis::{Croquis, ScopeKind};
-use vize_l0::{SourceRoot, String, ToCompactString};
+use vize_semantic::{Croquis, ScopeKind};
+use vize_shared_lib::{SourceRoot, String, ToCompactString};
 
 pub(super) fn is_context(context: &LintContext<'_>) -> bool {
     context.filename.ends_with(".art.vue")
@@ -80,6 +80,6 @@ pub(super) fn is_target(context: &LintContext<'_>, tag: &str) -> bool {
         .next()
         .unwrap_or(without_query);
     let stem = basename.rsplit_once('.').map_or(basename, |(stem, _)| stem);
-    let binding = vize_croquis::naming::to_pascal_case(stem);
+    let binding = vize_semantic::naming::to_pascal_case(stem);
     super::component_name_matches(tag, binding.as_str())
 }

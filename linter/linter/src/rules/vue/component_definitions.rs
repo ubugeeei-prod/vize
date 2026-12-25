@@ -20,7 +20,7 @@ use oxc_ast_visit::{
 };
 use oxc_parser::ParserReturn;
 use oxc_span::Span;
-use vize_atelier_sfc::SfcScriptBlock;
+use vize_compiler_sfc::SfcScriptBlock;
 
 /// What a scan reports. Offsets are SFC byte offsets of the name literal,
 /// quotes included.

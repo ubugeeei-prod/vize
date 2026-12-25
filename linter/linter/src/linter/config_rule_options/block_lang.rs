@@ -1,7 +1,7 @@
 //! Apply `vue/block-lang` options by replacing the registered rule.
 
 use super::super::config::Linter;
-use vize_l0::config::BlockLangOptions;
+use vize_shared_lib::config::BlockLangOptions;
 
 pub(super) fn apply(mut linter: Linter, options: &BlockLangOptions) -> Linter {
     linter

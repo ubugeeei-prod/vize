@@ -1,7 +1,7 @@
 //! `--report-unused-disable-directives` for template comments, matching
 //! eslint-plugin-vue's `vue/comment-directive` option.
 
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use crate::Linter;
 use crate::context::LintContext;

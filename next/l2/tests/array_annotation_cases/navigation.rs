@@ -1,6 +1,6 @@
 use super::{Allocator, InitializerKind, Namespace, Parser, SourceRoot, SourceType, lower};
 use oxc_ast::ast::{Statement, TSType};
-use vize_l2::query::Model;
+use vize_ir_l2::query::Model;
 
 #[test]
 fn original_array_nodes_keep_authored_declarations_and_value_navigation() {

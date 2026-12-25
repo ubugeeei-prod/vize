@@ -5,17 +5,17 @@
   "historicalFix": "92adfb692",
   "original": {
     "input": {
-      "path": "crates/vize_atelier_sfc/tests/fixtures/fix-history/dual-script-inline-type-only-imports.input.txt",
+      "path": "compiler/sfc/tests/fixtures/fix-history/dual-script-inline-type-only-imports.input.txt",
       "gitBlob": "92e10c4411502a796d46c528985c8ad9e086be64",
       "sha256": "65e5e9f66c9233584dc6998ab21548cca17615784f3c116af4395c872aaa0709"
     },
     "options": {
-      "path": "crates/vize_atelier_sfc/tests/fixtures/fix-history/dual-script-inline-type-only-imports.options.json",
-      "gitBlob": "07b6a946b9420ed40aca54a49a4f666519110f97",
-      "sha256": "d997c0356cc59ba01063744b99fe7ecaeede27fb5d94a703300a47c0f6123403"
+      "path": "compiler/sfc/tests/fixtures/fix-history/dual-script-inline-type-only-imports.options.json",
+      "gitBlob": "1abc8b44b232603ed42367bd7010aa69e80104a3",
+      "sha256": "183101d534e836f0f90b4f31948c95195a952e04666aa72f90f16c36e1c947f0"
     },
     "completeResult": {
-      "path": "crates/vize_atelier_sfc/tests/fixtures/fix-history/dual-script-inline-type-only-imports.expected.json",
+      "path": "compiler/sfc/tests/fixtures/fix-history/dual-script-inline-type-only-imports.expected.json",
       "gitBlob": "60f002af8c9b73de3f592d76acd29168ea509fe8",
       "sha256": "089a7afd83b8e69b95867d2fdd2c23785a06a5856ffe1a12608d4d4adff03478"
     }
@@ -28,7 +28,7 @@
     "job": 122380613060,
     "conclusion": "success",
     "case": "compiler_fix_history::dual_script_type_imports_keep_complete_module_result",
-    "wholeResult": "crates/vize_atelier_sfc/tests/fixtures/fix-history/dual-script-inline-type-only-imports.expected.json",
+    "wholeResult": "compiler/sfc/tests/fixtures/fix-history/dual-script-inline-type-only-imports.expected.json",
     "rawLog": {
       "bytes": 1591121,
       "sha256": "82dc14ef1827b69bbda51b2b0d05e995184a458477a15b90fdb7fcdd721c97c3"
@@ -42,7 +42,7 @@
     "job": 122398111344,
     "conclusion": "failure against original binding metadata",
     "wholeResult": {
-      "path": "crates/vize_atelier_sfc/tests/fixtures/fix-history/dual-script-import-bindings-10903.expected.json",
+      "path": "compiler/sfc/tests/fixtures/fix-history/dual-script-import-bindings-10903.expected.json",
       "sha256": "856c0adaf0ae01447d3dcedce0a52f515fac782dc78d7accbca25df682480955"
     },
     "rawLog": {
@@ -71,9 +71,9 @@
     "recipe": "d62a46c8372daae654edccd99f662dac3725124a",
     "fixtureSource": "01775187e97a99382367b7c833b825749185eaae",
     "packet": {
-      "path": "crates/vize_atelier_sfc/tests/fixtures/fix-history/dual-script-import-bindings-10903.official.json.txt",
-      "sha256": "24505afd85164c33f069f2f69c2682580d7df84eefabbab09adfaef85a65c490",
-      "bytes": 49349
+      "path": "compiler/sfc/tests/fixtures/fix-history/dual-script-import-bindings-10903.official.json.txt",
+      "sha256": "7a2afded73368d29420f319e5fd4035b35c049a8b37dce9ad67de088bcd4b6d1",
+      "bytes": 49320
     },
     "dependencyLockArtifact": {
       "id": 12773925777,

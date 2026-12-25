@@ -7,7 +7,7 @@ use super::super::{
     context::CodegenContext,
     expression::{generate_event_handler, is_member_handler},
 };
-use vize_l0::{FxHashSet, String, ToCompactString, camelized_handler_key};
+use vize_shared_lib::{FxHashSet, String, ToCompactString, camelized_handler_key};
 
 /// Compute the prop key for a static v-on event, mirroring Vue's
 /// `transforms/vOn.ts` casing rules.

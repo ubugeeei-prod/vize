@@ -4,16 +4,16 @@
 //! document. Mappings are SFC-absolute or fragment-absolute. Nothing here
 //! calls `parse_sfc`.
 
-use vize_atelier_sfc::SfcDescriptor;
-use vize_atelier_sfc::croquis::{
+use vize_ast::RootNode;
+use vize_compiler_sfc::SfcDescriptor;
+use vize_compiler_sfc::croquis::{
     SfcCroquisOptions, analyze_sfc_descriptor_with_context, analyze_sfc_descriptor_with_occurrences,
 };
-use vize_canon::virtual_ts::{
+use vize_semantic::{Analyzer, AnalyzerOptions, drawer::TemplateSemanticReuse};
+use vize_shared_lib::cstr;
+use vize_typechecker::virtual_ts::{
     GenericParameters, VirtualTsOptions, generate_virtual_ts_with_generic,
 };
-use vize_croquis::{Analyzer, AnalyzerOptions, drawer::TemplateSemanticReuse};
-use vize_l0::cstr;
-use vize_relief::RootNode;
 
 use super::super::{VirtualDocument, VirtualLanguage};
 

@@ -4,7 +4,7 @@ use super::{
     IgnoredAliases, META, authored_element_is_empty, authored_identifier_reference_present,
 };
 use crate::context::LintContext;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 pub(super) fn report_unparenthesized_v_for(ctx: &mut LintContext<'_>, rule: &impl IgnoredAliases) {
     let source = ctx.source;

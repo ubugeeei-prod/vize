@@ -3,7 +3,7 @@
   "id": "lsp/regression/pug-multiline-attributes-8908",
   "provenance": {
     "fixCommit": "2c4b8275af5548cf9e29ec377cc4afc4211f56f9",
-    "witnessPath": "crates/vize_maestro/src/ide/pug.rs",
+    "witnessPath": "language_tools/server/src/ide/pug.rs",
     "witnessTest": "reads_multiline_attribute_lists; template_component_prop_completion_resolves_multiline_pug_props; pug_multiline_directive_values_resolve_like_html_attributes; script_binding_references_reach_pug_attribute_values",
     "inputOrigin": "minimal authored Pug reproduction from issue 8908",
     "contractOrigin": "focused Maestro regressions validate completion, definition, hover, references, and rename; this differential row pins the authored SFC bytes"

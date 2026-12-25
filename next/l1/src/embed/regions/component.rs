@@ -2,7 +2,7 @@
 use alloc::vec::Vec;
 use oxc_ast::ast::{JSXAttributeItem, JSXAttributeValue, JSXElementName, JSXOpeningElement};
 use oxc_span::GetSpan;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 /// Borrowed through the same module surface that owns the original parse.
 /// Only simple callable names without explicit type arguments have entries.

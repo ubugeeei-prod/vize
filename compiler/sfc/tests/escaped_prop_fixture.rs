@@ -1,9 +1,9 @@
 //! Complete emitted result for the differential escaped-prop-string input.
 
 use davinci_test_support::golden_capture::capture_golden;
-use vize_atelier_dom::DomCompilerOptions;
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
-use vize_l0::{String, cstr};
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_compiler_vdom::DomCompilerOptions;
+use vize_shared_lib::{String, cstr};
 
 const INPUT: &str = include_str!(
     "../../../tests/_fixtures/differential/compiler/escaped-prop-string-keys/Layout.vue.txt"

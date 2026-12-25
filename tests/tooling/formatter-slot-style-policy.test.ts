@@ -11,7 +11,7 @@ import {
 } from "../differential/lsp-formatter-slot-policy.ts";
 import { inspectLspObservation } from "../differential/lsp-report.ts";
 import { referenceObservation, rewriteFrames } from "./support/lsp/differential-reference.ts";
-import { asRecord } from "../../tools/support/json-value.ts";
+import { asRecord } from "../../.x/support/json-value.ts";
 
 const root = new URL("../../", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root));
@@ -31,7 +31,7 @@ test("slot policy retains the original configured SFC and labels its new whole f
   assert.equal(source.originalProducer, "699c512b2e8df3c69c2b3f957549a2287a33f372");
   assert.equal(source.originalSha256, createHash("sha256").update(original).digest("hex"));
   // This is the unchanged authored option consumer, not a fabricated issue report.
-  const consumer = read("crates/vize/tests/lint_rule_options_casing_cli.rs").toString();
+  const consumer = read("cli/vize/tests/lint_rule_options_casing_cli.rs").toString();
   const body = consumer
     .split("fn lint_rule_options_configure_v_slot_style_by_position()")[1]!
     .split("#[test]")[0]!;

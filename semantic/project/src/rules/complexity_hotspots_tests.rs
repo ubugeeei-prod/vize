@@ -8,9 +8,9 @@ use crate::analyzer::CrossFileResult;
 use crate::diagnostics::DiagnosticSeverity;
 use crate::registry::ModuleRegistry;
 use vize_carton::{CompactString, FxHashSet, smallvec};
-use vize_croquis::analysis::{ComponentUsage, PassedProp, SlotUsage};
-use vize_croquis::reactivity::ReactiveKind;
-use vize_croquis::{Croquis, EffectGraphSummary, ScopeId};
+use vize_semantic::analysis::{ComponentUsage, PassedProp, SlotUsage};
+use vize_semantic::reactivity::ReactiveKind;
+use vize_semantic::{Croquis, EffectGraphSummary, ScopeId};
 
 #[test]
 fn ranks_hotspots_with_dimension_inputs_and_json_shape() {

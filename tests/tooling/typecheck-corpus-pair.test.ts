@@ -18,18 +18,18 @@ import {
   splitHostOutput,
   statValue,
   summarizeProbe,
-} from "../../tools/benchmarks/scripts/typecheck-corpus-pair-parse.ts";
+} from "../../.x/benchmarks/scripts/typecheck-corpus-pair-parse.ts";
 
 import {
   diffBatchMapper,
   renderBatchDiff,
-} from "../../tools/benchmarks/scripts/typecheck-corpus-pair-batch.ts";
+} from "../../.x/benchmarks/scripts/typecheck-corpus-pair-batch.ts";
 import {
   hostArgs,
   PAIR_HOST_ARGS,
   PAIR_HOSTS,
-} from "../../tools/benchmarks/scripts/typecheck-corpus-pair-host.ts";
-import { MAPPER_HOSTS } from "../../tools/benchmarks/scripts/typecheck-mapper-hosts.ts";
+} from "../../.x/benchmarks/scripts/typecheck-corpus-pair-host.ts";
+import { MAPPER_HOSTS } from "../../.x/benchmarks/scripts/typecheck-mapper-hosts.ts";
 import { root } from "./support/github-workflows.ts";
 
 function scratch(t: TestContext): string {
@@ -311,7 +311,7 @@ void test("the byte probe forwards the mapper's bytes unchanged and records each
   const probe = spawnSync(
     process.execPath,
     [
-      join(root, "tools/benchmarks/scripts/content-mapper-byte-probe.ts"),
+      join(root, ".x/benchmarks/scripts/content-mapper-byte-probe.ts"),
       mapperDir,
       "--",
       process.execPath,
@@ -363,7 +363,7 @@ void test("the byte probe forwards the mapper's bytes unchanged and records each
   );
   const missing = spawnSync(
     process.execPath,
-    [join(root, "tools/benchmarks/scripts/content-mapper-byte-probe.ts"), mapperDir, "--", "node"],
+    [join(root, ".x/benchmarks/scripts/content-mapper-byte-probe.ts"), mapperDir, "--", "node"],
     { cwd: dir, input, env: { ...process.env, VIZE_MAPPER_PROBE_RECORD: "" } },
   );
   assert.equal(missing.status, 2);

@@ -38,7 +38,7 @@ const renderer = Vue.createRenderer<HostNode, HostNode>({
 });
 
 const inputs = new URL(
-  "../../../../tests/_fixtures/differential/compiler/directive-text-update-14811/",
+  "../../../tests/_fixtures/differential/compiler/directive-text-update-14811/",
   import.meta.url,
 );
 const cases = JSON.parse(readFileSync(new URL("runtime-inputs.json", inputs), "utf8")) as {

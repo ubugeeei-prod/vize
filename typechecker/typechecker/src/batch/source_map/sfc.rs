@@ -26,7 +26,7 @@ impl SfcBlockRange {
 /// position's block type.
 #[derive(Debug, Default)]
 pub struct SfcSourceMap {
-    /// Span links and semantic links emitted by `vize_canon::virtual_ts`.
+    /// Span links and semantic links emitted by `vize_typechecker::virtual_ts`.
     projection: ProjectionMapping,
     /// Coarse block ranges used to recover the SFC block type.
     blocks: Vec<SfcBlockRange>,

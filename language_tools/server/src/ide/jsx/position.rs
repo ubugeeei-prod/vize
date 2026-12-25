@@ -13,7 +13,7 @@
 //! back through the importer rewrite, then through the original JSX lowering.
 
 use super::virtual_ts::JsxVirtualTs;
-use vize_canon::virtual_ts::VizeMapping;
+use vize_typechecker::virtual_ts::VizeMapping;
 
 /// LSP range parts: `(start_line, end_line, start_character, end_character)`.
 pub(super) type LspRangeParts = (u32, u32, u32, u32);
@@ -155,12 +155,15 @@ fn generated_offset_to_source(
     prefer_end: bool,
 ) -> usize {
     if prefer_end {
-        vize_canon::virtual_ts::mapping::map_generated_end_offset_to_source(
+        vize_typechecker::virtual_ts::mapping::map_generated_end_offset_to_source(
             mapping,
             generated_offset,
         )
     } else {
-        vize_canon::virtual_ts::mapping::map_generated_offset_to_source(mapping, generated_offset)
+        vize_typechecker::virtual_ts::mapping::map_generated_offset_to_source(
+            mapping,
+            generated_offset,
+        )
     }
 }
 
@@ -230,8 +233,8 @@ pub(super) fn source_offset_to_position(source: &str, offset: usize) -> (u32, u3
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vize_atelier_jsx::JsxLang;
-    use vize_canon::virtual_ts::VizeSubSpan;
+    use vize_compiler_jsx::JsxLang;
+    use vize_typechecker::virtual_ts::VizeSubSpan;
 
     fn round_trip(source: &str, marker: &str) {
         let generated = super::super::virtual_ts::generate_jsx_virtual_ts(source, JsxLang::Tsx)

@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/checks/full-qualification.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/checks/full-qualification.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Full qualification
 on:
   workflow_call:
@@ -81,7 +81,7 @@ jobs:
         # Independent of the UI package check above; it only needs the native
         # binding that step built, so a UI failure must not hide this result.
         if: ${{ !cancelled() }}
-        run: vp run --filter './npm/compose/core' check:conformance
+        run: vp run --filter './ui/compose/core' check:conformance
       - name: Build JS packages
         run: vp run --workspace-root build:packages
       - name: Stage shared JS build artifacts
@@ -111,7 +111,7 @@ jobs:
         uses: ./.github/actions/test-js-packages-with-history
         with: { partition: "${{ matrix.group }}" }
       - name: Test the oldest and newest pinned Bun hosts
-        if: ${{ !cancelled() && matrix.group == 'builders' && hashFiles('npm/native/*.node') != '' }}
+        if: ${{ !cancelled() && matrix.group == 'builders' && hashFiles('ffi/node/*.node') != '' }}
         uses: ./.github/actions/test-bun-host
   full-js-original-project:
     runs-on: blacksmith-32vcpu-ubuntu-2404
@@ -138,7 +138,7 @@ jobs:
           { version: 1.8.0, node-version-file: "package.json", cache: false, run-install: false }
       - name: Require every full JS partition to succeed
         env: { NEEDS_JSON: "${{ toJSON(needs) }}" }
-        run: node tools/support/compat/github/require-needs-success.ts --full-js-packages
+        run: node .x/support/compat/github/require-needs-success.ts --full-js-packages
   full-rust-workspace:
     name: Full Rust workspace and doctests
     runs-on: blacksmith-32vcpu-ubuntu-2404
@@ -174,14 +174,14 @@ jobs:
         uses: taiki-e/install-action@184183c2401be73c3bf42c2e61268aa5855379c1 # v2
         with: { tool: cargo-nextest@0.9.146 }
       - name: Provision the locked Full Rust native runtime
-        run: node tools/support/compat/github/full-rust-runtime.ts
+        run: node .x/support/compat/github/full-rust-runtime.ts
       - name: Run the original test profile for same-source comparison
         if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.compare-rust-test-profile }}
-        run: node tools/support/compat/github/run-rust-workspace-tests.ts --cargo-profile test --output target/nextest/full/workspace-reference-timing.json
+        run: node .x/support/compat/github/run-rust-workspace-tests.ts --cargo-profile test --output target/nextest/full/workspace-reference-timing.json
       - name: Run and inventory every workspace test and doctest
         id: workspace
         if: ${{ !cancelled() }}
-        run: node tools/support/compat/github/run-rust-workspace-tests.ts --cargo-profile ci --capture-typechecker-workspace
+        run: node .x/support/compat/github/run-rust-workspace-tests.ts --cargo-profile ci --capture-typechecker-workspace
       - name: Preserve full-workspace test results and walltime
         if: ${{ always() }}
         uses: ./.github/actions/upload-rust-full-workspace-results
@@ -207,7 +207,7 @@ jobs:
         with: { node-version-file: package.json, package-manager-cache: false }
       - name: Require workspace and native differential jobs
         env: { NEEDS_JSON: "${{ toJSON(needs) }}" }
-        run: node tools/support/compat/github/require-needs-success.ts
+        run: node .x/support/compat/github/require-needs-success.ts
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           # A failed-job rerun can retain this successful producer. Its output
@@ -217,13 +217,13 @@ jobs:
       - name: Require the requested same-source test and ci inventories
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.compare-rust-test-profile }}
         env: { PRODUCER_ATTEMPT: "${{ needs.full-rust-workspace.outputs.producer-attempt }}" }
-        run: node tools/support/compat/github/rust-workspace-inventory.ts compare .artifacts/rust-full-workspace/workspace-inventory-test.json .artifacts/rust-full-workspace/workspace-inventory-ci.json "$PRODUCER_ATTEMPT"
+        run: node .x/support/compat/github/rust-workspace-inventory.ts compare .artifacts/rust-full-workspace/workspace-inventory-test.json .artifacts/rust-full-workspace/workspace-inventory-ci.json "$PRODUCER_ATTEMPT"
       - name: Verify complete same-head workspace execution
         env:
           SOURCE_SHA: ${{ github.sha }}
           NEEDS_JSON: ${{ toJSON(needs) }}
           PRODUCER_ATTEMPT: ${{ needs.full-rust-workspace.outputs.producer-attempt }}
-        run: node tools/support/compat/github/rust-workspace-inventory.ts verify "$SOURCE_SHA" .artifacts/rust-full-workspace "$PRODUCER_ATTEMPT"
+        run: node .x/support/compat/github/rust-workspace-inventory.ts verify "$SOURCE_SHA" .artifacts/rust-full-workspace "$PRODUCER_ATTEMPT"
       - name: Require real workspace typechecker and TS40 observations
         env:
           SOURCE_SHA: ${{ github.sha }}
@@ -379,7 +379,7 @@ jobs:
         with: { node-version-file: package.json, package-manager-cache: false }
       - name: Require Clippy, portability, allocations and native differential execution
         env: { NEEDS_JSON: "${{ toJSON(needs) }}" }
-        run: node tools/support/compat/github/require-needs-success.ts
+        run: node .x/support/compat/github/require-needs-success.ts
   rust-feature-tests:
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     uses: ./.github/workflows/01-rust-feature-tests.yml
@@ -404,7 +404,7 @@ jobs:
         uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
         with:
           path: playground/src/wasm/vize_vitrine* # outputs only; tests/tooling/github-wasm-cache.test.ts
-          key: ${{ runner.os }}-wasm-v2-${{ hashFiles('crates/**/*.rs', 'davinci/**/*.rs', 'crates/**/Cargo.toml', 'davinci/**/Cargo.toml', 'Cargo.toml', 'Cargo.lock', 'tools/support/github/build-vitrine-wasm.ts', 'tools/support/tasks/build-vitrine-wasm.ts', 'tools/support/command-runtime.ts') }}
+          key: ${{ runner.os }}-wasm-v2-${{ hashFiles('shared/carton/**/*.rs', 'shared/incremental/**/*.rs', 'shared/shared_lib/**/*.rs', 'shared/shared_lib_derive/**/*.rs', 'compiler/**/*.rs', 'typechecker/typechecker/**/*.rs', 'linter/linter/**/*.rs', 'formatter/formatter/**/*.rs', 'language_tools/server/**/*.rs', 'gallery/gallery/**/*.rs', 'tui/tui/**/*.rs', 'inspector/inspector/**/*.rs', 'inspector/doctor/**/*.rs', 'ffi/ffi/**/*.rs', 'cli/vize/**/*.rs', 'shared/carton/**/Cargo.toml', 'shared/incremental/**/Cargo.toml', 'shared/shared_lib/**/Cargo.toml', 'shared/shared_lib_derive/**/Cargo.toml', 'compiler/**/Cargo.toml', 'typechecker/typechecker/**/Cargo.toml', 'linter/linter/**/Cargo.toml', 'formatter/formatter/**/Cargo.toml', 'language_tools/server/**/Cargo.toml', 'gallery/gallery/**/Cargo.toml', 'tui/tui/**/Cargo.toml', 'inspector/inspector/**/Cargo.toml', 'inspector/doctor/**/Cargo.toml', 'ffi/ffi/**/Cargo.toml', 'cli/vize/**/Cargo.toml', 'Cargo.toml', 'Cargo.lock', '.x/support/github/build-vitrine-wasm.ts', '.x/support/tasks/build-vitrine-wasm.ts', '.x/support/command-runtime.ts') }}
       - name: Install wasm-bindgen-cli
         if: steps.cache-wasm.outputs.cache-hit != 'true'
         uses: taiki-e/install-action@184183c2401be73c3bf42c2e61268aa5855379c1 # v2
@@ -419,9 +419,9 @@ jobs:
           run-install: false
       - name: Build WASM
         if: steps.cache-wasm.outputs.cache-hit != 'true'
-        run: node tools/support/github/build-vitrine-wasm.ts playground/src/wasm
+        run: node .x/support/github/build-vitrine-wasm.ts playground/src/wasm
       - name: Install JS dependencies
-        run: node tools/support/github/vp-install.ts --filter './playground...' --filter './npm/builder/vite...' --filter './npm/cli...' --filter './npm/native...' --filter './npm/ui...'
+        run: node .x/support/github/vp-install.ts --filter './playground...' --filter './builders/vite...' --filter './cli/npm/vize...' --filter './ffi/node...' --filter './ui/ui...'
       - name: Download shared JS build artifacts
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:

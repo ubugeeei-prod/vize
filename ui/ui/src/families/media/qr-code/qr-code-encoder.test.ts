@@ -131,7 +131,7 @@ const ALPHANUMERIC_QUARTILE = [
 ];
 
 const URL =
-  "https://github.com/ubugeeei-prod/vize/tree/main/npm/ui/src/families/media/qr-code?ref=vize";
+  "https://github.com/ubugeeei-prod/vize/tree/main/ui/ui/src/families/media/qr-code?ref=vize";
 const URL_HIGH_VERSION_9 = [
   "3fcb7cc3caf47f",
   "30408b6877ae41",

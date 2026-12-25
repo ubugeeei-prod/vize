@@ -1,7 +1,7 @@
 //! Whole pinned inputs and independent default-order controls for #6881.
 
 use serde_json::{Value, json};
-use vize_patina::{HelpLevel, LintResult, Linter, Locale, RuleRegistry, Severity};
+use vize_linter::{HelpLevel, LintResult, Linter, Locale, RuleRegistry, Severity};
 
 const CASES: &str =
     include_str!("../../../tests/_fixtures/differential/linter/attribute-order-spreads/cases.json");
@@ -12,7 +12,7 @@ const RULE: &str = "vue/attribute-order";
 
 fn configured() -> Linter {
     let mut registry = RuleRegistry::new();
-    registry.register(Box::new(vize_patina::rules::vue::AttributeOrder));
+    registry.register(Box::new(vize_linter::rules::vue::AttributeOrder));
     Linter::with_registry(registry)
         .with_locale(Locale::En)
         .with_help_level(HelpLevel::None)
@@ -123,7 +123,7 @@ fn captured_original_failure_and_unprovided_native_route_stay_explicit() {
         .unwrap_err();
     assert_eq!(
         refusal,
-        vize_patina::native::template::NativeTemplateLintRefusal::UnprovidedRule {
+        vize_linter::native::template::NativeTemplateLintRefusal::UnprovidedRule {
             rule: RULE.into()
         }
     );

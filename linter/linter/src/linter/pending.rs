@@ -3,7 +3,7 @@
 use super::config::LintResult;
 use crate::diagnostic::{DiagnosticBatch, Severity};
 use core::fmt;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 #[derive(Clone)]
 pub(crate) struct PendingLintResult {

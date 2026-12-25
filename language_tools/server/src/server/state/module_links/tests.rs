@@ -24,7 +24,7 @@ fn module_link_mutation_unwind_retires_before_gate_release() {
     let state = ServerState::new();
     let panic = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         state.update_module_link_context(None, || {
-            let config = vize_l0::config::TypeCheckerConfig {
+            let config = vize_shared_lib::config::TypeCheckerConfig {
                 strict: true,
                 ..Default::default()
             };
@@ -51,7 +51,7 @@ fn module_link_mutation_unwind_retires_before_gate_release() {
     assert_eq!(state.lsp_request_timeout_ms(), 91_000);
     assert_eq!(
         state.get_type_checker_config(),
-        vize_l0::config::TypeCheckerConfig::default()
+        vize_shared_lib::config::TypeCheckerConfig::default()
     );
     assert!(matches!(
         state.capture_module_link_context(),

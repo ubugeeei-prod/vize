@@ -30,7 +30,7 @@ use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 use crate::diagnostic::{LintDiagnostic, Severity};
 use oxc_ast::ast::{ObjectPropertyKind, Program};
 use oxc_span::Span;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/order-in-components",

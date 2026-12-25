@@ -1,7 +1,7 @@
 //! Complete original Component custody after consuming its expression owners.
 
 use alloc::vec::Vec as OwnedVec;
-use vize_l0::{SourceBlock, Vec};
+use vize_shared_lib::{SourceBlock, Vec};
 
 use super::super::text::{RetainedTextBinding, TextBoundary};
 use super::ComponentParse;

@@ -16,7 +16,7 @@ const native = require("@vizejs/native") as { normalizeVizeConfig(value: unknown
 const original = JSON.parse(
   fs.readFileSync(
     new URL(
-      "../../../tests/_fixtures/differential/config/public-vite-module-8371/project.json",
+      "../../../../tests/_fixtures/differential/config/public-vite-module-8371/project.json",
       import.meta.url,
     ),
     "utf8",

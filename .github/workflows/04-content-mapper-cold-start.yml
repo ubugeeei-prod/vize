@@ -1,17 +1,17 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/04-content-mapper-cold-start/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/04-content-mapper-cold-start/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Content Mapper Cold Start
 
 on:
   pull_request:
     paths:
       - .github/workflows/04-content-mapper-cold-start.yml
-      - tools/ci/workflows/04-content-mapper-cold-start/scripts/**
-      - crates/vize/Cargo.toml
-      - crates/vize/tests/content_mapper_tsgo_cli/memo_expression.rs
+      - .x/ci/workflows/04-content-mapper-cold-start/scripts/**
+      - cli/vize/Cargo.toml
+      - cli/vize/tests/content_mapper_tsgo_cli/memo_expression.rs
       - tests/tooling/content-mapper-process-receipt.test.ts
-      - tools/support/compat/content-mapper/process-receipt.ts
-      - tools/support/release/type-admission-mapper-host.ts
+      - .x/support/compat/content-mapper/process-receipt.ts
+      - .x/support/release/type-admission-mapper-host.ts
   # Still the full qualification of every main commit (no paths), but post-merge:
   # not a required check, so a queue run gated nothing while it competed with
   # every queue entry for runners. cancel-in-progress coalesces merge bursts.
@@ -35,7 +35,7 @@ jobs:
     runs-on: blacksmith-12vcpu-macos-15
     timeout-minutes: 20
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/04-content-mapper-cold-start/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/04-content-mapper-cold-start/scripts"
     steps:
       - name: Checkout source
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6

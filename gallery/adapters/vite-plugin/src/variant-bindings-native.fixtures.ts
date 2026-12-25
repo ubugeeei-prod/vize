@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { inspect } from "node:util";
 import { build } from "vite";
-import vize from "../../vite/src/index.ts";
+import vize from "../../../../builders/vite/src/index.ts";
 import { musea } from "./plugin/index.ts";
 import { repository, sha256 } from "./inline-art-static.fixtures.ts";
 import type { StaticGalleryPayload } from "./static-data.ts";
@@ -19,7 +19,7 @@ export async function buildNativeBindingGallery(output: string) {
   const root = await mkdtemp(path.join(os.tmpdir(), "musea-native-bindings-"));
   await mkdir(output, { recursive: true });
   try {
-    await stat(path.join(repository, "npm/builder/vite-musea/dist/gallery/index.html"));
+    await stat(path.join(repository, "gallery/adapters/vite-plugin/dist/gallery/index.html"));
     const inputs = [];
     for (const kind of ["collision", "ordinary"]) {
       await mkdir(path.join(root, "src", kind), { recursive: true });

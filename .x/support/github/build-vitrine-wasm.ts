@@ -1,7 +1,7 @@
 /**
  * Builds the Vitrine WebAssembly bindings once and emits them for the web.
  *
- * Usage: node tools/support/github/build-vitrine-wasm.ts <out-dir> [out-dir...]
+ * Usage: node .x/support/github/build-vitrine-wasm.ts <out-dir> [out-dir...]
  *
  * Cargo inherits the job environment. When the job sets no `RUSTFLAGS`, Cargo
  * receives the `wasm_js` getrandom backend flag; an inherited `RUSTFLAGS` keeps
@@ -17,9 +17,9 @@ import {
   runCommand,
   runEntrypoint,
 } from "../command-runtime.ts";
-import { wasmRustflags } from "../tasks/build-vitrine-wasm.ts";
+import { publishedWasmName, wasmRustflags } from "../tasks/build-vitrine-wasm.ts";
 
-const usage = "Usage: node tools/support/github/build-vitrine-wasm.ts <out-dir> [out-dir...]";
+const usage = "Usage: node .x/support/github/build-vitrine-wasm.ts <out-dir> [out-dir...]";
 
 export function main(outDirs: readonly string[]): number {
   if (outDirs.length === 0) {
@@ -32,7 +32,7 @@ export function main(outDirs: readonly string[]): number {
       "build",
       "--release",
       "-p",
-      "vize_vitrine",
+      "vize_ffi",
       "--no-default-features",
       "--features",
       "wasm",
@@ -44,9 +44,11 @@ export function main(outDirs: readonly string[]): number {
   if (cargoExit !== 0) return cargoExit;
   for (const outDir of outDirs) {
     const bindgenExit = runCommand("wasm-bindgen", [
-      "target/wasm32-unknown-unknown/release/vize_vitrine.wasm",
+      "target/wasm32-unknown-unknown/release/vize_ffi.wasm",
       "--out-dir",
       outDir,
+      "--out-name",
+      publishedWasmName,
       "--target",
       "web",
     ]);

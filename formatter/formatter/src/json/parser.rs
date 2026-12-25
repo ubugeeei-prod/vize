@@ -5,7 +5,7 @@ use super::{json_error, number};
 
 mod comments;
 use crate::error::FormatError;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 /// How deep arrays and objects may nest.
 ///
@@ -94,7 +94,7 @@ impl<'a> Parser<'a> {
                 self.depth += 1;
                 // One recursion step per level: keep stack headroom so the
                 // limit, not the thread's stack, decides how deep this goes.
-                let node = vize_l0::ensure_sufficient_stack(|| {
+                let node = vize_shared_lib::ensure_sufficient_stack(|| {
                     if open == '{' {
                         self.parse_object()
                     } else {

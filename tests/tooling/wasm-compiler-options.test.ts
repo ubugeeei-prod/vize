@@ -5,8 +5,8 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const rustPath = path.join(root, "crates/vize_vitrine/src/wasm/options.rs");
-const declarationPath = path.join(root, "npm/wasm/index.d.ts");
+const rustPath = path.join(root, "ffi/ffi/src/wasm/options.rs");
+const declarationPath = path.join(root, "ffi/wasm/index.d.ts");
 
 interface InventoryEntry {
   field: string;

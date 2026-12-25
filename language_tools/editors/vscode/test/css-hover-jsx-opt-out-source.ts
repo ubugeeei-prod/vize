@@ -27,7 +27,7 @@ export function invertJsxOptOutSource(bytes: unknown): Buffer {
   assert.equal(blob(bytes), jsxOptOutTypedEntry.oid, "unreviewed JSX opt-out blob");
   const raw = fs.readFileSync(
     new URL(
-      "../../../tests/_fixtures/tooling/jsx-opt-out-context-14488/transition.json",
+      "../../../../tests/_fixtures/tooling/jsx-opt-out-context-14488/transition.json",
       import.meta.url,
     ),
   );

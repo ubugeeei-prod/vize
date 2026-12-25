@@ -5,7 +5,7 @@ use crate::markup::htmlish::lex::compat::Callbacks;
 use crate::markup::htmlish::lex::compat::Tokenizer;
 use crate::markup::htmlish::parse::SurfaceError;
 use crate::markup::{Component, LexOptions, Lexer};
-use vize_l0::{Allocator, Vec, cstr};
+use vize_shared_lib::{Allocator, Vec, cstr};
 
 fn record<'a>(
     allocator: &'a Allocator,

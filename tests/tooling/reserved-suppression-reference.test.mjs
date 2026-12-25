@@ -1,3 +1,4 @@
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -37,7 +38,7 @@ await test("registered alias preserves complete before packets and the original 
   assert.equal(sha256(read(producer.before.fixture)), producer.before.sha256);
   assert.equal(read(producer.before.fixture).length, producer.before.bytes);
   // The live producer is shipped code; only the archived prior copy is pinned.
-  assert(fs.existsSync(path.join(root, producer.path)), producer.path);
+  assert(fs.existsSync(recordedSource(producer.path)), producer.path);
 
   const corpus = json("cases.json");
   const receipt = json("original-public-before.json");
@@ -93,7 +94,7 @@ await test("registered alias preserves complete before packets and the original 
   const oracle = json("original-suppression-oracle.json");
   assert.deepEqual(oracle.references, authority.originalReferences);
   for (const entry of oracle.references) {
-    assert.equal(sha256(fs.readFileSync(path.join(root, entry.path))), entry.sha256);
+    assert.equal(sha256(fs.readFileSync(recordedSource(entry.path))), entry.sha256);
   }
   const provider = json("../reserved-prefix-8090/official-provider.json");
   const publicBefore = json("../reserved-prefix-8090/original-public-before.json");

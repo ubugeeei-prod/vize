@@ -85,7 +85,7 @@ async function main([base, head, report, ...extra]: string[]) {
   // at the same absolute path, including the build script and wasm-bindgen output.
   function build(destination: string) {
     const lock = digest(fs.readFileSync(path.join(source, "Cargo.lock")));
-    execFileSync(process.execPath, ["tools/support/tasks/build-vize-wasm-package.ts"], {
+    execFileSync(process.execPath, [".x/support/tasks/build-vize-wasm-package.ts"], {
       cwd: source,
       env,
       stdio: "inherit",
@@ -95,7 +95,7 @@ async function main([base, head, report, ...extra]: string[]) {
     return {
       revision: git(source, "rev-parse", "HEAD"),
       lock,
-      ...packBrowserPackage(path.join(source, "npm/wasm"), destination),
+      ...packBrowserPackage(path.join(source, "ffi/wasm"), destination),
     };
   }
   try {

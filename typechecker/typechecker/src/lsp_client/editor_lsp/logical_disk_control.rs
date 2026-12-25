@@ -4,7 +4,7 @@ use super::{EditorLspSession, project_identity::ProjectIdentityError};
 use lsp_types::{DocumentDiagnosticReport, DocumentDiagnosticReportResult};
 use serde_json::{Value, json};
 use std::{fs, path::Path};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 pub(crate) fn run(
     executable: &Path,

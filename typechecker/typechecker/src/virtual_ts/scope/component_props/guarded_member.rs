@@ -6,7 +6,7 @@ use super::{ComponentUsage, String, append};
 pub(in crate::virtual_ts::scope) fn component_member_guard(usage: &ComponentUsage) -> Option<&str> {
     let guard = usage.vif_guard.as_ref()?.as_str();
     let root = crate::virtual_ts::component_reference::dotted_component_root(usage.name.as_str())?;
-    vize_croquis::drawer::extract_identifiers_oxc(guard)
+    vize_semantic::drawer::extract_identifiers_oxc(guard)
         .iter()
         .any(|name| name.as_str() == root)
         .then_some(guard)

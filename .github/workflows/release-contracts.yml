@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/release/release-contracts.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/release/release-contracts.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Release contracts
 # Runs the release pipeline's tool and workflow tests on changes to them.
 on:
@@ -10,13 +10,13 @@ on:
       - ".github/actions/build-release-*/**"
       - ".github/release-notes/drop-in-scope.md"
       - "pnpm-workspace.yaml"
-      - "tools/support/release/**"
+      - ".x/support/release/**"
       - "tests/tooling/release/**"
       - "tests/tooling/package-manifests.test.ts"
       - "tests/tooling/bundler-plugin-manifests.test.ts"
       - "tests/tooling/davinci-plugin-sdk-release.test.ts"
       - "tests/tooling/entry-packages.test.ts"
-      - "npm/entry/**"
+      - "cli/npm/entries/**"
       - "tests/tooling/drop-in-claim-scope.test.ts"
       - "tests/tooling/github-workflows-release-build.test.ts"
       - "tests/tooling/release-jsr-workflow.test.ts"

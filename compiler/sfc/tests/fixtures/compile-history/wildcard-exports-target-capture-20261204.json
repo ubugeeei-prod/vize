@@ -22,7 +22,7 @@
   },
   "toolchain": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0\nLLVM version: 23.1.5\n",
   "executable": {
-    "original": "/home/runner/_work/vize/vize/target/ci/build/vize_atelier_sfc/d90ed1e873989bd6/out/compile_history-d90ed1e873989bd6",
+    "original": "/home/runner/_work/vize/vize/target/ci/build/vize_compiler_sfc/d90ed1e873989bd6/out/compile_history-d90ed1e873989bd6",
     "copied": "/home/runner/_work/_temp/compiler-wildcard-history-test",
     "bytes": 108167832,
     "sha256": "412e77d01224a0b57c7243f388c7b42a2f86e69172e77dcd4491388a17a8406d"
@@ -53,12 +53,12 @@
   ],
   "snapshots": [
     {
-      "path": "crates/vize_atelier_sfc/tests/snapshots/compile_history__wildcard_exports_types_3843_ssr.snap",
-      "sha256": "589aeed5c25bdfbb291c0f41cd6c18853f40fdcc8db31b5aabea4996d42c41b2"
+      "path": "compiler/sfc/tests/snapshots/compile_history__wildcard_exports_types_3843_ssr.snap",
+      "sha256": "6f606757c6ce2252c7ce8b637c1a14c4f7d7b2c1a5ea7905896a2ff77d202830"
     },
     {
-      "path": "crates/vize_atelier_sfc/tests/snapshots/compile_history__wildcard_exports_types_3843_vapor.snap",
-      "sha256": "731d6270618af8a6c639a223c440239880f16ad44f2f6d17e89c90bb7bfb1c19"
+      "path": "compiler/sfc/tests/snapshots/compile_history__wildcard_exports_types_3843_vapor.snap",
+      "sha256": "5924d65beae50a18879708b5058cb0ffab57d4ef1437c43d9a5227d9cb653423"
     }
   ],
   "limitations": [

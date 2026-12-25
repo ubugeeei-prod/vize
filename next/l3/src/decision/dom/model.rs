@@ -1,13 +1,13 @@
 //! A separate original-Model read/write receipt, never a generic read policy.
 
 use super::{DomAnalysis, PropertyRole, ValueKind, file::matches_expression};
-use vize_l0::{Span, id::NodeId};
-use vize_l2::{
+use vize_ir_l2::{
     expr::ExprRef,
     file::{BindingRef, L2IrResolution, NativeL2IrModel, NativeL2IrModelState},
     op::{BindingOp, ElementOp, ModelOp},
     resolution::{Occurrence, Usage},
 };
+use vize_shared_lib::{Span, id::NodeId};
 
 /// The actual completed File, Model and mutable setup target stay borrowed.
 /// Its checked role comes from the sole canonical Model binding visit. The
@@ -111,7 +111,11 @@ impl<'owner, 'arena> DomL2IrModel<'owner, 'arena> {
         core::ptr::eq(self.model, model) && self.original.accepts(model)
     }
     #[must_use]
-    pub fn accepts_element(&self, node: vize_l0::id::NodeId, element: &ElementOp<'arena>) -> bool {
+    pub fn accepts_element(
+        &self,
+        node: vize_shared_lib::id::NodeId,
+        element: &ElementOp<'arena>,
+    ) -> bool {
         self.original.accepts_element(node, element)
     }
 }

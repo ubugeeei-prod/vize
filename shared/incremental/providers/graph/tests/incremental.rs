@@ -1,6 +1,6 @@
 use vize_incremental::{BlockKind, ResidentDatabase, SourceFile};
-use vize_l0::{Lang, Span};
-use vize_l3::{
+use vize_shared_lib::{Lang, Span};
+use vize_ir_l3::{
     op::OpId,
     query::{Direction, EdgeKinds, ReachQuery, ReachStep},
 };
@@ -143,7 +143,7 @@ fn other_buffers_headers_and_language_inputs_have_separate_ownership() {
 #[test]
 fn scanning_all_starts_keeps_only_the_graph_and_evicted_answers_recheck() {
     let mut db = ResidentDatabase::default();
-    let source = vize_l0::cstr!(
+    let source = vize_shared_lib::cstr!(
         "<script>1</script><template>{}</template>",
         "<p/>".repeat(256)
     );

@@ -237,7 +237,7 @@ fn test_provide_inject_does_not_match_string_and_symbol_keys() {
     let mut analyzer =
         CrossFileAnalyzer::new(CrossFileOptions::default().with_provide_inject(true));
 
-    let mut parent_analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut parent_analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     parent_analyzer.analyze_script_setup(
         r#"import { provide, ref } from 'vue'
 const ThemeKey = Symbol('theme')
@@ -249,7 +249,7 @@ provide(ThemeKey, theme)"#,
         .note_used_component(vize_carton::CompactString::new("Child"));
     let parent_analysis = parent_analyzer.finish();
 
-    let mut child_analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut child_analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     child_analyzer.analyze_script_setup(
         r#"import { inject } from 'vue'
 const theme = inject('ThemeKey')"#,

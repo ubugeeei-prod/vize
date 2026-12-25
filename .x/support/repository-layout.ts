@@ -5,10 +5,48 @@ import fs from "node:fs";
 import path from "node:path";
 
 /** Folders that hold Rust packages, at any depth. */
-export const rustRoots: readonly string[] = ["crates", "davinci"];
+export const rustRoots: readonly string[] = [
+  "shared/carton",
+  "shared/incremental",
+  "shared/shared_lib",
+  "shared/shared_lib_derive",
+  "compiler",
+  "typechecker/typechecker",
+  "linter/linter",
+  "formatter/formatter",
+  "language_tools/server",
+  "gallery/gallery",
+  "tui/tui",
+  "inspector/inspector",
+  "inspector/doctor",
+  "ffi/ffi",
+  "cli/vize",
+];
 
 /** Folders that hold published JavaScript packages, at any depth. */
-export const javascriptRoots: readonly string[] = ["npm"];
+export const javascriptRoots: readonly string[] = [
+  "cli/npm",
+  "ffi/native-host-fixture",
+  "ffi/node",
+  "ffi/wasm",
+  "formatter/adapters/prettier",
+  "gallery/mcp",
+  "gallery/adapters/nuxt",
+  "gallery/adapters/vite-plugin",
+  "inspector/devtools",
+  "integrations",
+  "linter/adapters/eslint",
+  "linter/adapters/nuxt-lint-config",
+  "linter/adapters/oxlint",
+  "linter/plugin-sdk",
+  "shared/i18n",
+  "tui/create",
+  "tui/fresco",
+  "tui/native",
+  "typechecker/adapters/typescript-plugin",
+  "typechecker/adapters/volar",
+  "ui",
+];
 
 /** Folders that hold product code of either language. */
 export const productRoots: readonly string[] = [...new Set([...rustRoots, ...javascriptRoots])];
@@ -39,8 +77,8 @@ function collect(root: string, directory: string, found: RustPackage[]): void {
   const manifest = path.join(absolute, "Cargo.toml");
   if (fs.existsSync(manifest)) {
     const name = /^\s*name\s*=\s*"([^"]+)"/mu.exec(fs.readFileSync(manifest, "utf8"))?.[1];
-    found.push({ name: name ?? path.basename(directory), directory });
-    return;
+    // A folder that only lists workspace members has no package of its own.
+    if (name !== undefined) found.push({ name, directory });
   }
   for (const entry of fs.readdirSync(absolute, { withFileTypes: true }))
     if (entry.isDirectory() && !skipped.has(entry.name) && !entry.name.startsWith("."))
@@ -51,7 +89,7 @@ function collect(root: string, directory: string, found: RustPackage[]): void {
 export function isRepositoryRoot(directory: string): boolean {
   return (
     fs.existsSync(path.join(directory, "pnpm-workspace.yaml")) &&
-    javascriptRoots.every((root) => fs.existsSync(path.join(directory, root)))
+    javascriptRoots.some((root) => fs.existsSync(path.join(directory, root)))
   );
 }
 
@@ -87,4 +125,18 @@ export function rustPackages(root: string): RustPackage[] {
 /** The folder of one Rust package, or `undefined` when the checkout has none by that name. */
 export function rustPackageDirectory(root: string, name: string): string | undefined {
   return rustPackages(root).find((entry) => entry.name === name)?.directory;
+}
+
+/**
+ * Where a commit from before the role folders keeps `file`. Only for a reader
+ * that opens a past commit or release: it knows the file by its present path.
+ */
+export function beforeRoleFolders(file: string): string {
+  for (const [folder, before] of [
+    [".x", "tools"],
+    ["cli/npm/vize", "npm/cli"],
+    ["ffi/node", "npm/native"],
+  ] as const)
+    if (file.startsWith(`${folder}/`)) return `${before}${file.slice(folder.length)}`;
+  return file;
 }

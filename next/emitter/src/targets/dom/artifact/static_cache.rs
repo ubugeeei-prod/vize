@@ -7,14 +7,14 @@
 
 mod foreign_props;
 
-use vize_l0::ensure_sufficient_stack;
-use vize_l0::side_table::SideTable;
-use vize_l2::op::{ComponentOp, ElementOp, Op, Region};
+use vize_ir_l2::op::{ComponentOp, ElementOp, Op, Region};
+use vize_shared_lib::ensure_sufficient_stack;
+use vize_shared_lib::side_table::SideTable;
 
-use vize_l2::analysis::fragment_facts::BranchFragments;
-use vize_l2::analysis::pass_facts::L2Analyses;
-use vize_l2::analysis::static_facts::{StaticAnalysis, StaticLevel};
-use vize_l2::walk::PageWalk;
+use vize_ir_l2::analysis::fragment_facts::BranchFragments;
+use vize_ir_l2::analysis::pass_facts::L2Analyses;
+use vize_ir_l2::analysis::static_facts::{StaticAnalysis, StaticLevel};
+use vize_ir_l2::walk::PageWalk;
 
 pub(super) fn enabled(
     root: &Region<'_>,

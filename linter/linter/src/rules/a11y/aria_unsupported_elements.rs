@@ -14,8 +14,8 @@ use crate::markup::{
     MarkupBindingKind, MarkupContext, MarkupElement, MarkupElementKind, MarkupRule, MarkupTraversal,
 };
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::SmallVec;
-use vize_relief::{ElementNode, ElementType, ExpressionNode, PropNode, SourceLocation};
+use vize_ast::{ElementNode, ElementType, ExpressionNode, PropNode, SourceLocation};
+use vize_shared_lib::SmallVec;
 
 use super::helpers;
 use super::markup_helpers::is_vue_is_component;

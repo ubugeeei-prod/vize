@@ -4,7 +4,7 @@ mod initial;
 
 use std::path::Path;
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::{
     CorsaProjectClient,
@@ -230,7 +230,7 @@ mod process_tests {
     use super::native_process_control as control;
     use super::{CorsaProjectClient, ProjectActivation};
     use std::{fs, io::Write, os::unix::fs::PermissionsExt, path::Path};
-    use vize_l0::{FxHashMap, cstr};
+    use vize_shared_lib::{FxHashMap, cstr};
 
     const FIXTURE: &str = include_str!(
         "../../../../tests/_fixtures/differential/lsp/native-project-retirement-3952/input.json"
@@ -240,7 +240,7 @@ mod process_tests {
     /// so each record names the actual native process and its start time.
     const OBSERVER: &str = include_str!("../../tests/programs/observe-workspace-project.sh.in");
 
-    fn quote(path: &Path) -> vize_l0::String {
+    fn quote(path: &Path) -> vize_shared_lib::String {
         cstr!("'{}'", path.to_str().unwrap().replace('\'', "'\"'\"'"))
     }
 

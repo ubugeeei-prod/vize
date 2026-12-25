@@ -10,7 +10,10 @@ import ts from "typescript";
 // patterns, unions, `never`, `any` and every mapped key remap that uses them.
 const read = (name: string) =>
   fs.readFileSync(
-    new URL(`../../crates/vize_canon/src/virtual_ts/helpers/declarations/${name}`, import.meta.url),
+    new URL(
+      `../../typechecker/typechecker/src/virtual_ts/helpers/declarations/${name}`,
+      import.meta.url,
+    ),
     "utf8",
   );
 const embedded = read("prop-keys.d.ts.txt").split("\n");

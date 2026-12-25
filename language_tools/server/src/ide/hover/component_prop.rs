@@ -97,7 +97,7 @@ fn prop_card(
 pub(super) async fn native_attribute_hover(
     ctx: &IdeContext<'_>,
     native: Option<&Hover>,
-    bridge: Option<&std::sync::Arc<vize_canon::CorsaBridge>>,
+    bridge: Option<&std::sync::Arc<vize_typechecker::CorsaBridge>>,
 ) -> Option<Hover> {
     if native.is_some_and(|hover| !native_signature::is_unknown_hover(hover)) {
         return None;

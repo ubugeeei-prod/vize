@@ -100,8 +100,8 @@ mod tests {
     use super::slot_fix;
     use crate::markup::MarkupDirective;
     use crate::{Fix, HelpLevel, LintDiagnostic, Linter, TextEdit, rule::RuleRegistry};
-    use vize_l0::{Allocator, Box as ArenaBox, cstr};
-    use vize_relief::{DirectiveNode, ExpressionNode, SimpleExpressionNode, SourceLocation};
+    use vize_ast::{DirectiveNode, ExpressionNode, SimpleExpressionNode, SourceLocation};
+    use vize_shared_lib::{Allocator, Box as ArenaBox, cstr};
 
     const HELP: &str = "**Shorthand:** `<template #header>` (default)\n**Longform:** `<template v-slot:header>`\n\nChoose one style and be consistent.";
 

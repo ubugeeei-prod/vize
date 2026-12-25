@@ -4,14 +4,14 @@ import { test } from "node:test";
 import {
   diagnosticMismatch,
   publishedRatio,
-} from "../../tools/benchmarks/scripts/benchmark-comparability.ts";
-import type { BenchmarkSnapshot } from "../../tools/benchmarks/scripts/benchmark-types.ts";
-import { renderEngineClassSections } from "../../tools/benchmarks/scripts/compare-tools-report.mjs";
-import { formatMs } from "../../tools/benchmarks/scripts/compare-tools.mjs";
+} from "../../.x/benchmarks/scripts/benchmark-comparability.ts";
+import type { BenchmarkSnapshot } from "../../.x/benchmarks/scripts/benchmark-types.ts";
+import { renderEngineClassSections } from "../../.x/benchmarks/scripts/compare-tools-report.mjs";
+import { formatMs } from "../../.x/benchmarks/scripts/compare-tools.mjs";
 
 const data = JSON.parse(
   readFileSync(
-    new URL("../../tools/benchmarks/results/tool-benchmark-latest.json", import.meta.url),
+    new URL("../../.x/benchmarks/results/tool-benchmark-latest.json", import.meta.url),
     "utf8",
   ),
 ) as BenchmarkSnapshot;

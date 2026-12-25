@@ -5,7 +5,7 @@ use crate::codegen::document::{Composing, EmitDocument};
 use crate::codegen::tests::decode_mappings;
 use crate::{ElementNode, ExpressionNode, SimpleExpressionNode, SourceLocation};
 use std::cell::RefCell;
-use vize_l0::{Allocator, Box, Span, String};
+use vize_shared_lib::{Allocator, Box, Span, String};
 
 fn position(text: &str, offset: usize) -> Option<(u32, u32)> {
     let before = text.get(..offset)?;

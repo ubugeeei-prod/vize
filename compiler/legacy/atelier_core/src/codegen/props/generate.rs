@@ -1,7 +1,7 @@
 //! Main props generation logic.
 
 use crate::{ExpressionNode, PropNode, RuntimeHelper};
-use vize_relief::options::BindingType;
+use vize_ast::options::BindingType;
 
 use super::{
     super::expression::generate_expression,
@@ -12,7 +12,7 @@ use super::{
     object_spread::try_generate_without_merge_props,
     scan::PropsScan,
 };
-use vize_l0::{FxHashSet, String};
+use vize_shared_lib::{FxHashSet, String};
 
 /// Generate props object
 pub fn generate_props(ctx: &mut CodegenContext, props: &[PropNode<'_>]) {

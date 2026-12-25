@@ -6,16 +6,16 @@ use tower_lsp::lsp_types::Url;
 
 pub(crate) struct AuthoredUriResolver {
     open_uris: Arc<[Url]>,
-    open_by_source_path: vize_l0::FxHashMap<PathBuf, Url>,
-    open_by_physical_path: vize_l0::FxHashMap<PathBuf, Url>,
+    open_by_source_path: vize_shared_lib::FxHashMap<PathBuf, Url>,
+    open_by_physical_path: vize_shared_lib::FxHashMap<PathBuf, Url>,
     workspace: Option<(PathBuf, PathBuf)>,
 }
 
 impl AuthoredUriResolver {
     pub(crate) fn new(ctx: &IdeContext<'_>) -> Self {
         let open_uris = ctx.state.documents.uris();
-        let mut open_by_source_path = vize_l0::FxHashMap::default();
-        let mut open_by_physical_path = vize_l0::FxHashMap::default();
+        let mut open_by_source_path = vize_shared_lib::FxHashMap::default();
+        let mut open_by_physical_path = vize_shared_lib::FxHashMap::default();
         for uri in open_uris.iter() {
             let Ok(path) = uri.to_file_path() else {
                 continue;

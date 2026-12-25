@@ -28,8 +28,8 @@ use crate::diagnostic::Severity;
 use crate::markup::{MarkupContext, MarkupDirective, MarkupElement, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use dynamic_component::{dynamic_component_may_render_component, is_dynamic_component};
-use vize_l0::is_platform_tag;
-use vize_relief::{DirectiveNode, ElementNode};
+use vize_ast::{DirectiveNode, ElementNode};
+use vize_shared_lib::is_platform_tag;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-v-text-v-html-on-component",

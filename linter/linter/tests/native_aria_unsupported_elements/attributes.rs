@@ -1,5 +1,5 @@
 use super::support::{LOCALES, error, expected, parity, span};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 #[test]
 fn every_exact_static_bind_and_prop_match_has_complete_ordered_localized_error_output() {

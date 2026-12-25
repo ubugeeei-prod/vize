@@ -2,10 +2,10 @@
 
 use super::tally::{EMIT_REFUSED, Lane, Tally, classify};
 use crate::Sweep;
-use vize_atelier_sfc::dom_differential::diff::divergence;
-use vize_atelier_sfc::dom_differential::shapes::{Shape, compile};
-use vize_atelier_sfc::{SfcCompileResult, SfcDescriptor};
-use vize_l0::profiler::global_profiler;
+use vize_compiler_sfc::dom_differential::diff::divergence;
+use vize_compiler_sfc::dom_differential::shapes::{Shape, compile};
+use vize_compiler_sfc::{SfcCompileResult, SfcDescriptor};
+use vize_shared_lib::profiler::global_profiler;
 
 /// An SFC can return template diagnostics on `Ok` after its parser rejected the
 /// template before backend selection. Keep that rejection and its original
@@ -43,7 +43,7 @@ pub fn absorb_prebackend(
         .push((name.to_owned(), selected.errors.clone()));
     if shape.is_dom() {
         let legacy =
-            vize_atelier_dom::differential::with_legacy_lane(|| compile(descriptor, name, shape));
+            vize_compiler_vdom::differential::with_legacy_lane(|| compile(descriptor, name, shape));
         if let Some(found) = divergence(selected, &legacy) {
             tally
                 .divergences
@@ -83,7 +83,7 @@ pub fn parity_failures(sweep: &Sweep) -> Vec<String> {
 /// how many refused templates L2 would emit, each held to whole-module
 /// parity with the legacy lane.
 pub fn measure_projection(
-    descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
     name: &str,
     shape: Shape,
     tally: &mut Tally,
@@ -91,7 +91,7 @@ pub fn measure_projection(
     let profiler = global_profiler();
     profiler.clear();
     profiler.enable();
-    let projected = vize_atelier_dom::differential::with_croquis_projection(|| {
+    let projected = vize_compiler_vdom::differential::with_croquis_projection(|| {
         compile(descriptor, name, shape)
     });
     let counters = profiler.counter_summary();
@@ -107,7 +107,7 @@ pub fn measure_projection(
 }
 
 pub fn compare_with_legacy(
-    descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
     name: &str,
     shape: Shape,
     selected: &SfcCompileResult,
@@ -115,7 +115,7 @@ pub fn compare_with_legacy(
 ) {
     tally.compared += 1;
     let legacy =
-        vize_atelier_dom::differential::with_legacy_lane(|| compile(descriptor, name, shape));
+        vize_compiler_vdom::differential::with_legacy_lane(|| compile(descriptor, name, shape));
     if let Some(divergence) = divergence(selected, &legacy) {
         tally
             .divergences

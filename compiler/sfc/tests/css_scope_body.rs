@@ -2,8 +2,8 @@
 #![cfg(feature = "native")]
 
 use serde::{Deserialize, Serialize};
-use vize_atelier_sfc::{CssCompileOptions, compile_css};
 use vize_carton::String;
+use vize_compiler_sfc::{CssCompileOptions, compile_css};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]

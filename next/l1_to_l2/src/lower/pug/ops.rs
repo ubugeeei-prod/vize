@@ -2,7 +2,7 @@
 //! what would depend on object identity or inherited members.
 
 use oxc_ast::ast::BinaryOperator;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::value::Value;
 

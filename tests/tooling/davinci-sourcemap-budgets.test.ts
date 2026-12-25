@@ -11,7 +11,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { parseTomlLite } from "../../tools/support/compat/davinci/toml-lite.ts";
+import { parseTomlLite } from "../../.x/support/compat/next/toml-lite.ts";
 
 type SourceMapBudget = {
   backend: string;
@@ -22,7 +22,7 @@ type SourceMapBudget = {
 };
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const budgetsPath = path.join(repoRoot, "docs/davinci", "plan", "budgets.toml");
+const budgetsPath = path.join(repoRoot, "docs/next", "plan", "budgets.toml");
 const budgetsText = fs.readFileSync(budgetsPath, "utf8");
 const budgets = parseTomlLite(budgetsText) as {
   sourcemap: Record<string, SourceMapBudget>;

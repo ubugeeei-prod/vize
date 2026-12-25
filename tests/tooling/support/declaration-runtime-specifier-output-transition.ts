@@ -1,3 +1,4 @@
+import { recordedSource } from "../../../.x/support/compat/content-mapper/reviewed-source.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -5,7 +6,7 @@ import path from "node:path";
 import { repoRoot } from "../_helpers/tool-commands.ts";
 
 const receiptPath = "tests/_fixtures/tooling/declaration-runtime-specifier-14169.json";
-const bytes = fs.readFileSync(path.join(repoRoot, receiptPath));
+const bytes = fs.readFileSync(recordedSource(receiptPath));
 const sha256 = (value: Buffer | string) => createHash("sha256").update(value).digest("hex");
 assert.equal(sha256(bytes), "7e5b346fc206d2024a90fef1ab06fea702fdd0280316e63462e6c6a8e9b31d4c");
 const receipt = JSON.parse(bytes.toString("utf8"));

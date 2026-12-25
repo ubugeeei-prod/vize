@@ -1,8 +1,8 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use vize_carton::i18n::translator;
-use vize_l0::String;
-use vize_patina::{HelpLevel, LintPreset, LintResult, Linter, Locale, Severity};
+use vize_linter::{HelpLevel, LintPreset, LintResult, Linter, Locale, Severity};
+use vize_shared_lib::String;
 
 pub const RULE: &str = "vue/no-deprecated-slot-attribute";
 pub const SOURCE: &str = "<template><div slot=\"header\">Title</div></template>";
@@ -51,7 +51,7 @@ pub fn configured(locale: Locale, help: HelpLevel) -> Linter {
         .with_enabled_rules(Some(vec![RULE.into()]))
         .with_locale(locale)
         .with_help_level(help)
-        .with_vue_version(Some(vize_l0::config::VueVersion::V3))
+        .with_vue_version(Some(vize_shared_lib::config::VueVersion::V3))
         .with_vapor_mode(None)
 }
 

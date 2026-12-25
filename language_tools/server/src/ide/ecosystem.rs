@@ -48,7 +48,7 @@ pub(crate) fn completions(ctx: &IdeContext<'_>) -> Vec<CompletionItem> {
 pub(crate) fn diagnostics(
     state: &crate::server::ServerState,
     uri: &Url,
-    descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
 ) -> Vec<Diagnostic> {
     let content = descriptor.source.as_ref();
     let mut diagnostics = if typed_route_authority(state) {

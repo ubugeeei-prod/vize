@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { toolingProgram, readToolingProgram } from "./support/program-path.ts";
 import { parse } from "yaml";
-import { provisionFullRustRuntime } from "../../tools/support/compat/github/full-rust-runtime.ts";
+import { provisionFullRustRuntime } from "../../.x/support/compat/github/full-rust-runtime.ts";
 import { readRepoFile } from "./support/github-workflows.ts";
 
 const variables = [
@@ -22,7 +22,7 @@ const variables = [
 const name = `@typescript/typescript-${process.platform}-${process.arch}`;
 const version = "7.1.2";
 const script = fileURLToPath(
-  new URL("../../tools/support/compat/github/full-rust-runtime.ts", import.meta.url),
+  new URL("../../.x/support/compat/github/full-rust-runtime.ts", import.meta.url),
 );
 const digest = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 
@@ -382,15 +382,15 @@ test("actual workflow carrier precedes both full profiles and its receipt is upl
     carrier <
       steps.findIndex((step) => step.name === "Run and inventory every workspace test and doctest"),
   );
-  assert.equal(steps[carrier].run, "node tools/support/compat/github/full-rust-runtime.ts");
+  assert.equal(steps[carrier].run, "node .x/support/compat/github/full-rust-runtime.ts");
   assert.equal(
     steps.find((step) => step.name === "Run the original test profile for same-source comparison")
       ?.run,
-    "node tools/support/compat/github/run-rust-workspace-tests.ts --cargo-profile test --output target/nextest/full/workspace-reference-timing.json",
+    "node .x/support/compat/github/run-rust-workspace-tests.ts --cargo-profile test --output target/nextest/full/workspace-reference-timing.json",
   );
   assert.equal(
     steps.find((step) => step.name === "Run and inventory every workspace test and doctest")?.run,
-    "node tools/support/compat/github/run-rust-workspace-tests.ts --cargo-profile ci --capture-typechecker-workspace",
+    "node .x/support/compat/github/run-rust-workspace-tests.ts --cargo-profile ci --capture-typechecker-workspace",
   );
   const upload = parse(
     readRepoFile(".github/actions/upload-rust-full-workspace-results/action.yml"),
@@ -431,7 +431,7 @@ test("source coverage uses the same carrier before full native tests and retains
   );
   assert.ok(carrier > steps.findIndex((step) => step.name === "Install JS dependencies"));
   assert.ok(carrier < steps.findIndex((step) => step.name === "Source coverage report"));
-  assert.equal(steps[carrier].run, "node tools/support/compat/github/full-rust-runtime.ts");
+  assert.equal(steps[carrier].run, "node .x/support/compat/github/full-rust-runtime.ts");
   assert.equal(
     steps.find((step) => step.name === "Source coverage report")?.run,
     "vp run --no-cache --workspace-root coverage:source",
@@ -448,7 +448,7 @@ test("source coverage uses the same carrier before full native tests and retains
 });
 
 test("source coverage declares every resolver override across the task's filtered environment", () => {
-  const source = readRepoFile("tools/config/vite-plus/tasks/test-benchmark.ts");
+  const source = readRepoFile(".x/config/vite-plus/tasks/test-benchmark.ts");
   const task = source.match(
     /"coverage:source": task\(rustSourceCoverageCommand, \{([\s\S]*?)\n  \}\),/,
   );

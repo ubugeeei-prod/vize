@@ -1,5 +1,5 @@
 use alloc::vec::Vec;
-use vize_l0::{Allocator, SourceRoot, String};
+use vize_shared_lib::{Allocator, SourceRoot, String};
 
 use super::{DocumentHtmlRefusal as Refusal, ParsedDocument};
 use crate::markup::htmlish::document::DocumentLexicalRefusal;

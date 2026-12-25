@@ -1,5 +1,5 @@
 // Compare the checked-out PR merge against its actual base parent.
-// usage: node tools/ci/commands/github/check-semver.ts CRATE
+// usage: node .x/ci/commands/github/check-semver.ts CRATE
 import { spawnSync, type SpawnSyncOptions } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -38,7 +38,7 @@ function semverArgs(crate: string, runnerTemp: string, baselineDir: string): str
   const baselineRev = baselineRevision();
   const marker = fs.readFileSync(path.join(runnerTemp, "semver-change-marker.txt"), "utf8");
   const args = breakingMarker.test(marker) ? ["--release-type", "major"] : [];
-  const helper = ["tools/ci/commands/github/semver-baseline.ts", crate, baselineDir];
+  const helper = [".x/ci/commands/github/semver-baseline.ts", crate, baselineDir];
   const baseline = capture(
     process.env.VIZE_SEMVER_NODE ?? "node",
     baselineRev ? [...helper, baselineRev] : helper,
@@ -71,9 +71,9 @@ function checkRelease(
   }
   process.stdout.write(fs.readFileSync(output));
   if (status !== 0) {
-    if (status !== 1 || crate !== "vize_armature") return status;
+    if (status !== 1 || crate !== "vize_parser") return status;
     const allowed = run(process.execPath, [
-      "tools/ci/commands/github/allow-armature-tokenizer-reexports.ts",
+      ".x/ci/commands/github/allow-armature-tokenizer-reexports.ts",
       output,
     ]);
     if (allowed !== 0) return allowed;
@@ -122,7 +122,7 @@ function main(crate: string | undefined): number {
     fs.rmSync(baselineDir, { recursive: true, force: true });
     fs.rmSync(outputDir, { recursive: true, force: true });
   }
-  return crate === "vize_armature" ? armatureConsumers(runnerTemp) : 0;
+  return crate === "vize_parser" ? armatureConsumers(runnerTemp) : 0;
 }
 
 process.exitCode = main(process.argv[2]);

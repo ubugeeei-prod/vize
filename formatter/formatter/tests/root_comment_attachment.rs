@@ -1,8 +1,8 @@
 //! Full original source, finite historical refinements and unchanged layout laws.
 
 use serde::Deserialize;
-use vize_glyph::{EndOfLine, FormatOptions, format_sfc};
-use vize_l0::String;
+use vize_formatter::{EndOfLine, FormatOptions, format_sfc};
+use vize_shared_lib::String;
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]

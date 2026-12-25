@@ -20,7 +20,7 @@ use davinci_dom_corpus_support::{
     old_lane_skip_is_allowed,
 };
 use std::path::{Path, PathBuf};
-use vize_atelier_dom::errors::ErrorCode;
+use vize_compiler_vdom::errors::ErrorCode;
 
 fn promoted_fixture_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))

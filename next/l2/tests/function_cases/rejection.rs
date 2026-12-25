@@ -1,9 +1,9 @@
 use super::{finish, parse};
 use oxc_parser::{ParseOptions, Parser};
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot, String};
-use vize_l2::file::{L2IrIssueKind, ReferenceTarget};
-use vize_l2::lang::js::ProgramInput;
+use vize_ir_l2::file::{L2IrIssueKind, ReferenceTarget};
+use vize_ir_l2::lang::js::ProgramInput;
+use vize_shared_lib::{Allocator, SourceRoot, String};
 
 #[test]
 fn compatible_var_parameter_redeclarations_stay_explicitly_incomplete() {

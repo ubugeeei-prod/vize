@@ -5,7 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { loadFormatterApiManifest } from "../differential/formatter-api.mjs";
-import { planToolingTests } from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+import { planToolingTests } from "../../.x/support/compat/github/plan-tooling-tests.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const file = path.join(
@@ -124,7 +124,7 @@ void test("sorting history rejects altered API, options, complete probes and sou
 void test("sorting options reuse the real merge execution and keep pure contracts in PR selection", () => {
   const execution = "tests/tooling/differential-formatter-api-execution.test.mjs";
   const contract = "tests/tooling/differential-formatter-sorting-contract.test.mjs";
-  const changed = ["crates/vize_glyph/examples/formatter_observe.rs"];
+  const changed = ["formatter/formatter/examples/formatter_observe.rs"];
   const ordinary = planToolingTests(changed, { cwd: root });
   assert(ordinary.tests.includes(contract));
   assert(!ordinary.tests.includes(execution));

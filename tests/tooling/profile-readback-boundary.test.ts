@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { exposeReadbacks } from "../../tools/support/levels/expose-profile-readbacks.ts";
+import { exposeReadbacks } from "../../.x/support/levels/expose-profile-readbacks.ts";
 
 const source = fs.readFileSync(
-  new URL("../../davinci/vize_l0/src/profiler/snapshot.rs", import.meta.url),
+  new URL("../../shared/shared_lib/src/profiler/snapshot.rs", import.meta.url),
   "utf8",
 );
 

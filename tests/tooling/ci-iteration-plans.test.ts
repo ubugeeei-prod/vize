@@ -10,71 +10,71 @@ import {
   MAX_OUTPUT_REASONS,
   planPrChecks,
   prCheckOutputs,
-} from "../../tools/support/compat/github/plan-pr-checks.ts";
+} from "../../.x/support/compat/github/plan-pr-checks.ts";
 import {
   planAffectedJs,
   readJsWorkspace,
-} from "../../tools/support/compat/github/plan-affected-js.ts";
-import { planAffectedRust } from "../../tools/support/compat/github/plan-affected-rust.ts";
-import { planSourceChecks } from "../../tools/support/compat/github/plan-source-checks.ts";
-import { planNativeRuntime } from "../../tools/support/compat/github/plan-native-runtime.ts";
-import { selectPrTier } from "../../tools/support/compat/github/select-pr-tier.ts";
+} from "../../.x/support/compat/github/plan-affected-js.ts";
+import { planAffectedRust } from "../../.x/support/compat/github/plan-affected-rust.ts";
+import { planSourceChecks } from "../../.x/support/compat/github/plan-source-checks.ts";
+import { planNativeRuntime } from "../../.x/support/compat/github/plan-native-runtime.ts";
+import { selectPrTier } from "../../.x/support/compat/github/select-pr-tier.ts";
 import {
   differentialMatrix,
   differentialSteps,
   rustDifferentialLanes,
-} from "../../tools/support/compat/github/rust-differential-lanes.ts";
-import { requireRustTier } from "../../tools/support/compat/github/require-rust-tier.ts";
-import { aggregateCheckNeedsResults } from "../../tools/support/compat/github/require-needs-success.ts";
-import { rustCommand } from "../../tools/support/compat/github/run-affected-rust.ts";
+} from "../../.x/support/compat/github/rust-differential-lanes.ts";
+import { requireRustTier } from "../../.x/support/compat/github/require-rust-tier.ts";
+import { aggregateCheckNeedsResults } from "../../.x/support/compat/github/require-needs-success.ts";
+import { rustCommand } from "../../.x/support/compat/github/run-affected-rust.ts";
 
 const metadata = {
   workspace_root: "/repo",
-  workspace_members: ["vize_armature", "vize_vitrine", "vize_curator", "vize_atelier_ssr"],
+  workspace_members: ["vize_parser", "vize_ffi", "vize_inspector", "vize_compiler_ssr"],
   packages: [
     {
-      id: "vize_armature",
-      name: "vize_armature",
-      manifest_path: "/repo/crates/vize_armature/Cargo.toml",
+      id: "vize_parser",
+      name: "vize_parser",
+      manifest_path: "/repo/compiler/parser/Cargo.toml",
       dependencies: [],
     },
     {
-      id: "vize_vitrine",
-      name: "vize_vitrine",
-      manifest_path: "/repo/crates/vize_vitrine/Cargo.toml",
-      dependencies: [{ path: "/repo/crates/vize_armature" }],
+      id: "vize_ffi",
+      name: "vize_ffi",
+      manifest_path: "/repo/ffi/ffi/Cargo.toml",
+      dependencies: [{ path: "/repo/compiler/parser" }],
     },
     {
-      id: "vize_curator",
-      name: "vize_curator",
-      manifest_path: "/repo/crates/vize_curator/Cargo.toml",
+      id: "vize_inspector",
+      name: "vize_inspector",
+      manifest_path: "/repo/inspector/inspector/Cargo.toml",
       dependencies: [],
     },
     {
-      id: "vize_atelier_ssr",
-      name: "vize_atelier_ssr",
-      manifest_path: "/repo/crates/vize_atelier_ssr/Cargo.toml",
-      dependencies: [{ path: "/repo/crates/vize_armature", kind: "dev" }],
+      id: "vize_compiler_ssr",
+      name: "vize_compiler_ssr",
+      manifest_path: "/repo/compiler/ssr/Cargo.toml",
+      dependencies: [{ path: "/repo/compiler/parser", kind: "dev" }],
     },
   ],
 };
 const workspace = [
-  { name: "@vizejs/native", path: "npm/native", dependencies: [] },
-  { name: "@vizejs/fresco-native", path: "npm/fresco-native", dependencies: [] },
-  { name: "@vizejs/cli", path: "npm/cli", dependencies: ["@vizejs/native"] },
-  { name: "@vizejs/ui", path: "npm/ui", dependencies: ["@vizejs/native"] },
-  { name: "@vizejs/oxlint", path: "npm/linter/oxlint", dependencies: ["@vizejs/native"] },
-  { name: "@vizejs/fresco", path: "npm/fresco", dependencies: ["@vizejs/fresco-native"] },
+  { name: "@vizejs/native", path: "ffi/node", dependencies: [] },
+  { name: "@vizejs/fresco-native", path: "tui/native", dependencies: [] },
+  { name: "@vizejs/cli", path: "cli/npm/vize", dependencies: ["@vizejs/native"] },
+  { name: "@vizejs/ui", path: "ui/ui", dependencies: ["@vizejs/native"] },
+  { name: "@vizejs/oxlint", path: "linter/adapters/oxlint", dependencies: ["@vizejs/native"] },
+  { name: "@vizejs/fresco", path: "tui/fresco", dependencies: ["@vizejs/fresco-native"] },
 ];
 
 test("the pure source selector retains the actual reverse dependency closure in either context", () => {
   for (const event of ["pull_request", "merge_group"]) {
     const plan = planAffectedRust(
       metadata,
-      ["crates/vize_armature/src/lib.rs", "npm/cli/src/index.ts"],
+      ["compiler/parser/src/lib.rs", "cli/npm/vize/src/index.ts"],
       event,
     );
-    assert.deepEqual(plan.packages, ["vize_armature", "vize_atelier_ssr", "vize_vitrine"]);
+    assert.deepEqual(plan.packages, ["vize_compiler_ssr", "vize_ffi", "vize_parser"]);
     assert.deepEqual(plan.differentialMatrix, {
       include: [{ lane: "ssr+wasm", elementPlus: false }],
     });
@@ -82,11 +82,11 @@ test("the pure source selector retains the actual reverse dependency closure in 
       "cargo",
       "test",
       "--package",
-      "vize_armature",
+      "vize_compiler_ssr",
       "--package",
-      "vize_atelier_ssr",
+      "vize_ffi",
       "--package",
-      "vize_vitrine",
+      "vize_parser",
       "--doc",
     ]);
   }
@@ -95,7 +95,7 @@ test("the pure source selector retains the actual reverse dependency closure in 
 test("shared, deleted and unknown inputs still select every Rust package", () => {
   for (const path of [
     "Cargo.lock",
-    "crates/deleted/src/lib.rs",
+    "compiler/deleted/src/lib.rs",
     "tests/_fixtures/source.vue",
     ".cargo/config.toml",
     "new-runtime/lib.rs",
@@ -113,20 +113,20 @@ test("shared, deleted and unknown inputs still select every Rust package", () =>
     ["builders", "ui", "oxlint"],
   );
   for (const tool of [
-    "tools/support/github/build-vitrine-wasm.ts",
-    "tools/support/tasks/build-vitrine-wasm.ts",
-    "tools/support/command-runtime.ts",
-    "tools/commands/davinci/incremental-equivalence/scripts/input.ts",
-    "tools/support/release/public_acceptance/gallery.ts",
+    ".x/support/github/build-vitrine-wasm.ts",
+    ".x/support/tasks/build-vitrine-wasm.ts",
+    ".x/support/command-runtime.ts",
+    ".x/commands/next/incremental-equivalence/scripts/input.ts",
+    ".x/support/release/public_acceptance/gallery.ts",
   ]) {
     assert.equal(planSourceChecks([tool], "merge_group").playground, true, tool);
     assert.equal(planAffectedRust(metadata, [tool]).scope, "workspace", tool);
     assert.equal(planAffectedJs(workspace, [tool]).scope, "workspace", tool);
   }
-  for (const input of ["npm/cli/pkl/Vize.pkl", "examples/html-conformance/src/App.vue"]) {
+  for (const input of ["cli/npm/vize/pkl/Vize.pkl", "examples/html-conformance/src/App.vue"]) {
     assert.equal(planSourceChecks([input], "merge_group").rust, true, input);
     assert.equal(
-      planAffectedRust(metadata, ["crates/vize_curator/src/lib.rs", input]).scope,
+      planAffectedRust(metadata, ["inspector/inspector/src/lib.rs", input]).scope,
       "workspace",
       input,
     );
@@ -134,38 +134,36 @@ test("shared, deleted and unknown inputs still select every Rust package", () =>
 });
 
 test("Rust source affects JS only through a source-built native package", () => {
-  const leaf = planAffectedRust(metadata, ["crates/vize_curator/src/lib.rs"]);
-  assert.deepEqual(planAffectedJs(workspace, ["crates/vize_curator/src/lib.rs"], leaf).groups, []);
+  const leaf = planAffectedRust(metadata, ["inspector/inspector/src/lib.rs"]);
+  assert.deepEqual(planAffectedJs(workspace, ["inspector/inspector/src/lib.rs"], leaf).groups, []);
   assert.deepEqual(
-    planAffectedJs(workspace, ["upstream/forks/oxc_parser/src/lib.rs"], leaf).groups,
+    planAffectedJs(workspace, [".x/upstream/forks/oxc_parser/src/lib.rs"], leaf).groups,
     [],
   );
-  const compiler = planAffectedRust(metadata, ["crates/vize_armature/src/lib.rs"]);
-  const selected = planAffectedJs(workspace, ["crates/vize_armature/src/lib.rs"], compiler);
+  const compiler = planAffectedRust(metadata, ["compiler/parser/src/lib.rs"]);
+  const selected = planAffectedJs(workspace, ["compiler/parser/src/lib.rs"], compiler);
   assert.deepEqual(selected.groups, ["builders", "ui", "oxlint"]);
   assert.equal(selected.conformance.fresco, false);
   assert.equal(selected.conformance.ui, true);
 });
 
 test("JS workspace edges include transitive consumers and exclude unrelated groups", () => {
-  const plan = planAffectedJs(workspace, ["npm/fresco-native/index.d.ts"]);
-  assert.deepEqual(plan.packages, ["npm/fresco", "npm/fresco-native"]);
+  const plan = planAffectedJs(workspace, ["tui/native/index.d.ts"]);
+  assert.deepEqual(plan.packages, ["tui/fresco", "tui/native"]);
   assert.deepEqual(plan.groups, ["ui"]);
   assert.deepEqual(plan.conformance, { fresco: true, ui: false });
-  assert.deepEqual(planAffectedJs(workspace, ["npm/linter/oxlint/src/index.ts"]).groups, [
-    "oxlint",
-  ]);
-  assert.equal(planAffectedJs(workspace, ["npm/deleted/index.ts"]).scope, "workspace");
+  assert.deepEqual(planAffectedJs(workspace, ["linter/adapters/oxlint/src/index.ts"]).groups, ["oxlint"]);
+  assert.equal(planAffectedJs(workspace, ["integrations/deleted/index.ts"]).scope, "workspace");
   assert.equal(planAffectedJs(workspace, ["pnpm-lock.yaml"]).scope, "workspace");
 });
 
 test("actual workspace manifests retain native consumers without duplicate fixture packages", () => {
   const packages = readJsWorkspace();
   assert.equal(new Set(packages.map((pkg) => pkg.name)).size, packages.length);
-  const plan = planAffectedJs(packages, ["npm/native/index.js"]);
-  assert.ok(plan.packages.includes("npm/builder/vite"));
-  assert.ok(plan.packages.includes("npm/framework/nuxt"));
-  assert.ok(plan.packages.includes("npm/linter/oxlint"));
+  const plan = planAffectedJs(packages, ["ffi/node/index.js"]);
+  assert.ok(plan.packages.includes("builders/vite"));
+  assert.ok(plan.packages.includes("builders/nuxt"));
+  assert.ok(plan.packages.includes("linter/adapters/oxlint"));
 });
 
 test("prose and tooling-only paths do not create affected product dependencies", () => {
@@ -176,7 +174,7 @@ test("prose and tooling-only paths do not create affected product dependencies",
       tooling: false,
       playground: false,
     });
-    const tooling = planSourceChecks(["tools/support/release/preflight.ts"], event);
+    const tooling = planSourceChecks([".x/support/release/preflight.ts"], event);
     assert.equal(tooling.rust, false);
     assert.equal(tooling.js, false);
   }
@@ -190,41 +188,47 @@ test("prose and tooling-only paths do not create affected product dependencies",
 });
 
 test("affected native captures keep source-built runtime proofs independent of tooling suites", () => {
-  assert.ok(planNativeRuntime(["davinci/vize_l4/src/targets/ssr.rs"]).matrix.lane.includes("ssr"));
   assert.ok(
-    planNativeRuntime(["davinci/vize_l4/src/targets/vapor.rs"]).matrix.lane.includes("vapor"),
+    planNativeRuntime(["next/emitter/src/targets/ssr.rs"]).matrix.lane.includes("ssr"),
+  );
+  assert.ok(
+    planNativeRuntime(["next/emitter/src/targets/vapor.rs"]).matrix.lane.includes("vapor"),
   );
   assert.equal(planNativeRuntime(["Cargo.lock"]).matrix.lane.length, 8);
   assert.equal(
-    planNativeRuntime(["davinci/vize_l0_derive/src/lib.rs"], { packages: ["vize_l4"] }).matrix.lane
-      .length,
+    planNativeRuntime(["shared/shared_lib_derive/src/lib.rs"], {
+      packages: ["vize_compiler_emitter"],
+    }).matrix.lane.length,
     8,
   );
   assert.ok(
-    planNativeRuntime(["davinci/vize_l4/tests/fixtures/selected-template-dom-vue-3.5.35.json"], {
-      packages: ["vize_l4"],
-    }).matrix.lane.includes("selected-template"),
+    planNativeRuntime(
+      ["next/emitter/tests/fixtures/selected-template-dom-vue-3.5.35.json"],
+      {
+        packages: ["vize_compiler_emitter"],
+      },
+    ).matrix.lane.includes("selected-template"),
   );
 });
 
 test("native typechecker and actual LSP checks follow their source and oracle inputs", () => {
   for (const path of [
-    "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source.rs",
+    "typechecker/typechecker/src/lsp_client/editor_lsp/snapshot_source.rs",
     ".github/actions/test-native-canon/action.yml",
   ])
     assert.ok(planNativeRuntime([path]).matrix.lane.includes("canon"), path);
   assert.ok(
-    planNativeRuntime(["crates/vize_croquis/src/lib.rs"], {
-      packages: ["vize_canon"],
+    planNativeRuntime(["semantic/semantic/src/lib.rs"], {
+      packages: ["vize_typechecker"],
     }).matrix.lane.includes("canon"),
   );
   assert.ok(
-    planNativeRuntime(["crates/vize_canon/src/lib.rs"], {
-      packages: ["vize_maestro", "vize"],
+    planNativeRuntime(["typechecker/typechecker/src/lib.rs"], {
+      packages: ["vize_language_server", "vize"],
     }).matrix.lane.includes("lsp"),
   );
   for (const path of [
-    "crates/vize_maestro/src/lib.rs",
+    "language_tools/server/src/lib.rs",
     "tests/tooling/lsp-editor-jsconfig.test.ts",
     "tests/tooling/support/package-private-imports.ts",
     "tests/tooling/support/typecheck-dependency.ts",
@@ -240,7 +244,7 @@ test("native typechecker and actual LSP checks follow their source and oracle in
 });
 
 test("normal PRs defer duplicate heavy qualification and preserve an explicit full-ci escape hatch", () => {
-  const paths = ["crates/vize_atelier_sfc/src/lib.rs"];
+  const paths = ["compiler/sfc/src/lib.rs"];
   assert.equal(selectPrTier({ eventName: "pull_request", paths, labels: [] }), "fast");
   assert.equal(selectPrTier({ eventName: "pull_request", paths, labels: ["full-ci"] }), "heavy");
   assert.equal(selectPrTier({ eventName: "merge_group", paths, labels: [] }), "heavy");
@@ -279,7 +283,7 @@ test("plan outputs bound their reasons so every needs output fits one environmen
 
 test("one source plan joins actual Rust and JS closures without temporary JSON files", () => {
   const plan = planPrChecks({
-    paths: ["crates/vize_armature/src/lib.rs"],
+    paths: ["compiler/parser/src/lib.rs"],
     eventName: "pull_request",
     labels: [],
     workspace,
@@ -288,9 +292,9 @@ test("one source plan joins actual Rust and JS closures without temporary JSON f
   const outputs = prCheckOutputs(plan);
   assert.equal(outputs.rust, "true");
   assert.deepEqual(JSON.parse(outputs["rust-plan"]).packages, [
-    "vize_armature",
-    "vize_atelier_ssr",
-    "vize_vitrine",
+    "vize_compiler_ssr",
+    "vize_ffi",
+    "vize_parser",
   ]);
   assert.deepEqual(JSON.parse(outputs["js-plan"]).groups, ["builders", "ui", "oxlint"]);
   assert.equal(outputs.heavy, "false");
@@ -317,10 +321,10 @@ test("product differential partitions preserve each selected command exactly onc
     ...new Set(rustDifferentialLanes.flatMap((lane) => lane.steps.map((step) => step.package))),
   ];
   assert.ok(differentialMatrix(all).include.some(({ lane }) => lane === "navigation"));
-  assert.deepEqual(differentialMatrix(["vize_atelier_ssr"]), {
+  assert.deepEqual(differentialMatrix(["vize_compiler_ssr"]), {
     include: [{ lane: "ssr", elementPlus: false }],
   });
-  const commands = differentialSteps("ssr", ["vize_atelier_ssr"]);
+  const commands = differentialSteps("ssr", ["vize_compiler_ssr"]);
   assert.equal(commands.length, 4);
   assert.ok(commands[0].args.includes("davinci_ssr_corpus"));
   assert.ok(commands[1].args.includes("davinci_ssr_production_cases"));
@@ -335,7 +339,7 @@ test("product differential partitions preserve each selected command exactly onc
 test("differential commands retain their original corpus and production environments", () => {
   const cwd = realpathSync(mkdtempSync(join(tmpdir(), "vize-differential-env-")));
   const entry = fileURLToPath(
-    new URL("../../tools/support/compat/github/rust-differential-lanes.ts", import.meta.url),
+    new URL("../../.x/support/compat/github/rust-differential-lanes.ts", import.meta.url),
   );
   try {
     const bin = join(cwd, "bin");
@@ -408,7 +412,7 @@ test("differential commands retain their original corpus and production environm
     writeFileSync(log, "");
     const failure = spawnSync(process.execPath, [entry, "compiler", plan], {
       cwd,
-      env: { ...env, FAIL_TARGET: "vize_atelier_jsx" },
+      env: { ...env, FAIL_TARGET: "vize_compiler_jsx" },
       encoding: "utf8",
     });
     assert.equal(failure.status, 42);

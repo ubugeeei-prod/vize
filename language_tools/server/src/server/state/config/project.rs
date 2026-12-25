@@ -35,7 +35,7 @@ impl ServerState {
         &self,
         directory: &Path,
         loaded: &mut LoadedLspConfig,
-        before: Option<&vize_canon::ConfigurationObservations>,
+        before: Option<&vize_typechecker::ConfigurationObservations>,
         needs_confirmation: bool,
     ) -> bool {
         let key = self.project_contexts.key.read().clone();
@@ -75,8 +75,8 @@ impl ServerState {
         directory: &Path,
         key: Option<&super::super::project_contexts::ProjectContextKey>,
         loaded: &mut LoadedLspConfig,
-        observations: &mut vize_canon::ConfigurationObservations,
-    ) -> Result<Arc<vize_canon::CompilerConfigurationSnapshot>, vize_l0::String> {
+        observations: &mut vize_typechecker::ConfigurationObservations,
+    ) -> Result<Arc<vize_typechecker::CompilerConfigurationSnapshot>, vize_shared_lib::String> {
         let root = Self::checker_project_root(directory, loaded);
         let base = loaded
             .source_path
@@ -117,7 +117,9 @@ impl ServerState {
             if !observed.contains(&configured) {
                 observed.push(configured.clone());
             }
-            observations.extend(&vize_canon::ConfigurationObservations::capture(&observed));
+            observations.extend(&vize_typechecker::ConfigurationObservations::capture(
+                &observed,
+            ));
         }
         let selected = (!inferred).then_some(configured);
         if let Some(selected) = selected
@@ -125,10 +127,10 @@ impl ServerState {
             .filter(|selected| !selected.is_file() && has_explicit_tsconfig)
         {
             loaded.watch_dependencies.push(selected.clone());
-            observations.extend(&vize_canon::ConfigurationObservations::capture(
+            observations.extend(&vize_typechecker::ConfigurationObservations::capture(
                 std::slice::from_ref(selected),
             ));
-            return Err(vize_l0::cstr!(
+            return Err(vize_shared_lib::cstr!(
                 "selected TypeScript configuration does not exist: {}",
                 selected.display()
             ));
@@ -139,11 +141,15 @@ impl ServerState {
             // Keep the checker on the same TS project when Vite moves the source root.
             loaded.config.type_checker.tsconfig =
                 Some(selected.to_string_lossy().into_owned().into());
-            let attempt =
-                vize_canon::CompilerConfigurationSnapshot::capture_attempt(&root, Some(selected));
+            let attempt = vize_typechecker::CompilerConfigurationSnapshot::capture_attempt(
+                &root,
+                Some(selected),
+            );
             loaded.watch_dependencies.extend(attempt.dependencies);
             observations.extend(&attempt.observations);
-            let snapshot = attempt.outcome.map_err(|error| vize_l0::cstr!("{error}"))?;
+            let snapshot = attempt
+                .outcome
+                .map_err(|error| vize_shared_lib::cstr!("{error}"))?;
             dependencies.extend(snapshot.dependencies().iter().cloned());
             compiler = Arc::new(snapshot);
             // Authored Vite dialects, including Vue 3, take precedence.
@@ -157,20 +163,22 @@ impl ServerState {
                     }
                     Ok(None) => {}
                     Err(error) => {
-                        return Err(vize_l0::cstr!("{error}"));
+                        return Err(vize_shared_lib::cstr!("{error}"));
                     }
                 }
             }
         } else {
             loaded.config.type_checker.tsconfig = None;
             let attempt = if inferred {
-                vize_canon::CompilerConfigurationSnapshot::capture_inferred_attempt(&root)
+                vize_typechecker::CompilerConfigurationSnapshot::capture_inferred_attempt(&root)
             } else {
-                vize_canon::CompilerConfigurationSnapshot::capture_attempt(&root, None)
+                vize_typechecker::CompilerConfigurationSnapshot::capture_attempt(&root, None)
             };
             loaded.watch_dependencies.extend(attempt.dependencies);
             observations.extend(&attempt.observations);
-            let snapshot = attempt.outcome.map_err(|error| vize_l0::cstr!("{error}"))?;
+            let snapshot = attempt
+                .outcome
+                .map_err(|error| vize_shared_lib::cstr!("{error}"))?;
             dependencies.extend(snapshot.dependencies().iter().cloned());
             compiler = Arc::new(snapshot);
         }
@@ -179,7 +187,7 @@ impl ServerState {
         dependencies.dedup();
         loaded.project.dependencies = dependencies;
         if !observations.changed_paths().is_empty() {
-            return Err(vize_l0::cstr!(
+            return Err(vize_shared_lib::cstr!(
                 "TypeScript configuration changed during admission; keeping the last good configuration"
             ));
         }

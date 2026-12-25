@@ -1,7 +1,7 @@
 use crate::virtual_ts::diagnostic_ownership::InputOwner;
 use crate::virtual_ts::expressions::ComponentPropSource;
 use vize_carton::{FxHashMap, FxHashSet};
-use vize_croquis::{Croquis, TemplateExpressionKind};
+use vize_semantic::{Croquis, TemplateExpressionKind};
 
 use super::component_prop_checker::contains_inline_function_prop_value;
 use super::component_props::{
@@ -60,7 +60,7 @@ pub(super) fn collect_component_prop_expression_ranges(
         Default::default()
     };
     let external_template_bindings = &options.virtual_ts_options.external_template_bindings;
-    let usages = vize_croquis::facts::component_usage_slice(summary);
+    let usages = vize_semantic::facts::component_usage_slice(summary);
     if usages.is_empty() {
         return plan;
     }
@@ -213,7 +213,7 @@ pub(super) fn collect_component_prop_expression_ranges(
 /// supplies an ordering for which this linear identity proof cannot hold.
 fn refuse_ambiguous_prop_spans(
     collector: &crate::virtual_ts::diagnostic_ownership::DiagnosticOwnershipCollector,
-    usage: &vize_croquis::croquis::ComponentUsage,
+    usage: &vize_semantic::croquis::ComponentUsage,
 ) {
     let mut previous = None;
     for prop in &usage.props {

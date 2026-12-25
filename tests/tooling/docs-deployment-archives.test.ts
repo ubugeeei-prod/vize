@@ -5,9 +5,9 @@ import {
   GitHub,
   sha256,
   stableJson,
-} from "../../tools/support/compat/github/docs-deployment-api.ts";
-import { writeTar } from "../../tools/support/archive/tar.ts";
-import { writeZip } from "../../tools/support/archive/zip.ts";
+} from "../../.x/support/compat/github/docs-deployment-api.ts";
+import { writeTar } from "../../.x/support/archive/tar.ts";
+import { writeZip } from "../../.x/support/archive/zip.ts";
 import { artifact, manifest, run } from "./support/docs-deployment.ts";
 
 function archive(mode: string, path = "_og/manifest.json", content = JSON.stringify(manifest)) {

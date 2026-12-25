@@ -1,6 +1,6 @@
 //! Shared declaration options for native editor projections.
 
-use vize_canon::virtual_ts::VirtualTsOptions;
+use vize_typechecker::virtual_ts::VirtualTsOptions;
 
 use super::ServerState;
 

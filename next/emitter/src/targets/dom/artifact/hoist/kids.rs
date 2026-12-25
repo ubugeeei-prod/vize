@@ -1,7 +1,7 @@
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::{String, ensure_sufficient_stack};
-use vize_l2::op::{ElementOp, Op, Region};
+use vize_ir_l2::op::{ElementOp, Op, Region};
+use vize_shared_lib::{String, ensure_sufficient_stack};
 
 use super::super::buf::Buf;
 use super::super::js::escape_js_string;

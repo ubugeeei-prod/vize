@@ -19,7 +19,7 @@ fn unmapped_and_refused_pug_preserve_script_bindings_without_admitting_locals() 
                     false,
                 ),
             ] {
-                let source = vize_l0::cstr!("<script setup lang=\"ts\">const outer = 1; const rows = [];</script>\n<template lang=\"{language}\">\n{body}\n</template>").replace('\n', newline);
+                let source = vize_shared_lib::cstr!("<script setup lang=\"ts\">const outer = 1; const rows = [];</script>\n<template lang=\"{language}\">\n{body}\n</template>").replace('\n', newline);
                 let state = ServerState::new();
                 let uri = Url::parse("file:///tmp/Fallback.vue").unwrap();
                 let at = source.find(marker).unwrap();

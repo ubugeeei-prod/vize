@@ -1,6 +1,6 @@
 use super::{NoMutatingProps, NoMutatingPropsOptions, findings, lint_sfc, lint_sfc_with_rule};
 use crate::{LintPreset, Linter, Severity};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 fn expected_script_finding<'a>(
     sfc: &'a str,

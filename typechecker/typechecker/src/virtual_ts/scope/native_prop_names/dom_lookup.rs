@@ -1,7 +1,7 @@
 //! One structural DOM-name lookup per template, rather than per attribute.
 use crate::virtual_ts::{TextBuf, generated_names, helpers::push_ts_string_literal};
+use vize_ast::Namespace;
 use vize_carton::{FxHashMap, String, append};
-use vize_relief::Namespace;
 
 const NAME: &str = "__vize_dom_name";
 const DECLARATION: &str = include_str!("dom-name-lookup.d.ts.txt");

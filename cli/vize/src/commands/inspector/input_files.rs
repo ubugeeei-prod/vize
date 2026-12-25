@@ -5,7 +5,7 @@ use std::{
     collections::BTreeSet,
     path::{Path, PathBuf},
 };
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub(super) fn collect_files(patterns: &[String], max_files: Option<usize>) -> Vec<PathBuf> {
     let mut files = BTreeSet::new();
@@ -156,7 +156,7 @@ fn collect_glob_files(
 #[cfg(test)]
 mod tests {
     use super::collect_files;
-    use vize_l0::ToCompactString;
+    use vize_shared_lib::ToCompactString;
 
     #[test]
     fn inspector_prunes_metadata_for_generic_globs_and_explicit_inputs() {

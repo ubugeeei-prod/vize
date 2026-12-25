@@ -2,8 +2,8 @@
 
 use super::{format, operands, preservation::assert_preserved, selected};
 use oxc_ast::ast::Expression;
-use vize_glyph::native_doc::{LineEnding, PrintOptions, native_template_document, print};
-use vize_l0::Allocator;
+use vize_formatter::native_doc::{LineEnding, PrintOptions, native_template_document, print};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn complete_selected_template_outputs_keep_raw_text_entities_and_original_substitution_trees() {

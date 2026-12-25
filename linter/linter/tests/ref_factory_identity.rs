@@ -1,5 +1,5 @@
 use serde_json::{Value, json};
-use vize_patina::{HelpLevel, LintPreset, LintResult, Linter, Severity};
+use vize_linter::{HelpLevel, LintPreset, LintResult, Linter, Severity};
 
 fn fixture(name: &str) -> Result<Value, Box<dyn std::error::Error>> {
     let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -47,12 +47,12 @@ fn complete_native_ref_identity_packets_match_every_independent_control() {
                 .collect(),
         )
         .with_help_level(HelpLevel::Full)
-        .with_attribute_hyphenation(vize_patina::rules::HyphenationStyle::Always)
-        .with_component_name_in_template_casing(vize_patina::rules::ComponentCasing::PascalCase)
-        .with_sfc_element_order_options(vize_patina::rules::SfcElementOrderOptions {
+        .with_attribute_hyphenation(vize_linter::rules::HyphenationStyle::Always)
+        .with_component_name_in_template_casing(vize_linter::rules::ComponentCasing::PascalCase)
+        .with_sfc_element_order_options(vize_linter::rules::SfcElementOrderOptions {
             order: ["script", "template", "style"]
                 .into_iter()
-                .map(|name| vize_patina::rules::SfcElementOrderGroup::new(vec![name.into()]))
+                .map(|name| vize_linter::rules::SfcElementOrderGroup::new(vec![name.into()]))
                 .collect(),
         });
     let golden = fixture("source-after.json").expect("owned fixture must be readable JSON");

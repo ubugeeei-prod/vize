@@ -4,11 +4,11 @@
 //! the Vue Router provider's route facts are computed once and the
 //! route-typing consumer's findings are merged into the file they point at.
 
-use vize_croquis_cf::providers::ProjectSources;
-use vize_croquis_cf::providers::vue_router::typing::{self, RouteDiagnostic};
-use vize_l0::CompactString;
-use vize_l0::diag::{PartKind, Severity};
-use vize_patina::{HelpLevel, LintDiagnostic, LintResult};
+use vize_linter::{HelpLevel, LintDiagnostic, LintResult};
+use vize_semantic_project::providers::ProjectSources;
+use vize_semantic_project::providers::vue_router::typing::{self, RouteDiagnostic};
+use vize_shared_lib::CompactString;
+use vize_shared_lib::diag::{PartKind, Severity};
 
 pub(super) mod config;
 
@@ -26,7 +26,7 @@ pub(super) fn apply_cross_file_lint(
         &[std::path::PathBuf],
         &ResolvedLinterRuleGroups,
     ),
-) -> Option<vize_l0::String> {
+) -> Option<vize_shared_lib::String> {
     let settings = CrossFileRuleSettings::new(
         files,
         resolved,
@@ -76,8 +76,8 @@ fn apply_route_typing(
         };
         let extra = LintResult {
             filename: filename.clone(),
-            error_count: usize::from(diagnostic.severity == vize_patina::Severity::Error),
-            warning_count: usize::from(diagnostic.severity != vize_patina::Severity::Error),
+            error_count: usize::from(diagnostic.severity == vize_linter::Severity::Error),
+            warning_count: usize::from(diagnostic.severity != vize_linter::Severity::Error),
             diagnostics: vec![diagnostic],
         };
         merge_lint_result(result, extra);
@@ -126,7 +126,7 @@ fn to_lint(finding: &RouteDiagnostic, source_len: usize, help_level: HelpLevel) 
 mod tests {
     use super::apply_route_typing;
     use std::path::Path;
-    use vize_patina::{HelpLevel, LintResult};
+    use vize_linter::{HelpLevel, LintResult};
 
     #[test]
     fn the_demo_app_findings_land_in_the_files_they_point_at() {

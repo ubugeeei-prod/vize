@@ -1,9 +1,25 @@
 /// Where packages live, for workflow path filters and cache keys. The scripts
-/// ask `tools/support/repository-layout.ts`; a test keeps the two equal.
+/// ask `.x/support/repository-layout.ts`; a test keeps the two equal.
 module vize.ci.RepositoryLayout
 
-/// Top folders that hold Rust packages of the product.
-rustRoots: List<String> = List("crates", "davinci")
+/// Folders that hold Rust packages of the product.
+rustRoots: List<String> = List(
+  "shared/carton",
+  "shared/incremental",
+  "shared/shared_lib",
+  "shared/shared_lib_derive",
+  "compiler",
+  "typechecker/typechecker",
+  "linter/linter",
+  "formatter/formatter",
+  "language_tools/server",
+  "gallery/gallery",
+  "tui/tui",
+  "inspector/inspector",
+  "inspector/doctor",
+  "ffi/ffi",
+  "cli/vize"
+)
 
 /// Every file below a Rust root.
 rustSources: List<String> = rustRoots.map((root) -> "\(root)/**")

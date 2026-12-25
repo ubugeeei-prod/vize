@@ -1,5 +1,5 @@
 use super::Cx;
-use vize_l2::provenance::ProvenanceSink;
+use vize_ir_l2::provenance::ProvenanceSink;
 
 impl<P: ProvenanceSink> Cx<'_, P> {
     pub(crate) fn is_custom_element(&self, tag: &str) -> bool {

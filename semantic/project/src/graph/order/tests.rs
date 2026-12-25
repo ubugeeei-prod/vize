@@ -1,5 +1,5 @@
 use crate::{DependencyEdge, DependencyGraph, FileId, ModuleNode};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 fn graph(count: u32) -> DependencyGraph {
     let mut graph = DependencyGraph::new();

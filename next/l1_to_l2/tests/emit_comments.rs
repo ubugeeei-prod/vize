@@ -7,11 +7,11 @@
     reason = "test fixtures and insta snapshots use std strings and format"
 )]
 
-use vize_l0::Allocator;
-use vize_l1_to_l2::LegacyCaps;
-use vize_l4::targets::dom::artifact::{
+use vize_compiler_emitter::targets::dom::artifact::{
     DomEmitOptions, emit_dom_source, emit_dom_source_with_options,
 };
+use vize_ir_l1_to_l2::LegacyCaps;
+use vize_shared_lib::Allocator;
 
 fn assembled_with_comments(source: &str, comments: bool) -> String {
     let allocator = Allocator::new();
@@ -155,11 +155,11 @@ fn rendering_omits_annotations_while_surface_lowering_retains_their_custody() {
             "{annotation}"
         );
         let allocator = Allocator::new();
-        let (tree, errors) = vize_l1::markup::parse(&allocator, &source);
+        let (tree, errors) = vize_ir_l1::markup::parse(&allocator, &source);
         assert!(errors.is_empty(), "{errors:?}");
-        let lowered = vize_l1_to_l2::lower_preserving_comments(&allocator, &tree, &errors);
+        let lowered = vize_ir_l1_to_l2::lower_preserving_comments(&allocator, &tree, &errors);
         assert!(matches!(lowered.artifact.root.ops.first(),
-            Some(vize_l2::op::Op::Comment(comment)) if comment.content == annotation));
+            Some(vize_ir_l2::op::Op::Comment(comment)) if comment.content == annotation));
         assert_eq!(lowered.artifact.root.ops.len(), 2);
     }
 }

@@ -1,9 +1,9 @@
 //! #7892: root CSS binds agree on selected and retained template emitters.
-use vize_atelier_ssr::{
+use vize_compiler_ssr::{
     SsrCompilerExperimentalOptions, SsrCompilerOptions,
     compile_ssr_with_template_syntax_and_experimental_options,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 const TEMPLATES: &[&str] = &[
     "<p>one</p><p>two</p>",
@@ -19,7 +19,7 @@ fn original_template_css_emission_preserves_the_complete_returned_root() {
     let original = include_str!(
         "../../../tests/_fixtures/differential/compiler/ssr-fragment-css-vars/Reported.vue.txt"
     );
-    let descriptor = vize_atelier_sfc::parse_sfc(original, Default::default())
+    let descriptor = vize_compiler_sfc::parse_sfc(original, Default::default())
         .expect("original complete reported SFC");
     let template = descriptor.template.expect("original template");
     for comments in [false, true] {
@@ -28,14 +28,14 @@ fn original_template_css_emission_preserves_the_complete_returned_root() {
             comments,
             ..Default::default()
         };
-        let (plain_root, errors, _) = vize_atelier_ssr::compile_ssr_with_options(
+        let (plain_root, errors, _) = vize_compiler_ssr::compile_ssr_with_options(
             &allocator,
             &template.content,
             options.clone(),
         );
         assert!(errors.is_empty());
-        let original_tree = vize_l0::cstr!("{plain_root:?}");
-        let (css_root, errors, _) = vize_atelier_ssr::compile_ssr_with_options(
+        let original_tree = vize_shared_lib::cstr!("{plain_root:?}");
+        let (css_root, errors, _) = vize_compiler_ssr::compile_ssr_with_options(
             &allocator,
             &template.content,
             SsrCompilerOptions {
@@ -45,7 +45,7 @@ fn original_template_css_emission_preserves_the_complete_returned_root() {
         );
         assert!(errors.is_empty());
         assert_eq!(
-            vize_l0::cstr!("{css_root:?}"),
+            vize_shared_lib::cstr!("{css_root:?}"),
             original_tree,
             "CSS code generation must preserve every returned AST field"
         );
@@ -55,7 +55,7 @@ fn original_template_css_emission_preserves_the_complete_returned_root() {
 #[cfg(feature = "legacy-differential")]
 #[test]
 fn original_template_pinned_retained_emission_preserves_the_complete_returned_root() {
-    vize_atelier_ssr::differential::with_legacy_lane(
+    vize_compiler_ssr::differential::with_legacy_lane(
         original_template_css_emission_preserves_the_complete_returned_root,
     );
 }
@@ -105,7 +105,7 @@ fn fragment_css_binds_preserve_maps_and_nested_root_boundaries() {
 #[test]
 fn selected_and_retained_emitters_have_identical_complete_css_results() {
     for template in TEMPLATES {
-        let pair = vize_atelier_ssr::differential::compare_ssr_lanes(
+        let pair = vize_compiler_ssr::differential::compare_ssr_lanes(
             template,
             &SsrCompilerOptions {
                 ssr_css_vars: Some("{ \":--fixture-color\": (_ctx.color) }".into()),

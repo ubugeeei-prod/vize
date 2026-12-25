@@ -54,11 +54,11 @@
     },
     {
       "path": "map-diagnostic-capture-72293/source.json",
-      "sha256": "aeb33322234dbacc8b3af4e3dc5eccb4b5d33127c5ac6698bad50af1b21e9765"
+      "sha256": "efc1f70922662976180d9ff7f9f180f622b2730a6133e25a10c46d5e81ecad03"
     },
     {
       "path": "map-diagnostic-input-provenance.json",
-      "sha256": "f9e3bfbcdd8970f502f49106bc2547634856f52359c7a619163665bab32c8cf5"
+      "sha256": "6eb00b1a48732a583130c556d149e95520530d982df7832d353c2b2b61bb6fa4"
     },
     {
       "path": "props-default-type-diagnostic.expected.json",

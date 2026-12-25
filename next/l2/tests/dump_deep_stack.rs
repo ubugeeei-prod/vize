@@ -2,10 +2,10 @@
 
 #![expect(clippy::disallowed_macros, reason = "insta and fixtures use format!")]
 
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::{Allocator, Box, Span, Vec as ArenaVec};
-use vize_l2::dump::Page as L2Page;
-use vize_l2::op::{ElementOp, Namespace, Op, Region, TextOp};
+use vize_ir_l2::dump::Page as L2Page;
+use vize_ir_l2::op::{ElementOp, Namespace, Op, Region, TextOp};
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::{Allocator, Box, Span, Vec as ArenaVec};
 
 const DEPTH: usize = 1_100;
 const SMALL_STACK: usize = 256 * 1024;

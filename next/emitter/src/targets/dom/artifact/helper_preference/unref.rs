@@ -7,8 +7,8 @@ use oxc_ast::ast as js;
 use oxc_ast_visit::Visit;
 use oxc_ast_visit::walk::{walk_arrow_function_expression, walk_function};
 use oxc_syntax::scope::ScopeFlags;
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{BindingOp, DynamicName, Op};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{BindingOp, DynamicName, Op};
 
 use super::super::options::{BindingKind, BindingTable};
 use super::PreferCx;
@@ -86,7 +86,7 @@ fn name_needs_unref(table: &BindingTable, name: &str) -> bool {
 
 struct UnrefWalk<'a> {
     table: &'a BindingTable,
-    locals: StdVec<StdVec<vize_l0::String>>,
+    locals: StdVec<StdVec<vize_shared_lib::String>>,
     needs: bool,
 }
 
@@ -115,7 +115,7 @@ impl<'a> Visit<'a> for UnrefWalk<'_> {
             if let js::BindingPattern::BindingIdentifier(ident) = &param.pattern
                 && let Some(frame) = self.locals.last_mut()
             {
-                frame.push(vize_l0::String::from(ident.name.as_str()));
+                frame.push(vize_shared_lib::String::from(ident.name.as_str()));
             }
         }
         walk_arrow_function_expression(self, arrow);
@@ -128,7 +128,7 @@ impl<'a> Visit<'a> for UnrefWalk<'_> {
             if let js::BindingPattern::BindingIdentifier(ident) = &param.pattern
                 && let Some(frame) = self.locals.last_mut()
             {
-                frame.push(vize_l0::String::from(ident.name.as_str()));
+                frame.push(vize_shared_lib::String::from(ident.name.as_str()));
             }
         }
         walk_function(self, function, flags);

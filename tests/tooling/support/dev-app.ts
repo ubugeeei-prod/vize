@@ -12,7 +12,7 @@ const entryFilename = fileURLToPath(import.meta.url);
 
 /**
  * Starts a selected real-world dev application from the
- * `tools/support/tasks/dev-app.ts` wrapper.
+ * `.x/support/tasks/dev-app.ts` wrapper.
  *
  * The implementation is intentionally a thin coordinator. Build policy, target
  * launch configuration, Misskey preflight work, and port probing live in smaller

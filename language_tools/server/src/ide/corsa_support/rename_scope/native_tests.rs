@@ -208,12 +208,12 @@ fn plain_host_and_materialized_identity_never_promote_a_rooted_runtime_asset() {
             source: "interface Events { change: Event }".into(),
             request_uri: Url::from_file_path(&private).unwrap().to_string().into(),
             virtual_result: host_document(&uri, SOURCE).virtual_result,
-            mapping_kind: vize_canon::CorsaMaterializedMappingKind::AuthoredIdentity,
+            mapping_kind: vize_typechecker::CorsaMaterializedMappingKind::AuthoredIdentity,
         });
     for kind in [
-        vize_canon::CorsaMaterializedMappingKind::AuthoredIdentity,
-        vize_canon::CorsaMaterializedMappingKind::Generated,
-        vize_canon::CorsaMaterializedMappingKind::Synthetic,
+        vize_typechecker::CorsaMaterializedMappingKind::AuthoredIdentity,
+        vize_typechecker::CorsaMaterializedMappingKind::Generated,
+        vize_typechecker::CorsaMaterializedMappingKind::Synthetic,
     ] {
         document.materialized_sources[0].mapping_kind = kind;
         let mut mixed = entry(Url::parse(&document.request_uri).unwrap());

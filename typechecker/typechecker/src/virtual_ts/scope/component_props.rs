@@ -20,7 +20,7 @@ pub(super) use dynamic_reference::{named_dynamic_navigation_reference, named_dyn
 pub(super) use guarded_member::component_member_guard;
 use shared_contracts::{SharedComponentContract, prop_alias_share, shared_component_contracts};
 use vize_carton::{FxHashMap, FxHashSet, String, append, profile};
-use vize_croquis::{ScopeData, ScopeKind, analysis::ComponentUsage};
+use vize_semantic::{ScopeData, ScopeKind, analysis::ComponentUsage};
 
 use crate::virtual_ts::VizeSemanticLink;
 use crate::virtual_ts::component_reference::component_binding_reference;
@@ -368,10 +368,10 @@ fn generate_usage_declarations(
 
     let src_start = (ctx.template_offset + usage.start) as usize;
     let src_end = (ctx.template_offset + usage.end) as usize;
-    vize_l0::emit_ts!(ts, "  // @vize-map: component -> {src_start}:{src_end}\n",);
+    vize_shared_lib::emit_ts!(ts, "  // @vize-map: component -> {src_start}:{src_end}\n",);
     // Prefer the modern static raw-props identity while retaining the
     // instance marker for declarations emitted before #4034.
-    vize_l0::emit_ts!(ts, "  type __{component_type_name}_Props_{idx} = ",);
+    vize_shared_lib::emit_ts!(ts, "  type __{component_type_name}_Props_{idx} = ",);
     let shared = shared_contracts.get(&idx);
     if let Some(shared) = shared.filter(|shared| shared.canonical_idx != idx) {
         append!(

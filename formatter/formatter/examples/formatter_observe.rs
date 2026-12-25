@@ -8,12 +8,12 @@
 
 use std::io::{self, Read, Write};
 use std::process::ExitCode;
-use vize_glyph::{
+use vize_formatter::{
     Allocator, FormatError, FormatOptions, GlyphFormatter, VueVersion, format_json, format_jsonc,
     format_script, format_script_with_sort_imports, format_sfc, format_sfc_with_vue_version,
     format_style, format_template, format_template_with_vue_version, resolve_sort_imports,
 };
-use vize_l0::{ToCompactString, config::SortImportsSetting, cstr};
+use vize_shared_lib::{ToCompactString, config::SortImportsSetting, cstr};
 
 fn invalid(message: impl Into<std::string::String>) -> FormatError {
     io::Error::new(io::ErrorKind::InvalidInput, message.into()).into()

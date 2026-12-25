@@ -42,7 +42,7 @@
 use std::cell::Cell;
 
 use crate::virtual_ts::TextBuf;
-use vize_croquis::{ScopeChain, ScopeId, ScopeKind};
+use vize_semantic::{ScopeChain, ScopeId, ScopeKind};
 
 /// The overload set, spelled once per template function.
 const READ_TYPE: &str = concat!(
@@ -162,7 +162,7 @@ pub(in crate::virtual_ts::expressions) fn bound_in_template(
 #[cfg(test)]
 mod tests {
     use super::{is_plain_identifier, reads_script_binding};
-    use vize_croquis::{ScopeChain, ScopeId};
+    use vize_semantic::{ScopeChain, ScopeId};
 
     #[test]
     fn reads_in_a_template_function_share_one_declared_alias() {

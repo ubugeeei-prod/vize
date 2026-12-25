@@ -10,7 +10,10 @@ import { createSync, deferred } from "./support/vscode-config-sync.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const discoverySource = stripTypeScriptTypes(
-  fs.readFileSync(path.join(root, "editors/vscode/src/server-discovery.ts"), "utf8"),
+  fs.readFileSync(
+    path.join(root, "language_tools/editors/vscode/src/server-discovery.ts"),
+    "utf8",
+  ),
   { mode: "transform" },
 )
   .replace(/^import[\s\S]*?;\n/gm, "")

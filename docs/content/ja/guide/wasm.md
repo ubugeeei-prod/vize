@@ -162,15 +162,16 @@ WASM バインディングで軽量なコンパイルを実行できます。
 cargo install wasm-bindgen-cli
 
 # Build WASM
-cargo build --release -p vize_vitrine \
+cargo build --release -p vize_ffi \
   --no-default-features \
   --features wasm \
   --target wasm32-unknown-unknown
 
 # Generate JS bindings
 wasm-bindgen \
-  target/wasm32-unknown-unknown/release/vize_vitrine.wasm \
-  --out-dir npm/wasm \
+  target/wasm32-unknown-unknown/release/vize_ffi.wasm \
+  --out-dir ffi/wasm \
+  --out-name vize_vitrine \
   --target web
 ```
 
@@ -201,7 +202,7 @@ console.log(result.diagnostics);
 
 ## バンドルサイズ
 
-WASM モジュールには、Vue のコンパイラーパイプライン（構文解析・意味解析・コード生成）が含まれます。圧縮後のサイズは、ビルドと生成物によって変わります。ソースからのビルド手順を実行したあと、`gzip -c npm/wasm/vize_vitrine_bg.wasm | wc -c` で、実際に生成したモジュールの gzip サイズをバイト数で測れます。
+WASM モジュールには、Vue のコンパイラーパイプライン（構文解析・意味解析・コード生成）が含まれます。圧縮後のサイズは、ビルドと生成物によって変わります。ソースからのビルド手順を実行したあと、`gzip -c ffi/wasm/vize_vitrine_bg.wasm | wc -c` で、実際に生成したモジュールの gzip サイズをバイト数で測れます。
 
 操作を受け付けるページでは、ページの初期表示が終わったあとや、ユーザーがコンパイラーを使うときに読み込んでください。
 

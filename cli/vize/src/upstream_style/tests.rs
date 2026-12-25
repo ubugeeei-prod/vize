@@ -3,15 +3,17 @@ use super::TransportIssue;
 use super::{EvaluationOptions, evaluate};
 #[cfg(unix)]
 use std::ffi::OsStr;
-use vize_l0::{
-    Allocator, String,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::vue::{DescriptorOptions, Vue},
     markup::SurfaceParseOptions,
 };
-use vize_l1_to_l2::style::preprocess_inputs::{OriginalPreprocessorInput, PreprocessorResultIssue};
+use vize_ir_l1_to_l2::style::preprocess_inputs::{
+    OriginalPreprocessorInput, PreprocessorResultIssue,
+};
+use vize_shared_lib::{
+    Allocator, String,
+    config::{VueDialect, VueVersion},
+};
 
 fn options() -> DescriptorOptions {
     DescriptorOptions {

@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 use super::super::collect::explicit_hidden_include_roots;
 use super::super::glob::normalize_input_path;
@@ -101,7 +101,7 @@ pub(crate) fn collect_content_mapper_ambient_declarations(
         collect_declaration_reference_graph_reading(&roots, contents, |path, content| {
             read.insert(path.to_path_buf());
             declares_vue_template_ref = declares_vue_template_ref
-                || vize_canon::batch::declares_vue_template_ref_global(content);
+                || vize_typechecker::batch::declares_vue_template_ref_global(content);
         })
         .into_iter()
         .filter(|path| read.contains(path) || path.is_file())

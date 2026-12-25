@@ -214,7 +214,7 @@ mod tests {
             );
         }
         let previous = preamble_before(&super::super::listener_contract::preamble_before(
-            vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
+            vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS,
         ));
         authenticate(
             &previous,
@@ -234,7 +234,7 @@ mod tests {
             }
         }
         let current = &super::super::listener_contract::preamble_before(
-            vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
+            vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS,
         );
         for changed in [
             current.replacen(shared_listener().as_str(), "", 1),

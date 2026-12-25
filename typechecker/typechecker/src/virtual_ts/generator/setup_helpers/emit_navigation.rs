@@ -10,7 +10,7 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_semantic::Scoping;
 use oxc_syntax::symbol::SymbolId;
 use vize_carton::{CompactString, FxHashSet, String, append};
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 use super::declarations::SetupHelperPlan;
 use crate::virtual_ts::generated_names::{ModuleEmits, emits_binding};
@@ -194,9 +194,9 @@ impl SetupHelperPlan {
 #[cfg(test)]
 mod tests {
     use super::SetupHelperPlan;
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
-    fn plan(source: &str) -> (SetupHelperPlan, vize_croquis::Croquis) {
+    fn plan(source: &str) -> (SetupHelperPlan, vize_semantic::Croquis) {
         let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
         analyzer.analyze_script_setup(source);
         let summary = analyzer.finish();

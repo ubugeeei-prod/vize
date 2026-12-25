@@ -8,8 +8,8 @@ use oxc_ast::ast::{ImportDeclarationSpecifier, ImportOrExportKind, Statement};
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 use vize_carton::{FxHashSet, String, append, config::VueVersion};
-use vize_croquis::script_parser::parse_program_for_analysis;
-use vize_l0::ts;
+use vize_semantic::script_parser::parse_program_for_analysis;
+use vize_shared_lib::ts;
 
 use super::component_public_types::TemplateSlotsType;
 
@@ -44,8 +44,8 @@ struct ImportSpec {
 
 impl SetupImportPlan {
     pub(super) fn for_template(
-        (script, summary): (Option<&str>, &vize_croquis::Croquis),
-        template: Option<&vize_relief::RootNode<'_>>,
+        (script, summary): (Option<&str>, &vize_semantic::Croquis),
+        template: Option<&vize_ast::RootNode<'_>>,
         options: crate::virtual_ts::types::VirtualTsGenerationOptions<'_>,
     ) -> (Self, FxHashSet<String>, FxHashSet<String>, bool) {
         let (names, value_names, has_scope) =
@@ -69,8 +69,8 @@ impl SetupImportPlan {
 
     pub(super) fn new(
         script: Option<&str>,
-        summary: &vize_croquis::Croquis,
-        template: Option<&vize_relief::RootNode<'_>>,
+        summary: &vize_semantic::Croquis,
+        template: Option<&vize_ast::RootNode<'_>>,
         checks: crate::virtual_ts::types::VirtualTsCheckOptions,
         normalize_attrs: bool,
     ) -> Self {

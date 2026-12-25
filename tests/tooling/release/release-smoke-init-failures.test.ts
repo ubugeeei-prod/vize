@@ -5,10 +5,10 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { failedInstallMessage } from "../../../npm/cli/src/init/install-failure.ts";
-import { packageSubdirectoryMessage } from "../../../npm/cli/src/init/package-root.ts";
-import { nativeVersionMismatchMessage } from "../../../npm/cli/src/native-version.ts";
-import { assertTruncatedNativePackage } from "../../../tools/support/compat/npm/smoke-release-init-failures.ts";
+import { failedInstallMessage } from "../../../cli/npm/vize/src/init/install-failure.ts";
+import { packageSubdirectoryMessage } from "../../../cli/npm/vize/src/init/package-root.ts";
+import { nativeVersionMismatchMessage } from "../../../cli/npm/vize/src/native-version.ts";
+import { assertTruncatedNativePackage } from "../../../.x/support/compat/npm/smoke-release-init-failures.ts";
 import { readRepoFile } from "../support/github-workflows.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -79,7 +79,7 @@ test("a truncated native binding names the file and does not load", () => {
       "native-targets.js",
       "package.json",
     ]) {
-      fs.copyFileSync(path.join(repoRoot, "npm", "native", name), path.join(root, name));
+      fs.copyFileSync(path.join(repoRoot, "ffi", "node", name), path.join(root, name));
     }
     assertTruncatedNativePackage(root);
   } finally {
@@ -88,11 +88,11 @@ test("a truncated native binding names the file and does not load", () => {
 });
 
 test("the packed fresh driver runs the four first-run failure cases", () => {
-  const fresh = readRepoFile("tools/support/compat/npm/smoke-release-init-fresh.mjs");
-  const failures = readRepoFile("tools/support/compat/npm/smoke-release-init-failures.ts");
-  const cli = readRepoFile("npm/cli/src/cli.ts");
-  const detect = readRepoFile("npm/cli/src/init/detect.ts");
-  const init = readRepoFile("npm/cli/src/init.ts");
+  const fresh = readRepoFile(".x/support/compat/npm/smoke-release-init-fresh.mjs");
+  const failures = readRepoFile(".x/support/compat/npm/smoke-release-init-failures.ts");
+  const cli = readRepoFile("cli/npm/vize/src/cli.ts");
+  const detect = readRepoFile("cli/npm/vize/src/init/detect.ts");
+  const init = readRepoFile("cli/npm/vize/src/init.ts");
   assert.match(fresh, /runInitFailureChecks\(context\)/u);
   assert.match(failures, /assertTruncatedNativePackage/u);
   assert.match(failures, /0\.0\.0-mismatch/u);

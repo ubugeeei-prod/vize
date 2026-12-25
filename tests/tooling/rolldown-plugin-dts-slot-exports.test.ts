@@ -17,7 +17,7 @@ void test("rolldown-plugin-dts resolves forwarded slot helpers", async () => {
       cwd: root,
       deps: { neverBundle: [/^vue$/u] },
       dts: { emitDtsOnly: true },
-      entry: ["npm/cli/virtual-ts.d.ts"],
+      entry: ["cli/npm/vize/virtual-ts.d.ts"],
       failOnWarn: true,
       format: "esm",
       logLevel: "silent",

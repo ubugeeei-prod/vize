@@ -75,7 +75,7 @@ use oxc_ast_visit::{Visit, walk::walk_object_expression};
 use declarations::{Callee, RefCallees, ValueWrites, WrittenBindings};
 use oxc_semantic::{Scoping, SemanticBuilder};
 use oxc_span::Span;
-use vize_l0::{CompactString, cstr};
+use vize_shared_lib::{CompactString, cstr};
 
 use super::vue_object::VueObjects;
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};

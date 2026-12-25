@@ -7,13 +7,13 @@
 //! `ui.for`. Any other embedded markup is refused.
 
 use poc_support::{Error, span_in};
-use vize_l0::{Allocator, Box, Span, Vec, cstr};
-use vize_l1::markup::{Attribute as SurfaceAttribute, Element, ElementClose, SurfaceChild};
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{
+use vize_ir_l1::markup::{Attribute as SurfaceAttribute, Element, ElementClose, SurfaceChild};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{
     Attribute, BindOp, BindingOp, DynamicName, ElementOp, ForBinding, ForOp, IfBranch, IfOp,
     InterpolationOp, Namespace, Op, Region, TextOp,
 };
+use vize_shared_lib::{Allocator, Box, Span, Vec, cstr};
 
 /// One piece of the children sequence.
 enum Piece<'a> {

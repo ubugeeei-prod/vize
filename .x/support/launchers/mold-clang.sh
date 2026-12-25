@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/tools/support/launchers/mold-clang.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.x/support/launchers/mold-clang.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 # Cargo runs: mold-clang.sh <clang arguments>
 # rustc picks the argument style from the name, so it has to end in `-clang`.
 # Mold's macOS support is beta: optimized builds keep Apple's linker.

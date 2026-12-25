@@ -5,7 +5,7 @@ use oxc_ast::ast::{FormalParameter, FormalParameterRest};
 use oxc_diagnostics::Diagnostics;
 use oxc_parser::{AdmittedParameters, ParametersObservation};
 use oxc_span::SourceType;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::{
     CommentView, DiagnosticView, EmbedHole, EmbedSource, EmbedSyntax, Grammar, Shape, SourceError,

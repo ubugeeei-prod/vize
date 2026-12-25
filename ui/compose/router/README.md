@@ -90,5 +90,5 @@ scroll/focus values through `navigate(..., { history: "pop", scroll, focus })`.
 
 `createFileRoutes` maps `index.vue`, `[id].vue`, `[[tab]].vue`, and `[...slug].vue` into explicit
 route records. Each source can override its generated name/path while retaining the same manifest,
-SSR, and navigation contracts. `vp run --filter './npm/compose/router' bench` records cold table
+SSR, and navigation contracts. `vp run --filter './ui/compose/router' bench` records cold table
 construction, warm matching, warm navigation, and a 1,000-route table in one machine-readable row.

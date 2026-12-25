@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 const root = process.argv[2];
-fs.cpSync("editors/vscode/test-fixtures/extension-host/real-vue", root, {
+fs.cpSync("language_tools/editors/vscode/test-fixtures/extension-host/real-vue", root, {
   recursive: true,
 });
 fs.writeFileSync(

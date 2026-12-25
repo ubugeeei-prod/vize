@@ -21,7 +21,9 @@ async function unexpectedPreset(): Promise<never> {
   throw new Error("no preset expected");
 }
 
-const PLUGIN_SDK = JSON.stringify(new URL("../../../../plugin-sdk/v2.js", import.meta.url).href);
+const PLUGIN_SDK = JSON.stringify(
+  new URL("../../../../linter/plugin-sdk/v2.js", import.meta.url).href,
+);
 const DESIGN_PLUGIN = `import { defineRule, defineVizePlugin } from ${PLUGIN_SDK};
 const design = defineVizePlugin({
   apiVersion: 2, stability: "experimental", name: "@acme/design", version: "1.0.0",

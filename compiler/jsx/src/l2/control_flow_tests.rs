@@ -1,7 +1,7 @@
-use vize_l0::Allocator;
-use vize_l0::id::NodeId;
-use vize_l2::op::Op;
-use vize_l2::scope::ScopeOrigin;
+use vize_ir_l2::op::Op;
+use vize_ir_l2::scope::ScopeOrigin;
+use vize_shared_lib::Allocator;
+use vize_shared_lib::id::NodeId;
 
 use crate::{JsxLang, lower_source};
 

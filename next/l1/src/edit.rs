@@ -7,7 +7,7 @@
 //! edit also requires the host to supply its current snapshot under the host's
 //! ordinary synchronization; constructing a frame cannot query a document.
 
-use vize_l0::{SourceRoot, Span, String};
+use vize_shared_lib::{SourceRoot, Span, String};
 
 use crate::embed::{EmbedSource, SourceError};
 
@@ -122,8 +122,8 @@ fn same_buffer(left: &str, right: &str) -> bool {
 /// A checked replacement; private fields prevent unchecked or later mutation.
 ///
 /// ```compile_fail
-/// use vize_l0::{SourceRoot, Span};
-/// use vize_l1::edit::VersionedSource;
+/// use vize_shared_lib::{SourceRoot, Span};
+/// use vize_ir_l1::edit::VersionedSource;
 /// let frame = VersionedSource::new(42_u64, 7, SourceRoot::new("α").unwrap());
 /// let mut edit = frame.edit(Span::new(0, 2), "a").unwrap();
 /// edit.span = Span::new(1, 2); // Cannot bypass checked UTF-8 construction.

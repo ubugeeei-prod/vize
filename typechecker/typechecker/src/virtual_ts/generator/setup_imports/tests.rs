@@ -1,5 +1,5 @@
 use super::SetupImportPlan;
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 #[test]
 fn script_slot_consumers_require_a_runtime_vue_accessor_reference() {

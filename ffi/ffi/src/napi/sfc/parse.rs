@@ -15,7 +15,7 @@ pub fn parse_sfc(
     source: String,
     options: Option<SfcParseOptionsNapi>,
 ) -> Result<Value, &'static str> {
-    use vize_atelier_sfc::{SfcParseOptions, parse_sfc as sfc_parse};
+    use vize_compiler_sfc::{SfcParseOptions, parse_sfc as sfc_parse};
 
     let opts = options.unwrap_or_default();
     let include_attrs = opts.include_attrs.unwrap_or(false);
@@ -83,7 +83,7 @@ pub fn parse_sfc(
 
 /// Byte geometry from the parser, with content and whole-tag endpoints kept distinct.
 /// Offsets and columns are UTF-8 bytes; JavaScript consumers must project UTF-16.
-fn block_location(loc: &vize_atelier_sfc::BlockLocation) -> Value {
+fn block_location(loc: &vize_compiler_sfc::BlockLocation) -> Value {
     json!({
         "start": loc.start,
         "end": loc.end,

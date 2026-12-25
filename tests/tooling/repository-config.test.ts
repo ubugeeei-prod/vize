@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { renderRepositoryYaml, type ConfigValue } from "../../tools/support/ci/repository-yaml.ts";
+import { renderRepositoryYaml, type ConfigValue } from "../../.x/support/ci/repository-yaml.ts";
 
 test("updating an action pin changes just the scalar and keeps comments, layout, and anchors", () => {
   const source = [

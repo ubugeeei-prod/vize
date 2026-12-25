@@ -9,22 +9,22 @@
 
 use core::fmt::{Result, Write};
 
-use vize_l0::{Span, ensure_sufficient_stack};
+use vize_shared_lib::{Span, ensure_sufficient_stack};
 
 use crate::dump::Page;
 use crate::dump::codec::Grammar;
 use crate::dump::owned::{Attribute, Binding, Name, Op};
 use crate::lang::dump::print::print_expr;
 use crate::op::Namespace;
-use vize_l0::dump::Mode as DumpMode;
-use vize_l0::key::rebase;
+use vize_shared_lib::dump::Mode as DumpMode;
+use vize_shared_lib::key::rebase;
 
 mod binding;
 
 use binding::{print_attribute, print_binding};
 
 /// How a page prints: its grammar and mode, plus the offset spans are rebased
-/// to. The public [`Dump`](vize_l0::dump::Dump) print always uses
+/// to. The public [`Dump`](vize_shared_lib::dump::Dump) print always uses
 /// base `0` (spans verbatim); only the P5-1a key feed passes a block start.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Style {

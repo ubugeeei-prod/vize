@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cycleOwner } from "../../tools/support/compat/github/canonical-corpus-logical-walk.ts";
-import { qualifyRecapturedObservation } from "../../tools/support/compat/github/canonical-corpus-recapture.ts";
+import { cycleOwner } from "../../.x/support/compat/github/canonical-corpus-logical-walk.ts";
+import { qualifyRecapturedObservation } from "../../.x/support/compat/github/canonical-corpus-recapture.ts";
 import type {
   MetadataEntry,
   VueFile,
-} from "../../tools/support/compat/github/canonical-corpus-types.ts";
+} from "../../.x/support/compat/github/canonical-corpus-types.ts";
 import {
   at,
   blob,

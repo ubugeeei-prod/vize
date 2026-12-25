@@ -9,7 +9,7 @@ import { test } from "node:test";
 import {
   nativeHistoryReceipt,
   validateNativeHistoryBuild,
-} from "../../npm/native/scripts/formatter-history-build.mts";
+} from "../../ffi/node/scripts/formatter-history-build.mts";
 import { captureWholeValue, loadSfcEntryCases } from "./support/sfc-entry-validation-reference.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -22,7 +22,7 @@ interface Binding {
   parseSfc(source: string, options: Record<string, unknown>): unknown;
 }
 function native(): { binding: Binding; build: unknown; image: string; imageSha256: string } {
-  const directory = path.join(root, "npm/native");
+  const directory = path.join(root, "ffi/node");
   const bytes = fs.readFileSync(nativeHistoryReceipt(directory));
   const receipt: unknown = JSON.parse(bytes.toString("utf8"));
   validateNativeHistoryBuild(directory, receipt);

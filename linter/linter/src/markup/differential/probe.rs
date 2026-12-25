@@ -11,9 +11,9 @@ use crate::visitor::LintVisitor;
 use std::fs::OpenOptions;
 use std::io::Write;
 use std::path::Path;
-use vize_armature::Parser;
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_l0::Allocator;
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_parser::Parser;
+use vize_shared_lib::Allocator;
 
 const LOG: &str = "/tmp/facade-probe.txt";
 
@@ -244,7 +244,7 @@ fn relief_diagnostics<'a>(
     index: usize,
     allocator: &'a Allocator,
     source: &'a str,
-    root: &vize_relief::RootNode<'a>,
+    root: &vize_ast::RootNode<'a>,
     directives: &TemplateCommentDirectives<'_, 'a>,
 ) -> Vec<LintDiagnostic> {
     let mut ctx = LintContext::new(allocator, source, "probe.vue");
@@ -268,7 +268,7 @@ fn facade_diagnostics<'a>(
     index: usize,
     allocator: &'a Allocator,
     source: &'a str,
-    root: &vize_relief::RootNode<'a>,
+    root: &vize_ast::RootNode<'a>,
     document: &MarkupDocument<'a>,
     directives: &TemplateCommentDirectives<'_, 'a>,
 ) -> Vec<LintDiagnostic> {

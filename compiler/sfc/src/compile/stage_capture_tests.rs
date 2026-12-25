@@ -5,7 +5,7 @@ use super::{
 };
 use crate::types::{SfcCompileExperimentalOptions, SfcCompileOptions, SfcParseOptions};
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_l0::dump::capture::{CaptureOutcome, TimingScope};
+use vize_shared_lib::dump::capture::{CaptureOutcome, TimingScope};
 
 static CLOCK: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(0);
 
@@ -18,7 +18,7 @@ fn compile_both(
     syntax: TemplateSyntaxMode,
 ) -> (
     crate::types::SfcCompileResult,
-    vize_l0::dump::capture::StageCapture,
+    vize_shared_lib::dump::capture::StageCapture,
 ) {
     compile_both_with_options(source, syntax, SfcCompileOptions::default())
 }
@@ -29,7 +29,7 @@ fn compile_both_with_options(
     options: SfcCompileOptions,
 ) -> (
     crate::types::SfcCompileResult,
-    vize_l0::dump::capture::StageCapture,
+    vize_shared_lib::dump::capture::StageCapture,
 ) {
     let descriptor = crate::parse::parse_sfc(source, SfcParseOptions::default()).unwrap();
     let normal = compile_sfc_for_adapter_with_experimental_options(

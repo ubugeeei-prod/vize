@@ -5,7 +5,7 @@ use crate::{
     support::vite_config,
 };
 use std::{fs, process::Command};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 const RULE: &str = "vue/component-definition-name-casing";
 

@@ -192,7 +192,7 @@ impl Fixture {
         let (_, record) = log.lines().next().unwrap().split_once(' ').unwrap();
         assert_eq!(
             record.trim_start(),
-            "INFO vize_maestro: Starting vize_maestro LSP server"
+            "INFO vize_language_server: Starting vize_maestro LSP server"
         );
         assert_eq!(
             observed, self.before,

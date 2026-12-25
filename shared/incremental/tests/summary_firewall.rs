@@ -7,8 +7,8 @@ use vize_incremental::{
     Accounting, DeclarationName, QueryCounts, ResidentDatabase, ResidentSummaryError, SourceFile,
     SummaryCachePolicy, SummaryInput, declaration_fingerprint, sfc_summary,
 };
-use vize_l0::String;
-use vize_l2::summary::{AlphaEntry, AlphaPages, Facet, Fingerprint, Signature};
+use vize_ir_l2::summary::{AlphaEntry, AlphaPages, Facet, Fingerprint, Signature};
+use vize_shared_lib::String;
 
 #[salsa::tracked(returns(copy))]
 fn dependent_use<'db>(

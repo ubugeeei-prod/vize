@@ -1,9 +1,9 @@
 //! Completed authored attribute heads, including opaque v-pre spellings.
 
 use super::super::{CurrentDirective, Parser};
-use vize_l0::ErrorCode;
-use vize_l1::framework::vue::directive::frozen_attribute_name;
-use vize_relief::{DirectiveNode, ElementNode, PropNode, SourceLocation, errors::CompilerError};
+use vize_ast::{DirectiveNode, ElementNode, PropNode, SourceLocation, errors::CompilerError};
+use vize_ir_l1::framework::vue::directive::frozen_attribute_name;
+use vize_shared_lib::ErrorCode;
 
 impl<'a> Parser<'a> {
     pub(in crate::parser) fn report_head_custody_error(
@@ -163,12 +163,13 @@ impl<'a> Parser<'a> {
     ) -> &'a str {
         let prefix = dir.raw_name.unwrap_or(dir.name);
         let argument = dir.arg.as_ref().map(|arg| match arg {
-            vize_relief::ExpressionNode::Simple(simple) => simple.content,
-            vize_relief::ExpressionNode::Compound(compound) => compound.loc.span.slice(self.source),
+            vize_ast::ExpressionNode::Simple(simple) => simple.content,
+            vize_ast::ExpressionNode::Compound(compound) => compound.loc.span.slice(self.source),
         });
         match argument {
             Some(argument) => {
-                let mut name = vize_l0::String::with_capacity(prefix.len() + argument.len());
+                let mut name =
+                    vize_shared_lib::String::with_capacity(prefix.len() + argument.len());
                 name.push_str(prefix);
                 name.push_str(argument);
                 self.interner.intern(&name)
@@ -205,8 +206,8 @@ mod tests {
 
     use crate::parser::Parser;
     use crate::tokenizer::QuoteType;
-    use vize_l0::{Allocator, ErrorCode, cstr};
-    use vize_relief::{PropNode, TemplateChildNode};
+    use vize_ast::{PropNode, TemplateChildNode};
+    use vize_shared_lib::{Allocator, ErrorCode, cstr};
 
     #[test]
     fn completed_heads_join_only_their_original_source_and_semantic_prefix() {
@@ -273,7 +274,7 @@ mod tests {
         assert_eq!(end, 13);
         for end in [8, usize::MAX] {
             let mut parser = Parser::new(&arena, "<div v-äö>");
-            parser.frozen_elements = Some(vize_l0::Vec::new_in(&parser.allocator));
+            parser.frozen_elements = Some(vize_shared_lib::Vec::new_in(&parser.allocator));
             parser.on_open_tag_name_impl(1, 4);
             parser.on_dir_name_impl(5, 11);
             parser.on_attrib_name_end_impl(end);
@@ -363,7 +364,7 @@ mod tests {
             let arena = Allocator::new();
             let source = "<div v-pre>";
             let mut parser = Parser::new(&arena, source);
-            parser.frozen_elements = Some(vize_l0::Vec::new_in(&parser.allocator));
+            parser.frozen_elements = Some(vize_shared_lib::Vec::new_in(&parser.allocator));
             completed_pre(&mut parser);
             let current = parser.current_element.as_mut().unwrap();
             if foreign {
@@ -394,12 +395,12 @@ mod tests {
         let mut parser = Parser::with_options(
             &arena,
             "<form :id>",
-            vize_relief::options::ParserOptions {
+            vize_ast::options::ParserOptions {
                 html_tree_construction: true,
-                ..vize_relief::options::ParserOptions::default()
+                ..vize_ast::options::ParserOptions::default()
             },
         );
-        parser.frozen_elements = Some(vize_l0::Vec::new_in(&parser.allocator));
+        parser.frozen_elements = Some(vize_shared_lib::Vec::new_in(&parser.allocator));
         parser.open_form_count = 1;
         parser.on_open_tag_name_impl(1, 5);
         parser.on_dir_name_impl(6, 7);
@@ -427,7 +428,7 @@ mod tests {
         let arena = Allocator::new();
         let source = "<div :id :other>";
         let mut parser = Parser::new(&arena, source);
-        parser.frozen_elements = Some(vize_l0::Vec::new_in(&parser.allocator));
+        parser.frozen_elements = Some(vize_shared_lib::Vec::new_in(&parser.allocator));
         parser.on_open_tag_name_impl(1, 4);
         parser.on_dir_name_impl(5, 6);
         parser.on_dir_arg_impl(6, 8);

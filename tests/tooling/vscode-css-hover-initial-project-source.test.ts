@@ -9,7 +9,7 @@ import {
   originalTypedSourceSha256,
   typedSourcePath,
   type SourceTreeEntry,
-} from "../../editors/vscode/test/css-hover-foreground-source.ts";
+} from "../../language_tools/editors/vscode/test/css-hover-foreground-source.ts";
 import {
   foregroundTypedSourceSha256,
   initialProjectTypedEntry,
@@ -18,7 +18,7 @@ import {
   invertResidentMarkupSource,
   residentMarkupTypedEntry,
   residentMarkupTypedSourceSha256,
-} from "../../editors/vscode/test/css-hover-initial-project-source.ts";
+} from "../../language_tools/editors/vscode/test/css-hover-initial-project-source.ts";
 
 const load = (name: string): Buffer =>
   fs.readFileSync(new URL(`./fixtures/css-hover-initial-project/${name}`, import.meta.url));

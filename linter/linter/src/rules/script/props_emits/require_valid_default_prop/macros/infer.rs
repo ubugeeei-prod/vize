@@ -8,7 +8,7 @@
 //! checked rather than reported as `must be a boolean`.
 
 use oxc_ast::ast::{Declaration, Program, Statement, TSLiteral, TSSignature, TSType, TSTypeName};
-use vize_l0::CompactString;
+use vize_shared_lib::CompactString;
 
 use super::key_name;
 

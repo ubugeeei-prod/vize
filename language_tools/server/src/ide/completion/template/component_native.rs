@@ -1,7 +1,7 @@
 //! Authored component documentation without changing Vue insertion behavior.
 
 use tower_lsp::lsp_types::{CompletionItem, CompletionItemKind};
-use vize_canon::CorsaBridge;
+use vize_typechecker::CorsaBridge;
 
 use super::{component_meta, tag_context};
 use crate::ide::completion::CompletionService;

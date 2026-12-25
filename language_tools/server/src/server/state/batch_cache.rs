@@ -6,14 +6,14 @@ use std::sync::Arc;
 
 use dashmap::DashMap;
 use parking_lot::RwLock;
-use vize_canon::{BatchTypeChecker, BatchTypeCheckerOptions, BatchTypeCheckerTrait};
+use vize_typechecker::{BatchTypeChecker, BatchTypeCheckerOptions, BatchTypeCheckerTrait};
 
 use super::ServerState;
 
 /// Batch type check result cache.
 pub struct BatchTypeCheckCache {
     /// Diagnostics per file.
-    pub diagnostics: DashMap<PathBuf, Vec<vize_canon::BatchDiagnostic>>,
+    pub diagnostics: DashMap<PathBuf, Vec<vize_typechecker::BatchDiagnostic>>,
     /// Whether the cache is valid.
     pub valid: std::sync::atomic::AtomicBool,
 }
@@ -44,7 +44,7 @@ impl BatchTypeCheckCache {
     }
 
     /// Get diagnostics for a file.
-    pub fn get_diagnostics(&self, path: &PathBuf) -> Vec<vize_canon::BatchDiagnostic> {
+    pub fn get_diagnostics(&self, path: &PathBuf) -> Vec<vize_typechecker::BatchDiagnostic> {
         self.diagnostics
             .get(path)
             .map(|d| d.clone())
@@ -52,7 +52,11 @@ impl BatchTypeCheckCache {
     }
 
     /// Set diagnostics for a file.
-    pub fn set_diagnostics(&self, path: PathBuf, diagnostics: Vec<vize_canon::BatchDiagnostic>) {
+    pub fn set_diagnostics(
+        &self,
+        path: PathBuf,
+        diagnostics: Vec<vize_typechecker::BatchDiagnostic>,
+    ) {
         self.diagnostics.insert(path, diagnostics);
     }
 }
@@ -117,7 +121,7 @@ impl ServerState {
     }
 
     /// Run batch type checking and update the cache.
-    pub fn run_batch_type_check(&self) -> Option<vize_canon::BatchTypeCheckResult> {
+    pub fn run_batch_type_check(&self) -> Option<vize_typechecker::BatchTypeCheckResult> {
         if !self.is_lsp_typecheck_enabled() {
             return None;
         }

@@ -1,11 +1,11 @@
 //! Public Vite helper observations used by the historical compiler cohort.
 
 use super::super::Case;
-use vize_atelier_sfc::vite_plugin::{
+use vize_compiler_sfc::vite_plugin::{
     resolve_css_imports, rewrite_dynamic_template_imports, rewrite_import_meta_glob_base,
     rewrite_static_asset_urls,
 };
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub(crate) fn vite_helper(case: &Case) -> String {
     let importer = "/project/src/App.vue";

@@ -1,4 +1,4 @@
-import { shellLauncher } from "../../tools/support/process-launcher.ts";
+import { shellLauncher } from "../../.x/support/process-launcher.ts";
 // TS-45 runner: `node tests/editor-conformance/run.ts <neovim|helix|zed|vscode> [--out <dir>]`
 //
 // 1. materializes the shared `real-vue` fixture in a fresh temporary workspace;
@@ -17,7 +17,7 @@ import { pathToFileURL } from "node:url";
 import {
   prepareRealVueWorkspace,
   resolveRealServerPath,
-} from "../../tools/support/compat/editor-e2e/real-vue-workspace.ts";
+} from "../../.x/support/compat/editor-e2e/real-vue-workspace.ts";
 import { evaluate, WORKSPACE } from "./conformance.ts";
 import { negativeControl } from "./negative-control.ts";
 import { loadScenario, suiteRoot, type Driver, type DriverContext } from "./support/context.ts";

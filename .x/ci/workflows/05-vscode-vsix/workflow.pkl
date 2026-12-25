@@ -6,10 +6,10 @@ on {
   pull_request {
     paths = new Listing {
       ".github/workflows/05-vscode-vsix.yml"
-      "editors/vscode/package.json"
-      "tools/commands/editors/vscode/assert-vsix-package.rs"
-      "tools/support/lib.rs"
-      "tools/support/editors/vsix_configuration.rs"
+      "language_tools/editors/vscode/package.json"
+      ".x/commands/editors/vscode/assert-vsix-package.rs"
+      ".x/support/lib.rs"
+      ".x/support/editors/vsix_configuration.rs"
       "tests/tooling/vscode-vsix-configuration.test.ts"
     }
   }
@@ -56,8 +56,8 @@ jobs {
         with {
           name = "validated-vsix-${{ github.event.pull_request.head.sha || github.sha }}"
           path = """
-          editors/vscode/dist/vize.vsix
-          editors/vscode/dist/extension.cjs
+          language_tools/editors/vscode/dist/vize.vsix
+          language_tools/editors/vscode/dist/extension.cjs
 
           """
           `if-no-files-found` = "error"

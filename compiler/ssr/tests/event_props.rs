@@ -1,7 +1,7 @@
 //! Regression tests for duplicate component event properties.
 
-use vize_atelier_ssr::compile_ssr;
-use vize_l0::{Allocator, String};
+use vize_compiler_ssr::compile_ssr;
+use vize_shared_lib::{Allocator, String};
 
 fn compile(src: &str) -> String {
     let allocator = Allocator::new();

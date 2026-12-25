@@ -7,7 +7,7 @@ export function packCases<T extends { pack?: unknown }>(cases: readonly T[]): T[
 }
 
 // Exact production fixture-body and original-source registrations, sorted by pack.
-// Packs written by tools/commands/fixtures/typechecker-fix-history-pack.ts are
+// Packs written by .x/commands/fixtures/typechecker-fix-history-pack.ts are
 // registered in tests/_fixtures/differential/typechecker/fix-history-packs.json;
 // both merge in pack order.
 const authoredTests = {

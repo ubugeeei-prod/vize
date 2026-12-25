@@ -4,8 +4,8 @@ use crate::plugin_batch::document::PluginDocument;
 use crate::plugin_batch::facts::REGISTRY;
 use crate::{LintDiagnostic, Severity};
 use serde_json::{Value, json};
-use vize_l0::FxHashMap;
-use vize_l0::analysis::AnalysisManager;
+use vize_shared_lib::FxHashMap;
+use vize_shared_lib::analysis::AnalysisManager;
 
 const PROBE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),

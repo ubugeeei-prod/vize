@@ -6,14 +6,14 @@
 
 #![expect(clippy::string_slice, reason = "tests assert by panicking")]
 
-use vize_maestro::VirtualCodeGenerator;
+use vize_language_server::VirtualCodeGenerator;
 
 #[test]
 fn split_script_checker_document_maps_both_blocks() {
     let source = include_str!(
         "../../../tests/_fixtures/differential/lsp/qualification-20261105/AllBlocks.vue.txt"
     );
-    let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap();
+    let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap();
     let mut generator = VirtualCodeGenerator::new();
     let docs = generator.generate(&descriptor, "AllBlocks.vue");
     let template = docs.template.expect("template document");

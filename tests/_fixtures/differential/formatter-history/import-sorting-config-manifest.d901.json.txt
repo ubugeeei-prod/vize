@@ -7,13 +7,13 @@
   "reference": "repository-authored complete streams/files; actual hosted execution required",
   "apiManifest": {
     "path": "tests/_fixtures/differential/formatter-history/import-sorting-manifest.json",
-    "sha256": "80d048ef118f31264d76fddbae7b7748f5d167d2f49430f6cd7595fffc069f9a"
+    "sha256": "eb5d37173c6f1baab1175d99abdbc02b74d56584be2d39f76879a3a729d5fb5a"
   },
   "cases": [
     {
       "id": "import-sorting-config/configured-json",
       "witness": {
-        "path": "crates/vize/tests/fmt_import_sorting_cli.rs",
+        "path": "cli/vize/tests/fmt_import_sorting_cli.rs",
         "sourceSha256": "4e249c4cf14dacc1cdda3e3010b00350cdee9bd4d09b0548ffba9d58dfe88d0d",
         "function": "configured_sfc_sorting_is_applied_by_write_and_detected_by_check"
       },
@@ -128,7 +128,7 @@
     {
       "id": "import-sorting-config/disabled-json",
       "witness": {
-        "path": "crates/vize/tests/fmt_import_sorting_cli.rs",
+        "path": "cli/vize/tests/fmt_import_sorting_cli.rs",
         "sourceSha256": "4e249c4cf14dacc1cdda3e3010b00350cdee9bd4d09b0548ffba9d58dfe88d0d",
         "function": "configured_sfc_sorting_is_applied_by_write_and_detected_by_check"
       },
@@ -197,7 +197,7 @@
     {
       "id": "import-sorting-config/no-config",
       "witness": {
-        "path": "crates/vize/tests/fmt_import_sorting_cli.rs",
+        "path": "cli/vize/tests/fmt_import_sorting_cli.rs",
         "sourceSha256": "4e249c4cf14dacc1cdda3e3010b00350cdee9bd4d09b0548ffba9d58dfe88d0d",
         "function": "malformed_sort_settings_fail_closed_and_no_config_bypasses_them"
       },
@@ -266,7 +266,7 @@
     {
       "id": "import-sorting-config/invalid-boundary",
       "witness": {
-        "path": "crates/vize/tests/fmt_import_sorting_cli.rs",
+        "path": "cli/vize/tests/fmt_import_sorting_cli.rs",
         "sourceSha256": "4e249c4cf14dacc1cdda3e3010b00350cdee9bd4d09b0548ffba9d58dfe88d0d",
         "function": "malformed_sort_settings_fail_closed_and_no_config_bypasses_them"
       },
@@ -312,7 +312,7 @@
     {
       "id": "import-sorting-config/standalone-typescript",
       "witness": {
-        "path": "crates/vize/tests/fmt_import_sorting_cli.rs",
+        "path": "cli/vize/tests/fmt_import_sorting_cli.rs",
         "sourceSha256": "4e249c4cf14dacc1cdda3e3010b00350cdee9bd4d09b0548ffba9d58dfe88d0d",
         "function": "standalone_script_receives_the_same_native_groups"
       },
@@ -381,7 +381,7 @@
     {
       "id": "import-sorting-config/effectful-mjs",
       "witness": {
-        "path": "crates/vize/tests/fmt_import_sorting_cli.rs",
+        "path": "cli/vize/tests/fmt_import_sorting_cli.rs",
         "sourceSha256": "4e249c4cf14dacc1cdda3e3010b00350cdee9bd4d09b0548ffba9d58dfe88d0d",
         "function": "sorting_entries_and_ignores_share_one_effectful_js_config_evaluation"
       },

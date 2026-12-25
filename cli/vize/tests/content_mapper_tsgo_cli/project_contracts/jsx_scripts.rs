@@ -2,7 +2,7 @@
 //! and the template's. An unchecked `jsx` script stays unchecked.
 
 use serde_json::json;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use super::{CompactString, check, host, project};
 

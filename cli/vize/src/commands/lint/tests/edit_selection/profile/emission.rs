@@ -1,5 +1,5 @@
 use super::{fixture, profile};
-use vize_patina::TextEdit;
+use vize_linter::TextEdit;
 
 #[test]
 #[ignore = "paired optimized comparison of dense, long, Unicode and repeated-insert batches"]

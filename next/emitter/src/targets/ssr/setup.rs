@@ -5,16 +5,16 @@ use crate::expr::{AccessError, AccessProvider, AccessSpelling, write_expression}
 use crate::runtime::{Runtime, vocabulary};
 use crate::write::{LinkSink, Writer};
 use core::cell::Cell;
-use vize_l0::id::NodeId;
-use vize_l2::{op::InterpolationOp, resolution::Occurrence};
-use vize_l3::decision::ssr::{SelectedSetupSsrAnalysis, SsrSetupExpression};
+use vize_ir_l2::{op::InterpolationOp, resolution::Occurrence};
+use vize_ir_l3::decision::ssr::{SelectedSetupSsrAnalysis, SsrSetupExpression};
+use vize_shared_lib::id::NodeId;
 
 /// Only genuine original setup/template SSR analysis selects this entry.
 /// A caller cannot substitute DOM facts or choose a context access policy.
 /// The whole unsupported view returns no writer or partial SSR function.
 /// ```compile_fail
-/// use vize_l3::decision::template::SelectedSetupDomAnalysis;
-/// use vize_l4::{targets::ssr::emit_selected_setup_template, write::NoLinks};
+/// use vize_ir_l3::decision::template::SelectedSetupDomAnalysis;
+/// use vize_compiler_emitter::{targets::ssr::emit_selected_setup_template, write::NoLinks};
 /// fn substitute(dom: &SelectedSetupDomAnalysis<'_, '_, '_>) {
 ///     let _ = emit_selected_setup_template::<NoLinks>(dom);
 /// }

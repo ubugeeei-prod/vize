@@ -38,13 +38,13 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::rules::script::jsx_referenced_names;
-use vize_croquis::ScopeId;
-use vize_croquis::naming::{is_pascal_case, to_pascal_case};
-use vize_croquis::{Croquis, Scope, ScopeData, ScopeKind};
-use vize_l0::cstr;
-use vize_l0::{CompactString, FxHashSet, String, ToCompactString};
-use vize_relief::BindingType;
-use vize_relief::RootNode;
+use vize_ast::BindingType;
+use vize_ast::RootNode;
+use vize_semantic::ScopeId;
+use vize_semantic::naming::{is_pascal_case, to_pascal_case};
+use vize_semantic::{Croquis, Scope, ScopeData, ScopeKind};
+use vize_shared_lib::cstr;
+use vize_shared_lib::{CompactString, FxHashSet, String, ToCompactString};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-unused-components",
@@ -157,7 +157,7 @@ impl NoUnusedComponents {
 
     fn component_name_matches(used: &str, registered: &str) -> bool {
         used == registered
-            || vize_croquis::naming::names_match(used, registered)
+            || vize_semantic::naming::names_match(used, registered)
             || to_pascal_case(used).as_str() == registered
     }
 
@@ -192,7 +192,7 @@ impl NoUnusedComponents {
             let jsx = ctx
                 .is_rule_enabled("vue/jsx-uses-vars")
                 .then(|| jsx_referenced_names(parsed));
-            vize_croquis::script_parser::analyze_script_program(parsed, script.content.as_ref())
+            vize_semantic::script_parser::analyze_script_program(parsed, script.content.as_ref())
                 .component_registrations
                 .into_iter()
                 .filter_map(|registration| {
@@ -320,7 +320,7 @@ impl Rule for NoUnusedComponents {
                     }
 
                     // Check if used in template (case-insensitive matching for kebab-case)
-                    !vize_croquis::facts::used_component_name_list(analysis)
+                    !vize_semantic::facts::used_component_name_list(analysis)
                         .iter()
                         .any(|used| Self::component_name_matches(used.as_str(), name))
                 })

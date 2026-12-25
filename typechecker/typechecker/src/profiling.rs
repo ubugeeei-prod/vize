@@ -131,7 +131,7 @@ fn identity(source: &str, source_type: SourceType) -> Identity {
 }
 
 fn observe(source: &str, source_type: SourceType, producer: bool) {
-    if !vize_l0::profiler::global_profiler().is_enabled() || output_path().is_none() {
+    if !vize_shared_lib::profiler::global_profiler().is_enabled() || output_path().is_none() {
         return;
     }
     let key = identity(source, source_type);
@@ -170,7 +170,7 @@ struct IdentityEntry {
 fn sha256_hex(digest: &[u8; 32]) -> CompactString {
     digest
         .iter()
-        .map(|byte| vize_l0::cstr!("{byte:02x}"))
+        .map(|byte| vize_shared_lib::cstr!("{byte:02x}"))
         .collect()
 }
 
@@ -178,7 +178,7 @@ fn entries(multiset: &FxHashMap<Identity, u64>) -> Vec<IdentityEntry> {
     let mut entries = multiset
         .iter()
         .map(|(identity, count)| IdentityEntry {
-            source_type: vize_l0::cstr!(
+            source_type: vize_shared_lib::cstr!(
                 "language={};module={};variant={};extension={}",
                 identity.source_type[0],
                 identity.source_type[1],

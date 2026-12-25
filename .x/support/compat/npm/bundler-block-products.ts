@@ -69,8 +69,8 @@ const cases = [
   ],
 ];
 for (const file of [
-  "npm/builder/rspack/src/test/fixtures/basic/App.vue",
-  "npm/builder/rspack/src/test/fixtures/scoped-multi-blocks/App.vue",
+  "builders/rspack/src/test/fixtures/basic/App.vue",
+  "builders/rspack/src/test/fixtures/scoped-multi-blocks/App.vue",
 ])
   cases.push([file, fs.readFileSync(file, "utf8")]);
 

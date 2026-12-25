@@ -4,9 +4,10 @@ use crate::virtual_ts::{VirtualTsOptions, generate_virtual_ts_with_offsets_optio
 /// generator emits for `script` and `template`, in emission order.
 fn options_api_declarations(script: &str, template: &str) -> Vec<std::string::String> {
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
-    let mut analyzer = vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full())
-        .with_options_api();
+    let (root, _) = vize_parser::parse(&allocator, template);
+    let mut analyzer =
+        vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full())
+            .with_options_api();
     analyzer.analyze_script_plain(script);
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();

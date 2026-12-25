@@ -109,7 +109,10 @@ fn inherited_opt_in_uses_selected_project_anchor_and_malformed_roots_decline() {
 fn inferred_project_never_acquires_typed_router_authority() {
     let inferred = host_configuration(Path::new(""), json!({"rootDir":"/some/project"}));
     assert_eq!(inferred.1.as_deref(), None);
-    assert_eq!(inferred.0.watched_files, Vec::<vize_l0::String>::new());
+    assert_eq!(
+        inferred.0.watched_files,
+        Vec::<vize_shared_lib::String>::new()
+    );
     assert_eq!(
         inferred.0.config_identity.as_str(),
         "vize-content-mapper-v1:7a38905296006c575d7d45d1d881690a3ee87361ed67ce64642e2504482da818"

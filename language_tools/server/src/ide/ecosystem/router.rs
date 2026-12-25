@@ -4,8 +4,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 use tower_lsp::lsp_types::{CompletionItem, CompletionItemKind, Diagnostic, Position, Range, Url};
-use vize_atelier_sfc::SfcDescriptor;
-use vize_l0::{FxHashSet, String, cstr};
+use vize_compiler_sfc::SfcDescriptor;
+use vize_shared_lib::{FxHashSet, String, cstr};
 
 use super::context::{preceding_property_is_name, string_literal_at_cursor};
 use crate::ide::{IdeContext, offset_to_position};
@@ -13,7 +13,7 @@ use crate::ide::{IdeContext, offset_to_position};
 const ROUTER_PUSH: &str = "router.push(";
 const ROUTER_REPLACE: &str = "router.replace(";
 
-pub(crate) use vize_l2::framework::vue_router::RouteParam;
+pub(crate) use vize_ir_l2::framework::vue_router::RouteParam;
 
 pub(crate) fn completions(
     ctx: &IdeContext<'_>,
@@ -303,7 +303,7 @@ fn collect_segment_params(
 
 /// Params of a Vue Router path, through the provider's one path grammar.
 fn collect_path_params(path: &str, seen: &mut FxHashSet<String>, params: &mut Vec<RouteParam>) {
-    for param in vize_l2::framework::vue_router::parse_route_params(path) {
+    for param in vize_ir_l2::framework::vue_router::parse_route_params(path) {
         if seen.insert(param.name.clone()) {
             params.push(param);
         }
@@ -445,7 +445,7 @@ fn find_router_link_tag_start(before: &str) -> Option<usize> {
         .max()
 }
 
-fn is_json_lang(block: &vize_atelier_sfc::SfcCustomBlock<'_>) -> bool {
+fn is_json_lang(block: &vize_compiler_sfc::SfcCustomBlock<'_>) -> bool {
     block
         .attrs
         .get("lang")
@@ -541,7 +541,7 @@ fn push_name(name: &str, seen: &mut FxHashSet<String>, names: &mut Vec<String>) 
 #[cfg(test)]
 mod tests {
     use super::super::router_test_support::file_uri;
-    use vize_l0::{FxHashSet, String};
+    use vize_shared_lib::{FxHashSet, String};
 
     use super::{collect_path_params, is_route_name_context, route_names, route_params_for_file};
 
@@ -566,7 +566,7 @@ definePage({ name: "settings" })
 { "name": "home" }
 </route>
 "#;
-        let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap();
+        let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap();
         let names = route_names(&descriptor);
 
         assert_eq!(names, vec!["home", "settings"]);

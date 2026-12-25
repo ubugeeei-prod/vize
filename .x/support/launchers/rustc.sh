@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/tools/support/launchers/rustc.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.x/support/launchers/rustc.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 # Cargo runs: rustc.sh <rustc or clippy-driver> [rustc] <arguments>
 case "${VIZE_RUSTC_FRONTEND_JOBS:-1}" in
   '' | 0 | 1) ;;
   *)
-    workspace="${0%/tools/support/launchers/rustc.sh}"
+    workspace="${0%/.x/support/launchers/rustc.sh}"
     case "${CARGO_MANIFEST_DIR:-}" in
       "$workspace"/*)
         previous=

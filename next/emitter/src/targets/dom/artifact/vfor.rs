@@ -1,10 +1,10 @@
 //! Native HTML `ui.for` (`v-for`) emission.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::ToCompactString;
-use vize_l0::id::NodeId;
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{ForOp, Op, VueMemoOp};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{ForOp, Op, VueMemoOp};
+use vize_shared_lib::ToCompactString;
+use vize_shared_lib::id::NodeId;
 
 mod host;
 mod keys;
@@ -99,7 +99,7 @@ fn emit_for_scoped<L: DomLinks>(
     if L::RECORDING
         && let (
             Some(text),
-            Some(vize_l2::analysis::fragment_facts::FragmentKey::Dynamic { span, .. }),
+            Some(vize_ir_l2::analysis::fragment_facts::FragmentKey::Dynamic { span, .. }),
         ) = (
             wrapper_key.as_deref(),
             wrapper.and_then(|wrapper| wrapper.key.as_ref()),
@@ -359,7 +359,7 @@ fn plain_item_memo<'a>(ops: &'a [Op<'a>]) -> Option<&'a VueMemoOp<'a>> {
 pub(super) fn prefixed_alias<L: DomLinks>(
     cx: &EmitCx<'_, L>,
     alias: &str,
-) -> Result<Option<vize_l0::String>, EmitError> {
+) -> Result<Option<vize_shared_lib::String>, EmitError> {
     if !cx.prefixing() {
         return Ok(None);
     }

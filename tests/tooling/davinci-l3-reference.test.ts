@@ -8,7 +8,7 @@ import { traceCompiledBackend } from "./support/davinci-runtime-trace.mjs";
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const fixtureRoot = path.join(repoRoot, "tests", "fixtures", "l3-reference");
 const referenceRoot = path.join("tests", "davinci_test_support", "src", "l3_reference");
-const bridgeRoot = path.join("davinci", "vize_l2_to_l3", "tests");
+const bridgeRoot = path.join("next", "l2_to_l3", "tests");
 
 function readRepoFile(...segments: string[]): string {
   return fs.readFileSync(path.join(repoRoot, ...segments), "utf8");
@@ -85,12 +85,7 @@ test("TS-28 stateful reference and mounted backends share full observations and 
       ["Saved"],
     ],
   );
-  const mounted = readRepoFile(
-    "crates",
-    "vize_atelier_vapor",
-    "tests",
-    "davinci_mounted_behavior.rs",
-  );
+  const mounted = readRepoFile("compiler", "vapor", "tests", "davinci_mounted_behavior.rs");
   assert.match(mounted, /rust-lowered-static-dynamic\.scenario\.json/u);
   assert.match(mounted, /rust-lowered-static-dynamic\.behavior\.json/u);
   assert.match(mounted, /assert_eq!\(\s*trace, expected,/u);
@@ -144,12 +139,7 @@ test("TS-28 control and slot stateful observations share one authored template",
 });
 
 test("TS-28 compiled backend trace gate executes both emitted backends", async () => {
-  const gate = readRepoFile(
-    "crates",
-    "vize_atelier_vapor",
-    "tests",
-    "davinci_l3_compiled_trace.rs",
-  );
+  const gate = readRepoFile("compiler", "vapor", "tests", "davinci_l3_compiled_trace.rs");
   assert.match(gate, /compiled_backend_runtime_traces_match_l3_reference_ladder/u);
   assert.match(gate, /runtime_backend_trace/u);
   assert.match(gate, /compile_template_with_options/u);
@@ -210,7 +200,7 @@ test("TS-28 compiled backend trace gate executes both emitted backends", async (
 });
 
 test("TS-28 command in the suite registry names the executable runner", () => {
-  const suites = readRepoFile("docs/davinci", "plan", "test-suites.md");
+  const suites = readRepoFile("docs/next", "plan", "test-suites.md");
   const rows = suites
     .split("\n")
     .filter((line) => line.startsWith("|"))
@@ -225,7 +215,7 @@ test("TS-28 command in the suite registry names the executable runner", () => {
     [
       "TS-28",
       "Reference differential",
-      "`cargo test -p vize_l2_to_l3 --test l3_reference_fixture && cargo test -p vize_atelier_vapor --test davinci_l3_compiled_trace --test davinci_mounted_behavior`",
+      "`cargo test -p vize_ir_l2_to_l3 --test l3_reference_fixture && cargo test -p vize_compiler_vapor --test davinci_l3_compiled_trace --test davinci_mounted_behavior`",
       "exact agreement on observable semantics; stateful subset and remaining operation-order gaps are explicit",
       "P3-4",
     ],

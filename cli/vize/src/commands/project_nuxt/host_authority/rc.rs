@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 use super::io::{PathMetadata, ProbeIo};
 

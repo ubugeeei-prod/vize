@@ -1,7 +1,7 @@
 use super::Rules;
 use crate::{Severity, plugin_batch::document::PluginDocument};
 use serde_json::json;
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 #[test]
 fn v2_reports_and_fixes_target_the_static_attribute_using_host_geometry() {

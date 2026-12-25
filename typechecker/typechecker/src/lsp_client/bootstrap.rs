@@ -12,7 +12,7 @@ use std::{
     sync::Arc,
 };
 use vize_carton::corsa_resolver::CorsaResolveRequest;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 pub(super) fn resolve_corsa_executable(
     corsa_path: Option<&str>,
@@ -280,7 +280,7 @@ mod tests {
 
         assert_eq!(
             error,
-            vize_l0::cstr!(
+            vize_shared_lib::cstr!(
                 "Configured Corsa executable does not exist: {} (from configuration)",
                 missing.display()
             )

@@ -1,11 +1,11 @@
 //! Syntax checks for the code of branches pug skips: its lexer rejects
 //! an invalid expression wherever it appears.
 
-use vize_l0::{String, cstr};
-use vize_l1::markup::pug::{
+use vize_ir_l1::markup::pug::{
     PugAttrItem, PugBlock, PugHtmlItem, PugInline, PugNode, PugRefusal, PugTag, PugTagPart,
     PugText, PugTextPiece,
 };
+use vize_shared_lib::{String, cstr};
 
 use super::control::interpolated;
 use super::emit::Emitter;
@@ -25,7 +25,7 @@ impl Emitter<'_> {
     /// Syntax-check the expressions of nodes pug does not run.
     pub(super) fn check(&mut self, nodes: &[PugNode<'_>]) {
         for node in nodes {
-            vize_l0::ensure_sufficient_stack(|| self.check_node(node));
+            vize_shared_lib::ensure_sufficient_stack(|| self.check_node(node));
         }
     }
 

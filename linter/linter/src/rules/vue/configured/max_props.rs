@@ -7,8 +7,8 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::config::MaxPropsOptions;
-use vize_l0::cstr;
+use vize_shared_lib::config::MaxPropsOptions;
+use vize_shared_lib::cstr;
 
 use super::props_scan::{groups, unique_count};
 use super::{each_program, report};

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/ci/workflows/03-vscode-startup/scripts/install-node-the-published-server-and-vs-code-in-wsl2.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/03-vscode-startup/scripts/install-node-the-published-server-and-vs-code-in-wsl2.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set -euo pipefail
 version=24.14.0
 mkdir -p "$HOME/server"

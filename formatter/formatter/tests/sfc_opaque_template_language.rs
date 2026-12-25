@@ -3,7 +3,7 @@
     clippy::unwrap_used,
     reason = "tests assert by panicking and build fixtures with std strings"
 )]
-use vize_glyph::{FormatOptions, format_sfc};
+use vize_formatter::{FormatOptions, format_sfc};
 
 fn assert_fixed_point(source: &str, options: &FormatOptions) -> String {
     let first = format_sfc(source, options).unwrap().code;
@@ -95,7 +95,7 @@ fn explicit_html_still_uses_the_native_template_formatter() {
 fn opaque_templates_honor_crlf_and_tab_outer_indentation() {
     let options = FormatOptions {
         use_tabs: true,
-        end_of_line: vize_glyph::EndOfLine::Crlf,
+        end_of_line: vize_formatter::EndOfLine::Crlf,
         ..FormatOptions::default()
     };
     let source = "<template lang=\"pug\">\r\n  main\r\n    span text\r\n\r\n</template>\r\n";

@@ -1,7 +1,7 @@
 //! JavaScript string literals in pug code, cooked with ECMAScript's
 //! escape rules, and the whitespace set pug's generator trims.
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub(super) fn is_js_space(ch: char) -> bool {
     matches!(
@@ -124,7 +124,7 @@ fn unicode_escape(chars: &mut core::str::Chars<'_>) -> Option<char> {
 mod tests {
     use super::string_literal;
 
-    fn cook(source: &str) -> Option<vize_l0::String> {
+    fn cook(source: &str) -> Option<vize_shared_lib::String> {
         string_literal(source, source.chars().next()?)
     }
 

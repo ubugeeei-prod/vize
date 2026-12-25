@@ -14,8 +14,8 @@
 
 use sha2::{Digest, Sha256};
 use std::{hint::black_box, path::Path, time::Instant};
-use vize_atelier_sfc::script::{ScriptCompileContext, TypeSourceSnapshot};
-use vize_croquis::types::{ResolvedTypeWorld, TypeLookup};
+use vize_compiler_sfc::script::{ScriptCompileContext, TypeSourceSnapshot};
+use vize_semantic::types::{ResolvedTypeWorld, TypeLookup};
 
 fn ordered<T: std::fmt::Debug>(
     map: &vize_carton::FxHashMap<vize_carton::String, T>,

@@ -1,8 +1,8 @@
 use super::support::{
     LOCALES, NeverLookup, complete, expected, parser, registered, selected, span, warning,
 };
-use vize_l0::{Allocator, Span, cstr};
-use vize_patina::native::{NativeLintRefusal, NativeSyntaxLint, NativeVHtmlLintError};
+use vize_linter::native::{NativeLintRefusal, NativeSyntaxLint, NativeVHtmlLintError};
+use vize_shared_lib::{Allocator, Span, cstr};
 
 #[test]
 fn late_dynamic_object_custom_and_empty_modifier_heads_refuse_every_partial_match() {

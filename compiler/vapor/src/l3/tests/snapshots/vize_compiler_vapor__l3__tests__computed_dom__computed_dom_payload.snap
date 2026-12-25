@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_vapor/src/s3/tests/computed_dom.rs
+source: compiler/vapor/src/s3/tests/computed_dom.rs
 expression: code
 ---
 import { setDynamicProps as _setDynamicProps, renderEffect as _renderEffect, template as _template } from 'vue';

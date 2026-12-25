@@ -152,7 +152,10 @@ mod tests {
 
         let error = read_message(&mut reader).unwrap_err();
         assert_eq!(error.kind(), ErrorKind::InvalidData);
-        assert_eq!(vize_l0::cstr!("{error}"), "missing Content-Length header");
+        assert_eq!(
+            vize_shared_lib::cstr!("{error}"),
+            "missing Content-Length header"
+        );
     }
 
     #[test]

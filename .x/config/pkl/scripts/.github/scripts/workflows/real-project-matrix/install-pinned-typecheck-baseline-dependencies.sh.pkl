@@ -4,7 +4,7 @@ interpreter = "bash"
 
 commands {
   #"""
-  node --experimental-strip-types tools/commands/fixtures/typecheck-dependency-prepare.ts \
+  node --experimental-strip-types .x/commands/fixtures/typecheck-dependency-prepare.ts \
     --output-dir "$FIXTURE_REPORT_DIR" \
     --shard-index "$FIXTURE_SHARD_INDEX" \
     --shard-count "$FIXTURE_SHARD_COUNT" \

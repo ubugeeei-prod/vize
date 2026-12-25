@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/musea/require_title.rs
+source: linter/linter/src/rules/musea/require_title.rs
 expression: result.diagnostics
 ---
 [

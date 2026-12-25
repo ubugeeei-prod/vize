@@ -104,7 +104,7 @@ fn group_violation_preserves_the_complete_diagnostic_and_byte_coordinates() {
         .join(newline);
         let mut linter = ScriptLinter::new();
         linter.add_rule(Box::new(DefineMacrosOrder::configured(
-            vize_l0::config::DefineMacrosOrderOptions {
+            vize_shared_lib::config::DefineMacrosOrderOptions {
                 order: ORDER.iter().map(|name| (*name).into()).collect(),
                 define_expose_last: false,
             },

@@ -12,7 +12,7 @@ use std::hint::black_box;
 use std::mem::size_of;
 use std::time::{Duration, Instant};
 use tower_lsp::lsp_types::{Diagnostic, DiagnosticSeverity, NumberOrString, Position, Range, Url};
-use vize_l0::profiler::{
+use vize_shared_lib::profiler::{
     ProfilingAllocator, allocation_snapshot, global_profiler, micro, reset_allocation_counters,
     set_allocation_tracking_enabled,
 };
@@ -333,13 +333,13 @@ fn fixture(count: usize, now: Instant) -> PendingInitialDiagnostics {
 
 fn drain(pending: &mut PendingInitialDiagnostics, now: Instant) {
     loop {
-        let job = vize_l0::micro_span!("scheduler.cost.take_sync", pending.take_sync());
+        let job = vize_shared_lib::micro_span!("scheduler.cost.take_sync", pending.take_sync());
         let Some((uri, job)) = job else { break };
         pending.complete_sync(&uri, job.sequence);
         drop(black_box((uri, job)));
     }
     loop {
-        let preparation = vize_l0::micro_span!(
+        let preparation = vize_shared_lib::micro_span!(
             "scheduler.cost.take_preparation",
             pending.take_preparation()
         );
@@ -347,13 +347,16 @@ fn drain(pending: &mut PendingInitialDiagnostics, now: Instant) {
             drop(black_box(job));
             continue;
         }
-        let deadline =
-            vize_l0::micro_span!("scheduler.cost.next_not_before", pending.next_not_before());
+        let deadline = vize_shared_lib::micro_span!(
+            "scheduler.cost.next_not_before",
+            pending.next_not_before()
+        );
         if deadline.is_none() {
             break;
         }
         assert!(deadline.unwrap() <= now);
-        let job = vize_l0::micro_span!("scheduler.cost.take_ready", pending.take_ready(now));
+        let job =
+            vize_shared_lib::micro_span!("scheduler.cost.take_ready", pending.take_ready(now));
         assert!(job.is_some());
         drop(black_box(job));
     }
@@ -365,18 +368,18 @@ fn indexed_scheduler_cost_carrier() {
     let profiler = global_profiler();
     // Warm profiler/TLS state on this thread before the actual calibrators.
     profiler.enable();
-    vize_l0::micro_span!("scheduler.cost.warmup", black_box(1_usize));
+    vize_shared_lib::micro_span!("scheduler.cost.warmup", black_box(1_usize));
     profiler.disable();
     profiler.clear();
     profiler.enable();
-    vize_l0::micro_span!("scheduler.cost.empty", black_box(1_usize));
+    vize_shared_lib::micro_span!("scheduler.cost.empty", black_box(1_usize));
     profiler.disable();
     let empty = span("scheduler.cost.empty");
     assert_eq!(empty["allocation_like_calls"], 0);
     assert_eq!(empty["requested_bytes"], 0);
     profiler.clear();
     profiler.enable();
-    drop(vize_l0::micro_span!(
+    drop(vize_shared_lib::micro_span!(
         "scheduler.cost.known1024",
         black_box(Vec::<u8>::with_capacity(1024))
     ));
@@ -390,7 +393,8 @@ fn indexed_scheduler_cost_carrier() {
         profiler.clear();
         let now = Instant::now();
         profiler.enable();
-        let mut pending = vize_l0::micro_span!("scheduler.cost.fixture", fixture(count, now));
+        let mut pending =
+            vize_shared_lib::micro_span!("scheduler.cost.fixture", fixture(count, now));
         profiler.disable();
         let fixture_profile = span("scheduler.cost.fixture");
         let before = json!({
@@ -400,7 +404,7 @@ fn indexed_scheduler_cost_carrier() {
         });
         pending.jobs.reset_census();
         profiler.enable();
-        vize_l0::micro_span!(
+        vize_shared_lib::micro_span!(
             "scheduler.cost.workload",
             drain(&mut pending, now + Duration::from_secs(2))
         );

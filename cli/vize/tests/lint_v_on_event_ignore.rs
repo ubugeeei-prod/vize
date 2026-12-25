@@ -2,7 +2,7 @@
 use crate::support::vite_config;
 use serde_json::{Value, json};
 use std::{fs, io::Write, path::Path, process::Command};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 const RULE: &str = "vue/v-on-event-hyphenation";
 const DIRECTORY: &str = "tests/_fixtures/differential/linter/v-on-event-ignore-6097";

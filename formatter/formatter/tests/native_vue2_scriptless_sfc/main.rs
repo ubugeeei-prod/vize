@@ -1,9 +1,9 @@
 //! Full original Vue2 SFC documents, not a modern carrier or default route.
 
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     LineEnding, NativeVue2SfcObservation, NativeVue2SfcOptions, observe_native_vue2_sfc_in,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 mod capture;
 mod custody;
@@ -39,7 +39,7 @@ fn original(owner: &NativeVue2SfcObservation<'_>, source: &str, expected: Native
         selected.block().source()
     );
     assert_eq!(
-        vize_l1::markup::check_fidelity(selected.component().tree()),
+        vize_ir_l1::markup::check_fidelity(selected.component().tree()),
         Ok(())
     );
 }

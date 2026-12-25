@@ -5,14 +5,14 @@ import { createRequire } from "node:module";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 
-const fixtureRoot = new URL("../../davinci/vize_l4/tests/fixtures/vue-setup-let/", import.meta.url);
+const fixtureRoot = new URL("../../next/emitter/tests/fixtures/vue-setup-let/", import.meta.url);
 const metadata = JSON.parse(fs.readFileSync(new URL("capture.json", fixtureRoot), "utf8"));
 const fixtures = metadata.fixtureFiles.map((file: string) =>
   JSON.parse(fs.readFileSync(new URL(file, fixtureRoot), "utf8")),
 );
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 const fromUi = createRequire(
-  process.env.VIZE_TEST_VUE_PACKAGE ?? new URL("../../npm/ui/package.json", import.meta.url),
+  process.env.VIZE_TEST_VUE_PACKAGE ?? new URL("../../ui/ui/package.json", import.meta.url),
 );
 const fromVue = createRequire(fromUi.resolve("vue/package.json"));
 const sfc = fromVue("@vue/compiler-sfc");

@@ -3,7 +3,7 @@ import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-vue";
 import { h } from "vue";
 
-import { runMuseaPlay } from "../../../../tools/support/lib/musea-browser.ts";
+import { runMuseaPlay } from "../../../../.x/support/lib/musea-browser.ts";
 import Example from "./button-example.vue";
 import { activation } from "./button.play.ts";
 

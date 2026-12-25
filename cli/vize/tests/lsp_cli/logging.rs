@@ -118,6 +118,6 @@ fn default_log_uses_user_cache_with_override_unset_and_no_installation_writes() 
     let log = fs::read_to_string(cache.join("vize/logs/lsp.log")).unwrap();
     assert_eq!(
         log.lines().next().unwrap().split_once(" INFO ").unwrap().1,
-        "vize_maestro: Starting vize_maestro LSP server"
+        "vize_language_server: Starting vize_maestro LSP server"
     );
 }

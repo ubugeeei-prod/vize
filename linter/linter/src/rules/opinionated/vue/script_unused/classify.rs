@@ -16,7 +16,7 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_ecmascript::BoundNames;
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::{scope::ScopeFlags, symbol::SymbolId};
-use vize_l0::{FxHashMap, FxHashSet};
+use vize_shared_lib::{FxHashMap, FxHashSet};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Kind {

@@ -12,7 +12,7 @@ use crate::virtual_ts::VizeMapping;
 use std::cell::{Cell, RefCell};
 use std::ops::Range;
 use vize_carton::String;
-use vize_croquis::drawer::{strip_js_comments, strip_js_comments_with_offsets};
+use vize_semantic::drawer::{strip_js_comments, strip_js_comments_with_offsets};
 
 /// One repaired value's generated text and the bytes it kept.
 #[derive(PartialEq, Eq)]

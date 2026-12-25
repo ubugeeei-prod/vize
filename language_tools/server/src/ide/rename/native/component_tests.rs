@@ -6,7 +6,7 @@ use crate::{
 };
 use std::sync::Arc;
 use tower_lsp::lsp_types::{PrepareRenameResponse, TextEdit, Url};
-use vize_canon::CorsaBridge;
+use vize_typechecker::CorsaBridge;
 
 const SOURCE: &str = "<script setup lang=\"ts\">\nimport MyCard from './MyCard.vue';\n</script>\n<template>🚀 <MyCard>text</MyCard><my-card>x</my-card><MyCard /></template>";
 

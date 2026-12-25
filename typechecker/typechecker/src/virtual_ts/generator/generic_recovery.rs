@@ -7,7 +7,7 @@ use oxc_ast::ast::Statement;
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
 use vize_carton::append;
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 use crate::virtual_ts::generic_parameters::GenericParameters;
 use crate::virtual_ts::types::{
@@ -22,7 +22,7 @@ use super::setup_helpers::SetupHelperPlan;
 /// actual setup body remains verbatim, including independent type errors and
 /// import bindings. Only synthetic component scaffolding becomes opaque.
 pub(crate) fn generate(
-    parses: Option<&vize_croquis::script_parser::ScriptParses<'_>>,
+    parses: Option<&vize_semantic::script_parser::ScriptParses<'_>>,
     summary: &Croquis,
     script: &str,
     source: (u32, SourceType),

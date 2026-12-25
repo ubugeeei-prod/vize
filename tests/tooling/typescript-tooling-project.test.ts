@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const project = fileURLToPath(new URL("../../tsconfig.json", import.meta.url));
 const checker = fileURLToPath(
-  new URL("../../tools/support/typescript/check-project.ts", import.meta.url),
+  new URL("../../.x/support/typescript/check-project.ts", import.meta.url),
 );
 
 void test("the native tooling checker enforces strict erasable TypeScript on its actual project", () => {

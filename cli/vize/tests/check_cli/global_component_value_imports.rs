@@ -27,7 +27,7 @@ fn diagnostics(registration: &str, handler_read: &str, inputs: &[&str]) -> Vec<s
     let Some(corsa_path) = resolve_test_corsa_path() else {
         return Vec::new();
     };
-    let app = vize_l0::cstr!(
+    let app = vize_shared_lib::cstr!(
         r#"<script setup lang="ts">
 import {{ ref }} from 'vue'
 function load() {{
@@ -42,7 +42,7 @@ const file = ref<string | null>(null)
 "#
     );
     let project_root = create_cli_project(
-        &vize_l0::cstr!("global-component-value-import-{handler_read}"),
+        &vize_shared_lib::cstr!("global-component-value-import-{handler_read}"),
         &[
             ("src/Suspense.vue", SUSPENSE),
             (registration, REGISTRATION),

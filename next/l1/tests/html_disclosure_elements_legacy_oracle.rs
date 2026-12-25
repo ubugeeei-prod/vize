@@ -1,10 +1,10 @@
 #![cfg(test)]
 
 use serde_json::{Value, json};
-use vize_armature::{
+use vize_parser::{
     ElementNode, ParserOptions, TemplateChildNode, WhitespaceStrategy, parse_document_with_options,
 };
-use vize_l0::{Allocator, Namespace, is_platform_tag};
+use vize_shared_lib::{Allocator, Namespace, is_platform_tag};
 
 const CORPUS: &str = include_str!("fixtures/document/html-disclosure-elements.json");
 

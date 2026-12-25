@@ -12,7 +12,7 @@
  * - vue-tsc is the version pinned for the README benchmark, on its own
  *   TypeScript.
  *
- * A Nuxt project takes its packages from the npm-locked tools/benchmarks/nuxt-app,
+ * A Nuxt project takes its packages from the npm-locked .x/benchmarks/nuxt-app,
  * gets `nuxt prepare` before any check, and adds a `nuxt build` lane. Its
  * single-project checkers take `.nuxt/tsconfig.app.json`; vize check takes the
  * solution root as a user runs it.
@@ -134,7 +134,7 @@ export type ScalingEnv = {
   vueTsc: string;
   vueDir: string;
   hosts: MapperHosts;
-  /** tools/benchmarks/nuxt-app/node_modules when installed. */
+  /** .x/benchmarks/nuxt-app/node_modules when installed. */
   nuxtModules: string | null;
   /** The target's built @vizejs/nuxt, or null when it is not built. */
   vizeNuxtDir: string | null;
@@ -151,8 +151,8 @@ function must(path: string, what: string): string {
 
 /** Binaries of one built target checkout and the driver's pinned hosts. */
 export function resolveScalingEnv(target: string, hostsDir = TYPECHECK_HOSTS_DIR): ScalingEnv {
-  const cliDir = join(target, "npm", "cli");
-  const benchModules = join(target, "tools", "benchmarks", "scripts", "node_modules");
+  const cliDir = join(target, "cli", "npm", "vize");
+  const benchModules = join(target, ".x", "benchmarks", "scripts", "node_modules");
   const vueTscDir = realpathSync(must(join(benchModules, "vue-tsc"), "vue-tsc"));
   return {
     target,
@@ -172,8 +172,8 @@ export function resolveScalingEnv(target: string, hostsDir = TYPECHECK_HOSTS_DIR
     vueTsc: must(join(vueTscDir, "bin", "vue-tsc.js"), "vue-tsc's bin"),
     vueDir: realpathSync(must(join(benchModules, "vue"), "vue")),
     hosts: resolveMapperHosts(hostsDir, cliDir),
-    vizeNuxtDir: existsSync(join(target, "npm", "framework", "nuxt", "dist"))
-      ? join(target, "npm", "framework", "nuxt")
+    vizeNuxtDir: existsSync(join(target, "builders", "nuxt", "dist"))
+      ? join(target, "builders", "nuxt")
       : null,
     nuxtModules: existsSync(join(NUXT_APP_DIR, "node_modules", "nuxt"))
       ? join(NUXT_APP_DIR, "node_modules")
@@ -184,7 +184,7 @@ export function resolveScalingEnv(target: string, hostsDir = TYPECHECK_HOSTS_DIR
 export const nuxtCli = (env: ScalingEnv): string =>
   must(
     join(env.nuxtModules ?? join(NUXT_APP_DIR, "node_modules"), "nuxt", "bin", "nuxt.mjs"),
-    "nuxt (npm ci --prefix tools/benchmarks/nuxt-app)",
+    "nuxt (npm ci --prefix .x/benchmarks/nuxt-app)",
   );
 
 /** Link every package of `source` into `modules`, scopes as real directories. */
@@ -211,7 +211,7 @@ export function prepareProjectPackages(dir: string, env: ScalingEnv, kind: Scale
   const modules = join(dir, "node_modules");
   if (kind === "nuxt") {
     linkAll(
-      must(env.nuxtModules ?? "", "tools/benchmarks/nuxt-app/node_modules"),
+      must(env.nuxtModules ?? "", ".x/benchmarks/nuxt-app/node_modules"),
       modules,
       (entry) => entry === "typescript",
     );
@@ -368,7 +368,7 @@ export type Provenance = Record<
 export function collectProvenance(env: ScalingEnv, hostsDir = TYPECHECK_HOSTS_DIR): Provenance {
   const hostModules = join(hostsDir, "node_modules");
   const platform = `${process.platform}-${process.arch}`;
-  const nativeDir = join(env.target, "npm", "native");
+  const nativeDir = join(env.target, "ffi", "node");
   const binding = existsSync(nativeDir)
     ? readdirSync(nativeDir).find((entry) => entry.endsWith(".node"))
     : undefined;
@@ -386,7 +386,7 @@ export function collectProvenance(env: ScalingEnv, hostsDir = TYPECHECK_HOSTS_DI
   });
   return {
     vize: entry(
-      manifestVersion(join(env.target, "npm", "cli")),
+      manifestVersion(join(env.target, "cli", "npm", "vize")),
       binding ? join(nativeDir, binding) : null,
     ),
     "tsgo (vize check)": entry(version(env.corsa), env.corsa),

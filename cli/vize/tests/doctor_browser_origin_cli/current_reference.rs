@@ -2,7 +2,7 @@
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{error::Error, fmt::Write as _, fs, path::Path};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 fn hash(bytes: &[u8]) -> Result<String, std::fmt::Error> {
     let mut output = String::with_capacity(64);
@@ -81,7 +81,7 @@ pub fn validate(directory: &Path, source: &Value) -> Result<Value, Box<dyn Error
         directory,
         source,
         "current-reference-7908.json",
-        "f36cfb0cacc0058c44ae6ad5529bc25390f265dcb8796d601e1652603aee8b8d",
+        "b486845ca288fdc454527655e5752651ee41a460e1b67a8789802b78cd844e64",
     )?;
     let unicode_columns = validate_authority(
         directory,

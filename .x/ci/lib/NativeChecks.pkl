@@ -12,17 +12,17 @@ local ciOptOverrides = List(
 local function runTests(crate: String, target: String, filter: String): String =
   "cargo test --locked --profile ci-opt -p \(crate) \(target) \(filter) \(ciOptOverrides) -- --nocapture"
 
-emitTests = runTests("vize_maestro", "--lib", "editor_typecheck_emit_tests")
-vueHelperTests = runTests("vize_maestro", "--lib", "editor_typecheck_vue_helper_tests")
+emitTests = runTests("vize_language_server", "--lib", "editor_typecheck_emit_tests")
+vueHelperTests = runTests("vize_language_server", "--lib", "editor_typecheck_vue_helper_tests")
 
 projectionCapture = #"export VIZE_TEMPLATE_EMIT_TS40_CAPTURE="$RUNNER_TEMP/template-emit-ts40-projection""#
-projectionMatrix = runTests("vize_maestro", "--test davinci_ts40_projection", "current_projection_matrix_is_exact_and_non_empty")
+projectionMatrix = runTests("vize_language_server", "--test davinci_ts40_projection", "current_projection_matrix_is_exact_and_non_empty")
 
-optionChecks = "bash tools/benchmarks/scripts/typechecker-native-unknown-options.sh && "
-  + runTests("vize_patina", "--test documented_rule_examples", "documented_type_aware_examples_match_with_the_required_corsa_runtime")
+optionChecks = "bash .x/benchmarks/scripts/typechecker-native-unknown-options.sh && "
+  + runTests("vize_linter", "--test documented_rule_examples", "documented_type_aware_examples_match_with_the_required_corsa_runtime")
 
-projectionReceipt = "node tools/benchmarks/scripts/typechecker-template-emit-projection-receipt.mjs"
+projectionReceipt = "node .x/benchmarks/scripts/typechecker-template-emit-projection-receipt.mjs"
 
-templateReceipt = "node tools/benchmarks/scripts/typechecker-native-template-emit-receipt.mjs"
+templateReceipt = "node .x/benchmarks/scripts/typechecker-native-template-emit-receipt.mjs"
 
-vueHelperReceipt = "node tools/benchmarks/scripts/typechecker-native-vue-helper-receipt.mjs"
+vueHelperReceipt = "node .x/benchmarks/scripts/typechecker-native-vue-helper-receipt.mjs"

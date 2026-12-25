@@ -75,7 +75,7 @@ fn locked_vue() -> Option<PathBuf> {
 struct Project {
     dir: tempfile::TempDir,
     state: ServerState,
-    bridge: Arc<vize_canon::CorsaBridge>,
+    bridge: Arc<vize_typechecker::CorsaBridge>,
 }
 
 impl Project {
@@ -99,8 +99,8 @@ impl Project {
         }
         let state = ServerState::new();
         state.set_workspace_root(dir.path().to_path_buf());
-        let bridge = Arc::new(vize_canon::CorsaBridge::with_config(
-            vize_canon::CorsaBridgeConfig {
+        let bridge = Arc::new(vize_typechecker::CorsaBridge::with_config(
+            vize_typechecker::CorsaBridgeConfig {
                 corsa_path: Some(corsa_path),
                 working_dir: Some(dir.path().to_path_buf()),
                 timeout_ms: 30_000,

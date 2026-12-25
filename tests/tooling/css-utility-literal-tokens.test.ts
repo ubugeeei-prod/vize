@@ -44,7 +44,7 @@ interface TokenRun {
 }
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const fixture = path.join(root, "crates/vize_patina/tests/fixtures/css-utility-literal-tokens");
+const fixture = path.join(root, "linter/linter/tests/fixtures/css-utility-literal-tokens");
 const sha256 = (bytes: string | Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 
 await test("whole original utility-class reports exclude literal CSS tokens", async (t) => {

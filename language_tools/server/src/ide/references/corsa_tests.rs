@@ -9,7 +9,7 @@ use std::fs;
 use std::sync::Arc;
 
 use tower_lsp::lsp_types::{Location, Url};
-use vize_canon::{CorsaBridge, CorsaBridgeConfig};
+use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
 
 use super::super::ReferencesService;
 use crate::ide::IdeContext;

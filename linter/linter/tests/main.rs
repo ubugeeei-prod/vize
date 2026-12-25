@@ -133,7 +133,7 @@ mod valid_v_slot_parameter_bindings;
 mod valid_v_slot_regression;
 mod with_defaults_macro_ownership;
 
-use vize_patina::{LintPreset, Linter};
+use vize_linter::{LintPreset, Linter};
 
 // Exact-packet corpora predate the latest default-preset expansion. The new
 // rules have independent membership and behavior coverage, so historical rule

@@ -5,7 +5,7 @@
     clippy::unwrap_used,
     reason = "tests assert by panicking and build fixtures with std strings"
 )]
-use vize_glyph::{EndOfLine, FormatOptions, format_template};
+use vize_formatter::{EndOfLine, FormatOptions, format_template};
 
 fn format(source: &str) -> String {
     format_template(source, &FormatOptions::default())

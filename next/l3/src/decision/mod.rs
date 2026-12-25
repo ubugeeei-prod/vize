@@ -8,8 +8,8 @@
 
 use alloc::vec::Vec;
 
-use vize_l0::{id::NodeId, side_table::SideTable};
-use vize_l2::artifact::L2Template;
+use vize_ir_l2::artifact::L2Template;
+use vize_shared_lib::{id::NodeId, side_table::SideTable};
 
 use crate::placement::Placement;
 
@@ -41,8 +41,8 @@ use policy::TargetPolicy;
 ///
 /// Arbitrary complete tables cannot claim an owner's identity:
 /// ```compile_fail,E0451
-/// use vize_l2::artifact::L2Template;
-/// use vize_l3::decision::{DecisionTables, DecisionAnalysis};
+/// use vize_ir_l2::artifact::L2Template;
+/// use vize_ir_l3::decision::{DecisionTables, DecisionAnalysis};
 /// fn forge<'o, 'a>(
 ///     artifact: &'o L2Template<'a>,
 ///     tables: DecisionTables,
@@ -53,15 +53,15 @@ use policy::TargetPolicy;
 /// ```
 /// Its tables cannot be modified through the analysis:
 /// ```compile_fail
-/// use vize_l3::decision::DecisionAnalysis;
+/// use vize_ir_l3::decision::DecisionAnalysis;
 /// fn edit(analysis: &mut DecisionAnalysis<'_, '_>) {
 ///     analysis.tables().nodes.clear();
 /// }
 /// ```
 /// Unsealing the owner cannot invalidate live decisions:
 /// ```compile_fail,E0505
-/// use vize_l2::artifact::L2Template;
-/// use vize_l3::decision::{build_decisions, policy::TargetPolicy};
+/// use vize_ir_l2::artifact::L2Template;
+/// use vize_ir_l3::decision::{build_decisions, policy::TargetPolicy};
 /// fn unseal(artifact: L2Template<'_>) {
 ///     let analysis = build_decisions(&artifact, TargetPolicy::Ssr).unwrap();
 ///     let _parts = artifact.into_parts();

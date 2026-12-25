@@ -9,13 +9,13 @@ use super::*;
 use crate::virtual_ts::{VizeSemanticLinkKind, generate_virtual_ts_with_offsets};
 use davinci_harness::alloc::{self, CountingAllocator};
 use std::alloc::System;
-use vize_atelier_sfc::{
+use vize_carton::{Allocator, SourceRoot};
+use vize_semantic::Croquis;
+use vize_compiler_sfc::{
     SfcDescriptor,
     croquis::{SfcCroquisOptions, analyze_sfc_descriptor},
     parse_sfc,
 };
-use vize_carton::{Allocator, SourceRoot};
-use vize_croquis::Croquis;
 
 #[global_allocator]
 static ALLOCATOR: CountingAllocator<System> = CountingAllocator::system();
@@ -42,7 +42,7 @@ fn parses<'a>(
 }
 
 fn previous<'b>(
-    parses: Option<&vize_croquis::script_parser::ScriptParses<'_>>,
+    parses: Option<&vize_semantic::script_parser::ScriptParses<'_>>,
     block: SourceBlock<'b>,
 ) -> PlainScriptBridge<'b> {
     let script = block.source();

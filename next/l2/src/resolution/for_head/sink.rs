@@ -2,8 +2,8 @@ use super::{
     BindingLookup, ForResolutionError, ForResolutionErrorKind, Occurrence, ResolutionErrorKind,
 };
 use crate::resolution::sink::{ReferenceEvent, ReferenceSink};
-use vize_l0::Span;
-use vize_l1::embed::syntax::ForHeadPart;
+use vize_ir_l1::embed::syntax::ForHeadPart;
+use vize_shared_lib::Span;
 
 pub(super) struct Collection<'a, 'b, B> {
     enclosing: &'b B,

@@ -4,7 +4,7 @@
   "provenance": {
     "fixCommit": "bc89210b6997e39a610b625b87fce98393c55dc7",
     "issue": 11508,
-    "witnessPath": "tools/support/compat/npm/smoke-release-init-workspace.ts",
+    "witnessPath": ".x/support/compat/npm/smoke-release-init-workspace.ts",
     "inputOrigin": "Packed fresh-project watcher lifecycle with an initially unresolved TypeScript import",
     "contractOrigin": "Pinned resolved module-specifier hover after the watched file is physically created"
   },

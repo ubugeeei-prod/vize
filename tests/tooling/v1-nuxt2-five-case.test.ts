@@ -1,18 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Nuxt2Served } from "../../tools/support/compat/v1/nuxt2-five-case/dev.ts";
+import type { Nuxt2Served } from "../../.x/support/compat/v1/nuxt2-five-case/dev.ts";
 import type {
   Nuxt2Build,
   Nuxt2Observation,
-} from "../../tools/support/compat/v1/nuxt2-five-case/expected.ts";
-import { NUXT2_VUE_FIXTURES } from "../../tools/support/compat/v1/nuxt2-five-case/plan.ts";
-import { nuxt2Product } from "../../tools/support/compat/v1/nuxt2-five-case/receipts.ts";
+} from "../../.x/support/compat/v1/nuxt2-five-case/expected.ts";
+import { NUXT2_VUE_FIXTURES } from "../../.x/support/compat/v1/nuxt2-five-case/plan.ts";
+import { nuxt2Product } from "../../.x/support/compat/v1/nuxt2-five-case/receipts.ts";
 import {
   projectBundles,
   type ProjectCapture,
-} from "../../tools/support/compat/v1/project-five-case-receipts.ts";
-import { V1_TOPOLOGIES } from "../../tools/support/compat/v1/support-matrix.ts";
-import { applyViteEdit } from "../../tools/support/compat/v1/vite-five-case/plan.ts";
+} from "../../.x/support/compat/v1/project-five-case-receipts.ts";
+import { V1_TOPOLOGIES } from "../../.x/support/compat/v1/support-matrix.ts";
+import { applyViteEdit } from "../../.x/support/compat/v1/vite-five-case/plan.ts";
 
 const context = {
   platform: "linux",

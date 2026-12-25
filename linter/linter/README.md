@@ -1,19 +1,19 @@
 <h1 align="center">
-  <img src="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/assets/crates/vize_patina.svg" alt="vize_patina logo" width="120" height="120" /><br>
-  vize_patina
+  <img src="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/assets/crates/vize_patina.svg" alt="vize_linter logo" width="120" height="120" /><br>
+  vize_linter
 </h1>
 
 Support and deprecation guarantees are defined in the
 [Rust crate support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#rust-crate-support-tiers).
 
-`vize_patina` lints Vue Single File Components.
+`vize_linter` lints Vue Single File Components.
 
 ## Highlights
 
 - Vue-focused lint rules covering correctness, style, accessibility, security, Vapor, Musea, and type-aware checks
 - Built-in presets: `happy-path`, `opinionated`, `essential`, `incremental`, `ecosystem`, `nuxt`
 - Human-readable and machine-readable reporting helpers
-- Locale support through `vize_l0::i18n::Locale`
+- Locale support through `vize_shared_lib::i18n::Locale`
 
 ## Key Entry Points
 
@@ -28,14 +28,14 @@ Support and deprecation guarantees are defined in the
 
 The `markup` module is a zero-copy, rule-facing IR that lets one rule body run
 over **both** Vue templates and JSX/TSX without materializing a synthetic AST.
-Wrappers borrow the live parser nodes (`vize_relief` for templates, OXC for
+Wrappers borrow the live parser nodes (`vize_ast` for templates, OXC for
 JSX/TSX) and the original source; names and values are `&str` slices, so nothing
 allocates unless a rule asks for normalized owned data.
 
 Core types:
 
 - `MarkupDocument` — document over a template root or a JSX/TSX program, with an
-  optional `vize_croquis::Croquis` for semantic / type-aware rules.
+  optional `vize_semantic::Croquis` for semantic / type-aware rules.
 - `MarkupElement`, `MarkupAttribute`, `MarkupText` — element / attribute / text
   facades; `MarkupDirective` covers Vue `v-*` directives **and** directive-like
   JSX attributes.
@@ -56,7 +56,7 @@ legacy `Rule` impl; full per-rule migration is tracked in follow-up work.
 
 - `vize` exposes Patina through `vize lint`
 - `oxlint-plugin-vize` bridges Patina diagnostics into Oxlint
-- `vize_maestro` reuses Patina for editor diagnostics
+- `vize_language_server` reuses Patina for editor diagnostics
 
 ## License
 

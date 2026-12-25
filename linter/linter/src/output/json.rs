@@ -4,7 +4,7 @@ use crate::diagnostic::{HelpRenderTarget, render_help};
 use crate::linter::LintResult;
 use crate::output::shared::{SourceLineIndex, locate, rule_docs_path};
 use serde::Serialize;
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
 
 /// JSON output structure for a single file
 #[derive(Debug, Serialize)]
@@ -133,7 +133,7 @@ fn file_result(result: &LintResult, source_map: &FxHashMap<&str, &str>) -> JsonF
 mod tests {
     use super::{file_result, format_json};
     use crate::{LintResult, Linter};
-    use vize_l0::{FxHashMap, String};
+    use vize_shared_lib::{FxHashMap, String};
 
     /// The per-file assembly is byte for byte the whole-array pretty JSON.
     #[test]

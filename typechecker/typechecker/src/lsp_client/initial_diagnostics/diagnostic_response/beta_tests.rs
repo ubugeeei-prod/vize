@@ -6,10 +6,10 @@ fn wire() -> Value {
         "startPosition":{"line":3,"character":0},"endPosition":{"line":3,"character":6},
         "sourceLines":[{"line":3,"text":"target\r\n"}]})
 }
-fn convert(row: Value) -> Result<lsp_types::Diagnostic, vize_l0::String> {
+fn convert(row: Value) -> Result<lsp_types::Diagnostic, vize_shared_lib::String> {
     let source = SnapshotText::new("😀\r\nx\u{2028}é\u{2029}target\r\n")?;
     serde_json::from_value::<NativeDiagnostic>(row)
-        .map_err(|error| vize_l0::cstr!("{error}"))?
+        .map_err(|error| vize_shared_lib::cstr!("{error}"))?
         .into_lsp("/workspace/a.ts", |_| Ok(&source))
 }
 #[test]

@@ -1,5 +1,5 @@
-// Experimental Cargo feature rows (tools/support/ci/rust-feature-tests.ts), packed
-// several to a job by tools/support/ci/rust-feature-batches.ts so short rows share
+// Experimental Cargo feature rows (.x/support/ci/rust-feature-tests.ts), packed
+// several to a job by .x/support/ci/rust-feature-batches.ts so short rows share
 // one setup. The PR product tier runs the affected rows; full qualification runs all of them.
 module vize.ci.RustFeatureTests
 
@@ -48,6 +48,6 @@ function job(rows: String, condition: String): Dynamic = new {
     }
     ci.workspaceVp()
     ci.command("Install frozen source dependencies", "vp install --frozen-lockfile --prefer-offline")
-    ci.command("Run the feature rows", #"node tools/ci/commands/rust-feature-tests.ts run "$ROWS""#)
+    ci.command("Run the feature rows", #"node .x/ci/commands/rust-feature-tests.ts run "$ROWS""#)
   }
 }

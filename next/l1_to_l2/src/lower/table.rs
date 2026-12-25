@@ -12,10 +12,10 @@
 //!
 //! [`LowerPolicy::with_implied_table_sections`]: super::LowerPolicy::with_implied_table_sections
 
-use vize_l0::{Box, Span, Vec, cstr};
-use vize_l1::markup::{Interpolation, SurfaceChild};
-use vize_l2::op::{Attribute, BindingOp, ElementOp, Namespace, Op, Region};
-use vize_l2::provenance::ProvenanceSink;
+use vize_ir_l1::markup::{Interpolation, SurfaceChild};
+use vize_ir_l2::op::{Attribute, BindingOp, ElementOp, Namespace, Op, Region};
+use vize_ir_l2::provenance::ProvenanceSink;
+use vize_shared_lib::{Box, Span, Vec, cstr};
 
 use super::cx::{Cx, element_span};
 use super::structural::lower_children;

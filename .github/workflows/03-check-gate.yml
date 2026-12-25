@@ -1,8 +1,8 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/03-check-gate/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/03-check-gate/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Benchmark - Type checking gate
 
-# Fail-closed budget/report job for `vize check` (#3283): tools/benchmarks/scripts/check-gate.mjs
+# Fail-closed budget/report job for `vize check` (#3283): .x/benchmarks/scripts/check-gate.mjs
 # refuses to emit any timing unless the measured binary reports every planted
 # diagnostic in minimal plant projects and in a planted copy of the timed
 # corpus, and it records the exact vize/tsgo/vue-tsc/vue versions, entry
@@ -58,8 +58,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/03-check-gate/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/03-check-gate/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - name: Checkout benchmark commit
@@ -87,7 +87,7 @@ jobs:
           run-install: false
 
       - name: Test check benchmark report helpers
-        run: node --test tools/benchmarks/scripts/check-gate-report.test.ts
+        run: node --test .x/benchmarks/scripts/check-gate-report.test.ts
 
       - name: Install JS dependencies
         run: vp install --frozen-lockfile --prefer-offline
@@ -102,7 +102,7 @@ jobs:
           --config 'profile.ci-opt.codegen-units=16'
 
       - name: Generate benchmark corpus
-        run: node tools/benchmarks/scripts/generate.mjs "$VIZE_CHECK_BENCH_FILE_COUNT"
+        run: node .x/benchmarks/scripts/generate.mjs "$VIZE_CHECK_BENCH_FILE_COUNT"
 
       - name: Run the fail-closed check benchmark gate
         env:

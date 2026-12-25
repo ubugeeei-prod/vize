@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_l0::typescript_ownership::{TsconfigWildcard, TsconfigWildcardUsage};
+use vize_shared_lib::typescript_ownership::{TsconfigWildcard, TsconfigWildcardUsage};
 
 const ROOT: &str = "/vize-wildcard-fixture/p";
 

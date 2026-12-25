@@ -45,9 +45,9 @@ export const sourceRunnerChanges = [
     "workflow": ".github/workflows/pr-source-checks.yml",
     "job": "wasm-release-check",
     "before":
-      "${{ contains(fromJSON(needs.pr-source-plan.outputs.rust-plan).packages, 'vize_vitrine') && 'blacksmith-32vcpu-ubuntu-2404' || 'ubuntu-24.04' }}",
+      "${{ contains(fromJSON(needs.pr-source-plan.outputs.rust-plan).packages, 'vize_ffi') && 'blacksmith-32vcpu-ubuntu-2404' || 'ubuntu-24.04' }}",
     "after":
-      "${{ contains(fromJSON(needs.pr-source-plan.outputs.rust-plan).packages, 'vize_vitrine') && 'blacksmith-16vcpu-ubuntu-2404' || 'ubuntu-24.04' }}",
+      "${{ contains(fromJSON(needs.pr-source-plan.outputs.rust-plan).packages, 'vize_ffi') && 'blacksmith-16vcpu-ubuntu-2404' || 'ubuntu-24.04' }}",
   },
   {
     "workflow": ".github/workflows/pr-source-checks.yml",

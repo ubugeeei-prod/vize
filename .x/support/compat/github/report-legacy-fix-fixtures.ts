@@ -72,28 +72,37 @@ export type {
   ProductReport,
   LegacyFixReport,
 } from "./legacy-fix-fixture-types.ts";
+import { inRustRoots } from "../../repository-layout.ts";
+import { readRecorded, recordedPath, roleFolderPath } from "../../role-move-source.ts";
 
 const manifestPath = (product: Product) => `tests/_fixtures/differential/${product}/manifest.json`;
 
 export function legacyProducts(paths: readonly string[]): Product[] {
   const products = new Set<Product>();
-  for (const path of paths) {
-    if (knownCompilerCssSource(path)) {
+  for (const named of paths) {
+    // A record made before the role folders names a source by its old path.
+    const path = roleFolderPath(named);
+    if (knownCompilerCssSource(recordedPath(named))) {
       products.add("compiler");
       continue;
     }
     // Insta snapshots beside unit tests are test expectations, not product source.
-    if (!/^crates\/[^/]+\/src\//.test(path) || path.endsWith(".snap")) continue;
-    if (path.startsWith("crates/vize_glyph/")) products.add("formatter");
-    else if (path.startsWith("crates/vize_patina/")) products.add("linter");
-    else if (path.startsWith("crates/vize_canon/")) products.add("typechecker");
-    else if (/^crates\/vize_(maestro|resident)\//.test(path)) products.add("lsp");
-    else if (/^crates\/vize_(armature|relief|atelier_[^/]+)\//.test(path)) {
+    if (!inRustRoots(path) || !/^[^/]+\/(?:[^/]+\/)+?src\//.test(path) || path.endsWith(".snap"))
+      continue;
+    if (path.startsWith("formatter/formatter/")) products.add("formatter");
+    else if (path.startsWith("linter/linter/")) products.add("linter");
+    else if (path.startsWith("typechecker/typechecker/")) products.add("typechecker");
+    else if (path.startsWith("language_tools/server/")) products.add("lsp");
+    else if (/^compiler\/(?!next\/|semantic)/.test(path)) {
       products.add("compiler");
     }
   }
   return [...products].sort((left, right) => left.localeCompare(right));
 }
+
+/** Whether a registered case covers `path`, named as before or as after the role folders. */
+const covers = (sources: ReadonlySet<string>, path: string): boolean =>
+  sources.has(path) || sources.has(roleFolderPath(path));
 
 const COVERAGE_RANK: Record<string, number> = { partial: 1, "source-inspected": 1, verified: 2 };
 
@@ -211,7 +220,9 @@ function checkProduct(
         }
         return id;
       });
-    const canonPaths = paths.filter((path) => path.startsWith("crates/vize_canon/src/"));
+    const canonPaths = paths.filter((path) =>
+      roleFolderPath(path).startsWith("typechecker/typechecker/src/"),
+    );
     const levelConsumers = newLevelConsumerCases(
       product,
       before?.levelConsumerCases,
@@ -304,23 +315,25 @@ function checkProduct(
         ? newPatinaNativeIrApiCases(before?.rustApiCases, manifest.rustApiCases, readFile)
         : { ids: [] as string[], sources: new Set<string>() };
     const productPaths = paths.filter((path) =>
-      path.startsWith(product === "linter" ? "crates/vize_patina/src/" : "crates/vize_canon/src/"),
+      roleFolderPath(path).startsWith(
+        product === "linter" ? "linter/linter/src/" : "typechecker/typechecker/src/",
+      ),
     );
     const batchRequired =
       product === "linter" || product === "typechecker"
         ? productPaths.some(
             (path) =>
-              !runtime.sources.has(path) &&
-              !levelConsumers.sources.has(path) &&
-              !rustApi.sources.has(path) &&
-              !languageProject.sources.has(path) &&
-              !currentObserver.sources.has(path) &&
-              !logical.sources.has(path) &&
-              !identity.sources.has(path) &&
-              !identitySuccessor.sources.has(path) &&
-              !snapshot7.sources.has(path) &&
-              !projectLifetime.sources.has(path) &&
-              !derived.sources.has(path) &&
+              !covers(runtime.sources, path) &&
+              !covers(levelConsumers.sources, path) &&
+              !covers(rustApi.sources, path) &&
+              !covers(languageProject.sources, path) &&
+              !covers(currentObserver.sources, path) &&
+              !covers(logical.sources, path) &&
+              !covers(identity.sources, path) &&
+              !covers(identitySuccessor.sources, path) &&
+              !covers(snapshot7.sources, path) &&
+              !covers(projectLifetime.sources, path) &&
+              !covers(derived.sources, path) &&
               !(dtoRegistered && nativeBetaDtoProtocolSource(path)) &&
               !(product === "typechecker" && nativeShutdownProtocolSource(path)),
           )
@@ -374,25 +387,25 @@ function checkProduct(
       product === "compiler" &&
       levelConsumers.ids.length > 0 &&
       compilerPaths.length > 0 &&
-      compilerPaths.every((path) => levelConsumers.sources.has(path));
-    const vaporIds = compilerPaths.some((path) => vaporStyle.sources.has(path))
+      compilerPaths.every((path) => covers(levelConsumers.sources, path));
+    const vaporIds = compilerPaths.some((path) => covers(vaporStyle.sources, path))
       ? vaporStyle.ids
       : [];
     const vaporOnly =
       product === "compiler" &&
       vaporIds.length > 0 &&
       compilerPaths.length > 0 &&
-      compilerPaths.every((path) => vaporStyle.sources.has(path));
+      compilerPaths.every((path) => covers(vaporStyle.sources, path));
     const jsxChild =
       product === "compiler"
         ? newJsxChildApiCases(before?.jsxChildApiCases, manifest.jsxChildApiCases, readFile)
         : { ids: [] as string[], sources: new Set<string>() };
-    const jsxIds = compilerPaths.some((path) => jsxChild.sources.has(path)) ? jsxChild.ids : [];
+    const jsxIds = compilerPaths.some((path) => covers(jsxChild.sources, path)) ? jsxChild.ids : [];
     const jsxOnly =
       product === "compiler" &&
       jsxIds.length > 0 &&
       compilerPaths.length > 0 &&
-      compilerPaths.every((path) => jsxChild.sources.has(path));
+      compilerPaths.every((path) => covers(jsxChild.sources, path));
     // A JSX entry case observes only the JSX compiler; shared backends need an SFC case.
     const jsxEntryIds =
       product === "compiler"
@@ -462,7 +475,10 @@ export function analyzeLegacyFix({
   if (products.length === 0) return { state: "no-known-legacy-source", products: [] };
   return {
     state: "fixture-required",
-    products: products.map((product) => checkProduct(product, paths, readFile)),
+    // Registered cases name their sources as of their time, so one naming decides.
+    products: products.map((product) =>
+      checkProduct(product, paths.map(recordedPath), readRecorded(readFile)),
+    ),
   };
 }
 

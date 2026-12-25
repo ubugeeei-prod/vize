@@ -14,7 +14,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../../../..");
 
 /** Every `.vue` file under `dirs` (repo-relative), sorted. */
-export function corpus(dirs = ["examples", "playground/src", "npm/builder/vite-musea"]) {
+export function corpus(dirs = ["examples", "playground/src", "gallery/adapters/vite-plugin"]) {
   const files = [];
   const walk = (dir) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -31,7 +31,7 @@ export function corpus(dirs = ["examples", "playground/src", "npm/builder/vite-m
 }
 
 function native() {
-  return createRequire(import.meta.url)(path.join(root, "npm/native/index.js"));
+  return createRequire(import.meta.url)(path.join(root, "ffi/node/index.js"));
 }
 
 const elapsed = (start) => Number(process.hrtime.bigint() - start) / 1000;

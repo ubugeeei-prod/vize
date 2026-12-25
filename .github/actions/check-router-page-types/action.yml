@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/actions/check-router-page-types.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/actions/check-router-page-types.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Configured Router page types
 description: Compare source-built CLI/editor against the original generated router map
 runs:
@@ -7,7 +7,7 @@ runs:
   steps:
     - name: Hydrate the unchanged pinned Router page corpus
       shell: bash
-      run: node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures vue-router
+      run: node .x/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures vue-router
     - name: Verify closed provider transport controls
       shell: bash
       run: vp node --test tests/fixtures/typechecker/page-route-types/provider-archive.test.ts

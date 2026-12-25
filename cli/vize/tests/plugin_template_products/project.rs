@@ -1,17 +1,17 @@
 use super::*;
 use std::path::{Path, PathBuf};
 use vize::plugin_template::register;
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcParseOptions,
     croquis::{SfcCroquisOptions, analyze_sfc_descriptor_with_occurrences},
     parse_sfc,
 };
-use vize_croquis::{
+use vize_doctor::{DoctorReport, application_analysis::report_from_application_graph};
+use vize_linter::plugin_batch::error::HostError;
+use vize_semantic::{
     Croquis, EffectGraphScript, EffectGraphSummary, build_effect_graph_from_sfc_scripts,
 };
-use vize_croquis_cf::{ComponentComplexity, CrossFileAnalyzer, CrossFileOptions, FileId};
-use vize_doctor::{DoctorReport, application_analysis::report_from_application_graph};
-use vize_patina::plugin_batch::error::HostError;
+use vize_semantic_project::{ComponentComplexity, CrossFileAnalyzer, CrossFileOptions, FileId};
 
 struct Input {
     path: PathBuf,
@@ -29,11 +29,11 @@ impl Input {
     // The same semantic and effect producers that populate the CLI Doctor graph.
     fn analysis(&self) -> (Croquis, EffectGraphSummary) {
         let descriptor = parse_sfc(&self.source, SfcParseOptions::default()).unwrap();
-        let arena = vize_l0::Allocator::new();
+        let arena = vize_shared_lib::Allocator::new();
         let root = descriptor
             .template
             .as_ref()
-            .map(|t| vize_armature::parse(&arena, &t.content).0);
+            .map(|t| vize_parser::parse(&arena, &t.content).0);
         let analysis = analyze_sfc_descriptor_with_occurrences(
             &descriptor,
             root.as_ref(),

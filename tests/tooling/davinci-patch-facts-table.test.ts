@@ -11,11 +11,11 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const emitRoot = path.join(repoRoot, "davinci", "vize_l4", "src", "targets", "dom", "artifact.rs");
+const emitRoot = path.join(repoRoot, "next", "emitter", "src", "targets", "dom", "artifact.rs");
 const runPath = path.join(
   repoRoot,
-  "davinci",
-  "vize_l4",
+  "next",
+  "emitter",
   "src",
   "targets",
   "dom",
@@ -24,8 +24,8 @@ const runPath = path.join(
 );
 const patchPath = path.join(
   repoRoot,
-  "davinci",
-  "vize_l4",
+  "next",
+  "emitter",
   "src",
   "targets",
   "dom",
@@ -34,8 +34,8 @@ const patchPath = path.join(
 );
 const patchStoragePath = path.join(
   repoRoot,
-  "davinci",
-  "vize_l4",
+  "next",
+  "emitter",
   "src",
   "targets",
   "dom",
@@ -45,8 +45,8 @@ const patchStoragePath = path.join(
 );
 const patchTestsPath = path.join(
   repoRoot,
-  "davinci",
-  "vize_l4",
+  "next",
+  "emitter",
   "src",
   "targets",
   "dom",
@@ -56,8 +56,8 @@ const patchTestsPath = path.join(
 );
 const vnodePath = path.join(
   repoRoot,
-  "davinci",
-  "vize_l4",
+  "next",
+  "emitter",
   "src",
   "targets",
   "dom",
@@ -66,8 +66,8 @@ const vnodePath = path.join(
 );
 const componentPath = path.join(
   repoRoot,
-  "davinci",
-  "vize_l4",
+  "next",
+  "emitter",
   "src",
   "targets",
   "dom",
@@ -76,8 +76,8 @@ const componentPath = path.join(
 );
 const dispatchPath = path.join(
   repoRoot,
-  "davinci",
-  "vize_l4",
+  "next",
+  "emitter",
   "src",
   "targets",
   "dom",

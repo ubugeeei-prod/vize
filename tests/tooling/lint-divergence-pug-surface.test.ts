@@ -14,7 +14,7 @@ import { test } from "node:test";
 import {
   baselineConfig,
   resolveBaselineRuntime,
-} from "../../tools/support/compat/fixtures/lint-divergence-baseline.mjs";
+} from "../../.x/support/compat/fixtures/lint-divergence-baseline.mjs";
 
 const repoRoot = path.resolve(import.meta.dirname, "..", "..");
 const parityRoot = path.join(repoRoot, "tests/_fixtures/pug-jade-surface-audit-8908");
@@ -89,7 +89,7 @@ test("the TypeScript runner keeps pug template findings out of the scored surfac
     const result = spawnSync(
       process.execPath,
       [
-        "tools/commands/fixtures/lint-divergence-report.ts",
+        ".x/commands/fixtures/lint-divergence-report.ts",
         "--registry",
         registryPath,
         "--output-dir",

@@ -2,9 +2,11 @@
 // Module documentation remains on the compatibility owner.
 
 use alloc::vec::Vec;
-use vize_l0::{Allocator, Span, id::NodeId};
-use vize_l1::framework::vue::version::v2::surface::{ComponentExpressionPool, RetainedTextRefusal};
-use vize_l2::artifact::{Builder, L2Template, L2TemplateError, RejectedL2Template};
+use vize_ir_l1::framework::vue::version::v2::surface::{
+    ComponentExpressionPool, RetainedTextRefusal,
+};
+use vize_ir_l2::artifact::{Builder, L2Template, L2TemplateError, RejectedL2Template};
+use vize_shared_lib::{Allocator, Span, id::NodeId};
 
 #[cfg(any())]
 mod children;

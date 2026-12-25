@@ -12,8 +12,8 @@ import {
   verifyComputedEventRelease,
   writeComputedEventRelease,
   type ReleaseRequest,
-} from "../../../tools/support/release/computed_event_release.ts";
-import { CRATE_INVENTORY_PATH } from "../../../tools/support/release/release/quota/inventory.ts";
+} from "../../../.x/support/release/computed_event_release.ts";
+import { CRATE_INVENTORY_PATH } from "../../../.x/support/release/release/quota/inventory.ts";
 import { mockProducerResponse } from "./quota-fixtures.ts";
 
 const repository = "ubugeeei-prod/vize",
@@ -49,7 +49,7 @@ function fixture(before = false) {
     tag = "v" + request.version;
   const manifest = gitFile(
     JSON.stringify({ name: "@vizejs/native", version: request.version }),
-    "npm/native/package.json",
+    "ffi/node/package.json",
   );
   const inventory = gitFile(
     'export const publishedCrates: readonly string[] = ["alpha"];',
@@ -307,7 +307,7 @@ test("unpublished, foreign, failed, incomplete or mismatched release facts refus
       (f) => {
         f.records.set(
           `contents/npm/native/package.json?ref=${f.candidate}`,
-          gitFile('{"name":"@vizejs/native","version":"0.608.0"}', "npm/native/package.json"),
+          gitFile('{"name":"@vizejs/native","version":"0.608.0"}', "ffi/node/package.json"),
         );
       },
     ],

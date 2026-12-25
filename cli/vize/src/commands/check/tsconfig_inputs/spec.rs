@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_canon::batch::{TsconfigWildcard, TsconfigWildcardUsage};
+use vize_typechecker::batch::{TsconfigWildcard, TsconfigWildcardUsage};
 
 #[derive(Debug, Clone, Default)]
 pub(super) struct TsconfigInputSpec {

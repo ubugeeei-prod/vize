@@ -9,8 +9,8 @@
 )]
 
 use serde_json::json;
-use vize_atelier_vapor::{VaporCompilerOptions, compile_vapor};
 use vize_carton::Allocator;
+use vize_compiler_vapor::{VaporCompilerOptions, compile_vapor};
 
 fn trace(runner: &str, input: serde_json::Value) -> Vec<serde_json::Value> {
     use std::{

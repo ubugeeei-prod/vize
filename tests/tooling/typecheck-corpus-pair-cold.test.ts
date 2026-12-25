@@ -12,21 +12,21 @@ import {
   dominantPart,
   statMs,
   summarizeCold,
-} from "../../tools/benchmarks/scripts/typecheck-corpus-pair-cold.ts";
-import { renderCold } from "../../tools/benchmarks/scripts/typecheck-corpus-pair-cold-report.ts";
+} from "../../.x/benchmarks/scripts/typecheck-corpus-pair-cold.ts";
+import { renderCold } from "../../.x/benchmarks/scripts/typecheck-corpus-pair-cold-report.ts";
 import {
   CORPORA,
   selectCorpora,
-} from "../../tools/benchmarks/scripts/typecheck-corpus-pair-corpora.ts";
-import { hostArgs } from "../../tools/benchmarks/scripts/typecheck-corpus-pair-host.ts";
+} from "../../.x/benchmarks/scripts/typecheck-corpus-pair-corpora.ts";
+import { hostArgs } from "../../.x/benchmarks/scripts/typecheck-corpus-pair-host.ts";
 import {
   RSS_TAG,
   environTag,
   parseProcStatus,
   startRssSampler,
   treeRss,
-} from "../../tools/benchmarks/scripts/typecheck-corpus-pair-rss.ts";
-import { hasMutationSet } from "../../tools/benchmarks/scripts/typecheck-corpus-mutations.ts";
+} from "../../.x/benchmarks/scripts/typecheck-corpus-pair-rss.ts";
+import { hasMutationSet } from "../../.x/benchmarks/scripts/typecheck-corpus-mutations.ts";
 import { root } from "./support/github-workflows.ts";
 
 function scratch(t: TestContext): string {

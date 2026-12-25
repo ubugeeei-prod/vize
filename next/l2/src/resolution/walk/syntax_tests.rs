@@ -8,7 +8,7 @@ use alloc::vec::Vec;
 use oxc_ast::ast::{JSXElementName, JSXMemberExpressionObject, Statement};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 #[derive(Default)]
 struct Events {

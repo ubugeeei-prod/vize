@@ -47,9 +47,9 @@ async function stampTargets(): Promise<Array<[string, Rewrite, boolean]>> {
   const targets: Array<[string, Rewrite, boolean]> = [
     ["Cargo.toml", updateWorkspaceManifestVersions, true],
     ["Cargo.lock", stampCargoLock, true],
-    ["editors/zed/Cargo.toml", replaceFirstVersionLine, false],
-    ["editors/zed/extension.toml", replaceFirstVersionLine, false],
-    ["editors/zed/Cargo.lock", stampCargoLock, false],
+    ["language_tools/editors/zed/Cargo.toml", replaceFirstVersionLine, false],
+    ["language_tools/editors/zed/extension.toml", replaceFirstVersionLine, false],
+    ["language_tools/editors/zed/Cargo.lock", stampCargoLock, false],
   ];
   for (const packageJson of await releasePackageJsonPaths()) {
     if (pathExists(packageJson)) targets.push([packageJson, replacePackageJsonVersion, false]);
@@ -90,9 +90,9 @@ export async function stampVersion(current: string, next: string): Promise<boole
     }
     println(`  stamped ${path}`);
   }
-  const cli = readFileToString("npm/cli/package.json");
+  const cli = readFileToString("cli/npm/vize/package.json");
   if (cli === null || !cli.includes(`"version": "${next}"`)) {
-    writeStderr(`npm/cli/package.json was not stamped with ${next}\n`);
+    writeStderr(`cli/npm/vize/package.json was not stamped with ${next}\n`);
     return false;
   }
   return true;

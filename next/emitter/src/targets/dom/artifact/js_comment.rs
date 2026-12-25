@@ -1,11 +1,11 @@
 //! Safe raw-JS comment spelling for expression emit boundaries.
 
-use vize_l0::expression_guard::scan::{
+use vize_ir_l2::expr::JsExpr;
+use vize_shared_lib::expression_guard::scan::{
     keyword_allows_regex_after, skip_identifier, skip_line_comment, skip_number, skip_quoted,
     skip_regex,
 };
-use vize_l0::{Allocator, Span, String};
-use vize_l2::expr::JsExpr;
+use vize_shared_lib::{Allocator, Span, String};
 
 #[derive(Clone)]
 pub(super) enum RawJs<'a> {

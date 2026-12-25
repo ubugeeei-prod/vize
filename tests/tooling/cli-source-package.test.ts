@@ -5,9 +5,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { findNpmCli } from "../../tools/support/release/computed_event_names.ts";
+import { findNpmCli } from "../../.x/support/release/computed_event_names.ts";
 
-const cli = fileURLToPath(new URL("../../npm/cli/", import.meta.url));
+const cli = fileURLToPath(new URL("../../cli/npm/vize/", import.meta.url));
 const privateShims = [
   "src/config/module-runtime.d.mts",
   "src/config/module-runtime.mjs",

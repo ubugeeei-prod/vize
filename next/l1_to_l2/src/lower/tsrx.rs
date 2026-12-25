@@ -1,8 +1,8 @@
 //! Retain the original host Program and its region lowering for multiple consumers.
 use alloc::vec::Vec;
-use vize_l0::Allocator;
-use vize_l1::markup::tsrx::{self, TsrxModule};
-use vize_l2::lang::tsrx::{TsrxIssue, TsrxL2Templates, lower};
+use vize_ir_l1::markup::tsrx::{self, TsrxModule};
+use vize_ir_l2::lang::tsrx::{TsrxIssue, TsrxL2Templates, lower};
+use vize_shared_lib::Allocator;
 
 /// State of the original region producer at this module's revision.
 pub enum RegionLowering<'a> {

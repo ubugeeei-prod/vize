@@ -8,22 +8,22 @@ import { repoRoot } from "./_helpers/tool-commands.ts";
 import {
   applyDiscriminatedJsxUnionIn,
   beforeDiscriminatedJsxUnionIn,
-} from "../../tools/support/compat/content-mapper/discriminated-jsx-union-transition.ts";
-import { strictOutputTransition } from "../../tools/support/compat/content-mapper/strict-extra-keys-transition.ts";
+} from "../../.x/support/compat/content-mapper/discriminated-jsx-union-transition.ts";
+import { strictOutputTransition } from "../../.x/support/compat/content-mapper/strict-extra-keys-transition.ts";
 import { createBuildIntegratedOutputTransition } from "./support/build-declaration-integrated-transition.ts";
 import {
   canonLeftovers,
   canonLeftoversBuildOutputTransition,
   canonLeftoversOutputTransition,
 } from "./support/canon-leftovers-output-transition.ts";
-import { beforeProjectionTextBuffer } from "../../tools/support/compat/content-mapper/projection-text-buffer-transition.ts";
+import { beforeProjectionTextBuffer } from "../../.x/support/compat/content-mapper/projection-text-buffer-transition.ts";
 import {
   declarationSlotOriginals as originals,
   constructorSourceTransition,
 } from "./support/declaration-slot-constructor-source-transition.ts";
 import { noinferOutputTransition } from "./support/declaration-noinfer-output-transition.ts";
 import { readPublicPropsPredecessor } from "./support/public-instance-props-snapshot.ts";
-import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 // #11699's owned-field constructor landed after the slot-export successor.
 // Its whole packet is another successor; every earlier digest stays frozen.

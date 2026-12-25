@@ -6,7 +6,7 @@ use crate::markup::{MarkupContext, MarkupDocument, MarkupRule};
 use crate::rule::{Rule, RuleRegistry};
 use crate::rules::vue::PermittedContents;
 use vize_carton::i18n::Locale;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 #[test]
 fn authored_nesting_preserves_full_diagnostics_in_every_locale() {
@@ -68,7 +68,7 @@ impl Rule for DocumentOnly {
     fn run_on_template<'a>(
         &self,
         _: &mut crate::context::LintContext<'a>,
-        _: &vize_relief::RootNode<'a>,
+        _: &vize_ast::RootNode<'a>,
     ) {
         panic!("permitted-contents reached the legacy template hook");
     }
@@ -99,7 +99,7 @@ impl Rule for LegacyDocument {
     fn run_on_template<'a>(
         &self,
         ctx: &mut crate::context::LintContext<'a>,
-        root: &vize_relief::RootNode<'a>,
+        root: &vize_ast::RootNode<'a>,
     ) {
         Rule::run_on_template(&PermittedContents, ctx, root);
     }

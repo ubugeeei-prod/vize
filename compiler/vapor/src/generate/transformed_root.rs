@@ -2,7 +2,7 @@
 
 use vize_atelier_core::{RootNode, options::BindingMetadata};
 use vize_carton::{Allocator, String};
-use vize_l0::{profile, profiler::global_profiler};
+use vize_shared_lib::{profile, profiler::global_profiler};
 
 use super::{
     VaporGenerateExperimentalOptions, VaporGenerateOptions, VaporGenerateResult,

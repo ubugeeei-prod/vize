@@ -39,7 +39,7 @@ use tower_lsp::lsp_types::Hover;
 use super::IdeContext;
 use crate::virtual_code::{ArtCursorPosition, BlockType};
 #[cfg(feature = "native")]
-use vize_canon::CorsaBridge;
+use vize_typechecker::CorsaBridge;
 /// Hover service for providing contextual information.
 pub struct HoverService;
 

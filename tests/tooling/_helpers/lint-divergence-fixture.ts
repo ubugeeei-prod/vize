@@ -1,7 +1,7 @@
 import os from "node:os";
 import path from "node:path";
 
-import { compareLintFindings } from "../../../tools/support/compat/fixtures/lint-divergence.ts";
+import { compareLintFindings } from "../../../.x/support/compat/fixtures/lint-divergence.ts";
 
 /** Workspace root the comparator normalizes fixture paths against. */
 export const cwd = path.join(os.tmpdir(), "vize-patina-divergence-workspace");

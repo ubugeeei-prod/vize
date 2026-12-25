@@ -1,0 +1,1315 @@
+{
+  "version": 1,
+  "moves": {
+    ".x/benchmarks/scripts/canon-slot-provider-cli.ts": {
+      "from": "tools/benchmarks/scripts/canon-slot-provider-cli.ts",
+      "before": "1840a2bd11a0fc4443f46a07c4a2269baba55d3498abfc46da5e878a81175f84",
+      "after": "35b3be6016fad18e9d3c2b0380609240947c8965fae4f81a798e4de319ae6c0c"
+    },
+    ".x/benchmarks/scripts/canon-slot-provider-current-preamble.ts": {
+      "from": "tools/benchmarks/scripts/canon-slot-provider-current-preamble.ts",
+      "before": "1f6bab2ae1755b6542084fd16560453874606cf3929475cf8d1849a4ca9eb00e",
+      "after": "d1c383188ceeea9c2875eab5d88f935e9481601b1a59b4f54505d8c51a8287ed"
+    },
+    ".x/benchmarks/scripts/canon-slot-provider-preamble.ts": {
+      "from": "tools/benchmarks/scripts/canon-slot-provider-preamble.ts",
+      "before": "17052d399c0b316eff5a6c66d04f8cd45a1f9fb5e0800e27c09239ea94c5b7b6",
+      "after": "c6b3c2c192f4eab1e179c388320539d8a3f98a52ce48b1e089b3df15cc1f3bf7"
+    },
+    ".x/benchmarks/scripts/check-gate-env.mjs": {
+      "from": "tools/benchmarks/scripts/check-gate-env.mjs",
+      "before": "97f70607f64d708c18a730943eba72b00a92824f950a787234b0712c59fa7d00",
+      "after": "9bbdc5ad1c20ae89cd540b10b97ae8798124f832bd0e164edc4478dc4c1d78a2"
+    },
+    ".x/ci/workflows/05-native-project-handles/scripts/native-sdk.ts": {
+      "from": "tools/ci/workflows/05-native-project-handles/scripts/native-sdk.ts",
+      "before": "b50d9bdbce3560194685b809848da8d60d7ff1fd33c1f88009cb1fa275e0b589",
+      "after": "8d990c8cffed60b06ddf689f13ca5df4ddbbb43927cc9332ec95e70b19e63b21"
+    },
+    ".x/ci/workflows/05-native-project-handles/workflow.pkl": {
+      "from": "tools/ci/workflows/05-native-project-handles/workflow.pkl",
+      "before": "6fa86f7399b1c0857c5d69ffa637bb63ded9a001ac5a336e915f6037ea9d6d93",
+      "after": "e7a502eb6adb799a35d23f7651aff6e9612ba5336febf433e951c3a4316344f5"
+    },
+    ".x/ci/workflows/06-native-smoke/scripts/smoke-cli.sh": {
+      "from": "tools/ci/workflows/06-native-smoke/scripts/smoke-cli.sh",
+      "before": "581e267a0fe39126ca8a409a88f655d561c8a6e9cf53723aeadc1a19a5360319",
+      "after": "0d4e2fc27ca747ad353e86a20e20136d0e9ada92bd241c7637f64e449ae2b710"
+    },
+    ".x/ci/workflows/06-native-smoke/scripts/stage-the-native-vize-executable.sh": {
+      "from": "tools/ci/workflows/06-native-smoke/scripts/stage-the-native-vize-executable.sh",
+      "before": "24bce316e959adde52ccbe198c7ceb212588bb0f8b97b21e728b37cdac2511d4",
+      "after": "35d75a06c0d963ee42037dd0192dd3498dd5cb58964b9ccdb732574a7ee50110"
+    },
+    ".x/support/ci/cargo-metadata-observer.ts": {
+      "from": "tools/support/ci/cargo-metadata-observer.ts",
+      "before": "2a896b6b707c403e931ee55f93d9fe6698ee72671845f1d8cdcc5fcc868f8969",
+      "after": "2a896b6b707c403e931ee55f93d9fe6698ee72671845f1d8cdcc5fcc868f8969"
+    },
+    ".x/support/compat/content-mapper/component-display-names-transition.ts": {
+      "from": "tools/support/compat/content-mapper/component-display-names-transition.ts",
+      "before": "a7e09cbb51a723114a081e6e30a9c4d05248510a4305da8eeb33c4a1b13336fa",
+      "after": "1f7a2528407201e3ca26c35bc744bd9331be5500b462e842eff54c7e5f2d5528"
+    },
+    ".x/support/compat/content-mapper/lib-type-qualification-listeners-transition.ts": {
+      "from": "tools/support/compat/content-mapper/lib-type-qualification-listeners-transition.ts",
+      "before": "a41b5690b204392ecf4267909e68b59a1d752ddffef06c22fb7f586ebc7b2bca",
+      "after": "3b848022fe28388993d7b25b035ac51ba021afc0847dfa5d74e9d5a1951706f4"
+    },
+    ".x/support/compat/content-mapper/native-attribute-names-transition.ts": {
+      "from": "tools/support/compat/content-mapper/native-attribute-names-transition.ts",
+      "before": "c1e6df0c1a560de84d10574bd2450f5ed23d891402d0df4195b118ad895aec0c",
+      "after": "eae0c9dddf725d13a41d696e9a0e509dcdbefe3e0ee19f7b1d742b726e6e3248"
+    },
+    ".x/support/compat/content-mapper/reviewed-source.ts": {
+      "from": "tools/support/compat/content-mapper/reviewed-source.ts",
+      "before": "7b1205d2d436c5e8011df4dafe01edd68cf5d44985f1fae0b53e76b6a4800823",
+      "after": "3b22d3f127d160ccc33d615d9c31201600d4d1e88d7cc07c64cbacb7420ed2f3"
+    },
+    ".x/support/compat/github/unicode-prop-projection-custody.mjs": {
+      "from": "tools/support/compat/github/unicode-prop-projection-custody.mjs",
+      "before": "afa8138a8baf5c24b90de7b87b730a88a3665fcd1a6ce71f3090d533f16aa212",
+      "after": "9c95f0176577d6fd3f2df02aa2c3125114fc59c4d3ff7f986336a5a4475b8eeb"
+    },
+    ".x/support/compat/next/toml-lite.ts": {
+      "from": "tools/support/compat/davinci/toml-lite.ts",
+      "before": "312ebfba658b54cd2e89243c8f647891a6fc0023de19c241ceb4f205f4e11dfe",
+      "after": "0c734b6cb27da539d15152111d0b0dd2de3896b68722ba7fc9ac305963bdf172"
+    },
+    ".x/support/release/public_acceptance/plan.ts": {
+      "from": "tools/support/release/public_acceptance/plan.ts",
+      "before": "af08da897ebb1113e6c201fb88fbca0ad24bb0e69fe29e703641dfa5761c3ced",
+      "after": "0760dfd2f4c799c3429b8289e946439c3387f8f90ac42f5d0859f3093f6761b6"
+    },
+    "cli/npm/vize/package.json": {
+      "from": "npm/cli/package.json",
+      "before": "37b4e3f7f1d40747a0365e9a05687d597398e0e90b7ac938455b5fc538b804e4",
+      "after": "c1eb598706fd5c78d07d4badf9c0957648d8def91b1379aea8b570c7889b4dcc"
+    },
+    "cli/npm/vize/scripts/emit-inference-exports.ts": {
+      "from": "npm/cli/scripts/emit-inference-exports.ts",
+      "before": "72bb500e65187c53578c12c3edb5b6266125a7c33b3d984a25b3c0af59dba651",
+      "after": "761475ab5d0b9e5ce9623932eb445bfa72d0cf60ab2723173d9a11800f061c77"
+    },
+    "cli/npm/vize/scripts/generate-content-mapper-types.ts": {
+      "from": "npm/cli/scripts/generate-content-mapper-types.ts",
+      "before": "2aebf7f0f3a266ce66fae9480638a85481ccb86b5e21ca833dd84af497bd6a6d",
+      "after": "698ce319b1cfa06c1e064849da69b30ba5b4163ec24aff8129838441942b40e8"
+    },
+    "cli/npm/vize/scripts/listener-argument-exports.ts": {
+      "from": "npm/cli/scripts/listener-argument-exports.ts",
+      "before": "8c8378feab2eadc029f33fc28c2173943a39cd0bb3fbf3a43ec0053d7a3eac3c",
+      "after": "ba12477daf7f2e41c8a3b68836a423725908a4c9aef206faef163d30e4cd2c4f"
+    },
+    "cli/vize/src/commands/check/nuxt/generated_dir.rs": {
+      "from": "crates/vize/src/commands/check/nuxt/generated_dir.rs",
+      "before": "abd8560de8a6e90dfabe21379d1a9832ee1f3bf508e60bff1361ccbfecd6821d",
+      "after": "158f520618752881985dd23dded9ae9612c7a6741c0d7c54bb92d327f8c4ed58"
+    },
+    "cli/vize/src/commands/check/nuxt/tsconfig_aliases.rs": {
+      "from": "crates/vize/src/commands/check/nuxt/tsconfig_aliases.rs",
+      "before": "087abeb4cd9b98dd57f211277eb6e8cf0311f2007a583ab91274acf2b283e79b",
+      "after": "c74c5775575e970bc3c16bd7bc2e11679bdd67fd494e8d6240284ca0058e6574"
+    },
+    "cli/vize/src/commands/check/nuxt/virtual_modules.rs": {
+      "from": "crates/vize/src/commands/check/nuxt/virtual_modules.rs",
+      "before": "736566277789ada9d2ff2132bec23c6f560a8ce78d8833ecf435cb66894e0a06",
+      "after": "12725c77b098b40cfd53e52647b3c219111b406ffd293b3bdaa7f1eb327eb24b"
+    },
+    "cli/vize/src/commands/check/runner/global_components/workspace_declarations.rs": {
+      "from": "crates/vize/src/commands/check/runner/global_components/workspace_declarations.rs",
+      "before": "fc4c7be376f5718392a0f1ee73d315bab9f7196985099410c5a1ef097395ff52",
+      "after": "2245dc51f16b9bc426fefa14c1ba1bbbc27a38c5ed791c5f2e1cc0ac48a98385"
+    },
+    "cli/vize/src/commands/check/runner/nuxt_tsconfig/cache.rs": {
+      "from": "crates/vize/src/commands/check/runner/nuxt_tsconfig/cache.rs",
+      "before": "97a56474dcc1a3ab6a3dea030e5e2e60a9f14792d700ea1be15051e4dd50d844",
+      "after": "1a24709f715aede6162a5a00f58ffb8e9274f187a9103ec3426eaf565f61e3b1"
+    },
+    "cli/vize/src/commands/content_mapper/mode.rs": {
+      "from": "crates/vize/src/commands/content_mapper/mode.rs",
+      "before": "b3eccef49da6e5e1ae8915f7678ffca652ac8acf5792a0a1dcdbd61c85dfba43",
+      "after": "9fd937a43bf4aa67cfe728a3c2313c991352849528da4c70ae35b14c92798e67"
+    },
+    "cli/vize/src/commands/doctor/discovery.rs": {
+      "from": "crates/vize/src/commands/doctor/discovery.rs",
+      "before": "545b06b2938319547c3dd57e107ab148a41f41dc013961b429546af3f7577ec7",
+      "after": "1f2dcec2118364eff2ae6ed65fe44aee29ee25ea0eecde5b29dc9e7a9f2ffb01"
+    },
+    "cli/vize/src/commands/inspector/input_files.rs": {
+      "from": "crates/vize/src/commands/inspector/input_files.rs",
+      "before": "7c66da30011ad42c110ea07feff1fd9cd171c7582fdb802e13df4b2c50d39428",
+      "after": "e210bf95b10d3c6d414e9597b55fcdeace2652a7a22c187a74800ad434168c15"
+    },
+    "cli/vize/src/commands/lint/cross_file/effect_summary_tests.rs": {
+      "from": "crates/vize/src/commands/lint/cross_file/effect_summary_tests.rs",
+      "before": "5d333b8871b60b05557a6a0964842f21b1a4ed216690e6bb9b504042f75d261a",
+      "after": "ec147b77048d35349508d8ca279dd8374933cba71e5520ed6eb3feed8db76a59"
+    },
+    "cli/vize/tests/build_profile_cli.rs": {
+      "from": "crates/vize/tests/build_profile_cli.rs",
+      "before": "c8e6d33f2948edd9cf12b8f003fc315362377857aec21e960fa0ac7a9e169778",
+      "after": "7e72510037c3b06926540e9c6afc0d041e0ddda88d1c8374e607b8c054fecea9"
+    },
+    "cli/vize/tests/check_canon_component_refs_cli.rs": {
+      "from": "crates/vize/tests/check_canon_component_refs_cli.rs",
+      "before": "11c8fbf7354cccb9dcb58cccd4e2ea04c199e5e59a9f4323a394af5f6b18f21e",
+      "after": "11dbf33b2f39d283d4392b0254eca6445843a415e91ab56a2edda5763ea69312"
+    },
+    "cli/vize/tests/check_default_run_project_root_cli/default_run_root.rs": {
+      "from": "crates/vize/tests/check_default_run_project_root_cli/default_run_root.rs",
+      "before": "ab74c902376683df97d1c45220353bb9978c12478e0c1d6e195d9aa1d670cbf4",
+      "after": "e95f3a9c36f1fab7a6e45143f1d4d689bc350c1457b2e0cb03a5f54c1329766d"
+    },
+    "cli/vize/tests/check_kebab_global_component_ref_cli.rs": {
+      "from": "crates/vize/tests/check_kebab_global_component_ref_cli.rs",
+      "before": "e22a65c41ce1afc574c02247bebaae5bbeed9712c0f659b42920b3f370272a79",
+      "after": "9e81f875b2a37eee00bb614525cc751ceba13e6d96f1cb0d25530d150f98306b"
+    },
+    "cli/vize/tests/content_mapper_tsgo_cli/contextual_prop_anchors.rs": {
+      "from": "crates/vize/tests/content_mapper_tsgo_cli/contextual_prop_anchors.rs",
+      "before": "fe7b72710b03d9f38701bd96f02cff4374356630243fa27d51c0fdb69344cb4a",
+      "after": "9e092b55fc888cd73ca6b48477e7d887653c845ada20772c5da6a4be0a9946ac"
+    },
+    "cli/vize/tests/content_mapper_tsgo_cli/custom_properties_lazy_14325.rs": {
+      "from": "crates/vize/tests/content_mapper_tsgo_cli/custom_properties_lazy_14325.rs",
+      "before": "7ede3493cfd1b5efca2b7a09da7705a2c98786b746e9acb3604ff953c8a7124d",
+      "after": "46e9ad8e98295c25dcd7b313022f619f7dc718d5bce2855067dfb7a4d006405d"
+    },
+    "cli/vize/tests/content_mapper_tsgo_cli/optional_prop_spacing.rs": {
+      "from": "crates/vize/tests/content_mapper_tsgo_cli/optional_prop_spacing.rs",
+      "before": "bebb1ec55c9f9b627d64fae948b3e2902ee81b935428876a113f5ac6d42d972a",
+      "after": "0d7c21e056e01a26e3c01069afebbde5b9a8940cebe51bee50af2447f21c6673"
+    },
+    "cli/vize/tests/content_mapper_tsgo_cli/reported_generic_components.rs": {
+      "from": "crates/vize/tests/content_mapper_tsgo_cli/reported_generic_components.rs",
+      "before": "8e44f7ff78e916426f9d499c4024c1a25e6d73e73c366c550ec5a5e29f954cfa",
+      "after": "f7d34e2b3a4790d672921c802381885cc2c2911283a21a2a511fdd016de19177"
+    },
+    "cli/vize/tests/content_mapper_tsgo_cli/unicode_prop_bindings.rs": {
+      "from": "crates/vize/tests/content_mapper_tsgo_cli/unicode_prop_bindings.rs",
+      "before": "ea35b0fd5aaad5de021f718e01ed1a2d3af602fa2a08a7854eb151ab44aada7d",
+      "after": "b2194f89fb78c3c12f576328e22e81501555e48be8cb989fdb45d4be4dda771b"
+    },
+    "cli/vize/tests/snapshots/integration__build_declaration_emit_cli__build_dts_emits_declarations_alongside_compiled_js.snap": {
+      "from": "crates/vize/tests/snapshots/integration__build_declaration_emit_cli__build_dts_emits_declarations_alongside_compiled_js.snap",
+      "before": "b98f500867e026ad7551312dbca48fed6019972b8eb75ce79083f7477248fe36",
+      "after": "de45cc69226421cff56482640c58b35a2840a2653c658e884521e1b1feff5312"
+    },
+    "cli/vize/tests/snapshots/integration__build_declaration_emit_cli__build_dts_emits_declarations_alongside_compiled_js_slot_reexport.snap": {
+      "from": "crates/vize/tests/snapshots/integration__build_declaration_emit_cli__build_dts_emits_declarations_alongside_compiled_js_slot_reexport.snap",
+      "before": "f83aafd051b0467720b0d8688f0ba9fe4b54dd14a91aca5fb0058643bb9f41e3",
+      "after": "8fac683f655e54a7cd17222246596dbdd54d0b83b7f43b574ef1343dee9c5e62"
+    },
+    "cli/vize/tests/snapshots/integration__check_cli__check_can_emit_declarations.snap": {
+      "from": "crates/vize/tests/snapshots/integration__check_cli__check_can_emit_declarations.snap",
+      "before": "76b162e5609a96a9d03fafb5bad541b56031a0264bdee5295479048c5ef44c0d",
+      "after": "63601665c4066f4f4f3acccca7e024a819e26b3841ba175eddf137e23e4ee6ea"
+    },
+    "cli/vize/tests/snapshots/integration__check_cli__check_can_emit_declarations_slot_reexport.snap": {
+      "from": "crates/vize/tests/snapshots/integration__check_cli__check_can_emit_declarations_slot_reexport.snap",
+      "before": "e404f2c7bb6bd5a8edbfdc2fc0106246a48793bf9953108c6beb590d6402e453",
+      "after": "6b7c086584ffa0049c83cbc2bb3290dbf695b37b7fa0021cfec8d30aad28f501"
+    },
+    "compiler/ast/src/inline_style.rs": {
+      "from": "crates/vize_relief/src/inline_style.rs",
+      "before": "577c49701667a5d010966e34cfcb7bba61cd489653a025256d702769fc326efb",
+      "after": "9537093fa08d141341a7cd7174408cb70ee5e256e49985e7c9c21b559220c6a6"
+    },
+    "compiler/ast/src/inline_style/literal.rs": {
+      "from": "crates/vize_relief/src/inline_style/literal.rs",
+      "before": "b69e196eeaca998c69037dbb101ee0c95dc7c5f5d2b74a2b6a5b8a4bf2eda0e6",
+      "after": "ed5812ec2db2b9b6b3e279afdd33d16b250576996a10a76920a0d52fe5e9065a"
+    },
+    "compiler/ast/src/lib.rs": {
+      "from": "crates/vize_relief/src/lib.rs",
+      "before": "67277b24381b9b8887b89db35ad20c3ff6bc817f1c1fa44a4d505a2d26c7bf94",
+      "after": "06c317eaa8891a51e80a6cdd6379427bec4ba4f4d4f12387757bad4ffca66b99"
+    },
+    "compiler/jsx/src/compile/snapshots/vize_compiler_jsx__compile__tests__typed_slot_runtime_vapor_child_values_6890.snap": {
+      "from": "crates/vize_atelier_jsx/src/compile/snapshots/vize_atelier_jsx__compile__tests__typed_slot_runtime_vapor_child_values_6890.snap",
+      "before": "ebd8f168c75566c4a9a4aa06cf66c66a14e238b8881e46c52e685949c279d96b",
+      "after": "2e78335684af9115646c62ba7f192914011a7171fb20ff5bb0ecac167b9d0c69"
+    },
+    "compiler/jsx/src/compile/snapshots/vize_compiler_jsx__compile__tests__typed_slot_runtime_vapor_child_values_6890_inert_template.snap": {
+      "from": "crates/vize_atelier_jsx/src/compile/snapshots/vize_atelier_jsx__compile__tests__typed_slot_runtime_vapor_child_values_6890_inert_template.snap",
+      "before": "fba32aa893df329c258497e483a7a7dec7c0ce97664d6f3e276330ed4ce9b2d0",
+      "after": "851a2fd8dba3a897783cf3721f66b0eb2177061118d3fc9e51c101356170adf3"
+    },
+    "compiler/jsx/src/lower/attr/static_style.rs": {
+      "from": "crates/vize_atelier_jsx/src/lower/attr/static_style.rs",
+      "before": "9468e859a7f19aa4fa6cc8b2f3fef1b5231b43d3e591571a931fb625dfc03c53",
+      "after": "e667cedc384ad7fea49f54013002cfe27b1a9dc7f8072443e42e4ffa84af5977"
+    },
+    "compiler/jsx/src/spread_children.rs": {
+      "from": "crates/vize_atelier_jsx/src/spread_children.rs",
+      "before": "e6a9d935b230816319b4c12e6608fca642dc4ab2e870fefc2dabf1f2b263efc8",
+      "after": "a388a54e9cc7d34572667db37d611ba3790e4ceb6ac4da424b959a96f39a817c"
+    },
+    "compiler/jsx/src/vdom/l2_emit/control_flow.rs": {
+      "from": "crates/vize_atelier_jsx/src/vdom/l2_emit/control_flow.rs",
+      "before": "8aee148532c2957e155058ccb0491debf44261907be3187422aeee9a9e15d8ce",
+      "after": "c41827eb19885eba3e753e47dd8369f58776da133c9f61463a040db1538c30b2"
+    },
+    "compiler/jsx/tests/dynamic_child_values.rs": {
+      "from": "crates/vize_atelier_jsx/tests/dynamic_child_values.rs",
+      "before": "f8202c0b48f78961f07b54c6967ff0adf219c5cfbe4d4907b454ee5544a53a0e",
+      "after": "7675420daa9f235686507fa555d25effd85b6c2ead7bd800905e054a9aaf1771"
+    },
+    "compiler/jsx/tests/literal_object_styles.rs": {
+      "from": "crates/vize_atelier_jsx/tests/literal_object_styles.rs",
+      "before": "cec9e48c493dfd3e343b0ccdb814a8782488a6534b7b2ffa903bd60acb56fbec",
+      "after": "796234e54fc4d45c21dc3e29a43ef5d444424a5e1c2879e901cb3d63ab9baa09"
+    },
+    "compiler/jsx/tests/literal_style_maps.rs": {
+      "from": "crates/vize_atelier_jsx/tests/literal_style_maps.rs",
+      "before": "badda2c866e4bf68b7ee8e11f09a1c6bbd2dae805c2f25157f39263e96fdf693",
+      "after": "2fe5a46e10878e18973f166d4e4a3881d6874678b37d2f62d03211355b41e90d"
+    },
+    "compiler/jsx/tests/literal_style_sfc.rs": {
+      "from": "crates/vize_atelier_jsx/tests/literal_style_sfc.rs",
+      "before": "03b8f2d1250db9129485a73d2e63cdc4944e50cfa75da84c1af05718f4c24c90",
+      "after": "c0395fb8a87909c1c0f0398af846e710b25e6ee665d1fd88e9015196d2ecba7d"
+    },
+    "compiler/jsx/tests/literal_style_source.rs": {
+      "from": "crates/vize_atelier_jsx/tests/literal_style_source.rs",
+      "before": "128d182508da0bd9a546d35bf44956bce9439d50ce76ff464a98a1e5153328e6",
+      "after": "e283d9ac891384f8fb725069694b6cd52911de328d7c54ea220cd31e9e9ed0ef"
+    },
+    "compiler/jsx/tests/spread_child.rs": {
+      "from": "crates/vize_atelier_jsx/tests/spread_child.rs",
+      "before": "b0f58eb035941487bbc387628139f87613226c42d577074aec868d1f2c2d07a7",
+      "after": "b4da202fb232fe6de8b52dc3f7b5145acf7669ff8ecbee1993ea35ed019db937"
+    },
+    "compiler/legacy/atelier_core/src/codegen/children.rs": {
+      "from": "crates/vize_atelier_core/src/codegen/children.rs",
+      "before": "bf1ef9a10eab55d9e372e69d4b7b0c7f8b6dcefaa802e0ea82bd74df32afaa35",
+      "after": "bf127dec28964eccf09e666d97085859b80b0ddeb882afaf7f8e7848bb0bbbfe"
+    },
+    "compiler/legacy/atelier_core/src/codegen/document.rs": {
+      "from": "crates/vize_atelier_core/src/codegen/document.rs",
+      "before": "a2c98935dc2d6a649feb4be4c7862d08709a9b1ec533e24db02889d872ab06cf",
+      "after": "d2b9e0da9c380276aeac301526d66dddf9144151ee1c8d6afaa61e12f954b348"
+    },
+    "compiler/legacy/atelier_core/src/codegen/props/directives.rs": {
+      "from": "crates/vize_atelier_core/src/codegen/props/directives.rs",
+      "before": "4294cdeee21514e86726412d04361ec6088398b639000a43e4a8380201b557cf",
+      "after": "29ebbe4bc456ba730271f501779761ed624a5d4cad4616313753c2cf0bc4a5aa"
+    },
+    "compiler/legacy/atelier_core/src/codegen/props/scan.rs": {
+      "from": "crates/vize_atelier_core/src/codegen/props/scan.rs",
+      "before": "d33bfe2323d911188686942ffc2d699ded3cd7868eb84c0084833b2053341955",
+      "after": "c3c1225225a5a7ac5816066b985a9c4c3120472fdd93514bf5a1f5ad0066fe6d"
+    },
+    "compiler/legacy/atelier_core/src/lane/element.rs": {
+      "from": "crates/vize_atelier_core/src/lane/element.rs",
+      "before": "eccaa0c817c98bf4145c072dfbf0221a23af7948caaf576654096ed9364a09f2",
+      "after": "f2989f2b2fb7216620bf8e0ab9445ff2a3747c99887cfb59b575072c1ed8371c"
+    },
+    "compiler/legacy/atelier_core/src/lane/element/vapor_static_style.rs": {
+      "from": "crates/vize_atelier_core/src/lane/element/vapor_static_style.rs",
+      "before": "0c7fcb4b338f6ae821cc55fdd4ed4a075a1e407742c2b1090bbd42499262be0e",
+      "after": "cacddd029688cf9853c6da0de3df75a5f520f4012507e7028038625b016d59b0"
+    },
+    "compiler/legacy/atelier_core/src/steps/hoist_static.rs": {
+      "from": "crates/vize_atelier_core/src/steps/hoist_static.rs",
+      "before": "10ece345e14699b397151511021955264c4beb6ea7c7fa7448a80dede9ee90a4",
+      "after": "f9c42f6e92245b9aff786965418daf19e90943448b0309360fc9c2e51a75a531"
+    },
+    "compiler/legacy/atelier_core/src/steps/hoist_static/props.rs": {
+      "from": "crates/vize_atelier_core/src/steps/hoist_static/props.rs",
+      "before": "fefdf87b74f1d5e98e62639381a503b2e5f4c6ecc4df35b2acde6e45580bc4da",
+      "after": "503691609d4051c3a61ee82404e7b040cac6ebf2d07cf95bb0d8c42a63294a69"
+    },
+    "compiler/legacy/atelier_core/src/steps/hoist_static/static_type.rs": {
+      "from": "crates/vize_atelier_core/src/steps/hoist_static/static_type.rs",
+      "before": "eaf0322c1cf27ae612843cfa3b0af40f246e9a4545aab58aee24d9a823178036",
+      "after": "6c02cf4b40a11f80250205054aa53f3492a051ecaa881ac9076ae43867ba3c72"
+    },
+    "compiler/legacy/atelier_core/src/steps/hoist_static/tests.rs": {
+      "from": "crates/vize_atelier_core/src/steps/hoist_static/tests.rs",
+      "before": "7ba94e58b870691c8669d1014a93616313f630af8147e777a0691c838660ba47",
+      "after": "8462466310c77cc9ccbc25af059238422e11167ee8fdf9d4bc2ced331f224e6a"
+    },
+    "compiler/parser/src/parser/element/errors.rs": {
+      "from": "crates/vize_armature/src/parser/element/errors.rs",
+      "before": "eb22e4e7c41606b4df76383410e3813ef094ddbea008b7ef81a8370560695dca",
+      "after": "883989cc3abb008ee68f6310f49e29b24c0e10f217dd16c695e0706d47d40859"
+    },
+    "semantic/semantic/src/sfc/types.rs": {
+      "from": "crates/vize_croquis/src/sfc/types.rs",
+      "before": "bf6e08b04df948189eecddd8686479dfe1a87fa762ddb420f5b7d37156ba2e6d",
+      "after": "7d56cc3cb6cef714615654221b7b47d115cd0721e5f2e358d8f74fc7fa4d8b3c"
+    },
+    "semantic/project/benches/cross_file.rs": {
+      "from": "crates/vize_croquis_cf/benches/cross_file.rs",
+      "before": "0922b189d876ca1998b95b6db672239698a4f018d1494e5ed6c5686f9b47a659",
+      "after": "5cdfe2f120176dd44072461998e338fea3f92af9ca09a519e4ada288df6687b5"
+    },
+    "semantic/project/src/analyzer/core/accessors/clear_tests.rs": {
+      "from": "crates/vize_croquis_cf/src/analyzer/core/accessors/clear_tests.rs",
+      "before": "8b3f7ecd5b2a627853cfb2796bea66695b384f13dca1d02b68538f3307a344d3",
+      "after": "8a7b16ed8d64057a3fa139c383608a44e6cfc6de24be4129eabd8df5185df575"
+    },
+    "semantic/project/src/analyzer/core/deps/source_update_tests.rs": {
+      "from": "crates/vize_croquis_cf/src/analyzer/core/deps/source_update_tests.rs",
+      "before": "f0eaedc20b9e8751e5ad2e6ec9849476e3ff68804ac23def565c4a42dd0b071e",
+      "after": "9abc4a3d9a3cc29b0fff723b1a2e9a9f67aef6d2394529640843149a91a83185"
+    },
+    "semantic/project/src/analyzer/tests_basic.rs": {
+      "from": "crates/vize_croquis_cf/src/analyzer/tests_basic.rs",
+      "before": "dc3e24e812dc357ae55a13178d4d6e1f3b34907c278448687a0e1e3e1c616cbc",
+      "after": "5918b52620c5db89e97811684c687ceb6f1b58233f8165a59330b136ebca2bc8"
+    },
+    "semantic/project/src/graph/order.rs": {
+      "from": "crates/vize_croquis_cf/src/graph/order.rs",
+      "before": "9ef63260a001e5ffc9d3ed474f59c3bc99e13ce2bb5451172485a8fb3c8b73c9",
+      "after": "85a97419bdad14af9fc2d95156dedca25e8dd73f52d6ae08f84a4ade39be1dc5"
+    },
+    "semantic/project/src/graph/order/tests.rs": {
+      "from": "crates/vize_croquis_cf/src/graph/order/tests.rs",
+      "before": "c4c6a01cb28b0bee80db3b15ffdfee140004527f1ac48f4068aff253d083f922",
+      "after": "648b3ca1d39e73bf40ec10ebde6eb77f2a6ec6ebc80288c4f80e3943c7c6ffcf"
+    },
+    "semantic/project/src/rules/boundary.rs": {
+      "from": "crates/vize_croquis_cf/src/rules/boundary.rs",
+      "before": "20005663df7aa8933bb579ecc173c96279ee463cd080d768725465b7756a8003",
+      "after": "d7a41eacec9be09fb1abf154640a63ba41f3bedaba8642df793574c19feecbe2"
+    },
+    "semantic/project/src/rules/emit.rs": {
+      "from": "crates/vize_croquis_cf/src/rules/emit.rs",
+      "before": "e3e841f121fd2bfe3cae06300c2ea925b3af7cfc384d73eb9ea568ac57c98f63",
+      "after": "c76028708e459d22ebf1851eecaf50cfd82f896c40f5b6c8f15d88b8f4efdd27"
+    },
+    "semantic/project/src/rules/fallthrough/usage.rs": {
+      "from": "crates/vize_croquis_cf/src/rules/fallthrough/usage.rs",
+      "before": "94508fbacc98bacaefeee07b1a09a48f3793cf900f2e1421997ba8c6565b916b",
+      "after": "e66af9a9942b39e232d9597ae652a4abc270367a06d69ad5fd3d8b41728d07be"
+    },
+    "semantic/project/src/rules/props_validation/helpers/type_compatibility.rs": {
+      "from": "crates/vize_croquis_cf/src/rules/props_validation/helpers/type_compatibility.rs",
+      "before": "f27f750ee4a4341e3cfafc1d648e8d35211e778594a6e4e876cb1c73a6efa73c",
+      "after": "53483cadee6cb277900e7f77483fffe81eba6a329705f358c5fed7a7993dac0e"
+    },
+    "compiler/sfc/src/compile/empty_component.rs": {
+      "from": "crates/vize_atelier_sfc/src/compile/empty_component.rs",
+      "before": "18d53d40120b9d8bf19c6f357ded28f2bc202b50eda7bf5a5f0b846d52677368",
+      "after": "fa105efdb4eba9804e35b6009896ea3b1a6708fc1b281c37a220f21b93984daf"
+    },
+    "compiler/sfc/src/compile_template/vapor.rs": {
+      "from": "crates/vize_atelier_sfc/src/compile_template/vapor.rs",
+      "before": "450241991b00dede03d003fb6ceb7a50560e555eafe9bd4519fbccfe47d67d74",
+      "after": "99ab540c66d97ff52365fc90baa407fcf146291ba7bf9ed18459e970103038c3"
+    },
+    "compiler/sfc/src/css/parser/source_map.rs": {
+      "from": "crates/vize_atelier_sfc/src/css/parser/source_map.rs",
+      "before": "809eab1b5ca408338c95e011d63d4143f46b82d705a59834c1c1c0a93a3995ef",
+      "after": "9b1186d37aa60c52f9554f2998eda172133d1a7007e782ac4af5583494068b91"
+    },
+    "compiler/sfc/tests/vapor_template_call_receivers.rs": {
+      "from": "crates/vize_atelier_sfc/tests/vapor_template_call_receivers.rs",
+      "before": "a036fa767342efceba4febffe53dad259e1699b67f9f72f5a3d0d494ae6d89ad",
+      "after": "fdc1288f652e3a61737b8d6df0679c08d73809c45d60bd0715566a868f9431f7"
+    },
+    "compiler/ssr/src/l4/string_plan.rs": {
+      "from": "crates/vize_atelier_ssr/src/l4/string_plan.rs",
+      "before": "f223a188b5b19bebb0486b306d320fcad52bbcd93408affba6d5480fb6b17ba8",
+      "after": "31275169b538c4c6a42fe1755239eed62a4a153ea884f47cd4d0d61ac8f921e5"
+    },
+    "compiler/ssr/src/l4/string_plan/lower.rs": {
+      "from": "crates/vize_atelier_ssr/src/l4/string_plan/lower.rs",
+      "before": "afef79a948fcd326402aa70f409679e058928cea37f3e664573349f2abfec1ad",
+      "after": "f5e993e1027bc3f8b088b0dd9a9978e5e808903e24deb7d94dc909082e66d687"
+    },
+    "compiler/ssr/src/l4/string_plan/tests.rs": {
+      "from": "crates/vize_atelier_ssr/src/l4/string_plan/tests.rs",
+      "before": "8823817a2deeefd5d178fb47078cc1f1486a281de7e6af43cc6e84ac2a032955",
+      "after": "4aa8bbdd6e9fbd62cef4201aa39fe4c413c2948f70f413bff5508d76db69fe47"
+    },
+    "compiler/ssr/src/l4/surface_gate.rs": {
+      "from": "crates/vize_atelier_ssr/src/l4/surface_gate.rs",
+      "before": "b37a03469f55959d9b15aefc1a93ea8fb733f09f3218f810e6738040e936401a",
+      "after": "3a59fbf234cde50060602cbfed242db023c4dd988851e37f9361980c10439aeb"
+    },
+    "compiler/vapor/src/compile.rs": {
+      "from": "crates/vize_atelier_vapor/src/compile.rs",
+      "before": "f7658141d7acaafd03047591d7aa67d20e720be728021344787f020dcc74105e",
+      "after": "b286283068793918746b1064e4e77395795df1ce84c885b48aba16d22b99383b"
+    },
+    "compiler/vapor/src/l3/retained.rs": {
+      "from": "crates/vize_atelier_vapor/src/l3/retained.rs",
+      "before": "f6c8299221832116fd48215aa8ee207c1f97714c62ac088d381d66c6a48afea8",
+      "after": "b2e727f62b5b85ea5f40f75abe2dea69bae55f7f928a4d11651e21dec266e8f9"
+    },
+    "compiler/vapor/src/l3/retained/host_empty_tests.rs": {
+      "from": "crates/vize_atelier_vapor/src/l3/retained/host_empty_tests.rs",
+      "before": "dd724ffc87b4b0ace710894a5d88601e497d7f0c25e3817966a69b2d881a090b",
+      "after": "e1395d05345f7cc1f75bae1d56e03f83c2ce282c137187b36b5c1db79651340d"
+    },
+    "compiler/vdom/tests/l4_recorded_links.rs": {
+      "from": "crates/vize_atelier_dom/tests/l4_recorded_links.rs",
+      "before": "0709b915958e4e4aaab0d3b5db92a2eee346b2b5e7cb1fb9661f06f2073194b2",
+      "after": "fd827b277591270af58a7144dbc13d4d933b7171e3e2e2dbaba8f839f8e0b57b"
+    },
+    "ffi/ffi/src/napi/language_code.rs": {
+      "from": "crates/vize_vitrine/src/napi/language_code.rs",
+      "before": "7954365cd0a7d91c5c411fb3e56883092f1185d6115f4810973318264ee42864",
+      "after": "d7c6c3390c6e4d386dc241a675fd07ac71873cada2f8aa8ea76f05918210dc46"
+    },
+    "ffi/ffi/src/napi/sfc/types/conversions.rs": {
+      "from": "crates/vize_vitrine/src/napi/sfc/types/conversions.rs",
+      "before": "1f6f083c59a92664c7362b736c8938ecbb7d60a58e0788e92778019b35d14e5d",
+      "after": "e526abb0084ff28e13851c3fcc6e8f03ce09376393cfa5631d7dab783ea0b758"
+    },
+    "ffi/ffi/src/wasm/cross_file.rs": {
+      "from": "crates/vize_vitrine/src/wasm/cross_file.rs",
+      "before": "0eae6821331ea4b5d7fe246e17a7ed3ba2eef8b3a64fba58f50535f2cca9a8d4",
+      "after": "2fef2f450f0ad4c965b82d704bbadf540b8c04f0bc4fdf329679c7ab545ee253"
+    },
+    "ffi/ffi/src/wasm/cross_file/effect_summary.rs": {
+      "from": "crates/vize_vitrine/src/wasm/cross_file/effect_summary.rs",
+      "before": "9db5a93214409abf85cd80b73571e00cd5e97a704e420f2c9501cc379aaf6d62",
+      "after": "b1c3264ee8f9418684ddf8d0f286c366f04778b02db93096209ef6a7878cba4d"
+    },
+    "ffi/ffi/src/wasm/cross_file/effect_summary/tests.rs": {
+      "from": "crates/vize_vitrine/src/wasm/cross_file/effect_summary/tests.rs",
+      "before": "f934f348dae093b06ea2e22d30abc5f2db63736c67bdf33c5c7f795b00c2618f",
+      "after": "cfa443b35e7188b9c5bb4e8313b44115f5dfc9e620208a71b0e73cd9e4d7ce76"
+    },
+    "ffi/node/native-binding.js": {
+      "from": "npm/native/native-binding.js",
+      "before": "90f85da67b31bcc7e4b48f92dd84034a2f7158167082a9267af8fc3a2ff37070",
+      "after": "cb57e1992277f1ddd8df498ec521e4f95ee6ba1e97990228568af22058530b68"
+    },
+    "ffi/node/package.json": {
+      "from": "npm/native/package.json",
+      "before": "0ac0c9d0b0780fdaf90c9d02ce22fa454203b67ddc5490d2366019fc3d0eae9d",
+      "after": "1f457284e3d3f96de2351e6fbc49c93be268257fdd746f6f64d925ce65ff2f28"
+    },
+    "formatter/formatter/src/snapshots/vize_formatter__style__tests__format_nested_css_at_rule.snap": {
+      "from": "crates/vize_glyph/src/snapshots/vize_glyph__style__tests__format_nested_css_at_rule.snap",
+      "before": "5ea562b78c25145d1abfccafdf76698168fdc55563a24ccd196c4a633aede4f0",
+      "after": "4d6b2134a7ce18178763dac7f36aafa8fe4f1516b1e6d9b2e14aff8a944766c6"
+    },
+    "formatter/formatter/tests/canonical_directive_layout.rs": {
+      "from": "crates/vize_glyph/tests/canonical_directive_layout.rs",
+      "before": "a3918f2ddab414fe149e76a2cdd4da1546c3a5a04cfd15faddf142388e497e3b",
+      "after": "35bbc77909bbada3d15c76026b6b0d4b9d1f2229af348bf0dae1bde412ee01bd"
+    },
+    "formatter/formatter/tests/template_text_canonical_layout.rs": {
+      "from": "crates/vize_glyph/tests/template_text_canonical_layout.rs",
+      "before": "13f596dc72db1d9b906fd9c4c8ed20a6208fa7d7ea441bf729931001bf6e3ff8",
+      "after": "c49d58666f8a1913ec80039660d66ac496424850ebeb08fecb9d668e911e2165"
+    },
+    "formatter/formatter/tests/vue2_filters.rs": {
+      "from": "crates/vize_glyph/tests/vue2_filters.rs",
+      "before": "9223c36becb9c341533eef9029d9a60607806ae05977119ae5ec61376dd92d11",
+      "after": "6c6a657cb3fcb1aa54ea0763ff206d9e71c6590a09d0959dbc0f08478022ece3"
+    },
+    "formatter/adapters/prettier/package.json": {
+      "from": "npm/formatter/prettier/package.json",
+      "before": "8514bfaef320631f35f91c80fdbe1d7a72e34ff647846fc0ece46859488570a7",
+      "after": "b50fdbce096b938ce6140202b07f2258e9a59258f4e1b242724f709751f20e34"
+    },
+    "builders/babel/package.json": {
+      "from": "npm/builder/babel/package.json",
+      "before": "a4ed3d2cebbedad2282d36ecceeb7cdb9223cb7d077950c04f33583d7ea22e35",
+      "after": "3589df5da4f626e293db803194f54f7df30d05c7ce0607a7f1d205094ec28fc3"
+    },
+    "builders/nuxt/package.json": {
+      "from": "npm/framework/nuxt/package.json",
+      "before": "0d6d1a91333afc5df840a5ee1e8eaa3b07bdbe57be177c900ddcf8007ef476f5",
+      "after": "56f08c1cec43d2aa06782d2b17e8cdc1a87568224c4722b3f94f18e3dd3c970b"
+    },
+    "builders/parcel-native/package.json": {
+      "from": "npm/builder/parcel-native/package.json",
+      "before": "a51e73e995b48718e70253d17b2f3061b4eefc3e15e814ebdfc6f99bc959cc16",
+      "after": "1d11ccfd6eb7cd4adce2c6267356cd9112d40c3b83a78a00a79233aa2ee4cc38"
+    },
+    "builders/unplugin/package.json": {
+      "from": "npm/builder/unplugin/package.json",
+      "before": "2ab25b375c749bc271188eb8a6bf106e287f04c0fa77e34337b02026d22d5a36",
+      "after": "c1d3e216609b0fcf3c226c9cae1dc96f6dd1eef9795d9b4cebd92f2ecc06cfbd"
+    },
+    "builders/vite/package.json": {
+      "from": "npm/builder/vite/package.json",
+      "before": "a385ec0c05210e837eccb50c81eaf3950dada68cc2a3df13f8aa1f3eb5d05ab2",
+      "after": "51041d391f4dd9ec7bf34bf3290da74755d88ac0e17bb7e8fbf98c463ecf37c6"
+    },
+    "language_tools/editors/vscode/test/suite/classification-provider.cjs": {
+      "from": "editors/vscode/test/suite/classification-provider.cjs",
+      "before": "6bf09098db1c39e4c5c564671daa84511a822e84ec4d88259162651236f5aecb",
+      "after": "ea60c31d146a84854f8c985884441c98f32eb3b65630db85bfcebfedfaf9c92f"
+    },
+    "language_tools/editors/vscode/test/suite/typescript-provider-host.cjs": {
+      "from": "editors/vscode/test/suite/typescript-provider-host.cjs",
+      "before": "a9e96ab4424f3dd7c3e20c3bf273d6690522e31eb248c179dc8025f7691eb660",
+      "after": "d81b80e36ef520a18db4dd7aa7fe90bd333a41168df14ba9d9e7ce519fded7cd"
+    },
+    "language_tools/server/src/document/store/edits/tests.rs": {
+      "from": "crates/vize_maestro/src/document/store/edits/tests.rs",
+      "before": "0de1c7447291a30bd607f0546a21ff13280549689a065efafec1ba238b3dffe9",
+      "after": "cacd15d5c2fc8cb7fb25317f43c26489735b367028da63152a60dd8eb5e18924"
+    },
+    "language_tools/server/src/ide/corsa_support/authored_uri.rs": {
+      "from": "crates/vize_maestro/src/ide/corsa_support/authored_uri.rs",
+      "before": "094ed2812bcfe637a24dfa11fbc085120645d886fb1e571365c05686f41927b0",
+      "after": "7575bd2134c2cc639ef403f047326a48393428c626f23926de5a53351fa4df48"
+    },
+    "language_tools/server/src/ide/diagnostics/native/script_syntax.rs": {
+      "from": "crates/vize_maestro/src/ide/diagnostics/native/script_syntax.rs",
+      "before": "60dde16e47b7eb2268bfb41ce59b0c2be59e4cd8969eebfce47b073b0714ea47",
+      "after": "4812ff2b824399d5891f367f911d11c2c86c3ba3d6ea2568d349b3e02ee0640f"
+    },
+    "language_tools/server/src/ide/diagnostics/native/timeout/tests.rs": {
+      "from": "crates/vize_maestro/src/ide/diagnostics/native/timeout/tests.rs",
+      "before": "7efa7b2577a5b674e9a5d772800ddf9b034cc1f7a25050c93a54ae2c8ef18201",
+      "after": "7fff51c760510f46126619241d2081f163dbe80c9dde1aa0a5e17d4038880816"
+    },
+    "language_tools/server/src/ide/style.rs": {
+      "from": "crates/vize_maestro/src/ide/style.rs",
+      "before": "74bcf1322de9024571a1e606d741ca1347e4199d4edfaeac8fcb43139c9d5d4c",
+      "after": "98df9a7ce32c568c4209d807e30bc4e07518524deb0e0f7e4df526c93416012b"
+    },
+    "language_tools/server/src/ide/style/data/at_rules.rs": {
+      "from": "crates/vize_maestro/src/ide/style/data/at_rules.rs",
+      "before": "37b67c44c0d768984070e70f46e26d00fa71bdfa708bc8d13977eae085741468",
+      "after": "9fd15efdbccb516634d82fa0fd6f8990f01e6e19638569bb8786f16c7adf7a27"
+    },
+    "language_tools/server/src/ide/style/data/baselines.rs": {
+      "from": "crates/vize_maestro/src/ide/style/data/baselines.rs",
+      "before": "907e179154b20c4b72cec3ccd44d44dd376199b50d12c67d80863d40ab108c6c",
+      "after": "25a06a61407b64b6efefa7c9fd5ec174130a091c1ad13cd7f6d1ac63bfa2a096"
+    },
+    "language_tools/server/src/ide/style/data/colors.rs": {
+      "from": "crates/vize_maestro/src/ide/style/data/colors.rs",
+      "before": "8a9b64e1d66d48eaed57d6647ed51915cad4b0ebd166527ef02cc56eeb8226be",
+      "after": "4da7005cfb912c846c297927fb72742945bc7521a155a58e2e36aee1ea41271e"
+    },
+    "language_tools/server/src/ide/style/data/descriptors.rs": {
+      "from": "crates/vize_maestro/src/ide/style/data/descriptors.rs",
+      "before": "3d67ba44ab70ff0c2b52045f4271b046da399f021f881b63025ebb169489ed61",
+      "after": "ad5a4448db3d179d8b2b7c8b238979ad15f3d629fc3efe42a34142ae81c7649d"
+    },
+    "language_tools/server/src/ide/style/data/lists.rs": {
+      "from": "crates/vize_maestro/src/ide/style/data/lists.rs",
+      "before": "60b1ddf2dc6045a6b2bf56cd15c77a9dfd02cea76c68eab708721bafd81666fb",
+      "after": "a9d24c5d31d30d96f532b09ea7597e251f52da4ca5ee70260109dd473d598a6e"
+    },
+    "language_tools/server/src/ide/style/data/properties.rs": {
+      "from": "crates/vize_maestro/src/ide/style/data/properties.rs",
+      "before": "8fb2eb8a6e977ec4e108e9e88370c0ace87de07a329910b30f72f1c50119903f",
+      "after": "5d440aa48646206375ac56953186a9f4a1cde29b576b24663f1a178af0877ef4"
+    },
+    "language_tools/server/src/ide/style/data/pseudo_classes.rs": {
+      "from": "crates/vize_maestro/src/ide/style/data/pseudo_classes.rs",
+      "before": "5dd3dff106de97f1fd14f439fb6df87a1a8b3c39d01c82947b314d32a831122d",
+      "after": "f176dc48abacfa13d16cf39811e56d99bd041a4b0aa257333703776c3ba367db"
+    },
+    "language_tools/server/src/ide/style/data/pseudo_elements.rs": {
+      "from": "crates/vize_maestro/src/ide/style/data/pseudo_elements.rs",
+      "before": "dfc288cda865da88df08831fc701567703598ed34940091b2cc343f2074910ea",
+      "after": "bae664217e68de58c4ad5e4e4838fb5bb9ecb29f0a3c1c7327d7d99b0d9c7896"
+    },
+    "language_tools/server/src/ide/style/data/references.rs": {
+      "from": "crates/vize_maestro/src/ide/style/data/references.rs",
+      "before": "8f33bd6ac61ace6770e0fc435770bf3d058b69cd78da0216a5881157b59578fc",
+      "after": "2cf4f6f9886c01db9664c874a6bd976cee144a86bdbaebc21fac3ddc10e4d291"
+    },
+    "language_tools/server/src/ide/style/data/starts.rs": {
+      "from": "crates/vize_maestro/src/ide/style/data/starts.rs",
+      "before": "9bc53e50aacfa68a4a66928af9e0e70f673be72d6604c6043bd05b726753e14f",
+      "after": "7e5d51df7f4942d6c78b801cd239b1fe18e2c9686b85499c2abc5a4e8d0b6c18"
+    },
+    "language_tools/server/src/ide/style/data/text.rs": {
+      "from": "crates/vize_maestro/src/ide/style/data/text.rs",
+      "before": "0e077ca8a9c5d38de9ab9344f1e79ce23596f0af4e4d822cdc23bbc05dce09eb",
+      "after": "23b775322ad2a19e97ffb773dfb78b3f20c16285927550bd32c74bcee7fa9295"
+    },
+    "language_tools/server/src/ide/style/data/values.rs": {
+      "from": "crates/vize_maestro/src/ide/style/data/values.rs",
+      "before": "f1161e6946856b0e69ab143c3c5eab43e7b0e1887662496b5a9dd28374868efb",
+      "after": "99c220906ef870dd87efedbec0f995d10ebde237e8017b59d2d60b2b3b283d93"
+    },
+    "language_tools/server/src/server/annotations/document_color.rs": {
+      "from": "crates/vize_maestro/src/server/annotations/document_color.rs",
+      "before": "406aa11d687688903057225bceab8b6b0268486cedbf97486d851c9d095f305b",
+      "after": "e91e271f2a16c5603e6ad5b73864bb29ef18045fa6120abac25cc9d202542172"
+    },
+    "language_tools/server/src/server/annotations/document_color/hover.rs": {
+      "from": "crates/vize_maestro/src/server/annotations/document_color/hover.rs",
+      "before": "9cd4614a0c905a0aecbb0af8449f15259491925ddce78ec794251ec4a4e4c9e5",
+      "after": "1c5dd01087310c6243acfa6602783c77ea092323d3d60ac79258b67449bc34d5"
+    },
+    "language_tools/server/src/server/annotations/document_color/hover/tests/publication.rs": {
+      "from": "crates/vize_maestro/src/server/annotations/document_color/hover/tests/publication.rs",
+      "before": "79666679f83f59625ef83042bff5f88a8e804ac0f6909f9331a864c7ca3476d7",
+      "after": "0c6d98b5d3bee778e1d7c07e6977eacbb504555e885b373e554fe7ee5c2e814a"
+    },
+    "language_tools/server/src/server/annotations/document_color/scan/declarations.rs": {
+      "from": "crates/vize_maestro/src/server/annotations/document_color/scan/declarations.rs",
+      "before": "30082ee8481ee5d0a3e866c322634a32e0156e33a517ae6ca8ad178dd24b0e92",
+      "after": "84381b37b581af106010a118927d1b48acb927940b98c3733e82fcd54b39b147"
+    },
+    "language_tools/server/src/server/annotations/document_color/tests.rs": {
+      "from": "crates/vize_maestro/src/server/annotations/document_color/tests.rs",
+      "before": "743b58fab7f862c1774f7838756f91ade8e6b48974d6fba61d8464bc64d867ba",
+      "after": "6eb7ca2d5b30633d59960b435d3a7adc45b5fd1789514a700c356ddac5eadc4a"
+    },
+    "language_tools/server/src/server/annotations/document_color/tests/declaration_admission.rs": {
+      "from": "crates/vize_maestro/src/server/annotations/document_color/tests/declaration_admission.rs",
+      "before": "f0b074e6b1d16ea8061589b5455dfd89f2ad66d9c09595af854521c88e8f4fa9",
+      "after": "02c24f52fb434a9be7da35387ffb4e9d3de9d88ec28cfe8f1ee03377b09e1865"
+    },
+    "language_tools/server/src/server/state/config_tests.rs": {
+      "from": "crates/vize_maestro/src/server/state/config_tests.rs",
+      "before": "b4fadb8a95f256db00ff192f3c598b189b9bc10a22b348bd38ec99aa8963b0fd",
+      "after": "1cdf88fb74b6f5ebe8889c362cce3fa305d879eddaa669e75639cbab17cc4da3"
+    },
+    "linter/adapters/eslint/package.json": {
+      "from": "npm/linter/eslint/package.json",
+      "before": "2bddc464fe4e7a172cc7183a67ed0bb91ae2cfe905e67f98a411b3b7c8d544b7",
+      "after": "70b81681ef9383688fea1dd167e8402c02c30eb797204e81f8ac0171f3b670ab"
+    },
+    "linter/linter/examples/image_alt_measurement/mod.rs": {
+      "from": "crates/vize_patina/examples/image_alt_measurement/mod.rs",
+      "before": "3558666380d54df89243cb2aa5f54069869dfd7d50f54c6e35afc21ec12c822b",
+      "after": "27ff7f6d09cc5f40e4f7394768f630b15af1fdc6ea8e05133837ad535089f325"
+    },
+    "linter/linter/src/attribute_policy/img_alt.rs": {
+      "from": "crates/vize_patina/src/attribute_policy/img_alt.rs",
+      "before": "e7ea34fde17256d9c60cf9df7c8169ade426c4ec90dc4af28f8b11dc753778e1",
+      "after": "8a8cfa71863c1d57e3733994a8b31995e75a1ffac62fd2612c1323f8f3ac2524"
+    },
+    "linter/linter/src/context/eslint_directive.rs": {
+      "from": "crates/vize_patina/src/context/eslint_directive.rs",
+      "before": "4008f64c93583fae5d55cfc0ee429dac9b419f0003eb0f6a55daf2711da0a435",
+      "after": "68115e56a22d73273840306ae1a62b5db5d54f50fe6ce5b12cd439cf71d77897"
+    },
+    "linter/linter/src/linter/native_type_aware/driver/planning.rs": {
+      "from": "crates/vize_patina/src/linter/native_type_aware/driver/planning.rs",
+      "before": "23e77acb7556eb091530c16839001b88eaeea014c479b48bb2b66d6ed6d18ceb",
+      "after": "9bbc5b8add9667318f59786bc5a54ac41b47573687e46f7b0b6b6ddd09c45022"
+    },
+    "linter/linter/src/linter/native_type_aware/template_queries/calls.rs": {
+      "from": "crates/vize_patina/src/linter/native_type_aware/template_queries/calls.rs",
+      "before": "53109ca0f066fa90aca7a716c0324b0b2c8edeb2cfc15a135369e365d994f283",
+      "after": "5360840f794a024389f3307cb81ddea5d15d78406f856b3eeab14090c459b8c2"
+    },
+    "linter/linter/src/native/sfc/template/owner.rs": {
+      "from": "crates/vize_patina/src/native/sfc/template/owner.rs",
+      "before": "0b9e221b9590f6227b69dc87805999a1bdf414934c30e8ac0a2ce1330a1c1293",
+      "after": "3a421c961d49bd969ca51d241376f9fbfcdff5884d4ab4019fd5718cc78f7615"
+    },
+    "linter/linter/src/native/sfc/tests/ownership.rs": {
+      "from": "crates/vize_patina/src/native/sfc/tests/ownership.rs",
+      "before": "f38174d54e2dbe2566c689ad7c35034497dc2d1c89fe445d0781e34f4e125a5e",
+      "after": "6743614fc5703af78b232754df5fe75c2fa4093f4c35625b830bd1522f790c44"
+    },
+    "linter/linter/src/plugin_batch/document/host_empty_tests.rs": {
+      "from": "crates/vize_patina/src/plugin_batch/document/host_empty_tests.rs",
+      "before": "c9a1db015890fcae10a3a5b9def532dfd9d4fc46fe045b2e6d152d89470a47e8",
+      "after": "46980340d3d52aba9f3ec623d2a02ca4456269ee591aaf44f20ebff4d221fc36"
+    },
+    "linter/linter/src/preset/snapshots/vize_linter__preset__tests__lint_preset_rule_membership.snap": {
+      "from": "crates/vize_patina/src/preset/snapshots/vize_patina__preset__tests__lint_preset_rule_membership.snap",
+      "before": "aa552c30dc43963713f5437546955a954fdd5c669f3a42f57f794dd708ca9aea",
+      "after": "b4750965b81795a53c2e13ae372a9ca3bcb689cf716207e80a9d729344a157e0"
+    },
+    "linter/linter/src/rules/facts/max_template_complexity/tests.rs": {
+      "from": "crates/vize_patina/src/rules/facts/max_template_complexity/tests.rs",
+      "before": "70e1b1369d95fae64c196187d82d10dbb4683303df02ce233e6207428b2cdfc8",
+      "after": "b8c14110c1aea401e5fe77e1387e2e5cc47339f13cb9cb27c0dad38d1a863db4"
+    },
+    "linter/linter/src/rules/script/define_macros_order.rs": {
+      "from": "crates/vize_patina/src/rules/script/define_macros_order.rs",
+      "before": "0c3cf2751e785c214728f2652da7e006badd3eb73715633daa9d6110fa319cea",
+      "after": "f1fe48db45e3d0aaea06993171fd6e252f8cfb1bb11a5d910efa980d525935f0"
+    },
+    "linter/linter/src/rules/script/no_arrow_functions_in_watch.rs": {
+      "from": "crates/vize_patina/src/rules/script/no_arrow_functions_in_watch.rs",
+      "before": "dfdfa9a44c09411677f8a5b6374a61d3bb841972810d5acb7dd302d0a914c303",
+      "after": "648f598d90792e019f3bf85b83bc6d20d302310126ff160dd9ddfc267e374606"
+    },
+    "linter/linter/src/rules/script/no_import_compiler_macros.rs": {
+      "from": "crates/vize_patina/src/rules/script/no_import_compiler_macros.rs",
+      "before": "d28fec56b32b0c8c1ef94eae42cb8af91e4c1371547e5a7d9ea06632d829f1cf",
+      "after": "ed18823a6f119d261f888e2fc60bd69ed7287ebed2e89b8d4f5c289ff45eb448"
+    },
+    "linter/linter/src/rules/script/no_reactive_destructure.rs": {
+      "from": "crates/vize_patina/src/rules/script/no_reactive_destructure.rs",
+      "before": "eaddc9dd2959c77ffe28b01f374b8f925efd2242fcc9f7a49227920a85e5915d",
+      "after": "35fb28cd5d283b29327f958afcb6b2bf6d506792d12d1c3b5744a40cce82118f"
+    },
+    "linter/linter/src/rules/script/no_reserved_keys.rs": {
+      "from": "crates/vize_patina/src/rules/script/no_reserved_keys.rs",
+      "before": "12d4367a23e7767355bb8ea495b8c4a0cfcca7efe10f7c02b93013d20aac79a0",
+      "after": "8ef7b90a424a60b9c27903fbc303a4fb2ce25c73ea8feb3e238c956c9a906e4c"
+    },
+    "linter/linter/src/rules/script/no_use_computed_property_like_method.rs": {
+      "from": "crates/vize_patina/src/rules/script/no_use_computed_property_like_method.rs",
+      "before": "d53e89b347eb00a849a19dbcb0c7735f224ab3ea77b6736e0ed7cbfc8ebea609",
+      "after": "28068d9175bfada92b6419efb2eb70896f109882cd9f8ab1edb597b15c00fed8"
+    },
+    "linter/linter/src/rules/script/no_with_defaults.rs": {
+      "from": "crates/vize_patina/src/rules/script/no_with_defaults.rs",
+      "before": "cd874f7590e57af47f59df4df27239c5bbe2c9549a292938ce2105bff3c2346d",
+      "after": "7be05bba512d0e778cc5c3b0844874dede7085d124838fdd74a72b69c46b0023"
+    },
+    "linter/linter/src/rules/script/prefer_import_from_vue.rs": {
+      "from": "crates/vize_patina/src/rules/script/prefer_import_from_vue.rs",
+      "before": "79d3814ecd8822cf81ad475ecfc850897ee907b587e2312749edb8b0e8795abb",
+      "after": "74b3b0c78e070db9f5e537a81072bd3e431026d9ded95ff11fa98d5ee9c991dc"
+    },
+    "linter/linter/src/rules/script/props_emits/return_in_emits_validator/snapshots/vize_linter__rules__script__props_emits__return_in_emits_validator__tests__invalid_method_no_return.snap": {
+      "from": "crates/vize_patina/src/rules/script/props_emits/return_in_emits_validator/snapshots/vize_patina__rules__script__props_emits__return_in_emits_validator__tests__invalid_method_no_return.snap",
+      "before": "ea9405b33d369c2d11daf8d7c552a3bb7395e7a56c0d411297ad986c3887a234",
+      "after": "4574c5352bfca16a3e4d1ae840c656bb2ed58e46224ebb007ef837271c723633"
+    },
+    "linter/linter/src/rules/script/return_in_computed_property/snapshots/vize_linter__rules__script__return_in_computed_property__tests__invalid_block_arrow_without_return.snap": {
+      "from": "crates/vize_patina/src/rules/script/return_in_computed_property/snapshots/vize_patina__rules__script__return_in_computed_property__tests__invalid_block_arrow_without_return.snap",
+      "before": "8366bca389c1a7dac092c74fdfdacccce8c1a4732ac0e7dc28bdbba942f906b6",
+      "after": "9937e975de6f9e3bf774e4fcd95dd64cb7480faf034bdc222b77f2af7d4879d5"
+    },
+    "linter/linter/src/rules/script/return_in_computed_property/snapshots/vize_linter__rules__script__return_in_computed_property__tests__invalid_options_getter_without_return.snap": {
+      "from": "crates/vize_patina/src/rules/script/return_in_computed_property/snapshots/vize_patina__rules__script__return_in_computed_property__tests__invalid_options_getter_without_return.snap",
+      "before": "fc03a7081887c31e757c4462d67a3ba967fc00db4cb66dbcb046679fee6b266f",
+      "after": "fc4dc620ce6eced5a642b9a8f98c516534ccf3178cc8d0e62dfc7d1e381bef33"
+    },
+    "linter/linter/src/rules/script/valid_define_options.rs": {
+      "from": "crates/vize_patina/src/rules/script/valid_define_options.rs",
+      "before": "c1bf884499c05355f44667f9ec229f9d398c9cfbeeb50c7a4bf579d88486d6e1",
+      "after": "4a1c20064cdd4310d7f901057718cf7a5def70d4b25c2090b90e61b2e70ba0ec"
+    },
+    "linter/linter/src/rules/vue/no_unused_components/dynamic_is.rs": {
+      "from": "crates/vize_patina/src/rules/vue/no_unused_components/dynamic_is.rs",
+      "before": "a1790d5fd9c7f8c9e8176f4e5c153e01e1fd3d712265bdcd25ac483db75c2897",
+      "after": "25c3e2fe40f62abb50c41148ac91ea79d157d9722f80ba95b1c08b04445585c9"
+    },
+    "linter/linter/src/rules/vue/no_use_v_else_with_v_for.rs": {
+      "from": "crates/vize_patina/src/rules/vue/no_use_v_else_with_v_for.rs",
+      "before": "ecf746b5da839d6d87378756d797450d2aa66e1269f3097dd4bfff820107d9a5",
+      "after": "9ba398639aed8e5167c43d28ed16e799bba965d9fc956eadaaeba9504300d577"
+    },
+    "linter/linter/tests/component_import_value_reads.rs": {
+      "from": "crates/vize_patina/tests/component_import_value_reads.rs",
+      "before": "82754166dcb8db2fc3809a0526c18f93970c546b02ae63815eccfa40a3ed5a24",
+      "after": "ca5eb745287bfff7de298e5fb6b80ce54ce40b6ae536d084226e9243223d638a"
+    },
+    "linter/linter/tests/component_positive_template_corpus.rs": {
+      "from": "crates/vize_patina/tests/component_positive_template_corpus.rs",
+      "before": "12eeb2b0cba6609d49d8fe3522f0a983e6a230776e0d884532300638eb72d84e",
+      "after": "54e71fd55df57d4d84238cf2cab6690247a0ac2289a9842c4e2f5537d2ef61e7"
+    },
+    "linter/linter/tests/component_positive_template_reads.rs": {
+      "from": "crates/vize_patina/tests/component_positive_template_reads.rs",
+      "before": "8c93680c37096b4decc3fdef29f6035246f52af4ae106a758ebd75ed30727427",
+      "after": "fc5707a2840b1aeda03cfe7c19add5c60547064befc3dbd714634f652f225a3d"
+    },
+    "linter/linter/tests/fixtures/unsafe-template-binding/reports-8752-8755/initial-original-config-oracles.json": {
+      "from": "crates/vize_patina/tests/fixtures/unsafe-template-binding/reports-8752-8755/initial-original-config-oracles.json",
+      "before": "7731725c7283547557e100a2c35fce16463b746ce9ec1db93c369693d7159d29",
+      "after": "c50717a7cbb566f1a595c689e5d450ad569dcf4da7d2d09761a6a2cd268c8f97"
+    },
+    "linter/linter/tests/fixtures/unsafe-template-binding/reports-8752-8755/preparation/existing-slot-promise-calls.rs.fixture": {
+      "from": "crates/vize_patina/tests/fixtures/unsafe-template-binding/reports-8752-8755/preparation/existing-slot-promise-calls.rs.fixture",
+      "before": "53109ca0f066fa90aca7a716c0324b0b2c8edeb2cfc15a135369e365d994f283",
+      "after": "5360840f794a024389f3307cb81ddea5d15d78406f856b3eeab14090c459b8c2"
+    },
+    "linter/linter/tests/native_canonical_img_alt.rs": {
+      "from": "crates/vize_patina/tests/native_canonical_img_alt.rs",
+      "before": "93af8ddef6554f8a9cbdd9d2a72304d026a5e09d19b494209b82aa60a4cc9bdd",
+      "after": "1de5e511f293da4df1f476288c6530c41263833add027c976f0824956be2870f"
+    },
+    "linter/linter/tests/native_ir_accessor_compat.rs": {
+      "from": "crates/vize_patina/tests/native_ir_accessor_compat.rs",
+      "before": "6bb113c95205e96ca08da77925c27cee3251bbb832ef5b2b34cdca20bc4947b5",
+      "after": "aa499db969de402599dc2e6bd094d4c544e40178ae28a936bfdd20cc662ee5bb"
+    },
+    "linter/linter/tests/native_sfc_template_lint/configuration.rs": {
+      "from": "crates/vize_patina/tests/native_sfc_template_lint/configuration.rs",
+      "before": "9bfb72fd6a6652a0b0e5ff5f92b89f2c9ee714212ded6beeb611ccdca938e80e",
+      "after": "7fa5e4ee305079c6c256d98303bf882b318e010700f4381be8a1cf822fce031e"
+    },
+    "linter/adapters/nuxt-lint-config/package.json": {
+      "from": "npm/framework/nuxt-lint-config/package.json",
+      "before": "4592c5dc02880764fdaf4efb44dcfc219e340ad9ed0e5cc83e45d2118b43daaf",
+      "after": "6d1736d8f37d5c4945e26b5871dc437eb7739bd01fd3492bf89c451d578e63d9"
+    },
+    "linter/adapters/oxlint/package.json": {
+      "from": "npm/linter/oxlint/package.json",
+      "before": "a7cca8541118740d03b11c29fd1d01642481929de1246b9d394b440c6e3aa36d",
+      "after": "65802afaed956442bd4d505e979672f3cc3bc0306a81624c431a4e263b511564"
+    },
+    "shared/carton/tests/pass_observer_timing.rs": {
+      "from": "crates/vize_carton/tests/pass_observer_timing.rs",
+      "before": "bc0e294183226f946b1240571db41073cf6b3f2416fd7d68b67df16192f46296",
+      "after": "2f3ac1c04d20a5b7ac55e186df7e035a6d7b2e940d9e790132c240f6d76a9403"
+    },
+    "shared/shared_lib/benches/pass_runtime.rs": {
+      "from": "davinci/vize_l0/benches/pass_runtime.rs",
+      "before": "de92f1a3da8d0ec2e85d94062bddfbcd9cdd1a8775f0b0ed12915ccf692651a1",
+      "after": "5c10348d3d7e803c11b95744462832d66b76d4ca87721bc76f0baac4c58c11c0"
+    },
+    "shared/shared_lib/src/key/manifest.rs": {
+      "from": "davinci/vize_l0/src/key/manifest.rs",
+      "before": "2f43f44326c8a7be8aff4ecd9d49c3dff5e34c4845ac739eadd72aa105ffcff3",
+      "after": "31800bf4478828daec340dabe3eb1d2d38997cc5119a317571dcb7aec1c18836"
+    },
+    "shared/shared_lib/src/key/sink.rs": {
+      "from": "davinci/vize_l0/src/key/sink.rs",
+      "before": "ea02d8b891c97214f6f4b6490cb707d1ab492b5e7387692c4b350b682e3ee044",
+      "after": "01d2675499785f49765e140002f9bf5434d45249003d68ee09878a96caedd05e"
+    },
+    "shared/shared_lib/tests/dump_collector.rs": {
+      "from": "davinci/vize_l0/tests/dump_collector.rs",
+      "before": "2d35d2a40dd170453134a31c0b98e8f8e36b1d8e37a085d90d47d6f7516dcf87",
+      "after": "681db9b2ed5efdf8dee430b52d309bc18403234e75cc10f8b800405dbca4570c"
+    },
+    "shared/shared_lib/tests/remark_zero_cost.rs": {
+      "from": "davinci/vize_l0/tests/remark_zero_cost.rs",
+      "before": "8684e0902cff9f56d11e6053f536798188fc59db33aa29ae10fede202723e966",
+      "after": "fca834ae01ab100bc8e9dce8f78ba2680b2584313205fa1e10e75d03f6bae1a7"
+    },
+    "shared/shared_lib/tests/walk_timing.rs": {
+      "from": "davinci/vize_l0/tests/walk_timing.rs",
+      "before": "1ea1009073ec3573f1c9e43ef16d77fe60e85b762bc3f298ea2806cb2161540f",
+      "after": "b987e7d49985daad255430bf2471f8f7061c0ed57e2be6424db3e1775404a598"
+    },
+    "tests/tooling/cargo-metadata-observer.test.ts": {
+      "from": "tests/tooling/cargo-metadata-observer.test.ts",
+      "before": "9cbb8e5cc6cc5b9c30dc9275e0fb1ca43a796eedf00908158daa7161ffcc9e15",
+      "after": "750e5bf4a5d5c28bdf7727e77ffaa4e686fa078a4f332a2b9c0196c37c4a54c1"
+    },
+    "tests/tooling/language-project-classification-position.test.ts": {
+      "from": "tests/tooling/language-project-classification-position.test.ts",
+      "before": "4400f801b271b3e872a61700e7319cd1244c64ecd8a08a4aaaefcddd969d8a17",
+      "after": "95a7df36d6b2ce812cb22a1c002dca584950c071aae1d92d833ac969225cb9ff"
+    },
+    "tests/tooling/language-project-classification-records.test.ts": {
+      "from": "tests/tooling/language-project-classification-records.test.ts",
+      "before": "bf362f54c15392b7f0394e5eddbbab7415f22433ef2b4cb38487d89613b307d3",
+      "after": "2e5acf483f00708aaeae4a0929441f4ad5ff25a77a326683dc753e745ce127af"
+    },
+    "tests/tooling/language-project-classification-runtime.test.ts": {
+      "from": "tests/tooling/language-project-classification-runtime.test.ts",
+      "before": "6879513f4225a8bdedd8e42f8d1aecbdaad60f6b83673e7a8d561aeccff0cd35",
+      "after": "5ce486952d12a749d934ad54c66709c97154e26776cb62d108167017425069e3"
+    },
+    "tests/tooling/language-project-classification-successor.test.ts": {
+      "from": "tests/tooling/language-project-classification-successor.test.ts",
+      "before": "dc8e270a4c415402b586d93d4b8e80873e4496c12e9c84abbbbca66eddf01d56",
+      "after": "5bdda047afddeed04a1ccff35bce2937d24b3c7f79deef436e3795d67fdfcff7"
+    },
+    "tests/tooling/support/native-beta-dto/after4-cleanup-source.ts": {
+      "from": "tests/tooling/support/native-beta-dto/after4-cleanup-source.ts",
+      "before": "7279a896183bc1feb1d370e1d2cd54d8ff51a9cc85a76c0db948059de733e851",
+      "after": "573d0c9d54c589faf3d519dfa0bd796859a9afc7611b2b74475abde807583382"
+    },
+    "tests/tooling/support/native-beta-dto/beta-attached-route.ts": {
+      "from": "tests/tooling/support/native-beta-dto/beta-attached-route.ts",
+      "before": "7d33887fc9781e8cbb0df4b8006a5917be91e4d6d92713ecd10c21109672c563",
+      "after": "ed4f8b2bcd8d9168af155b4156f3d4447cdf8065a8cba6633008bf62ace9f7c4"
+    },
+    "tests/tooling/support/native-beta-dto/prepare-role.ts": {
+      "from": "tests/tooling/support/native-beta-dto/prepare-role.ts",
+      "before": "6e21f14987e799d0406e2b6af84942fbb27a0f6c19a3a503d1b2abe1ddf4c86d",
+      "after": "68c514682d3dde64742571739a8b350caade91fe45f57c4efda8e8c6049c488f"
+    },
+    "tests/tooling/support/native-beta-dto/run-source.ts": {
+      "from": "tests/tooling/support/native-beta-dto/run-source.ts",
+      "before": "d5fba791f565f7602e7d3b9d054551ac562eb25e0a12b9a20965fcdb0286ed29",
+      "after": "ded2bcbd2c77e06573977c81ed1a99a69137dc3d9d068e037ccb18c1f2569f3d"
+    },
+    "tests/typescript-plugin/classifications.test.cjs": {
+      "from": "tests/typescript-plugin/classifications.test.cjs",
+      "before": "a2e25ee8c8c6845f4f79d49cacbce7c521f445d5fbffb2f277572fe64740a649",
+      "after": "1823bf392248e8bb246f70c7c2626aa6a048f2d87252c0f397deff390c0923bf"
+    },
+    "tests/typescript-plugin/mapped-language-service.test.cjs": {
+      "from": "tests/typescript-plugin/mapped-language-service.test.cjs",
+      "before": "ba59b215d47449809a0d75d7d0700521cf5327bd2ca7dbcf4fcd2b6927dcbf3b",
+      "after": "7202a2d15af98d9cb70eef56fef9c2da40c352c52cd9f6831ae47c8a8050aabb"
+    },
+    "tui/create/package.json": {
+      "from": "npm/create-fresco/package.json",
+      "before": "1088fc1bf8f0793cbbec9df11282e44bd2338f836ed7caeb709fe19855420052",
+      "after": "23f0f234c1b45cdb343d89db69c0f28b7d1eac49fd95b94d93b1364264cb8b89"
+    },
+    "tui/fresco/package.json": {
+      "from": "npm/fresco/package.json",
+      "before": "bf01fae671f6621318d452a5f55bfc66bbe4b119a2cae7d025ffc7baf300c5de",
+      "after": "a242a62c639416bdf6b282080dd98411b56234548933309e54051afd2c6d154b"
+    },
+    "typechecker/typechecker/Cargo.toml": {
+      "from": "crates/vize_canon/Cargo.toml",
+      "before": "3be692e1c8ed10b10e7679e8233b56f3877a91b4ca90669ea3c37e01a86d51ed",
+      "after": "390365e3ef9fae6c08aed41d0ca43d228e08d1c061c67747733e9e8da64112a7"
+    },
+    "typechecker/typechecker/src/batch/executor/session/lexical_dollar_receipt.rs": {
+      "from": "crates/vize_canon/src/batch/executor/session/lexical_dollar_receipt.rs",
+      "before": "d3ea145ac57aba517ac35a0f953e9b30a9d5f4b8ee6cd478ef216421df32bfd9",
+      "after": "0f469c79b95da3ab05295b303eef7c0b313457f45062adce04e50626788222c1"
+    },
+    "typechecker/typechecker/src/batch/snapshots/vize_typechecker__batch__error__tests__corsa_not_found_error_message.snap": {
+      "from": "crates/vize_canon/src/batch/snapshots/vize_canon__batch__error__tests__corsa_not_found_error_message.snap",
+      "before": "6c8c77c5d558f9e75c1e7950ae72bd6445fe810899d08a4c4c67c03a180584b3",
+      "after": "6d23b5cb18515d1d1e6ae36a8185453f6a818e82e62b234fa95a19a22aa45489"
+    },
+    "typechecker/typechecker/src/batch/snapshots/vize_typechecker__batch__error__tests__corsa_not_found_no_pm.snap": {
+      "from": "crates/vize_canon/src/batch/snapshots/vize_canon__batch__error__tests__corsa_not_found_no_pm.snap",
+      "before": "de87619592c61e08e6406c25bfcdea334befdd33dfc0b62fa266aa0391a07ed2",
+      "after": "4049f446d06d07a29987a19b01e010fdc9cce3866c24c7dc354fa7e1fdc923c7"
+    },
+    "typechecker/typechecker/src/batch/type_checker/tests/recent_issues/import_meta.rs": {
+      "from": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/import_meta.rs",
+      "before": "be6b28fe305a77abd8684fa7f421bd190214648aae6e6cb0603d5d808779b494",
+      "after": "d02eee80a973c9a34e7b628881138be6d305f655198a06463639f52ff01c4c66"
+    },
+    "typechecker/typechecker/src/batch/virtual_project/content_mapper.rs": {
+      "from": "crates/vize_canon/src/batch/virtual_project/content_mapper.rs",
+      "before": "59eef86b7bc3605e7c822325932ac2ba3b8ff8c45245e42f6aff082860048aeb",
+      "after": "65671877cb43677e0d3edde2bfa7bb82efb70804c02f0e5bdebacb6d3662ce58"
+    },
+    "typechecker/typechecker/src/batch/virtual_project/content_mapper_config.rs": {
+      "from": "crates/vize_canon/src/batch/virtual_project/content_mapper_config.rs",
+      "before": "31d120a8be7d054820ba5930e1693fc8aceafd2d04415260fc669de01136a96c",
+      "after": "6041ce044b9265fea485107fa2e05ed0420f9207ac9e92750dc9f9d796750bd7"
+    },
+    "typechecker/typechecker/src/corsa_bridge/bridge/initial_diagnostics/tests.rs": {
+      "from": "crates/vize_canon/src/corsa_bridge/bridge/initial_diagnostics/tests.rs",
+      "before": "6871d70e3796b03ad61020bb7b6e6571c713f0c3c2ef8f592b6a3acd599e3722",
+      "after": "ddc636427e91c42fa260ffeb4c4f9e555285f36ead356f3a882b1ce8216cf7a9"
+    },
+    "typechecker/typechecker/src/lib.rs": {
+      "from": "crates/vize_canon/src/lib.rs",
+      "before": "f4b82a043691df5995400deb33682c9cf1760d830b9895f7ebaf17b4daa0c133",
+      "after": "6475da5b8a97f9ddd47c395e50e043a9a1b3c5fbc33bfd61577f4672f76a38f8"
+    },
+    "typechecker/typechecker/src/lsp_client/diagnostic_phase.rs": {
+      "from": "crates/vize_canon/src/lsp_client/diagnostic_phase.rs",
+      "before": "210125c30264da0ece70da28b882499d0e6b9de9920ebcd00a579ccb9a97d51b",
+      "after": "d6d0728bc9aec30ea23d2a2d7d9d66c2d69d6711c630e1dab44146b388560cc8"
+    },
+    "typechecker/typechecker/src/lsp_client/diagnostics_api.rs": {
+      "from": "crates/vize_canon/src/lsp_client/diagnostics_api.rs",
+      "before": "bfd126b8fdef2590d0531f63ef1c3f16cd4f0eb11b2e49b6fb233c16a0ec37b7",
+      "after": "1d1569f8e37f3d81dac859f22145db8b42e234c5505f1bf6385bf9f1680cb370"
+    },
+    "typechecker/typechecker/src/lsp_client/editor_lsp/client.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/client.rs",
+      "before": "29dda593f23e2790e30f421aba482e86d2e0c98819d7a5c697174e23815bb4b5",
+      "after": "9324de509c34e1dcddaa0f5fb00795f2ace3034b274a07009e60fb9208f82d47"
+    },
+    "typechecker/typechecker/src/lsp_client/editor_lsp/code_actions.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/code_actions.rs",
+      "before": "28e3dd87498943ca5397b6014a47d8c09227811cf9751991788a2d12d8249b0c",
+      "after": "5c7ede07ac07569254d449ecca1242e9f06802e6a44ffb6dceeac6f40eeaa8ce"
+    },
+    "typechecker/typechecker/src/lsp_client/editor_lsp/completion_resolve.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/completion_resolve.rs",
+      "before": "557ce27091e4c97993d4291d26d522cbd0b1181bd7a74dc4fc317dd1f395e8d6",
+      "after": "d3ffb18383a50fc18d2f361a24cb2698bf2369f413849b4f416ea32e60e54b9f"
+    },
+    "typechecker/typechecker/src/lsp_client/editor_lsp/component_types.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/component_types.rs",
+      "before": "60b23e856c14c15263383f0578b7d66e7d9369203b05d11f5a4fea9889f80c4b",
+      "after": "09e3bb2ed769f18b77e5b1323ed45cb88085db151b94bb2669284f02c4e1c3e0"
+    },
+    "typechecker/typechecker/src/lsp_client/editor_lsp/file_rename.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/file_rename.rs",
+      "before": "49f3fa8dac3a175b8510ed96fd1e6e9cb7a487bc0ff9a591e2eb6a13bc35a730",
+      "after": "5f3cd7a4fbb4b88ed1ef30f43a84d98715d17196aecc34e5d125a5eef5af849e"
+    },
+    "typechecker/typechecker/src/lsp_client/editor_lsp/inlay_hint.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/inlay_hint.rs",
+      "before": "1d49bb56070fa17707ca1d91e450366fd9be4c5a5cd28f25dec5c269131a030e",
+      "after": "83893b06ce79514b1ea959ff9f441a1fc8f4eb96d58535d1904e2199dcb5f12c"
+    },
+    "typechecker/typechecker/src/lsp_client/editor_lsp/logical_disk_control.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/logical_disk_control.rs",
+      "before": "05def62b4b305681ec3fb657c061e82dd7926fc5eb0bbab6e8249e74b2193c40",
+      "after": "ab51c3a1982c2b93a0e3e9b03959cedab2c0132045f743210adb2a404c234fb8"
+    },
+    "typechecker/typechecker/src/lsp_client/editor_lsp/native_shutdown.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/native_shutdown.rs",
+      "before": "da746308eac6e33a8400a531278632dea01f1a9a89f6992454207bbe65cdb477",
+      "after": "f7f6d88732c2ff3242d0955bdab3b8023ea4a6ec7314afd6dbff7a6c0b88b863"
+    },
+    "typechecker/typechecker/src/lsp_client/editor_lsp/native_shutdown/completion.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/native_shutdown/completion.rs",
+      "before": "0e80ebf594fee86b8b19fa85aea63151f97f4f09898fbf79830fe25e5af1426c",
+      "after": "bb8471dff43f8c0cf1e59129e90c66a7f0cfd4671453ec4b6a945bf8c69698dd"
+    },
+    "typechecker/typechecker/src/lsp_client/editor_lsp/native_shutdown/tests/beta_provider.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/native_shutdown/tests/beta_provider.rs",
+      "before": "ce9bf9fd57e1b5c53f94c53ed8142bb8e75be6145d36424ee6702e0efe9b6752",
+      "after": "b57da269d2e5f654d91a5103b3acb5e1aa9defc6cfd48ce887eeffffb0109e4e"
+    },
+    "typechecker/typechecker/src/lsp_client/editor_lsp/native_shutdown/tests/native_provider.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/native_shutdown/tests/native_provider.rs",
+      "before": "dbd0e5afeedebacf58c218fd7df3d2e4a5e608b9fe3f8353aa06e7885733c21d",
+      "after": "d0ecbb97c72af12601d7b7a44d6a2987aec8a47ecceea4a8dedaab2e4b6a97d6"
+    },
+    "typechecker/typechecker/src/lsp_client/editor_lsp/project_identity.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/project_identity.rs",
+      "before": "5707efe6fe415a348aa086f7821d4f7816b88cd96bc9b0786bc56c59a0d874a9",
+      "after": "cd3f585b1676e58e853601c0e205aa35e2ea0e9f904841542696be69a0c69b80"
+    },
+    "typechecker/typechecker/src/lsp_client/editor_lsp/snapshot_source.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source.rs",
+      "before": "108812be432594b259aeab3a83571f738a66d2db7e447f086273255e28961243",
+      "after": "ad8c3e9ea94f122c81dfa388c96ef492dcad7ec4c3d57c3abc5e76aed9f4583c"
+    },
+    "typechecker/typechecker/src/lsp_client/editor_lsp/snapshot_source/protocol.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol.rs",
+      "before": "9b683d0f6575ff612545d61408eb27df7d209bf24d00a2d8602c83ce64b38004",
+      "after": "47319835c8656c6dd4c9e21c1d19dc84c6b8067387d7e9880102066e1b7624e4"
+    },
+    "typechecker/typechecker/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol7/tests.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol7/tests.rs",
+      "before": "76397f8f97132449b357b9dee0ca929b73fabfa9a9cddc1377e813a3d1dff62a",
+      "after": "6f75626b161ca4c8ebb57b5768b0895690c3264a1df0c09310b2a487cc0a3f26"
+    },
+    "typechecker/typechecker/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol9/tests.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol9/tests.rs",
+      "before": "7d4f62460e61a609d2d0cf3ec2caad0c5b7bade9d71feb292ae9d5ca73599eda",
+      "after": "76dbe84d6c43de08caaba2def4ac6dcc54bfce32d7dd0e48b7f37c81d6b99995"
+    },
+    "typechecker/typechecker/src/lsp_client/editor_lsp/snapshot_source/tests.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/tests.rs",
+      "before": "7f361282a17865effeb4b497721c8b077edf8232e79ef0600cba87796267fb55",
+      "after": "9272765d5ac6bc484f4ed4710202a124230270e0091811b6b38c16b9e3ba779c"
+    },
+    "typechecker/typechecker/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta.rs",
+      "before": "c75ef79c388eb5aee6c93115150196c42aecb75d638ead10dab1a1b94872ca61",
+      "after": "c2a0a798588d8210e4ce47f3e0e52f71eb6b333f5bf49f36ba3a49b6f62477bc"
+    },
+    "typechecker/typechecker/src/lsp_client/initial_diagnostics/diagnostic_response.rs": {
+      "from": "crates/vize_canon/src/lsp_client/initial_diagnostics/diagnostic_response.rs",
+      "before": "a6e466261f9df2c9b79eae3c4558615849a4b06565a4e81c01107eab973fb7f1",
+      "after": "c256e3ec2c5859010ebf44cf38b94c1c4b37c14f75408c861f1844d759041f83"
+    },
+    "typechecker/typechecker/src/lsp_client/initial_diagnostics/diagnostic_response/beta_tests.rs": {
+      "from": "crates/vize_canon/src/lsp_client/initial_diagnostics/diagnostic_response/beta_tests.rs",
+      "before": "1786800440e63978507aa78e8c65a1bb16929af383b3354fd4da3c3833c96558",
+      "after": "7259c7a66acbe581e1fe8b3955e90da248f099407cb326d22823f3ba68a5d037"
+    },
+    "typechecker/typechecker/src/lsp_client/initial_diagnostics/diagnostic_response/location.rs": {
+      "from": "crates/vize_canon/src/lsp_client/initial_diagnostics/diagnostic_response/location.rs",
+      "before": "5980489fa2841b5fd147e3f2a46418bb7f181ec5ad6a70890cba49e316bf67a5",
+      "after": "458a1ffff454a0dc3922ea99e8c7beb886bd6b2900a42a04610549378e0876b2"
+    },
+    "typechecker/typechecker/src/lsp_client/initial_diagnostics/native_diagnostics.rs": {
+      "from": "crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics.rs",
+      "before": "aaed576342496a93c8f893b71fff6fe3e6d2ee57be570bd8596869cfeda2b103",
+      "after": "f62bb16def476034800f3c0e6aba8bbb2fde95a981c845afde9335ab06ffbce8"
+    },
+    "typechecker/typechecker/src/lsp_client/initial_diagnostics/native_diagnostics/project_handle/native_tests.rs": {
+      "from": "crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics/project_handle/native_tests.rs",
+      "before": "54968898ef6840375f0f964cf7b49f8b7b537127bd73678db7bbfdb9f7ad088e",
+      "after": "5222b6fb94fd83aa5ea99a831e08c89a809ce7f011af6bc442408f2c2dce1512"
+    },
+    "typechecker/typechecker/src/lsp_client/initial_diagnostics/read_view.rs": {
+      "from": "crates/vize_canon/src/lsp_client/initial_diagnostics/read_view.rs",
+      "before": "a99dcc4c81694007498af5c3fb3759cb12c7d567be10ef159b24d327a571c70e",
+      "after": "256041925374df6d97188df73111b7f7337e0da4e9e22603a9c8a18f1b3aa7e1"
+    },
+    "typechecker/typechecker/src/lsp_client/lifecycle/workspace/initial_project_tests.rs": {
+      "from": "crates/vize_canon/src/lsp_client/lifecycle/workspace/initial_project_tests.rs",
+      "before": "cf655e3dc9a91e7c55ab6e3ecb0cf57dcec3597d280fc1f0d1a91e42edb64e32",
+      "after": "48e4a0a7b6cbe926fc5ff89652680b91da9c458d4f8a2f309b27c7908b45b0f8"
+    },
+    "typechecker/typechecker/src/lsp_client/materialized_refresh.rs": {
+      "from": "crates/vize_canon/src/lsp_client/materialized_refresh.rs",
+      "before": "e1992a612a9540f66948316b33f4a92217a17bc691c00bd3710a26ced9fcc5b9",
+      "after": "920492f644757f987930e87acad8bf3807b56d2c342c5cf7d0144bbde0a1fdda"
+    },
+    "typechecker/typechecker/src/lsp_client/queries.rs": {
+      "from": "crates/vize_canon/src/lsp_client/queries.rs",
+      "before": "f141a98a7a4384ee75a27b5c166b8f714d858624f183ac6f34af6156ebe4a7ab",
+      "after": "76554cd05fb3be3140b147d7d04eafc8163626a3ec4dc601a0fd82783a869daf"
+    },
+    "typechecker/typechecker/src/lsp_client/session.rs": {
+      "from": "crates/vize_canon/src/lsp_client/session.rs",
+      "before": "c802f0411d0f61301cb2bea30a5f3ffeb044d9dbab7ce1cdc9f76aa699dcb61f",
+      "after": "a108a74582d100dd60b0e95792226e3ea2d32deffdf01e22ef488ca556b62684"
+    },
+    "typechecker/typechecker/src/lsp_client/session/logical.rs": {
+      "from": "crates/vize_canon/src/lsp_client/session/logical.rs",
+      "before": "c20b5af5c4360b0b32b3a6a1beb860cb675b3b4d7f9612b4206d39afaec43a15",
+      "after": "f97f64c86885d313e3f3cccf0aabacdbd12951637ddb7ce56c264403247bd1bf"
+    },
+    "typechecker/typechecker/src/lsp_client/session/tests.rs": {
+      "from": "crates/vize_canon/src/lsp_client/session/tests.rs",
+      "before": "20b6d78ff9dc6d1d669635d04b133399b19224b6f7f279bc939a78f0bfdeaf2e",
+      "after": "e3b16c39857d3f002fad1e8d0abeddd4287d2ff314d50be5fc1c93828a4632f6"
+    },
+    "typechecker/typechecker/src/lsp_client/session_paths.rs": {
+      "from": "crates/vize_canon/src/lsp_client/session_paths.rs",
+      "before": "198615bc28eb75793775ef665a8bfdaa1f0706a51ece61fbdd73c899a165e975",
+      "after": "bbb2d4a3e46ef892b06c80297d85ed9c03f407c056f137584b5def7d58b5a3ff"
+    },
+    "typechecker/typechecker/src/lsp_client/session_storage.rs": {
+      "from": "crates/vize_canon/src/lsp_client/session_storage.rs",
+      "before": "258a461d1621f3126a0f6ac9d69c230022277737df420d79ace662d40799025e",
+      "after": "e2a646bb3a442eba978e482fb7164d3dc9a1d9d47318f9640b26c8cf4f75e819"
+    },
+    "typechecker/typechecker/src/lsp_client/utils.rs": {
+      "from": "crates/vize_canon/src/lsp_client/utils.rs",
+      "before": "cac15569a072d58d40a786a76ce09ebb68902d4fb4c66dac2af6f3182e1682a8",
+      "after": "0000145e420d852d85fa80dafdd2314acda501885a25480bebe787fe8b2f5e22"
+    },
+    "typechecker/typechecker/src/projection/expr.rs": {
+      "from": "crates/vize_canon/src/projection/expr.rs",
+      "before": "c0a867ee80e8a32940eb3c13bfdcf5efc5e21a94072cbedec0ba837021c4c3dc",
+      "after": "828b85c617066cde2aad1dc313bede084dbc2ad67ec855b6f145aa25166988b3"
+    },
+    "typechecker/typechecker/src/projection/expr/tests.rs": {
+      "from": "crates/vize_canon/src/projection/expr/tests.rs",
+      "before": "02579bc6adacc53f15e23634e07db54a64ae960acd0213dadb46dd242794fd4a",
+      "after": "85d4079f434ea2f952c033506a4051d5d884617d1c539d465e51144df7d8f385"
+    },
+    "typechecker/typechecker/src/virtual_ts/expressions/unchecked_prop_values.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/expressions/unchecked_prop_values.rs",
+      "before": "6acfd2e5ad8e4e869d0ba72052dbcbbc9290627f61bb67782c1e3e505c6e38c0",
+      "after": "1232b7cc54ee4aeb0c928f03ad4dac5dd1c62a15a0834558dea3edfeae92efc6"
+    },
+    "typechecker/typechecker/src/virtual_ts/generator.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/generator.rs",
+      "before": "83dc01efdea28fda85efcfc9a266ac20d3b5bd4e34325eb560bcf74581badc05",
+      "after": "ad2bd67afcb7fee8e49ca07cffa55909d1587576fa9ee51dbe21ce5a1c840261"
+    },
+    "typechecker/typechecker/src/virtual_ts/generator/binding_output.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/generator/binding_output.rs",
+      "before": "ccb683178c93c39bdecfa9b19fa14cfa9314118a598051edd1cc45e6dd895ff3",
+      "after": "d64ca3d56e2c17d9068349756f706a8d3044c68b4a8a7cd9e8e5860a75023cbd"
+    },
+    "typechecker/typechecker/src/virtual_ts/generator/component_constructors.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs",
+      "before": "5af78ba00cde6f7c501e6a0b11623d5ff860358b15b73c205303d4a0f32ad58f",
+      "after": "58606451f60003d362cb7fa3790690d3c5074d20e5a2e1aea682136d39e66016"
+    },
+    "typechecker/typechecker/src/virtual_ts/generator/component_constructors/emission.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/generator/component_constructors/emission.rs",
+      "before": "a1af302ef9618d480ca56966d845ede4fdf5af5d0b569616f887ef4ca14e4d0a",
+      "after": "8ec9bf5b9c8d583d74977216d346e6eccdbad41d9aa9c15b1bfb0620b7ff9dc1"
+    },
+    "typechecker/typechecker/src/virtual_ts/generator/component_export.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/generator/component_export.rs",
+      "before": "0c7ecda6cd31adc1ce285d6b8f300c1bddc6a15f78358bf6aa32bd707de3ae1e",
+      "after": "ab462e8ff59240ca4e58638c2ee3e6ca34cd617f01c1f6732801edc4c074ec07"
+    },
+    "typechecker/typechecker/src/virtual_ts/generator/component_public_types.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/generator/component_public_types.rs",
+      "before": "de5ddba4315b4348bf04963c270b9ace41d06b78de246c37813ce311c56fa8ad",
+      "after": "0c623ce5dc4abd9af5be6cd8012b737359296b196a10beea1b19d92fdcbdb6d2"
+    },
+    "typechecker/typechecker/src/virtual_ts/generator/emits.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/generator/emits.rs",
+      "before": "e4e3bc5de064a5b32167e47893d3c60b3e24087aa36a9eee5ae87344b24ecb79",
+      "after": "660bb614efb5d84b2300a63dc48ee18e526b0ae0cf08733cbb800b0f6109e6b4"
+    },
+    "typechecker/typechecker/src/virtual_ts/generator/options_api.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/generator/options_api.rs",
+      "before": "8d612181410653d92b4ca0ceda4dd1fdb9a7820f3a044e9cb063428411554665",
+      "after": "e2fb525d5567428c9fd2f6c43f558dcad588a1e5c686cd46bdd3502edb5e152c"
+    },
+    "typechecker/typechecker/src/virtual_ts/generator/options_api/default_export.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/generator/options_api/default_export.rs",
+      "before": "5054b22343d56d14b1480e9ad024c44a5a0b3a1ee405fcbcdf6b6d136fe36c9b",
+      "after": "b925cbcfd3ffa4d4f846aaacf1280cd49118a464330f50a4b89901c103fc67b4"
+    },
+    "typechecker/typechecker/src/virtual_ts/generator/options_api_bridge.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/generator/options_api_bridge.rs",
+      "before": "ed284c90fb553b2ead1a987bcfa0a530d6bc8f5efc1c87da0a96040db1343529",
+      "after": "a7e65eaef2d80d108c6a17740ec35f74700b5f7302dee8a7519cb37369ab7f35"
+    },
+    "typechecker/typechecker/src/virtual_ts/generator/options_api_support.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/generator/options_api_support.rs",
+      "before": "002b0baa078cd5e8f67c82fb777e29c74f6e090a207da18f3f4fc08d4bddc245",
+      "after": "41a1f85a7d2d4ab07be822546648f5658b54de9c87fac33481833ab79a8ccd3f"
+    },
+    "typechecker/typechecker/src/virtual_ts/generator/setup_imports.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/generator/setup_imports.rs",
+      "before": "bbcbbc8a08a7c19ad5efe7e8af8f28d10389f61adde8af97d94c4c56fe9c423c",
+      "after": "73cf47f12f385a9962c749fdde941ce0eeb06d53885b30e533a71d65d70261f9"
+    },
+    "typechecker/typechecker/src/virtual_ts/helpers/preamble.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/helpers/preamble.rs",
+      "before": "78b45a21bc0ba47b4a94ffd17d26b7e3aba83314f3758acefc051d4a3e26e6a4",
+      "after": "257e5e972e6e996e5183689cc538dc4abb1e97fae084e6b2ad626de8e89a0acf"
+    },
+    "typechecker/typechecker/src/virtual_ts/scope/component_events.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/scope/component_events.rs",
+      "before": "4642a29e51e82c95498a2485cfe8f1cebedb934a29acf5abfac7cc17bde41682",
+      "after": "e6aad18759496cfd385571109bc2309ef416d6451de7f8f85f495c72c1fcdb62"
+    },
+    "typechecker/typechecker/src/virtual_ts/scope/component_events/emit_props_gate.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/scope/component_events/emit_props_gate.rs",
+      "before": "9ede513db0d5b96748e3b279560a6277bcb0596f27655c356a13af1ad12b523e",
+      "after": "20d4434ac2dc583a0a5d84690906caf4735bb5c9f1b5b7f339b248e4aa441de3"
+    },
+    "typechecker/typechecker/src/virtual_ts/scope/component_events/generic_inference.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/scope/component_events/generic_inference.rs",
+      "before": "b941e6b62f6ee121ad4a4d3e2e1bee5a281c69a3574e7b580abf99f7d84b8b20",
+      "after": "2e525c5db5c2fa2ef1a7aebc5594c1ff140c975a9d5293da79c2f360fc705908"
+    },
+    "typechecker/typechecker/src/virtual_ts/scope/component_events/listener_contract.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/scope/component_events/listener_contract.rs",
+      "before": "3ee3653519baeec1d1a3e01b5eca9c3461d9505941f0adec7708a8f3bf406f14",
+      "after": "de8a06d5c52566e38a209ff8df29c02eafc3d35c20af174fe19bb9b2e73977fa"
+    },
+    "typechecker/typechecker/src/virtual_ts/scope/component_events/prop_array_share.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/scope/component_events/prop_array_share.rs",
+      "before": "da1e80d5b62ba63032c9e41541b9920fea433f3505fee8c717cada37e6ffcfbb",
+      "after": "7936b7e02ffac2e6cb8679e5772256e77ab602501584243c76652adf4e67e5ea"
+    },
+    "typechecker/typechecker/src/virtual_ts/scope/component_prop_checker/check_helpers.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/scope/component_prop_checker/check_helpers.rs",
+      "before": "600af7fde06ff72c0d7d41dacffbd3e427bc25dd7a3d1c8ddbc56d6947d9e1ab",
+      "after": "d0c59c1ef50941ac7a9ce3869923f6c9872e05664054fad0817ba7c5dd038ed9"
+    },
+    "typechecker/typechecker/src/virtual_ts/scope/slot_outlet_props.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/scope/slot_outlet_props.rs",
+      "before": "5f66404bcfcf68e0abd5469c06c715fd59c13e9f6318f22758dcd986745b24ad",
+      "after": "63eb5cf9e5c382114da43ec3d4f97fa573c4bb1337beda112c6182cc02d3f5bb"
+    },
+    "typechecker/typechecker/src/virtual_ts/tests/template_ref_unwrap.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/tests/template_ref_unwrap.rs",
+      "before": "bc979905abfb5a00c04c4a671df18567dc5a2b4dda068a35dbaaf8c3e5dd4763",
+      "after": "1764c700619058c792f6bb44116043ed439febd76399a855db86afad52c6e492"
+    },
+    "typechecker/typechecker/tests/constructor_emission_projection.rs": {
+      "from": "crates/vize_canon/tests/constructor_emission_projection.rs",
+      "before": "631c2b23b93178857a595f33d391027be961eef54300d7538d4a32493dad046d",
+      "after": "76a5c16f4c3572a7f8810538414a1063cfcc044fcf4edbd5a42663f8e375e179"
+    },
+    "typechecker/typechecker/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/current_loose_emit.rs": {
+      "from": "crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/current_loose_emit.rs",
+      "before": "f5e52a759ef4184a31ae6817e9e94c36ed265df92bedd41939fed9fbe3292531",
+      "after": "318436745e0caae72b5933aee298d8f4f1ad370586f93f1bd614f65a0d028d51"
+    },
+    "typechecker/typechecker/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/emit_overload_window.rs": {
+      "from": "crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/emit_overload_window.rs",
+      "before": "512372b62e891b2f26a978d95272c865ebf2940fdc5a731b7dd056933e480c7d",
+      "after": "b20e24fc87540bfc1c9c04d156817b76cd373675ce895bcc4aa8db03dc3fd0d7"
+    },
+    "typechecker/typechecker/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/private_emit_sdk.rs": {
+      "from": "crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/private_emit_sdk.rs",
+      "before": "19c09a2228abda55f04c5dc05a996cee2cd0e7bffc6e9be608be5b229b017005",
+      "after": "445606ea6dfc2ea43651abdde62d61809dbb127195b758f6590cd04ce3501c0e"
+    },
+    "typechecker/typechecker/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/strict_extra_keys.rs": {
+      "from": "crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/strict_extra_keys.rs",
+      "before": "5373e11ee65fbb9c8b4332f759a1f6c53c79d65f47ef7d302dbd619f5b2a836c",
+      "after": "13ed99a2f14200c54c79b22d0e5c73d2f632fc9a8df3f70b6d0cb7330ee20975"
+    },
+    "ui/ui/package.json": {
+      "from": "npm/ui/package.json",
+      "before": "b2b23ead4db81f5ba3f63acdf5b34f5eb6d3dbc1ccda8917c28b798a8fbdfbce",
+      "after": "0ba88314b15deec7f8b651e7531941535a324419fb9d2a6e8733834e9d970316"
+    }
+  }
+}

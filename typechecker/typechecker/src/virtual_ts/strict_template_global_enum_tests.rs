@@ -1,5 +1,5 @@
 use super::{VirtualTsOptions, generate_virtual_ts_with_offsets};
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 #[test]
 fn strict_template_context_does_not_recheck_script_setup_enum() {
@@ -7,7 +7,7 @@ fn strict_template_context_does_not_recheck_script_setup_enum() {
     let script = "enum Status { Idle, Ready }\nconst status = Status.Idle\n";
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);

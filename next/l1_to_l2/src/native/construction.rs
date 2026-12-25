@@ -1,10 +1,10 @@
 //! Private recursive construction; public diagnostics keep their original bound.
 
-use vize_l0::{Span, id::NodeId};
-use vize_l2::artifact::{ComponentBody, ComponentFactory, L2TemplateError};
-use vize_l2::expr::JsExpr;
-use vize_l2::op::{Attribute, Namespace};
-use vize_l2::provenance::ProvenanceRecord;
+use vize_ir_l2::artifact::{ComponentBody, ComponentFactory, L2TemplateError};
+use vize_ir_l2::expr::JsExpr;
+use vize_ir_l2::op::{Attribute, Namespace};
+use vize_ir_l2::provenance::ProvenanceRecord;
+use vize_shared_lib::{Span, id::NodeId};
 
 /// A body called by the actual owner's private construction capability.
 pub(crate) trait ConstructionBody<'a> {
@@ -21,7 +21,7 @@ pub(crate) trait ConstructionFactory<'a>: Sized {
     fn event_reference(
         &mut self,
         _: Span,
-        _: vize_l0::Vec<'a, &'a str>,
+        _: vize_shared_lib::Vec<'a, &'a str>,
         _: Option<&'a JsExpr<'a>>,
         span: Span,
     ) -> Result<NodeId, L2TemplateError> {
@@ -45,14 +45,14 @@ pub(crate) trait ConstructionFactory<'a>: Sized {
         &mut self,
         tag: &'a str,
         namespace: Namespace,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError>;
     fn component<B: ConstructionBody<'a>>(
         &mut self,
         name: &'a str,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError>;
@@ -105,7 +105,7 @@ impl<'a, R: ComponentFactory<'a>> ConstructionFactory<'a> for Diagnostic<'_, R> 
         &mut self,
         tag: &'a str,
         namespace: Namespace,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {
@@ -116,7 +116,7 @@ impl<'a, R: ComponentFactory<'a>> ConstructionFactory<'a> for Diagnostic<'_, R> 
     fn component<B: ConstructionBody<'a>>(
         &mut self,
         name: &'a str,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {

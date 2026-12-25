@@ -7,7 +7,7 @@
 
 use alloc::boxed::Box;
 use oxc_parser::AdmittedHandlerBody;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::super::{AttributeView, SelectedTemplateComponent, TemplateGrammar};
 use super::AttributeOperandError;
@@ -43,7 +43,7 @@ impl<'a> From<AttributeOperandError> for AttributeHandlerFailure<'a> {
 /// No caller AST, language, map, source range or allocator can assemble it.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::AttributeHandler;
+/// use vize_ir_l1::markup::AttributeHandler;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<AttributeHandler<'static>>();
 /// ```

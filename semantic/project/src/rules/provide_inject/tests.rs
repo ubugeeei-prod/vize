@@ -1,5 +1,5 @@
 use vize_carton::CompactString;
-use vize_croquis::provide::ProvideKey;
+use vize_semantic::provide::ProvideKey;
 
 #[test]
 fn test_provide_key_match() {

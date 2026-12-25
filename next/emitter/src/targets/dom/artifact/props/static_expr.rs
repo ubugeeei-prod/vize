@@ -1,7 +1,7 @@
 use oxc_ast::ast::{
     Argument, ArrayExpressionElement, BinaryOperator, Expression, ObjectPropertyKind,
 };
-use vize_l2::op::BindOp;
+use vize_ir_l2::op::BindOp;
 
 use super::bind_value;
 

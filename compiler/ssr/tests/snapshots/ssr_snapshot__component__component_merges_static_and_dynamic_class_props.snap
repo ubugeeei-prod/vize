@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_ssr/tests/ssr_snapshot.rs
+source: compiler/ssr/tests/ssr_snapshot.rs
 expression: "compile_full(r#\"<NuxtLink v-bind=\"props\" class=\"group/link\" :class=\"{ active }\">node</NuxtLink>\"#)"
 ---
 function ssrRender(_ctx, _push, _parent, _attrs) {

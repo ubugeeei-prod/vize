@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
 import { test } from "node:test";
-import { extractReleaseArchive } from "../../editors/vscode/src/release-archive.ts";
+import { extractReleaseArchive } from "../../language_tools/editors/vscode/src/release-archive.ts";
 
 const payload = Buffer.concat([
   Buffer.from("native executable\n日本語\0"),

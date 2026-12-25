@@ -2,7 +2,7 @@
 
 use crate::virtual_ts::{VizeMapping, VizeSubSpan};
 use vize_carton::append;
-use vize_croquis::TemplateExpression;
+use vize_semantic::TemplateExpression;
 
 pub(super) fn generate(
     ts: &mut crate::virtual_ts::TextBuf,
@@ -99,7 +99,7 @@ fn directive_start(source: &str, bracket: usize) -> Option<usize> {
 mod tests {
     use super::{directive_start, generate};
     use vize_carton::CompactString;
-    use vize_croquis::{ScopeId, TemplateExpression, TemplateExpressionKind};
+    use vize_semantic::{ScopeId, TemplateExpression, TemplateExpressionKind};
 
     #[test]
     fn dynamic_argument_directives_start_at_their_prefix() {

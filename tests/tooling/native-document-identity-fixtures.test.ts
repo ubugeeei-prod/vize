@@ -7,9 +7,10 @@ import {
   assertCompiledIdentityConsumer,
   nativeDocumentIdentityActor,
   NATIVE_DOCUMENT_IDENTITY_ID,
-} from "../../tools/support/compat/github/native-document-identity-fixtures.ts";
-import { analyzeLegacyFix } from "../../tools/support/compat/github/report-legacy-fix-fixtures.ts";
+} from "../../.x/support/compat/github/native-document-identity-fixtures.ts";
+import { analyzeLegacyFix } from "../../.x/support/compat/github/report-legacy-fix-fixtures.ts";
 import { loadLspManifest } from "../differential/lsp-manifest.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 const manifestPath = "tests/_fixtures/differential/typechecker/manifest.json";
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
@@ -23,7 +24,7 @@ const beforeManifest = structuredClone(manifest);
 delete beforeManifest.nativeDocumentIdentityCases;
 type Read = (side: "base" | "head", path: string) => Buffer | null;
 const actor = nativeDocumentIdentityActor(
-  (_, path) => (fs.existsSync(path) ? fs.readFileSync(path) : null),
+  (_, path) => (fs.existsSync(recordedSource(path)) ? fs.readFileSync(recordedSource(path)) : null),
   rows,
 );
 const read: Read = (side, path) => {
@@ -35,7 +36,7 @@ const read: Read = (side, path) => {
     return Buffer.from(original, "base64");
   }
   if (side === "head" && actor.has(path)) return actor.get(path)!;
-  return fs.existsSync(path) ? fs.readFileSync(path) : null;
+  return fs.existsSync(recordedSource(path)) ? fs.readFileSync(recordedSource(path)) : null;
 };
 const validate = (reader: Read = read, current: unknown = rows, previous: unknown = []) =>
   newNativeDocumentIdentityCases(previous, current, reader);
@@ -111,7 +112,7 @@ test("four historical inputs, all five current consumers and actual A/B producer
       validate(
         corrupt(
           "head",
-          "tools/ci/workflows/05-native-diagnostic-dto/scripts/exercise-same-source-and-sdk-error-repair-hover-refs-and-foreign-file-co.sh",
+          ".x/ci/workflows/05-native-diagnostic-dto/scripts/exercise-same-source-and-sdk-error-repair-hover-refs-and-foreign-file-co.sh",
         ),
       ),
     /05-native-diagnostic-dto: executable source changed/,

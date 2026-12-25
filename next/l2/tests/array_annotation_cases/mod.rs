@@ -1,9 +1,9 @@
 use oxc_parser::{Parser, ProgramObservation};
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceBlock, SourceRoot, String, cstr};
-use vize_l2::file::{InitializerKind, L2Ir, L2IrIssueKind, Namespace, ScriptUnit};
-use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
-use vize_l2::query::PositionQueryError;
+use vize_ir_l2::file::{InitializerKind, L2Ir, L2IrIssueKind, Namespace, ScriptUnit};
+use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_ir_l2::query::PositionQueryError;
+use vize_shared_lib::{Allocator, SourceBlock, SourceRoot, String, cstr};
 
 fn lower<'a>(
     arena: &'a Allocator,

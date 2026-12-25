@@ -9,9 +9,9 @@ export function jsInstallFilters(group: string): string[] {
   const packages: readonly string[] = selected
     ? [...selected.packages, ...selected.prebuilt]
     : group === "fresco-conformance"
-      ? ["./npm/fresco-native"]
+      ? ["./tui/native"]
       : group === "ui-conformance"
-        ? ["./npm/ui"]
+        ? ["./ui/ui"]
         : group === "original-project"
           ? ["./npm/oxlint"]
           : [];
@@ -19,9 +19,9 @@ export function jsInstallFilters(group: string): string[] {
   const root = JSON.parse(readFileSync("package.json", "utf8"));
   if (typeof root.name !== "string") throw new Error("missing root package name");
   // The UI production-Vue suite resolves its locked runtime from this example.
-  const fixtures = group === "ui" ? ["./npm/builder/vite/example..."] : [];
+  const fixtures = group === "ui" ? ["./builders/vite/example..."] : [];
   return [
-    ...new Set([root.name, "./npm/native...", ...packages.map((pkg) => `${pkg}...`), ...fixtures]),
+    ...new Set([root.name, "./ffi/node...", ...packages.map((pkg) => `${pkg}...`), ...fixtures]),
   ];
 }
 

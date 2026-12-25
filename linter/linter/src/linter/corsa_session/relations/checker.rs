@@ -6,7 +6,7 @@ use super::super::snapshot_answers::SharedSource;
 use corsa::api::{
     NodeHandle, SignatureResponse, SymbolHandle, SymbolResponse, TypeHandle, TypeResponse,
 };
-use vize_l0::{FxHashMap, String as CompactString};
+use vize_shared_lib::{FxHashMap, String as CompactString};
 
 /// TypeScript 7 `TypeFlags`, from microsoft/typescript-go internal/checker/types.go.
 pub(in crate::linter) mod flags {

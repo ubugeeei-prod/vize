@@ -10,11 +10,11 @@ import { retainFixtureCommand } from "../support/typecheck-fixture-custody.ts";
 import {
   summarizeTypecheckerCoverage,
   validateTypecheckerOutput,
-} from "../../../tools/support/compat/fixtures/tool-matrix-typechecker.ts";
+} from "../../../.x/support/compat/fixtures/tool-matrix-typechecker.ts";
 import {
   collectTypecheckerAuthoredPaths,
   collectVueInputPaths,
-} from "../../../tools/support/compat/fixtures/tool-matrix-inputs.ts";
+} from "../../../.x/support/compat/fixtures/tool-matrix-inputs.ts";
 import {
   type MutationDiagnosticMode,
   writeVize,
@@ -25,14 +25,14 @@ import {
 export { writeVueTsc };
 
 /**
- * Scaffolding shared by every `tools/commands/fixtures/typecheck-divergence-report.rs`
+ * Scaffolding shared by every `.x/commands/fixtures/typecheck-divergence-report.rs`
  * test. It lives here rather than in one test file so a second suite can drive
  * the same report without duplicating the matrix artifacts it validates.
  */
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 export const script = path.join(
   root,
-  "tools",
+  ".x",
   "commands",
   "fixtures",
   "typecheck-divergence-report.rs",

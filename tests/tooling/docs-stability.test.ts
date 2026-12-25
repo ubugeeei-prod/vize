@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { inRustRoots } from "../../tools/support/repository-layout.ts";
+import { inRustRoots, javascriptRoots } from "../../.x/support/repository-layout.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const npmStabilityLink =
@@ -206,7 +206,8 @@ test("Rust crate stability table matches Cargo metadata and crate documentation"
 });
 
 function collectPublicNpmPackages(): NpmPackage[] {
-  return collectPackageManifestPaths(path.join(root, "npm"))
+  return javascriptRoots
+    .flatMap((directory) => collectPackageManifestPaths(path.join(root, directory)))
     .map((filePath) => {
       const packageJson = JSON.parse(fs.readFileSync(filePath, "utf8")) as Omit<
         NpmPackage,

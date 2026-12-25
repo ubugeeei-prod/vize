@@ -11,11 +11,11 @@
 )]
 
 use serde::Deserialize;
-use vize_atelier_jsx::{
+use vize_compiler_jsx::{
     BabelJsxCustomizations, BabelJsxOptions, JsxCompatMode, JsxCompileConfig, JsxComponent,
     JsxDiagnostic, JsxLang, JsxOutputMode, compile_jsx_with_babel_customizations,
 };
-use vize_l0::{Allocator, String};
+use vize_shared_lib::{Allocator, String};
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -66,7 +66,7 @@ struct Options {
 struct Component {
     name: Option<String>,
     mode: JsxOutputMode,
-    setup: Option<vize_atelier_jsx::ComponentSetupSpan>,
+    setup: Option<vize_compiler_jsx::ComponentSetupSpan>,
     preamble: String,
     code: String,
     map: Option<String>,
@@ -139,7 +139,7 @@ fn observe(case: &Case) -> Observation {
             is_custom_element: options
                 .custom_element_prefix
                 .is_some()
-                .then_some(&is_custom_element as &vize_atelier_jsx::BabelIsCustomElement),
+                .then_some(&is_custom_element as &vize_compiler_jsx::BabelIsCustomElement),
             enable_object_slots: options.enable_object_slots.unwrap_or(true),
         },
     );

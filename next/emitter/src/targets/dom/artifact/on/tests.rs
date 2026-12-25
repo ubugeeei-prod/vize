@@ -2,16 +2,16 @@ use super::classify_modifiers;
 
 #[test]
 fn whole_original_file_handler_is_refused_before_expression_emission() {
-    use vize_l0::config::{VueDialect, VueVersion};
-    use vize_l1::{
+    use vize_ir_l1::{
         container::{Vue, vue::DescriptorOptions},
         markup::{SelectedTemplateComponent, SurfaceParseOptions},
     };
-    use vize_l2::{
+    use vize_ir_l2::{
         lang::js::NativeTemplateOwner,
         op::{BindingOp, Op},
     };
-    let arena = vize_l0::Allocator::default();
+    use vize_shared_lib::config::{VueDialect, VueVersion};
+    let arena = vize_shared_lib::Allocator::default();
     let source = "<template><button @click='return $event'/></template>";
     let descriptor = Vue.observe_descriptor(
         &arena,

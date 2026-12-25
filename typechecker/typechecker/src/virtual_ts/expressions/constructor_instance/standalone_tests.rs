@@ -7,7 +7,7 @@ use oxc_ast_visit::{
 use oxc_parser::Parser;
 use oxc_span::{SourceType, Span};
 use vize_carton::{Allocator, cstr};
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 const TEMPLATE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -43,7 +43,7 @@ impl<'a> Visit<'a> for Declarations {
 fn standalone_and_shared_props_use_the_actual_constructor_pair() {
     for hoisted in [false, true] {
         let allocator = Allocator::new();
-        let (root, _) = vize_armature::parse(&allocator, TEMPLATE);
+        let (root, _) = vize_parser::parse(&allocator, TEMPLATE);
         let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
         analyzer.analyze_template(&root);
         let summary = analyzer.finish();

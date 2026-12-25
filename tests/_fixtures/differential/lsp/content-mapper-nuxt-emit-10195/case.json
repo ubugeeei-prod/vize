@@ -3,7 +3,7 @@
   "id": "lsp/regression/content-mapper-nuxt-emit-10195",
   "provenance": {
     "fixCommit": "369f01b50d8fe6e3b0996cc9a90eecf422dbdd3b",
-    "witnessPath": "crates/vize_maestro/src/ide/corsa_support/canonical/model_links.rs",
+    "witnessPath": "language_tools/server/src/ide/corsa_support/canonical/model_links.rs",
     "witnessTest": "model_prop_locations_follow_the_distinct_native_update_identity",
     "inputOrigin": "exact Nuxt pattern-injection component pair from issue 10195",
     "contractOrigin": "the authored project bytes are pinned here while canonical model-link and TypeScript 4.0 snapshots cover generated offset custody"

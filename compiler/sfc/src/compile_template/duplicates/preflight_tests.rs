@@ -1,5 +1,5 @@
 use super::*;
-use vize_l4::targets::dom::artifact::SurfacePreflight;
+use vize_compiler_emitter::targets::dom::artifact::SurfacePreflight;
 
 fn template(source: &str) -> SfcTemplateBlock<'_> {
     SfcTemplateBlock {
@@ -18,8 +18,8 @@ fn complete_native_error_and_repeated_requests_reuse_the_original_check_once() {
         "<div v-if='a' v-if='b'><p CLASS='x' class='y'></p></div>",
     ] {
         let template = template(source);
-        let arena = vize_l0::Allocator::default();
-        let (tree, errors) = vize_l1::markup::parse(&arena, source);
+        let arena = vize_shared_lib::Allocator::default();
+        let (tree, errors) = vize_ir_l1::markup::parse(&arena, source);
         let mut check = Preflight::new(&template, true, false);
         let expected = reject_duplicate_props(&template);
         assert_eq!(check.check(Some((&tree, &errors))), expected.is_ok());
@@ -37,8 +37,8 @@ fn complete_native_error_and_repeated_requests_reuse_the_original_check_once() {
 fn native_whole_refusal_keeps_all_old_spans_and_runs_the_callback_once() {
     let source = "<div id='a' id='b'><p v-if[a]='x' v-if[a]='y'/></div>";
     let template = template(source);
-    let arena = vize_l0::Allocator::default();
-    let (tree, errors) = vize_l1::markup::parse(&arena, source);
+    let arena = vize_shared_lib::Allocator::default();
+    let (tree, errors) = vize_ir_l1::markup::parse(&arena, source);
     let mut check = Preflight::new(&template, true, false);
     let expected = reject_duplicate_props(&template);
     assert!(expected.is_err());
@@ -93,13 +93,13 @@ fn actual_dom_dispatch_observes_native_parse_or_original_compatibility_once() {
     ] {
         for captured in [false, true] {
             let template = template(source);
-            let arena = vize_l0::Allocator::default();
+            let arena = vize_shared_lib::Allocator::default();
             let mut check = Preflight::new(&template, true, false);
-            let mut capture = vize_l0::dump::capture::StageCapture::new("dom");
-            let _ = vize_atelier_dom::compile_sfc_template_with_preflight(
+            let mut capture = vize_shared_lib::dump::capture::StageCapture::new("dom");
+            let _ = vize_compiler_vdom::compile_sfc_template_with_preflight(
                 &arena,
                 source,
-                vize_atelier_dom::DomCompilerOptions {
+                vize_compiler_vdom::DomCompilerOptions {
                     mode: CodegenMode::Module,
                     prefix_identifiers: true,
                     ..Default::default()
@@ -132,12 +132,12 @@ fn actual_dom_dispatch_observes_native_parse_or_original_compatibility_once() {
 
 #[test]
 fn equal_text_from_an_unrelated_tree_cannot_skip_the_original_callback() {
-    let original = vize_l0::String::from("<div id='a' id='b'></div>");
+    let original = vize_shared_lib::String::from("<div id='a' id='b'></div>");
     let foreign = original.clone();
     assert!(!core::ptr::eq(original.as_str(), foreign.as_str()));
     let template = template(&original);
-    let arena = vize_l0::Allocator::default();
-    let (tree, errors) = vize_l1::markup::parse(&arena, &foreign);
+    let arena = vize_shared_lib::Allocator::default();
+    let (tree, errors) = vize_ir_l1::markup::parse(&arena, &foreign);
     let mut check = Preflight::new(&template, true, false);
     assert!(!check.check(Some((&tree, &errors))));
     assert_eq!(check.retained_calls, 1);
@@ -159,12 +159,12 @@ fn rejected_preflight_preserves_complete_error_and_the_original_sidecar_boundary
         "<div v-x:[a]foo='x' v-x:foo='y'></div>",
     ] {
         let template = template(source);
-        let arena = vize_l0::Allocator::default();
-        let mut capture = vize_l0::dump::capture::StageCapture::new("original");
+        let arena = vize_shared_lib::Allocator::default();
+        let mut capture = vize_shared_lib::dump::capture::StageCapture::new("original");
         capture.option("original", "retained");
-        vize_l0::dump::capture::CaptureSink::page(
+        vize_shared_lib::dump::capture::CaptureSink::page(
             &mut capture,
-            vize_l0::level::Level::L1,
+            vize_shared_lib::level::Level::L1,
             "original",
             || "retained".into(),
         );
@@ -223,13 +223,13 @@ fn differing_title_and_comment_policies_keep_the_complete_callback_result_once()
         ("<div // v-x:[a]foo='x' v-x:foo='y'\n></div>", true, true),
     ] {
         let template = template(source);
-        let arena = vize_l0::Allocator::default();
-        let (tree, errors) = vize_l1::markup::parse_with_options(
+        let arena = vize_shared_lib::Allocator::default();
+        let (tree, errors) = vize_ir_l1::markup::parse_with_options(
             &arena,
             source,
-            vize_l1::markup::SurfaceParseOptions {
+            vize_ir_l1::markup::SurfaceParseOptions {
                 experimental_in_tag_comments: comments,
-                ..vize_l1::markup::SurfaceParseOptions::default()
+                ..vize_ir_l1::markup::SurfaceParseOptions::default()
             },
         );
         let mut check = Preflight::new(&template, true, comments);

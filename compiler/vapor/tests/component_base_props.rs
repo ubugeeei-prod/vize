@@ -13,8 +13,8 @@ use std::{
     path::Path,
     process::{Command, Stdio},
 };
-use vize_atelier_vapor::{VaporCompilerOptions, compile_vapor};
 use vize_carton::Allocator;
+use vize_compiler_vapor::{VaporCompilerOptions, compile_vapor};
 
 #[test]
 fn static_props_before_dynamic_sources_match_the_official_runtime() {

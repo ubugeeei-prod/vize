@@ -3,7 +3,7 @@ use crate::Locale;
 use crate::rules::script::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 use crate::{HelpLevel, LintDiagnostic, LintResult, Linter, RuleRegistry, Severity};
 use std::sync::{Arc, Mutex};
-use vize_l0::{Span, config::VueVersion};
+use vize_shared_lib::{Span, config::VueVersion};
 
 pub const RULE: &str = "script/prefer-use-template-ref";
 pub const SECOND_RULE: &str = "script/no-options-api";

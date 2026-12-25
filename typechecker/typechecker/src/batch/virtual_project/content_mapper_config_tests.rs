@@ -5,7 +5,7 @@ use super::{ContentMapperProjectConfiguration, ContentMapperTransformOptions};
 use crate::batch::error::CorsaError;
 use std::io::ErrorKind;
 use std::path::Path;
-use vize_l0::config::VueVersion;
+use vize_shared_lib::config::VueVersion;
 
 fn load(path: &Path) -> ContentMapperProjectConfiguration {
     ContentMapperProjectConfiguration::load(path).unwrap()
@@ -36,7 +36,7 @@ fn strict_templates() -> ContentMapperTransformOptions {
     options
 }
 
-fn expected_watches(root: &Path, names: &[&str]) -> Vec<vize_l0::String> {
+fn expected_watches(root: &Path, names: &[&str]) -> Vec<vize_shared_lib::String> {
     let mut paths: Vec<_> = names
         .iter()
         .map(|name| root.join(name).to_string_lossy().into_owned().into())
@@ -46,7 +46,7 @@ fn expected_watches(root: &Path, names: &[&str]) -> Vec<vize_l0::String> {
     paths
 }
 
-fn expected_canonical_watch(path: &Path) -> vize_l0::String {
+fn expected_canonical_watch(path: &Path) -> vize_shared_lib::String {
     let text = path.canonicalize().unwrap().to_string_lossy().into_owned();
     // The host returns ordinary DOS/UNC paths, not Windows verbatim paths.
     // Form the oracle from the OS result without calling the resolver's helper.
@@ -289,7 +289,7 @@ fn malformed_inherited_configuration_is_not_replaced_by_defaults() {
     assert_eq!(error.kind(), ErrorKind::InvalidData);
     assert_eq!(
         error.to_string().as_str(),
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "Invalid tsconfig '{}': JSON parse error: key must be a string at line 1 column 3",
             directory.path().join("base.json").display()
         )
@@ -302,7 +302,7 @@ fn malformed_inherited_configuration_is_not_replaced_by_defaults() {
     assert_eq!(error.kind(), ErrorKind::NotFound);
     assert_eq!(
         error.to_string().as_str(),
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "Cannot resolve extended tsconfig './base.json' from '{}'",
             path.display()
         )

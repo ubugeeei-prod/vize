@@ -4,8 +4,8 @@ use super::{SCRIPTS, WIDTHS, assert_preserved, format, newline, options};
 use crate::{operands, selected};
 use oxc_ast::ast::{ArrayExpressionElement, Expression};
 use oxc_span::GetSpan;
-use vize_glyph::native_doc::{LineEnding, native_template_document, print};
-use vize_l0::Allocator;
+use vize_formatter::native_doc::{LineEnding, native_template_document, print};
+use vize_shared_lib::Allocator;
 
 fn holes(expression: &Expression<'_>) -> std::vec::Vec<bool> {
     let Expression::ArrayExpression(array) = expression else {
@@ -33,7 +33,7 @@ fn original_hole_count_and_positions_distinguish_empty_undefined_and_trailing_co
         ("&#91;a&#44;&#44;&#93;", vec![false, true]),
     ] {
         for script in SCRIPTS {
-            let source = vize_l0::cstr!("<template>{{{{{content}}}}}</template>{script}");
+            let source = vize_shared_lib::cstr!("<template>{{{{{content}}}}}</template>{script}");
             let arena = Allocator::default();
             let owner = selected(&arena, &source);
             let original = operands(&owner);
@@ -43,7 +43,7 @@ fn original_hole_count_and_positions_distinguish_empty_undefined_and_trailing_co
             for width in WIDTHS {
                 for ending in [LineEnding::Lf, LineEnding::CrLf] {
                     let output = format(&source, options(width, ending));
-                    let replay = vize_l0::cstr!("<template>{output}</template>{script}");
+                    let replay = vize_shared_lib::cstr!("<template>{output}</template>{script}");
                     let second = selected(&arena, &replay);
                     let second_operands = operands(&second);
                     let retained = second_operands.first().unwrap().syntax();
@@ -63,8 +63,9 @@ fn sparse_array_document_keeps_original_elisions_pure_call_comments_map_and_full
     let content = "&#91;,/*h*/&#44;/*#__PURE__*/f&#40;a&#41;,,/*t*/&#93;";
     for script in SCRIPTS {
         let arena = Allocator::default();
-        let source =
-            vize_l0::cstr!("<!--前--><template><p>{{{{{content}}}}}</p></template>{script}");
+        let source = vize_shared_lib::cstr!(
+            "<!--前--><template><p>{{{{{content}}}}}</p></template>{script}"
+        );
         let owner = selected(&arena, &source);
         let original = operands(&owner);
         let operand = original.first().unwrap();
@@ -144,9 +145,9 @@ fn sparse_array_document_keeps_original_elisions_pure_call_comments_map_and_full
                 let generated = newline(ending);
                 let body = "&#91; ,/*h*/&#44;/*#__PURE__*/f &#40; a &#41;, ,/*t*/&#93;";
                 let expected = if width < 80 {
-                    vize_l0::cstr!("<p>{{{{{generated}    {body}{generated}  }}}}</p>")
+                    vize_shared_lib::cstr!("<p>{{{{{generated}    {body}{generated}  }}}}</p>")
                 } else {
-                    vize_l0::cstr!("<p>{{{{ {body} }}}}</p>")
+                    vize_shared_lib::cstr!("<p>{{{{ {body} }}}}</p>")
                 };
                 let output = print(document.document(), &options(width, ending));
                 assert_eq!(output, expected, "{source} / {width} / {ending:?}");
@@ -217,7 +218,7 @@ fn sparse_array_document_keeps_original_elisions_pure_call_comments_map_and_full
                 assert_eq!(operand.content_span(), content_span);
                 assert_eq!(operand.full_span(), full);
                 assert_eq!(content_span.slice(&source), operand.raw_content());
-                let replay = vize_l0::cstr!("<template>{output}</template>{script}");
+                let replay = vize_shared_lib::cstr!("<template>{output}</template>{script}");
                 assert_eq!(format(&replay, options(width, ending)), output);
             }
         }

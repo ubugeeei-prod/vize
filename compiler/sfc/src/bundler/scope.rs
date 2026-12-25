@@ -1,5 +1,5 @@
 use sha2::{Digest, Sha256};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub fn generate_bundler_scope_id(
     filename: &str,

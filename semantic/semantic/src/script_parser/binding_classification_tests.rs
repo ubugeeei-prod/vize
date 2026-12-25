@@ -1,5 +1,5 @@
 use super::parse_script_setup;
-use vize_relief::BindingType;
+use vize_ast::BindingType;
 
 #[test]
 fn implicit_props_do_not_replace_authored_setup_bindings() {

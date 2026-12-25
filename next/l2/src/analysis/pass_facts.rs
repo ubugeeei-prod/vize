@@ -6,8 +6,8 @@
 //! land as new fields rather than a second bag type.
 
 use alloc::vec::Vec as StdVec;
-use vize_l0::String;
-use vize_l0::side_table::SideTable;
+use vize_shared_lib::String;
+use vize_shared_lib::side_table::SideTable;
 
 use super::model_facts::ModelAnalysis;
 use super::slot_facts::SlotAnalysis;

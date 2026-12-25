@@ -1,4 +1,5 @@
 import { requireComposedGate } from "./composed-report-contract.ts";
+import { beforeRoleNames } from "../../../.x/support/role-move-source.ts";
 import { restoreCiLibraryPaths } from "./ci-library-paths.ts";
 import { readToolingProgram } from "./program-path.ts";
 import { beforeNativeCanonGroups } from "./native-canon-group-successor.ts";
@@ -25,9 +26,8 @@ function selectedStep(job: Job, name: string): { index: number; step: Step } {
 }
 
 export function restoreHistoryToolchainSelection(job: Job, original: Job) {
-  const source = fs.readFileSync(
-    new URL("../native-history-toolchain.test.ts", import.meta.url),
-    "utf8",
+  const source = beforeRoleNames(
+    fs.readFileSync(new URL("../native-history-toolchain.test.ts", import.meta.url), "utf8"),
   );
   const programImport = 'import { readToolingProgram } from "./support/program-path.ts";\n';
   const programRead = 'readToolingProgram("process/exit-success.sh")';
@@ -192,7 +192,7 @@ export function restoreNativeRuntimeCasePacket(job: Job, original: Job) {
   const verify = selectedStep(job, "Verify configured native runtime toolchain").step;
   const namedFilter = '-f "$VIZE_CI_FILES/../shared/rust-host-triple.sed"';
   const filter = fs.readFileSync(
-    new URL("../../../tools/ci/lib/scripts/rust-host-triple.sed", import.meta.url),
+    new URL("../../../.x/ci/lib/scripts/rust-host-triple.sed", import.meta.url),
     "utf8",
   );
   assert.equal(filter, "s/^host: //p\n");

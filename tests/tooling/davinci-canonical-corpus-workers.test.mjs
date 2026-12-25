@@ -6,8 +6,8 @@ import { test } from "node:test";
 import {
   forcedCheckoutArgs,
   validateHydration,
-} from "../../tools/support/compat/github/canonical-corpus-hydration.mjs";
-import { observers, sha256 } from "../../tools/support/compat/github/canonical-corpus-identity.mjs";
+} from "../../.x/support/compat/github/canonical-corpus-hydration.mjs";
+import { observers, sha256 } from "../../.x/support/compat/github/canonical-corpus-identity.mjs";
 import {
   canonicalWorkerInventory,
   canonicalWorkerLog,
@@ -15,12 +15,12 @@ import {
 import {
   observerLogs,
   validateObserverLog,
-} from "../../tools/support/compat/github/canonical-corpus-observer.mjs";
+} from "../../.x/support/compat/github/canonical-corpus-observer.mjs";
 import {
   requireCanonicalObservers,
   selectCanonicalWorkers,
   verifyCanonicalArtifacts,
-} from "../../tools/support/compat/github/canonical-corpus-workers.mjs";
+} from "../../.x/support/compat/github/canonical-corpus-workers.mjs";
 
 const sha = "a".repeat(40);
 const context = {

@@ -1,11 +1,11 @@
 //! Complete authored API and report oracles for both original CSS ownership reports.
 
 use serde::Deserialize;
-use vize_l0::String;
-use vize_patina::rules::css::{CssLintResult, CssLinter, NoDisplayNone};
-use vize_patina::{
+use vize_linter::rules::css::{CssLintResult, CssLinter, NoDisplayNone};
+use vize_linter::{
     HelpLevel, LintDiagnostic, LintPreset, LintResult, Linter, Locale, OutputFormat, format_results,
 };
+use vize_shared_lib::String;
 
 const RULE: &str = "css/no-display-none";
 const MESSAGE: &str = "Consider using v-show directive instead of display: none";

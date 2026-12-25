@@ -8,8 +8,8 @@
 //! tokens. Values embedding other control characters remain outside the
 //! derived-page "documented edges" contract.
 
-use vize_l0::dump::Error as DumpError;
-use vize_l0::{Span, String, cstr};
+use vize_shared_lib::dump::Error as DumpError;
+use vize_shared_lib::{Span, String, cstr};
 
 use crate::dump::codec::Grammar;
 use crate::dump::owned::{

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { roleFolderPath } from "../../../.x/support/role-move-source.ts";
 import { currentConfigExample } from "./docs-config-successor.ts";
 import { sha256 } from "../lint-default-correctness-reference.mjs";
 import { changedCodeLines } from "../../../docs/scripts/rules/inline-code-diff.ts";
@@ -129,7 +130,10 @@ export function createFenceVerifier(root) {
   );
   // The source-law files are live code; require them without pinning their bytes.
   for (const kind of ["producer", "corpus", "table"])
-    assert(fs.existsSync(path.join(root, successor.sourceLaw[kind + "Path"])), kind);
+    assert(
+      fs.existsSync(path.join(root, roleFolderPath(successor.sourceLaw[kind + "Path"]))),
+      kind,
+    );
   return (entry, filename, fences) => {
     if (entry.id !== successor.originalEntry.id) return false;
     assert.deepEqual(entry, successor.originalEntry);

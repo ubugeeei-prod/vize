@@ -2,7 +2,7 @@
 //! sharing a margin column, long enough to elide — and labels across lines.
 
 use super::{Case, after, between, diagnostic, fix, help, primary, secondary, span, tr};
-use vize_l0::diag::Severity;
+use vize_shared_lib::diag::Severity;
 
 const ELEMENT_SOURCE: &str = r#"<template>
   <header>
@@ -195,7 +195,7 @@ pub const LONG_SPAN: Case = Case {
         let block = |nth: usize| {
             let open = super::nth(LONG_SOURCE, "<style scoped>", nth);
             let close = super::nth(LONG_SOURCE, "</style>", nth);
-            vize_l0::Span::new(open.start, close.end)
+            vize_shared_lib::Span::new(open.start, close.end)
         };
         let message = tr(
             locale,

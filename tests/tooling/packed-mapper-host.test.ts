@@ -5,7 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { gzipSync } from "node:zlib";
 
-import { assertPackedMapperExecutable } from "../../tools/support/release/smoke_release_install/content-mapper-launch.ts";
+import { assertPackedMapperExecutable } from "../../.x/support/release/smoke_release_install/content-mapper-launch.ts";
 
 function archive(directory: string, mode: number, executable?: Buffer): string {
   const files: [string, number, Buffer][] = [

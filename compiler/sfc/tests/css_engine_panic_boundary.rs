@@ -25,7 +25,7 @@
 //! only14 named roles use complete independently authored repaired results.
 #![cfg(feature = "native")]
 
-use vize_atelier_sfc::{CssCompileOptions, compile_css, parse_css_ast};
+use vize_compiler_sfc::{CssCompileOptions, compile_css, parse_css_ast};
 
 mod support;
 use support::css_engine_successors as successors;
@@ -74,7 +74,7 @@ fn parse_css_ast_rejects_the_percentage_math_panic_matrix() {
         assert_eq!(result.errors, [GUARD_ERROR], "source {source:?}");
         assert_eq!(
             result.warnings,
-            Vec::<vize_l0::String>::new(),
+            Vec::<vize_shared_lib::String>::new(),
             "source {source:?}"
         );
     }
@@ -224,7 +224,7 @@ fn parse_css_ast_keeps_accepting_resolvable_math_functions() {
         assert!(result.ast.is_some(), "expected clean parse for {source:?}");
         assert_eq!(
             result.errors,
-            Vec::<vize_l0::String>::new(),
+            Vec::<vize_shared_lib::String>::new(),
             "source {source:?}"
         );
     }

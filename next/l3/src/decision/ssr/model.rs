@@ -1,13 +1,13 @@
 //! A dedicated SSR value view of the actual original mutable Model target.
 
 use super::{SelectedSetupSsrAnalysis, SsrSetupAccess, SsrSetupExpression, SsrUnsupported};
-use vize_l0::{Span, id::NodeId};
-use vize_l2::{
+use vize_ir_l2::{
     file::{BindingRef, L2IrResolution, NativeL2IrModel, NativeL2IrModelState},
     lang::js::NativeSelectedSetup,
     op::{BindingOp, ElementOp, ModelOp},
     resolution::Occurrence,
 };
+use vize_shared_lib::{Span, id::NodeId};
 
 /// The original mutable source is retained, but SSR receives no update writer.
 /// Construction is private and the same current File must outlive this view.

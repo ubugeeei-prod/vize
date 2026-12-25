@@ -6,7 +6,7 @@ const REFERENCES: &str = include_str!(
 
 #[test]
 fn complete_html_catalog_matches_the_existing_dom_map_and_verified_reference_links() {
-    let mut admitted: Vec<_> = vize_l0::HTML_TAGS
+    let mut admitted: Vec<_> = vize_shared_lib::HTML_TAGS
         .iter()
         .filter(|tag| {
             crate::ide::corsa_support::native_dom_tag_info(tag)

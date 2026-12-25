@@ -2,7 +2,7 @@
 
 use core::time::Duration;
 
-use vize_l0::profiler::{CounterMetrics, Metrics, SpanAttribution};
+use vize_shared_lib::profiler::{CounterMetrics, Metrics, SpanAttribution};
 
 use super::{
     PROFILE_EXPORT_SCHEMA_VERSION, ProfileExport, ProfileExportAllocCounts,

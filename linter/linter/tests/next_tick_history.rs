@@ -8,8 +8,8 @@
 )]
 
 use serde::Deserialize;
-use vize_l0::{String, config::VueVersion};
-use vize_patina::{HelpLevel, LintPreset, LintResult, Linter, Locale};
+use vize_linter::{HelpLevel, LintPreset, LintResult, Linter, Locale};
+use vize_shared_lib::{String, config::VueVersion};
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -33,7 +33,7 @@ struct Case {
 )]
 struct Application {
     diagnostic_index: usize,
-    source: vize_l0::String,
+    source: vize_shared_lib::String,
     result: LintResult,
 }
 

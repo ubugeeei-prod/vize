@@ -1,7 +1,7 @@
 use super::scoped_tests::verify_css_map;
 use super::{NativeSfcCompileError, NativeSfcCompileOptions, compile_native_sfc};
 use crate::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn three_original_empty_sfc_modules_css_maps_and_scope_id_match_whole_contracts() {
@@ -276,7 +276,7 @@ fn unproven_empty_syntax_retains_complete_custody_and_no_partial_product() {
     let descriptor = compilation.observation().l1ir();
     assert!(
         descriptor.issues().iter().any(|issue| issue.code
-            == vize_l1::container::vue::DescriptorIssueCode::UnsupportedAttribute)
+            == vize_ir_l1::container::vue::DescriptorIssueCode::UnsupportedAttribute)
     );
     assert!(core::ptr::eq(descriptor.source(), source));
     assert!(compilation.observation().style_syntax().is_empty());

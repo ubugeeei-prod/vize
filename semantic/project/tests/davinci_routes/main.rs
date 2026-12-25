@@ -4,7 +4,7 @@
 //!
 //! Each fixture directory is one project; `expected.txt` in it is the exact
 //! rendering of its facts and diagnostics. Regenerate after an intended
-//! change with `UPDATE_DAVINCI_ROUTES=1 cargo test -p vize_croquis_cf --test davinci_routes`.
+//! change with `UPDATE_DAVINCI_ROUTES=1 cargo test -p vize_semantic_project --test davinci_routes`.
 #![expect(clippy::unwrap_used, reason = "tests assert by panicking")]
 #![expect(clippy::disallowed_macros, reason = "fixtures use std strings")]
 #![expect(clippy::disallowed_methods, reason = "fixtures use std strings")]
@@ -14,10 +14,10 @@ mod render;
 
 use std::path::{Path, PathBuf};
 
-use vize_croquis_cf::providers::vue_router::typing::{RouteTyping, WITNESS_CHECKS, check};
-use vize_croquis_cf::providers::{PROJECT_FACTS, ProjectSources};
-use vize_l0::analysis::{AnalysisManager, undeclared_accesses};
-use vize_l0::diag::verify::verify;
+use vize_semantic_project::providers::vue_router::typing::{RouteTyping, WITNESS_CHECKS, check};
+use vize_semantic_project::providers::{PROJECT_FACTS, ProjectSources};
+use vize_shared_lib::analysis::{AnalysisManager, undeclared_accesses};
+use vize_shared_lib::diag::verify::verify;
 
 fn fixtures_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/_fixtures/davinci-routes")
@@ -133,10 +133,10 @@ fn every_fixture_renders_exactly_and_every_witness_verifies() {
 
 #[test]
 fn a_forged_unknown_route_witness_against_an_open_tree_fails_verification() {
-    use vize_croquis_cf::providers::vue_router::{RouteParams, RouteTree};
-    use vize_l0::analysis::Analysis;
-    use vize_l0::diag::verify::{WitnessError, verify_chain};
-    use vize_l0::diag::{Verdict, WitnessChain, WitnessLink};
+    use vize_semantic_project::providers::vue_router::{RouteParams, RouteTree};
+    use vize_shared_lib::analysis::Analysis;
+    use vize_shared_lib::diag::verify::{WitnessError, verify_chain};
+    use vize_shared_lib::diag::{Verdict, WitnessChain, WitnessLink};
 
     let project = project_of(&fixtures_root().join("open-tree"));
     let mut manager = AnalysisManager::new(&PROJECT_FACTS);

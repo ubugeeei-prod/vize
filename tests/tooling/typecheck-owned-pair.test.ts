@@ -12,7 +12,7 @@ import {
   assertSameInputs,
   freshCache,
   assertNativeReceipt,
-} from "../../tools/benchmarks/scripts/typecheck-owned-pair-evidence.ts";
+} from "../../.x/benchmarks/scripts/typecheck-owned-pair-evidence.ts";
 
 const result = (stdout: string, status = 0, stderr = "") => ({
   stdout: Buffer.from(stdout),
@@ -181,7 +181,7 @@ test("native custody rejects fallback, other role, changed image and missing run
 
 test("measurement admission refuses Mac, non-Actions and ambient provider or width overrides", async () => {
   const { requireMeasurementRunner, requireLinuxActionsRunner } =
-    await import("../../tools/benchmarks/scripts/typecheck-owned-pair-run.ts");
+    await import("../../.x/benchmarks/scripts/typecheck-owned-pair-run.ts");
   const env = { GITHUB_ACTIONS: "true", VIZE_PAIR_RUNNER_LABEL: "blacksmith-32vcpu-ubuntu-2404" };
   requireMeasurementRunner(env, "linux");
   requireLinuxActionsRunner({ GITHUB_ACTIONS: "true" }, "linux");
@@ -206,9 +206,9 @@ test("measurement admission refuses Mac, non-Actions and ambient provider or wid
 
 test("one experiment pairs every huge workload and alternates role order with distinct cold samples", async () => {
   const { checkerTracePolicy, OWNED_WORKLOADS, selectOwnedWorkloads } =
-    await import("../../tools/benchmarks/scripts/typecheck-owned-pair-projects.ts");
+    await import("../../.x/benchmarks/scripts/typecheck-owned-pair-projects.ts");
   const { PAIR_LANES, selectPairLanes, sampleOrder, requiredSamples } =
-    await import("../../tools/benchmarks/scripts/typecheck-owned-pair.ts");
+    await import("../../.x/benchmarks/scripts/typecheck-owned-pair.ts");
   assert.deepEqual(
     OWNED_WORKLOADS.map((row) => row.id),
     ["misskey", "n8n", "vue-20000", "nuxt-2500", "nuxt-10000"],
@@ -255,7 +255,7 @@ test("one experiment pairs every huge workload and alternates role order with di
 
 test("real workload SFC custody follows the frozen tsconfig source set", async () => {
   const { expectedOwnedSfcFiles } =
-    await import("../../tools/benchmarks/scripts/typecheck-owned-pair-projects.ts");
+    await import("../../.x/benchmarks/scripts/typecheck-owned-pair-projects.ts");
   const sha256 = "a".repeat(64);
   const inputs = [
     { file: "src/App.vue", sha256 },
@@ -271,7 +271,7 @@ test("real workload SFC custody follows the frozen tsconfig source set", async (
 
 test("flat interpolation workloads retain every expression and one planted diagnostic", async () => {
   const { generateFlatInterpolationProject } =
-    await import("../../tools/benchmarks/scripts/typecheck-owned-pair-projects.ts");
+    await import("../../.x/benchmarks/scripts/typecheck-owned-pair-projects.ts");
   const project = generateFlatInterpolationProject(2500);
   const source = project.files.get("src/App.vue") ?? "";
   assert.equal(source.match(/\{\{ value \+ \d+ \}\}/gu)?.length, 2500);
@@ -287,7 +287,7 @@ test("flat interpolation workloads retain every expression and one planted diagn
 
 test("dynamic union listener workloads keep distinct constructor unions", async () => {
   const { generateDynamicUnionListenerProject } =
-    await import("../../tools/benchmarks/scripts/typecheck-owned-pair-projects.ts");
+    await import("../../.x/benchmarks/scripts/typecheck-owned-pair-projects.ts");
   const project = generateDynamicUnionListenerProject(16);
   const source = project.files.get("src/App.vue") ?? "";
   assert.equal(project.sfcs, 33);
@@ -302,7 +302,7 @@ test("dynamic union listener workloads keep distinct constructor unions", async 
 test("declared project cache cleanup refuses linked dependency stores", async () => {
   const { symlinkSync, existsSync } = await import("node:fs");
   const { clearProjectCaches } =
-    await import("../../tools/benchmarks/scripts/typecheck-owned-pair-projects.ts");
+    await import("../../.x/benchmarks/scripts/typecheck-owned-pair-projects.ts");
   temp((dir) => {
     const cache = join(dir, "cache");
     writeFileSync(cache, "provider data");
@@ -329,7 +329,7 @@ test("native observer records the actual loaded image and token without changing
       },
     };
     const source = readFileSync(
-      new URL("../../tools/benchmarks/scripts/typecheck-owned-pair-native.cjs", import.meta.url),
+      new URL("../../.x/benchmarks/scripts/typecheck-owned-pair-native.cjs", import.meta.url),
       "utf8",
     );
     const filesystem = {
@@ -360,7 +360,7 @@ test("native observer records the actual loaded image and token without changing
 test("project cache ownership refuses a linked node_modules ancestor before deletion", async () => {
   const { mkdirSync, symlinkSync } = await import("node:fs");
   const { clearProjectCaches } =
-    await import("../../tools/benchmarks/scripts/typecheck-owned-pair-projects.ts");
+    await import("../../.x/benchmarks/scripts/typecheck-owned-pair-projects.ts");
   temp((directory) =>
     temp((provider) => {
       mkdirSync(join(provider, ".cache"));
@@ -374,7 +374,7 @@ test("project cache ownership refuses a linked node_modules ancestor before dele
 
 test("same-count unknown projection cannot replace an expected authored SFC", async () => {
   const { ownedProbeRows } =
-    await import("../../tools/benchmarks/scripts/typecheck-owned-pair-projection.ts");
+    await import("../../.x/benchmarks/scripts/typecheck-owned-pair-projection.ts");
   const text = JSON.stringify({
     pid: 1,
     fileName: "/input/Unexpected.vue",
@@ -388,7 +388,7 @@ test("same-count unknown projection cannot replace an expected authored SFC", as
 test("executed package bytes must match every source-published file", async () => {
   const { mkdirSync } = await import("node:fs");
   const { publishedPackageCopy } =
-    await import("../../tools/benchmarks/scripts/typecheck-owned-pair-runtime.ts");
+    await import("../../.x/benchmarks/scripts/typecheck-owned-pair-runtime.ts");
   temp((directory) => {
     const source = join(directory, "source"),
       actual = join(directory, "actual");
@@ -414,9 +414,9 @@ test("executed package bytes must match every source-published file", async () =
 test("runtime custody rejects copy drift, probe drift and resolution retargeting independently", async () => {
   const { mkdirSync, symlinkSync } = await import("node:fs");
   const { ownedProbeAuthority, runtimeProviderView } =
-    await import("../../tools/benchmarks/scripts/typecheck-owned-pair-runtime.ts");
+    await import("../../.x/benchmarks/scripts/typecheck-owned-pair-runtime.ts");
   const { providerClosure } =
-    await import("../../tools/benchmarks/scripts/typecheck-owned-pair-authority.ts");
+    await import("../../.x/benchmarks/scripts/typecheck-owned-pair-authority.ts");
   temp((directory) => {
     const source = join(directory, "source"),
       project = join(directory, "project");
@@ -465,7 +465,7 @@ test("runtime custody rejects copy drift, probe drift and resolution retargeting
 test("published copy cannot hide extra nested dependencies outside its manifest", async () => {
   const { mkdirSync } = await import("node:fs");
   const { publishedPackageCopy } =
-    await import("../../tools/benchmarks/scripts/typecheck-owned-pair-runtime.ts");
+    await import("../../.x/benchmarks/scripts/typecheck-owned-pair-runtime.ts");
   temp((directory) => {
     const source = join(directory, "source"),
       actual = join(directory, "actual");

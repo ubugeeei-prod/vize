@@ -13,8 +13,8 @@ import {
   completionLabels,
   lspLocations,
   workspaceEditLocations,
-} from "../../tools/benchmarks/scripts/lsp-vs-volar-editors.ts";
-import { diagnosticConvergenceFailures } from "../../tools/benchmarks/scripts/lsp-vs-volar-convergence.ts";
+} from "../../.x/benchmarks/scripts/lsp-vs-volar-editors.ts";
+import { diagnosticConvergenceFailures } from "../../.x/benchmarks/scripts/lsp-vs-volar-convergence.ts";
 import {
   FIXTURES,
   SCRIPT_BROKEN,
@@ -22,28 +22,28 @@ import {
   plantProbes,
   REQUEST_KINDS,
   type RequestSpec,
-} from "../../tools/benchmarks/scripts/lsp-vs-volar-fixtures.ts";
+} from "../../.x/benchmarks/scripts/lsp-vs-volar-fixtures.ts";
 import {
   killSurvivors,
   machineMemory,
   percentile,
   psTimeSeconds,
   readTree,
-} from "../../tools/benchmarks/scripts/lsp-vs-volar-metrics.ts";
+} from "../../.x/benchmarks/scripts/lsp-vs-volar-metrics.ts";
 import {
   markdown,
   performanceTargets,
   summarize,
-} from "../../tools/benchmarks/scripts/lsp-vs-volar-report.ts";
-import { judge, runSession } from "../../tools/benchmarks/scripts/lsp-vs-volar-session.ts";
-import { OpenDocument } from "../../tools/benchmarks/scripts/lsp-vs-volar-text.ts";
+} from "../../.x/benchmarks/scripts/lsp-vs-volar-report.ts";
+import { judge, runSession } from "../../.x/benchmarks/scripts/lsp-vs-volar-session.ts";
+import { OpenDocument } from "../../.x/benchmarks/scripts/lsp-vs-volar-text.ts";
 import { session } from "./support/lsp-vs-volar-sessions.ts";
-import { FrameReader } from "../../tools/benchmarks/scripts/lsp-vs-volar-wire.ts";
+import { FrameReader } from "../../.x/benchmarks/scripts/lsp-vs-volar-wire.ts";
 import {
   PROBE_MAPPER_MAX_OLD_SPACE_MB,
   prepareOwnedProbe,
   probeMapperCommand,
-} from "../../tools/benchmarks/scripts/typecheck-owned-pair-projection.ts";
+} from "../../.x/benchmarks/scripts/typecheck-owned-pair-projection.ts";
 
 test("owned Node mapper probes reserve heap for the full generated corpus", () => {
   assert.deepEqual(probeMapperCommand(["node", "server.js"]), [
@@ -410,11 +410,11 @@ test("the workflow keeps evidence after failure and measures the checked-out sou
   assert.match(workflow, /\$RUNNER_TEMP\/compare\/npm\/typescript-plugin/);
   assert.match(workflow, /vize-vitrine-compare\.node/);
   const tsserver = readFileSync(
-    new URL("../../tools/benchmarks/scripts/lsp-vs-volar-tsserver.ts", import.meta.url),
+    new URL("../../.x/benchmarks/scripts/lsp-vs-volar-tsserver.ts", import.meta.url),
     "utf8",
   );
   const runner = readFileSync(
-    new URL("../../tools/benchmarks/scripts/lsp-vs-volar.ts", import.meta.url),
+    new URL("../../.x/benchmarks/scripts/lsp-vs-volar.ts", import.meta.url),
     "utf8",
   );
   assert.match(tsserver, /VIZE_TYPESCRIPT_PLUGIN_DIAGNOSTIC_PROFILE/);

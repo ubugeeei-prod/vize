@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/tests/scoped_slot_no_slotted.rs
+source: compiler/sfc/tests/scoped_slot_no_slotted.rs
 expression: code
 ---
 import { renderSlot as _renderSlot } from "vue"

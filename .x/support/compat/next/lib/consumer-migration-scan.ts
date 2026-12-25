@@ -1,4 +1,4 @@
-// Scanner for docs/davinci/plan/consumer-migration-surfaces.md.
+// Scanner for docs/next/plan/consumer-migration-surfaces.md.
 //
 // It deliberately counts lexical crate/surface mentions, not semantic Rust
 // resolution. Rust comments and string literals are stripped before matching;
@@ -29,30 +29,30 @@ function stageSurface(
 }
 
 export const SURFACES: Scan.Surface[] = [
-  stageSurface("l0", "L0", "vize_l0"),
+  stageSurface("l0", "L0", "vize_shared_lib"),
   {
     id: "carton",
     label: "Carton host/compatibility",
     group: "old",
     names: ["vize_carton"],
   },
-  stageSurface("l1", "L1", "vize_l1", ["vize_sinopia"]),
-  stageSurface("l2", "L2", "vize_l2", ["vize_disegno"]),
-  stageSurface("l1_to_l2", "L1->L2", "vize_l1_to_l2", ["vize_ricalco"]),
-  stageSurface("l2_to_l3", "L2->L3", "vize_l2_to_l3"),
-  stageSurface("l3", "L3", "vize_l3", ["vize_impeto"]),
-  stageSurface("l4", "L4", "vize_l4", ["vize_stesura"]),
+  stageSurface("l1", "L1", "vize_ir_l1", ["vize_sinopia"]),
+  stageSurface("l2", "L2", "vize_ir_l2", ["vize_disegno"]),
+  stageSurface("l1_to_l2", "L1->L2", "vize_ir_l1_to_l2", ["vize_ricalco"]),
+  stageSurface("l2_to_l3", "L2->L3", "vize_ir_l2_to_l3"),
+  stageSurface("l3", "L3", "vize_ir_l3", ["vize_impeto"]),
+  stageSurface("l4", "L4", "vize_compiler_emitter", ["vize_stesura"]),
   {
     id: "old_ast",
     label: "old AST/parser",
     group: "old",
-    names: ["vize_relief", "vize_armature"],
+    names: ["vize_ast", "vize_parser"],
   },
   {
     id: "croquis",
     label: "Croquis analysis",
     group: "old",
-    names: ["vize_croquis", "vize_croquis_cf"],
+    names: ["vize_semantic", "vize_semantic_project"],
   },
   {
     id: "raw_oxc",
@@ -78,14 +78,14 @@ export const CONSUMERS: Scan.Consumer[] = [
     label: "Compiler",
     scope: "build command plus atelier compiler crates",
     entries: [
-      { path: "crates/vize/src/commands/build.rs" },
-      { path: "crates/vize/src/commands/build" },
+      { path: "cli/vize/src/commands/build.rs" },
+      { path: "cli/vize/src/commands/build" },
       { crate: "vize_atelier_core" },
-      { crate: "vize_atelier_dom" },
-      { crate: "vize_atelier_sfc" },
-      { crate: "vize_atelier_ssr" },
-      { crate: "vize_atelier_vapor" },
-      { crate: "vize_atelier_jsx" },
+      { crate: "vize_compiler_vdom" },
+      { crate: "vize_compiler_sfc" },
+      { crate: "vize_compiler_ssr" },
+      { crate: "vize_compiler_vapor" },
+      { crate: "vize_compiler_jsx" },
     ],
   },
   {
@@ -93,9 +93,9 @@ export const CONSUMERS: Scan.Consumer[] = [
     label: "Linter",
     scope: "lint command plus Patina rule engine",
     entries: [
-      { path: "crates/vize/src/commands/lint.rs" },
-      { path: "crates/vize/src/commands/lint" },
-      { crate: "vize_patina" },
+      { path: "cli/vize/src/commands/lint.rs" },
+      { path: "cli/vize/src/commands/lint" },
+      { crate: "vize_linter" },
     ],
   },
   {
@@ -103,9 +103,9 @@ export const CONSUMERS: Scan.Consumer[] = [
     label: "Typechecker",
     scope: "check command plus Canon, excluding dedicated content-mapper files",
     entries: [
-      { path: "crates/vize/src/commands/check.rs" },
-      { path: "crates/vize/src/commands/check" },
-      { crate: "vize_canon", exclude: (relPath) => isContentMapperPath(relPath) },
+      { path: "cli/vize/src/commands/check.rs" },
+      { path: "cli/vize/src/commands/check" },
+      { crate: "vize_typechecker", exclude: (relPath) => isContentMapperPath(relPath) },
     ],
   },
   {
@@ -113,10 +113,10 @@ export const CONSUMERS: Scan.Consumer[] = [
     label: "Typechecker content-mapper",
     scope: "content-mapper command plus Canon content-mapper protocol files",
     entries: [
-      { path: "crates/vize/src/commands/content_mapper.rs" },
-      { path: "crates/vize/src/commands/content_mapper" },
+      { path: "cli/vize/src/commands/content_mapper.rs" },
+      { path: "cli/vize/src/commands/content_mapper" },
       {
-        path: "crates/vize_canon/src/batch/virtual_project",
+        path: "typechecker/typechecker/src/batch/virtual_project",
         include: (relPath) => isContentMapperPath(relPath),
       },
     ],
@@ -126,10 +126,10 @@ export const CONSUMERS: Scan.Consumer[] = [
     label: "Formatter",
     scope: "fmt command, Glyph formatter crate, and LSP format handler",
     entries: [
-      { path: "crates/vize/src/commands/fmt.rs" },
-      { path: "crates/vize/src/commands/fmt" },
-      { crate: "vize_glyph" },
-      { path: "crates/vize_maestro/src/server/format.rs" },
+      { path: "cli/vize/src/commands/fmt.rs" },
+      { path: "cli/vize/src/commands/fmt" },
+      { crate: "vize_formatter" },
+      { path: "language_tools/server/src/server/format.rs" },
     ],
   },
   {
@@ -137,10 +137,10 @@ export const CONSUMERS: Scan.Consumer[] = [
     label: "LSP",
     scope: "lsp/ide commands plus Maestro editor/server crate",
     entries: [
-      { path: "crates/vize/src/commands/lsp.rs" },
-      { path: "crates/vize/src/commands/ide.rs" },
-      { path: "crates/vize/src/commands/ide" },
-      { crate: "vize_maestro" },
+      { path: "cli/vize/src/commands/lsp.rs" },
+      { path: "cli/vize/src/commands/ide.rs" },
+      { path: "cli/vize/src/commands/ide" },
+      { crate: "vize_language_server" },
     ],
   },
 ];
@@ -148,7 +148,7 @@ export const CONSUMERS: Scan.Consumer[] = [
 const SURFACE_BY_ID = new Map(SURFACES.map((surface) => [surface.id, surface]));
 
 function isContentMapperPath(relPath: string): boolean {
-  return relPath.includes("crates/vize_canon/src/batch/virtual_project/content_mapper");
+  return relPath.includes("typechecker/typechecker/src/batch/virtual_project/content_mapper");
 }
 
 function surfaceRegex(surface: Scan.Surface): RegExp {

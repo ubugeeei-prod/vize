@@ -81,10 +81,7 @@ function copyProject(variant) {
     }
     fs.cpSync(installed, target, { recursive: true });
     if (variant === "candidate") {
-      const source = path.join(
-        root,
-        name === "nuxt" ? "npm/framework/nuxt/dist" : "npm/builder/vite/dist",
-      );
+      const source = path.join(root, name === "nuxt" ? "builders/nuxt/dist" : "builders/vite/dist");
       assert.equal(
         fs.existsSync(path.join(source, "index.mjs")),
         true,
@@ -243,7 +240,7 @@ try {
   for (const [filename, digest] of Object.entries(publishedPackages))
     assert.equal(sha256(fs.readFileSync(filename)), digest);
   const candidateFiles = Object.fromEntries(
-    ["npm/framework/nuxt/dist", "npm/builder/vite/dist"]
+    ["builders/nuxt/dist", "builders/vite/dist"]
       .flatMap((dir) => files(path.join(root, dir)))
       .map((filename) => [path.relative(root, filename), sha256(fs.readFileSync(filename))]),
   );

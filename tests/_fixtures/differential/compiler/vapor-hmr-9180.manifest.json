@@ -37,7 +37,7 @@
         "source": "independently authored parent/child HMR expectations plus same-source official Vue VDOM runtime comparison"
       },
       "runtime": {
-        "rustTarget": "crates/vize_atelier_sfc/tests/vapor_hmr.rs",
+        "rustTarget": "compiler/sfc/tests/vapor_hmr.rs",
         "helper": "tests/_fixtures/differential/compiler/vapor-hmr-9180/runtime.ts",
         "lockedVue": "3.6.0-rc.11",
         "reportedVue": "3.6.0-rc.10",

@@ -16,7 +16,7 @@
 use std::sync::Arc;
 
 use tower_lsp::lsp_types::CompletionItem;
-use vize_canon::CorsaBridge;
+use vize_typechecker::CorsaBridge;
 
 use crate::ide::IdeContext;
 use crate::ide::template_expression::{

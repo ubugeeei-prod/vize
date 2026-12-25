@@ -1,21 +1,21 @@
 use serde_json::{Value, json};
 use vize_carton::i18n::{Locale, translator};
-use vize_l0::{
-    Allocator, Span,
-    config::{VueDialect, VueVersion},
-    cstr,
-    diag::{MessageLookup, PartKind, Severity, Stage, Witness},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::{
         ChildrenView, SelectedTemplateComponent, SurfaceParseOptions, check_fidelity, render,
     },
 };
-use vize_patina::{
+use vize_linter::{
     LintResult, Linter, RuleRegistry,
     native::{NativeLintFinding, NativeSyntaxLint, header_facts::NativeHeaderFactError},
     rules::vue::NoTextareaMustache,
+};
+use vize_shared_lib::{
+    Allocator, Span,
+    config::{VueDialect, VueVersion},
+    cstr,
+    diag::{MessageLookup, PartKind, Severity, Stage, Witness},
 };
 
 pub const FILENAME: &str = "native-textarea.vue";
@@ -127,7 +127,7 @@ pub fn collect<'a>(
 }
 fn collect_element<'a>(
     lint: &NativeSyntaxLint<'_, 'a>,
-    element: &vize_l1::markup::ElementView<'_, 'a>,
+    element: &vize_ir_l1::markup::ElementView<'_, 'a>,
     messages: &impl MessageLookup,
     output: &mut Vec<NativeLintFinding>,
 ) -> Result<(), NativeHeaderFactError> {

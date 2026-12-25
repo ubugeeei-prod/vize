@@ -1,8 +1,8 @@
 use super::support::{
     LOCALES, NeverLookup, complete, expected, parity, registered, selected, span, warning,
 };
-use vize_l0::Allocator;
-use vize_patina::native::{NativeLintRefusal, NativeSyntaxLint, NativeVHtmlLintError};
+use vize_linter::native::{NativeLintRefusal, NativeSyntaxLint, NativeVHtmlLintError};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn original_foster_and_valid_table_contexts_refuse_before_lookup() {

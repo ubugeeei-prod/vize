@@ -7,7 +7,7 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// Splice pure insertions into `original` in one forward pass.
 ///
@@ -87,7 +87,7 @@ pub(super) fn splice_replacements(
 mod tests {
     use super::{splice_insertions, splice_replacements};
     use alloc::vec;
-    use vize_l0::String;
+    use vize_shared_lib::String;
 
     #[test]
     fn insertions_prefix_and_suffix_mix_exact() {

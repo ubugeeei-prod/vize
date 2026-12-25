@@ -5,14 +5,15 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
+import { beforeRoleNames, recordedPath } from "../../support/role-move-source.ts";
 
 export const layoutBaseline = "09ff11b5a3440381d4f4558652885ec19520e4f1";
-export const oldBenchPath = "crates/vize_canon/benches/partition_weight.rs";
-export const newBenchPath = "crates/vize_canon/benches/partition_weight/main.rs";
+export const oldBenchPath = "typechecker/typechecker/benches/partition_weight.rs";
+export const newBenchPath = "typechecker/typechecker/benches/partition_weight/main.rs";
 export const conservedPaths = [
-  "crates/vize_canon/benches/partition_weight/baseline.rs",
-  "crates/vize_canon/benches/partition_weight/candidate.rs",
-  "tools/benchmarks/scripts/partition-weight-kernel-control.ts",
+  "typechecker/typechecker/benches/partition_weight/baseline.rs",
+  "typechecker/typechecker/benches/partition_weight/candidate.rs",
+  ".x/benchmarks/scripts/partition-weight-kernel-control.ts",
 ] as const;
 type Bodies = { main: string; children: readonly string[] };
 export function verifyPartitionBenchLayout(before: Bodies, after: Bodies, manifest: string) {
@@ -52,13 +53,28 @@ export function verifyPartitionBenchLayout(before: Bodies, after: Bodies, manife
   };
 }
 export function inspectPartitionBenchLayout() {
+  // The baseline predates the role folders: it keeps every file at its old
+  // place, and the names those folders gave are the only change allowed since.
   const original = (path: string) =>
-    execFileSync("git", ["show", layoutBaseline + ":" + path], { encoding: "utf8" });
-  const actual = (path: string) => readFileSync(path, "utf8");
+    execFileSync("git", ["show", layoutBaseline + ":" + recordedPath(path)], { encoding: "utf8" });
+  const actual = (path: string) =>
+    beforeRoleNames(readFileSync(path, "utf8"))
+      // Longer or shorter names also wrap a call and sort an import differently.
+      .replace(/readFileSync\(\n\s+("[^"]+"),\n\s+("utf8"),\n\s+\)/gu, "readFileSync($1, $2)")
+      .replace(/(?:^use [^\n]+;\n)+/gmu, (uses) =>
+        uses
+          .match(/[^\n]+\n/gu)!
+          .sort()
+          .join(""),
+      );
   assert.equal(existsSync(oldBenchPath), false, "obsolete crate root must disappear");
   const before = { main: original(oldBenchPath), children: conservedPaths.map(original) };
   const after = { main: actual(newBenchPath), children: conservedPaths.map(actual) };
-  const result = verifyPartitionBenchLayout(before, after, actual("crates/vize_canon/Cargo.toml"));
+  const result = verifyPartitionBenchLayout(
+    before,
+    after,
+    actual("typechecker/typechecker/Cargo.toml"),
+  );
   const sha = (body: string) => createHash("sha256").update(body).digest("hex");
   return {
     ...result,

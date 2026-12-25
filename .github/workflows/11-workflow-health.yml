@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/11-workflow-health/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/11-workflow-health/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Workflow health report
 on:
   schedule:
@@ -25,16 +25,16 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /package.json
-            /tools/package.json
-            /tools/ci/commands/workflow-health.ts
-            /tools/support/ci/github-api.ts
-            /tools/support/ci/workflow-health.ts
+            /.x/package.json
+            /.x/ci/commands/workflow-health.ts
+            /.x/support/ci/github-api.ts
+            /.x/support/ci/workflow-health.ts
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: "24"
           package-manager-cache: false
       - name: Report workflow health
-        run: node tools/ci/commands/workflow-health.ts $PUBLISH
+        run: node .x/ci/commands/workflow-health.ts $PUBLISH
         env:
           GH_TOKEN: ${{ github.token }}
           PUBLISH: ${{ github.ref == 'refs/heads/main' && '--publish' || '' }}

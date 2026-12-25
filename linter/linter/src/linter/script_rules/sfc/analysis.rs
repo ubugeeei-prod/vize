@@ -8,8 +8,8 @@ use crate::linter::config::descriptor_may_have_typed_macros;
 use crate::linter::sfc_scripts::ScriptSemantics;
 use crate::linter::{Linter, MacroTypeResolution, ReadDemand, analyze_descriptor_for_lint};
 use crate::rules::script::TemplateSideReads;
-use vize_atelier_sfc::SfcDescriptor;
-use vize_croquis::Croquis;
+use vize_compiler_sfc::SfcDescriptor;
+use vize_semantic::Croquis;
 
 /// Musea `<variant>` markup reads script names in templates of its own.
 fn has_art_variants(descriptor: &SfcDescriptor<'_>) -> bool {

@@ -3,7 +3,7 @@ use crate::l3::{
     LegacyReason, VaporL3BridgeStatus, admit, lower_source_for_vapor, retained::Retained,
 };
 use vize_carton::Allocator;
-use vize_l3::operand::{OperandRole, ValueKind};
+use vize_ir_l3::operand::{OperandRole, ValueKind};
 
 const BRANCHES: &str =
     r#"<div><span v-if="a">A</span><b v-else-if="b">{{ label }}</b><i v-else>C</i></div>"#;
@@ -141,12 +141,13 @@ fn corrupt_control_flow_graphs_are_rejected_instead_of_falling_back() {
     for mutation in 0..5 {
         let mut s3 = lowered_source(&allocator, if mutation < 3 { BRANCHES } else { LOOP });
         let operands = &mut s3.l3ir.operands;
-        let find = |role: OperandRole, text: &str, operands: &[vize_l3::operand::Operand<'_>]| {
-            operands
-                .iter()
-                .position(|operand| operand.role == role && operand.value.text == text)
-                .unwrap()
-        };
+        let find =
+            |role: OperandRole, text: &str, operands: &[vize_ir_l3::operand::Operand<'_>]| {
+                operands
+                    .iter()
+                    .position(|operand| operand.role == role && operand.value.text == text)
+                    .unwrap()
+            };
         match mutation {
             // A branch region is no longer accounted for by a condition.
             0 => {
@@ -175,14 +176,16 @@ fn corrupt_control_flow_graphs_are_rejected_instead_of_falling_back() {
                     .l3ir
                     .ops
                     .iter()
-                    .position(|op| op.kind == vize_l3::op::OpKind::InsertNode && op.span.start == 4)
+                    .position(|op| {
+                        op.kind == vize_ir_l3::op::OpKind::InsertNode && op.span.start == 4
+                    })
                     .unwrap();
                 s3.l3ir.ops[body].effect = None;
-                s3.partition.ops[body].kind = vize_l2_to_l3::PartitionKind::Static;
+                s3.partition.ops[body].kind = vize_ir_l2_to_l3::PartitionKind::Static;
             }
         }
         assert!(
-            vize_l3::verify::verify(&s3.l3ir).is_empty(),
+            vize_ir_l3::verify::verify(&s3.l3ir).is_empty(),
             "mutation {mutation} must pass the generic verifier"
         );
         let status = admit(s3, &Retained::new(&allocator));

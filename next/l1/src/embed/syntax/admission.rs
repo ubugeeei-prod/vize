@@ -41,7 +41,7 @@ mod tests {
         assert!(allows_small_input("(\n/* lead */ (count) // tail\n)"));
         let at_limit = "+".repeat(EMBED_SYNTAX_UNIT_LIMIT);
         assert!(allows_small_input(&at_limit));
-        assert!(!allows_small_input(&vize_l0::cstr!("({at_limit})")));
+        assert!(!allows_small_input(&vize_shared_lib::cstr!("({at_limit})")));
     }
 
     #[test]
@@ -64,11 +64,11 @@ mod tests {
 
     #[test]
     fn never_skips_recursion_candidates_in_comments_strings_or_non_ascii() {
-        assert!(!allows_small_input(&vize_l0::cstr!(
+        assert!(!allows_small_input(&vize_shared_lib::cstr!(
             "/* {} */",
             "if ".repeat(32)
         )));
-        assert!(!allows_small_input(&vize_l0::cstr!(
+        assert!(!allows_small_input(&vize_shared_lib::cstr!(
             "'{}'",
             "new ".repeat(32)
         )));

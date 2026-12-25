@@ -41,7 +41,7 @@ fn every_later_refused_slot_and_profile_stops_before_the_actual_parser_entry() {
         "<template>duplicate</template>",
     ] {
         let measured = hooks::Armed::new(hooks::Fault::None);
-        let source = vize_l0::cstr!("<template>{{{{ value }}}}</template>{suffix}");
+        let source = vize_shared_lib::cstr!("<template>{{{{ value }}}}</template>{suffix}");
         let owner = Vue.observe_vue2_descriptor(&arena, &source, options());
         assert!(owner.selected().is_err());
         assert_eq!(

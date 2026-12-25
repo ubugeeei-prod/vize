@@ -1,6 +1,6 @@
 //! Virtual code generator that transforms SFC into virtual documents.
 //!
-//! Uses arena allocation from vize_l0 for optimal performance.
+//! Uses arena allocation from vize_shared_lib for optimal performance.
 #![expect(
     clippy::disallowed_methods,
     reason = "VirtualDocument fields store std String"
@@ -25,9 +25,9 @@ mod tests_root_template;
 )]
 mod tests_semantic_bindings;
 
-use vize_atelier_sfc::SfcDescriptor;
-use vize_l0::Allocator;
-use vize_l0::cstr;
+use vize_compiler_sfc::SfcDescriptor;
+use vize_shared_lib::Allocator;
+use vize_shared_lib::cstr;
 
 use binding::{template_used_script_bindings, template_used_script_bindings_demand};
 
@@ -127,7 +127,7 @@ impl VirtualCodeGenerator {
             let template_content = template.content.as_ref();
 
             // Parse template with provided allocator
-            let (ast, errors) = vize_armature::parse(allocator, template_content);
+            let (ast, errors) = vize_parser::parse(allocator, template_content);
             template_expressions = extract_expressions(&ast);
             let (document, facts) = checker_document::template_document(
                 descriptor,
@@ -199,7 +199,7 @@ impl VirtualCodeGenerator {
     #[inline]
     pub fn generate_template_only(&mut self, template_content: &str) -> Option<VirtualDocument> {
         let allocator = Allocator::new();
-        let (ast, _) = vize_armature::parse(&allocator, template_content);
+        let (ast, _) = vize_parser::parse(&allocator, template_content);
         Some(checker_document::fragment_document(
             None,
             false,
@@ -216,8 +216,8 @@ pub(crate) fn project_template_fragment(
     script: Option<&str>,
     script_setup: bool,
     script_offset: u32,
-    generic: Option<&vize_canon::virtual_ts::GenericParameters>,
-    root: &vize_relief::RootNode<'_>,
+    generic: Option<&vize_typechecker::virtual_ts::GenericParameters>,
+    root: &vize_ast::RootNode<'_>,
     template_offset: u32,
     uri: String,
 ) -> VirtualDocument {
@@ -240,11 +240,11 @@ pub(crate) fn project_petite_template_fragment(
     script: Option<&str>,
     script_setup: bool,
     script_offset: u32,
-    generic: Option<&vize_canon::virtual_ts::GenericParameters>,
-    root: &vize_relief::RootNode<'_>,
+    generic: Option<&vize_typechecker::virtual_ts::GenericParameters>,
+    root: &vize_ast::RootNode<'_>,
     template_offset: u32,
     uri: String,
-    reuse: vize_croquis::drawer::TemplateSemanticReuse,
+    reuse: vize_semantic::drawer::TemplateSemanticReuse,
 ) -> VirtualDocument {
     checker_document::fragment_document_with_semantic_reuse(
         script,
@@ -266,8 +266,8 @@ pub(crate) fn project_template_fragment_with_occurrences(
     script: Option<&str>,
     script_setup: bool,
     script_offset: u32,
-    generic: Option<&vize_canon::virtual_ts::GenericParameters>,
-    root: &vize_relief::RootNode<'_>,
+    generic: Option<&vize_typechecker::virtual_ts::GenericParameters>,
+    root: &vize_ast::RootNode<'_>,
     template_offset: u32,
     uri: String,
     source: Option<&str>,

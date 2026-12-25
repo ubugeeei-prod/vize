@@ -2,7 +2,7 @@
 
 use oxc_ast::ast::{ObjectExpression, ObjectPropertyKind, PropertyKey, PropertyKind};
 use oxc_span::GetSpan;
-use vize_l0::{Span, Vec};
+use vize_shared_lib::{Span, Vec};
 
 use super::{
     Doc, ExpressionRefusal, MAX_EXPRESSION_DOCUMENT_DEPTH,

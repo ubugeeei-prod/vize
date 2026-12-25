@@ -3,13 +3,13 @@
 extern crate std;
 use crate::native::{ConstructionBody, ConstructionFactory};
 use core::cell::Cell;
-use vize_l0::{Allocator, Span, id::NodeId};
-use vize_l2::{
+use vize_ir_l2::{
     artifact::L2TemplateError,
     expr::JsExpr,
     op::{Attribute, Namespace},
     provenance::ProvenanceRecord,
 };
+use vize_shared_lib::{Allocator, Span, id::NodeId};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Point {
@@ -95,7 +95,7 @@ impl<'a, R: ConstructionFactory<'a>> ConstructionFactory<'a> for Factory<'_, 'a,
         &mut self,
         tag: &'a str,
         namespace: Namespace,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {
@@ -113,7 +113,7 @@ impl<'a, R: ConstructionFactory<'a>> ConstructionFactory<'a> for Factory<'_, 'a,
     fn component<B: ConstructionBody<'a>>(
         &mut self,
         name: &'a str,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {

@@ -5,7 +5,7 @@ pub(super) mod sink;
 use crate::embed::source::{DecodeSegmentKind, prepare_text_value};
 use crate::embed::syntax::{EmbedSyntax, parse_once};
 use crate::embed::{Embed, EmbedSource, Grammar, Lang, Shape};
-use vize_l0::{Allocator, SourceBlock, Span};
+use vize_shared_lib::{Allocator, SourceBlock, Span};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TextBoundary {

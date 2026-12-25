@@ -586,13 +586,13 @@
       },
       "jsoncEntryWholePins": [
         {
-          "path": "crates/vize/src/commands/check/tsconfig_inputs/jsonc.rs",
+          "path": "cli/vize/src/commands/check/tsconfig_inputs/jsonc.rs",
           "bytes": 3194,
           "sha256": "92b5a42fffb4b1c8bba683edc3a4c4eaea6e15d7b59cb54b3acc1b10eb85e32b",
           "wholeBytesExactAcrossH2ActualC6dAndSource2716": true
         },
         {
-          "path": "crates/vize_canon/src/batch/virtual_project/tsconfig_paths.rs",
+          "path": "typechecker/typechecker/src/batch/virtual_project/tsconfig_paths.rs",
           "bytes": 8514,
           "sha256": "5012f4e6011601adf1719feca8af4aa930533cf4a3cb79da67328ba7b661b398",
           "wholeBytesExactAcrossH2ActualC6dAndSource2716": true

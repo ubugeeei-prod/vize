@@ -132,7 +132,7 @@ function fixture(reportChange?: (report: Record<string, unknown>) => void) {
               "--profile",
               "ci-opt",
               "-p",
-              "vize_vitrine",
+              "vize_ffi",
               "--features",
               "napi,legacy",
             ],

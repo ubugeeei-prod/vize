@@ -7,13 +7,13 @@ import { test } from "node:test";
 import {
   baselineConfig,
   resolveBaselineRuntime,
-} from "../../tools/support/compat/fixtures/lint-divergence-baseline.mjs";
+} from "../../.x/support/compat/fixtures/lint-divergence-baseline.mjs";
 
 const root = path.resolve(import.meta.dirname, "../..");
-const directory = path.join(root, "crates/vize_patina/tests/fixtures/this-in-template-reference");
+const directory = path.join(root, "linter/linter/tests/fixtures/this-in-template-reference");
 const corpus = JSON.parse(fs.readFileSync(path.join(directory, "cases.json")));
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
-const requireFromBench = createRequire(path.join(root, "tools/benchmarks/scripts/package.json"));
+const requireFromBench = createRequire(path.join(root, ".x/benchmarks/scripts/package.json"));
 
 function offset(source, line, column) {
   const lines = source.split("\n");

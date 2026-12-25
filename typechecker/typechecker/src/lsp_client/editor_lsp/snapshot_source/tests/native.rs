@@ -47,7 +47,7 @@ fn compiler_kind_packets(expected_version: &str) {
     assert!(version.status.success());
     assert_eq!(
         version.stdout,
-        vize_l0::cstr!("Version {expected_version}\n").as_bytes()
+        vize_shared_lib::cstr!("Version {expected_version}\n").as_bytes()
     );
     assert_eq!(version.stderr, b"");
     // Real dependency lookup remains under the authenticated repository install.
@@ -152,7 +152,8 @@ fn compiler_kind_packets(expected_version: &str) {
             "nativePull":legacy.full_document_diagnostic_report.items});
         std::fs::write(
             capture.join(
-                vize_l0::cstr!("{}.json", path.file_name().unwrap().to_str().unwrap()).as_str(),
+                vize_shared_lib::cstr!("{}.json", path.file_name().unwrap().to_str().unwrap())
+                    .as_str(),
             ),
             serde_json::to_vec_pretty(&evidence).unwrap(),
         )
@@ -194,8 +195,8 @@ fn compiler_kind_packets(expected_version: &str) {
                 "$ComponentFallthroughProps",
                 "$FallthroughKeyWitness",
             ] {
-                let marker = vize_l0::cstr!("type {name}<");
-                let message = vize_l0::cstr!("'{name}' is declared but never used.");
+                let marker = vize_shared_lib::cstr!("type {name}<");
+                let message = vize_shared_lib::cstr!("'{name}' is declared but never used.");
                 expected.push(packet(
                     &marker,
                     5,
@@ -250,7 +251,7 @@ fn stdlib_and_overlay(expected_version: &str) {
     assert!(version.status.success());
     assert_eq!(
         version.stdout,
-        vize_l0::cstr!("Version {expected_version}\n").as_bytes()
+        vize_shared_lib::cstr!("Version {expected_version}\n").as_bytes()
     );
     assert_eq!(version.stderr, b"");
     let package = executable

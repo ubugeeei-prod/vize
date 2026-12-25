@@ -3,7 +3,7 @@
     clippy::string_slice,
     reason = "tests assert by panicking"
 )]
-use vize_glyph::{FormatOptions, FormatResult, format_script, format_sfc};
+use vize_formatter::{FormatOptions, FormatResult, format_script, format_sfc};
 
 fn check_options() -> FormatOptions {
     FormatOptions {

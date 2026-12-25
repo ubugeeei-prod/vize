@@ -6,7 +6,7 @@ use crate::native::template::{
 };
 use crate::{HelpLevel, LintDiagnostic, LintResult, Linter, Severity};
 use vize_carton::i18n::{Locale, t, t_fmt};
-use vize_l0::{String, config::VueVersion};
+use vize_shared_lib::{String, config::VueVersion};
 
 #[cfg(test)]
 mod tests;
@@ -77,8 +77,8 @@ impl<'o, 'a> NativeSfcTemplateLintContext<'o, 'a> {
     /// selected component. No caller range or detached name can mint output.
     ///
     /// ```compile_fail
-    /// use vize_l0::Span;
-    /// use vize_patina::native::sfc::NativeSfcTemplateLintContext;
+    /// use vize_shared_lib::Span;
+    /// use vize_linter::native::sfc::NativeSfcTemplateLintContext;
     /// fn raw(context: &mut NativeSfcTemplateLintContext<'_, '_>) {
     ///     context.error_attribute_name_with_help(Span::new(15, 19), "message", &[], "help");
     /// }

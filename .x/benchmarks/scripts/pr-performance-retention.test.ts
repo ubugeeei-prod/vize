@@ -241,29 +241,26 @@ void test("raw Cargo owner binds independently to the exact committed CLI manife
       const row = readJson(producer);
       if (mutation === "missing-manifest") delete row.manifest_path;
       if (mutation === "foreign-manifest")
-        row.manifest_path = join(f.workspace, "base/crates/vize/Cargo.toml");
+        row.manifest_path = join(f.workspace, "base/cli/vize/Cargo.toml");
       if (mutation === "missing-entrypoint") delete row.target.src_path;
       if (mutation === "foreign-entrypoint")
-        row.target.src_path = join(f.workspace, "base/crates/vize/src/main.rs");
+        row.target.src_path = join(f.workspace, "base/cli/vize/src/main.rs");
       if (mutation === "missing-package") delete row.package_id;
       if (mutation === "foreign-package-path")
-        row.package_id = `path+${pathToFileURL(join(f.workspace, "base/crates/vize")).href}#1.0.0`;
+        row.package_id = `path+${pathToFileURL(join(f.workspace, "base/cli/vize")).href}#1.0.0`;
       if (mutation === "foreign-package-name")
-        row.package_id = `path+${pathToFileURL(join(f.workspace, "head/crates/vize")).href}#foreign@1.0.0`;
+        row.package_id = `path+${pathToFileURL(join(f.workspace, "head/cli/vize")).href}#foreign@1.0.0`;
       if (mutation === "foreign-package-version")
-        row.package_id = `path+${pathToFileURL(join(f.workspace, "head/crates/vize")).href}#9.9.9`;
+        row.package_id = `path+${pathToFileURL(join(f.workspace, "head/cli/vize")).href}#9.9.9`;
       if (mutation === "wrong-target-kind") row.target.kind = ["bin", "lib"];
       if (mutation === "wrong-crate-types") row.target.crate_types = ["lib"];
       if (mutation === "changed-source-manifest")
         write(
-          join(f.workspace, "head/crates/vize/Cargo.toml"),
+          join(f.workspace, "head/cli/vize/Cargo.toml"),
           '[package]\nname = "foreign"\nversion = "1.0.0"\n',
         );
       if (mutation === "changed-source-entrypoint")
-        write(
-          join(f.workspace, "head/crates/vize/src/main.rs"),
-          "// changed committed entrypoint\n",
-        );
+        write(join(f.workspace, "head/cli/vize/src/main.rs"), "// changed committed entrypoint\n");
       writeJson(producer, row);
       // Synchronize every self-reported package claim: only the independent source binding can reject it.
       const receiptPath = join(f.evidence, "build/head.json");

@@ -3,8 +3,8 @@
 use std::io::{IsTerminal, Write};
 use std::time::{Duration, Instant};
 
-use vize_fresco::{TerminalCapabilities, TerminalCapabilityProbe, TerminalProfileOptions};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
+use vize_tui::{TerminalCapabilities, TerminalCapabilityProbe, TerminalProfileOptions};
 
 const STAGES: usize = 4;
 
@@ -177,12 +177,12 @@ mod tests {
     #[test]
     fn terminal_color_styles_the_existing_stage_meaning() {
         let stage = |n: u8, label: &str| {
-            vize_l0::cstr!(
+            vize_shared_lib::cstr!(
                 "  \x1b[90m[{n}/4]\x1b[0m \x1b[1m{label}\x1b[0m\n  \
                  \x1b[32m✓\x1b[0m {label}  \x1b[90m<t>\x1b[0m\n\n"
             )
         };
-        let expected = vize_l0::cstr!(
+        let expected = vize_shared_lib::cstr!(
             "\n  \x1b[1;96mvize ready\x1b[0m\n\n{}{}{}{}  \
              \x1b[1;32m✓\x1b[0m \x1b[1;32mReady\x1b[0m  4 stages completed in <t>\n\n",
             stage(1, "Format"),

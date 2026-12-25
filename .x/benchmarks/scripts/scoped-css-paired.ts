@@ -42,11 +42,11 @@ function lockPackages(file: string): Array<Record<string, string>> {
 function build(side: string, source: string, sourceSha: string) {
   const consumer = join(out, side);
   mkdirSync(consumer);
-  const sourceFile = join(root, "tools/benchmarks/src/scoped_css.rs");
+  const sourceFile = join(root, ".x/benchmarks/src/scoped_css.rs");
   copyFileSync(sourceFile, join(consumer, "main.rs"));
   writeFileSync(
     join(consumer, "Cargo.toml"),
-    `[package]\nname="vize_scoped_css_bench"\nversion="0.0.0"\nedition="2024"\n[workspace]\n[dependencies]\nvize_l0={path=${JSON.stringify(join(source, "davinci/vize_l0"))}}\nvize_atelier_sfc={path=${JSON.stringify(join(source, "crates/vize_atelier_sfc"))}}\nmimalloc="=0.1.52"\n[features]\nallocation-probe=[]\n[[bin]]\nname="scoped-css"\npath="main.rs"\n[profile.release]\nopt-level=3\nlto="fat"\ncodegen-units=1\ndebug=1\npanic="unwind"\n`,
+    `[package]\nname="vize_scoped_css_bench"\nversion="0.0.0"\nedition="2024"\n[workspace]\n[dependencies]\nvize_l0={path=${JSON.stringify(join(source, "shared/shared_lib"))}}\nvize_atelier_sfc={path=${JSON.stringify(join(source, "compiler/sfc"))}}\nmimalloc="=0.1.52"\n[features]\nallocation-probe=[]\n[[bin]]\nname="scoped-css"\npath="main.rs"\n[profile.release]\nopt-level=3\nlto="fat"\ncodegen-units=1\ndebug=1\npanic="unwind"\n`,
   );
   copyFileSync(
     side === "base" ? join(source, "Cargo.lock") : join(out, "base/Cargo.lock"),
@@ -114,8 +114,8 @@ function build(side: string, source: string, sourceSha: string) {
       "1",
     ]),
   );
-  const atelier = metadata.packages.find((p: { name: string }) => p.name === "vize_atelier_sfc");
-  assert.equal(atelier.manifest_path, join(source, "crates/vize_atelier_sfc/Cargo.toml"));
+  const atelier = metadata.packages.find((p: { name: string }) => p.name === "vize_compiler_sfc");
+  assert.equal(atelier.manifest_path, join(source, "compiler/sfc/Cargo.toml"));
   json(join(consumer, "metadata.json"), metadata);
   return {
     source,
@@ -124,10 +124,8 @@ function build(side: string, source: string, sourceSha: string) {
     binaries,
     carrierSha256: hash(readFileSync(sourceFile)),
     lockSha256: hash(readFileSync(join(consumer, "Cargo.lock"))),
-    keyframesSha256: hash(
-      readFileSync(join(source, "crates/vize_atelier_sfc/src/style/keyframes.rs")),
-    ),
-    styleSha256: hash(readFileSync(join(source, "crates/vize_atelier_sfc/src/style.rs"))),
+    keyframesSha256: hash(readFileSync(join(source, "compiler/sfc/src/style/keyframes.rs"))),
+    styleSha256: hash(readFileSync(join(source, "compiler/sfc/src/style.rs"))),
   };
 }
 

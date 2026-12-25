@@ -1,8 +1,11 @@
-import { requiredEnv } from "../../../../tools/ci/lib/scripts/files.ts";
+import { requiredEnv } from "../../../../.x/ci/lib/scripts/files.ts";
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 const git = (...args: string[]) =>
-  execFileSync("git", ["-C", "head", ...args], { encoding: "utf8" }).trim();
+  execFileSync("git", ["-C", "head", ...args], {
+    encoding: "utf8",
+    maxBuffer: 256 * 1024 * 1024,
+  }).trim();
 writeFileSync(
   "performance-observation/source-pair.json",
   JSON.stringify(

@@ -1,7 +1,7 @@
 //! Croquis products as fact groups (Davinci P4-3).
 //!
 //! Each tracker product a consumer reads becomes a fact group on the
-//! [`vize_l0::analysis`] query surface: the tracker code stays the
+//! [`vize_shared_lib::analysis`] query surface: the tracker code stays the
 //! population pass (semantic-engine.md #1), a registered producer turns its
 //! output into a key-sorted [`AnalysisTable`], and a consumer reads the table
 //! through a [`AnalysisView`] scoped to the demand it declared as const data
@@ -30,11 +30,11 @@
 //! # Reading a group
 //!
 //! ```
-//! use vize_croquis::Croquis;
-//! use vize_croquis::facts::{
+//! use vize_semantic::Croquis;
+//! use vize_semantic::facts::{
 //!     BindingsTable, CroquisFacts, Demand, AnalysisConsumer, Analysis, bindings::Bindings,
 //! };
-//! use vize_relief::BindingType;
+//! use vize_ast::BindingType;
 //!
 //! struct CountRefs;
 //! impl AnalysisConsumer for CountRefs {
@@ -82,20 +82,20 @@ pub use access::{
 };
 pub use undefined_refs::UndefinedRefs;
 pub use unused_bindings::{UnusedBindingFact, UnusedBindings};
-pub use vize_l0::analysis::{
+pub use vize_shared_lib::analysis::{
     Analysis, AnalysisConsumer, AnalysisError, AnalysisManager, AnalysisRegistry, AnalysisTable,
     AnalysisView, Demand, ProducerEntry,
 };
 
 /// Compatibility name retained for one minor release; use [`Analysis`].
 #[deprecated(note = "use Analysis; retained for one minor release (#13707)")]
-pub use vize_l0::analysis::Analysis as FactGroup;
+pub use vize_shared_lib::analysis::Analysis as FactGroup;
 /// Compatibility name retained for one minor release; use [`AnalysisConsumer`].
 #[deprecated(note = "use AnalysisConsumer; retained for one minor release (#13707)")]
-pub use vize_l0::analysis::AnalysisConsumer as FactConsumer;
+pub use vize_shared_lib::analysis::AnalysisConsumer as FactConsumer;
 /// Compatibility name retained for one minor release; use [`AnalysisError`].
 #[deprecated(note = "use AnalysisError; retained for one minor release (#13707)")]
-pub use vize_l0::analysis::AnalysisError as FactError;
+pub use vize_shared_lib::analysis::AnalysisError as FactError;
 /// Compatibility name retained for one minor release; use [`AnalysisManager`].
 #[deprecated(note = "use AnalysisManager; retained for one minor release (#13707)")]
 pub type FactManager<'r, A> = AnalysisManager<'r, A>;
@@ -181,7 +181,7 @@ mod tests {
         Reactivity, UndefinedRefs, UnusedBindings,
     };
     use crate::Croquis;
-    use vize_l0::analysis::ids;
+    use vize_shared_lib::analysis::ids;
 
     struct ReadsBindings;
     impl AnalysisConsumer for ReadsBindings {

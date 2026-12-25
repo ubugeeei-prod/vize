@@ -191,7 +191,7 @@ function run(check: boolean): number {
   if (!check) for (const relative of orphans) rmSync(path.join(docsContentRoot, relative));
   if (check && (stale.length > 0 || orphans.length > 0)) {
     process.stderr.write(
-      `reference docs are out of date (run: node npm/ui/scripts/generate-reference-docs.ts)\n${[...stale, ...orphans].map((file) => `  ${file}`).join("\n")}\n`,
+      `reference docs are out of date (run: node ui/ui/scripts/generate-reference-docs.ts)\n${[...stale, ...orphans].map((file) => `  ${file}`).join("\n")}\n`,
     );
     return 1;
   }

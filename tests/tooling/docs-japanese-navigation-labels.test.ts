@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import vm from "node:vm";
-import { renderReferenceDocs } from "../../npm/ui/scripts/generate-reference-docs.ts";
+import { renderReferenceDocs } from "../../ui/ui/scripts/generate-reference-docs.ts";
 
 const root = resolve(import.meta.dirname, "../..");
 const context = vm.createContext({});

@@ -8,7 +8,7 @@ import { resetFixtureDir } from "./test-support/fixture-dir.ts";
 
 const packageDir = path.dirname(fileURLToPath(import.meta.url));
 const workspaceRoot = path.resolve(packageDir, "../../../..");
-const pluginEntry = path.join(workspaceRoot, "npm/linter/oxlint/dist/index.mjs");
+const pluginEntry = path.join(workspaceRoot, "linter/adapters/oxlint/dist/index.mjs");
 const fixtureDir = path.join(
   workspaceRoot,
   "target",

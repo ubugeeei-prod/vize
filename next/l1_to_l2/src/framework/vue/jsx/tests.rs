@@ -4,10 +4,10 @@ use oxc_ast::ast::{Expression, Statement};
 use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
-use vize_l0::Allocator;
-use vize_l0::dialect::JsxSemantics;
-use vize_l2::component::{Exec, RenderScope};
-use vize_l2::op::{BindingOp, DynamicName, Op};
+use vize_ir_l2::component::{Exec, RenderScope};
+use vize_ir_l2::op::{BindingOp, DynamicName, Op};
+use vize_shared_lib::Allocator;
+use vize_shared_lib::dialect::JsxSemantics;
 
 use super::{
     BABEL, BooleanBindings, JsxComponent, JsxDialect, JsxL2Ir, JsxRefusal, JsxRoot, VIZE,
@@ -19,7 +19,7 @@ use super::{
     clippy::panic_in_result_fn,
     reason = "the helper asserts a clean parse and returns the refusal under test"
 )]
-pub(super) fn lower(source: &str, exec: Exec) -> Result<vize_l0::String, JsxRefusal> {
+pub(super) fn lower(source: &str, exec: Exec) -> Result<vize_shared_lib::String, JsxRefusal> {
     let allocator = Allocator::new();
     let parsed = Parser::new(allocator.as_oxc(), source, SourceType::jsx()).parse();
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
@@ -58,7 +58,7 @@ pub(super) fn lower(source: &str, exec: Exec) -> Result<vize_l0::String, JsxRefu
         root,
     )?;
     assert_eq!(def.scope, RenderScope::Lexical);
-    let mut out = vize_l0::String::default();
+    let mut out = vize_shared_lib::String::default();
     write!(out, "ops={} ", def.op_count).unwrap();
     for op in &def.body.root.ops {
         describe(op, &mut out);
@@ -73,7 +73,7 @@ pub(super) fn lower(source: &str, exec: Exec) -> Result<vize_l0::String, JsxRefu
     Ok(out)
 }
 
-fn describe(op: &Op<'_>, out: &mut vize_l0::String) {
+fn describe(op: &Op<'_>, out: &mut vize_shared_lib::String) {
     let (bindings, children) = match op {
         Op::Element(element) => {
             write!(out, "<{}", element.tag).unwrap();
@@ -296,7 +296,7 @@ fn text_cleaning_follows_the_babel_rule() {
 
 /// The rule as first written: each line copied with its tabs as spaces, then
 /// trimmed. `clean_text` must agree with it on every input.
-fn clean_text_by_copy(raw: &str) -> vize_l0::String {
+fn clean_text_by_copy(raw: &str) -> vize_shared_lib::String {
     let lines = || {
         raw.split('\n')
             .map(|line| line.strip_suffix('\r').unwrap_or(line))
@@ -307,7 +307,7 @@ fn clean_text_by_copy(raw: &str) -> vize_l0::String {
         .filter(|(_, line)| line.bytes().any(|b| b != b' ' && b != b'\t'))
         .last()
         .map_or(0, |(index, _)| index);
-    let mut result = vize_l0::String::default();
+    let mut result = vize_shared_lib::String::default();
     for (index, line) in lines() {
         let normalized = line.replace('\t', " ");
         let mut trimmed: &str = &normalized;
@@ -331,7 +331,7 @@ fn clean_text_by_copy(raw: &str) -> vize_l0::String {
 #[test]
 fn text_cleaning_matches_the_copying_rule_on_every_short_input() {
     const ALPHABET: [char; 5] = [' ', '\t', '\n', '\r', 'a'];
-    let mut raw = vize_l0::String::default();
+    let mut raw = vize_shared_lib::String::default();
     for length in 0..=7u32 {
         for mut code in 0..5usize.pow(length) {
             raw.clear();

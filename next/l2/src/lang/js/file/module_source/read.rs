@@ -7,7 +7,7 @@ use super::{
 use crate::file::Namespace;
 use oxc_ast::ast::{ImportOrExportKind, Statement};
 use oxc_span::GetSpan;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 impl<'f, 'p, 'a> OriginalModuleSources<'f, 'p, 'a> {
     /// Visit each actual static source operand once, without allocation/sorting.

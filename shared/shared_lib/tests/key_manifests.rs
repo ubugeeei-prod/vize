@@ -2,8 +2,8 @@
 //!
 //! Every declared input of every cached artifact changes its key; nothing
 //! else does; a manifest that declares a missing or an extra input cannot
-//! key the artifact at all; and `docs/davinci/plan/key-manifests.md` lists
-//! exactly the artifacts and inputs `vize_l0::key::manifest` declares.
+//! key the artifact at all; and `docs/next/plan/key-manifests.md` lists
+//! exactly the artifacts and inputs `vize_shared_lib::key::manifest` declares.
 
 #![expect(
     clippy::expect_used,
@@ -13,20 +13,20 @@
 
 use std::fmt::Write as _;
 
-use vize_l0::String;
-use vize_l0::key::{
+use vize_shared_lib::String;
+use vize_shared_lib::key::{
     AmbientInput, ArtifactKey, CachedArtifact, InputSet, KeyManifest, ManifestError,
     source_block_key,
 };
-use vize_l0::stage::Stage;
+use vize_shared_lib::stage::Stage;
 
-const DOC: &str = include_str!("../../../docs/davinci/plan/key-manifests.md");
+const DOC: &str = include_str!("../../../docs/next/plan/key-manifests.md");
 
 /// A content key of `stage`, or `None` for an artifact keyed by its
 /// manifest alone.
 fn content_key(artifact: CachedArtifact) -> Option<ArtifactKey> {
     let stage = *artifact.content_stages().first()?;
-    let mut sink = vize_l0::key::KeySink::new(stage, 1, 0);
+    let mut sink = vize_shared_lib::key::KeySink::new(stage, 1, 0);
     sink.feed_str("content");
     Some(sink.finish())
 }

@@ -1,14 +1,14 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/03-scoped-css/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/03-scoped-css/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Benchmark - scoped CSS
 on:
   pull_request:
     paths:
-      - crates/vize_atelier_sfc/src/style.rs
-      - crates/vize_atelier_sfc/src/style/**
-      - tools/benchmarks/src/scoped_css.rs
-      - tools/benchmarks/scripts/scoped-css-paired.ts
-      - tools/ci/workflows/03-scoped-css/**
+      - compiler/sfc/src/style.rs
+      - compiler/sfc/src/style/**
+      - .x/benchmarks/src/scoped_css.rs
+      - .x/benchmarks/scripts/scoped-css-paired.ts
+      - .x/ci/workflows/03-scoped-css/**
       - .github/workflows/03-scoped-css.yml
   workflow_dispatch:
     inputs:
@@ -46,9 +46,9 @@ jobs:
         with:
           toolchain: 1.100.0
       - name: Build authentic source consumers and separate allocation observers
-        run: node tools/benchmarks/scripts/scoped-css-paired.ts prepare
+        run: node .x/benchmarks/scripts/scoped-css-paired.ts prepare
       - name: Require equal full outputs, first-call and warm CPU pairs, allocation witnesses
-        run: node tools/benchmarks/scripts/scoped-css-paired.ts measure
+        run: node .x/benchmarks/scripts/scoped-css-paired.ts measure
       - name: Retain every source identity, sample, observer and raw profile
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a

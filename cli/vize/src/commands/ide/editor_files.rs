@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-/// The `editors/<name>` directory of the checkout this binary was built in
+/// The `language_tools/editors/<name>` directory of the checkout this binary was built in
 /// (`<checkout>/target/<profile>/vize`), when there is one.
 ///
 /// Extension sources are located from the binary and never from the current
@@ -8,7 +8,10 @@ use std::path::{Path, PathBuf};
 /// project they happen to run the command in.
 fn checkout_editor_dir(name: &str) -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
-    let dir = exe.parent()?.join("../../editors").join(name);
+    let dir = exe
+        .parent()?
+        .join("../../language_tools/editors")
+        .join(name);
     dir.is_dir().then_some(dir)
 }
 

@@ -7,7 +7,7 @@ import { writeBuildReceipt } from "../differential/build-receipt.ts";
 import {
   packSourceCli,
   restoreSourceCli,
-} from "../../tools/support/compat/github/source-cli-artifact.ts";
+} from "../../.x/support/compat/github/source-cli-artifact.ts";
 import {
   CLI_MEMBERS,
   TRANSPORT_MEMBER,
@@ -15,7 +15,7 @@ import {
   digest,
   runtimeIdentity,
   sourceCliCheckout,
-} from "../../tools/support/compat/github/source-cli-identity.ts";
+} from "../../.x/support/compat/github/source-cli-identity.ts";
 
 // Inert members qualify real Git object and tar custody, not a Rust build.
 void test("real replacement objects refuse a false tuple over original physical source", () => {

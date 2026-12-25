@@ -7,10 +7,10 @@ const areas = ["workflows", "actions", "repository", "scripts", "package-tasks"]
 
 /**
  * Every file the repository generates from Pkl, keyed by its repository-relative target.
- * `source` is the absolute path of its Pkl module, under `tools/config/pkl` or `tools/ci/workflows`.
+ * `source` is the absolute path of its Pkl module, under `.x/config/pkl` or `.x/ci/workflows`.
  */
 export function listPklProducts(root: string): PklProduct[] {
-  const sources = path.join(root, "tools/config/pkl");
+  const sources = path.join(root, ".x/config/pkl");
   const products: PklProduct[] = [];
   for (const area of areas) {
     const directory = path.join(sources, area);
@@ -31,8 +31,8 @@ export function listPklProducts(root: string): PklProduct[] {
       });
     }
   }
-  // Each workflow owns tools/ci/workflows/<file stem>/: workflow.pkl, jobs/ and scripts/.
-  const ciWorkflows = path.join(root, "tools/ci/workflows");
+  // Each workflow owns .x/ci/workflows/<file stem>/: workflow.pkl, jobs/ and scripts/.
+  const ciWorkflows = path.join(root, ".x/ci/workflows");
   for (const workflow of existsSync(ciWorkflows) ? readdirSync(ciWorkflows) : []) {
     const home = path.join(ciWorkflows, workflow);
     products.push({

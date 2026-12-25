@@ -18,7 +18,7 @@ fn official_sdk_reports_error_repair_and_scoped_neighbor_with_the_same_owned_sna
     assert!(output.status.success());
     assert_eq!(
         std::str::from_utf8(&output.stdout).unwrap().trim(),
-        vize_l0::cstr!("Version {version}").as_str()
+        vize_shared_lib::cstr!("Version {version}").as_str()
     );
     let directory = tempfile::tempdir().unwrap();
     let root = directory.path().canonicalize().unwrap();

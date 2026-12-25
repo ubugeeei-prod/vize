@@ -2,8 +2,8 @@
 
 use lightningcss::stylesheet::{ParserOptions, PrinterOptions, StyleSheet};
 use serde::Deserialize;
-use vize_glyph::{FormatOptions, format_sfc, format_style};
-use vize_l0::String;
+use vize_formatter::{FormatOptions, format_sfc, format_style};
+use vize_shared_lib::String;
 
 #[derive(Deserialize)]
 struct Corpus {

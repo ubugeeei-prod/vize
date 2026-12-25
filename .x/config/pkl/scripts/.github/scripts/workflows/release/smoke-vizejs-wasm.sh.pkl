@@ -3,6 +3,6 @@ amends "../../../../../../../ci/lib/ShellScript.pkl"
 interpreter = "bash"
 
 commands {
-  module.command("node", List("tools/commands/release/npm/smoke-wasm-package.ts", "npm/wasm"))
-  module.command("node", List("tools/commands/release/npm/smoke-release-install.ts", "npm/wasm"))
+  module.command("node", List(".x/commands/release/npm/smoke-wasm-package.ts", "ffi/wasm"))
+  module.command("node", List(".x/commands/release/npm/smoke-release-install.ts", "ffi/wasm"))
 }

@@ -17,7 +17,7 @@
 use std::path::Path;
 
 use tempfile::TempDir;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 use super::super::{BatchTypeChecker, relative_path, resolve_test_tsgo_binary};
 use crate::batch::{BatchTypeCheckerOptions, TypeChecker};

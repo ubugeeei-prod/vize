@@ -1,6 +1,6 @@
 #![expect(clippy::disallowed_macros, reason = "fixtures use std strings")]
 use super::generate_virtual_ts;
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 #[test]
 fn define_props_local_interface_extends_binds_inherited_template_props() {
@@ -18,7 +18,7 @@ defineProps<FooProps>();
     let template = r#"<input :required="required" :aria-label="label" />"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);

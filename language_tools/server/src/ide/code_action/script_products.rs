@@ -1,16 +1,16 @@
 //! Script-only code-action reads from the same canonical Vue setup owner.
 use super::{CodeActionService, IdeContext};
 use tower_lsp::lsp_types::{CodeActionOrCommand, Range};
-use vize_l0::Allocator;
-use vize_l1::container::vue::ScriptRole;
-use vize_l1_to_l2::native_file::NativeSfcObservation;
-use vize_l2::{
+use vize_ir_l1::container::vue::ScriptRole;
+use vize_ir_l1_to_l2::native_file::NativeSfcObservation;
+use vize_ir_l2::{
     file::{DeclarationKind, Namespace, ScopeId},
     query::vue::{
         ReactiveSource, SetupBindingKind, VueBinding, VueDemand, VueL2Ir, VueL2IrProducer,
         VueProgramError, VueQueryError,
     },
 };
+use vize_shared_lib::Allocator;
 
 /// A requested original setup owner cannot supply this action family.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

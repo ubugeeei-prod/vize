@@ -3,16 +3,16 @@ import { createHash } from "node:crypto";
 import { beforeStaticListenerSource } from "./static-listener-prop-source.ts";
 import { beforeGenericEventSpecialization } from "./generic-event-specialization-source.ts";
 import { beforeSharedListenerRelationSource } from "./listener-relation-source-transition.ts";
-import { readBeforeProjectionTextBuffer } from "../../../tools/support/compat/content-mapper/projection-text-buffer-transition.ts";
+import { readBeforeProjectionTextBuffer } from "../../../.x/support/compat/content-mapper/projection-text-buffer-transition.ts";
 import {
   beforeDiscriminatedJsxUnion,
   discriminatedJsxUnionAfterSha256,
-} from "../../../tools/support/compat/content-mapper/discriminated-jsx-union-transition.ts";
+} from "../../../.x/support/compat/content-mapper/discriminated-jsx-union-transition.ts";
 import {
   beforeCanonLeftovers,
   beforeStrictExtraKeys,
   strictExtraKeysAfterSha256,
-} from "../../../tools/support/compat/content-mapper/strict-extra-keys-transition.ts";
+} from "../../../.x/support/compat/content-mapper/strict-extra-keys-transition.ts";
 
 interface Routes {
   cheap: string[];

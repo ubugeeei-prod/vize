@@ -1,5 +1,5 @@
-use vize_l0::{Allocator, Span, Vec};
-use vize_l3::op::{L3Ir, OpId};
+use vize_ir_l3::op::{L3Ir, OpId};
+use vize_shared_lib::{Allocator, Span, Vec};
 
 pub mod dump;
 

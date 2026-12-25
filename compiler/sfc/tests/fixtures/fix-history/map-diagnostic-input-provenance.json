@@ -7,7 +7,7 @@
       "fixCommit": "0494c409b07a58c6296cdc2f50739b8e947366f4",
       "authoredWitness": {
         "revision": "0494c409b07a58c6296cdc2f50739b8e947366f4",
-        "path": "crates/vize_atelier_sfc/src/source_map/tests.rs",
+        "path": "compiler/sfc/src/source_map/tests.rs",
         "symbol": "compile_sfc_attaches_a_map_only_when_the_flag_is_on",
         "sourceFileSha256": "5330def8b694a8a5143374a7af9d05d698a54d631a08925f1c69ce944e74f96b"
       },
@@ -19,7 +19,7 @@
       "fixCommit": "7b821f8d0c46c56ab48d0a954def515a9219838e",
       "authoredWitness": {
         "revision": "7b821f8d0c46c56ab48d0a954def515a9219838e",
-        "path": "crates/vize_atelier_sfc/src/compile/tests.rs",
+        "path": "compiler/sfc/src/compile/tests.rs",
         "symbol": "test_props_destructure_default_type_mismatch_errors",
         "sourceFileSha256": "0fb055c24641b75ac4634cd84eb0924cd1d55b179af1637ec6d8fb4362724de6"
       },

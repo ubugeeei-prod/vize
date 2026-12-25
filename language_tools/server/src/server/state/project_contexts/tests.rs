@@ -1,7 +1,7 @@
 //! Package isolation, precedence, cache reuse, and watcher generations.
 use super::*;
 use tower_lsp::lsp_types::{FileChangeType, FileEvent};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 pub(super) fn fixture() -> (tempfile::TempDir, Arc<ServerState>, Url, Url) {
     let fixture = crate::test_support::tempdir().unwrap();

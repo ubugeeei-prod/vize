@@ -1,15 +1,15 @@
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::Span;
-use vize_l2::op::{BindingOp, Region, SlotContentOp};
+use vize_ir_l2::op::{BindingOp, Region, SlotContentOp};
+use vize_shared_lib::Span;
 
 use super::is_slot_template;
 use crate::targets::dom::artifact::create_slots_walk::{advance_after_op, slot_content};
 use crate::targets::dom::artifact::js::{escape_js_string, is_valid_js_identifier};
 use crate::targets::dom::artifact::prefix::Site;
 use crate::targets::dom::artifact::{EmitCx, EmitError, UnsupportedReason as Reason};
-use vize_l2::analysis::slot_facts::{SlotCarrier, SlotName, SlotParams};
-use vize_l2::scope::ScopeOrigin;
-use vize_l2::walk::PageWalk;
+use vize_ir_l2::analysis::slot_facts::{SlotCarrier, SlotName, SlotParams};
+use vize_ir_l2::scope::ScopeOrigin;
+use vize_ir_l2::walk::PageWalk;
 
 pub(super) fn emit_slot_key<L: DomLinks>(cx: &mut EmitCx<'_, L>, name: &SlotName) {
     match name {
@@ -69,7 +69,7 @@ pub(super) fn emit_linked_slot_key<L: DomLinks>(
         }
         SlotName::Dynamic { text } => {
             let span = match content.and_then(|content| content.name.as_ref()) {
-                Some(vize_l2::op::DynamicName::Dynamic(expr)) => expr.span(),
+                Some(vize_ir_l2::op::DynamicName::Dynamic(expr)) => expr.span(),
                 _ => crate::targets::dom::artifact::links::UNAUTHORED,
             };
             cx.buf.push("[");
@@ -153,7 +153,7 @@ fn slot_unit(
     start_walk: &PageWalk,
     children: &Region<'_>,
     carrier: SlotCarrier,
-    component_span: vize_l0::Span,
+    component_span: vize_shared_lib::Span,
 ) -> Option<u32> {
     match carrier {
         SlotCarrier::Component => Some(component_span.start),
@@ -162,7 +162,7 @@ fn slot_unit(
             for op in children.ops.iter() {
                 let op_id = walk.mint();
                 if op_id == id
-                    && let vize_l2::op::Op::Element(element) = op
+                    && let vize_ir_l2::op::Op::Element(element) = op
                 {
                     return Some(element.span.start);
                 }
@@ -177,13 +177,13 @@ fn slot_unit(
 fn template_slot_content<'a>(
     start_walk: &PageWalk,
     children: &'a Region<'a>,
-    id: Option<vize_l0::id::NodeId>,
+    id: Option<vize_shared_lib::id::NodeId>,
 ) -> Option<&'a SlotContentOp<'a>> {
     let mut walk = start_walk.clone();
     for op in children.ops.iter() {
         let op_id = walk.mint();
         if op_id == id
-            && let vize_l2::op::Op::Element(element) = op
+            && let vize_ir_l2::op::Op::Element(element) = op
             && is_slot_template(element)
         {
             return slot_content(element);

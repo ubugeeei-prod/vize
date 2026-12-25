@@ -1,7 +1,7 @@
 use super::{NativeVueError, OriginalProgramError};
 use crate::CorsaBridgeConfig;
 use std::path::{Path, PathBuf};
-use vize_l4::targets::ts::SourceKind;
+use vize_compiler_emitter::targets::ts::SourceKind;
 
 #[derive(Clone)]
 pub(super) struct Bounds {

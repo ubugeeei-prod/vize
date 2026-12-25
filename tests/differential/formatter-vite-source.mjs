@@ -4,19 +4,19 @@ import { stripTypeScriptTypes } from "node:module";
 import { originalViteSourceFamily } from "./formatter-vite-source-family.mjs";
 
 export const originalViteSources = {
-  "npm/builder/vite/src/vite-plus/import-sorting.test.ts":
+  "builders/vite/src/vite-plus/import-sorting.test.ts":
     "02b2910051683dca5108a47a622db63dc086f5a0a9b599b20ab33e043473832c",
-  "npm/builder/vite/src/vite-plus/config.test.ts":
+  "builders/vite/src/vite-plus/config.test.ts":
     "82570d354aa7cfb9300bca05be49e7bd451694beea019b635cac1ccb7c8056a4",
-  "crates/vize_glyph/tests/fixtures/sort-imports/UserCard.vue":
+  "formatter/formatter/tests/fixtures/sort-imports/UserCard.vue":
     "ae86278aa0a0b247d9e027b703699f02cf370ea37da9dd96368adf3ff334b106",
 };
 
 // These immutable sources own inputs, not configuration/output oracles.
 export function originalViteInputs(root) {
   const files = originalViteSourceFamily(root);
-  const fixture = files["crates/vize_glyph/tests/fixtures/sort-imports/UserCard.vue"];
-  const raw = stripTypeScriptTypes(files["npm/builder/vite/src/vite-plus/import-sorting.test.ts"], {
+  const fixture = files["formatter/formatter/tests/fixtures/sort-imports/UserCard.vue"];
+  const raw = stripTypeScriptTypes(files["builders/vite/src/vite-plus/import-sorting.test.ts"], {
     mode: "strip",
   });
   const start = raw.indexOf("const controls");
@@ -47,7 +47,7 @@ export function originalViteInputs(root) {
       ),
     ),
   );
-  const config = stripTypeScriptTypes(files["npm/builder/vite/src/vite-plus/config.test.ts"], {
+  const config = stripTypeScriptTypes(files["builders/vite/src/vite-plus/config.test.ts"], {
     mode: "strip",
   });
   const title = config.indexOf(

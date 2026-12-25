@@ -1,5 +1,5 @@
-use vize_armature::patterns::{MatchPattern, PatternKind, PatternProperty, PatternRest};
-use vize_l0::cstr;
+use vize_parser::patterns::{MatchPattern, PatternKind, PatternProperty, PatternRest};
+use vize_shared_lib::cstr;
 
 use super::Selector;
 

@@ -2,7 +2,7 @@
 
 use crate::script::{BatchDependencyNames, ScriptCompileContext, SharedDependencyPaths};
 use crate::types::{SfcDescriptor, SfcError};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::dependency_products::{DependencyCapture, DependencyProducts};
 use super::is_ts_lang;

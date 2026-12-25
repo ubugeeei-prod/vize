@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const script = path.join(root, "tools/support/compat/fixtures/fixture-fetch.ts");
+const script = path.join(root, ".x/support/compat/fixtures/fixture-fetch.ts");
 
 export function writeJson(filePath: string, value: unknown): void {
   mkdirSync(path.dirname(filePath), { recursive: true });

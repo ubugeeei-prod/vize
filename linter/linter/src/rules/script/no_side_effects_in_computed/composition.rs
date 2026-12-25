@@ -14,7 +14,7 @@ use oxc_ast_visit::{
 use oxc_semantic::{Scoping, SemanticBuilderReturn};
 use oxc_span::Span;
 use oxc_syntax::symbol::SymbolId;
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum VueBinding {

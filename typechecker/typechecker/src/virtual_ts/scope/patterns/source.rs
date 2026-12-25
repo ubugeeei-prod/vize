@@ -1,6 +1,6 @@
 use std::ops::Range;
-use vize_armature::patterns::attribute_source_offset;
 use vize_carton::{String, cstr};
+use vize_parser::patterns::attribute_source_offset;
 
 use super::PatternContext;
 use crate::virtual_ts::expressions::{

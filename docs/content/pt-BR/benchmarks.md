@@ -19,7 +19,7 @@ Compilado a partir do commit registrado. A versão informada pela própria compi
 
 **Medição:** 2026-12-24T04:23:48.540Z · **Ambiente:** `blacksmith-32vcpu-ubuntu-2404` (32 CPU, x64) · **Medições / aquecimentos:** 5 / 1.
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [Commit do código](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON bruto](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [Commit do código](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON bruto](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/tool-benchmark-latest.json)
 
 Compilação, lint e formatação usam as configurações registradas de uma thread. O lint compara a API ESLint Vue recommended ao CLI Vize ecosystem, com as exclusões de regras registradas; regras e limites de inicialização diferem. Builds mantêm a configuração medida: o Vite pré-compila toda a entrada em um lote, em vez dos blocos padrão. O snapshot completo preserva as medições paralelas e todas as configurações. A compilação portável usa um loop sequencial de uma thread para ambas as ferramentas.
 
@@ -89,11 +89,11 @@ tsc 7: `Version 7.1.2` · bun: `1.5.0` · tsrs: `Version 7.1.2 (tsrs 7.1.0, micr
 
 **Medição:** 2026-12-07T04:47:44.234Z · **Ambiente:** `blacksmith-32vcpu-ubuntu-2404` (32 CPU, x64) · **Medições / aquecimentos:** 3 / 1.
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47751565763) · [Commit do código](https://github.com/ubugeeei-prod/vize/commit/65fe556597cd4335c6e915e5daa1b80f52632edf) · [JSON bruto](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-linux.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47751565763) · [Commit do código](https://github.com/ubugeeei-prod/vize/commit/65fe556597cd4335c6e915e5daa1b80f52632edf) · [JSON bruto](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/portable-public-linux.json)
 
 **Versões exatas dos pacotes:** `@vizejs/native@0.857.0` · `@vizejs/vite-plugin@0.857.0` · `@vitejs/plugin-vue@6.0.10` · `vite@8.0.0` · `vue@3.5.46` · `typescript@6.0.3`.
 
-[Lockfile npm](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-linux/package-lock.json) · SHA-256: `7793e1277fcfe5da4617b0b14f68a2955ddd88182080766d7b9eb1ac73d4af54`
+[Lockfile npm](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/portable-public-linux/package-lock.json) · SHA-256: `7793e1277fcfe5da4617b0b14f68a2955ddd88182080766d7b9eb1ac73d4af54`
 
 | Tarefa                                                             | Arquivos | Ferramenta existente   | Existente | Vize    | Comparação       |
 | ------------------------------------------------------------------ | -------- | ---------------------- | --------- | ------- | ---------------- |
@@ -111,11 +111,11 @@ tsc 7: `Version 7.1.2` · bun: `1.5.0` · tsrs: `Version 7.1.2 (tsrs 7.1.0, micr
 
 **Medição:** 2026-12-07T04:48:17.612Z · **Ambiente:** `blacksmith-12vcpu-macos-15` (12 CPU, arm64) · **Medições / aquecimentos:** 3 / 1.
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47751565763) · [Commit do código](https://github.com/ubugeeei-prod/vize/commit/65fe556597cd4335c6e915e5daa1b80f52632edf) · [JSON bruto](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-darwin.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47751565763) · [Commit do código](https://github.com/ubugeeei-prod/vize/commit/65fe556597cd4335c6e915e5daa1b80f52632edf) · [JSON bruto](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/portable-public-darwin.json)
 
 **Versões exatas dos pacotes:** `@vizejs/native@0.857.0` · `@vizejs/vite-plugin@0.857.0` · `@vitejs/plugin-vue@6.0.10` · `vite@8.0.0` · `vue@3.5.46` · `typescript@6.0.3`.
 
-[Lockfile npm](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-darwin/package-lock.json) · SHA-256: `7793e1277fcfe5da4617b0b14f68a2955ddd88182080766d7b9eb1ac73d4af54`
+[Lockfile npm](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/portable-public-darwin/package-lock.json) · SHA-256: `7793e1277fcfe5da4617b0b14f68a2955ddd88182080766d7b9eb1ac73d4af54`
 
 | Tarefa                                                             | Arquivos | Ferramenta existente   | Existente | Vize    | Comparação       |
 | ------------------------------------------------------------------ | -------- | ---------------------- | --------- | ------- | ---------------- |
@@ -133,11 +133,11 @@ tsc 7: `Version 7.1.2` · bun: `1.5.0` · tsrs: `Version 7.1.2 (tsrs 7.1.0, micr
 
 **Medição:** 2026-12-07T04:48:55.514Z · **Ambiente:** `blacksmith-32vcpu-windows-2025` (32 CPU, x64) · **Medições / aquecimentos:** 3 / 1.
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47751565763) · [Commit do código](https://github.com/ubugeeei-prod/vize/commit/65fe556597cd4335c6e915e5daa1b80f52632edf) · [JSON bruto](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-win32.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47751565763) · [Commit do código](https://github.com/ubugeeei-prod/vize/commit/65fe556597cd4335c6e915e5daa1b80f52632edf) · [JSON bruto](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/portable-public-win32.json)
 
 **Versões exatas dos pacotes:** `@vizejs/native@0.857.0` · `@vizejs/vite-plugin@0.857.0` · `@vitejs/plugin-vue@6.0.10` · `vite@8.0.0` · `vue@3.5.46` · `typescript@6.0.3`.
 
-[Lockfile npm](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-win32/package-lock.json) · SHA-256: `7793e1277fcfe5da4617b0b14f68a2955ddd88182080766d7b9eb1ac73d4af54`
+[Lockfile npm](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/portable-public-win32/package-lock.json) · SHA-256: `7793e1277fcfe5da4617b0b14f68a2955ddd88182080766d7b9eb1ac73d4af54`
 
 | Tarefa                                                             | Arquivos | Ferramenta existente   | Existente | Vize    | Comparação       |
 | ------------------------------------------------------------------ | -------- | ---------------------- | --------- | ------- | ---------------- |

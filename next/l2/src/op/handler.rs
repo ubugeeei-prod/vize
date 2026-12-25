@@ -1,13 +1,13 @@
 //! Event positions distinguish expressions from original File-owned bodies.
 
 use crate::expr::{ExprRef, ForeignExpr, JsExpr, OpaqueExpr, VueFilterExpr};
-use vize_l0::id::NodeId;
+use vize_shared_lib::id::NodeId;
 
 /// An actual attached event node, meaningful only beside its owning File.
 /// Numeric IDs cannot establish body ownership or native admission.
 /// ```compile_fail
-/// use vize_l2::op::HandlerId;
-/// use vize_l0::id::NodeId;
+/// use vize_ir_l2::op::HandlerId;
+/// use vize_shared_lib::id::NodeId;
 /// let _ = HandlerId(NodeId::FIRST);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

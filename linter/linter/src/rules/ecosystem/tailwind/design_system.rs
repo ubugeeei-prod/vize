@@ -7,7 +7,7 @@
 //! process and dropped when the entry file changes. When Tailwind cannot be
 //! loaded, the rules skip their checks and the first caller reports why.
 
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
 
 /// What Tailwind knows about one class.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

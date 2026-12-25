@@ -1,13 +1,13 @@
 #![cfg(feature = "application-analysis")]
 #![expect(clippy::unwrap_used, reason = "tests assert by panicking")]
 
-use vize_croquis_cf::{
-    CrossFileAnalyzer, CrossFileDiagnostic, CrossFileDiagnosticKind, CrossFileOptions,
-    CrossFileResult, DiagnosticSeverity, FileId,
-};
 use vize_doctor::{
     DoctorCategory, FindingConfidence, FindingImpact, FindingSeverity, FixSafety,
     application_analysis::{findings_from_application_graph, report_from_application_graph},
+};
+use vize_semantic_project::{
+    CrossFileAnalyzer, CrossFileDiagnostic, CrossFileDiagnosticKind, CrossFileOptions,
+    CrossFileResult, DiagnosticSeverity, FileId,
 };
 
 fn analyzer_with_files() -> (CrossFileAnalyzer, FileId, FileId) {

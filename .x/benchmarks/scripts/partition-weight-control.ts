@@ -8,9 +8,10 @@ import { pathToFileURL } from "node:url";
 
 export const partitionControlSource = "b6127a994f7e2a75eb2c89de44d54cf8a0f17fcd";
 export const partitionControlBlob = "a6b8c5aeef0865336ec13d75214c0e6c8232e0ef";
+/** Where the pinned commit, which predates the role folders, keeps the planner. */
 export const partitionSourcePath = "crates/vize_canon/src/batch/executor/cli/partition.rs";
 export const partitionControlPath =
-  "crates/vize_canon/src/batch/executor/cli/partition/weight_work/baseline.rs";
+  "typechecker/typechecker/src/batch/executor/cli/partition/weight_work/baseline.rs";
 function replaceOne(body: string, needle: string, value: string) {
   assert.equal(body.split(needle).length, 2, "every permitted test hook must occur exactly once");
   return body.replace(needle, value);

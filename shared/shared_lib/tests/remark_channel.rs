@@ -15,14 +15,14 @@
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
-use vize_l0::pass::observer::{
+use vize_shared_lib::pass::observer::{
     Pair, PassEvent, PassObserver, RecordedArg, RecordedRemark, RemarkArgValue,
 };
-use vize_l0::pass::{
+use vize_shared_lib::pass::{
     BudgetObserver, Fusability, NoObserver, PassDesc, PassKind, Pipeline, Preserved, Remark,
     RemarkArg, RemarkCollector, RemarkCounter, RemarkKind, RemarkSink, run_pipeline_remarked,
 };
-use vize_l0::{Span, String, cstr};
+use vize_shared_lib::{Span, String, cstr};
 
 const HOIST: PassDesc = PassDesc::new(
     "hoist",

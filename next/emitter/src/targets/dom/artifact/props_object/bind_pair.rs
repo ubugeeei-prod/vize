@@ -1,7 +1,7 @@
 //! Static attribute and `ui.bind` pair emission inside a props object.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l2::op::{Attribute, BindOp};
+use vize_ir_l2::op::{Attribute, BindOp};
 
 use super::super::props_bind::{self, StaticBindKeyCasing};
 use super::super::{EmitCx, EmitError, props_value, style};

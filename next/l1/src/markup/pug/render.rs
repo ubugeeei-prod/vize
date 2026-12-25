@@ -86,7 +86,7 @@ impl<'a> Visitor<'_, 'a> {
 
     fn nodes(&mut self, nodes: &[PugNode<'a>]) {
         for node in nodes {
-            vize_l0::ensure_sufficient_stack(|| self.node(node));
+            vize_shared_lib::ensure_sufficient_stack(|| self.node(node));
         }
     }
 

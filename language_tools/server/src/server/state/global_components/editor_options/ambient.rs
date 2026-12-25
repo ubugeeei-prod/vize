@@ -10,8 +10,8 @@ use std::{
     path::{Path, PathBuf},
     sync::Arc,
 };
-use vize_canon::virtual_ts::VirtualTsOptions;
-use vize_l0::{FxHashMap, SmallVec};
+use vize_shared_lib::{FxHashMap, SmallVec};
+use vize_typechecker::virtual_ts::VirtualTsOptions;
 
 type DeclarationInputs = SmallVec<[(PathBuf, Arc<String>); 4]>;
 
@@ -33,7 +33,7 @@ impl ServerState {
             if !is_declaration_file(path) {
                 continue;
             }
-            let path = vize_l0::path::physical_path(path);
+            let path = vize_shared_lib::path::physical_path(path);
             if path
                 .strip_prefix(root)
                 .is_ok_and(|relative| relative.iter().all(|part| !is_excluded_directory(part)))

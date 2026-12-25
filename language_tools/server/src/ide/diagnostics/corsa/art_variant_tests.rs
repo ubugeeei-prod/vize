@@ -3,7 +3,7 @@
 #![expect(clippy::string_slice, reason = "tests assert by panicking")]
 
 use tower_lsp::lsp_types::Url;
-use vize_canon::virtual_ts::VirtualTsOptions;
+use vize_typechecker::virtual_ts::VirtualTsOptions;
 
 use super::super::{DiagnosticService, VirtualTsResult};
 use super::virtual_ts_art::art_variant_virtual_name;

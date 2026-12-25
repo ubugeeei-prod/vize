@@ -16,7 +16,7 @@ pub(super) use ambient::AmbientProjection;
 pub(super) use ambient::relocatable_line as relocatable_ambient_line;
 
 use vize_carton::{CompactString, FxHashMap, FxHashSet};
-use vize_croquis::{Croquis, ScopeKind, TypeExport};
+use vize_semantic::{Croquis, ScopeKind, TypeExport};
 
 use super::generics::HoistedGenericAliases;
 use super::script_module::{NamespaceHoistPlan, ScriptModulePlan};
@@ -206,7 +206,7 @@ fn is_identifier_char(character: char) -> bool {
 #[cfg(test)]
 mod tests {
     use super::ScriptBlockScopes;
-    use vize_croquis::{Croquis, NonScriptSetupScopeData, TypeExport, TypeExportKind};
+    use vize_semantic::{Croquis, NonScriptSetupScopeData, TypeExport, TypeExportKind};
 
     /// A merged script exactly as `analyze_scripts` builds it: the classic
     /// block's bytes, a separator newline, then the setup block's bytes.

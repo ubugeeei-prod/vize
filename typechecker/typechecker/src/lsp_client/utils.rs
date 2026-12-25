@@ -2,7 +2,7 @@ use super::LspDiagnostic;
 use lsp_types::Diagnostic;
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::Value;
-use vize_l0::{FxHashMap, String, cstr};
+use vize_shared_lib::{FxHashMap, String, cstr};
 
 pub(super) fn value_to_json<T>(value: T) -> Result<Value, String>
 where
@@ -149,7 +149,7 @@ where
 mod tests {
     use super::remap_json_uris;
     use serde_json::json;
-    use vize_l0::{FxHashMap, String};
+    use vize_shared_lib::{FxHashMap, String};
 
     #[test]
     fn converging_workspace_edit_keys_keep_every_edit_in_each_original_order() {

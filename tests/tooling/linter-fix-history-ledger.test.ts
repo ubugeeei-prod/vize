@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import {
   CONFIG_COHORT,
   configCohortRow,
-} from "../../tools/commands/fixtures/linter-config-history-case.ts";
+} from "../../.x/commands/fixtures/linter-config-history-case.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const read = (file: string) => fs.readFileSync(path.join(root, file), "utf8");
@@ -14,7 +14,7 @@ const read = (file: string) => fs.readFileSync(path.join(root, file), "utf8");
 // #6881: every title-fix commit of the pinned Patina inventory is either pinned
 // by complete current oracles or reviewed as having no lint behavior.
 void test("every linter fix-history ledger row resolves to registered oracles", () => {
-  const [header, ...rows] = read("docs/davinci/plan/linter-fix-history.tsv")
+  const [header, ...rows] = read("docs/next/plan/linter-fix-history.tsv")
     .split("\n")
     .filter(Boolean)
     .map((line) => line.split("\t"));

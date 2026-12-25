@@ -3,7 +3,7 @@
   "id": "lsp/fix-history/folding-styl-line-comments-12328",
   "provenance": {
     "fixCommit": "383a94d4be8f026af8769cab46c9538dff54a043",
-    "witnessPath": "crates/vize_maestro/src/server/document_structure/folding/tests.rs",
+    "witnessPath": "language_tools/server/src/server/document_structure/folding/tests.rs",
     "witnessTest": "stylus_spellings_skip_braces_in_line_comments",
     "inputOrigin": "exact styl source bytes from the fix's folding regression test",
     "contractOrigin": "line regions from the fix's folding regression test; `// }` stays a comment for the styl spelling"

@@ -139,7 +139,7 @@ fn registered_client_watcher_reloads_imported_vite_policy_through_the_protocol()
 #[test]
 fn watched_reference_failures_keep_dispatch_and_native_environment_of_each_full_key() {
     use tower_lsp::lsp_types::DidChangeWatchedFilesParams;
-    use vize_l0::config::VueVersion;
+    use vize_shared_lib::config::VueVersion;
 
     let directory = tempfile::tempdir().unwrap();
     let root = directory.path().canonicalize().unwrap();

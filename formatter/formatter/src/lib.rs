@@ -1,4 +1,4 @@
-//! # vize_glyph
+//! # vize_formatter
 //!
 //! Glyph - The beautiful letterforms for Vize.
 //! High-performance formatter for Vue.js Single File Components.
@@ -11,12 +11,12 @@
 //! **Glyph** (/ɡlɪf/) refers to the visual representation of a character -
 //! the elegant form that gives meaning to written symbols. In typography and
 //! calligraphy, glyphs are carefully crafted to be both beautiful and legible.
-//! `vize_glyph` shapes Vue SFC code into its most readable and consistent form.
+//! `vize_formatter` shapes Vue SFC code into its most readable and consistent form.
 //!
 //! ## Performance
 //!
 //! This crate is designed for maximum performance:
-//! - Arena allocation via `vize_l0::Allocator` for minimal heap allocations
+//! - Arena allocation via `vize_shared_lib::Allocator` for minimal heap allocations
 //! - Zero-copy parsing where possible
 //! - SIMD-accelerated string operations via `memchr`
 //! - Efficient buffer management with pre-allocated capacity
@@ -24,7 +24,7 @@
 //! ## Example
 //!
 //! ```rust
-//! use vize_glyph::{format_sfc, FormatOptions};
+//! use vize_formatter::{format_sfc, FormatOptions};
 //!
 //! let source = r#"
 //! <script setup>
@@ -69,8 +69,8 @@ pub use formatter::*;
 pub use json::{format_json_source as format_json, format_jsonc_source as format_jsonc};
 pub use options::*;
 pub use tsrx::format_tsrx;
-pub use vize_l0::Allocator;
-use vize_l0::String;
+pub use vize_shared_lib::Allocator;
+use vize_shared_lib::String;
 pub use vue_version::*;
 
 /// Format a Vue SFC source string

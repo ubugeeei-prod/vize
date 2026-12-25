@@ -24,9 +24,9 @@ const workflow = parse(
   ),
 ) as Workflow;
 const sources = [
-  "tools/commands/fixtures/lint-divergence-report.ts",
-  "tools/support/fixtures/lint_reference_coverage.ts",
-  "tools/support/fixtures/lint_divergence/selection.ts",
+  ".x/commands/fixtures/lint-divergence-report.ts",
+  ".x/support/fixtures/lint_reference_coverage.ts",
+  ".x/support/fixtures/lint_divergence/selection.ts",
   "tests/tooling/_helpers/lint-report-rust-parity.ts",
   "tests/tooling/_helpers/lint-report-schema.ts",
   "tests/tooling/support/lint-report-parity.ts",
@@ -43,13 +43,13 @@ const sources = [
   "docs/content/ja/rules/all.md",
   "docs/content/fr/rules/html.md",
   "docs/content/zh-CN/rules/reference/vue-valid-v-on.md",
-  "crates/vize_patina/src/rule.rs",
-  "crates/vize_patina/src/rule/happy_path.rs",
-  "crates/vize_patina/src/rules/opinionated/html.rs",
-  "crates/vize_patina/src/preset.rs",
-  "crates/vize_patina/src/preset/snapshots/vize_patina__preset__tests__lint_preset_rule_membership.snap",
-  "crates/vize_patina/src/linter/script_rules/registry.rs",
-  "crates/vize_patina/src/linter/script_rules/registry/rules.rs",
+  "linter/linter/src/rule.rs",
+  "linter/linter/src/rule/happy_path.rs",
+  "linter/linter/src/rules/opinionated/html.rs",
+  "linter/linter/src/preset.rs",
+  "linter/linter/src/preset/snapshots/vize_linter__preset__tests__lint_preset_rule_membership.snap",
+  "linter/linter/src/linter/script_rules/registry.rs",
+  "linter/linter/src/linter/script_rules/registry/rules.rs",
   "tests/_fixtures/lint-preset-default-warnings/source-retention-successors.json",
 ];
 function requireSourceTriggers(paths: string[]) {
@@ -147,7 +147,7 @@ test("native preset documentation earns its whole law without dropping earlier c
   for (const omitted of [
     name,
     "docs/scripts/generate-patina-rules-page.ts",
-    "crates/vize_patina/src/preset/snapshots/vize_patina__preset__tests__lint_preset_rule_membership.snap",
+    "linter/linter/src/preset/snapshots/vize_linter__preset__tests__lint_preset_rule_membership.snap",
   ])
     assert.throws(
       () =>

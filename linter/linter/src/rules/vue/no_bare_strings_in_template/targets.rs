@@ -2,7 +2,7 @@
 //! checks, following eslint-plugin-vue's `attributes` and `directives` options.
 
 use regex::Regex;
-use vize_l0::{FxHashMap, String, cstr};
+use vize_shared_lib::{FxHashMap, String, cstr};
 
 use crate::markup::{MarkupBinding, MarkupBindingKind};
 use crate::rules::name_patterns::compile_pattern;

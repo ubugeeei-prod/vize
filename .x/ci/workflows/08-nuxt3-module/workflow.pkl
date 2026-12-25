@@ -8,57 +8,57 @@ on {
     branches = List("main")
     paths = new Listing {
       ".github/workflows/08-nuxt3-module.yml"
-      "tools/ci/workflows/08-nuxt3-module/scripts/**"
-      "npm/framework/nuxt/**"
-      "npm/framework/nuxt-lint-config/**"
-      "npm/linter/oxlint/**"
-      "npm/builder/vite/**"
-      "tools/support/compat/nuxt/fixtures/nuxt3-module-build/**"
-      "tools/support/compat/nuxt/nuxt3-module-build.ts"
-      "tools/support/compat/nuxt/fixtures/nuxt-component-modes/**"
-      "tools/support/compat/nuxt/nuxt-component-modes*"
-      "tools/support/compat/nuxt/fixtures/nuxt-environment-api-generate/**"
-      "tools/support/compat/nuxt/nuxt-environment-api-generate.ts"
-      "tools/support/compat/nuxt/environment-api-browser.ts"
-      "tools/support/compat/nuxt/manifest-observer/nuxt.config.ts"
+      ".x/ci/workflows/08-nuxt3-module/scripts/**"
+      "builders/nuxt/**"
+      "linter/adapters/nuxt-lint-config/**"
+      "linter/adapters/oxlint/**"
+      "builders/vite/**"
+      ".x/support/compat/nuxt/fixtures/nuxt3-module-build/**"
+      ".x/support/compat/nuxt/nuxt3-module-build.ts"
+      ".x/support/compat/nuxt/fixtures/nuxt-component-modes/**"
+      ".x/support/compat/nuxt/nuxt-component-modes*"
+      ".x/support/compat/nuxt/fixtures/nuxt-environment-api-generate/**"
+      ".x/support/compat/nuxt/nuxt-environment-api-generate.ts"
+      ".x/support/compat/nuxt/environment-api-browser.ts"
+      ".x/support/compat/nuxt/manifest-observer/nuxt.config.ts"
       "tests/tooling/nuxt-environment-runtime.test.ts"
-      "tools/support/compat/nuxt/fixtures/nuxt5-runtime-build/**"
-      "tools/support/compat/nuxt/nuxt5-runtime-build.ts"
-      "tools/support/compat/nuxt/fixtures/nuxt-sfc-module-id/**"
-      "tools/support/compat/nuxt/fixtures/live-edits/**"
-      "tools/support/compat/nuxt/live-edits-*"
-      "tools/support/compat/nuxt/nuxt-sfc-module-id.ts"
-      "tools/support/node-runtime-identity.cjs"
+      ".x/support/compat/nuxt/fixtures/nuxt5-runtime-build/**"
+      ".x/support/compat/nuxt/nuxt5-runtime-build.ts"
+      ".x/support/compat/nuxt/fixtures/nuxt-sfc-module-id/**"
+      ".x/support/compat/nuxt/fixtures/live-edits/**"
+      ".x/support/compat/nuxt/live-edits-*"
+      ".x/support/compat/nuxt/nuxt-sfc-module-id.ts"
+      ".x/support/node-runtime-identity.cjs"
       "tests/tooling/nuxt5-runtime.test.ts"
-      "tools/support/compat/nuxt/fixtures/nuxt5-dev-runtime/**"
-      "tools/support/compat/nuxt/nuxt5-dev-runtime-build.ts"
-      "tools/support/compat/nuxt/development-response.ts"
-      "tools/support/compat/nuxt/development-processes.ts"
-      "tools/support/compat/nuxt/host-types.ts"
-      "tools/support/json-value.ts"
+      ".x/support/compat/nuxt/fixtures/nuxt5-dev-runtime/**"
+      ".x/support/compat/nuxt/nuxt5-dev-runtime-build.ts"
+      ".x/support/compat/nuxt/development-response.ts"
+      ".x/support/compat/nuxt/development-processes.ts"
+      ".x/support/compat/nuxt/host-types.ts"
+      ".x/support/json-value.ts"
       "tests/tooling/nuxt5-dev-runtime.test.ts"
-      "tools/support/compat/nuxt/source-binding*"
-      "tools/support/compat/nuxt/prefetch-manifest-*"
-      "tools/support/compat/nuxt/lint-config-*"
-      "tools/support/compat/nuxt/compiler-defaults-*"
-      "tools/support/compat/nuxt/javascript-workspace-*"
+      ".x/support/compat/nuxt/source-binding*"
+      ".x/support/compat/nuxt/prefetch-manifest-*"
+      ".x/support/compat/nuxt/lint-config-*"
+      ".x/support/compat/nuxt/compiler-defaults-*"
+      ".x/support/compat/nuxt/javascript-workspace-*"
       "tests/_fixtures/differential/compat/javascript-workspace-products/**"
       "tests/tooling/support/lsp/javascript-workspace.ts"
-      "tools/support/compat/nuxt/relative-glob-*"
-      "tools/support/compat/nuxt/fixtures/vite-relative-glob/**"
+      ".x/support/compat/nuxt/relative-glob-*"
+      ".x/support/compat/nuxt/fixtures/vite-relative-glob/**"
       "tests/_fixtures/differential/compiler/vite-relative-glob/**"
       "tests/tooling/vite-relative-glob.test.ts"
       "tests/_fixtures/differential/compiler/nuxt-compiler-defaults/**"
       "tests/tooling/nuxt-compiler-defaults.test.mjs"
       "tests/_fixtures/differential/linter/nuxt-oxlint-config-root/**"
       "tests/tooling/nuxt-oxlint-config-root.test.mjs"
-      "tools/support/compat/nuxt/fixtures/nuxt-prefetch-manifest/**"
+      ".x/support/compat/nuxt/fixtures/nuxt-prefetch-manifest/**"
       "tests/_fixtures/differential/compiler/nuxt-prefetch-manifest/**"
       "tests/tooling/nuxt-prefetch-manifest.test.ts"
       "tests/tooling/nuxt-source-binding.test.mjs"
       "tests/tooling/vue-config-nuxt-host-context.test.ts"
       "tests/_fixtures/differential/config/nuxt-elk-host-options/**"
-      "npm/native/**"
+      "ffi/node/**"
       for (sources in layout.rustSources) {
         sources
       }
@@ -88,7 +88,7 @@ jobs {
     // near 15 minutes; retain time for proof upload and sticky-disk cleanup.
     `timeout-minutes` = 20
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/08-nuxt3-module/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/08-nuxt3-module/scripts"
     }
     steps = new Listing {
       ci.use(ci.checkout)
@@ -110,30 +110,30 @@ jobs {
         }
       }
       ci.use("./.github/actions/setup-rust-script")
-      ci.command("Build and capture the actual source native compiler", "vp run --no-cache --filter './npm/native' build:debug")
+      ci.command("Build and capture the actual source native compiler", "vp run --no-cache --filter './ffi/node' build:debug")
       new Dynamic {
         name = "Build the candidate Vite adapter"
-        `working-directory` = "npm/builder/vite"
+        `working-directory` = "builders/vite"
         run = "vp pack"
       }
       new Dynamic {
         name = "Build the candidate Nuxt lint preset"
-        `working-directory` = "npm/framework/nuxt-lint-config"
+        `working-directory` = "linter/adapters/nuxt-lint-config"
         run = "vp pack"
       }
       new Dynamic {
         name = "Build the candidate Oxlint bridge"
-        `working-directory` = "npm/linter/oxlint"
+        `working-directory` = "linter/adapters/oxlint"
         run = "vp pack"
       }
       new Dynamic {
         name = "Build the candidate Nuxt integration"
-        `working-directory` = "npm/framework/nuxt"
+        `working-directory` = "builders/nuxt"
         run = "vp pack"
       }
       new Dynamic {
         name = "Verify inherited compiler option precedence"
-        run = "vp env exec node --test npm/framework/nuxt/src/compiler-defaults.test.ts"
+        run = "vp env exec node --test builders/nuxt/src/compiler-defaults.test.ts"
       }
       new Dynamic {
         name = "Verify complete Nuxt host filter projection and strict native boundaries"
@@ -141,7 +141,7 @@ jobs {
       }
       new Dynamic {
         name = "Install the pinned Nuxt 3 reproduction"
-        `working-directory` = "tools/support/compat/nuxt/fixtures/nuxt3-module-build"
+        `working-directory` = ".x/support/compat/nuxt/fixtures/nuxt3-module-build"
         run = "npm ci --no-audit --no-fund"
       }
       ci.use("./.github/actions/setup-ubuntu-archive")
@@ -158,7 +158,7 @@ jobs {
       }
       new Dynamic {
         name = "Verify candidate build and SSR routes"
-        run = #"vp env exec node tools/support/compat/nuxt/nuxt3-module-build.ts "$RUNNER_TEMP/nuxt3-module-proof""#
+        run = #"vp env exec node .x/support/compat/nuxt/nuxt3-module-build.ts "$RUNNER_TEMP/nuxt3-module-proof""#
       }
       // Source-bound Nuxt 3 SSR, hydration and navigation remain on every
       // affected PR. The complete historical and multi-host campaign runs
@@ -172,7 +172,7 @@ jobs {
       new Dynamic {
         name = "Verify original SPA manifest and physical prefetch with the source compiler"
         `if` = "${{ github.event_name != 'pull_request' }}"
-        run = #"vp env exec node tools/support/compat/nuxt/prefetch-manifest-build.mjs "$RUNNER_TEMP/nuxt-prefetch-proof""#
+        run = #"vp env exec node .x/support/compat/nuxt/prefetch-manifest-build.mjs "$RUNNER_TEMP/nuxt-prefetch-proof""#
       }
       new Dynamic {
         name = "Verify original Nuxt lint configuration with the source linter"
@@ -187,7 +187,7 @@ jobs {
       new Dynamic {
         name = "Install the unchanged reported Vite 8.2.2 dependency cohort"
         `if` = "${{ github.event_name != 'pull_request' }}"
-        `working-directory` = "tools/support/compat/nuxt/fixtures/vite-relative-glob"
+        `working-directory` = ".x/support/compat/nuxt/fixtures/vite-relative-glob"
         run = "npm ci --no-audit --no-fund"
       }
       new Dynamic {
@@ -220,12 +220,12 @@ jobs {
       }
       new Dynamic {
         name = "Install the pinned Nuxt component-mode reproduction"
-        `working-directory` = "tools/support/compat/nuxt/fixtures/nuxt-component-modes"
+        `working-directory` = ".x/support/compat/nuxt/fixtures/nuxt-component-modes"
         run = "npm ci --no-audit --no-fund"
       }
       new Dynamic {
         name = "Verify server component selection in development and production"
-        run = #"node tools/support/compat/nuxt/nuxt-component-modes.ts "$RUNNER_TEMP/nuxt-component-modes-proof""#
+        run = #"node .x/support/compat/nuxt/nuxt-component-modes.ts "$RUNNER_TEMP/nuxt-component-modes-proof""#
       }
       new Dynamic {
         name = "Verify client-only generate through the Vite Environment API"
@@ -242,7 +242,7 @@ jobs {
       // The peer declaration and Nitro dev compatibility remain separate #11795 gates.
       new Dynamic {
         name = "Install the frozen Nuxt 5 production reproduction"
-        `working-directory` = "tools/support/compat/nuxt/fixtures/nuxt5-runtime-build"
+        `working-directory` = ".x/support/compat/nuxt/fixtures/nuxt5-runtime-build"
         shell = "bash"
         run = ci.workflowScript("install-the-frozen-nuxt-5-production-reproduction.sh")
       }
@@ -256,7 +256,7 @@ jobs {
       }
       new Dynamic {
         name = "Verify Nuxt names and head rewrites of compiled SFCs"
-        run = #"node tools/support/compat/nuxt/nuxt-sfc-module-id.ts "$RUNNER_TEMP/nuxt-sfc-module-id-proof""#
+        run = #"node .x/support/compat/nuxt/nuxt-sfc-module-id.ts "$RUNNER_TEMP/nuxt-sfc-module-id-proof""#
       }
       new Dynamic {
         name = "Verify Nitro plugin ownership and frozen development inputs"
@@ -264,7 +264,7 @@ jobs {
       }
       new Dynamic {
         name = "Install the frozen Nuxt 5 development reproduction"
-        `working-directory` = "tools/support/compat/nuxt/fixtures/nuxt5-dev-runtime"
+        `working-directory` = ".x/support/compat/nuxt/fixtures/nuxt5-dev-runtime"
         shell = "bash"
         run = ci.workflowScript("install-the-frozen-nuxt-5-development-reproduction.sh")
       }
@@ -279,7 +279,7 @@ jobs {
       new Dynamic {
         name = "Install the pinned Vapor and Vite+ live-edit consumers"
         `if` = "${{ github.event_name != 'pull_request' }}"
-        `working-directory` = "tools/support/compat/nuxt/fixtures/live-edits"
+        `working-directory` = ".x/support/compat/nuxt/fixtures/live-edits"
         run = "npm ci --no-audit --no-fund"
       }
       // Nuxt 3, 4 and 5, Nuxt with Vapor routes and Vite+ run at the same time.

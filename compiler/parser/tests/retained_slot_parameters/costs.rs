@@ -3,8 +3,8 @@
 use core::mem::{align_of, needs_drop, size_of, size_of_val};
 use davinci_harness::alloc::{measure_returning, stats};
 use oxc_span::SourceType;
-use vize_l0::Allocator;
-use vize_relief::{RetainedJsAst, RetainedJsAstKind, SimpleExpressionNode};
+use vize_ast::{RetainedJsAst, RetainedJsAstKind, SimpleExpressionNode};
+use vize_shared_lib::Allocator;
 
 pub(super) fn check() {
     assert!(!needs_drop::<RetainedJsAstKind<'static>>());

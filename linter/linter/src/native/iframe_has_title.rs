@@ -1,10 +1,10 @@
 //! Original-header `a11y/iframe-has-title`, with native L1 entity decoding.
 
-use vize_l0::diag::{Advisory, Diagnostic, DiagnosticPart, MessageLookup, PartKind, Stage};
-use vize_l1::markup::{
+use vize_ir_l1::markup::{
     ElementView,
     entity::{EntityContext, decode_one},
 };
+use vize_shared_lib::diag::{Advisory, Diagnostic, DiagnosticPart, MessageLookup, PartKind, Stage};
 
 use super::{IFRAME_HAS_TITLE_RULE, NativeLintFinding, NativeLintRefusal, header};
 

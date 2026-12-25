@@ -96,7 +96,7 @@ pub fn type_check_napi(
     options: Option<TypeCheckOptionsNapi>,
 ) -> Result<TypeCheckResultNapi> {
     let opts = options.unwrap_or_default();
-    let filename: vize_l0::CompactString =
+    let filename: vize_shared_lib::CompactString =
         opts.filename.as_deref().unwrap_or("anonymous.vue").into();
 
     let mut check_opts = TypeCheckOptions::new(filename);
@@ -279,13 +279,13 @@ pub fn generate_declaration_napi(
     source: String,
     options: Option<DeclarationOptionsNapi>,
 ) -> Result<DeclarationResultNapi> {
-    use vize_atelier_sfc::{
+    use vize_compiler_sfc::{
         SfcDescriptor, SfcParseOptions,
         croquis::{SfcCroquisOptions, analyze_sfc_descriptor},
         parse_sfc,
     };
-    use vize_croquis::Croquis;
-    use vize_croquis::declaration_ts::{
+    use vize_semantic::Croquis;
+    use vize_semantic::declaration_ts::{
         generate_declaration_ts, generate_declaration_ts_with_split_scripts,
     };
 
@@ -473,7 +473,7 @@ pub fn type_check_batch_napi(
             Err(_) => return,
         };
 
-        let filename: vize_l0::CompactString = path
+        let filename: vize_shared_lib::CompactString = path
             .file_name()
             .and_then(|n| n.to_str())
             .unwrap_or("anonymous.vue")

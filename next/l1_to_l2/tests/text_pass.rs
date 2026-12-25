@@ -11,14 +11,14 @@
 
 use crate::support;
 
-use vize_l0::id::NodeId;
-use vize_l0::{Allocator, Span, String};
-use vize_l1::markup::parse;
-use vize_l1_to_l2::lower::{TextPart, rebuild_source};
-use vize_l1_to_l2::lower_preserving_comments;
-use vize_l2::analysis::text_facts::TextParts;
-use vize_l2::dump::{Expr as DumpExpr, Op as DumpOp};
-use vize_l2::expr::ExprRef;
+use vize_ir_l1::markup::parse;
+use vize_ir_l1_to_l2::lower::{TextPart, rebuild_source};
+use vize_ir_l1_to_l2::lower_preserving_comments;
+use vize_ir_l2::analysis::text_facts::TextParts;
+use vize_ir_l2::dump::{Expr as DumpExpr, Op as DumpOp};
+use vize_ir_l2::expr::ExprRef;
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::{Allocator, Span, String};
 
 use support::{assert_transformed_sound, with_transformed};
 
@@ -52,7 +52,7 @@ fn a_mixed_run_merges_into_one_compound_with_recorded_parts() {
         assert_eq!(
             compound.expression,
             DumpExpr::Opaque {
-                reason: vize_l2::expr::OpaqueReason::Compound,
+                reason: vize_ir_l2::expr::OpaqueReason::Compound,
                 source: "Hi {{ name }}! You have {{ n }} new mails.".into(),
                 span: Span::new(3, 46),
             }
@@ -104,7 +104,7 @@ fn a_mixed_run_merges_into_one_compound_with_recorded_parts() {
             lowered.artifact.texts.sorted_entries(),
             vec![(
                 id(1),
-                &vize_l1_to_l2::lower::TextParts {
+                &vize_ir_l1_to_l2::lower::TextParts {
                     parts: expected.clone()
                 }
             )]
@@ -159,12 +159,12 @@ fn a_mixed_run_merges_into_one_compound_with_recorded_parts() {
 fn lint_lowering_retains_consumed_expressions() {
     let source = "<p>Hi {{ name }}! You have {{ n }} new mails.</p>";
     let allocator = Allocator::new();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, source);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, source);
     let lowered = lower_preserving_comments(&allocator, &tree, &errors);
 
     let [
-        vize_l2::expr::ExprRef::Js(name),
-        vize_l2::expr::ExprRef::Js(count),
+        vize_ir_l2::expr::ExprRef::Js(name),
+        vize_ir_l2::expr::ExprRef::Js(count),
     ] = lowered.consumed_expressions.as_slice()
     else {
         panic!(
@@ -209,7 +209,7 @@ fn a_dropped_comment_is_not_a_run_boundary() {
     // child without a contiguity check, so the run arrives at condensing
     // as `ab {{ x }}` — measured against `@vue/compiler-dom` 3.5.41 and
     // 3.6.0-beta.10, which both emit `"ab " + _toDisplayString(x)`.
-    // `vize_atelier_dom/tests/dropped_comment_text_runs.rs` pins the
+    // `vize_compiler_vdom/tests/dropped_comment_text_runs.rs` pins the
     // compiled form; this pins the op the lowering mints.
     let source = "<p>a<!--c-->b {{ x }}</p>";
     with_transformed(source, |lowered, folio, _, _| {
@@ -257,9 +257,9 @@ fn whitespace_condenses_by_the_armature_rules() {
             .ops
             .iter()
             .map(|op| match op {
-                DumpOp::Element(element) => vize_l0::cstr!("el:{}", element.tag),
-                DumpOp::Text(text) => vize_l0::cstr!("text:{:?}", text.content.as_str()),
-                other => vize_l0::cstr!("{other:?}"),
+                DumpOp::Element(element) => vize_shared_lib::cstr!("el:{}", element.tag),
+                DumpOp::Text(text) => vize_shared_lib::cstr!("text:{:?}", text.content.as_str()),
+                other => vize_shared_lib::cstr!("{other:?}"),
             })
             .collect();
         assert_eq!(

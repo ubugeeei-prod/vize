@@ -4,7 +4,7 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::{Expression, StringLiteral};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 use crate::ast_hooks::{self, Next, Node};
 

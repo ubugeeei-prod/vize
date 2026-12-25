@@ -1,3 +1,4 @@
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -13,7 +14,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 
 void test("public API docs have one exact finite inverse", () => {
   for (const name of publicApiDocSourcePaths) {
-    const live = fs.readFileSync(path.join(root, name));
+    const live = fs.readFileSync(recordedSource(name));
     inversePatinaPublicApiDocs(name, live);
     for (const changed of [
       live.subarray(0, live.length - 1),

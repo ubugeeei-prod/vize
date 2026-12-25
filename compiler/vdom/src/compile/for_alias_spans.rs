@@ -27,7 +27,7 @@ fn locate_for_aliases(root: &mut RootNode<'_>, source: &str) {
 }
 
 fn locate_in(children: &mut [TemplateChildNode<'_>], source: &str) {
-    vize_l0::ensure_sufficient_stack(|| locate_children(children, source));
+    vize_shared_lib::ensure_sufficient_stack(|| locate_children(children, source));
 }
 
 fn locate_children(children: &mut [TemplateChildNode<'_>], source: &str) {
@@ -70,7 +70,7 @@ mod tests {
     fn aliases_are_located_at_the_bytes_they_were_parsed_from() {
         let source =
             r#"<ul><li v-for="(item, key, i) in xs"><b v-for="n in item">{{ n }}</b></li></ul>"#;
-        let allocator = vize_l0::Allocator::new();
+        let allocator = vize_shared_lib::Allocator::new();
         let (mut root, errors) = vize_atelier_core::parser::parse(&allocator, source);
         assert!(errors.is_empty());
         vize_atelier_core::lane::transform(&allocator, &mut root, Default::default(), None);

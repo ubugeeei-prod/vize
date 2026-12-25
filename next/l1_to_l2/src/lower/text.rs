@@ -6,11 +6,11 @@
 //!
 //! The legacy lane runs both halves *outside* its transform directory:
 //! whitespace condensing at **parse time**
-//! (`crates/vize_armature/src/parser/whitespace.rs`, driven by the
+//! (`compiler/parser/src/parser/whitespace.rs`, driven by the
 //! shipped `is_pre_tag`) and text/interpolation merging at **codegen
-//! time** (`crates/vize_atelier_core/src/codegen/children.rs`, the
+//! time** (`compiler/legacy/atelier_core/src/codegen/children.rs`, the
 //! consecutive-run grouping); the old step file
-//! (`crates/vize_atelier_core/src/steps/text.rs`) is exported but never
+//! (`compiler/legacy/atelier_core/src/steps/text.rs`) is exported but never
 //! called by the shipped pipeline. The L2 port pulls both into the L1→L2 conversion,
 //! for one decisive reason: **comments**. Both computations read comment
 //! positions, and comments exist only in L1 unless the DOM
@@ -42,7 +42,7 @@
 //! and against this workspace's own legacy lane, it does not: that
 //! reading emitted `"a" + "b"` for `a<!--c-->b` and, worse,
 //! `"a " + " b"` for `a <!--c--> b`, which renders one space too many.
-//! `vize_atelier_dom/tests/dropped_comment_text_runs.rs` is the pin.
+//! `vize_compiler_vdom/tests/dropped_comment_text_runs.rs` is the pin.
 //! P2-5b's record
 //! independently requires it: the position-classified opaque reasons —
 //! [`OpaqueReason::Compound`] included — "are assignable only by the
@@ -58,7 +58,7 @@
 //! removed; condensed to one space otherwise; interior runs of
 //! the Vue alphabet `[ \t\n\f\r]` in mixed text collapsed to one space.
 //! Exemptions follow the shipped DOM configuration: `<pre>` subtrees
-//! (`is_pre_tag`, `crates/vize_atelier_dom/src/compile/stage_options.rs`).
+//! (`is_pre_tag`, `compiler/vdom/src/compile/stage_options.rs`).
 //!
 //! # Merging, and the first `Compound` producer
 //!
@@ -69,7 +69,7 @@
 //! and a mixed run to one `ui.interpolation` whose expression is
 //! [`OpaqueReason::Compound`] — the escape class P2-5b reserved, gaining
 //! its first producer here. The **pessimal laws apply from the first
-//! byte** (`vize_l2::expr::opaque`): a compound is never constant,
+//! byte** (`vize_ir_l2::expr::opaque`): a compound is never constant,
 //! equal to nothing, and emittable only byte-verbatim-or-refusal — so
 //! the rebuilt [`OpaqueExpr::source`] is a *display* form, and DOM
 //! realization (P2-11) compiles from the recorded parts instead
@@ -80,9 +80,9 @@
 //! or any source gap: runs extend only over span-contiguous children, so
 //! the merged span is the authored bytes exactly.
 //!
-//! [`OpaqueExpr::source`]: vize_l2::expr::OpaqueExpr::source
+//! [`OpaqueExpr::source`]: vize_ir_l2::expr::OpaqueExpr::source
 
-use vize_l2::op::Op;
+use vize_ir_l2::op::Op;
 
 mod branch_gap;
 mod condense;
@@ -96,7 +96,7 @@ pub(crate) use condense::suppresses_condense;
 pub(crate) use lane::{Lane, TextWhitespace, block_offset, block_span};
 pub use lane::{RunShape, TextLane, TextRun, TextSource};
 pub(crate) use run::lower_text_run;
-pub use vize_l2::analysis::text_facts::{TextPart, TextParts, rebuild_source};
+pub use vize_ir_l2::analysis::text_facts::{TextPart, TextParts, rebuild_source};
 
 #[cfg(debug_assertions)]
 pub(crate) fn debug_assert_text_family_gaps(ops: &[Op<'_>]) {

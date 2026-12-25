@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use std::{path::Path, sync::mpsc};
 use tower_lsp::lsp_types::NumberOrString;
 use tracing_subscriber::{Layer, layer::SubscriberExt};
-use vize_l0::{String as CompactString, cstr};
+use vize_shared_lib::{String as CompactString, cstr};
 
 const RULE: &str = "vue/v-bind-style";
 const CORPUS: &str = include_str!(concat!(
@@ -33,7 +33,7 @@ fn original_fixed() -> &'static str {
 }
 
 fn configure(server: &MaestroServer, root: &Path, configuration: Value) {
-    let source = vize_l0::cstr!("export default {{ vue: {configuration} }};\n");
+    let source = vize_shared_lib::cstr!("export default {{ vue: {configuration} }};\n");
     std::fs::write(root.join("vite.config.mjs"), source.as_bytes()).unwrap();
     server.state.load_format_config(root);
 }
@@ -226,11 +226,11 @@ fn every_handler_logs_the_conflict_returns_null_and_keeps_authored_bytes() {
     configure(server, root, policy(Some(false)));
     let result = requests(server, &uri);
     assert!(result.iter().all(Option::is_some));
-    let options = vize_glyph::FormatOptions {
+    let options = vize_formatter::FormatOptions {
         normalize_directive_shorthands: false,
         ..Default::default()
     };
-    let formatted = vize_glyph::format_sfc(source, &options).unwrap().code;
+    let formatted = vize_formatter::format_sfc(source, &options).unwrap().code;
     let full = result[0].as_ref().unwrap();
     assert_eq!(full.len(), 1);
     assert_eq!(full[0].new_text, formatted.as_str());

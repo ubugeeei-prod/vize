@@ -64,7 +64,7 @@ impl AsyncWrite for Output {
 }
 pub(super) fn frame(value: &Value) -> Vec<u8> {
     let bytes = serde_json::to_vec(value).unwrap();
-    let header = vize_l0::cstr!("Content-Length: {}\r\n\r\n", bytes.len());
+    let header = vize_shared_lib::cstr!("Content-Length: {}\r\n\r\n", bytes.len());
     [header.as_bytes(), bytes.as_slice()].concat()
 }
 pub(super) fn frames(bytes: &[u8]) -> Vec<Value> {

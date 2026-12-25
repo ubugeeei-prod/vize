@@ -19,7 +19,7 @@ const onClose = () => undefined
   <MyChild :label="second" @select="onSelect" @close="onClose" />
 </div>"#;
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, template);
+    let (root, errors) = vize_parser::parse(&allocator, template);
     assert!(errors.is_empty(), "{errors:?}");
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -115,13 +115,13 @@ fn shared_aliases_follow_actual_model_and_spread_reads() {
                     "<div><{tag} {attributes}></{end_tag}><{tag} {attributes}></{end_tag}></div>"
                 );
                 let allocator = vize_carton::Allocator::new();
-                let (root, errors) = vize_armature::parse(&allocator, template.as_str());
+                let (root, errors) = vize_parser::parse(&allocator, template.as_str());
                 assert!(errors.is_empty(), "{errors:?}");
                 let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
                 analyzer.analyze_script_setup(script);
                 analyzer.analyze_template(&root);
                 let summary = analyzer.finish();
-                let usages = vize_croquis::facts::component_usage_list(&summary);
+                let usages = vize_semantic::facts::component_usage_list(&summary);
                 assert_eq!(usages.len(), 2);
                 assert_eq!(usages[0].name, usages[1].name);
                 let name = crate::virtual_ts::helpers::to_safe_identifier_fragment(
@@ -460,7 +460,7 @@ pub(super) fn generated(
     hoist: bool,
 ) -> crate::virtual_ts::types::VirtualTsOutput {
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, template);
+    let (root, errors) = vize_parser::parse(&allocator, template);
     assert!(errors.is_empty(), "{errors:?}");
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);

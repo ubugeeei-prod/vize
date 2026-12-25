@@ -14,13 +14,13 @@ unknown-input fallback; the protected merge queue still runs every full suite.
 ## Actual consumers and the accidental broad selection
 
 The only runtime reader of the ledger is
-[`more-guides-coverage.ts`](../../../docs/scripts/more-guides-coverage.ts).
+[`more-guides-coverage.ts`](../../scripts/more-guides-coverage.ts).
 Its complete local import closure is that reader and the authored Node
-[`sitemap.js`](../../../docs/theme/i18n/sitemap.js). The existing
+[`sitemap.js`](../../theme/i18n/sitemap.js). The existing
 [`docs-more-guides.test.ts`](../../../tests/tooling/docs-more-guides.test.ts)
 checks the entire English and Japanese audit, unchanged revised routes,
 explicit native captures, and reading order. The existing
-[`verify-more-guides-render.ts`](../../../docs/scripts/verify-more-guides-render.ts)
+[`verify-more-guides-render.ts`](../../scripts/verify-more-guides-render.ts)
 selects browser routes in the full
 [`Docs build`](../../../.github/workflows/build-docs.yml), which still builds
 the native package and Vite plugin before rendering. This classification

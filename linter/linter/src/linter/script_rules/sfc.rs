@@ -13,8 +13,8 @@ use crate::rules::script::{
     EmitsModuleScript, NoDupeKeys, NoDupeKeysModuleScript, NoDuplicateAttrInheritance,
     ReturnInEmitsValidator, ScriptLintResult, SfcScriptContext,
 };
-use vize_atelier_sfc::SfcDescriptor;
-use vize_l0::profile;
+use vize_compiler_sfc::SfcDescriptor;
+use vize_shared_lib::profile;
 
 mod analysis;
 
@@ -60,7 +60,7 @@ pub(crate) fn append_builtin_script_diagnostics_with_template_context<'a>(
         })
         .map(|(artifact, offset)| {
             let references = if template_context::template_may_reference(linter, artifact) {
-                vize_croquis::drawer::collect_lint_template_references(artifact.lint_template())
+                vize_semantic::drawer::collect_lint_template_references(artifact.lint_template())
             } else {
                 Default::default()
             };
@@ -241,7 +241,7 @@ pub(crate) fn append_builtin_script_diagnostics_with_template_context<'a>(
         .and_then(|_| scripts.parses().script());
     let needs_component_bindings = template_references.as_ref().is_some_and(|(references, _)| {
         references.references().iter().any(|reference| {
-            reference.owner == vize_croquis::drawer::TemplateReferenceOwner::ComponentContext
+            reference.owner == vize_semantic::drawer::TemplateReferenceOwner::ComponentContext
                 && matches!(reference.name.as_str(), "$listeners" | "$scopedSlots")
         })
     });
@@ -418,14 +418,14 @@ pub(crate) fn append_builtin_script_diagnostics_with_template_context<'a>(
 }
 mod registered_sfc;
 
-fn is_typescript_block(block: Option<&vize_atelier_sfc::SfcScriptBlock<'_>>) -> bool {
+fn is_typescript_block(block: Option<&vize_compiler_sfc::SfcScriptBlock<'_>>) -> bool {
     matches!(
         block.and_then(|block| block.lang.as_deref()),
         Some("ts" | "tsx" | "typescript")
     )
 }
 
-fn is_typescript_jsx_block(block: Option<&vize_atelier_sfc::SfcScriptBlock<'_>>) -> bool {
+fn is_typescript_jsx_block(block: Option<&vize_compiler_sfc::SfcScriptBlock<'_>>) -> bool {
     matches!(block.and_then(|block| block.lang.as_deref()), Some("tsx"))
 }
 

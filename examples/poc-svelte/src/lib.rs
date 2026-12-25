@@ -13,9 +13,9 @@ mod runes;
 mod target;
 
 use poc_support::{Error, View, dedent, indent};
-use vize_l0::{Allocator, Span, String, append, cstr};
-use vize_l1::container::ContainerFormat;
-use vize_l4::write::{NoLinks, Writer};
+use vize_compiler_emitter::write::{NoLinks, Writer};
+use vize_ir_l1::container::ContainerFormat;
+use vize_shared_lib::{Allocator, Span, String, append, cstr};
 
 /// Compile one `.svelte` component to a JavaScript module.
 pub fn compile(source: &str) -> Result<String, Error> {
@@ -35,7 +35,7 @@ pub fn compile(source: &str) -> Result<String, Error> {
         }
         None => (runes::Runes::default(), String::default()),
     };
-    let (tree, errors) = vize_l1::markup::parse(&allocator, source);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, source);
     if let Some(error) = errors.first() {
         let at = Span::new(error.offset, error.offset);
         return Err(Error::new(cstr!("markup: {:?}", error.code), at));

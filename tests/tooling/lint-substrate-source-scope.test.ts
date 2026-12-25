@@ -5,52 +5,53 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { LEDGER_REL } from "../../tools/support/compat/davinci/lib/lint-substrate.ts";
-import { sourceInventoryLanes } from "../../tools/support/compat/davinci/source-inventories.ts";
-import { planAffectedRust } from "../../tools/support/compat/github/plan-affected-rust.ts";
-import type { CargoMetadata } from "../../tools/support/compat/github/plan-affected-rust.ts";
-import { planPrChecks, prCheckOutputs } from "../../tools/support/compat/github/plan-pr-checks.ts";
+import { LEDGER_REL } from "../../.x/support/compat/next/lib/lint-substrate.ts";
+import { sourceInventoryLanes } from "../../.x/support/compat/next/source-inventories.ts";
+import { planAffectedRust } from "../../.x/support/compat/github/plan-affected-rust.ts";
+import type { CargoMetadata } from "../../.x/support/compat/github/plan-affected-rust.ts";
+import { planPrChecks, prCheckOutputs } from "../../.x/support/compat/github/plan-pr-checks.ts";
 import {
   isCensusToolingInput,
   planSourceChecks,
-} from "../../tools/support/compat/github/plan-source-checks.ts";
+} from "../../.x/support/compat/github/plan-source-checks.ts";
 import {
   localImportInputs,
   planToolingTests,
-} from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+} from "../../.x/support/compat/github/plan-tooling-tests.mjs";
 import {
   inJavascriptRoots,
   inRustRoots,
   productRoots,
-} from "../../tools/support/repository-layout.ts";
+  rustPackageDirectory,
+} from "../../.x/support/repository-layout.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const ledger = "docs/davinci/plan/lint-substrate-ledger.tsv";
+const ledger = "docs/next/plan/lint-substrate-ledger.tsv";
 const toolingOnly = { rust: false, js: false, tooling: true, playground: false };
 const productReader = /lint[-_]substrate|substrate[-_]ledger/u;
 
 function metadata(): CargoMetadata {
   const dependencies: Record<string, CargoMetadata["packages"][number]["dependencies"]> = {
-    vize_relief: [],
-    vize_patina: [{ path: `${root}crates/vize_relief`, kind: null }],
-    vize_vitrine: [{ path: `${root}crates/vize_patina`, kind: null }],
-    vize_maestro: [{ path: `${root}crates/vize_patina`, kind: "build" }],
-    vize: [{ path: `${root}crates/vize_maestro`, kind: "dev" }],
-    vize_curator: [],
+    vize_ast: [],
+    vize_linter: [{ path: `${root}compiler/ast`, kind: null }],
+    vize_ffi: [{ path: `${root}linter/linter`, kind: null }],
+    vize_language_server: [{ path: `${root}linter/linter`, kind: "build" }],
+    vize: [{ path: `${root}language_tools/server`, kind: "dev" }],
+    vize_inspector: [],
   };
   const packages = Object.entries(dependencies).map(([name, dependencies]) => ({
     id: name,
     name,
-    manifest_path: `${root}crates/${name}/Cargo.toml`,
+    manifest_path: `${root}${rustPackageDirectory(root, name)}/Cargo.toml`,
     dependencies,
   }));
   return { workspace_root: root, workspace_members: packages.map(({ id }) => id), packages };
 }
 
 const workspace = [
-  { name: "@vizejs/native", path: "npm/native", dependencies: [] },
-  { name: "@vizejs/vite-plugin", path: "npm/builder/vite", dependencies: ["@vizejs/native"] },
-  { name: "@vizejs/fresco-native", path: "npm/fresco-native", dependencies: [] },
+  { name: "@vizejs/native", path: "ffi/node", dependencies: [] },
+  { name: "@vizejs/vite-plugin", path: "builders/vite", dependencies: ["@vizejs/native"] },
+  { name: "@vizejs/fresco-native", path: "tui/native", dependencies: [] },
 ];
 
 function request(paths: string[], eventName = "pull_request") {
@@ -66,7 +67,7 @@ void test("only the exact generated Patina inventory retains Node ownership", ()
   assert.deepEqual(affected.packages, []);
   assert.deepEqual(affected.reasons, []);
   const plan = request([ledger]);
-  assert.deepEqual(plan.rust.packages, ["vize_relief"]);
+  assert.deepEqual(plan.rust.packages, ["vize_ast"]);
   assert.deepEqual(plan.js.packages, []);
   assert.deepEqual(plan.native.matrix, { lane: ["none"] });
   assert.equal(plan.sourceContracts, true);
@@ -78,23 +79,18 @@ void test("the mandatory source inventory and exact stale-ledger reader remain e
   assert.deepEqual(
     sourceInventoryLanes
       .flat()
-      .filter(([program]) => program === "tools/support/compat/davinci/lint-substrate.ts"),
-    [["tools/support/compat/davinci/lint-substrate.ts", "--check"]],
+      .filter(([program]) => program === ".x/support/compat/next/lint-substrate.ts"),
+    [[".x/support/compat/next/lint-substrate.ts", "--check"]],
   );
   const consumer = "tests/tooling/lint-substrate-ledger.test.ts";
   assert.equal(
-    localImportInputs(consumer).files.includes(
-      "tools/support/compat/davinci/lib/lint-substrate.ts",
-    ),
+    localImportInputs(consumer).files.includes(".x/support/compat/next/lib/lint-substrate.ts"),
     true,
   );
   const selected = planToolingTests([ledger]).tests;
   assert.equal(selected.includes(consumer), true);
   assert.equal(selected.includes("tests/tooling/lint-substrate-source-scope.test.ts"), true);
-  const checker = readFileSync(
-    join(root, "tools/support/compat/davinci/lint-substrate.ts"),
-    "utf8",
-  );
+  const checker = readFileSync(join(root, ".x/support/compat/next/lint-substrate.ts"), "utf8");
   assert.match(checker, /readFileSync\(target, "utf8"\) !== text/u);
   assert.match(checker, /if \(!existsSync\(target\)\)/u);
 });
@@ -121,19 +117,24 @@ void test("actual Rust and npm product sources retain no ledger read consumer", 
   for (const path of sources)
     assert.doesNotMatch(readFileSync(join(root, path), "utf8"), productReader, path);
   for (const source of [
-    'include_str!("../../../docs/davinci/plan/lint-substrate-ledger.tsv")',
+    'include_str!("../../../docs/next/plan/lint-substrate-ledger.tsv")',
     'fs::read_to_string(root.join("lint-substrate-ledger.tsv"))',
-    'readFileSync("docs/davinci/plan/lint-substrate-ledger.tsv")',
-    'import "../../../tools/support/compat/davinci/lint-substrate.ts"',
+    'readFileSync("docs/next/plan/lint-substrate-ledger.tsv")',
+    'import "../../../.x/support/compat/next/lint-substrate.ts"',
   ])
     assert.throws(() => assert.doesNotMatch(source, productReader));
 });
 
 void test("mixed Patina source preserves every actual Rust, JS, native and feature selection", () => {
-  const path = "crates/vize_patina/src/rules/security/no_unsafe_url.rs";
+  const path = "linter/linter/src/rules/security/no_unsafe_url.rs";
   const before = request([path]);
   const mixed = request([path, ledger]);
-  assert.deepEqual(before.rust.packages, ["vize", "vize_maestro", "vize_patina", "vize_vitrine"]);
+  assert.deepEqual(before.rust.packages, [
+    "vize",
+    "vize_ffi",
+    "vize_language_server",
+    "vize_linter",
+  ]);
   assert.equal(before.js.native, true);
   assert.equal(before.native.run, true);
   assert.deepEqual(before.native.matrix.lane, ["lsp"]);
@@ -159,19 +160,19 @@ void test("merge groups keep full required Rust checks while source dependencies
 void test("nearby, renamed, unknown and manifest inputs remain conservative", () => {
   const all = planAffectedRust(metadata(), ["Cargo.lock"]);
   for (const path of [
-    "docs/davinci/plan/lint-substrate-ledger.tsv.bak",
-    "docs/davinci/plan/lint-substrate-ledger.md",
-    "docs/davinci/plan/lint-substrate-ledger.ts",
-    "docs/davinci/plan/lint-substrate-ledger.schema.json",
-    "docs/davinci/plan/nested/lint-substrate-ledger.tsv",
-    "docs/davinci/plan/Lint-substrate-ledger.tsv",
-    "docs/davinci/plan/./lint-substrate-ledger.tsv",
-    "docs/davinci/plan/budgets.toml",
+    "docs/next/plan/lint-substrate-ledger.tsv.bak",
+    "docs/next/plan/lint-substrate-ledger.md",
+    "docs/next/plan/lint-substrate-ledger.ts",
+    "docs/next/plan/lint-substrate-ledger.schema.json",
+    "docs/next/plan/nested/lint-substrate-ledger.tsv",
+    "docs/next/plan/Lint-substrate-ledger.tsv",
+    "docs/next/plan/./lint-substrate-ledger.tsv",
+    "docs/next/plan/budgets.toml",
     "docs/package.json",
-    "npm/cli/schemas/vize.config.schema.json",
+    "cli/npm/vize/schemas/vize.config.schema.json",
     "docs/scripts/new-consumer.ts",
-    "tools/support/compat/davinci/lint-substrate.ts",
-    "tools/support/compat/davinci/lib/lint-substrate.ts",
+    ".x/support/compat/next/lint-substrate.ts",
+    ".x/support/compat/next/lib/lint-substrate.ts",
     "new-runtime/unowned.ts",
   ]) {
     assert.equal(isCensusToolingInput(path), false, path);
@@ -193,8 +194,8 @@ void test("deleted Rust owners, Pkl, shared manifests and workflow changes keep 
   for (const path of [
     "crates/deleted/src/lib.rs",
     "Cargo.lock",
-    "npm/cli/pkl/new-contract.pkl",
-    "tools/config/pkl/workflows/checks/01-rust-feature-tests.pkl",
+    "cli/npm/vize/pkl/new-contract.pkl",
+    ".x/config/pkl/workflows/checks/01-rust-feature-tests.pkl",
     ".github/workflows/pr-source-checks.yml",
   ]) {
     const before = request([path]);

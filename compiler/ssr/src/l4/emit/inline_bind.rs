@@ -5,8 +5,8 @@
 
 use vize_atelier_core::RuntimeHelper;
 use vize_atelier_core::codegen::document::EmitDocument;
-use vize_l0::general::quoted_name::name_needs_escape;
-use vize_l0::{String, cstr};
+use vize_shared_lib::general::quoted_name::name_needs_escape;
+use vize_shared_lib::{String, cstr};
 
 use super::attrs::{Attached, Bind, BindName, static_value};
 use super::spans::argument_start;
@@ -22,7 +22,7 @@ pub(super) fn emit(
     exp: String,
 ) -> Result<()> {
     match name {
-        Some(name) if vize_l0::is_reserved_prop(name) => {}
+        Some(name) if vize_shared_lib::is_reserved_prop(name) => {}
         Some("class") => {
             em.ctx.use_ssr_helper(RuntimeHelper::SsrRenderClass);
             em.ctx.push_string_part_static(" class=\"");
@@ -52,7 +52,7 @@ pub(super) fn emit(
                 .push_string_part_dynamic(&cstr!("_ssrRenderStyle({style_exp})"));
             em.ctx.push_string_part_static("\"");
         }
-        Some(name) if vize_l0::is_boolean_attr(name) => {
+        Some(name) if vize_shared_lib::is_boolean_attr(name) => {
             em.ctx.use_ssr_helper(RuntimeHelper::SsrIncludeBooleanAttr);
             em.ctx.push_string_part_dynamic(&cstr!(
                 "(_ssrIncludeBooleanAttr({exp})) ? \" {name}\" : \"\""

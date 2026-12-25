@@ -29,7 +29,7 @@ impl VirtualProject {
             if !path.is_absolute() || !is_declaration_file(path) {
                 continue;
             }
-            let physical = vize_l0::path::physical_path(path);
+            let physical = vize_shared_lib::path::physical_path(path);
             if !physical.starts_with(self.project_root())
                 || requested
                     .iter()
@@ -71,7 +71,7 @@ impl VirtualProject {
             .iter()
             .map(|(path, _)| path)
             .filter(|path| path.is_absolute() && is_declaration_file(path))
-            .map(|path| vize_l0::path::physical_path(path))
+            .map(|path| vize_shared_lib::path::physical_path(path))
             .filter(|path| path.starts_with(self.project_root()))
             .collect();
         if supplied.is_empty() {
@@ -84,7 +84,7 @@ impl VirtualProject {
             }
             let Some(original) = supplied
                 .get(path)
-                .or_else(|| supplied.get(&vize_l0::path::physical_path(path)))
+                .or_else(|| supplied.get(&vize_shared_lib::path::physical_path(path)))
             else {
                 continue;
             };
@@ -142,7 +142,7 @@ mod tests {
         let local = tempfile::tempdir().unwrap();
         let external = tempfile::tempdir().unwrap();
         let storage = tempfile::tempdir().unwrap();
-        let root = vize_l0::path::physical_path(local.path());
+        let root = vize_shared_lib::path::physical_path(local.path());
         let mut project = VirtualProject::new(&root).unwrap();
         project.scope_editor_namespace(storage.path(), 1);
         let provider = fixture("components.d.ts.txt");
@@ -191,7 +191,7 @@ mod tests {
         let local = tempfile::tempdir().unwrap();
         let external = tempfile::tempdir().unwrap();
         let storage = tempfile::tempdir().unwrap();
-        let project_root = vize_l0::path::physical_path(local.path());
+        let project_root = vize_shared_lib::path::physical_path(local.path());
         let mut project = VirtualProject::new(&project_root).unwrap();
         project.scope_editor_namespace(storage.path(), 1);
         let component = project_root.join("nested/auto.d.ts");

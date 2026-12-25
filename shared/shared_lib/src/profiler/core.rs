@@ -40,7 +40,7 @@ struct ProfileFrame {
 Profiling allocation scopes must stay on their source thread.
 
 ```compile_fail
-use vize_l0::profiler::ProfileGuard;
+use vize_shared_lib::profiler::ProfileGuard;
 fn require_send<T: Send>() {}
 require_send::<ProfileGuard>();
 ```

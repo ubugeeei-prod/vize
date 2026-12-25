@@ -6,8 +6,8 @@
 //! rewritten text. The prefix boundary stores that erasure. This view
 //! reads it back, so a second strip cannot disagree with emission.
 
-use vize_l0::{Allocator, String};
-use vize_l2::expr::JsExpr;
+use vize_ir_l2::expr::JsExpr;
+use vize_shared_lib::{Allocator, String};
 
 use super::super::prefix::{retained_expression_is_js, shared_erasure};
 use super::static_expr::is_static_bound_expr;
@@ -51,8 +51,8 @@ pub(in crate::targets::dom::artifact) fn ts_view(js: &JsExpr<'_>, is_ts: bool) -
 
 #[cfg(all(test, feature = "typescript"))]
 mod tests {
-    use vize_l0::{Allocator, Span};
-    use vize_l2::expr::JsExpr;
+    use vize_ir_l2::expr::JsExpr;
+    use vize_shared_lib::{Allocator, Span};
 
     use super::super::super::prefix;
     use super::ts_view;

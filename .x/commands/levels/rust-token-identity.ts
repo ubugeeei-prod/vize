@@ -1,9 +1,9 @@
 // Rust token identity for comment- and whitespace-only changes (evidence
 // class N0 of the readability program).
 //
-//   node tools/commands/levels/rust-token-identity.ts --base <rev> [--head <rev>]
+//   node .x/commands/levels/rust-token-identity.ts --base <rev> [--head <rev>]
 //     [--strict-docs] [--json] [-- <pathspec>...]
-//   node tools/commands/levels/rust-token-identity.ts --files <before.rs> <after.rs>
+//   node .x/commands/levels/rust-token-identity.ts --files <before.rs> <after.rs>
 //
 // Each changed `.rs` file is lexed on both sides (no compilation) and its token
 // stream compared with spans dropped. Plain comments are not tokens, so

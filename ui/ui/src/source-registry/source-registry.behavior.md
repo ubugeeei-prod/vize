@@ -18,7 +18,7 @@ for each UI family without reading package exports.
 `registry/registry.json` plus the raw, non-test source files under
 `registry/files/` into the package directory; `package.json#files` ships both
 in the npm tarball. The shape is documented by
-`npm/cli/schemas/vize-lib-registry.schema.json` and consumed by `vize lib`.
+`cli/npm/vize/schemas/vize-lib-registry.schema.json` and consumed by `vize lib`.
 
 | Input                                                 | Outcome                                                                                                   | Proven by                                                              |
 | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |

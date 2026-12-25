@@ -1,5 +1,5 @@
 ---
-source: crates/vize_canon/src/batch/virtual_project/tests/ref_arity.rs
+source: typechecker/typechecker/src/batch/virtual_project/tests/ref_arity.rs
 expression: snapshot_text(v2_content.as_str())
 ---
 /// <reference lib="es2022" />

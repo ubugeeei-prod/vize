@@ -1,7 +1,7 @@
 //! A single original container and Art tree serve both gallery queries.
 use super::{art_block, attrs, blocks, infer_art_target, parse_art_macro_metadata, variant};
 use crate::{ArtDescriptor, ArtParseError, ArtParseOptions, ArtParseResult};
-use vize_l0::{Allocator, Vec};
+use vize_shared_lib::{Allocator, Vec};
 
 /// The gallery's complete descriptor result and the public status warnings.
 /// A variant or target inference error can coexist with a warning on the opening tag.
@@ -29,7 +29,7 @@ pub fn parse_art_products<'a>(
     let Some(frame) = blocks.art else {
         return refused(ArtParseError::NoArtBlock);
     };
-    let (tree, _) = vize_l1::markup::parse(allocator, frame.source());
+    let (tree, _) = vize_ir_l1::markup::parse(allocator, frame.source());
     let Some(art) = art_block::art_element(&tree) else {
         return refused(ArtParseError::NoArtBlock);
     };
@@ -54,8 +54,8 @@ fn read_descriptor<'a>(
     source: &'a str,
     filename: &'a str,
     blocks: blocks::ArtBlocks<'a>,
-    frame: vize_l0::SourceBlock<'a>,
-    art: &vize_l1::markup::Element<'a>,
+    frame: vize_shared_lib::SourceBlock<'a>,
+    art: &vize_ir_l1::markup::Element<'a>,
 ) -> ArtParseResult<'a> {
     let variants = variant::parse_variants(allocator, &art.children, frame)?;
     let mut art_metadata = blocks

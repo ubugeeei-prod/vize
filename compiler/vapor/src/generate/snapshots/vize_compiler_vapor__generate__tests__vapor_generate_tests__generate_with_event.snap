@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_vapor/src/generate/tests.rs
+source: compiler/vapor/src/generate/tests.rs
 expression: result.code.as_str()
 ---
 import { on as _on, template as _template } from 'vue';

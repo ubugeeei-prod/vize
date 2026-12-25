@@ -1,17 +1,17 @@
 use super::*;
 use crate::EndOfLine;
 use crate::script::{format_script_content_stable, format_sfc_script_content_stable};
-use vize_l0::{
-    Allocator, SourceBlock, SourceRoot,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     embed::{
         EmbedSource, Lang,
         syntax::{ProgramGoal, ProgramOptions, parse_program_once},
     },
     markup::SurfaceParseOptions,
+};
+use vize_shared_lib::{
+    Allocator, SourceBlock, SourceRoot,
+    config::{VueDialect, VueVersion},
 };
 
 mod corpus;
@@ -200,7 +200,7 @@ fn readers_share_original_bytes_errors_and_the_transferred_heap_allocation() {
 
 #[test]
 fn unrequested_programs_remain_unformatted_and_wrapped_grammar_is_refused() {
-    use vize_l1::embed::{Embed, Grammar, syntax::parse_once};
+    use vize_ir_l1::embed::{Embed, Grammar, syntax::parse_once};
     let text = "value";
     let arena = Allocator::default();
     let options = FormatOptions::default();

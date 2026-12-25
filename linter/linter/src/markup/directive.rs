@@ -8,7 +8,7 @@ use super::l2::surface::{SurfaceDirective, attr_span};
 use super::spelling;
 use super::{l2_range, loc_to_range};
 use crate::ir::ByteRange;
-use vize_relief::{DirectiveNode, ExpressionNode};
+use vize_ast::{DirectiveNode, ExpressionNode};
 
 mod binding;
 
@@ -17,7 +17,7 @@ enum MarkupDirectiveInner<'a> {
     Relief(&'a DirectiveNode<'a>),
     L2(L2Bound<'a>),
     Surface {
-        attr: &'a vize_l1::markup::Attribute<'a>,
+        attr: &'a vize_ir_l1::markup::Attribute<'a>,
         doc: &'a L2Markup<'a>,
     },
 }
@@ -42,7 +42,7 @@ impl<'a> MarkupDirective<'a> {
     }
 
     pub(super) const fn from_surface(
-        attr: &'a vize_l1::markup::Attribute<'a>,
+        attr: &'a vize_ir_l1::markup::Attribute<'a>,
         doc: &'a L2Markup<'a>,
     ) -> Self {
         Self {
@@ -50,7 +50,7 @@ impl<'a> MarkupDirective<'a> {
         }
     }
 
-    fn surface(attr: &'a vize_l1::markup::Attribute<'a>) -> Option<SurfaceDirective<'a>> {
+    fn surface(attr: &'a vize_ir_l1::markup::Attribute<'a>) -> Option<SurfaceDirective<'a>> {
         SurfaceDirective::parse(attr.name.text)
     }
 
@@ -174,7 +174,7 @@ impl<'a> MarkupDirective<'a> {
 
     /// The authored L1 attribute and the absolute offset of its name. A JSX
     /// projection has none.
-    fn authored(&self) -> Option<(&'a vize_l1::markup::Attribute<'a>, u32)> {
+    fn authored(&self) -> Option<(&'a vize_ir_l1::markup::Attribute<'a>, u32)> {
         match self.inner {
             MarkupDirectiveInner::L2(binding) => {
                 binding.surface.map(|attr| (attr, binding.span().start))
@@ -253,7 +253,7 @@ impl<'a> MarkupDirective<'a> {
         }
     }
 
-    /// The backing `vize_relief` directive, when this directive was projected
+    /// The backing `vize_ast` directive, when this directive was projected
     /// from a Relief template.
     pub fn as_relief(&self) -> Option<&'a DirectiveNode<'a>> {
         match self.inner {

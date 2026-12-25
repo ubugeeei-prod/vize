@@ -9,7 +9,7 @@ mod non_native_structural {
 }
 
 use tower_lsp::lsp_types::{Position, Range, SemanticTokensResult, Url};
-use vize_maestro::ide::{
+use vize_language_server::ide::{
     JsxCodeActionService, JsxDocumentSymbolsService, JsxScopedStyleService,
     JsxSemanticTokensService,
 };

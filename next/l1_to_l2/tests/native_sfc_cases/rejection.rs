@@ -1,7 +1,7 @@
 use super::support::options;
-use vize_l0::Allocator;
-use vize_l1_to_l2::native_file::{NativeSfcIssueKind, NativeTemplateOutcome, lower_sfc_native};
-use vize_l1_to_l2::vue_file::VueL2IrIssueKind;
+use vize_ir_l1_to_l2::native_file::{NativeSfcIssueKind, NativeTemplateOutcome, lower_sfc_native};
+use vize_ir_l1_to_l2::vue_file::VueL2IrIssueKind;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn actual_uv_recovery_retains_diagnostics_and_does_not_gain_admission() {

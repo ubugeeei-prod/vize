@@ -107,14 +107,14 @@ export const PRODUCT_CHANNELS = {
     ],
     crates: [
       "vize_carton",
-      "vize_relief",
-      "vize_armature",
-      "vize_croquis",
+      "vize_ast",
+      "vize_parser",
+      "vize_semantic",
       "vize_atelier_core",
-      "vize_atelier_dom",
-      "vize_atelier_vapor",
-      "vize_atelier_ssr",
-      "vize_atelier_sfc",
+      "vize_compiler_vdom",
+      "vize_compiler_vapor",
+      "vize_compiler_ssr",
+      "vize_compiler_sfc",
     ],
     githubReleases: ["vize-<target>.tar.gz", "vize-<target>.zip"],
   },
@@ -144,7 +144,7 @@ export const PRODUCT_CHANNELS = {
   },
   linter: {
     channel: "v1-alpha",
-    owner: "linter/vize_patina",
+    owner: "linter/vize_linter",
     label: {
       en: "Native linter",
       ja: "ネイティブリンター",
@@ -153,11 +153,11 @@ export const PRODUCT_CHANNELS = {
       "zh-CN": "原生 Linter",
     },
     npm: ["oxlint-plugin-vize", "@vizejs/lint"],
-    crates: ["vize_patina"],
+    crates: ["vize_linter"],
   },
   typechecker: {
     channel: "v1-alpha",
-    owner: "typechecker/vize_canon",
+    owner: "typechecker/vize_typechecker",
     label: {
       en: "Typechecker and Content Mapper",
       ja: "型チェッカーと Content Mapper",
@@ -166,11 +166,11 @@ export const PRODUCT_CHANNELS = {
       "zh-CN": "类型检查器与 Content Mapper",
     },
     npm: ["@vizejs/typecheck", "@vizejs/content-mapper"],
-    crates: ["vize_canon"],
+    crates: ["vize_typechecker"],
   },
   "lsp-editors": {
     channel: "v1-alpha",
-    owner: "lsp/vize_maestro",
+    owner: "lsp/vize_language_server",
     label: {
       en: "LSP and editor extensions",
       ja: "LSP とエディタ拡張",
@@ -179,7 +179,7 @@ export const PRODUCT_CHANNELS = {
       "zh-CN": "LSP 与编辑器扩展",
     },
     npm: ["@vizejs/lsp", "@vizejs/typescript-vue-plugin"],
-    crates: ["vize_maestro", "vize_incremental"],
+    crates: ["vize_language_server", "vize_incremental"],
     vscode: [{ name: "vize", openVsx: true }],
     githubReleases: [
       "vize.vsix",
@@ -205,7 +205,7 @@ export const PRODUCT_CHANNELS = {
   },
   formatter: {
     channel: "v1-alpha",
-    owner: "formatter/vize_glyph",
+    owner: "formatter/vize_formatter",
     label: {
       en: "Glyph formatter",
       ja: "Glyph フォーマッタ",
@@ -214,14 +214,14 @@ export const PRODUCT_CHANNELS = {
       "zh-CN": "Glyph 格式化器",
     },
     npm: ["@vizejs/fmt"],
-    crates: ["vize_glyph"],
+    crates: ["vize_formatter"],
   },
   musea: {
     channel: "v1-alpha",
-    owner: "musea/vize_musea",
+    owner: "musea/vize_gallery",
     label: { en: "Musea", ja: "Musea", "pt-BR": "Musea", fr: "Musea", "zh-CN": "Musea" },
     npm: ["@vizejs/vite-plugin-musea", "@vizejs/musea-mcp-server", "@vizejs/musea-nuxt"],
-    crates: ["vize_musea"],
+    crates: ["vize_gallery"],
     vscode: [{ name: "vize-art", openVsx: false }],
   },
   ui: {
@@ -232,10 +232,10 @@ export const PRODUCT_CHANNELS = {
   },
   fresco: {
     channel: "v2-preview",
-    owner: "fresco/vize_fresco",
+    owner: "fresco/vize_tui",
     label: { en: "Fresco", ja: "Fresco", "pt-BR": "Fresco", fr: "Fresco", "zh-CN": "Fresco" },
     npm: ["@vizejs/fresco", "@vizejs/fresco-native", "@vizejs/create-fresco", "@vizejs/tui"],
-    crates: ["vize_fresco"],
+    crates: ["vize_tui"],
   },
   "app-foundations": {
     channel: "early",
@@ -273,11 +273,11 @@ export const PRODUCT_CHANNELS = {
       "zh-CN": "Doctor 与项目分析",
     },
     npm: ["@vizejs/doctor", "@vizejs/curator"],
-    crates: ["vize_doctor", "vize_croquis_cf"],
+    crates: ["vize_doctor", "vize_semantic_project"],
   },
   dialects: {
     channel: "v2-preview",
-    owner: "compiler/vize_atelier_jsx",
+    owner: "compiler/vize_compiler_jsx",
     label: {
       en: "JSX and TSRX dialects",
       ja: "JSX と TSRX の方言",
@@ -286,7 +286,7 @@ export const PRODUCT_CHANNELS = {
       "zh-CN": "JSX 与 TSRX 方言",
     },
     npm: ["@vizejs/compile-jsx", "@vizejs/compile-tsrx"],
-    crates: ["vize_atelier_jsx"],
+    crates: ["vize_compiler_jsx"],
   },
   adapters: {
     channel: "v2-preview",
@@ -320,14 +320,14 @@ export const PRODUCT_CHANNELS = {
       "zh-CN": "Davinci 层级",
     },
     crates: [
-      "vize_l0",
-      "vize_l0_derive",
-      "vize_l1",
-      "vize_l1_to_l2",
-      "vize_l2",
-      "vize_l2_to_l3",
-      "vize_l3",
-      "vize_l4",
+      "vize_shared_lib",
+      "vize_shared_lib_derive",
+      "vize_ir_l1",
+      "vize_ir_l1_to_l2",
+      "vize_ir_l2",
+      "vize_ir_l2_to_l3",
+      "vize_ir_l3",
+      "vize_compiler_emitter",
     ],
   },
 } as const satisfies Readonly<Record<string, ProductChannel>>;

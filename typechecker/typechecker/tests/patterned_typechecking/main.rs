@@ -4,7 +4,7 @@
     reason = "insta snapshots expand to format!"
 )]
 use std::path::Path;
-use vize_canon::{
+use vize_typechecker::{
     BatchTypeChecker, BatchTypeCheckerTrait, SfcBlockType, SfcTypeCheckOptions, type_check_sfc,
 };
 
@@ -313,10 +313,14 @@ fn native_scope_matrix_keeps_bindings_and_control_flow() {
     ];
     let project = project();
     for (name, script, template) in cases {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<script setup lang=\"ts\">import type {{ Result }} from './types'; {script}</script>{template}"
         );
-        write(project.path(), &vize_l0::cstr!("src/{name}.vue"), &source);
+        write(
+            project.path(),
+            &vize_shared_lib::cstr!("src/{name}.vue"),
+            &source,
+        );
     }
     let mut checker = BatchTypeChecker::new(project.path()).unwrap();
     checker.set_experimental_patterned_template(true);

@@ -2,12 +2,12 @@
 
 use super::string_tracking::{StringTrackState, count_braces_with_state};
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_atelier_vapor::{
+use vize_compiler_vapor::{
     VaporCompilerExperimentalOptions, VaporCompilerOptions,
     compile_vapor_with_sfc_context_and_codegen_options,
 };
-use vize_l0::dump::capture::{NoCapture, StageCapture};
-use vize_l0::{Allocator, String, ToCompactString};
+use vize_shared_lib::dump::capture::{NoCapture, StageCapture};
+use vize_shared_lib::{Allocator, String, ToCompactString};
 
 use crate::{
     compile_template::{
@@ -67,7 +67,7 @@ pub(crate) fn compile_template_block_vapor(
         ..VaporCompilerExperimentalOptions::default()
     };
 
-    let scope_attr = has_scoped.then(|| vize_l0::cstr!("data-v-{scope_id}"));
+    let scope_attr = has_scoped.then(|| vize_shared_lib::cstr!("data-v-{scope_id}"));
 
     // Compile template with Vapor
     let (result, diagnostics) = if let Some(capture) = capture {

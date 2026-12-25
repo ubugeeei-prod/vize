@@ -3,7 +3,7 @@
   "id": "lsp/fix-history/folding-nested-elements",
   "provenance": {
     "fixCommit": "89771a14f17fb535201f261ca154aa35c6f77d7e",
-    "witnessPath": "crates/vize_maestro/src/server/document_structure/folding/tests.rs",
+    "witnessPath": "language_tools/server/src/server/document_structure/folding/tests.rs",
     "witnessTest": "nested_elements_fold_independently_in_document_order",
     "inputOrigin": "exact source bytes from the original fix unit regression",
     "contractOrigin": "complete authored-order folding response from the original fix"

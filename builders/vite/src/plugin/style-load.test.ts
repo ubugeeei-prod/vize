@@ -82,7 +82,7 @@ console.log("✅ vite-plugin-vize style load tests passed!");
 const official = createRequire(import.meta.url)("vue/compiler-sfc");
 const originalHead = fs.readFileSync(
   new URL(
-    "../../../../../crates/vize_atelier_sfc/tests/fixtures/fix-history/production-extracted-css-vars.input.txt",
+    "../../../../compiler/sfc/tests/fixtures/fix-history/production-extracted-css-vars.input.txt",
     import.meta.url,
   ),
   "utf8",

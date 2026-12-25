@@ -6,7 +6,7 @@
 
 use alloc::borrow::Cow;
 use memchr::{memchr, memmem::Finder};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::{BlockAttrs, newlines, parse_block_fast};
 

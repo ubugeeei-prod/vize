@@ -40,7 +40,7 @@ use crate::diagnostic::Severity;
 use crate::ir::ByteRange;
 use crate::markup::{MarkupBindingKind, MarkupContext, MarkupElement, MarkupNode, MarkupRule};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
 
 use crate::rules::a11y::helpers::string_literal_value;
 

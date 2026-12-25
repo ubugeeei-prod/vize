@@ -26,10 +26,8 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use oxc_ast::ast::Expression as JsExpression;
-use vize_l0::config::{VOnHandlerAllowed, VOnHandlerStyleConfig};
-use vize_relief::{
-    DirectiveNode, ElementNode, ExpressionNode, SimpleExpressionNode, SourceLocation,
-};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, SimpleExpressionNode, SourceLocation};
+use vize_shared_lib::config::{VOnHandlerAllowed, VOnHandlerStyleConfig};
 
 #[cfg(test)]
 mod options_tests;

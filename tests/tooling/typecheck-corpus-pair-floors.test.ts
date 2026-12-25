@@ -5,20 +5,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 
-import { frameReader } from "../../tools/benchmarks/scripts/typecheck-corpus-pair-parse.ts";
-import {
-  ablateResult,
-  ablateText,
-} from "../../tools/benchmarks/scripts/typecheck-floors/ablate.ts";
+import { frameReader } from "../../.x/benchmarks/scripts/typecheck-corpus-pair-parse.ts";
+import { ablateResult, ablateText } from "../../.x/benchmarks/scripts/typecheck-floors/ablate.ts";
 import {
   readIndex,
   readSession,
   recordingWriter,
   transformRecording,
-} from "../../tools/benchmarks/scripts/typecheck-floors/recording.ts";
+} from "../../.x/benchmarks/scripts/typecheck-floors/recording.ts";
 import { root } from "./support/github-workflows.ts";
 
-const floors = join(root, "tools/benchmarks/scripts/typecheck-floors");
+const floors = join(root, ".x/benchmarks/scripts/typecheck-floors");
 
 function scratch(t: TestContext): string {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "typecheck-floors-")));

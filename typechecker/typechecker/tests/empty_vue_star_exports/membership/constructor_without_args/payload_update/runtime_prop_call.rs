@@ -140,7 +140,7 @@ mod tests {
                 );
             }
         }
-        let body = vize_canon::virtual_ts::SHARED_PREAMBLE_DTS;
+        let body = vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS;
         let integrated = super::super::integrated_source::preamble_before(body);
         let previous_loose = super::super::current_loose_emit::preamble_before(&integrated);
         assert_eq!(

@@ -17,7 +17,7 @@ fn module_link_original_import_reexport_order_and_occurrence_dedup_are_exact() {
         ["./first.ts", "./same.ts", "./third.ts", "./same.ts"]
     );
     let targets = ["first.ts", "same.ts", "third.ts", "same.ts"]
-        .map(|name| Url::parse(&vize_l0::cstr!("file:///observed/{name}")).unwrap());
+        .map(|name| Url::parse(&vize_shared_lib::cstr!("file:///observed/{name}")).unwrap());
     let links = operands.into_links(&targets).unwrap();
     assert_eq!(
         links.iter().map(|link| link.range).collect::<Vec<_>>(),

@@ -1,7 +1,7 @@
 //! Prop-name scope for the template walk of `vue/no-mutating-props`.
 
-use vize_l0::{FxHashSet, String, ToCompactString};
-use vize_relief::{DirectiveNode, ExpressionNode};
+use vize_ast::{DirectiveNode, ExpressionNode};
+use vize_shared_lib::{FxHashSet, String, ToCompactString};
 
 use super::mutation_targets::{MutationTargetKind, prop_mutation_target_kind};
 
@@ -65,7 +65,7 @@ pub(super) fn push_for_aliases(directive: &DirectiveNode<'_>, out: &mut Vec<Stri
         return;
     };
     let exp = expression_source(exp, source);
-    if let Some(parsed) = vize_croquis::drawer::parse_v_for_scope_expression(exp) {
+    if let Some(parsed) = vize_semantic::drawer::parse_v_for_scope_expression(exp) {
         out.extend(parsed.value_bindings);
         out.extend(parsed.key_alias);
         out.extend(parsed.index_alias);
@@ -117,17 +117,17 @@ fn is_identifier_byte(byte: u8) -> bool {
 /// Resolve component props from the existing bindings facts and Options
 /// descriptor, preserving lexical setup shadowing before adding instance props.
 pub(super) fn template_props(
-    analysis: &vize_croquis::Croquis,
+    analysis: &vize_semantic::Croquis,
 ) -> Option<(FxHashSet<String>, Option<String>)> {
-    use vize_croquis::facts::{Bindings, BindingsTable, CroquisFacts};
-    use vize_relief::BindingType;
+    use vize_ast::BindingType;
+    use vize_semantic::facts::{Bindings, BindingsTable, CroquisFacts};
 
     let mut names: FxHashSet<String> = FxHashSet::default();
     for prop in analysis.macros.props() {
         names.insert(prop.name.to_compact_string());
     }
     if let Some(options) = analysis.options_descriptor.as_ref() {
-        for prop in options.members_in(vize_croquis::OptionGroup::Props) {
+        for prop in options.members_in(vize_semantic::OptionGroup::Props) {
             names.insert(prop.name.to_compact_string());
         }
     }

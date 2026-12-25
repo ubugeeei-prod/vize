@@ -32,4 +32,4 @@ execFileSync(
   { cwd: consumer, stdio: "inherit" },
 );
 mkdirSync(join(consumer, "node_modules/@vizejs"), { recursive: true });
-symlinkSync(join(root, "npm/native"), join(consumer, "node_modules/@vizejs/native"), "dir");
+symlinkSync(join(root, "ffi/node"), join(consumer, "node_modules/@vizejs/native"), "dir");

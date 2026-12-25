@@ -7,11 +7,11 @@ use std::fmt::Write;
 
 use vize_carton::Span;
 use vize_carton::line_index::LineIndex;
-use vize_croquis_cf::providers::vue_router::typing::RouteDiagnostic;
-use vize_croquis_cf::providers::vue_router::{OpenReason, RouteParams, RouteTree};
-use vize_croquis_cf::providers::{ModuleId, ProjectSources};
-use vize_l0::analysis::{Analysis, AnalysisView};
-use vize_l0::diag::{PartKind, Severity};
+use vize_semantic_project::providers::vue_router::typing::RouteDiagnostic;
+use vize_semantic_project::providers::vue_router::{OpenReason, RouteParams, RouteTree};
+use vize_semantic_project::providers::{ModuleId, ProjectSources};
+use vize_shared_lib::analysis::{Analysis, AnalysisView};
+use vize_shared_lib::diag::{PartKind, Severity};
 
 fn at(project: &ProjectSources, module: ModuleId, span: Span) -> String {
     let source = project.module(module).expect("module of this project");

@@ -15,7 +15,7 @@ import {
   shouldStartFromConfiguration,
   type ConfigurationInspection,
   type VizeConfigurationLike,
-} from "../../editors/vscode/src/extension-core.ts";
+} from "../../language_tools/editors/vscode/src/extension-core.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -154,7 +154,7 @@ for (const key of FEATURE_SETTING_KEYS) {
       contributes?: {
         configuration?: { properties?: Record<string, { default?: unknown; type?: string }> };
       };
-    }>("editors/vscode/package.json");
+    }>("language_tools/editors/vscode/package.json");
     const property = manifest.contributes?.configuration?.properties?.[`vize.${key}`];
 
     assert.equal(property?.type, "boolean", `vize.${key}`);
@@ -199,7 +199,7 @@ test("vscode deprecated diagnostics.enable still configures lint when lint is ab
 test("vscode feature keys are complete boolean manifest properties", () => {
   const manifest = readJson<{
     contributes?: { configuration?: { properties?: Record<string, { type?: string }> } };
-  }>("editors/vscode/package.json");
+  }>("language_tools/editors/vscode/package.json");
   const properties = manifest.contributes?.configuration?.properties ?? {};
 
   assert.deepEqual(Object.keys(FEATURE_TO_OPTION).sort(), [...FEATURE_SETTING_KEYS].sort());
@@ -379,7 +379,7 @@ test("vscode typecheck timeout reaches initialization without enabling any featu
 test("vscode closed-context policy has a separate false window default", () => {
   const manifest = readJson<{
     contributes: { configuration: { properties: Record<string, unknown> } };
-  }>("editors/vscode/package.json");
+  }>("language_tools/editors/vscode/package.json");
   const property = manifest.contributes.configuration.properties[
     "vize.memory.releaseClosedProjectContexts"
   ] as { type: string; default: boolean; scope: string };

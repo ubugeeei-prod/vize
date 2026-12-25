@@ -6,7 +6,7 @@ use super::ui_inventory::{Inventory, assert_new_ui_present, inventory};
 use super::vue_setup::{corpus, observe, slice};
 use super::vue_setup_additions::{Additions, Walk};
 use crate::croquis_reactive;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 pub fn compare_corpus() {
     let (root, files) = corpus();
@@ -33,7 +33,7 @@ pub fn compare_corpus() {
             native.push((name, binding.source.map(croquis_reactive)));
         }
         native.retain(|(_, kind)| kind.is_some());
-        let tracker = vize_croquis::script_parser::parse_script_setup(&content).reactivity;
+        let tracker = vize_semantic::script_parser::parse_script_setup(&content).reactivity;
         let mut oracle: Vec<(String, Option<_>)> = Vec::new();
         for registered in tracker.sources() {
             let name = String::from(registered.name.as_str());

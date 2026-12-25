@@ -42,9 +42,9 @@
 //! push vize's Vue-version floor onto every consumer of the emitted `.d.ts`.
 
 use super::super::types::{VizeMapping, VizeSubSpan};
+use vize_ast::{DirectiveNode, Namespace};
 use vize_carton::{CompactString, FxHashMap, append};
-use vize_croquis::TemplateExpression;
-use vize_relief::{DirectiveNode, Namespace};
+use vize_semantic::TemplateExpression;
 
 mod bindings;
 mod dom_types;

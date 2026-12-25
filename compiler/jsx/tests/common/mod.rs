@@ -11,23 +11,23 @@
 )]
 
 use std::fmt::Write as _;
-use vize_atelier_jsx::{
-    JsxLang, LowerOutput, VaporCompileOptions, VdomCompileOptions, compile_to_vapor,
-    compile_to_vdom, lower_source,
-};
-use vize_l0::Allocator;
-use vize_relief::{
+use vize_ast::{
     AttributeNode, DirectiveNode, ElementNode, ExpressionNode, PropNode, TemplateChildNode,
     TextNode,
 };
+use vize_compiler_jsx::{
+    JsxLang, LowerOutput, VaporCompileOptions, VdomCompileOptions, compile_to_vapor,
+    compile_to_vdom, lower_source,
+};
+use vize_shared_lib::Allocator;
 
 /// Lower JSX source, asserting a single error-free render root, and return it.
-pub fn lower_one<'a>(allocator: &'a Allocator, source: &'a str) -> vize_relief::RootNode<'a> {
+pub fn lower_one<'a>(allocator: &'a Allocator, source: &'a str) -> vize_ast::RootNode<'a> {
     lower_one_in(allocator, source, JsxLang::Jsx)
 }
 
 /// Lower TSX source, asserting a single error-free render root, and return it.
-pub fn lower_one_tsx<'a>(allocator: &'a Allocator, source: &'a str) -> vize_relief::RootNode<'a> {
+pub fn lower_one_tsx<'a>(allocator: &'a Allocator, source: &'a str) -> vize_ast::RootNode<'a> {
     lower_one_in(allocator, source, JsxLang::Tsx)
 }
 
@@ -35,7 +35,7 @@ fn lower_one_in<'a>(
     allocator: &'a Allocator,
     source: &'a str,
     lang: JsxLang,
-) -> vize_relief::RootNode<'a> {
+) -> vize_ast::RootNode<'a> {
     lower_single(allocator, source, lang).root
 }
 
@@ -45,7 +45,7 @@ pub fn lower_single<'a>(
     allocator: &'a Allocator,
     source: &'a str,
     lang: JsxLang,
-) -> vize_atelier_jsx::LoweredRoot<'a> {
+) -> vize_compiler_jsx::LoweredRoot<'a> {
     let out = lower_source(allocator, allocator.as_oxc(), source, lang);
     assert!(
         !out.has_errors(),
@@ -62,7 +62,7 @@ pub fn lower_all<'a>(allocator: &'a Allocator, source: &'a str) -> LowerOutput<'
 }
 
 /// Compile one component to VDOM render code.
-pub fn vdom_code(source: &str, lang: JsxLang) -> vize_l0::String {
+pub fn vdom_code(source: &str, lang: JsxLang) -> vize_shared_lib::String {
     let bump = Allocator::new();
     let out = compile_to_vdom(&bump, source, lang, VdomCompileOptions::default());
     assert!(
@@ -75,7 +75,7 @@ pub fn vdom_code(source: &str, lang: JsxLang) -> vize_l0::String {
 }
 
 /// Compile one component to Vapor render code.
-pub fn vapor_code(source: &str, lang: JsxLang, ssr: bool) -> vize_l0::String {
+pub fn vapor_code(source: &str, lang: JsxLang, ssr: bool) -> vize_shared_lib::String {
     let bump = Allocator::new();
     let out = compile_to_vapor(
         &bump,
@@ -110,7 +110,7 @@ pub fn snapshot_text(source: &str) -> std::string::String {
 /// Render a named case matrix into a single deterministic snapshot body.
 pub fn snapshot_cases(
     cases: &[(&str, &str)],
-    mut compile: impl FnMut(&str) -> vize_l0::String,
+    mut compile: impl FnMut(&str) -> vize_shared_lib::String,
 ) -> std::string::String {
     let mut snapshot = std::string::String::new();
     for (index, (name, source)) in cases.iter().enumerate() {
@@ -129,7 +129,7 @@ pub fn snapshot_cases(
 /// Render a named, language-aware case matrix into a snapshot body.
 pub fn snapshot_lang_cases(
     cases: &[(&str, JsxLang, &str)],
-    mut compile: impl FnMut(&str, JsxLang) -> vize_l0::String,
+    mut compile: impl FnMut(&str, JsxLang) -> vize_shared_lib::String,
 ) -> std::string::String {
     let mut snapshot = std::string::String::new();
     for (index, (name, lang, source)) in cases.iter().enumerate() {
@@ -164,7 +164,7 @@ pub fn as_text<'a>(child: &'a TemplateChildNode<'a>) -> &'a TextNode<'a> {
 }
 
 /// The first child of a root, as an element.
-pub fn root_element<'a>(root: &'a vize_relief::RootNode<'a>) -> &'a ElementNode<'a> {
+pub fn root_element<'a>(root: &'a vize_ast::RootNode<'a>) -> &'a ElementNode<'a> {
     as_element(&root.children[0])
 }
 

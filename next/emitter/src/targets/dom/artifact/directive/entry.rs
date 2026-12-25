@@ -2,7 +2,7 @@
 //! entries and dynamic arguments.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l2::op::{DynamicName, VueShowOp};
+use vize_ir_l2::op::{DynamicName, VueShowOp};
 
 use super::super::buf::Buf;
 use super::super::prefix::Site;
@@ -10,9 +10,9 @@ use super::super::{EmitCx, EmitError};
 
 pub(super) fn authored_value_padding<'a>(
     source: &'a str,
-    owner_span: vize_l0::Span,
+    owner_span: vize_shared_lib::Span,
     value: &str,
-    value_span: vize_l0::Span,
+    value_span: vize_shared_lib::Span,
 ) -> Option<(&'a str, &'a str)> {
     let attr_start = usize::try_from(owner_span.start).ok()?;
     let attr_end = usize::try_from(owner_span.end).ok()?;

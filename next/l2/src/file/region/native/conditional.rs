@@ -8,8 +8,8 @@ use crate::file::{NativeL2IrConditional, NativeL2IrConditionalState};
 use crate::lang::js::{NativeConditionalInput, NativeTemplateIssueKind as Kind};
 use crate::resolution::Usage;
 use core::ops::DerefMut;
-use vize_l0::{Span, id::NodeId};
-use vize_l1::markup::{AttributeHead, ConditionKind, SelectedTemplateComponent};
+use vize_ir_l1::markup::{AttributeHead, ConditionKind, SelectedTemplateComponent};
+use vize_shared_lib::{Span, id::NodeId};
 
 pub(super) struct ObservedConditional {
     pub(super) index: usize,

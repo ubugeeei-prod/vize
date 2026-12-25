@@ -1,6 +1,6 @@
 //! Byte-oriented SFC tag and interpolation scanning.
 
-use vize_l0::{Allocator, Span, Vec};
+use vize_shared_lib::{Allocator, Span, Vec};
 
 use super::super::BlockAttr;
 

@@ -1,6 +1,6 @@
 import { readToolingProgram } from "./support/program-path.ts";
 import { packageCommands } from "./support/package-task-source.ts";
-import { workspaceTaskSteps } from "../../tools/config/vite-plus/task-plan.ts";
+import { workspaceTaskSteps } from "../../.x/config/vite-plus/task-plan.ts";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync, type SpawnSyncOptions } from "node:child_process";
 import {
@@ -19,13 +19,13 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 
-import { requirePreparedNative, runViteTests } from "../../npm/builder/vite/scripts/run-tests.ts";
-import { testedPackages } from "../../tools/config/vite-plus/task-inputs.ts";
-import { runInPackages } from "../../tools/config/vite-plus/task-commands.ts";
-import { testAndBenchmarkTasks } from "../../tools/config/vite-plus/tasks/test-benchmark.ts";
+import { requirePreparedNative, runViteTests } from "../../builders/vite/scripts/run-tests.ts";
+import { testedPackages } from "../../.x/config/vite-plus/task-inputs.ts";
+import { runInPackages } from "../../.x/config/vite-plus/task-commands.ts";
+import { testAndBenchmarkTasks } from "../../.x/config/vite-plus/tasks/test-benchmark.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const helper = "npm/native/scripts/test-preparation.mjs";
+const helper = "ffi/node/scripts/test-preparation.mjs";
 
 // The runner reads only `status` from its spawn and only calls its loader; these
 // fakes implement that observed surface of the real overloaded signatures.
@@ -41,19 +41,19 @@ const fakeSpawn = (
 const fakeRequire = (load: (file: string) => unknown) => load as unknown as NodeRequire;
 
 function stageNative(fixture: string) {
-  mkdirSync(join(fixture, "npm/native/scripts"), { recursive: true });
+  mkdirSync(join(fixture, "ffi/node/scripts"), { recursive: true });
   copyFileSync(join(root, helper), join(fixture, helper));
   for (const dependency of [
-    "tools/support/compat/github/js-test-cases.ts",
-    "tools/support/compat/github/reporters/js.sh",
-    "tools/support/compat/github/test-case-reporter.ts",
-    "tools/support/compat/github/test-cases.ts",
-    "tools/support/json-value.ts",
+    ".x/support/compat/github/js-test-cases.ts",
+    ".x/support/compat/github/reporters/js.sh",
+    ".x/support/compat/github/test-case-reporter.ts",
+    ".x/support/compat/github/test-cases.ts",
+    ".x/support/json-value.ts",
   ]) {
     mkdirSync(dirname(join(fixture, dependency)), { recursive: true });
     copyFileSync(join(root, dependency), join(fixture, dependency));
   }
-  writeFileSync(join(fixture, "npm/native/vize-vitrine.fixture.node"), "fixture addon");
+  writeFileSync(join(fixture, "ffi/node/vize-vitrine.fixture.node"), "fixture addon");
 }
 
 function commitFixture(fixture: string) {
@@ -129,7 +129,7 @@ void test("prepared native fixtures retain the real Actions test reporter and re
         },
       ],
     });
-    rmSync(join(fixture, "tools/support/compat/github/test-case-reporter.ts"));
+    rmSync(join(fixture, ".x/support/compat/github/test-case-reporter.ts"));
     const missing = run();
     assert.notEqual(missing.status, 0, `${missing.stdout}\n${missing.stderr}`);
     assert.match(missing.stderr, /test-case-reporter\.ts/u);
@@ -139,9 +139,9 @@ void test("prepared native fixtures retain the real Actions test reporter and re
 });
 
 void test("standalone Vite tests build first; prepared tests reuse the same native build", () => {
-  const manifest = JSON.parse(readFileSync(join(root, "npm/builder/vite/package.json"), "utf8"));
+  const manifest = JSON.parse(readFileSync(join(root, "builders/vite/package.json"), "utf8"));
   assert.deepEqual(
-    packageCommands(root, "npm/builder/vite", manifest.scripts["test:prepared"], "test:prepared"),
+    packageCommands(root, "builders/vite", manifest.scripts["test:prepared"], "test:prepared"),
     [
       "node scripts/run-tests.ts --require-prepared",
       "node --test --test-concurrency=1 'src/**/*.test.ts'",
@@ -155,7 +155,7 @@ void test("standalone Vite tests build first; prepared tests reuse the same nati
         fakeSpawn((command, args, options) => {
           calls.push({ command, args });
           assert.equal(options.env, process.env);
-          assert.equal(options.cwd, join(root, "npm/builder/vite"));
+          assert.equal(options.cwd, join(root, "builders/vite"));
           assert.equal(options.stdio, "inherit");
           assert.equal(options.shell, process.platform === "win32");
           return { status: 0 };
@@ -164,7 +164,7 @@ void test("standalone Vite tests build first; prepared tests reuse the same nati
       0,
     );
     assert.deepEqual(calls, [
-      ...(prepared ? [] : [{ command: "pnpm", args: ["--dir", "../../native", "build:debug"] }]),
+      ...(prepared ? [] : [{ command: "pnpm", args: ["--dir", "../../ffi/node", "build:debug"] }]),
       { command: "pnpm", args: ["run", "test:prepared"] },
     ]);
   }
@@ -216,7 +216,7 @@ void test("prepared tests require one loadable local addon without platform pack
 
 void test("receipts reject source/addon drift and another process identity and clean up on failure", () => {
   const fixture = mkdtempSync(join(tmpdir(), "vize-native-owner-"));
-  const receipt = join(fixture, "npm/native/.artifacts/native/js-test-preparation.json");
+  const receipt = join(fixture, "ffi/node/.artifacts/native/js-test-preparation.json");
   try {
     stageNative(fixture);
     writeFileSync(join(fixture, "package.json"), '{"type":"module"}\n');
@@ -225,7 +225,7 @@ void test("receipts reject source/addon drift and another process identity and c
       join(fixture, "probe.mjs"),
       readToolingProgram("commands/js-native-prepared/verify-authoritative-receipt.js.in", {
         HELPER_URL: helper,
-        NATIVE_ROOT: JSON.stringify(join(fixture, "npm/native")),
+        NATIVE_ROOT: JSON.stringify(join(fixture, "ffi/node")),
         RECEIPT: JSON.stringify(receipt),
       }),
     );
@@ -268,11 +268,9 @@ void test("receipts reject source/addon drift and another process identity and c
       join(fixture, "windows.mjs"),
       readToolingProgram("commands/js-native-prepared/observe-windows-preparation.js.in", {
         HELPER_URL: helper,
-        VITE_TEST_RUNNER: JSON.stringify(join(root, "npm/builder/vite/scripts/run-tests.ts")),
-        CASE_REPORTER: JSON.stringify(
-          join(fixture, "tools/support/compat/github/js-test-cases.ts"),
-        ),
-        NATIVE_ROOT: JSON.stringify(join(fixture, "npm/native")),
+        VITE_TEST_RUNNER: JSON.stringify(join(root, "builders/vite/scripts/run-tests.ts")),
+        CASE_REPORTER: JSON.stringify(join(fixture, ".x/support/compat/github/js-test-cases.ts")),
+        NATIVE_ROOT: JSON.stringify(join(fixture, "ffi/node")),
       }),
     );
     const windows = spawnSync(process.execPath, ["windows.mjs"], {
@@ -307,7 +305,10 @@ void test("cached root JS tasks preserve selection/order/environment and require
       join(fixture, "package.json"),
       JSON.stringify({ name: "prepared-root", type: "module" }),
     );
-    writeFileSync(join(fixture, "pnpm-workspace.yaml"), "packages:\n  - npm/**\n");
+    writeFileSync(
+      join(fixture, "pnpm-workspace.yaml"),
+      `packages:\n${testedPackages.map((pkg) => `  - ${pkg.slice(2)}\n`).join("")}`,
+    );
     writeFileSync(
       join(fixture, "prepare.mjs"),
       readToolingProgram("commands/js-native-prepared/record-prepare.js.in", {
@@ -327,7 +328,7 @@ void test("cached root JS tasks preserve selection/order/environment and require
         readToolingProgram("commands/js-native-prepared/observe-workspace-recipe.js.in", {
           EVENTS: JSON.stringify(events),
           PACKAGE: JSON.stringify(pkg),
-          NATIVE_ROOT: JSON.stringify(join(fixture, "npm/native")),
+          NATIVE_ROOT: JSON.stringify(join(fixture, "ffi/node")),
         }),
       );
     }
@@ -339,7 +340,7 @@ void test("cached root JS tasks preserve selection/order/environment and require
       rmSync(events, { force: true });
       for (const pkg of testedPackages)
         appendFileSync(join(fixture, pkg, "probe.mjs"), `// invocation ${invocation}\n`);
-      const runner = new URL("../../tools/support/tasks/package-task.ts", import.meta.url).href;
+      const runner = new URL("../../.x/support/tasks/package-task.ts", import.meta.url).href;
       writeFileSync(
         join(fixture, "run-recipe.mjs"),
         readToolingProgram("commands/js-native-prepared/dispatch-package-task.js.in", {
@@ -382,11 +383,11 @@ void test("cached root JS tasks preserve selection/order/environment and require
       baseline.records
         .slice(1)
         .map((record) =>
-          record.package === "./npm/builder/vite" ? { ...record, prepared: true } : record,
+          record.package === "./builders/vite" ? { ...record, prepared: true } : record,
         ),
     );
     assert.equal(
-      existsSync(join(fixture, "npm/native/.artifacts/native/js-test-preparation.json")),
+      existsSync(join(fixture, "ffi/node/.artifacts/native/js-test-preparation.json")),
       false,
     );
     const failed = run(after, 7);

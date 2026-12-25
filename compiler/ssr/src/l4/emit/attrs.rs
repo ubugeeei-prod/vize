@@ -2,10 +2,10 @@
 //! of non-root elements.
 
 use vize_atelier_core::RuntimeHelper;
-use vize_l0::{String, ToCompactString, cstr};
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{self as l2, DynamicName};
-use vize_l4::targets::dom::artifact::{TransformContent, decode_template_entities};
+use vize_compiler_emitter::targets::dom::artifact::{TransformContent, decode_template_entities};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{self as l2, DynamicName};
+use vize_shared_lib::{String, ToCompactString, cstr};
 
 use super::{Emitter, Result, model, plan_source, require_dynamic};
 use crate::codegen::element::props::{merge_prop_values, quoted_js_string};
@@ -37,7 +37,7 @@ pub(super) struct Bind<'r, 'a> {
     pub(super) camel: bool,
     pub(super) value: &'r ExprRef<'a>,
     /// The whole directive's authored range.
-    pub(super) span: vize_l0::Span,
+    pub(super) span: vize_shared_lib::Span,
 }
 
 /// Admit an element's attached segments. Anything the plan emitter does not
@@ -246,7 +246,7 @@ pub(super) fn emit_inline(
                 let name = plan_source(segment, SsrStringPayloadKind::AttributeName)?;
                 if (name == "class" && dynamic_class)
                     || (name == "style" && dynamic_style)
-                    || vize_l0::is_reserved_prop(name)
+                    || vize_shared_lib::is_reserved_prop(name)
                 {
                     continue;
                 }
@@ -284,7 +284,9 @@ pub(super) fn emit_inline(
                     };
                     let exp = em.expr(bind.value, TransformContent::Decoded)?;
                     let name = match bind.name {
-                        BindName::Static(name) if bind.camel => Some(vize_l0::camelize(name)),
+                        BindName::Static(name) if bind.camel => {
+                            Some(vize_shared_lib::camelize(name))
+                        }
                         BindName::Static(name) => Some(name.to_compact_string()),
                         // Spreads and dynamic keys take the merged path.
                         BindName::Spread | BindName::Dynamic(_) => {

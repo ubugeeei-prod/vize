@@ -1,7 +1,7 @@
 //! Bench-report JSON export.
 //!
 //! Every bench run is exported as one JSON file under
-//! `tools/benchmarks/results/davinci/<bench_id>.json` (workspace-relative), shaped by
+//! `.x/benchmarks/results/next/<bench_id>.json` (workspace-relative), shaped by
 //! `schema/davinci-bench.schema.json`. In debug builds the exporter validates
 //! each report against the committed schema before writing; the validator is
 //! strict - a schema keyword it does not implement is an error, never a
@@ -18,11 +18,11 @@ use serde::Serialize;
 pub const HARNESS_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Report directory relative to the workspace root.
-pub const RESULTS_SUBDIR: &str = "tools/benchmarks/results/davinci";
+pub const RESULTS_SUBDIR: &str = ".x/benchmarks/results/next";
 
 /// Schema location relative to the workspace root.
 pub const SCHEMA_SUBPATH: &str =
-    "tools/benchmarks/crates/davinci_harness/schema/davinci-bench.schema.json";
+    ".x/benchmarks/crates/davinci_harness/schema/davinci-bench.schema.json";
 
 /// Wall-clock percentiles in nanoseconds over the criterion measurement samples.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -33,7 +33,7 @@ pub struct WallNs {
     pub p95: u64,
 }
 
-/// One bench run, as exported to `tools/benchmarks/results/davinci/<bench_id>.json`.
+/// One bench run, as exported to `.x/benchmarks/results/next/<bench_id>.json`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub struct BenchReport<'a> {
     /// Stable bench identity; doubles as the report file name.
@@ -188,7 +188,7 @@ pub fn workspace_root() -> Result<PathBuf, ReportError> {
     }
 }
 
-/// Write `report` to `tools/benchmarks/results/davinci/<bench_id>.json` under the
+/// Write `report` to `.x/benchmarks/results/next/<bench_id>.json` under the
 /// workspace root, returning the written path.
 pub fn write(report: &BenchReport<'_>) -> Result<PathBuf, ReportError> {
     let dir = workspace_root()?.join(RESULTS_SUBDIR);

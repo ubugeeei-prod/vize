@@ -12,7 +12,7 @@ commands {
   printf '{"source":"%s","runId":"%s","attempt":"%s"}\n' \
     "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$receipts/invocation.json"
   env -u GH_TOKEN -u GITHUB_TOKEN -u NODE_AUTH_TOKEN -u NPM_TOKEN -u NODE_OPTIONS -u NODE_PATH \
-    node tools/support/release/type-admission-mapper-host.ts "$provider" "$proof"
+    node .x/support/release/type-admission-mapper-host.ts "$provider" "$proof"
   runtime="$provider/node_modules/@typescript/typescript-darwin-arm64/lib/tsc"
   test -x "$runtime"
   {

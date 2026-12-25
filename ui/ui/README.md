@@ -1,5 +1,8 @@
 # @vizejs/ui
 
+> **Experimental.** This package can change in any release. See the
+> [support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#package-support-tiers).
+
 Accessible Vue SFCs with headless behavior, optional native CSS, and an escape
 hatch to source ownership. The package does not require Tailwind, a CSS-in-JS
 runtime, or a component plugin.
@@ -144,7 +147,7 @@ the gates that its source currently declares.
 Maintainers can replay the original rc.9 comparison with:
 
 ```bash
-VIZE_UI_VAPOR_RUNTIME=reference vp run --filter './npm/ui' check:vapor-runtime
+VIZE_UI_VAPOR_RUNTIME=reference vp run --filter './ui/ui' check:vapor-runtime
 ```
 
 ## Own the source

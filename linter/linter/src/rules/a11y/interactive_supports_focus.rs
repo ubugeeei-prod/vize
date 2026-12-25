@@ -33,8 +33,8 @@ use crate::markup::{
     MarkupRule,
 };
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::FxHashSet;
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_shared_lib::FxHashSet;
 
 use super::helpers::{INTERACTIVE_HANDLER_EVENTS, is_interactive_role as is_interactive_role_name};
 use super::markup_helpers;
@@ -364,7 +364,7 @@ mod tests {
             fn run_on_template<'a>(
                 &self,
                 ctx: &mut crate::context::LintContext<'a>,
-                root: &vize_relief::RootNode<'a>,
+                root: &vize_ast::RootNode<'a>,
             ) {
                 crate::rule::Rule::run_on_template(&InteractiveSupportsFocus, ctx, root);
             }

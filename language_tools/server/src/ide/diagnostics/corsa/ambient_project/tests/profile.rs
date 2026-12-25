@@ -3,7 +3,7 @@ use super::super::super::collect_virtual::finished_from_phased_lsp;
 use super::super::{CorsaDocument, assemble_corsa_diagnostics, borrowed};
 use super::*;
 use std::time::Instant;
-use vize_canon::{BatchTypeChecker, BatchTypeCheckerTrait, CorsaBridge};
+use vize_typechecker::{BatchTypeChecker, BatchTypeCheckerTrait, CorsaBridge};
 
 fn batch(p: &Project, host: &Path) -> Vec<Value> {
     let config = p.config();
@@ -14,7 +14,7 @@ fn batch(p: &Project, host: &Path) -> Vec<Value> {
     )
     .unwrap();
     checker.scan_project().unwrap();
-    let root = vize_l0::path::physical_path(host);
+    let root = vize_shared_lib::path::physical_path(host);
     checker
         .check_project()
         .unwrap()
@@ -32,12 +32,12 @@ fn batch(p: &Project, host: &Path) -> Vec<Value> {
 
 fn ordinary(p: &Project) -> CorsaBridge {
     let mut config = p.config();
-    config.working_dir = Some(vize_l0::path::physical_path(p.dir.path()));
+    config.working_dir = Some(vize_shared_lib::path::physical_path(p.dir.path()));
     CorsaBridge::with_config(config)
 }
 
 async fn ordinary_wire(p: &Project, bridge: &CorsaBridge, host: &SourceSnapshot) -> Value {
-    let path = vize_l0::path::physical_path(&host.uri().to_file_path().unwrap());
+    let path = vize_shared_lib::path::physical_path(&host.uri().to_file_path().unwrap());
     let options = p.state.editor_virtual_ts_options().await;
     let overlays = p.state.corsa_overlays();
     let document = bridge

@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
-use vize_atelier_sfc::{NativeSsrSfcCompileOptions, compile_native_ssr_sfc};
-use vize_l0::Allocator;
+use vize_compiler_sfc::{NativeSsrSfcCompileOptions, compile_native_ssr_sfc};
+use vize_shared_lib::Allocator;
 
 pub fn capture() -> Value {
     let source = "<template><div class='static'/></template>";

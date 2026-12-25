@@ -6,7 +6,7 @@
 
 use corsa::api::FileChangeSummary;
 use std::path::{Path, PathBuf};
-use vize_l0::{FxHashSet, String, ToCompactString};
+use vize_shared_lib::{FxHashSet, String, ToCompactString};
 
 use super::{errors::io_error_message, paths::path_to_wire};
 
@@ -15,7 +15,7 @@ use super::{errors::io_error_message, paths::path_to_wire};
 pub(super) struct OpenedDocument {
     pub(super) input_hash: u64,
     pub(super) rewritten_source: Option<String>,
-    pub(super) import_source_map: vize_canon::ImportSourceMap,
+    pub(super) import_source_map: vize_typechecker::ImportSourceMap,
 }
 
 /// Created, changed, and deleted paths sent on the last refresh.

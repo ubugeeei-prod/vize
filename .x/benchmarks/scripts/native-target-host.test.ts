@@ -208,11 +208,11 @@ void test("actual production Cargo fingerprints retain napi,legacy and reject te
   try {
     write("napi", "napi", ["napi8", "serde-json"]);
     write("napi-sys", "napi_sys", ["napi8"]);
-    write("vize_vitrine", "vize_vitrine", ["napi", "legacy"]);
+    write("vize_ffi", "vize_ffi", ["napi", "legacy"]);
     assert.equal(productionFeatures(target).length, 3);
     write("napi", "napi", ["napi8", "serde-json"], true);
     write("napi-sys", "napi_sys", ["napi8"], true);
-    write("vize_vitrine", "vize_vitrine", ["napi", "legacy"], true);
+    write("vize_ffi", "vize_ffi", ["napi", "legacy"], true);
     assert.equal(productionFeatures(target).length, 6);
     for (const feature of ["dyn-symbols", "noop"]) {
       write("napi", "napi", ["napi8", "serde-json", feature]);
@@ -222,7 +222,7 @@ void test("actual production Cargo fingerprints retain napi,legacy and reject te
     write("napi", "napi", ["napi8", "serde-json", "dyn-symbols"], true);
     assert.throws(() => productionFeatures(target));
     write("napi", "napi", ["napi8", "serde-json"], true);
-    write("vize_vitrine", "vize_vitrine", ["napi"]);
+    write("vize_ffi", "vize_ffi", ["napi"]);
     assert.throws(() => productionFeatures(target));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });

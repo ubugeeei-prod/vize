@@ -5,8 +5,8 @@
 use crate::context::LintContext;
 use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_l0::profile;
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_shared_lib::profile;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-template-lang",
@@ -58,7 +58,7 @@ impl Rule for NoTemplateLang {
         // Every lang the block-language registry does not resolve to the HTML
         // grammar is a preprocessor: pug and jade, and haml, slm or any other
         // engine `@vue/compiler-sfc` would hand the block to.
-        if vize_l1::container::lang::is_html_template(template.lang.as_deref()) {
+        if vize_ir_l1::container::lang::is_html_template(template.lang.as_deref()) {
             return;
         }
 

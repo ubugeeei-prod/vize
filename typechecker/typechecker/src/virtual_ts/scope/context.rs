@@ -6,7 +6,7 @@ use vize_carton::FxHashMap;
 use vize_carton::FxHashSet;
 use vize_carton::String;
 
-use vize_croquis::{Croquis, EventHandlerScopeData, ScopeId, analysis::ComponentUsage};
+use vize_semantic::{Croquis, EventHandlerScopeData, ScopeId, analysis::ComponentUsage};
 
 use crate::virtual_ts::expressions::{ComponentPropSource, TemplateValueChecks};
 use crate::virtual_ts::types::{VirtualTsCheckOptions, VirtualTsOptions, VizeMapping};
@@ -101,7 +101,7 @@ impl GlobalComponentCheck {
             // The global emitter conditionally resolves registry keys. Unknown
             // kebab tags keep its existing fallback; diagnostics still require All.
             Self::PascalOrKebabCase => {
-                if vize_croquis::builtins::is_runtime_builtin_component(name)
+                if vize_semantic::builtins::is_runtime_builtin_component(name)
                     || name
                         .as_bytes()
                         .first()
@@ -154,14 +154,14 @@ pub(crate) struct ScopeGenContext<'a, 'template> {
     pub(super) inference_prelude: Option<&'a RefCell<super::root_owner_packets::RootOwnerBuffer>>,
     pub(crate) summary: &'a Croquis,
     pub(crate) virtual_ts_options: &'a VirtualTsOptions,
-    pub(crate) expressions_by_scope: &'a FxHashMap<u32, Vec<&'a vize_croquis::TemplateExpression>>,
+    pub(crate) expressions_by_scope: &'a FxHashMap<u32, Vec<&'a vize_semantic::TemplateExpression>>,
     pub(crate) skipped_expression_ranges: &'a FxHashSet<(u32, u32)>,
     pub(crate) children_map: &'a FxHashMap<u32, Vec<ScopeId>>,
     pub(crate) slot_outlets: &'a SlotOutletChecks,
     pub(crate) template_binding_access: &'a TemplateBindingAccess<'a>,
     pub(crate) syntactic_type_only_imported_names: &'a FxHashSet<CompactString>,
     pub(crate) checks: TemplateValueChecks<'a>,
-    pub(crate) template_ast: Option<&'a vize_relief::RootNode<'template>>,
+    pub(crate) template_ast: Option<&'a vize_ast::RootNode<'template>>,
     pub(crate) template_source: Option<&'a str>,
     pub(crate) template_offset: u32,
     pub(crate) check_options: VirtualTsCheckOptions,
@@ -206,7 +206,7 @@ pub(crate) struct ScopeGenerationOptions<'a, 'template> {
     /// an opaque props type hides them from the analyzer.
     pub(crate) keyed_prop_bindings: &'a FxHashSet<String>,
     pub(crate) syntactic_type_only_imported_names: &'a FxHashSet<CompactString>,
-    pub(crate) template_ast: Option<&'a vize_relief::RootNode<'template>>,
+    pub(crate) template_ast: Option<&'a vize_ast::RootNode<'template>>,
     pub(crate) component_binding_check: ComponentBindingCheck<'a>,
     pub(crate) legacy_vue2: bool,
     /// Options API generation declares `__default__`; template names outside
@@ -240,7 +240,7 @@ pub(crate) struct VForPropsContext<'a, 'template> {
     pub(crate) component_binding_check: ComponentBindingCheck<'a>,
     pub(crate) summary: &'a Croquis,
     pub(crate) options: &'a VirtualTsOptions,
-    pub(crate) template_ast: Option<&'a vize_relief::RootNode<'template>>,
+    pub(crate) template_ast: Option<&'a vize_ast::RootNode<'template>>,
     /// Supplemental legacy checks are separate from ordinary callback owners.
     pub(crate) legacy_scalar_callbacks: Option<&'a FxHashMap<u32, FxHashSet<usize>>>,
     pub(crate) components_by_scope: &'a FxHashMap<u32, Vec<(usize, &'a ComponentUsage)>>,
@@ -267,7 +267,7 @@ pub(crate) struct VForPropsContext<'a, 'template> {
 }
 
 pub(super) struct EventHandlerExprContext<'a> {
-    pub(super) expressions_by_scope: &'a FxHashMap<u32, Vec<&'a vize_croquis::TemplateExpression>>,
+    pub(super) expressions_by_scope: &'a FxHashMap<u32, Vec<&'a vize_semantic::TemplateExpression>>,
     pub(super) diagnostic_ownership:
         Option<&'a crate::virtual_ts::diagnostic_ownership::DiagnosticOwnershipCollector>,
     pub(super) data: &'a EventHandlerScopeData,
@@ -309,7 +309,7 @@ pub(super) struct ComponentPropsContext<'a, 'template> {
     pub(crate) diagnostic_ownership:
         Option<&'a crate::virtual_ts::diagnostic_ownership::DiagnosticOwnershipCollector>,
     pub(super) summary: &'a Croquis,
-    pub(super) template_ast: Option<&'a vize_relief::RootNode<'template>>,
+    pub(super) template_ast: Option<&'a vize_ast::RootNode<'template>>,
     pub(super) template_source: Option<&'a str>,
     pub(super) model_modifiers: &'a crate::virtual_ts::expressions::ModelModifierBindings,
     pub(super) children_map: &'a FxHashMap<u32, Vec<ScopeId>>,

@@ -52,7 +52,7 @@ inside the existing hosted differential-corpus artifact collection.
 The 36 whole native API packets and 36 public JSON report packets use the
 same full51 projection. They remain separate from the independent provider's
 whole packets. Foreign `vue/no-v-html` findings are retained, not filtered.
-The [Rust API test](../../../crates/vize_patina/tests/overwritten_child_content.rs)
+The [Rust API test](../../../linter/linter/tests/overwritten_child_content.rs)
 checks every diagnostic field and complete public report twice; its parser
 control proves the original comment node already exists.
 

@@ -12,19 +12,19 @@ import {
   managerEnv,
   projectEnv,
   runManager,
-} from "../../../tools/support/compat/npm/smoke-release-init-project.ts";
-import { PACKAGE_MANAGERS } from "../../../tools/support/compat/npm/smoke-release-init-managers.ts";
+} from "../../../.x/support/compat/npm/smoke-release-init-project.ts";
+import { PACKAGE_MANAGERS } from "../../../.x/support/compat/npm/smoke-release-init-managers.ts";
 import {
   packedFileSpec,
   packedRedirects,
-} from "../../../tools/support/compat/npm/smoke-release-init-fresh.mjs";
-import { withPoisonedVizePath } from "../../../tools/support/compat/npm/smoke-release-path-poison.ts";
-import { createPackedInstallReceipt } from "../../../tools/support/compat/npm/smoke-release-init-receipt.ts";
+} from "../../../.x/support/compat/npm/smoke-release-init-fresh.mjs";
+import { withPoisonedVizePath } from "../../../.x/support/compat/npm/smoke-release-path-poison.ts";
+import { createPackedInstallReceipt } from "../../../.x/support/compat/npm/smoke-release-init-receipt.ts";
 import {
   FRESH_INIT_MATRIX,
   PROJECT_SHAPES,
-} from "../../../tools/support/compat/npm/smoke-release-init-shapes.ts";
-import { CONFIG_FREE_PROJECT_SHAPES } from "../../../tools/support/compat/npm/smoke-release-init-config-free.ts";
+} from "../../../.x/support/compat/npm/smoke-release-init-shapes.ts";
+import { CONFIG_FREE_PROJECT_SHAPES } from "../../../.x/support/compat/npm/smoke-release-init-config-free.ts";
 import { readRepoFile } from "../support/github-workflows.ts";
 import {
   COREPACK_MANAGER_SPECS,
@@ -408,14 +408,14 @@ test("release workflows run the runtime matrix with every required package", () 
     for (const args of runtimeSmokeArgs) {
       assert.deepEqual(args.slice(0, 2), [
         "node",
-        "tools/commands/release/npm/smoke-release-install.ts",
+        ".x/commands/release/npm/smoke-release-install.ts",
       ]);
     }
     assert.ok(
       runtimeSmokeArgs.some(
         (args) =>
           args.includes("--prepare-manifests") &&
-          smokedPackages(workflow, args).includes("npm/cli"),
+          smokedPackages(workflow, args).includes("cli/npm/vize"),
       ),
       `${workflow} must run the runtime smoke over the packed CLI`,
     );
@@ -450,7 +450,7 @@ test("the documented generated check runs with outside vize path poison", () => 
     assert.match(fs.readFileSync(path.join(poisonDir, "vize"), "utf8"), /outside vize/);
     assert.match(fs.readFileSync(path.join(poisonDir, "vize.cmd"), "utf8"), /outside vize/);
 
-    const freshDriver = readRepoFile("tools/support/compat", "npm", "smoke-release-init-fresh.mjs");
+    const freshDriver = readRepoFile(".x/support/compat", "npm", "smoke-release-init-fresh.mjs");
     assert.match(
       freshDriver,
       /runGeneratedCheck\(\s*projectRoot,\s*manager,\s*\[\],\s*withPoisonedVizePath/su,

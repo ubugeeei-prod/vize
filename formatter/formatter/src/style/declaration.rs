@@ -1,5 +1,5 @@
 use super::comment_scan::consume_css_escape;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// Recognize only a property name followed by its actual colon. Selectors,
 /// at-rules and punctuation inside CSS escapes cannot become declarations.

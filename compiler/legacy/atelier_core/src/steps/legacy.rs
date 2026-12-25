@@ -42,8 +42,8 @@
 //! [`desugar_v2_v_on_modifiers`] is likewise only reached under the Vue 2
 //! dialect (its call site is guarded by `supports_v2_event_sugar`).
 
-use vize_armature::legacy::LegacyDialectCapabilities;
-use vize_l0::{Allocator, Box, String, Vec, ensure_sufficient_stack};
+use vize_parser::legacy::LegacyDialectCapabilities;
+use vize_shared_lib::{Allocator, Box, String, Vec, ensure_sufficient_stack};
 
 use crate::{
     DirectiveNode, ElementNode, ExpressionNode, PropNode, RootNode, SimpleExpressionNode,
@@ -225,7 +225,7 @@ fn desugar_scoped_slot_attrs<'a>(allocator: &'a Allocator, el: &mut ElementNode<
         // This is the original attribute's first compiler parameter admission;
         // modern directives already receive the same role from Armature.
         let mut expression = SimpleExpressionNode::new(props, false, loc);
-        expression.js_ast = Some(vize_armature::parser::retain_slot_parameters_in(
+        expression.js_ast = Some(vize_parser::parser::retain_slot_parameters_in(
             allocator, props,
         ));
         ExpressionNode::Simple(Box::new_in(expression, &allocator))

@@ -16,8 +16,8 @@
 
 use super::{JsxComparison, TemplateComparison, compare_jsx, compare_template};
 use std::path::Path;
-use vize_atelier_jsx::JsxLang;
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
+use vize_compiler_jsx::JsxLang;
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 
 mod census;
 pub use census::PINNED_BATTERY_CENSUS;
@@ -272,7 +272,7 @@ fn tally(census: &mut BatteryCensus, comparison: TemplateComparison) {
 
 /// Run the whole battery, failing with the exact divergence on the first
 /// disagreement.
-pub fn run_battery() -> Result<BatteryCensus, vize_l0::String> {
+pub fn run_battery() -> Result<BatteryCensus, vize_shared_lib::String> {
     let mut census = BatteryCensus::default();
     for (name, source) in TEMPLATES {
         tally(&mut census, expect_same(name, compare_template(source))?);
@@ -285,12 +285,13 @@ pub fn run_battery() -> Result<BatteryCensus, vize_l0::String> {
         tally(&mut census, expect_same(&name, compare_template(&source))?);
         census.rule_fixtures += 1;
     }
-    let entries = std::fs::read_dir(matrix_dir())
-        .map_err(|error| vize_l0::cstr!("the P2-15 construct matrix is committed: {error}"))?;
+    let entries = std::fs::read_dir(matrix_dir()).map_err(|error| {
+        vize_shared_lib::cstr!("the P2-15 construct matrix is committed: {error}")
+    })?;
     let mut matrix = std::vec::Vec::new();
     for entry in entries {
         let path = entry
-            .map_err(|error| vize_l0::cstr!("matrix entry: {error}"))?
+            .map_err(|error| vize_shared_lib::cstr!("matrix entry: {error}"))?
             .path();
         if path.extension().is_some_and(|ext| ext == "vue") {
             matrix.push(path);
@@ -298,14 +299,14 @@ pub fn run_battery() -> Result<BatteryCensus, vize_l0::String> {
     }
     matrix.sort();
     for path in &matrix {
-        let name = vize_l0::cstr!("{}", path.display());
+        let name = vize_shared_lib::cstr!("{}", path.display());
         let source = std::fs::read_to_string(path)
-            .map_err(|error| vize_l0::cstr!("{name}: unreadable: {error}"))?;
+            .map_err(|error| vize_shared_lib::cstr!("{name}: unreadable: {error}"))?;
         let descriptor = parse_sfc(&source, SfcParseOptions::default())
-            .map_err(|error| vize_l0::cstr!("{name}: does not parse: {error:?}"))?;
+            .map_err(|error| vize_shared_lib::cstr!("{name}: does not parse: {error:?}"))?;
         let template = descriptor
             .template
-            .ok_or_else(|| vize_l0::cstr!("{name}: has no template"))?;
+            .ok_or_else(|| vize_shared_lib::cstr!("{name}: has no template"))?;
         tally(
             &mut census,
             expect_same(&name, compare_template(&template.content))?,
@@ -321,9 +322,12 @@ pub fn run_battery() -> Result<BatteryCensus, vize_l0::String> {
     Ok(census)
 }
 
-fn expect_same<T>(name: &str, result: Result<T, super::Divergence>) -> Result<T, vize_l0::String> {
+fn expect_same<T>(
+    name: &str,
+    result: Result<T, super::Divergence>,
+) -> Result<T, vize_shared_lib::String> {
     result.map_err(|divergence| {
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "{name}: markup facade diverged at trace line {}\n  relief: {:?}\n  s2:     {:?}",
             divergence.line,
             divergence.relief,

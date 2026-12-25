@@ -9,13 +9,13 @@ import { checkMap, contexts, hash } from "./support/native-sfc-ssr-reference.ts"
 const pack = JSON.parse(
   fs.readFileSync(
     new URL(
-      "../../crates/vize_atelier_sfc/tests/fixtures/native-selected-static-class-vue-3.5.35.json",
+      "../../compiler/sfc/tests/fixtures/native-selected-static-class-vue-3.5.35.json",
       import.meta.url,
     ),
     "utf8",
   ),
 );
-const ui = createRequire(new URL("../../npm/ui/package.json", import.meta.url));
+const ui = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
 const vue = createRequire(ui.resolve("vue/package.json"));
 function prepared(code: string, target: string, scope?: string) {
   const imports = code.split("\n").filter((line) => line.startsWith("import "));

@@ -7,9 +7,9 @@ use crate::ScopeBinding;
 use crate::drawer::Drawer;
 use crate::drawer::helpers::{VForScopeAliases, build_branch_guard, parse_v_for_scope_expression};
 use crate::scope::VForScopeData;
+use vize_ast::BindingType;
+use vize_ast::{ExpressionNode, ForNode, IfNode, PropNode};
 use vize_carton::{CompactString, SmallVec, appends, profile};
-use vize_relief::BindingType;
-use vize_relief::{ExpressionNode, ForNode, IfNode, PropNode};
 
 impl Drawer {
     /// Visit if node.

@@ -1,6 +1,6 @@
 //! One compatibility projection shared by every reader of a template.
 
-use vize_relief::RootNode;
+use vize_ast::RootNode;
 
 use super::{CompatibilityRoot, LintTemplate, ProjectionIndex};
 

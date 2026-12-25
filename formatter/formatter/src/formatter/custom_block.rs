@@ -1,5 +1,5 @@
 use crate::{error::FormatError, options::FormatOptions};
-use vize_l0::string_builder::TextBuf;
+use vize_shared_lib::string_builder::TextBuf;
 
 pub(super) fn format(
     output: &mut TextBuf,

@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
-import { projectViteConfigSource } from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
+import { projectViteConfigSource } from "../../shared/carton/src/config/loader/vite-runtime.mjs";
 import { sha256 } from "../differential/harness.mjs";
 import { loadLspManifest, lspFixtureInventory } from "../differential/lsp-manifest.ts";
 import { validateLspReport } from "../differential/lsp-report.ts";

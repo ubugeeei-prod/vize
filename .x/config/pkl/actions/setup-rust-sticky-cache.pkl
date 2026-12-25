@@ -56,7 +56,7 @@ runs {
     // frontend to workspace crates only; dependencies, build-script probes and
     // object code stay as they are. Opt-in: native history captures and
     // installed-LSP acceptance reject any rustc wrapper in their environment
-    // (docs/davinci/decisions/2026-11-25-rust-build-accelerators.md).
+    // (docs/next/decisions/2026-11-25-rust-build-accelerators.md).
     new Dynamic {
       name = "Compile workspace crates with the parallel frontend"
       `if` = "${{ runner.os != 'Windows' && inputs.frontend-jobs != '1' }}"

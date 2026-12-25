@@ -2,8 +2,8 @@ use crate::{error::FormatError, options::FormatOptions};
 use oxc_allocator::Allocator as OxcAllocator;
 use oxc_formatter::format_program;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, String, ToCompactString};
-use vize_l1::embed::syntax::parse_program_for_format;
+use vize_ir_l1::embed::syntax::parse_program_for_format;
+use vize_shared_lib::{Allocator, String, ToCompactString};
 
 /// Format JavaScript/TypeScript/JSX/TSX content using an explicit OXC source type.
 ///

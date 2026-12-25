@@ -65,22 +65,22 @@ fn quote_batch(pieces: &[&Piece], ids: &mut u32) -> TokenStream {
                 }
                 static_len += text.len();
                 writes.extend(quote! {
-                    ::vize_l0::ts_emit::TsBuf::push_ts_str(__ts, #text);
+                    ::vize_shared_lib::ts_emit::TsBuf::push_ts_str(__ts, #text);
                 });
             }
             Piece::Hole(expr) => {
                 let binding = format_ident!("__h{}", fresh(ids));
                 pre.extend(quote! { let #binding = &(#expr); });
                 len_stmts.extend(quote! {
-                    __len += ::vize_l0::ts_emit::hole_len(#binding);
+                    __len += ::vize_shared_lib::ts_emit::hole_len(#binding);
                 });
                 writes.extend(quote! {
-                    ::vize_l0::ts_emit::write_hole(__ts, #binding);
+                    ::vize_shared_lib::ts_emit::write_hole(__ts, #binding);
                 });
             }
             Piece::Display(expr) => {
                 writes.extend(quote! {
-                    ::vize_l0::ts_emit::write_display(__ts, &(#expr));
+                    ::vize_shared_lib::ts_emit::write_display(__ts, &(#expr));
                 });
             }
             Piece::Repeat { binding, seq, body } => {
@@ -122,7 +122,7 @@ fn quote_batch(pieces: &[&Piece], ids: &mut u32) -> TokenStream {
     quote! {{
         #pre
         #len_binding
-        ::vize_l0::ts_emit::TsBuf::reserve_ts(__ts, __len);
+        ::vize_shared_lib::ts_emit::TsBuf::reserve_ts(__ts, __len);
         #writes
     }}
 }
@@ -143,20 +143,20 @@ fn plan_repeat_body(
                 }
                 static_len += text.len();
                 writes.extend(quote! {
-                    ::vize_l0::ts_emit::TsBuf::push_ts_str(__ts, #text);
+                    ::vize_shared_lib::ts_emit::TsBuf::push_ts_str(__ts, #text);
                 });
             }
             Piece::Hole(expr) => {
                 len_stmts.extend(quote! {
-                    #holes += ::vize_l0::ts_emit::hole_len(&(#expr));
+                    #holes += ::vize_shared_lib::ts_emit::hole_len(&(#expr));
                 });
                 writes.extend(quote! {
-                    ::vize_l0::ts_emit::write_hole(__ts, &(#expr));
+                    ::vize_shared_lib::ts_emit::write_hole(__ts, &(#expr));
                 });
             }
             Piece::Display(expr) => {
                 writes.extend(quote! {
-                    ::vize_l0::ts_emit::write_display(__ts, &(#expr));
+                    ::vize_shared_lib::ts_emit::write_display(__ts, &(#expr));
                 });
             }
             Piece::Repeat { binding, seq, body } => {

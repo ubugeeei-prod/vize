@@ -14,11 +14,11 @@
 )]
 
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode,
     TemplateCompileOptions, compile_sfc, compile_sfc_for_adapter, parse_sfc,
 };
-use vize_l0::String;
+use vize_shared_lib::String;
 
 const SOURCE: &str = r#"<script setup>
 let el = null

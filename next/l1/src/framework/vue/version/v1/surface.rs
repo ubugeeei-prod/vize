@@ -5,14 +5,14 @@
 //! interpolation, filter/directive embeds, or runtime raw/one-time semantics.
 
 use alloc::vec::Vec as OwnedVec;
-use vize_l0::{Allocator, SourceBlock, SourceRoot, Span, Vec};
+use vize_shared_lib::{Allocator, SourceBlock, SourceRoot, Span, Vec};
 
 mod body;
 use super::text::sink::TextSink;
 use super::text::{TextBinding, TextBoundary};
 pub use body::{TextChild, TextChildren, TextRefusal, TextView};
 
-pub use vize_l0::SourceFrameError as SourceError;
+pub use vize_shared_lib::SourceFrameError as SourceError;
 
 use crate::framework::vue::LegacyVueVersion;
 use crate::framework::vue::surface::{SurfacePolicy, sink::VueSink};
@@ -44,7 +44,7 @@ pub enum SyntaxBoundaryKind {
 /// No conversion can confer Vue 3 factory or runtime admission.
 ///
 /// ```compile_fail
-/// use vize_l1::{framework::vue::version::v1::surface, markup};
+/// use vize_ir_l1::{framework::vue::version::v1::surface, markup};
 /// fn modern<'a>(parsed: surface::ComponentParse<'a>) -> markup::ComponentParse<'a> {
 ///     parsed.into()
 /// }
@@ -127,8 +127,8 @@ pub fn parse_component_with_authored<'a>(
 /// The carrier cannot outlive either its original root or syntax arena.
 ///
 /// ```compile_fail
-/// use vize_l0::{Allocator, SourceRoot};
-/// use vize_l1::framework::vue::version::v1::surface::parse_component_block;
+/// use vize_shared_lib::{Allocator, SourceRoot};
+/// use vize_ir_l1::framework::vue::version::v1::surface::parse_component_block;
 /// let arena = Allocator::default();
 /// let parsed = {
 ///     let source = String::from("{{{ x }}}");
@@ -139,8 +139,8 @@ pub fn parse_component_with_authored<'a>(
 /// ```
 ///
 /// ```compile_fail
-/// use vize_l0::{Allocator, SourceRoot};
-/// use vize_l1::framework::vue::version::v1::surface::parse_component_block;
+/// use vize_shared_lib::{Allocator, SourceRoot};
+/// use vize_ir_l1::framework::vue::version::v1::surface::parse_component_block;
 /// let block = SourceRoot::new("{{{ x }}}").unwrap().whole_block();
 /// let parsed = {
 ///     let arena = Allocator::default();

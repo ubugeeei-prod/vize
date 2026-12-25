@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { packageScripts } from "./support/package-task-source.ts";
 import { openVueApp } from "../_helpers/ui-library-apps.ts";
 import { OPENVUE_SOURCE } from "../_helpers/openvue-source.ts";
-import { planAppE2eRows } from "../../tools/support/compat/github/app-e2e-plan.ts";
+import { planAppE2eRows } from "../../.x/support/compat/github/app-e2e-plan.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const fixturePath = "tests/_fixtures/_git/openvue";

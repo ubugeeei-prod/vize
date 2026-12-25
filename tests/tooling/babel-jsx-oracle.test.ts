@@ -1,6 +1,6 @@
 /**
  * Guards the `@vue/babel-plugin-jsx` differential oracle used by
- * `crates/vize_atelier_jsx/tests/babel_compat_oracle.rs`.
+ * `compiler/jsx/tests/babel_compat_oracle.rs`.
  *
  * The Rust suite reads a *recorded* copy of babel's output so it can run
  * offline. That recording is only trustworthy if something re-derives it from
@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url";
 import { classifyDialectCoverage, normalizeDialectCoverage } from "../differential/harness.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const compatDir = join(repoRoot, "crates", "vize_atelier_jsx", "tests", "babel_compat");
+const compatDir = join(repoRoot, "compiler", "jsx", "tests", "babel_compat");
 const oracle = await import(join(compatDir, "oracle.ts"));
 
 test("recorded babel output matches the installed @vue/babel-plugin-jsx", async () => {

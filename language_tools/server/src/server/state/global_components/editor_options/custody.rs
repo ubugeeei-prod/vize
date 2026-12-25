@@ -5,8 +5,8 @@ use std::{cell::RefCell, path::PathBuf};
 
 use serde::Serialize;
 use tower_lsp::lsp_types::Url;
-use vize_canon::CorsaVueVirtualDocument;
-use vize_l0::String;
+use vize_shared_lib::String;
+use vize_typechecker::CorsaVueVirtualDocument;
 
 use super::ServerState;
 

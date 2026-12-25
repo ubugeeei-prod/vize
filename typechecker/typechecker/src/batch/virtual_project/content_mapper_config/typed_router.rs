@@ -28,7 +28,7 @@ impl ContentMapperProjectContext {
         root: Option<PathBuf>,
         config_file_name: &Path,
         compiler: Option<&Map<std::string::String, Value>>,
-        watched: &mut Vec<vize_l0::String>,
+        watched: &mut Vec<vize_shared_lib::String>,
     ) -> CorsaResult<(Self, Option<[u8; 32]>)> {
         let context = Self { root };
         let Some(compiler) = compiler.filter(|_| context.root.is_some()) else {

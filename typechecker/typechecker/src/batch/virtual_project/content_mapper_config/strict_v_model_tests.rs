@@ -18,12 +18,12 @@ const PAGE: &str = include_str!(concat!(
 /// The write-back statement `model_update` emits for the bound target.
 const WRITE_BACK: &str = "(undefined as unknown as (__R_climate extends import(\"vue\").WritableComputedRef<unknown> ? __R_climate : __R_climate extends import(\"vue\").ComputedRef<unknown> ? { value: typeof climate } : __R_climate extends import(\"vue\").Ref<unknown> ? __R_climate : { value: typeof climate })).value = __";
 
-fn projection(vue_compiler_options: &str) -> vize_l0::String {
+fn projection(vue_compiler_options: &str) -> vize_shared_lib::String {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("tsconfig.json");
     std::fs::write(
         &path,
-        vize_l0::cstr!(r#"{{"vueCompilerOptions":{{{vue_compiler_options}}}}}"#).as_str(),
+        vize_shared_lib::cstr!(r#"{{"vueCompilerOptions":{{{vue_compiler_options}}}}}"#).as_str(),
     )
     .unwrap();
     let configuration = ContentMapperProjectConfiguration::load(&path).unwrap();

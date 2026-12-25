@@ -18,8 +18,8 @@ use oxc_ast::ast::{
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
 use poc_support::{Error, View, js_string};
-use vize_l0::{Allocator, Span, String, append, cstr};
-use vize_l4::write::{NoLinks, Writer};
+use vize_compiler_emitter::write::{NoLinks, Writer};
+use vize_shared_lib::{Allocator, Span, String, append, cstr};
 
 /// What the `@Component` decorator of one class says.
 struct Decorated<'a> {
@@ -41,7 +41,7 @@ pub fn compile(source: &str) -> Result<String, Error> {
     let template = source
         .get(component.template.start as usize..component.template.end as usize)
         .unwrap_or_default();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, template);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, template);
     if let Some(error) = errors.first() {
         let at = component.template.start + error.offset;
         return Err(Error::new(

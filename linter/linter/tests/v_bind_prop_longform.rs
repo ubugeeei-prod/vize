@@ -1,7 +1,7 @@
 //! Whole public-rule vectors derived from the pinned, independent ESLint corpus.
 use serde_json::{Value, json};
-use vize_l0::{String, config::ConfigLintRuleOptions};
-use vize_patina::{HelpLevel, LintPreset, LintResult, Linter};
+use vize_linter::{HelpLevel, LintPreset, LintResult, Linter};
+use vize_shared_lib::{String, config::ConfigLintRuleOptions};
 
 const RULE: &str = "vue/v-bind-style";
 const FILENAME: &str = "VBindProp.vue";

@@ -1,8 +1,8 @@
 //! Result specialization for the same existing script walks.
 
-use vize_croquis::binding_occurrences::BindingOccurrences;
-use vize_croquis::script_parser::AuthoredModuleExport;
-use vize_croquis::{Croquis, Drawer};
+use vize_semantic::binding_occurrences::BindingOccurrences;
+use vize_semantic::script_parser::AuthoredModuleExport;
+use vize_semantic::{Croquis, Drawer};
 
 pub(super) trait ScriptDemand {
     type Output;

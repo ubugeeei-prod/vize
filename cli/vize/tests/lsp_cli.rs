@@ -6,7 +6,7 @@ use std::path::Path;
 
 use serde_json::json;
 use vize_carton::corsa_resolver::discover_corsa_in_ancestors;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use crate::support::lsp_process;
 

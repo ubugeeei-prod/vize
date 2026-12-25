@@ -13,7 +13,7 @@ const hashes: Record<string, string> = {
   "before.json": "ed80bf3070397486c1430c2e7353c1e47b345766fd0d1b688de7445c5e27f96f",
   "after.json": "35e9cbf5e111b215d0c1e0fdfc95866d7c4b82d0b12fd1beadefb8913adcc887",
   "source-identity.json": "434899194adb50c98acb7c2c7ebf68f897ceef9f5e00d46271abbc3e47444839",
-  "owned-globals.json": "49eb04c2c62e9113abc2fbf4d16de45ada2ee451992b32cc23b872e39c69e302",
+  "owned-globals.json": "66c1cad23ad8723c7e1698c378a0997880ccb327afa2b8614c97afcd6f03ba61",
   "before-wire.bin.gz": "5fd794b2f8bf9f2fc337aa58106a2b8e73e4d9988aa745f46bd16251aad1399e",
   "after-wire.bin.gz": "a455467171c2f30ae26df6ddcc5b795d936c68d5fb48b6d9d1200765d234dd6a",
 };

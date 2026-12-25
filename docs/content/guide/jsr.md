@@ -82,7 +82,7 @@ Every installed JSR package pins its Vize npm dependency to the same exact relea
 
 ## Deno 2.9.7
 
-The following smoke check is verified with Deno 2.9.7 on Ubuntu 24.04, Linux x64 with glibc. Start in a new directory. Download the shared consumer policy and the [small public API example](https://github.com/ubugeeei-prod/vize/blob/main/tools/support/release/jsr/consumer.ts):
+The following smoke check is verified with Deno 2.9.7 on Ubuntu 24.04, Linux x64 with glibc. Start in a new directory. Download the shared consumer policy and the [small public API example](https://github.com/ubugeeei-prod/vize/blob/main/.x/support/release/jsr/consumer.ts):
 
 ```bash
 mkdir vize-jsr-example
@@ -101,7 +101,7 @@ Verified jsr:@vizejs/vize@0.457.0 (--core-only)
 
 The example imports configuration and native APIs, compiles a Vue component, and checks the result. In your own Deno code, use versioned specifiers such as `jsr:@vizejs/vize@0.457.0/native`.
 
-The [shared policy](https://github.com/ubugeeei-prod/vize/blob/main/tools/support/release/jsr/consumer-deno.json) keeps Deno's external dependency minimum age at `P1D` (24 hours). Exactly 15 explicitly listed Vize-owned packages may resolve immediately after a release. This is a package list, not an exemption for the whole `@vizejs` namespace. The configuration also sets `nodeModulesDir: "none"`, matching the tested consumer and avoiding `package.json`'s uninstalled manual `node_modules` mode. Merge these settings into an existing Deno project rather than replacing its other configuration.
+The [shared policy](https://github.com/ubugeeei-prod/vize/blob/main/.x/support/release/jsr/consumer-deno.json) keeps Deno's external dependency minimum age at `P1D` (24 hours). Exactly 15 explicitly listed Vize-owned packages may resolve immediately after a release. This is a package list, not an exemption for the whole `@vizejs` namespace. The configuration also sets `nodeModulesDir: "none"`, matching the tested consumer and avoiding `package.json`'s uninstalled manual `node_modules` mode. Merge these settings into an existing Deno project rather than replacing its other configuration.
 
 The command uses `--allow-all`, as the tested native consumer does. It grants full permissions, including the [FFI permission](https://docs.deno.com/runtime/fundamentals/ffi/) needed to load Node-API native code. Use it with trusted build dependencies. This smoke check does not establish a smaller permission set or Deno support on every native target. The [read-only Actions proof](https://github.com/ubugeeei-prod/vize/actions/runs/38904123567) records the actual published 0.457.0 import and SFC compilation in a fresh cache; separate controls verify that young external packages remain blocked.
 

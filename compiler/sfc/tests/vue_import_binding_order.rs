@@ -1,8 +1,8 @@
 //! Hoisted imports must classify declarations at every source position.
 
 use std::collections::BTreeMap;
-use vize_atelier_sfc::{BindingType, SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
-use vize_l0::{String, cstr};
+use vize_compiler_sfc::{BindingType, SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_shared_lib::{String, cstr};
 
 type Packet = (
     bool,

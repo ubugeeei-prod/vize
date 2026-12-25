@@ -11,7 +11,7 @@ function readRepoFile(relativePath: string): string {
 }
 
 test("vim ftdetect maps *.vue -> vue and *.art.vue -> art-vue inside an augroup", () => {
-  const ftdetect = readRepoFile("editors/vim/ftdetect/vize.vim");
+  const ftdetect = readRepoFile("language_tools/editors/vim/ftdetect/vize.vim");
 
   // Detection lives inside a named augroup that clears itself first so re-sourcing
   // does not stack duplicate autocommands.
@@ -25,13 +25,13 @@ test("vim ftdetect maps *.vue -> vue and *.art.vue -> art-vue inside an augroup"
 
   // *.art.vue files are routed through a dedicated detector. The resulting
   // buffer filetype and syntax are observable behavior and are asserted against
-  // a real editor in editors/vim/test/vize_spec.vim, so they are deliberately
+  // a real editor in language_tools/editors/vim/test/vize_spec.vim, so they are deliberately
   // not re-asserted here as ftdetect source text.
   assert.match(ftdetect, /autocmd\s+BufNewFile,BufRead\s+\*\.art\.vue\s+\S/);
 });
 
 test("vim ftdetect autocommands are scoped only to *.vue / *.art.vue (no clobbering)", () => {
-  const ftdetect = readRepoFile("editors/vim/ftdetect/vize.vim");
+  const ftdetect = readRepoFile("language_tools/editors/vim/ftdetect/vize.vim");
 
   // Collect every real autocommand definition (excluding the bare `autocmd!` clear).
   const autocmds = ftdetect
@@ -53,7 +53,7 @@ test("vim ftdetect autocommands are scoped only to *.vue / *.art.vue (no clobber
 });
 
 test("vim autoload wires the vize LSP server registration (vize + lsp tokens)", () => {
-  const autoload = readRepoFile("editors/vim/autoload/vize.vim");
+  const autoload = readRepoFile("language_tools/editors/vim/autoload/vize.vim");
 
   // The default launch command is `vize lsp`.
   assert.match(autoload, /'cmd':\s*\['vize',\s*'lsp'\]/);
@@ -68,7 +68,7 @@ test("vim autoload wires the vize LSP server registration (vize + lsp tokens)", 
 });
 
 test("vim plugin entrypoint guards double-sourcing and exposes the VizeSetup command", () => {
-  const plugin = readRepoFile("editors/vim/plugin/vize.vim");
+  const plugin = readRepoFile("language_tools/editors/vim/plugin/vize.vim");
 
   // Load-guard prevents the plugin from being sourced twice.
   assert.match(plugin, /exists\('g:loaded_vize'\)/);

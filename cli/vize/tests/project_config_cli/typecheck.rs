@@ -15,7 +15,7 @@ pub(super) fn workspace_root() -> &'static Path {
 pub(super) fn link_vue(root: &Path) {
     let workspace = workspace_root();
     let vue = [
-        "npm/cli/node_modules/vue",
+        "cli/npm/vize/node_modules/vue",
         "node_modules/vue",
         "tests/node_modules/vue",
         "examples/vite-musea/node_modules/vue",
@@ -178,7 +178,7 @@ fn inherited_vue_targets_preserve_complete_checker_reports_and_vite_precedence()
     assert!(invalid.stdout.is_empty(), "{invalid:?}");
     assert_eq!(
         std::str::from_utf8(&invalid.stderr).unwrap(),
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "Error: Configuration error: unsupported vueCompilerOptions.target 5 in {}; expected a numeric Vue 2.x target up to 2.7, a Vue 3.x or 4.x target, 99, or \"auto\"\n",
             root.canonicalize().unwrap().join("tsconfig.app.json").display()
         ).as_str(),

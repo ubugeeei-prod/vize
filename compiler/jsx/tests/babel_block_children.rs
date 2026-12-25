@@ -10,8 +10,8 @@
 use oxc_sourcemap::SourceMap;
 use serde_json::{Value, json};
 use std::{path::Path, process::Command};
-use vize_atelier_jsx::{JsxCompatMode, JsxCompileConfig, JsxLang, compile_jsx};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxCompatMode, JsxCompileConfig, JsxLang, compile_jsx};
+use vize_shared_lib::Allocator;
 
 fn position(source: &str, offset: usize) -> (u32, u32) {
     let before = source.get(..offset).expect("UTF-8 boundary");

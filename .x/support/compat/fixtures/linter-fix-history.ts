@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const scope = "crates/vize_patina";
+const scope = "linter/linter";
 const objectId = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 const diffOptions = [
   "--raw",

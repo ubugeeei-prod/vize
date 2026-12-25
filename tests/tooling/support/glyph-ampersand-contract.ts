@@ -22,7 +22,7 @@ export interface AmpCase {
 }
 export function loadAmpCases(root: string) {
   const bytes = fs.readFileSync(path.join(root, directory, "cases.json"));
-  assert.equal(hash(bytes), "32f32df3cf499d761f1bbbea38e737a5d26c45904675c37d10df5051264e51f8");
+  assert.equal(hash(bytes), "08ef4bff1d01fced08d0da9a8b09029f0356f48418be17fb8d94813737df7933");
   const corpus = JSON.parse(bytes.toString("utf8")) as {
     schema: string;
     options: Record<string, unknown>;
@@ -88,9 +88,9 @@ export function observe(run: () => unknown) {
 export function sourceProviders(
   providerRoot = fileURLToPath(new URL("../../../", import.meta.url)),
 ) {
-  const fromUi = createRequire(path.join(providerRoot, "npm/ui/package.json"));
+  const fromUi = createRequire(path.join(providerRoot, "ui/ui/package.json"));
   const fromVue = createRequire(fromUi.resolve("vue/package.json"));
-  const fromBench = createRequire(path.join(providerRoot, "tools/benchmarks/scripts/package.json"));
+  const fromBench = createRequire(path.join(providerRoot, ".x/benchmarks/scripts/package.json"));
   const prettier = fromBench("prettier") as {
     version: string;
     format(source: string, options: Record<string, unknown>): Promise<string>;

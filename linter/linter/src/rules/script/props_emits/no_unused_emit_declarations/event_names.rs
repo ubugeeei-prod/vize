@@ -10,7 +10,7 @@ use oxc_ast::ast::{
     Argument, Declaration, Expression, ObjectPropertyKind, Program, Statement,
     VariableDeclarationKind,
 };
-use vize_l0::{CompactString, FxHashMap, cstr};
+use vize_shared_lib::{CompactString, FxHashMap, cstr};
 
 use super::keys::property_key_name;
 

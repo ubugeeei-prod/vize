@@ -46,7 +46,7 @@ void test("Nuxt emitted CSS entry loads before its SFC with both build caches em
     fs.mkdirSync(path.dirname(filename));
     fs.copyFileSync(
       new URL(
-        "../../../../../tests/_fixtures/_projects/nuxt-scoped-style-build/app/app.vue",
+        "../../../../tests/_fixtures/_projects/nuxt-scoped-style-build/app/app.vue",
         import.meta.url,
       ),
       filename,

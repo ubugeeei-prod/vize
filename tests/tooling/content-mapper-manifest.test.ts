@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 
 test("vize package exposes an executable TypeScript content mapper", () => {
   const packageJson = JSON.parse(
-    fs.readFileSync(path.join(root, "npm/cli/package.json"), "utf-8"),
+    fs.readFileSync(path.join(root, "cli/npm/vize/package.json"), "utf-8"),
   ) as {
     bin?: Record<string, string>;
     exports?: Record<
@@ -31,7 +31,7 @@ test("vize package exposes an executable TypeScript content mapper", () => {
       };
     };
   };
-  const binPath = path.join(root, "npm/cli/bin/vize");
+  const binPath = path.join(root, "cli/npm/vize/bin/vize");
 
   assert.deepEqual(packageJson.typescript?.contentMapper, {
     dynamicConfig: true,
@@ -74,10 +74,10 @@ test("vize package exposes an executable TypeScript content mapper", () => {
     "content-mapper-helpers.d.mts",
     "content-mapper-helpers.d.ts",
   ];
-  const helpers = fs.readFileSync(path.join(root, "npm/cli", helperPaths[0]), "utf-8");
+  const helpers = fs.readFileSync(path.join(root, "cli/npm/vize", helperPaths[0]), "utf-8");
   for (const helperPath of helperPaths.slice(1)) {
     assert.equal(
-      fs.readFileSync(path.join(root, "npm/cli", helperPath), "utf-8"),
+      fs.readFileSync(path.join(root, "cli/npm/vize", helperPath), "utf-8"),
       helpers,
       `${helperPath} must stay identical across module formats`,
     );
@@ -90,7 +90,7 @@ test("vize package exposes an executable TypeScript content mapper", () => {
     "content mapper entrypoint must be executable",
   );
   assert.match(fs.readFileSync(binPath, "utf-8"), /^#!\/usr\/bin\/env node\n/);
-  const hostEntry = path.join(root, "npm/cli/bin/vize-content-mapper");
+  const hostEntry = path.join(root, "cli/npm/vize/bin/vize-content-mapper");
   assert.notEqual(fs.statSync(hostEntry).mode & 0o111, 0, "host entry must be executable");
   assert.match(fs.readFileSync(hostEntry, "utf-8"), /^#!\/bin\/sh\n/);
   assert.match(
@@ -104,7 +104,7 @@ test("content mapper helpers resolve for Node16 ESM and CommonJS consumers", () 
   const result = spawnSync(
     process.execPath,
     [
-      path.join(root, "npm/cli/node_modules/typescript/bin/tsc"),
+      path.join(root, "cli/npm/vize/node_modules/typescript/bin/tsc"),
       "--ignoreConfig",
       "--noEmit",
       "--strict",
@@ -114,8 +114,8 @@ test("content mapper helpers resolve for Node16 ESM and CommonJS consumers", () 
       "Node16",
       "--moduleResolution",
       "Node16",
-      "npm/cli/tests/content-mapper-helpers.test-d.ts",
-      "npm/cli/tests/content-mapper-helpers.test-d.cts",
+      "cli/npm/vize/tests/content-mapper-helpers.test-d.ts",
+      "cli/npm/vize/tests/content-mapper-helpers.test-d.cts",
     ],
     { cwd: root, encoding: "utf8" },
   );
@@ -124,7 +124,7 @@ test("content mapper helpers resolve for Node16 ESM and CommonJS consumers", () 
 
 test("VS Code discovers Vize through the trusted native preview command", () => {
   const discovery = fs.readFileSync(
-    path.join(root, "editors/vscode/src/content-mapper-discovery.ts"),
+    path.join(root, "language_tools/editors/vscode/src/content-mapper-discovery.ts"),
     "utf-8",
   );
 
@@ -138,16 +138,16 @@ test("VS Code discovers Vize through the trusted native preview command", () => 
 });
 
 test("published recursive emit helper matches the canonical native declaration", () => {
-  const ts = createRequire(path.join(root, "npm/cli/package.json"))("typescript");
+  const ts = createRequire(path.join(root, "cli/npm/vize/package.json"))("typescript");
   const canonical = fs.readFileSync(
     path.join(
       root,
-      "crates/vize_canon/src/virtual_ts/helpers/declarations/emit-overloads.d.ts.txt",
+      "typechecker/typechecker/src/virtual_ts/helpers/declarations/emit-overloads.d.ts.txt",
     ),
     "utf8",
   );
   const published = fs.readFileSync(
-    path.join(root, "npm/cli/virtual-ts-emit-overloads.d.ts"),
+    path.join(root, "cli/npm/vize/virtual-ts-emit-overloads.d.ts"),
     "utf8",
   );
   function signature(source: string): string[][] {

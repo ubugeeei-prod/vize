@@ -13,8 +13,8 @@
 
 use alloc::vec::Vec;
 
-use vize_l0::Span;
-use vize_l2::op::{Op, Region};
+use vize_ir_l2::op::{Op, Region};
+use vize_shared_lib::Span;
 
 use super::{UNAUTHORED, alias_spans};
 use crate::write::SpanLink;
@@ -35,7 +35,7 @@ pub(in crate::targets::dom::artifact) fn collect(
     region: &Region<'_>,
     loops: &mut Vec<ForSource>,
 ) {
-    vize_l0::ensure_sufficient_stack(|| collect_ops(source, region, loops));
+    vize_shared_lib::ensure_sufficient_stack(|| collect_ops(source, region, loops));
 }
 
 #[inline]

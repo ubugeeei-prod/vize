@@ -68,7 +68,7 @@ fn nontext_nested_and_sibling_events_keep_original_observations_and_never_mint()
             return Err("full L1 Result retained");
         };
         let failure = record.failure().ok_or("original NotText failure")?;
-        same(failure.kind(), vize_l1::markup::TextValueError::NotText)?;
+        same(failure.kind(), vize_ir_l1::markup::TextValueError::NotText)?;
         check(core::ptr::eq(failure.block().root_source(), source))?;
         same(file.artifact().node_count(), 0)?;
         check(!file.is_complete() && original.view().is_err())?;
@@ -217,7 +217,7 @@ fn original_raw_nul_and_recovered_carrier_are_retained_without_guessed_decoder_e
             original.selected().component().carrier().errors.len(),
             original_errors,
         )?;
-        vize_l1::markup::check_fidelity(&original.selected().component().carrier().tree)
+        vize_ir_l1::markup::check_fidelity(&original.selected().component().carrier().tree)
             .map_err(|_| "full original malformed source")?;
         let file = original.file().ok_or("normally retained refusal File")?;
         same(file.artifact().node_count(), 0)?;

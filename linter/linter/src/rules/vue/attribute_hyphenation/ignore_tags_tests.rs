@@ -1,6 +1,6 @@
 use super::{AttributeHyphenation, HyphenationStyle};
 use crate::{Linter, rule::RuleRegistry};
-use vize_l0::ToCompactString;
+use vize_shared_lib::ToCompactString;
 
 fn configured(tags: &[&str], style: HyphenationStyle) -> Linter {
     let mut registry = RuleRegistry::new();

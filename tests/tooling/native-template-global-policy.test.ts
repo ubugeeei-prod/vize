@@ -11,11 +11,11 @@ import {
   asString,
   parseJson,
   readJsonRecord,
-} from "../../tools/support/json-value.ts";
+} from "../../.x/support/json-value.ts";
 import type { Target, WholePacket } from "./support/template-global-stock.ts";
 import type { RuntimeResult } from "./support/template-global-runtime.ts";
-import type { SfcCompileOptionsNapi } from "../../npm/native/index.js";
-type Native = typeof import("../../npm/native/index.js");
+import type { SfcCompileOptionsNapi } from "../../ffi/node/index.js";
+type Native = typeof import("../../ffi/node/index.js");
 type ProducerName = "before" | "candidate" | "stock";
 type ProducerResult = { packet: WholePacket; runtime?: RuntimeResult; resolvedWholeCode?: string };
 type Row = {
@@ -45,7 +45,7 @@ await test(
       "public baseline cannot load a source override",
     );
     mkdirSync(proof, { recursive: true });
-    const fromUi = createRequire(new URL("../../npm/ui/package.json", import.meta.url));
+    const fromUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
     const { Window } = await import(fromUi.resolve("happy-dom"));
     const window = new Window();
     for (const name of [
@@ -68,9 +68,9 @@ await test(
     const { loadWholeComponent, executeWholeComponent } =
       await import("./support/template-global-runtime.ts");
     const require = createRequire(import.meta.url);
-    const candidate: Native = require("../../npm/native/index.js");
+    const candidate: Native = require("../../ffi/node/index.js");
     const before: Native = stableProvider("@vizejs/native");
-    const { getBindingIdentity } = require("../../npm/native/native-binding-identity.js");
+    const { getBindingIdentity } = require("../../ffi/node/native-binding-identity.js");
     const identities = {
       candidate: getBindingIdentity(candidate),
       before: getBindingIdentity(before),
@@ -93,10 +93,7 @@ await test(
       ).version,
       "0.600.0",
     );
-    const nativeBinary = new URL(
-      "../../npm/native/vize-vitrine.linux-x64-gnu.node",
-      import.meta.url,
-    );
+    const nativeBinary = new URL("../../ffi/node/vize-vitrine.linux-x64-gnu.node", import.meta.url);
     const receipt = {
       source: process.env.VIZE_TEMPLATE_GLOBAL_SOURCE_SHA,
       identities,

@@ -73,7 +73,7 @@ mod tests {
 
     #[test]
     fn cursor_context_reads_the_projection_row_kind() {
-        let croquis = vize_croquis::Croquis::default();
+        let croquis = vize_semantic::Croquis::default();
         let mut mapping = ProjectionMapping::new();
         mapping.push_with(
             VizeMapping::new(0..5, 10..15),

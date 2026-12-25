@@ -2,9 +2,9 @@
 //!
 //! Like the VDOM backend ([`crate::vdom`]), this reuses existing Vize
 //! infrastructure: the shared lowering produces a
-//! [`RootNode`](vize_relief::RootNode), which is run through
+//! [`RootNode`](vize_ast::RootNode), which is run through
 //! `vize_atelier_core`'s transform (in `vapor: true` mode) and then
-//! `vize_atelier_vapor`'s IR lowering + code generation — the same paths the
+//! `vize_compiler_vapor`'s IR lowering + code generation — the same paths the
 //! Vue template Vapor compiler uses.
 //!
 //! JSX render code runs inside the authoring component function's closure, so
@@ -15,10 +15,10 @@
 use vize_atelier_core::lane::ScriptTables;
 use vize_atelier_core::lane::transform_with_source_text;
 use vize_atelier_core::options::TransformOptions;
-use vize_atelier_vapor::{
+use vize_compiler_vapor::{
     VaporGenerateExperimentalOptions, VaporGenerateOptions, generate_vapor_from_transformed_root,
 };
-use vize_l0::{Allocator, String};
+use vize_shared_lib::{Allocator, String};
 
 use crate::diagnostics::JsxDiagnostic;
 use crate::scoped::{ScopedStyle, build_scoped_style};
@@ -30,7 +30,7 @@ use crate::{ComponentSetupSpan, JsxLang, JsxOutputMode, LoweredRoot, lower_sourc
 pub struct VaporCompileOptions {
     /// Compile in SSR mode. When set, the component is server-rendered: instead
     /// of the client Vapor IR lowering, the lowered template is run through
-    /// `vize_atelier_ssr`'s `ssrRender` codegen and [`VaporComponent::code`]
+    /// `vize_compiler_ssr`'s `ssrRender` codegen and [`VaporComponent::code`]
     /// holds an HTML-string render function.
     pub ssr: bool,
     /// The component that renders a single-file component's own output, and the
@@ -208,7 +208,7 @@ pub(crate) fn compile_root_to_vapor_with_origins(
         component_setup,
         scoped_css,
         // The style interpolation spans are consumed by the type checker
-        // (`vize_canon`), not the Vapor scoping backend.
+        // (`vize_typechecker`), not the Vapor scoping backend.
         scoped_style_exprs: _,
     } = lowered;
 

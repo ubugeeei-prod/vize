@@ -24,7 +24,7 @@ fn notices_name_the_missing_install_and_tailwind_v3() {
 /// A Tailwind v4 package from the workspace install, when this checkout has one.
 fn store_package(name: &str) -> Option<PathBuf> {
     let store = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../node_modules/.pnpm");
-    let prefix = vize_l0::cstr!("{}@4.", name.replace('/', "+"));
+    let prefix = vize_shared_lib::cstr!("{}@4.", name.replace('/', "+"));
     let mut entries = std::fs::read_dir(&store)
         .ok()?
         .filter_map(|entry| entry.ok()?.file_name().into_string().ok())
@@ -57,7 +57,7 @@ fn the_worker_reads_a_real_tailwind_v4_project() {
         return;
     };
     let fixture = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../npm/linter/oxlint/src/test-support/tailwind-v4/src/app.css");
+        .join("../adapters/oxlint/src/test-support/tailwind-v4/src/app.css");
     let root = tempfile::tempdir().expect("project");
     let entry = root.path().join("src/app.css");
     std::fs::create_dir_all(root.path().join("src")).expect("src");

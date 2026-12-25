@@ -1,7 +1,7 @@
 //! Preserve the exact rejected positive input as a complete original control.
 
 use super::super::support::*;
-use vize_patina::{
+use vize_linter::{
     Linter,
     native::{NativeLintRefusal, template::NativeTemplateLintRefusal as Refusal},
 };

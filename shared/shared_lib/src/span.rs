@@ -1,6 +1,6 @@
 //! The Davinci span type: two byte offsets into the authored file.
 //!
-//! `Span` is the L0 source-model coordinate (`docs/davinci/architecture.md`):
+//! `Span` is the L0 source-model coordinate (`docs/next/architecture.md`):
 //! every node records where it came from as a half-open byte range
 //! `[start, end)` into the one authored source string, and nothing else.
 //! Text is recovered on demand with [`Span::slice`]; line/column exist only
@@ -8,7 +8,7 @@
 //! [`crate::line_index::LineIndex`]). Since Davinci P1-3 the relief
 //! `SourceLocation` carries one of these instead of an owned `source: String`
 //! copy of the covered text; the migration record lives in
-//! `docs/davinci/plan/sourcelocation-inventory.md`.
+//! `docs/next/plan/sourcelocation-inventory.md`.
 //!
 //! # Offset contract
 //!
@@ -23,7 +23,7 @@
 //! restate this documentation. Under `cfg(creusot)` only `Clone` and `Copy`
 //! are derived, and the string slicing and hashing are compiled out: no span
 //! law reads them, and the Rust oracles named in
-//! `docs/davinci/decisions/2026-11-17-creusot-inventory.md` cover them. The
+//! `docs/next/decisions/2026-11-17-creusot-inventory.md` cover them. The
 //! product build keeps the original derive list and every item.
 #[cfg(creusot)]
 use creusot_std::prelude::{Int, ensures, logic};

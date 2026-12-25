@@ -4,9 +4,10 @@ import path from "node:path";
 import { test } from "node:test";
 
 import { normalizeRepoText, readRepoFile, root } from "./support/github-workflows.ts";
+import { javascriptRoots } from "../../.x/support/repository-layout.ts";
 
-const CANONICAL_OXLINT_PACKAGE_DIR = "npm/linter/oxlint";
-const MISSPELLED_OXLINT_PACKAGE_DIR = path.posix.join("npm", "oxint");
+const CANONICAL_OXLINT_PACKAGE_DIR = "linter/adapters/oxlint";
+const MISSPELLED_OXLINT_PACKAGE_DIR = path.posix.join("linter", "oxint");
 
 const USER_VISIBLE_LINT_SURFACES = [
   ".github",
@@ -14,24 +15,24 @@ const USER_VISIBLE_LINT_SURFACES = [
   "README.md",
   "docs",
   "examples",
-  "npm/cli/package.json",
-  "npm/cli/src",
+  "cli/npm/vize/package.json",
+  "cli/npm/vize/src",
   CANONICAL_OXLINT_PACKAGE_DIR,
-  "npm/ui/package.json",
-  "npm/ui/scripts",
-  "npm/ui/scripts/source-quality",
+  "ui/ui/package.json",
+  "ui/ui/scripts",
+  "ui/ui/scripts/source-quality",
   "package.json",
   "pnpm-workspace.yaml",
-  "tools",
+  ".x",
 ] as const;
 
 const REPO_LOCAL_LINT_PATH_SURFACES = [
   ".github",
   "docs",
   "examples",
-  "npm",
+  ...javascriptRoots,
   "tests",
-  "tools",
+  ".x",
   "package.json",
   "pnpm-lock.yaml",
   "pnpm-workspace.yaml",

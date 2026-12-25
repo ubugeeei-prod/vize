@@ -2,17 +2,20 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { canonicalSourceReport } from "../../tools/support/compat/github/canonical-corpus-selection.mjs";
-import { composeCheckReport } from "../../tools/support/compat/github/composed-check-report.ts";
-import { aggregateCheckReportResults } from "../../tools/support/compat/github/require-needs-success.ts";
-import { requireRustTier } from "../../tools/support/compat/github/require-rust-tier.ts";
-import { planPrChecks, prCheckOutputs } from "../../tools/support/compat/github/plan-pr-checks.ts";
+import { fileURLToPath } from "node:url";
+import { canonicalSourceReport } from "../../.x/support/compat/github/canonical-corpus-selection.mjs";
+import { composeCheckReport } from "../../.x/support/compat/github/composed-check-report.ts";
+import { aggregateCheckReportResults } from "../../.x/support/compat/github/require-needs-success.ts";
+import { requireRustTier } from "../../.x/support/compat/github/require-rust-tier.ts";
+import { planPrChecks, prCheckOutputs } from "../../.x/support/compat/github/plan-pr-checks.ts";
+import { rustPackageDirectory } from "../../.x/support/repository-layout.ts";
 
 type Needs = Record<string, { result: string; outputs?: Record<string, string> }>;
 type Context = { needs: Needs; message: string; runRust?: string; featureTests?: string };
 const bytes = readFileSync(
   new URL("./fixtures/composed-reports/docs-only-46887775172.json", import.meta.url),
 );
+const checkout = fileURLToPath(new URL("../..", import.meta.url));
 const fixture = JSON.parse(bytes.toString("utf8")) as {
   run: number;
   event: string;
@@ -42,12 +45,12 @@ function observedPacket(): Needs {
 test("real docs-only Check packets preserve mandatory successes and legitimate optional skips", () => {
   assert.equal(
     createHash("sha256").update(bytes).digest("hex"),
-    "bd8200eab7041d93de2f2027df32de680575cff990801a8e6e79004090ea90fe",
+    "5f193f302b6944cb5e152b4975e0fb60bc61d6f09b94d6575b4b67ed30e465eb",
   );
   assert.equal(fixture.run, 46887775172);
   const { rustSource, rustProducts, source, outer } = fixture.contexts;
   const plan = JSON.parse(source.needs["pr-source-plan"].outputs!["rust-plan"]);
-  assert.deepEqual(plan.packages, ["vize_relief"]);
+  assert.deepEqual(plan.packages, ["vize_ast"]);
   assert.equal(plan.featureTests, false);
   assert.equal(rustSource.runRust, "true");
   assert.equal(rustProducts.runRust, "true");
@@ -88,7 +91,7 @@ test("real docs-only Check packets preserve mandatory successes and legitimate o
 });
 
 test("a healthy docs plan cannot turn all-skipped or disabled mandatory Rust into success", () => {
-  const names = ["vize_relief", "vize_armature", "vize_vitrine", "vize_l4", "vize_curator"];
+  const names = ["vize_ast", "vize_parser", "vize_ffi", "vize_compiler_emitter", "vize_inspector"];
   const root = "/repo";
   const plan = planPrChecks({
     paths: ["docs/guide.md"],
@@ -101,13 +104,13 @@ test("a healthy docs plan cannot turn all-skipped or disabled mandatory Rust int
       packages: names.map((name) => ({
         id: name,
         name,
-        manifest_path: `${root}/crates/${name}/Cargo.toml`,
+        manifest_path: `${root}/${rustPackageDirectory(checkout, name)}/Cargo.toml`,
         dependencies: [],
       })),
     },
   });
   assert.equal(prCheckOutputs(plan).rust, "true");
-  assert.deepEqual(plan.rust.packages, ["vize_relief"]);
+  assert.deepEqual(plan.rust.packages, ["vize_ast"]);
   assert.deepEqual(
     plan.rust.testMatrix.include.map((row) => row.cohort),
     ["compiler"],

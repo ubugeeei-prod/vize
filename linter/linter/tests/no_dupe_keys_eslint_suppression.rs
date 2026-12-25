@@ -1,6 +1,6 @@
 //! eslint-plugin-vue's `vue/no-dupe-keys` pragma suppresses `script/no-dupe-keys`.
 
-use vize_patina::{LintPreset, Linter};
+use vize_linter::{LintPreset, Linter};
 
 const RULE: &str = "script/no-dupe-keys";
 

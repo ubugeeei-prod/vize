@@ -3,7 +3,7 @@
 use super::{ExpressionListEmitContext, generate_expression};
 use crate::virtual_ts::{template_binding_access::TemplateBindingAccess, types::VizeMapping};
 use vize_carton::{append, cstr};
-use vize_croquis::croquis::{TemplateExpression, TemplateExpressionKind};
+use vize_semantic::croquis::{TemplateExpression, TemplateExpressionKind};
 
 /// Keep the outer setup control-flow graph bounded even when one SFC owns
 /// thousands of independent interpolations. TypeScript still checks every

@@ -63,7 +63,7 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::ir::ByteRange;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/component-definition-name-casing",

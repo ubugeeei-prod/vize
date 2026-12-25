@@ -102,13 +102,13 @@ mod tests {
         images.push((
             &preambles[0],
             super::super::library_generic_slots::preamble_before(
-                vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
+                vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS,
             ),
         ));
         images.push((
             &preambles[1],
             super::super::library_generic_slots::preamble_before(
-                vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
+                vize_typechecker::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
             ),
         ));
         for (file, current) in images {

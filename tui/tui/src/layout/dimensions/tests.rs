@@ -1,4 +1,4 @@
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use super::super::{Dimension, LengthPercentageAuto};
 use super::{corpus, parse_dimension, parse_f32, parse_length_percentage_auto};

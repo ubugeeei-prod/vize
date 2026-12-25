@@ -4,7 +4,7 @@ use oxc_ast::ast::{BindingPattern, CallExpression, Declaration, Expression, Stat
 use oxc_ast_visit::{Visit, walk::walk_call_expression};
 use oxc_span::SourceType;
 use vize_carton::{CompactString, FxHashMap, FxHashSet, cstr};
-use vize_croquis::{
+use vize_semantic::{
     macros::PropDefinition,
     script_parser::{ScriptParses, with_shared_parse},
 };

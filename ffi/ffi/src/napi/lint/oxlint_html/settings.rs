@@ -1,5 +1,5 @@
 use serde_json::Value;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 use super::ProjectedSettings;
 

@@ -18,6 +18,6 @@ steps = new Listing {
   new Dynamic {
     name = "Require every full JS partition to succeed"
     env { NEEDS_JSON = "${{ toJSON(needs) }}" }
-    run = "node tools/support/compat/github/require-needs-success.ts --full-js-packages"
+    run = "node .x/support/compat/github/require-needs-success.ts --full-js-packages"
   }
 }

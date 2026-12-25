@@ -7,7 +7,7 @@ use vize_carton::{CompactString, FxHashSet, String, ToCompactString};
 
 use crate::script::resolve_type_to_object_body;
 use crate::types::BindingType;
-use vize_l2::framework::vue::PropDefinition;
+use vize_ir_l2::framework::vue::PropDefinition;
 
 use super::super::MacroCall;
 use super::ScriptCompileContext;

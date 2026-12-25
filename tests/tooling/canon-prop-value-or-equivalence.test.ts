@@ -8,7 +8,7 @@ import ts from "typescript";
 // does not declare. `$PropValue<P, K, $FallthroughValue<C, FK>>` is the oracle.
 const declarations = fs.readFileSync(
   new URL(
-    "../../crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+    "../../typechecker/typechecker/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
     import.meta.url,
   ),
   "utf8",

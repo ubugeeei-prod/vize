@@ -6,7 +6,7 @@
     reason = "script context text is fed to APIs that take std `String`"
 )]
 
-use vize_croquis::ScopeKind;
+use vize_semantic::ScopeKind;
 
 use crate::ide::IdeContext;
 

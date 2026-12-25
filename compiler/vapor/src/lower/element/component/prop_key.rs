@@ -27,7 +27,7 @@ pub(super) fn modified_prop_key<'a>(
         let mut content = String::default();
         content.extend(prefix);
         if camel {
-            content.push_str(&vize_l0::general::camelize(key.content));
+            content.push_str(&vize_shared_lib::general::camelize(key.content));
         } else {
             content.push_str(key.content);
         }

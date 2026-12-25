@@ -17,7 +17,7 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::time::SystemTime;
 use vize_carton::{CompactString, FxHashMap, FxHashSet};
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 /// Unique identifier for a file in the registry.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize)]
@@ -370,7 +370,7 @@ mod tests {
     use std::cell::Cell;
     use std::path::Path;
     use vize_carton::CompactString;
-    use vize_croquis::Croquis;
+    use vize_semantic::Croquis;
 
     #[test]
     fn test_registry_basic() {

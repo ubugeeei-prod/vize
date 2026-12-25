@@ -1,11 +1,11 @@
 //! Native documents over the original compiler-profile expression tree.
 
 use oxc_span::GetSpan;
-use vize_l0::{Allocator, SourceBlock, Span, Vec};
-use vize_l1::embed::{
+use vize_ir_l1::embed::{
     SourceError,
     syntax::{EmbedHole, ExpressionView, RetainedExpression},
 };
+use vize_shared_lib::{Allocator, SourceBlock, Span, Vec};
 
 use super::Doc;
 
@@ -70,9 +70,9 @@ pub enum ExpressionRefusal {
 /// Its original observation cannot be dropped while that borrow is returned.
 ///
 /// ```compile_fail
-/// use vize_glyph::native_doc::{ExpressionDocument, expression_document};
-/// use vize_l0::{Allocator, SourceBlock};
-/// use vize_l1::embed::syntax::RetainedExpression;
+/// use vize_formatter::native_doc::{ExpressionDocument, expression_document};
+/// use vize_shared_lib::{Allocator, SourceBlock};
+/// use vize_ir_l1::embed::syntax::RetainedExpression;
 /// fn outlive_owner<'a>(
 ///     arena: &'a Allocator,
 ///     owner: RetainedExpression<'a>,

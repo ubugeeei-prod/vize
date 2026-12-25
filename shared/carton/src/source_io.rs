@@ -11,7 +11,7 @@ use std::{io, path::Path};
 #[cfg(not(target_arch = "wasm32"))]
 use std::string::String as FileString;
 
-pub use vize_l0::source_io::decode_utf8;
+pub use vize_shared_lib::source_io::decode_utf8;
 
 /// Read a UTF-8 file without copying or validating its owned buffer twice.
 ///
@@ -23,10 +23,10 @@ pub use vize_l0::source_io::decode_utf8;
 )]
 #[cfg(not(target_arch = "wasm32"))]
 pub fn read_to_string(path: impl AsRef<Path>) -> io::Result<FileString> {
-    vize_l0::micro_span!("source.read_to_string", {
-        vize_l0::micro_count!("fs.read.calls", 1);
+    vize_shared_lib::micro_span!("source.read_to_string", {
+        vize_shared_lib::micro_count!("fs.read.calls", 1);
         let bytes = std::fs::read(path)?;
-        vize_l0::micro_count!("fs.read.bytes", bytes.len());
+        vize_shared_lib::micro_count!("fs.read.bytes", bytes.len());
         if decode_utf8(&bytes).is_err() {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidData,

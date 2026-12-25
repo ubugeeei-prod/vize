@@ -36,7 +36,7 @@ fn capture(root: &Path, mode: &str) -> Value {
         .output()
         .unwrap();
     json!({
-        "argv":argv,"status":output.status.code(),"statusDebug":vize_l0::cstr!("{:?}",output.status),"success":output.status.success(),
+        "argv":argv,"status":output.status.code(),"statusDebug":vize_shared_lib::cstr!("{:?}",output.status),"success":output.status.success(),
         "stdout":output.stdout,"stderr":output.stderr,
         "before":before,"after":fs::read(root.join("Order.vue")).unwrap(),
         "configBefore":config_before,"configAfter":fs::read(root.join("vite.config.mjs")).unwrap(),

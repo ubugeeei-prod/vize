@@ -1,8 +1,8 @@
 import fs from "node:fs";
 const pkg = @@PACKAGE@@;
 const prepared =
-  pkg === "./npm/builder/vite"
-    ? (await import("../../native/scripts/test-preparation.mjs")).nativePreparationIsActive(
+  pkg === "./builders/vite"
+    ? (await import("../../ffi/node/scripts/test-preparation.mjs")).nativePreparationIsActive(
         @@NATIVE_ROOT@@,
       )
     : null;

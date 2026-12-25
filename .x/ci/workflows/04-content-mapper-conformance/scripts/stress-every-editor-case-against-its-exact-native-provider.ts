@@ -253,12 +253,14 @@ try {
   const metadata = JSON.parse(
     run("metadata", "cargo", ["metadata", "--locked", "--no-deps", "--format-version=1"]),
   );
-  const pkg = metadata.packages.find((pkg: { name: string }) => pkg.name === "vize_maestro");
+  const pkg = metadata.packages.find(
+    (pkg: { name: string }) => pkg.name === "vize_language_server",
+  );
   assert.ok(pkg);
   const build = run(
     "build-once",
     "cargo",
-    ["test", "--locked", "-p", "vize_maestro", "--no-run", "--message-format=json"],
+    ["test", "--locked", "-p", "vize_language_server", "--no-run", "--message-format=json"],
     mapper,
   );
   const messages = build
@@ -289,10 +291,15 @@ try {
       features: artifact.features,
     };
   });
-  targets.push({ key: "doctest:vize_maestro", selector: ["--doc"], inventory: [], ignored: [] });
+  targets.push({
+    key: "doctest:vize_language_server",
+    selector: ["--doc"],
+    inventory: [],
+    ignored: [],
+  });
   assert.equal(new Set(targets.map((target) => target.key)).size, targets.length);
   for (const target of targets) {
-    const command = ["test", "--locked", "-p", "vize_maestro", ...target.selector, "--"];
+    const command = ["test", "--locked", "-p", "vize_language_server", ...target.selector, "--"];
     const producer = target.key.startsWith("doctest:") ? "rustdoc" : "libtest";
     target.inventory = names(
       run(
@@ -325,7 +332,7 @@ try {
   assert.equal(receipt.inventory.find((test) => test.name === legacy)?.ignored, false);
   const legacyTarget = targets.find((target) => target.inventory.includes(legacy));
   assert.ok(legacyTarget);
-  assert.equal(legacyTarget.key, "lib:vize_maestro");
+  assert.equal(legacyTarget.key, "lib:vize_language_server");
   receipt.targets = targets;
   const identity = (test: { target: string; name: string }) => `${test.target}\0${test.name}`;
   const expectedByIdentity = new Map(receipt.inventory.map((test) => [identity(test), test]));
@@ -339,7 +346,7 @@ try {
         "test",
         "--locked",
         "-p",
-        "vize_maestro",
+        "vize_language_server",
         ...target.selector,
         "--",
         "--format",
@@ -370,7 +377,7 @@ try {
         "test",
         "--locked",
         "-p",
-        "vize_maestro",
+        "vize_language_server",
         ...legacyTarget.selector,
         "--",
         "--exact",

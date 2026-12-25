@@ -19,7 +19,7 @@ use napi::{Env, Result, Status, bindgen_prelude::Object};
 use napi_derive::napi;
 use rayon::prelude::{IntoParallelIterator, ParallelIterator};
 use std::time::Instant;
-use vize_atelier_sfc::{SfcCompileTarget, SfcScriptOutputMode};
+use vize_compiler_sfc::{SfcCompileTarget, SfcScriptOutputMode};
 
 use super::batch_helpers::{SfcOutputShape, sfc_output_shape};
 use super::batch_products::{OwnedProducts, SharedProducts};
@@ -73,7 +73,7 @@ pub fn compile_sfc_batch_for_targets_napi<'env>(
     targets: Vec<BatchCompileTargetNapi>,
 ) -> Result<Object<'env>> {
     let share = super::batch_boundary::shares_dependency_arrays(options.as_ref());
-    let packet = vize_atelier_sfc::with_batch_dependency_names(files.len(), |names| {
+    let packet = vize_compiler_sfc::with_batch_dependency_names(files.len(), |names| {
         compile_sfc_batch_for_target_products(files, options, targets, SharedProducts(names))
     })?;
     super::batch_boundary::with_shared_targets(env, packet, share)
@@ -109,11 +109,11 @@ pub(super) fn compile_sfc_batch_for_target_products<M: TargetProducts>(
 
 /// The options every file and target of the call share, resolved once.
 struct Shared<'a> {
-    props_destructure: vize_atelier_sfc::PropsDestructure,
+    props_destructure: vize_compiler_sfc::PropsDestructure,
     opts: &'a BatchCompileOptionsNapi,
-    vue_version: vize_l0::config::VueVersion,
+    vue_version: vize_shared_lib::config::VueVersion,
     type_projects: vize::type_projects::ImportedTypeProjects,
-    directive_contracts: vize_l0::config::DirectiveContracts,
+    directive_contracts: vize_shared_lib::config::DirectiveContracts,
     custom_elements: vize_atelier_core::options::CustomElementMatcher,
     experimentals: ExperimentalTemplateOptions,
     template_syntax: vize_atelier_core::TemplateSyntaxMode,
@@ -127,7 +127,7 @@ fn compile_for_targets<M: TargetProducts>(
     files: Vec<BatchFileInputNapi>,
     opts: &BatchCompileOptionsNapi,
     targets: &[BatchCompileTargetNapi],
-    vue_version: vize_l0::config::VueVersion,
+    vue_version: vize_shared_lib::config::VueVersion,
     mode: &M,
 ) -> Result<M::Targets> {
     let shared = Shared {
@@ -174,7 +174,7 @@ fn compile_for_targets<M: TargetProducts>(
     // One stability window for every target: they share one imported-type
     // graph. The named guard must stay alive until the parallel map has joined.
     #[deny(let_underscore_drop)]
-    let _type_resolution_batch = vize_atelier_sfc::join_type_resolution_batch();
+    let _type_resolution_batch = vize_compiler_sfc::join_type_resolution_batch();
     let rows: Vec<(Vec<(M::Row, bool)>, bool)> = files
         .into_par_iter()
         .map(|file| file::compile_file_for_targets(file, &shared, &targets, mode))

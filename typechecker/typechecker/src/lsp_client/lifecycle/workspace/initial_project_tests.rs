@@ -4,7 +4,7 @@ use super::CorsaProjectClient;
 use crate::{batch::virtual_project::MaterializedFileDelta, file_uri::path_to_file_uri};
 use davinci_test_support::original_diagnosing_process as control;
 use std::{fs, io::Write, path::Path};
-use vize_l0::{FxHashMap, cstr};
+use vize_shared_lib::{FxHashMap, cstr};
 
 fn state(client: &CorsaProjectClient) -> serde_json::Value {
     serde_json::json!({
@@ -35,7 +35,7 @@ fn report(
     client: &mut CorsaProjectClient,
     root: &Path,
     source: &str,
-) -> Result<serde_json::Value, vize_l0::String> {
+) -> Result<serde_json::Value, vize_shared_lib::String> {
     let uri = path_to_file_uri(&root.join("source.ts"));
     let documents = FxHashMap::from_iter([(uri.clone(), source.into())]);
     let report = client.diagnostics_via_editor_lsp(&uri, &documents)?;
@@ -257,7 +257,7 @@ fn native_first_materialized_editor_matches_existing_activation_and_delta() {
                 view["documents"],
                 serde_json::to_value(FxHashMap::from_iter([(
                     uri.clone(),
-                    vize_l0::String::from(text)
+                    vize_shared_lib::String::from(text)
                 )]))
                 .unwrap()
             );

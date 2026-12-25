@@ -108,8 +108,8 @@ fn resolve_source_offset_to_line_column() {
 #[test]
 fn javascript_line_terminators_resolve_both_sides_once_with_utf16_columns() {
     for ending in ["\n", "\r\n", "\r", "\u{2028}", "\u{2029}"] {
-        let source = vize_l0::cstr!("a{ending}雪🌸x{ending}z");
-        let code = vize_l0::cstr!("header{ending}b{ending}🌸雪x{ending}z");
+        let source = vize_shared_lib::cstr!("a{ending}雪🌸x{ending}z");
+        let code = vize_shared_lib::cstr!("header{ending}b{ending}🌸雪x{ending}z");
         let segments = [Segment {
             generated_offset: code.find('x').unwrap() as u32,
             source_offset: source.find('x').unwrap() as u32,

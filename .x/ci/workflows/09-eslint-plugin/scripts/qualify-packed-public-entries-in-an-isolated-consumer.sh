@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/ci/workflows/09-eslint-plugin/scripts/qualify-packed-public-entries-in-an-isolated-consumer.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/09-eslint-plugin/scripts/qualify-packed-public-entries-in-an-isolated-consumer.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set -euo pipefail
-vp exec pnpm --dir npm/linter/oxlint pack --pack-destination "$VIZE_ESLINT_EVIDENCE"
-vp exec pnpm --dir npm/linter/eslint pack --pack-destination "$VIZE_ESLINT_EVIDENCE"
+vp exec pnpm --dir linter/adapters/oxlint pack --pack-destination "$VIZE_ESLINT_EVIDENCE"
+vp exec pnpm --dir linter/adapters/eslint pack --pack-destination "$VIZE_ESLINT_EVIDENCE"
 export VIZE_ESLINT_PACKED_CONSUMER="$RUNNER_TEMP/eslint-packed-$SOURCE_SHA"
 mkdir -p "$VIZE_ESLINT_PACKED_CONSUMER"
 node "$VIZE_CI_FILES/qualify-packed-public-entries-in-an-isolated-consumer.ts"
-cp npm/linter/eslint/test/packed-consumer.ts "$VIZE_ESLINT_PACKED_CONSUMER/consumer.ts"
-cp npm/linter/eslint/test/real-projects.ts "$VIZE_ESLINT_PACKED_CONSUMER/real-projects.ts"
-cp npm/linter/eslint/test/resolve-bridge-provider.ts "$VIZE_ESLINT_PACKED_CONSUMER/resolve-bridge-provider.ts"
+cp linter/adapters/eslint/test/packed-consumer.ts "$VIZE_ESLINT_PACKED_CONSUMER/consumer.ts"
+cp linter/adapters/eslint/test/real-projects.ts "$VIZE_ESLINT_PACKED_CONSUMER/real-projects.ts"
+cp linter/adapters/eslint/test/resolve-bridge-provider.ts "$VIZE_ESLINT_PACKED_CONSUMER/resolve-bridge-provider.ts"
 export VIZE_ESLINT_PROJECT_ROOT="$GITHUB_WORKSPACE"
 export VIZE_ESLINT_PROJECT_EVIDENCE="$VIZE_ESLINT_EVIDENCE/real-projects.json"
 export VIZE_ESLINT_PROVIDER_EVIDENCE="$VIZE_ESLINT_EVIDENCE/packed-providers.json"

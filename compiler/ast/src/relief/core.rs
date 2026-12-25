@@ -4,7 +4,7 @@
 //! node type discriminants, source locations, and constant types.
 
 use serde::{Deserialize, Serialize};
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 /// Node type discriminant
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -52,7 +52,7 @@ pub enum ElementType {
     Template = 3,
 }
 
-pub use vize_l0::Namespace;
+pub use vize_shared_lib::Namespace;
 
 /// Constant type levels for static analysis
 #[derive(
@@ -75,7 +75,7 @@ pub enum ConstantType {
 /// carried per-node `line`/`column` fields, but the parser never populated
 /// its newline table, so every stored value was the frozen `line: 1,
 /// column: offset + 1` shape. The few places that render line/column derive
-/// them at the edge — real values via `vize_l0::line_index` where the
+/// them at the edge — real values via `vize_shared_lib::line_index` where the
 /// output layer already did (source maps, patina, LSP), and the frozen shape
 /// via [`crate::errors::CompilerErrorWithSource`] where byte parity pins it.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -316,7 +316,7 @@ impl RuntimeHelper {
 /// Import item for code generation
 #[derive(Debug)]
 pub struct ImportItem<'a> {
-    pub exp: vize_l0::Box<'a, super::SimpleExpressionNode<'a>>,
+    pub exp: vize_shared_lib::Box<'a, super::SimpleExpressionNode<'a>>,
     /// Module specifier, arena-resident: an atom when it repeats across the
     /// file's imports, an arena copy otherwise (Davinci P1-10).
     pub path: &'a str,

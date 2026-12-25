@@ -1,7 +1,7 @@
 /**
  * Regenerates expected compiler outputs from Vue's official compiler.
  *
- * Usage: node tools/support/tasks/generate-expected.ts [fixture | --mode <mode>]
+ * Usage: node .x/support/tasks/generate-expected.ts [fixture | --mode <mode>]
  *
  * Every argument is forwarded to `tests/tooling/support/generate-expected.ts`.
  */

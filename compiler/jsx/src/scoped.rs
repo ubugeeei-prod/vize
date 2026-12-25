@@ -1,13 +1,13 @@
 //! Scoped-style support for JSX/TSX components (#1495).
 //!
-//! Reuses the SFC scoped-style infrastructure (`vize_atelier_sfc`) rather than
+//! Reuses the SFC scoped-style infrastructure (`vize_compiler_sfc`) rather than
 //! reimplementing CSS rewriting or scope-id hashing:
 //!
-//! - **Scope id**: [`vize_atelier_sfc::generate_bundler_scope_id`] — the same
+//! - **Scope id**: [`vize_compiler_sfc::generate_bundler_scope_id`] — the same
 //!   SHA-256-prefix hasher the SFC bundler path uses. JSX has no SFC filename at
 //!   this layer, so the component name (falling back to a stable placeholder)
 //!   plus the CSS content seeds the hash, giving a deterministic 8-char id.
-//! - **CSS rewrite**: [`vize_atelier_sfc::style::apply_scoped_css`] — the same
+//! - **CSS rewrite**: [`vize_compiler_sfc::style::apply_scoped_css`] — the same
 //!   selector rewriter that turns `.box { … }` into `.box[data-v-<hash>] { … }`
 //!   and handles `:deep()` / `:slotted()` / `:global()` / `@keyframes`.
 //!
@@ -16,7 +16,7 @@
 //! Vapor backend (via post-generation template rewriting), mirroring the two SFC
 //! scope-injection paths.
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// A JSX component's scoped style, after rewriting.
 #[derive(Debug, Clone)]
@@ -36,7 +36,7 @@ pub struct ScopedStyle {
 /// when the enclosing component name could not be resolved.
 pub(crate) fn build_scoped_style(component_name: Option<&str>, raw_css: &str) -> ScopedStyle {
     let scope_id = generate_scope_id(component_name, raw_css);
-    let css = vize_atelier_sfc::style::apply_scoped_css(raw_css, &scope_id);
+    let css = vize_compiler_sfc::style::apply_scoped_css(raw_css, &scope_id);
     ScopedStyle { scope_id, css }
 }
 
@@ -55,7 +55,7 @@ fn generate_scope_id(component_name: Option<&str>, raw_css: &str) -> String {
     // `generate_bundler_scope_id(filename, root=None, is_production=false, src)`
     // hashes the normalized filename; passing the content-seed as the filename
     // yields a deterministic 8-char hex digest.
-    let hash = vize_atelier_sfc::generate_bundler_scope_id(&seed, None, false, None);
+    let hash = vize_compiler_sfc::generate_bundler_scope_id(&seed, None, false, None);
 
     let mut scope_id = String::with_capacity(hash.len() + 7);
     scope_id.push_str("data-v-");

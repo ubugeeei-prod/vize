@@ -4,8 +4,8 @@ use crate::expr::{
     JsExpr,
     js::{JsCoordinateError, JsCoordinates},
 };
-use vize_l1::embed::syntax::EmbedHole;
-use vize_l1::markup::{
+use vize_ir_l1::embed::syntax::EmbedHole;
+use vize_ir_l1::markup::{
     AttributeExpression, AttributeView, ConditionKind, SelectedTemplateComponent,
 };
 
@@ -19,7 +19,7 @@ pub enum NativeConditionalInputError {
 
 /// No raw AST, source span or interpolation can construct this whole owner.
 /// ```compile_fail
-/// use vize_l2::lang::js::NativeConditionalInput;
+/// use vize_ir_l2::lang::js::NativeConditionalInput;
 /// fn duplicate(input: NativeConditionalInput<'_>) { let _ = input.clone(); }
 /// ```
 pub struct NativeConditionalInput<'a> {

@@ -9,6 +9,13 @@ import {
   assertExactCssTree,
   composeForegroundPreparationCheckout,
 } from "./css-hover-foreground-source.ts";
+import {
+  readCheckoutSource,
+  readCheckoutTree,
+  readGitTree,
+  withRoleFolders,
+} from "./css-hover-checkout-source.mjs";
+import { rustRoots } from "../../../../.x/support/repository-layout.ts";
 export { assertExactCssTree };
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
@@ -40,8 +47,8 @@ const reviewedBuildPaths = [
 ];
 const historicalDirectory =
   "tests/_fixtures/differential/lsp/css-hover-stylesheet-examples-10572/historical-2934";
-const contractPath = "editors/vscode/test/css-hover-source-custody.json";
-const currentCheckoutPath = "editors/vscode/test/css-hover-current-checkout.json";
+const contractPath = "language_tools/editors/vscode/test/css-hover-source-custody.json";
+const currentCheckoutPath = "language_tools/editors/vscode/test/css-hover-current-checkout.json";
 // These are complete module/fixture memberships, not a list of changed files.
 // A new or renamed input inside an owned module must require a new review.
 const ownedSourcePaths = [
@@ -84,22 +91,6 @@ const fingerprint = (records) => hash(JSON.stringify(sorted(records)));
 const belongsTo = (name, roots) =>
   roots.some((root) => name === root || name.startsWith(`${root}/`));
 
-function readGitTree(repoRoot, revision, paths, recursive = true) {
-  return execFileSync(
-    "git",
-    ["ls-tree", ...(recursive ? ["-r"] : []), "-z", revision, "--", ...paths],
-    { cwd: repoRoot, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 },
-  )
-    .split("\0")
-    .filter(Boolean)
-    .map((line) => {
-      const tab = line.indexOf("\t");
-      assert.ok(tab > 0);
-      const [mode, type, oid] = line.slice(0, tab).split(" ");
-      return { path: line.slice(tab + 1), mode, type, oid };
-    });
-}
-
 // Squash commits retain contents but deliberately omit the source branch's
 // commit ancestry. Authenticate the entire historical product composition and
 // the current committed owned inputs. This grants no current-host acceptance:
@@ -126,7 +117,7 @@ export function assertCssSnapshotProvenance(
     "current committed source-custody contract differs from the loaded contract",
   );
   assertExactCssTree(
-    readGitTree(repoRoot, "HEAD", ownedSourcePaths),
+    readCheckoutTree(repoRoot, "HEAD", ownedSourcePaths),
     expectedCheckoutCrates.filter(({ path: name }) => belongsTo(name, ownedSourcePaths)),
   );
   assert.ok(fixtures.every(({ path: name }) => belongsTo(name, ownedFixturePaths)));
@@ -137,7 +128,7 @@ export function assertCssSnapshotProvenance(
       "--porcelain=v1",
       "--untracked-files=all",
       "--",
-      ...ownedSourcePaths,
+      ...withRoleFolders(ownedSourcePaths),
       ...ownedFixturePaths,
       contractPath,
       currentCheckoutPath,
@@ -194,9 +185,8 @@ export function assertCleanCssSourceWorkingTree(repoRoot) {
       "--porcelain=v1",
       "--untracked-files=all",
       "--",
-      "crates",
-      ...reviewedBuildPaths,
-      ...reviewedVsixPaths,
+      ...withRoleFolders(["crates", ...reviewedBuildPaths, ...reviewedVsixPaths]),
+      ...rustRoots,
     ],
     {
       cwd: repoRoot,
@@ -316,7 +306,7 @@ function verifyCssSnapshot(repoRoot, expectedRevision, pinnedProduct) {
     "foreign product snapshot",
   );
   assert.equal(contract.productSnapshot.cratesEntries, expected.length);
-  const actual = pinnedProduct ? expected : readTree(revision, ["crates"]);
+  const actual = pinnedProduct ? expected : readTree(revision, ["crates", ...rustRoots]);
   assert.equal(currentCheckout.schema, "vize.css-hover.current-checkout");
   assert.equal(currentCheckout.version, 1);
   const currentCheckoutLayers = currentCheckout.layers;
@@ -336,8 +326,8 @@ function verifyCssSnapshot(repoRoot, expectedRevision, pinnedProduct) {
   );
   const foregroundCheckout = composeForegroundPreparationCheckout(
     composeReviewedCssTrees(expected, currentCheckoutLayers),
-    readTree(head, ownedSourcePaths),
-    (name) => Buffer.from(git("show", `${head}:${name}`)),
+    readCheckoutTree(repoRoot, head, ownedSourcePaths),
+    (name) => readCheckoutSource(repoRoot, head, name).bytes,
   );
   const currentExpected = foregroundCheckout.entries;
   assert.equal(
@@ -359,7 +349,7 @@ function verifyCssSnapshot(repoRoot, expectedRevision, pinnedProduct) {
   // capture to this exact clean HEAD, so they are not frozen here.
   if (!pinnedProduct) {
     assertExactCssTree(
-      readTree(revision, ownedSourcePaths),
+      readCheckoutTree(repoRoot, revision, ownedSourcePaths),
       currentExpected.filter(({ path: name }) => belongsTo(name, ownedSourcePaths)),
     );
     assertExactCssTree(readTree(revision, ownedFixturePaths), contract.reviewedFixtures);
@@ -447,10 +437,10 @@ function verifyCssSnapshot(repoRoot, expectedRevision, pinnedProduct) {
     // The pinned product revision need not be fetched; only a checkout has current inputs.
     currentBuildInputsSha256: pinnedProduct
       ? null
-      : fingerprint(readTree(revision, contract.buildPaths, false)),
+      : fingerprint(readTree(revision, withRoleFolders(contract.buildPaths), false)),
     currentVsixInputsSha256: pinnedProduct
       ? null
-      : fingerprint(readTree(revision, reviewedVsixPaths)),
+      : fingerprint(readTree(revision, withRoleFolders(reviewedVsixPaths))),
     productionChanges: [
       ...new Set(
         [...contract.layers, integration, successor.integrationLayer].flatMap((layer) =>
@@ -478,7 +468,7 @@ export function verifyCssHoverSourceCustody(repoRoot, expectedRevision) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const root = path.resolve(directory, "../../..");
+  const root = path.resolve(directory, "../../../..");
   const revision =
     process.env.SOURCE_SHA ??
     execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();

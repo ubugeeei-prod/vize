@@ -24,7 +24,7 @@ const errors = JSON.parse(
   ),
 );
 const require = createRequire(import.meta.url);
-const native = require("../../npm/native/index.js");
+const native = require("../../ffi/node/index.js");
 const output = path.join(root, "target/css-compile-source-maps");
 fs.mkdirSync(output, { recursive: true });
 const packet = {
@@ -39,10 +39,10 @@ const readSource = () => {
   const source = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
   assert.equal(source, process.env.VIZE_CSS_MAP_SOURCE_SHA);
   const binaries = fs
-    .readdirSync(path.join(root, "npm/native"))
+    .readdirSync(path.join(root, "ffi/node"))
     .filter((name) => name.endsWith(".node"));
   assert.equal(binaries.length, 1);
-  const binary = path.join(root, "npm/native", binaries[0]);
+  const binary = path.join(root, "ffi/node", binaries[0]);
   const token = native.getNativeBuildToken();
   assert.match(token, /^[0-9a-f]{32}$/u);
   const changed = execFileSync("git", ["diff", "--name-only", "HEAD"], {
@@ -52,9 +52,7 @@ const readSource = () => {
     .trim()
     .split("\n")
     .filter(Boolean);
-  assert.ok(
-    changed.every((name) => ["npm/native/index.js", "npm/native/index.d.ts"].includes(name)),
-  );
+  assert.ok(changed.every((name) => ["ffi/node/index.js", "ffi/node/index.d.ts"].includes(name)));
   return {
     source,
     binary,

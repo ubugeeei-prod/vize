@@ -1,8 +1,8 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use vize_atelier_core::{CodegenOptions, options::CustomElementMatcher};
-use vize_atelier_sfc::{SfcCompileExperimentalOptions, SfcCompileOptions, SfcParseOptions};
-use vize_l0::String;
+use vize_compiler_sfc::{SfcCompileExperimentalOptions, SfcCompileOptions, SfcParseOptions};
+use vize_shared_lib::String;
 
 use super::options;
 
@@ -41,28 +41,28 @@ impl Profile {
     fn source(self) -> &'static str {
         match self {
             Self::SeparateTemplateAuthoredRenderBinding => include_str!(
-                "../../../../tests/_fixtures/differential/compiler/separate-template-authored-render-binding/App.vue"
+                "../../../_fixtures/differential/compiler/separate-template-authored-render-binding/App.vue"
             ),
             Self::DualScriptInlineTypeOnlyImports => include_str!(
-                "../../../../tests/_fixtures/differential/compiler/dual-script-inline-type-only-imports/App.vue"
+                "../../../_fixtures/differential/compiler/dual-script-inline-type-only-imports/App.vue"
             ),
             Self::ImportedComponentBeforeProp => include_str!(
-                "../../../../tests/_fixtures/differential/compiler/imported-component-before-prop/App.vue"
+                "../../../_fixtures/differential/compiler/imported-component-before-prop/App.vue"
             ),
             Self::DynamicLoopRefFor => include_str!(
-                "../../../../tests/_fixtures/differential/compiler/dynamic-loop-ref-for/App.vue"
+                "../../../_fixtures/differential/compiler/dynamic-loop-ref-for/App.vue"
             ),
             Self::ComputedComponentUnref => include_str!(
-                "../../../../tests/_fixtures/differential/compiler/computed-component-unref/App.vue"
+                "../../../_fixtures/differential/compiler/computed-component-unref/App.vue"
             ),
             Self::CustomDirectiveChildPatch => include_str!(
-                "../../../../tests/_fixtures/differential/compiler/custom-directive-child-patch/App.vue"
+                "../../../_fixtures/differential/compiler/custom-directive-child-patch/App.vue"
             ),
             Self::ScopedCssVBind => include_str!(
-                "../../../../tests/_fixtures/differential/compiler/scoped-css-v-bind/App.vue"
+                "../../../_fixtures/differential/compiler/scoped-css-v-bind/App.vue"
             ),
             Self::StructuredSfcSourceMap => include_str!(
-                "../../../../tests/_fixtures/differential/compiler/structured-sfc-source-map/App.vue"
+                "../../../_fixtures/differential/compiler/structured-sfc-source-map/App.vue"
             ),
         }
     }
@@ -70,28 +70,28 @@ impl Profile {
     fn configuration(self) -> &'static str {
         match self {
             Self::SeparateTemplateAuthoredRenderBinding => include_str!(
-                "../../../../tests/_fixtures/differential/compiler/separate-template-authored-render-binding/fixture-options.json"
+                "../../../_fixtures/differential/compiler/separate-template-authored-render-binding/fixture-options.json"
             ),
             Self::DualScriptInlineTypeOnlyImports => include_str!(
-                "../../../../tests/_fixtures/differential/compiler/dual-script-inline-type-only-imports/fixture-options.json"
+                "../../../_fixtures/differential/compiler/dual-script-inline-type-only-imports/fixture-options.json"
             ),
             Self::ImportedComponentBeforeProp => include_str!(
-                "../../../../tests/_fixtures/differential/compiler/imported-component-before-prop/fixture-options.json"
+                "../../../_fixtures/differential/compiler/imported-component-before-prop/fixture-options.json"
             ),
             Self::DynamicLoopRefFor => include_str!(
-                "../../../../tests/_fixtures/differential/compiler/dynamic-loop-ref-for/fixture-options.json"
+                "../../../_fixtures/differential/compiler/dynamic-loop-ref-for/fixture-options.json"
             ),
             Self::ComputedComponentUnref => include_str!(
-                "../../../../tests/_fixtures/differential/compiler/computed-component-unref/fixture-options.json"
+                "../../../_fixtures/differential/compiler/computed-component-unref/fixture-options.json"
             ),
             Self::CustomDirectiveChildPatch => include_str!(
-                "../../../../tests/_fixtures/differential/compiler/custom-directive-child-patch/fixture-options.json"
+                "../../../_fixtures/differential/compiler/custom-directive-child-patch/fixture-options.json"
             ),
             Self::ScopedCssVBind => include_str!(
-                "../../../../tests/_fixtures/differential/compiler/scoped-css-v-bind/fixture-options.json"
+                "../../../_fixtures/differential/compiler/scoped-css-v-bind/fixture-options.json"
             ),
             Self::StructuredSfcSourceMap => include_str!(
-                "../../../../tests/_fixtures/differential/compiler/structured-sfc-source-map/fixture-options.json"
+                "../../../_fixtures/differential/compiler/structured-sfc-source-map/fixture-options.json"
             ),
         }
     }

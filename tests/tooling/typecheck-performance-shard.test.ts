@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { selectTypecheckPerformanceProjects } from "../../tools/support/compat/fixtures/typecheck-performance-shard.ts";
+import { selectTypecheckPerformanceProjects } from "../../.x/support/compat/fixtures/typecheck-performance-shard.ts";
 
 const registry = {
   projects: [

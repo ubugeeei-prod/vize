@@ -62,7 +62,7 @@ use oxc_ast::ast::{
 };
 use oxc_span::GetSpan;
 
-use vize_l0::CompactString;
+use vize_shared_lib::CompactString;
 
 use super::super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use super::props_source::{PropDescriptor, collect_runtime_props};

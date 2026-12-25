@@ -2,8 +2,8 @@
 //! existing authored opening span with the canonical lexer; quoted text cannot
 //! impersonate a directive and no whole-template parser mode changes.
 
-use vize_l1::markup::{Component, LexErrorCode, LexOptions, Lexer, QuoteType, Sink};
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
+use vize_ir_l1::markup::{Component, LexErrorCode, LexOptions, Lexer, QuoteType, Sink};
 
 pub(super) fn opens(element: &ElementNode<'_>, source: &str) -> bool {
     // The canonical parser gives opening-only locations. Authenticate that
@@ -68,14 +68,14 @@ impl Sink for Pre<'_> {
 #[cfg(test)]
 mod tests {
     use super::opens;
-    use vize_l0::Allocator;
-    use vize_relief::TemplateChildNode;
+    use vize_ast::TemplateChildNode;
+    use vize_shared_lib::Allocator;
 
     #[test]
     fn only_an_authenticated_opening_header_can_reach_the_lexer() {
         let source = r#"<Panel v-pre><Nested slot-scope="{ item }" /></Panel>"#;
         let allocator = Allocator::new();
-        let (mut root, errors) = vize_armature::parse(&allocator, source);
+        let (mut root, errors) = vize_parser::parse(&allocator, source);
         assert!(errors.is_empty(), "{errors:?}");
         let Some(TemplateChildNode::Element(element)) = root.children.first_mut() else {
             panic!("original element");
@@ -92,7 +92,7 @@ mod tests {
     fn quoted_text_and_descendant_pre_do_not_freeze_the_owner() {
         let source = r#"<Panel title="v-pre"><Nested v-pre /></Panel>"#;
         let allocator = Allocator::new();
-        let (root, errors) = vize_armature::parse(&allocator, source);
+        let (root, errors) = vize_parser::parse(&allocator, source);
         assert!(errors.is_empty(), "{errors:?}");
         let Some(TemplateChildNode::Element(element)) = root.children.first() else {
             panic!("original element");

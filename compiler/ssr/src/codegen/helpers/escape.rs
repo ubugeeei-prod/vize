@@ -1,6 +1,6 @@
 //! HTML escaping for SSR string parts.
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// Escape HTML special characters
 pub(crate) fn escape_html(s: &str) -> String {

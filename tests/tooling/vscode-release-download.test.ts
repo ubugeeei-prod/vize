@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { toolingProgram } from "./support/program-path.ts";
 
-import { isTrustedReleaseDownloadUrl } from "../../editors/vscode/src/release-download.ts";
+import { isTrustedReleaseDownloadUrl } from "../../language_tools/editors/vscode/src/release-download.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -37,7 +37,9 @@ test("vscode release downloads stay on GitHub HTTPS hosts", () => {
 });
 
 test("vscode release download source imports without package module warnings", () => {
-  const source = pathToFileURL(path.join(root, "editors/vscode/src/release-download.ts")).href;
+  const source = pathToFileURL(
+    path.join(root, "language_tools/editors/vscode/src/release-download.ts"),
+  ).href;
   const result = spawnSync(
     process.execPath,
     [toolingProgram("process/import-selected-module.js"), source],

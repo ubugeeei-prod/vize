@@ -28,35 +28,35 @@ export const publishedCrates: readonly string[] = [
   "vize_oxc_parser",
   "vize_parcel_sourcemap",
   "vize_lightningcss",
-  "vize_l0_derive",
-  "vize_l0",
+  "vize_shared_lib_derive",
+  "vize_shared_lib",
   "vize_carton",
-  "vize_relief",
-  "vize_l1",
-  "vize_armature",
-  "vize_l2",
-  "vize_l3",
-  "vize_l1_to_l2",
-  "vize_l4",
-  "vize_l2_to_l3",
-  "vize_croquis",
+  "vize_ast",
+  "vize_ir_l1",
+  "vize_parser",
+  "vize_ir_l2",
+  "vize_ir_l3",
+  "vize_ir_l1_to_l2",
+  "vize_compiler_emitter",
+  "vize_ir_l2_to_l3",
+  "vize_semantic",
   "vize_atelier_core",
-  "vize_atelier_dom",
-  "vize_atelier_vapor",
-  "vize_atelier_ssr",
-  "vize_atelier_sfc",
-  "vize_musea",
-  "vize_fresco",
-  "vize_croquis_cf",
-  "vize_atelier_jsx",
+  "vize_compiler_vdom",
+  "vize_compiler_vapor",
+  "vize_compiler_ssr",
+  "vize_compiler_sfc",
+  "vize_gallery",
+  "vize_tui",
+  "vize_semantic_project",
+  "vize_compiler_jsx",
   "vize_doctor",
-  "vize_canon",
-  "vize_patina",
+  "vize_typechecker",
+  "vize_linter",
   "vize_incremental",
   "vize_oxc_formatter_core",
   "vize_oxc_formatter",
-  "vize_glyph",
-  "vize_maestro",
+  "vize_formatter",
+  "vize_language_server",
 ];
 
 /** Crates without a completed Trusted Publishing handoff. */
@@ -74,7 +74,7 @@ function knownReleaseCrates(): string[] {
 }
 
 const USAGE =
-  "Usage: node tools/support/release/publish_crates/main.ts [--dry-run] [--crate <crate>...]\n";
+  "Usage: node .x/support/release/publish_crates/main.ts [--dry-run] [--crate <crate>...]\n";
 
 /**
  * Main entry point for ordered and rerun-safe crates.io publishing.

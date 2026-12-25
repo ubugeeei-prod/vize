@@ -18,7 +18,7 @@ test("native defineConfig accepts serialized vue.version sections", () => {
 
   try {
     const sourceIndex = toPosixPath(
-      path.relative(tempDir, path.join(root, "npm", "cli", "src", "index.ts")),
+      path.relative(tempDir, path.join(root, "cli", "npm", "vize", "src", "index.ts")),
     );
     fs.writeFileSync(
       path.join(tempDir, "tsconfig.json"),

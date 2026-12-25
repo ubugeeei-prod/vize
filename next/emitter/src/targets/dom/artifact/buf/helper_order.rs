@@ -5,7 +5,7 @@ use super::super::helper::Helper;
 use super::Buf;
 use super::call_position::helper_call_position;
 use super::call_position::underscore_call_sites;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 type RankFiveKey = (usize, u8, u8);
 

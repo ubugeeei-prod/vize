@@ -1,0 +1,68 @@
+{
+  "name": "@vizejs/nuxt-lint-config",
+  "version": "0.474.0",
+  "description": "Shareable Nuxt-aware lint preset core for the Vize toolchain",
+  "keywords": [
+    "config",
+    "lint",
+    "nuxt",
+    "oxlint",
+    "preset",
+    "vize",
+    "vue"
+  ],
+  "homepage": "https://github.com/ubugeeei-prod/vize",
+  "bugs": {
+    "url": "https://github.com/ubugeeei-prod/vize/issues"
+  },
+  "license": "MIT",
+  "author": "ubugeeei",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ubugeeei-prod/vize.git",
+    "directory": "npm/framework/nuxt-lint-config"
+  },
+  "files": [
+    "dist",
+    "scripts/package-tasks.cjs"
+  ],
+  "type": "module",
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs",
+      "default": "./dist/index.mjs"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "dev": "vp pack --watch",
+    "test": "node ./scripts/package-tasks.cjs test",
+    "check": "vp check src vite.config.ts",
+    "check:fix": "vp check --fix src vite.config.ts",
+    "fmt": "vp fmt --write src vite.config.ts"
+  },
+  "devDependencies": {
+    "@nuxt/eslint": "catalog:nuxt-eslint-oracle",
+    "@nuxt/eslint-config": "catalog:nuxt-eslint-oracle",
+    "@types/node": "catalog:typescript",
+    "typescript": "catalog:typescript",
+    "vite": "catalog:vite-stack",
+    "vite-plus": "catalog:vite-stack"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "metadata": {
+    "vize": {
+      "stability": "compatibility-preview",
+      "stabilityDocs": "https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#package-support-tiers",
+      "channel": "v1-alpha"
+    }
+  }
+}

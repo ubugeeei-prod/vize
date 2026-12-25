@@ -3,7 +3,7 @@ use crate::{
     native::template::{NativeTemplateElement, NativeTemplateRule},
     rules::a11y::{NoAccessKey, NoAutofocus},
 };
-use vize_l0::SmallVec;
+use vize_shared_lib::SmallVec;
 
 fn view<'o, 'a>(root: &'o ComponentTagAnalysis<'a>) -> NativeTemplateElement<'o, 'a> {
     let element = root.children().next().unwrap().into_element().unwrap();

@@ -1,4 +1,4 @@
-import { configuredNodeLauncher } from "../../../tools/support/process-launcher.ts";
+import { configuredNodeLauncher } from "../../../../.x/support/process-launcher.ts";
 import fs from "node:fs";
 import os from "node:os";
 import { createRequire } from "node:module";
@@ -6,7 +6,7 @@ import path from "node:path";
 import {
   prepareRealVueWorkspace,
   resolveCorsaPath,
-} from "../../../tools/support/compat/editor-e2e/real-vue-workspace.ts";
+} from "../../../../.x/support/compat/editor-e2e/real-vue-workspace.ts";
 import { createRealHostEnvironment, runPackagedExtensionHost } from "./packaged-host-contract.mjs";
 
 export async function runExistingConfigHostScenarios(runCommand, options) {

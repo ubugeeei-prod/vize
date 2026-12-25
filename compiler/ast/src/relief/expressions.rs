@@ -3,7 +3,7 @@
 //! Contains simple and compound expression nodes used in
 //! template bindings, directives, and interpolations.
 
-use vize_l0::{Allocator, Box, Vec};
+use vize_shared_lib::{Allocator, Box, Vec};
 
 use super::{
     RuntimeHelper,

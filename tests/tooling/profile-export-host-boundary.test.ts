@@ -23,10 +23,7 @@ test("actual JSON hosts retain L0 storage and admit only their exact export symb
       "use vize_carton::profile_export::unreviewed_function;",
     ])
       assert.match(withoutHostRuntimeReferences(source + "\n" + extra, file), forbidden);
-    assert.match(
-      withoutHostRuntimeReferences(declaration, "davinci/vize_l2/src/lib.rs"),
-      forbidden,
-    );
+    assert.match(withoutHostRuntimeReferences(declaration, "next/l2/src/lib.rs"), forbidden);
   }
 });
 
@@ -41,20 +38,20 @@ test("every tracked Rust caller retires the L0 wire API and inherent export meth
   for (const file of files)
     assert.doesNotMatch(
       read(file),
-      /\.export_report\s*\(|vize_l0\s*::\s*profiler\s*::\s*(?:ProfileExport|PROFILE_EXPORT_SCHEMA_VERSION|\{[^}]*\bProfileExport)/u,
+      /\.export_report\s*\(|vize_shared_lib\s*::\s*profiler\s*::\s*(?:ProfileExport|PROFILE_EXPORT_SCHEMA_VERSION|\{[^}]*\bProfileExport)/u,
       file,
     );
-  assert.doesNotMatch(read("davinci/vize_l0/src/profiler.rs"), /ProfileExport|mod export;/u);
+  assert.doesNotMatch(read("shared/shared_lib/src/profiler.rs"), /ProfileExport|mod export;/u);
 });
 
 test("the retired Curator ladder profile host admits no export import", () => {
-  const file = "crates/vize_curator/src/inspector/stages/profile.rs";
+  const file = "inspector/inspector/src/inspector/stages/profile.rs";
   for (const declaration of [
     `use vize_carton::profile_export::{
     ProfileExportBudget, ProfileExportOptions, export_report_from_snapshots,
 };`,
     "use vize_carton::profile_export::{ProfileExportBudget, ProfileExportOptions, export_report};",
   ])
-    for (const path of [file, "crates/vize_curator/src/other.rs"])
+    for (const path of [file, "inspector/inspector/src/other.rs"])
       assert.match(withoutHostRuntimeReferences(declaration, path), forbidden);
 });

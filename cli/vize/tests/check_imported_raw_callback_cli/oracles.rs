@@ -2,7 +2,7 @@
 use super::{CONFIG, I18N, PARENT};
 use serde_json::{Value, json};
 use std::{fs, path::Path};
-use vize_l0::{String as CompactString, cstr};
+use vize_shared_lib::{String as CompactString, cstr};
 
 pub(super) fn parent(kind: &str) -> CompactString {
     let direct = "  <p>{{ i18n.ts._role._priority.low }}</p>";

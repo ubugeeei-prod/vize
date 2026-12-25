@@ -1,5 +1,5 @@
 use napi_derive::napi;
-use vize_atelier_sfc::vite_plugin::{
+use vize_compiler_sfc::vite_plugin::{
     PrecompileChunkOptions, PrecompileFileMetadata, PrecompileFileMetadataEntry,
 };
 
@@ -35,7 +35,7 @@ pub fn has_vite_precompile_file_metadata_changed(
 ) -> bool {
     let previous = previous.map(Into::into);
     let next = next.into();
-    vize_atelier_sfc::vite_plugin::has_file_metadata_changed(previous.as_ref(), &next)
+    vize_compiler_sfc::vite_plugin::has_file_metadata_changed(previous.as_ref(), &next)
 }
 
 #[napi(js_name = "diffVitePrecompileFiles")]
@@ -47,7 +47,7 @@ pub fn diff_vite_precompile_files(
     let files = into_native_files(files);
     let current_metadata = into_native_entries(current_metadata);
     let previous_metadata = into_native_entries(previous_metadata);
-    let diff = vize_atelier_sfc::vite_plugin::diff_precompile_files(
+    let diff = vize_compiler_sfc::vite_plugin::diff_precompile_files(
         &files,
         &current_metadata,
         &previous_metadata,
@@ -60,7 +60,7 @@ pub fn diff_vite_precompile_files(
 
 #[napi(js_name = "normalizeVitePrecompileBatchSize")]
 pub fn normalize_vite_precompile_batch_size(value: Option<f64>) -> u32 {
-    vize_atelier_sfc::vite_plugin::normalize_precompile_batch_size(value) as u32
+    vize_compiler_sfc::vite_plugin::normalize_precompile_batch_size(value) as u32
 }
 
 #[napi(js_name = "chunkVitePrecompileFiles")]
@@ -74,7 +74,7 @@ pub fn chunk_vite_precompile_files(
         .as_ref()
         .and_then(|options| options.metadata.as_ref())
         .map(|metadata| into_native_entries_ref(metadata));
-    let chunks = vize_atelier_sfc::vite_plugin::chunk_precompile_files(
+    let chunks = vize_compiler_sfc::vite_plugin::chunk_precompile_files(
         &files,
         batch_size,
         PrecompileChunkOptions {
@@ -109,7 +109,7 @@ fn into_native_entries_ref(
     entries.iter().map(Into::into).collect()
 }
 
-fn into_native_files(files: Vec<String>) -> Vec<vize_l0::String> {
+fn into_native_files(files: Vec<String>) -> Vec<vize_shared_lib::String> {
     files.into_iter().map(Into::into).collect()
 }
 

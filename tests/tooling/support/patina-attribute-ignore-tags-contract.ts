@@ -41,7 +41,7 @@ assert.equal(original.inputsSha256, hash(inputsBytes));
 const processBytes = fs.readFileSync(path.join(directory, "reference-process.original.json"));
 assert.equal(
   hash(processBytes),
-  "352cc00f7c621fedafed977c4acb38443cb7bc27984630d18b7efbb4971c2f9f",
+  "c07158f08ea01b9287012a13550c9d453789bdd2ae70d1c50752f9bad9a58bdd",
 );
 const process = JSON.parse(processBytes.toString()) as {
   head: string;

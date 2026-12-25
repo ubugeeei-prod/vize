@@ -1,7 +1,7 @@
 //! Line positions for one script block without storing the lines before it.
 use super::{DocumentSymbol, LineIndex};
 use std::borrow::Cow;
-use vize_atelier_sfc::BlockLocation;
+use vize_compiler_sfc::BlockLocation;
 
 /// The original reader indexed every line before the block's closing tag,
 /// while that block's syntax was alive. Lines before the opening tag only

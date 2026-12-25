@@ -12,12 +12,16 @@ fn original_request_costs() {
     let linter = Linter::with_preset(LintPreset::Opinionated);
     each_file(|path, source| measure(&linter, path.to_str().unwrap(), source));
     for roots in [1, 8, 64] {
-        let mut source = vize_l0::String::default();
+        let mut source = vize_shared_lib::String::default();
         for i in 0..roots {
             use core::fmt::Write;
             writeln!(source, "export function List{i}({{ items }}: {{ items: string[] }}) @{{ <ul>{{items.map(x => <li><img src={{x}}/></li>)}}</ul> }}").unwrap();
         }
-        measure(&linter, &vize_l0::cstr!("generated-{roots}.tsrx"), &source);
+        measure(
+            &linter,
+            &vize_shared_lib::cstr!("generated-{roots}.tsrx"),
+            &source,
+        );
     }
 }
 

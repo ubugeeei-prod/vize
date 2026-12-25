@@ -3,9 +3,9 @@ use crate::diagnostics::CrossFileDiagnosticKind;
 use crate::graph::{DependencyEdge, DependencyGraph, ModuleNode};
 use crate::registry::{FileId, ModuleRegistry};
 use vize_carton::{CompactString, smallvec};
-use vize_croquis::analysis::{ComponentUsage, EventListener, PassedProp};
-use vize_croquis::macros::EmitDefinition;
-use vize_croquis::{Croquis, ScopeId};
+use vize_semantic::analysis::{ComponentUsage, EventListener, PassedProp};
+use vize_semantic::macros::EmitDefinition;
+use vize_semantic::{Croquis, ScopeId};
 
 fn passed_prop_at(name: &str, start: u32, end: u32, is_dynamic: bool) -> PassedProp {
     PassedProp {

@@ -30,14 +30,14 @@ mod vnode_control;
 mod vnode_create_slots;
 mod vnode_props;
 
-use vize_l0::side_table::SideTable;
-use vize_l0::{FxHashSet, String};
-use vize_l2::analysis::fragment_facts::{BranchFragments, LoopFragment};
-use vize_l2::analysis::if_facts::IfAnalysis;
-use vize_l2::analysis::text_facts::TextParts;
-use vize_l2::expr::ExprRef;
-use vize_l2_to_l3::PartitionKind;
-use vize_l4::targets::dom::artifact::{TransformContent, TransformExpressions};
+use vize_compiler_emitter::targets::dom::artifact::{TransformContent, TransformExpressions};
+use vize_ir_l2::analysis::fragment_facts::{BranchFragments, LoopFragment};
+use vize_ir_l2::analysis::if_facts::IfAnalysis;
+use vize_ir_l2::analysis::text_facts::TextParts;
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2_to_l3::PartitionKind;
+use vize_shared_lib::side_table::SideTable;
+use vize_shared_lib::{FxHashSet, String};
 
 use super::string_plan::{
     SsrSegmentSource as Source, SsrStringPayloadKind, SsrStringPlan, SsrStringSegment,
@@ -52,7 +52,7 @@ type Result<T> = core::result::Result<T, AdmissionFailure>;
 
 /// The L2 side facts the emitter reads beside the plan.
 pub(super) struct PlanFacts<'s, 'a> {
-    pub(super) scopes: &'s SideTable<vize_l2::scope::ScopeAnalysis>,
+    pub(super) scopes: &'s SideTable<vize_ir_l2::scope::ScopeAnalysis>,
     pub(super) texts: &'s SideTable<TextParts>,
     pub(super) for_wrappers: &'s SideTable<LoopFragment>,
     pub(super) wrappers: &'s SideTable<BranchFragments>,
@@ -116,7 +116,7 @@ struct Emitter<'p, 'r, 'a, 'c, 'x, 'e> {
     select_models: std::vec::Vec<String>,
     /// The `v-if` branch key the legacy transform moved off the branch root:
     /// the next element or component skips the attribute at this span.
-    branch_key: Option<vize_l0::Span>,
+    branch_key: Option<vize_shared_lib::Span>,
 }
 
 /// How the legacy walker visits one child list.
@@ -183,17 +183,17 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
         let disable = flags.disable_nested_fragments;
         match (segment.kind, segment.source) {
             (Kind::OpenElement, Source::Element(element)) => {
-                vize_l0::ensure_sufficient_stack(|| {
+                vize_shared_lib::ensure_sufficient_stack(|| {
                     self.element(segment, element, disable, inherit, flags.css_vars)
                 })
             }
             (Kind::Component, Source::Component(component)) => {
-                vize_l0::ensure_sufficient_stack(|| {
+                vize_shared_lib::ensure_sufficient_stack(|| {
                     self.component(segment, component, inherit, flags.css_vars)
                 })
             }
             (Kind::SlotOutlet, Source::Slot(slot)) => {
-                vize_l0::ensure_sufficient_stack(|| self.slot_outlet(segment, slot))
+                vize_shared_lib::ensure_sufficient_stack(|| self.slot_outlet(segment, slot))
             }
             (Kind::Text, Source::Text(op)) => {
                 self.pos += 1;
@@ -205,7 +205,7 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
                 require_dynamic(&segment)?;
                 text::emit_interpolation(self, &segment, interpolation)
             }
-            (Kind::If, Source::If(if_op)) => vize_l0::ensure_sufficient_stack(|| {
+            (Kind::If, Source::If(if_op)) => vize_shared_lib::ensure_sufficient_stack(|| {
                 self.if_chain(
                     if_op,
                     disable,
@@ -215,7 +215,7 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
                 )
             }),
             (Kind::For, Source::For(for_op)) => {
-                vize_l0::ensure_sufficient_stack(|| self.for_loop(for_op, disable))
+                vize_shared_lib::ensure_sufficient_stack(|| self.for_loop(for_op, disable))
             }
             (Kind::Comment, Source::Comment(comment)) => {
                 self.pos += 1;
@@ -238,7 +238,8 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
                 );
                 if !flags.disable_comments
                     && !lint_pragma
-                    && vize_l0::directive::parse_vize_directive(comment.content, 1, 0).is_none()
+                    && vize_shared_lib::directive::parse_vize_directive(comment.content, 1, 0)
+                        .is_none()
                 {
                     self.ctx.push_string_part_static("<!--");
                     self.ctx.push_string_part_static(comment.content);
@@ -273,7 +274,7 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
 
     fn consume(
         &self,
-        rewritten: vize_l4::targets::dom::artifact::TransformedExpr,
+        rewritten: vize_compiler_emitter::targets::dom::artifact::TransformedExpr,
     ) -> Result<String> {
         // `_unref` only arises for inline render closures, which this lane
         // refuses up front; reaching it anyway is a broken option gate.

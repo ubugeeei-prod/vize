@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-export const fixture = path.join(root, "crates/vize_patina/tests/fixtures/issue-7976");
+export const fixture = path.join(root, "linter/linter/tests/fixtures/issue-7976");
 import type { PinnedInput } from "./support/lint-cli-evidence.ts";
 
 export interface FrozenCase {

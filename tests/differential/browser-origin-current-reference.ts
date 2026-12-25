@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-export const authoritySha256 = "f36cfb0cacc0058c44ae6ad5529bc25390f265dcb8796d601e1652603aee8b8d";
+export const authoritySha256 = "b486845ca288fdc454527655e5752651ee41a460e1b67a8789802b78cd844e64";
 const unicodeColumnAuthoritySha256 =
   "5b575ad51651ea3830ebc424d4bdd20f8c1648d16a49e11aff988822406a06a1";
 const historicSha256 = "dad987b8bbfd1d89640a4dc600da57545b038ab7006bede88453b91648439c26";
@@ -93,7 +93,7 @@ export function browserOriginCurrentReference(
   source: BrowserOriginSource,
   supplied?: string | Buffer,
 ) {
-  const directory = path.join(root, "crates/vize/tests/fixtures/issue-7907");
+  const directory = path.join(root, "cli/vize/tests/fixtures/issue-7907");
   assert.equal(hash(fs.readFileSync(path.join(directory, "source.json"))), historicSha256);
   const rows = currentAuthorities.map((descriptor, index) =>
     validateAuthority(directory, source, descriptor, index === 0 ? supplied : undefined),
@@ -117,7 +117,7 @@ export function browserOriginCurrentReference(
   // The live Rust test is edited by other work; require the authored help
   // transition in it without pinning the rest of the file.
   const currentLaw = fs.readFileSync(
-    path.join(root, "crates/vize_croquis_cf/tests/browser_diagnostic_origin.rs"),
+    path.join(root, "semantic/project/tests/browser_diagnostic_origin.rs"),
     "utf8",
   );
   assert(currentLaw.includes(newSuggestion), "current producer law keeps the authored help");

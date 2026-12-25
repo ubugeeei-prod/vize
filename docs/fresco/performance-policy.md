@@ -2,15 +2,15 @@
 
 This policy records the M0 performance and package-size contract for
 [#3113](https://github.com/ubugeeei-prod/vize/issues/3113). It covers
-`vize_fresco`, `@vizejs/fresco-native`, and `@vizejs/fresco`.
+`vize_tui`, `@vizejs/fresco-native`, and `@vizejs/fresco`.
 
 ## Measurement Surfaces
 
 Rust renderer and terminal behavior are measured by the crate Criterion benches:
 
 ```sh
-cargo bench -p vize_fresco --bench render
-cargo bench -p vize_fresco --bench capabilities
+cargo bench -p vize_tui --bench render
+cargo bench -p vize_tui --bench capabilities
 ```
 
 The `render` bench is the regression surface for buffer writes, Unicode text
@@ -22,8 +22,8 @@ The JavaScript package size surface is the published package, not the source
 tree:
 
 ```sh
-vp run --filter './npm/fresco' build
-npm pack --json --pack-destination "$TMPDIR" npm/fresco
+vp run --filter './tui/fresco' build
+npm pack --json --pack-destination "$TMPDIR" tui/fresco
 ```
 
 `@vizejs/fresco` publishes only `dist`, so size evidence must report the packed
@@ -41,7 +41,7 @@ native build artifact.
 Pull requests that touch Fresco runtime, renderer, package, or native binding
 surfaces rely on these shared checks:
 
-- `cargo-semver-checks (vize_fresco)` for public Rust API compatibility.
+- `cargo-semver-checks (vize_tui)` for public Rust API compatibility.
 - `clippy-and-test` for Rust correctness and crate tests.
 - `criterion-ab` for impacted Criterion benchmark comparisons.
 - `build-js-packages` for Fresco native declaration checks, native package

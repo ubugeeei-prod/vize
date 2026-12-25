@@ -1,9 +1,9 @@
 /** Exact diagnostic successors for the already-landed lazy constructor return. */
 import assert from "node:assert/strict";
-import { recordedSource } from "../../../tools/support/compat/content-mapper/reviewed-source.ts";
+import { recordedSource } from "../../../.x/support/compat/content-mapper/reviewed-source.ts";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { readBeforeComponentDisplayNamesBytes } from "../../../tools/support/compat/content-mapper/component-display-names-transition.ts";
+import { readBeforeComponentDisplayNamesBytes } from "../../../.x/support/compat/content-mapper/component-display-names-transition.ts";
 
 const root = new URL("../../../", import.meta.url);
 const read = (path: string) => readFileSync(recordedSource(path));

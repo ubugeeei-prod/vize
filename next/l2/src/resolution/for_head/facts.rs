@@ -1,5 +1,5 @@
 use super::BindingId;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 /// Dense identity local to one genuine For resolution, never a File BindingId.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

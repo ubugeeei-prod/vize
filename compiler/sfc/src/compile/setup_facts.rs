@@ -8,13 +8,13 @@
 
 use oxc_ast::ast::Program;
 use vize_atelier_core::lane::ScriptTables;
-use vize_l0::{Allocator, SourceRoot, Span, String, ToCompactString};
-use vize_l1::embed::{
+use vize_ir_l1::embed::{
     EmbedSource, Lang,
     syntax::{EmbedSyntax, ProgramOptions, parse_program_once},
 };
-use vize_l2::framework::vue::{SetupAnalysis, SetupBindingKind, SetupObserver};
-use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_ir_l2::framework::vue::{SetupAnalysis, SetupBindingKind, SetupObserver};
+use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_shared_lib::{Allocator, SourceRoot, Span, String, ToCompactString};
 
 use crate::types::{BindingMetadata, BindingType, SfcDescriptor, SfcError, TemplateCompileOptions};
 
@@ -184,7 +184,7 @@ fn syntax_error(
     if let Some(hole) = syntax.hole()
         && first.is_none()
     {
-        message.push_str(&vize_l0::cstr!(": {hole:?}"));
+        message.push_str(&vize_shared_lib::cstr!(": {hole:?}"));
     }
     let setup = descriptor.script_setup.as_ref();
     let loc = setup.map(|setup| match first {
@@ -205,7 +205,7 @@ fn syntax_error(
 /// A native analysis refusal of a setup that parses.
 fn refused(reason: impl core::fmt::Debug) -> SfcError {
     SfcError {
-        message: vize_l0::cstr!("<script setup> analysis refused: {reason:?}")
+        message: vize_shared_lib::cstr!("<script setup> analysis refused: {reason:?}")
             .as_str()
             .into(),
         code: Some("SCRIPT_SETUP_ANALYSIS".into()),

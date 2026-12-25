@@ -66,13 +66,13 @@ pub(super) fn error(
     uri: &Url,
     stage: &str,
     attempt: usize,
-    error: &vize_canon::CorsaBridgeError,
+    error: &vize_typechecker::CorsaBridgeError,
 ) {
     record(
         state,
         uri,
         stage,
-        || json!({"attempt":attempt,"error":vize_l0::cstr!("{error:?}")}),
+        || json!({"attempt":attempt,"error":vize_shared_lib::cstr!("{error:?}")}),
     );
 }
 

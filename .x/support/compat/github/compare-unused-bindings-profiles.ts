@@ -13,9 +13,9 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "nod
 import { performance } from "node:perf_hooks";
 
 const suites = [
-  ["fact_demand", "-p", "vize_l0", "--test", "fact_demand"],
-  ["fact_spec", "-p", "vize_croquis", "--test", "fact_spec"],
-  ["unused_setup_bindings", "-p", "vize_patina", "unused_setup_bindings"],
+  ["fact_demand", "-p", "vize_shared_lib", "--test", "fact_demand"],
+  ["fact_spec", "-p", "vize_semantic", "--test", "fact_spec"],
+  ["unused_setup_bindings", "-p", "vize_linter", "unused_setup_bindings"],
 ];
 const detectors = [
   "a_producer_reading_outside_its_depends_is_refused_too",

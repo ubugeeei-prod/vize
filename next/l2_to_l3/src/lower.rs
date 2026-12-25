@@ -1,8 +1,8 @@
-use vize_l0::{Allocator, Span, ensure_sufficient_stack};
-use vize_l2::op as l2;
-use vize_l3::op::{
+use vize_ir_l2::op as l2;
+use vize_ir_l3::op::{
     EdgeKind, EffectId, EffectScope, L3Ir, Op, OpId, OpKind, Phase, Region, RegionId, StateEdge,
 };
+use vize_shared_lib::{Allocator, Span, ensure_sufficient_stack};
 
 use crate::{PartitionAnalysis, PartitionInfo, PartitionKind};
 

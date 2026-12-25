@@ -5,7 +5,7 @@
 
 #![expect(clippy::unwrap_used, reason = "tests assert by panicking")]
 
-use vize_glyph::{FormatOptions, format_template};
+use vize_formatter::{FormatOptions, format_template};
 
 /// Assert `source` formats to `expected`, and that a second pass is a no-op.
 fn assert_formatted(source: &str, expected: &str) {

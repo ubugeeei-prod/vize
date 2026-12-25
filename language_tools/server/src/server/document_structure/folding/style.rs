@@ -1,8 +1,8 @@
 //! Brace-aware folding for authored style blocks.
 
 use tower_lsp::lsp_types::FoldingRange;
-use vize_atelier_sfc::SfcStyleBlock;
-use vize_l1::css::lang::StyleLanguage;
+use vize_compiler_sfc::SfcStyleBlock;
+use vize_ir_l1::css::lang::StyleLanguage;
 
 use super::region;
 
@@ -31,7 +31,7 @@ fn collect_style_regions(
     }
 
     let bytes = block.content.as_bytes();
-    let line_comments = vize_l1::container::lang::style_lang(block.lang.as_deref())
+    let line_comments = vize_ir_l1::container::lang::style_lang(block.lang.as_deref())
         .ok()
         .is_some_and(StyleLanguage::has_line_comments);
     let mut state = ScanState::Code;

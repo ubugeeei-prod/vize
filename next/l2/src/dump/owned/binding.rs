@@ -6,7 +6,7 @@
 
 use alloc::vec::Vec;
 
-use vize_l0::{Span, String};
+use vize_shared_lib::{Span, String};
 
 use crate::dump::owned::expr::{Contract, Expr, own_expr};
 use crate::dump::owned::{Attribute, Name, own_attribute, own_name};

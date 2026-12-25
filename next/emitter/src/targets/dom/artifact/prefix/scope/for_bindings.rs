@@ -1,14 +1,14 @@
 //! Bind cooked original-goal facts into the existing scope stacks.
 
 use super::PrefixScope;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 impl PrefixScope<'_> {
     pub(in crate::targets::dom::artifact) fn push_for_bindings(
         &mut self,
         aliases: [Option<&str>; 3],
-        spans: [Option<vize_l0::Span>; 3],
-        facts: Option<&vize_l2::scope::ScopeAnalysis>,
+        spans: [Option<vize_shared_lib::Span>; 3],
+        facts: Option<&vize_ir_l2::scope::ScopeAnalysis>,
         patterns_only: bool,
     ) {
         for (index, (alias, span)) in aliases.into_iter().zip(spans).enumerate() {

@@ -293,7 +293,7 @@
 [1m[92m   Compiling[0m oxc-miette-derive v3.0.1
 [1m[92m   Compiling[0m phf_macros v0.14.0
 [1m[92m   Compiling[0m phf_macros v0.13.1
-[1m[92m   Compiling[0m vize_l0_derive v0.435.1 (/home/runner/_work/vize/vize/davinci/vize_l0_derive)
+[1m[92m   Compiling[0m vize_shared_lib_derive v0.435.1 (/home/runner/_work/vize/vize/davinci/vize_shared_lib_derive)
 [1m[92m   Compiling[0m cssparser-macros v0.7.0
 [1m[92m   Compiling[0m zerocopy-derive v0.8.48
 [1m[92m   Compiling[0m ar_archive_writer v0.5.3
@@ -321,7 +321,7 @@
 [1m[92m   Compiling[0m oxc_regular_expression v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
 [1m[92m   Compiling[0m half v2.7.1
 [1m[92m   Compiling[0m ciborium-ll v0.2.2
-[1m[92m   Compiling[0m vize_l0 v0.435.1 (/home/runner/_work/vize/vize/davinci/vize_l0)
+[1m[92m   Compiling[0m vize_shared_lib v0.435.1 (/home/runner/_work/vize/vize/davinci/vize_shared_lib)
 [1m[92m   Compiling[0m oxc_compat v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
 [1m[92m   Compiling[0m ciborium v0.2.2
 [1m[92m   Compiling[0m oxc_ast v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
@@ -333,23 +333,23 @@
 [1m[92m   Compiling[0m oxc_ecmascript v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
 [1m[92m   Compiling[0m vize_oxc_parser v0.435.1 (/home/runner/_work/vize/vize/vendor/oxc_parser)
 [1m[92m   Compiling[0m oxc_semantic v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
-[1m[92m   Compiling[0m vize_relief v0.435.1 (/home/runner/_work/vize/vize/crates/vize_relief)
+[1m[92m   Compiling[0m vize_ast v0.435.1 (/home/runner/_work/vize/vize/crates/vize_ast)
 [1m[92m   Compiling[0m oxc_traverse v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
 [1m[92m   Compiling[0m oxc_codegen v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
-[1m[92m   Compiling[0m vize_l1 v0.435.1 (/home/runner/_work/vize/vize/davinci/vize_l1)
+[1m[92m   Compiling[0m vize_ir_l1 v0.435.1 (/home/runner/_work/vize/vize/davinci/vize_ir_l1)
 [1m[92m   Compiling[0m oxc_transformer v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
-[1m[92m   Compiling[0m vize_l2 v0.435.1 (/home/runner/_work/vize/vize/davinci/vize_l2)
-[1m[92m   Compiling[0m vize_armature v0.435.1 (/home/runner/_work/vize/vize/crates/vize_armature)
-[1m[92m   Compiling[0m vize_l3 v0.435.1 (/home/runner/_work/vize/vize/davinci/vize_l3)
-[1m[92m   Compiling[0m vize_l1_to_l2 v0.435.1 (/home/runner/_work/vize/vize/davinci/vize_l1_to_l2)
-[1m[92m   Compiling[0m vize_croquis v0.435.1 (/home/runner/_work/vize/vize/crates/vize_croquis)
-[1m[92m   Compiling[0m vize_l2_to_l3 v0.435.1 (/home/runner/_work/vize/vize/davinci/vize_l2_to_l3)
-[1m[92m   Compiling[0m vize_l4 v0.435.1 (/home/runner/_work/vize/vize/davinci/vize_l4)
+[1m[92m   Compiling[0m vize_ir_l2 v0.435.1 (/home/runner/_work/vize/vize/davinci/vize_ir_l2)
+[1m[92m   Compiling[0m vize_parser v0.435.1 (/home/runner/_work/vize/vize/crates/vize_parser)
+[1m[92m   Compiling[0m vize_ir_l3 v0.435.1 (/home/runner/_work/vize/vize/davinci/vize_ir_l3)
+[1m[92m   Compiling[0m vize_ir_l1_to_l2 v0.435.1 (/home/runner/_work/vize/vize/davinci/vize_ir_l1_to_l2)
+[1m[92m   Compiling[0m vize_semantic v0.435.1 (/home/runner/_work/vize/vize/crates/vize_semantic)
+[1m[92m   Compiling[0m vize_ir_l2_to_l3 v0.435.1 (/home/runner/_work/vize/vize/davinci/vize_ir_l2_to_l3)
+[1m[92m   Compiling[0m vize_compiler_emitter v0.435.1 (/home/runner/_work/vize/vize/davinci/vize_compiler_emitter)
 [1m[92m   Compiling[0m vize_atelier_core v0.435.1 (/home/runner/_work/vize/vize/crates/vize_atelier_core)
-[1m[92m   Compiling[0m vize_atelier_dom v0.435.1 (/home/runner/_work/vize/vize/crates/vize_atelier_dom)
-[1m[92m   Compiling[0m vize_atelier_ssr v0.435.1 (/home/runner/_work/vize/vize/crates/vize_atelier_ssr)
-[1m[92m   Compiling[0m vize_atelier_vapor v0.435.1 (/home/runner/_work/vize/vize/crates/vize_atelier_vapor)
-[1m[92m   Compiling[0m vize_atelier_sfc v0.435.1 (/home/runner/_work/vize/vize/crates/vize_atelier_sfc)
+[1m[92m   Compiling[0m vize_compiler_vdom v0.435.1 (/home/runner/_work/vize/vize/crates/vize_compiler_vdom)
+[1m[92m   Compiling[0m vize_compiler_ssr v0.435.1 (/home/runner/_work/vize/vize/crates/vize_compiler_ssr)
+[1m[92m   Compiling[0m vize_compiler_vapor v0.435.1 (/home/runner/_work/vize/vize/crates/vize_compiler_vapor)
+[1m[92m   Compiling[0m vize_compiler_sfc v0.435.1 (/home/runner/_work/vize/vize/crates/vize_compiler_sfc)
 [1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 35.48s
 [1m[92m     Running[0m tests/davinci_dom_corpus.rs (target/debug/deps/davinci_dom_corpus-4114028d2c586560)
 

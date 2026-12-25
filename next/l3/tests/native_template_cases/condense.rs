@@ -1,12 +1,12 @@
 use crate::{Allocator, NodeId, Op, build_template_dom_decisions, check, owner};
 use serde_json::{Value, json};
-use vize_l1::markup::SurfaceChild;
-use vize_l3::decision::dom::DomChild;
+use vize_ir_l1::markup::SurfaceChild;
+use vize_ir_l3::decision::dom::DomChild;
 
 #[test]
 fn all_twenty_four_pinned_static_root_packets_retain_complete_file_and_l3_order() {
     let packet: Value = serde_json::from_str(include_str!(
-        "../../../vize_l1/tests/fixtures/native-root-text-vue-3.5.35.json"
+        "../../../l1/tests/fixtures/native-root-text-vue-3.5.35.json"
     ))
     .map_err(|_| "pinned upstream packet")
     .expect("pinned upstream packet");

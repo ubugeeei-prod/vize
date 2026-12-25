@@ -1,6 +1,6 @@
 // Inventory an npm package archive without extracting or trusting member paths.
 import { createHash } from "node:crypto";
-import { readTarGz } from "../../../../tools/support/archive/tar.ts";
+import { readTarGz } from "../../../../.x/support/archive/tar.ts";
 
 export interface ArchiveFile {
   path: string;

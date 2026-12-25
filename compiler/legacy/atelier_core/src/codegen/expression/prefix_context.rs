@@ -10,10 +10,10 @@
 use oxc_ast_visit::Visit;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::FxHashSet;
-use vize_l0::String;
-use vize_l0::ToCompactString;
-use vize_relief::{ExpressionScope, SimpleExpressionNode};
+use vize_ast::{ExpressionScope, SimpleExpressionNode};
+use vize_shared_lib::FxHashSet;
+use vize_shared_lib::String;
+use vize_shared_lib::ToCompactString;
 
 use super::super::context::CodegenContext;
 use super::helpers::rewrite_props_aliases;
@@ -177,8 +177,8 @@ mod tests {
     use crate::options::CodegenOptions;
     use crate::{ExpressionNode, SimpleExpressionNode, SourceLocation};
     use oxc_span::{GetSpan, SourceType};
-    use vize_l0::{Allocator, Box};
-    use vize_relief::{RetainedJsAst, RetainedJsAstKind};
+    use vize_ast::{RetainedJsAst, RetainedJsAstKind};
+    use vize_shared_lib::{Allocator, Box};
 
     const DECORATOR_CASES: &[(&str, &str)] = &[
         (
@@ -347,11 +347,11 @@ mod tests {
     fn focus_probe_click_prefixes_document_not_allowed_globals_or_bindings() {
         let source = "(event: MouseEvent) => { if (document.activeElement !== event.currentTarget) return; emit('press'); }";
         let allowed = "(event) => Math.max(Number(undefined), NaN, Infinity)";
-        let mut bindings = vize_l0::FxHashMap::default();
+        let mut bindings = vize_shared_lib::FxHashMap::default();
         bindings.insert("emit".into(), crate::options::BindingType::SetupConst);
         let metadata = crate::options::BindingMetadata {
             bindings,
-            props_aliases: vize_l0::FxHashMap::default(),
+            props_aliases: vize_shared_lib::FxHashMap::default(),
             is_script_setup: true,
         };
         let allocator = Allocator::new();

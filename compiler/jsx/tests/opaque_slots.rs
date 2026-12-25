@@ -13,8 +13,8 @@ use std::{
     path::Path,
     process::{Command, Stdio},
 };
-use vize_atelier_jsx::{JsxCompileConfig, JsxLang, compile_jsx};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxCompileConfig, JsxLang, compile_jsx};
+use vize_shared_lib::Allocator;
 
 const FIXTURES: [(&str, JsxLang, &str); 4] = [
     (

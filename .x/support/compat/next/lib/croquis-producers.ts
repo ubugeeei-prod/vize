@@ -11,7 +11,7 @@ import { CROQUIS_CRATE_NAME } from "./paths.ts";
 import { expandUseTree, findUseDecls, stripRust } from "./rust-source.ts";
 
 /**
- * Scan the whole workspace (including vize_croquis) for croquis-value
+ * Scan the whole workspace (including vize_semantic) for croquis-value
  * producers, so receivers bound from cross-file calls resolve:
  * - names of `pub fn`s whose return type mentions `Croquis`
  *   (e.g. `Drawer::finish`, `LintContext::analysis`), and
@@ -33,7 +33,7 @@ export function collectCroquisProducers(allCrates: readonly Crate[]): CroquisPro
       // Croquis type tokens valid in this file.
       const tokens: string[] = [];
       if (inCroquis) tokens.push("Croquis", "crate::croquis::Croquis", "croquis::Croquis");
-      else tokens.push("vize_croquis::Croquis", "vize_croquis::croquis::Croquis");
+      else tokens.push("vize_semantic::Croquis", "vize_semantic::croquis::Croquis");
       for (const decl of findUseDecls(stripped)) {
         for (const entry of expandUseTree(decl.body)) {
           if (entry.glob || entry.segments.length === 0) continue;

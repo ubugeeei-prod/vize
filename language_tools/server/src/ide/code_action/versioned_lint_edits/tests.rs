@@ -18,14 +18,14 @@ fn stamp(state: &ServerState, uri: &Url) -> LintEditStamp {
         version: document.version,
     }
 }
-fn edit() -> vize_patina::TextEdit {
+fn edit() -> vize_linter::TextEdit {
     let start = u32::try_from(TEMPLATE.find("my-widget").unwrap()).unwrap();
-    vize_patina::TextEdit::replace(start, start + 9, "MyWidget")
+    vize_linter::TextEdit::replace(start, start + 9, "MyWidget")
 }
 fn result(
     ctx: &IdeContext,
     stamp: LintEditStamp,
-    edits: &[vize_patina::TextEdit],
+    edits: &[vize_linter::TextEdit],
 ) -> Option<WorkspaceEdit> {
     workspace_edit(ctx, stamp, TEMPLATE, "<template>".len(), edits)
 }
@@ -37,7 +37,7 @@ fn checked_original_spans_emit_whole_versioned_utf16_edits_without_changing_sour
     opened(&state, &uri);
     let ctx = IdeContext::new(&state, &uri, 0).unwrap();
     let at_end = u32::try_from(TEMPLATE.len()).unwrap();
-    let edits = [edit(), vize_patina::TextEdit::insert(at_end, "\t")];
+    let edits = [edit(), vize_linter::TextEdit::insert(at_end, "\t")];
     let actual = result(&ctx, stamp(&state, &uri), &edits).unwrap();
     assert_eq!(
         serde_json::to_value(actual).unwrap(),
@@ -118,24 +118,24 @@ fn invalid_body_ranges_utf8_boundaries_order_and_overlaps_refuse_without_partial
     let captured = stamp(&state, &uri);
     let inside_unicode = u32::try_from(TEMPLATE.find('雪').unwrap() + 1).unwrap();
     for edits in [
-        vec![vize_patina::TextEdit::replace(3, 2, "x")],
-        vec![vize_patina::TextEdit::replace(
+        vec![vize_linter::TextEdit::replace(3, 2, "x")],
+        vec![vize_linter::TextEdit::replace(
             inside_unicode,
             inside_unicode + 1,
             "x",
         )],
-        vec![vize_patina::TextEdit::insert(u32::MAX, "x")],
+        vec![vize_linter::TextEdit::insert(u32::MAX, "x")],
         vec![
-            vize_patina::TextEdit::insert(4, "a"),
-            vize_patina::TextEdit::insert(3, "b"),
+            vize_linter::TextEdit::insert(4, "a"),
+            vize_linter::TextEdit::insert(3, "b"),
         ],
         vec![
-            vize_patina::TextEdit::insert(4, "a"),
-            vize_patina::TextEdit::insert(4, "b"),
+            vize_linter::TextEdit::insert(4, "a"),
+            vize_linter::TextEdit::insert(4, "b"),
         ],
         vec![
-            vize_patina::TextEdit::replace(2, 5, "a"),
-            vize_patina::TextEdit::replace(4, 6, "b"),
+            vize_linter::TextEdit::replace(2, 5, "a"),
+            vize_linter::TextEdit::replace(4, 6, "b"),
         ],
     ] {
         assert!(result(&ctx, captured, &edits).is_none());

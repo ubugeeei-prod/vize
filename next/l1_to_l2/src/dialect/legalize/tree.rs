@@ -1,8 +1,8 @@
 //! Shared walks over region ops and attached binding lists.
 
-use vize_l2::op::{BindingOp, Op};
+use vize_ir_l2::op::{BindingOp, Op};
 
-use vize_l0::Vec;
+use vize_shared_lib::Vec;
 
 /// Visit every attached binding list in document order (element,
 /// component, slot outlet), then the owned regions.

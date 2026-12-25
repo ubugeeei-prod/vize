@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { test } from "node:test";

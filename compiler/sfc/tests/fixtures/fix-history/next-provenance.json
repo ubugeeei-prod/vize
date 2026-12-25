@@ -13,7 +13,7 @@
     },
     {
       "path": "imported-component-before-prop.options.json",
-      "sha256": "bd624209255be8d02d02041fb2d09b083d4265afd03d5ba7a0927023e045a372",
+      "sha256": "0fd2676278af924b1241aef881ca6769e82e3557665d710dfaec13503b9068a6",
       "sourcePath": "tests/_fixtures/differential/compiler/imported-component-before-prop/fixture-options.json"
     },
     {
@@ -33,7 +33,7 @@
     },
     {
       "path": "scoped-css-v-bind.options.json",
-      "sha256": "0852eb854bcfdd36625b58fc47c3937e1caf00b4413d2442e04683aa952ef4b8",
+      "sha256": "42d0621316b2c90fa38db1c1aebe5c36827b8be549c391103f70680651e9c464",
       "sourcePath": "tests/_fixtures/differential/compiler/scoped-css-v-bind/fixture-options.json"
     },
     {
@@ -53,7 +53,7 @@
     },
     {
       "path": "dynamic-loop-ref-for.options.json",
-      "sha256": "11eada6de8772a34744bb87645b906ebce45fd2875455d435aafe71d73c9d215",
+      "sha256": "1fcb529d0dd3ed7825676f882bdc97959799b11b0f1a0a24fae48ea3461c1815",
       "sourcePath": "tests/_fixtures/differential/compiler/dynamic-loop-ref-for/fixture-options.json"
     },
     {
@@ -73,7 +73,7 @@
     },
     {
       "path": "computed-component-unref.options.json",
-      "sha256": "a5dbd98c50d01ce107351c7f9aeb862eea58f4e4047ad9f8ef827443abf011b0",
+      "sha256": "90d422b09eee31a0cf946825f9e8c552395fb3fc0965ffbc0823574ea51ba80d",
       "sourcePath": "tests/_fixtures/differential/compiler/computed-component-unref/fixture-options.json"
     },
     {
@@ -93,7 +93,7 @@
     },
     {
       "path": "custom-directive-child-patch.options.json",
-      "sha256": "0b038a84cf17d0aa7d797cb675add7d8d5ef41104ecb423363c3185b6326fffb",
+      "sha256": "ff63ce9d88a2d89fb1cc1cacbefacf1bc5f1a7671b1284da3fb9b10fb2a4ea0e",
       "sourcePath": "tests/_fixtures/differential/compiler/custom-directive-child-patch/fixture-options.json"
     },
     {
@@ -114,7 +114,7 @@
         "ceb0fda9c18ed6e40db71a2c582e9fe10950a43a"
       ],
       "witness": {
-        "path": "crates/vize_atelier_sfc/tests/component_tag_binding.rs",
+        "path": "compiler/sfc/tests/component_tag_binding.rs",
         "symbol": "script_setup_module_component_tag_prefers_import_over_same_name_prop"
       }
     },
@@ -124,7 +124,7 @@
         "e9586daff99ae43ff1e3621829f63e647181a3f1"
       ],
       "witness": {
-        "path": "crates/vize_atelier_sfc/src/compile/tests.rs",
+        "path": "compiler/sfc/src/compile/tests.rs",
         "symbol": "test_script_setup_css_v_bind_uses_scoped_vars"
       }
     },
@@ -134,7 +134,7 @@
         "b01f36701cd90e7e7968457e28440b01570f7957"
       ],
       "witness": {
-        "path": "crates/vize_atelier_sfc/tests/dynamic_template_ref.rs",
+        "path": "compiler/sfc/tests/dynamic_template_ref.rs",
         "symbol": "module_mode_marks_dynamic_refs_in_v_for_as_ref_for"
       }
     },
@@ -144,7 +144,7 @@
         "ff008f61e83372618ae57ee453c1361e814a0f4f"
       ],
       "witness": {
-        "path": "crates/vize_atelier_sfc/tests/setup_component_unref.rs",
+        "path": "compiler/sfc/tests/setup_component_unref.rs",
         "symbol": "script_setup_ref_component_tag_uses_unref"
       }
     },
@@ -154,7 +154,7 @@
         "466fa30950232f6740c2d9abf7b604a23775ed81"
       ],
       "witness": {
-        "path": "crates/vize_atelier_sfc/tests/custom_directive_patch_flag.rs",
+        "path": "compiler/sfc/tests/custom_directive_patch_flag.rs",
         "symbol": "custom_directive_with_children_keeps_need_patch"
       }
     }

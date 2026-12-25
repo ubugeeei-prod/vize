@@ -1,5 +1,5 @@
 [package]
-name = "vize_atelier_sfc"
+name = "vize_compiler_sfc"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -13,43 +13,47 @@ metadata.vize.stability = "alpha-supported"
 verified-scss-edits = ["original-scss-products"]
 native-scoped-scss = [
   "native-sfc-scss",
-  "vize_l1_to_l2/component-text-condense",
-  "vize_l1/independent-style-blocks",
-  "vize_l4/scoped-scss",
+  "vize_ir_l1_to_l2/component-text-condense",
+  "vize_ir_l1/independent-style-blocks",
+  "vize_compiler_emitter/scoped-scss",
 ]
-native-sfc-scss = ["original-scss-products", "vize_l4/indexed-source-maps"]
-original-scss-products = ["vize_l4/scss-rules", "vize_l2/scss-rules", "vize_l1/observed-styles"]
+native-sfc-scss = ["original-scss-products", "vize_compiler_emitter/indexed-source-maps"]
+original-scss-products = [
+  "vize_compiler_emitter/scss-rules",
+  "vize_ir_l2/scss-rules",
+  "vize_ir_l1/observed-styles",
+]
 bundler-block-products = []
 script-binding-products = [
-  "vize_croquis/observed-script-effects",
-  "vize_l2/script-declaration-queries",
+  "vize_semantic/observed-script-effects",
+  "vize_ir_l2/script-declaration-queries",
 ]
 original-style-bindings = [
-  "vize_l4/original-style-bindings",
-  "vize_l1_to_l2/original-style-bindings",
+  "vize_compiler_emitter/original-style-bindings",
+  "vize_ir_l1_to_l2/original-style-bindings",
 ]
 default = ["native"]
 native = ["dep:lightningcss", "lightningcss/serde", "dep:parcel_selectors", "dep:parcel_sourcemap"]
-legacy = ["vize_atelier_core/legacy", "vize_atelier_ssr/legacy"]
+legacy = ["vize_atelier_core/legacy", "vize_compiler_ssr/legacy"]
 # Arms the Davinci P1-7 differential lane across the atelier crates: every
 # retained-AST consumption dual-runs the legacy re-parse and panics on
 # divergence. Off in production builds; the corpus-runnable entry below
 # requires it.
 legacy-differential = [
   "vize_atelier_core/legacy-differential",
-  "vize_atelier_vapor/legacy-differential",
+  "vize_compiler_vapor/legacy-differential",
 ]
 # Deprecated published feature spelling; keep as a compatibility alias.
 davinci-differential = ["legacy-differential"]
 # Arms only the DOM legacy-lane override (P3-17) so the production-reach
 # gate can compile every `compile_sfc` shape on both DOM lanes and compare
 # the complete modules, without the P1-7 retained-AST dual-run panics.
-legacy-dom-differential = ["vize_atelier_dom/legacy-differential"]
+legacy-dom-differential = ["vize_compiler_vdom/legacy-differential"]
 # Deprecated published feature spelling; keep as a compatibility alias.
 davinci-dom-differential = ["legacy-dom-differential"]
 # Exposes `ssr_differential`, the production-entry SSR lane comparison the SSR
 # corpus gate and the reducer divergence predicate share. Callers pin the lanes
-# (`vize_atelier_ssr/legacy-differential`), so this feature arms nothing.
+# (`vize_compiler_ssr/legacy-differential`), so this feature arms nothing.
 ssr-production-comparison = []
 # Controlled selected/retained adapter comparisons, without the retained-AST
 # differential dual-run instrumentation used by semantic corpus tests.
@@ -58,30 +62,30 @@ davinci-production-bench = [
   # Published name of the line above. cargo-semver-checks requires the alias
   # itself to stay enabled (0.429.1 turned this feature on by that name).
   "davinci-dom-differential",
-  "vize_atelier_vapor/davinci-benchmark",
-  "vize_atelier_ssr/legacy-differential",
-  "vize_atelier_ssr/davinci-differential",
+  "vize_compiler_vapor/davinci-benchmark",
+  "vize_compiler_ssr/legacy-differential",
+  "vize_compiler_ssr/davinci-differential",
 ]
 # Separate attribution executable; detailed spans are absent from timed pairs.
 davinci-production-profile = [
   "davinci-production-bench",
-  "vize_atelier_vapor/davinci-benchmark-profile",
+  "vize_compiler_vapor/davinci-benchmark-profile",
 ]
 
 [dependencies]
-vize_l0.workspace = true
-vize_armature.workspace = true
-vize_croquis = { workspace = true }
+vize_shared_lib.workspace = true
+vize_parser.workspace = true
+vize_semantic = { workspace = true }
 vize_atelier_core = { workspace = true }
-vize_atelier_dom = { workspace = true }
-vize_atelier_ssr = { workspace = true }
-vize_atelier_vapor = { workspace = true }
+vize_compiler_vdom = { workspace = true }
+vize_compiler_ssr = { workspace = true }
+vize_compiler_vapor = { workspace = true }
 # The Davinci pug dialect: `<template lang="pug">` desugars through L1.
-vize_l1_to_l2 = { workspace = true }
-vize_l1.workspace = true
-vize_l2.workspace = true
-vize_l3.workspace = true
-vize_l4.workspace = true
+vize_ir_l1_to_l2 = { workspace = true }
+vize_ir_l1.workspace = true
+vize_ir_l2.workspace = true
+vize_ir_l3.workspace = true
+vize_compiler_emitter.workspace = true
 
 # OXC for JavaScript/TypeScript parsing and transformation
 oxc_parser = { workspace = true }
@@ -181,7 +185,7 @@ workspace = true
 [[test]]
 name = "client_server_decisions"
 path = "tests/client_server_decisions/main.rs"
-required-features = ["vize_l4/client-server-decisions"]
+required-features = ["vize_compiler_emitter/client-server-decisions"]
 
 [[example]]
 name = "verified_scss_profile"

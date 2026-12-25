@@ -56,38 +56,38 @@ pub mod source_write {
 pub use crate::commands::doctor::DoctorTuiBenchmark;
 
 /// Shared allocator, string, hash, and utility types.
-pub use vize_l0 as carton;
+pub use vize_shared_lib as carton;
 
 /// Vue template AST, errors, and compiler options.
-pub use vize_relief as relief;
+pub use vize_ast as relief;
 
 /// Vue template tokenizer and parser.
-pub use vize_armature as armature;
+pub use vize_parser as armature;
 
 /// Core template compiler infrastructure.
 pub use vize_atelier_core as atelier_core;
 
 /// DOM mode template compiler.
-pub use vize_atelier_dom as atelier_dom;
+pub use vize_compiler_vdom as atelier_dom;
 
 /// Vapor mode template compiler.
-pub use vize_atelier_vapor as atelier_vapor;
+pub use vize_compiler_vapor as atelier_vapor;
 
 /// Single File Component (SFC) parser and compiler.
-pub use vize_atelier_sfc as atelier_sfc;
+pub use vize_compiler_sfc as atelier_sfc;
 
 /// Vue SFC formatter.
 #[cfg(feature = "glyph")]
-pub use vize_glyph as glyph;
+pub use vize_formatter as glyph;
 
 /// Vue SFC linter.
-pub use vize_patina as patina;
+pub use vize_linter as patina;
 
 /// Vue-aware type checking and virtual TS generation.
-pub use vize_canon as canon;
+pub use vize_typechecker as canon;
 
 /// Musea art parsing and documentation core.
-pub use vize_musea as musea;
+pub use vize_gallery as musea;
 
 /// Compose SDK record batches with the component facts used by Doctor.
 #[cfg(feature = "plugin-template-facts")]

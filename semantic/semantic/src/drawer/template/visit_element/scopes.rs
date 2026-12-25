@@ -2,8 +2,8 @@ use crate::drawer::Drawer;
 use crate::drawer::helpers::{ConditionalKind, VForScopeAliases, extract_identifiers_oxc};
 use crate::scope::{ParamNames, ScopeKind, VForScopeData, VSlotScopeData};
 use std::ops::Range;
+use vize_ast::ElementNode;
 use vize_carton::{CompactString, SmallVec};
-use vize_relief::ElementNode;
 
 use super::bounds::element_subtree_end;
 use super::v_for_scope::v_for_scope_bindings;

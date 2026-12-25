@@ -6,8 +6,9 @@ import { test } from "node:test";
 import {
   DIAGNOSTIC_PHASE_ID,
   newNativeDiagnosticPhaseCases,
-} from "../../tools/support/compat/github/native-diagnostic-phase-fixtures.ts";
-import { analyzeLegacyFix } from "../../tools/support/compat/github/report-legacy-fix-fixtures.ts";
+} from "../../.x/support/compat/github/native-diagnostic-phase-fixtures.ts";
+import { analyzeLegacyFix } from "../../.x/support/compat/github/report-legacy-fix-fixtures.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 const manifestPath = "tests/_fixtures/differential/typechecker/manifest.json";
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
@@ -35,7 +36,7 @@ const read: Read = (side, path) => {
     )
       return fs.readFileSync(`tests/_fixtures/byte-custody/${path}`);
     return side === "head"
-      ? fs.readFileSync(path)
+      ? fs.readFileSync(recordedSource(path))
       : execFileSync("git", ["show", `${base}:${path}`], { stdio: ["ignore", "pipe", "ignore"] });
   } catch {
     return null;
@@ -143,7 +144,7 @@ test("the reviewed provenance peer retains the admitted bodies and both source a
   const source = "crates/vize_canon/src/lsp_client/diagnostics/provenance/tests.rs";
   const archive = `tests/_fixtures/byte-custody/${source}`;
   const admitted = fs.readFileSync(archive, "utf8");
-  const current = fs.readFileSync(source, "utf8");
+  const current = fs.readFileSync(recordedSource(source), "utf8");
   const firstTest = "#[test]\nfn warm_read_view_borrows_retained_sources_and_project_metadata()";
   const at = admitted.indexOf(firstTest);
   assert(at >= 0);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { builtServer } from "../../tools/commands/release/v1-lsp-five-case.ts";
+import { builtServer } from "../../.x/commands/release/v1-lsp-five-case.ts";
 import {
   applyEdit,
   editBetween,
@@ -8,15 +8,15 @@ import {
   LSP_VUE_LINES,
   lspExamples,
   offsetAt,
-} from "../../tools/support/compat/v1/lsp-five-case.ts";
-import type { Range } from "../../tools/support/compat/v1/lsp-five-case-findings.ts";
+} from "../../.x/support/compat/v1/lsp-five-case.ts";
+import type { Range } from "../../.x/support/compat/v1/lsp-five-case-findings.ts";
 import {
   expectedLspRows,
   lspBundles,
   lspSelectors,
-} from "../../tools/support/compat/v1/lsp-five-case-receipts.ts";
-import type { LspCapture } from "../../tools/support/compat/v1/lsp-five-case-worker.ts";
-import { buildV1SupportMatrix } from "../../tools/support/compat/v1/support-matrix.ts";
+} from "../../.x/support/compat/v1/lsp-five-case-receipts.ts";
+import type { LspCapture } from "../../.x/support/compat/v1/lsp-five-case-worker.ts";
+import { buildV1SupportMatrix } from "../../.x/support/compat/v1/support-matrix.ts";
 
 const context = {
   candidate: "a".repeat(40),

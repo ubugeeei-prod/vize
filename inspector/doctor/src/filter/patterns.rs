@@ -1,4 +1,4 @@
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub(super) fn matches_enum<T: PartialEq>(accepted: &[T], value: T) -> bool {
     accepted.is_empty() || accepted.contains(&value)

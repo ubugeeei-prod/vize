@@ -4,8 +4,8 @@ use crate::{
     diagnostic::{DiagnosticBatch, Severity},
     linter::{LintResult, Linter, pending::PendingLintResult},
 };
-use vize_l0::ToCompactString;
-use vize_l1_to_l2::lower::tsrx::{PreparedTsrx, RegionLowering};
+use vize_ir_l1_to_l2::lower::tsrx::{PreparedTsrx, RegionLowering};
+use vize_shared_lib::ToCompactString;
 
 impl Linter {
     /// Run this linter's configured TSRX markup rules over an existing lowering.

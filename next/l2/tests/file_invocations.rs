@@ -1,13 +1,13 @@
 use oxc_ast::ast::{Expression, Statement};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l2::file::{L2IrIssueKind, ScopeId, ScriptUnit, ScriptUnitId};
-use vize_l2::lang::js::{
+use vize_ir_l2::file::{L2IrIssueKind, ScopeId, ScriptUnit, ScriptUnitId};
+use vize_ir_l2::lang::js::{
     CallEvent, DeclaredEvent, InvocationEvent, L2IrObserver, L2IrProducer, ProgramInput,
     ProgramScope, StatementEvent,
 };
-use vize_l2::resolution::ResolutionErrorKind;
+use vize_ir_l2::resolution::ResolutionErrorKind;
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 const SOURCES: [&str; 3] = [
     "é<script>/* original */ function Factory() {} let value = new Factory(); let after = 1;</script>",
@@ -133,7 +133,7 @@ fn actual_invocation_callback_unwind_retains_originals_and_interrupts_the_real_u
 fn rejected_invocation_rolls_back_the_same_subtree_references_before_normal_unit_closure() {
     let arena = Allocator::default();
     for suffix in ["new Factory()", "tag`text`", "import('dep')"] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "function Factory() {{}} function tag() {{}} let known = 1; let value = known + {suffix};"
         );
         let parsed = Parser::new(&arena, &source, SourceType::mjs()).parse_observed();

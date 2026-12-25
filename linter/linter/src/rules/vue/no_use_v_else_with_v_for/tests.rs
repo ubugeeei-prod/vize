@@ -7,7 +7,7 @@ use crate::linter::Linter;
 use crate::preset::LintPreset;
 use crate::rule::{Rule, RuleRegistry};
 use vize_carton::i18n::Translator;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 const RULE: &str = "vue/no-use-v-else-with-v-for";
 const ELSE_MESSAGE: &str = "Unexpected `v-else` and `v-for` on the same element. Move `v-else` to a wrapper element instead.";

@@ -2,15 +2,15 @@ use super::super::{DescriptorIssueCode as Code, policy::Policy};
 use super::Vue2DescriptorObservation;
 use crate::container::{Vue, vue::DescriptorOptions};
 use crate::framework::vue::version::v2::surface::parse_component_block;
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 impl Vue {
     /// Explicit V2/Vue/default-delimiter, scriptless/styleless selection.
     /// The original splitter runs once. Unsupported envelopes never start the
     /// Component parser; supported envelopes retain its complete normal owner.
     /// ```
-    /// use vize_l0::{Allocator, config::{VueDialect, VueVersion}};
-    /// use vize_l1::{container::{Vue, vue::DescriptorOptions}, markup::SurfaceParseOptions};
+    /// use vize_shared_lib::{Allocator, config::{VueDialect, VueVersion}};
+    /// use vize_ir_l1::{container::{Vue, vue::DescriptorOptions}, markup::SurfaceParseOptions};
     /// let arena = Allocator::default();
     /// let owner = Vue.observe_vue2_descriptor(&arena,
     ///     "<template>{{ value | upper }}</template>", DescriptorOptions {

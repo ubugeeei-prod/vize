@@ -1,7 +1,7 @@
 use super::{Test, check};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
-use vize_l0::{String, ToCompactString, cstr};
+use vize_shared_lib::{String, ToCompactString, cstr};
 
 pub const PACK_SHA256: &str = "130e3b247f1333f66ed1a529b7618e8de28cd926b33e6a57e2a12de640645b8f";
 pub const LEDGER_SHA256: &str = "a7f0d7ea54e8d687057e36a778d8d7fab8bfc2f5a9fd5e31a3c226b3bc5928f8";

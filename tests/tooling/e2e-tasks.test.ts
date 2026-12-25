@@ -30,8 +30,8 @@ function shellWords(command: string, label: string): string[] {
 }
 
 test("workspace exposes app e2e task aliases with scoped cache inputs", () => {
-  const taskInputs = readRepoFile("tools/config/vite-plus/task-inputs.ts");
-  const taskGroups = readRepoFile("tools/config/vite-plus/tasks/test-benchmark.ts");
+  const taskInputs = readRepoFile(".x/config/vite-plus/task-inputs.ts");
+  const taskGroups = readRepoFile(".x/config/vite-plus/tasks/test-benchmark.ts");
   const testPackage = JSON.parse(readRepoFile("tests", "package.json")) as {
     scripts?: Record<string, string>;
   };

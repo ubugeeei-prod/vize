@@ -1,3 +1,4 @@
+import { beforeRoleNames } from "../../../.x/support/role-move-source.ts";
 import assert from "node:assert/strict";
 import { parse } from "yaml";
 import { readAutomationPrograms } from "./automation-source.ts";
@@ -39,7 +40,10 @@ export function mergeQueueMapperHostProgram(): string {
 /** Remove the reviewed mapper host pair after checking each whole step and its position. */
 export function restoreBeforeContentMapperHost(job: { steps: Step[] }): void {
   const setup = job.steps.findIndex((step) => step.name === mapperHostSetup);
-  assert.deepEqual(job.steps[setup], { name: mapperHostSetup, run: mergeQueueMapperHostProgram() });
+  // A frozen job names its folders as before the role folders.
+  const { run = "", ...step } = job.steps[setup] ?? {};
+  assert.deepEqual(step, { name: mapperHostSetup });
+  assert.equal(beforeRoleNames(run), beforeRoleNames(mergeQueueMapperHostProgram()));
   assert.equal(job.steps[setup - 1]?.name, "Install Pkl CLI and hydrate pinned native fixture");
   assert.equal(job.steps[setup + 1]?.name, "Install full-workspace nextest");
   job.steps.splice(setup, 1);

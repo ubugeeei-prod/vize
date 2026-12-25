@@ -6,9 +6,9 @@ Thanks for helping make Vize sharper. This project is still moving toward v1 alp
 
 Use the Node.js development runtime from `package.json#devEngines.runtime` and the Rust version from `rust-toolchain.toml`. The workspace declares a minimum supported Rust version (MSRV) of `1.100.0` in `Cargo.toml` (`[workspace.package].rust-version`); contributions must compile under that version.
 
-Instruction-count and paired-memory measurements use the same `rust-toolchain.toml` compiler. A toolchain bump re-baselines their recorded compiler identity in the same PR, without loosening ceilings the compiler change does not explain (see [one Rust toolchain](../docs/davinci/decisions/2026-10-20-single-rust-toolchain.md)).
+Instruction-count and paired-memory measurements use the same `rust-toolchain.toml` compiler. A toolchain bump re-baselines their recorded compiler identity in the same PR, without loosening ceilings the compiler change does not explain (see [one Rust toolchain](../docs/next/decisions/2026-10-20-single-rust-toolchain.md)).
 
-The Nix shell speeds up Rust builds on the same pinned compiler ([build accelerators](../docs/davinci/decisions/2026-11-25-rust-build-accelerators.md)). Cargo runs every `rustc` call through `tools/support/launchers/rustc.sh`, which:
+The Nix shell speeds up Rust builds on the same pinned compiler ([build accelerators](../docs/next/decisions/2026-11-25-rust-build-accelerators.md)). Cargo runs every `rustc` call through `.x/support/launchers/rustc.sh`, which:
 
 - compiles workspace crates with rustc's parallel frontend (`VIZE_RUSTC_FRONTEND_JOBS`, default 8, the fastest measured count; the Rust CI jobs use 8 too). Dependencies and build-script probes compile as before, and object code is identical.
 - hands the call to [kache](https://github.com/kunobi-ninja/kache) (`VIZE_KACHE`), which shares compiled crates across every worktree and target directory on the machine and clones them on copy-on-write filesystems instead of storing them again.
@@ -76,7 +76,7 @@ authentication, push, or warmup fails, and always attempts to stop a successfull
 when a task fails:
 
 ```sh
-sh tools/ci/commands/run-testbox-checks.sh
+sh .x/ci/commands/run-testbox-checks.sh
 ```
 
 For Blacksmith Testbox job changes, also validate the workflow shape with
@@ -89,7 +89,7 @@ For Blacksmith Testbox job changes, also validate the workflow shape with
 `vize_carton` (`String`, `FxHashMap`, `FxHashSet`, `cstr!`, `append!`, `appends!`). That policy is a
 production invariant and is not relaxed for tests. CI enforces the workspace lint with
 `cargo clippy --workspace -- -D warnings -D clippy::wildcard_imports` and the maestro test targets
-with `cargo clippy -p vize_maestro --tests -- -D warnings`.
+with `cargo clippy -p vize_language_server --tests -- -D warnings`.
 
 In test code, reach for the real replacement before an allow:
 
@@ -103,7 +103,7 @@ In test code, reach for the real replacement before an allow:
 ### Workspace lint contract
 
 `[workspace.lints]` in the root `Cargo.toml` is the shared contract every crate joins with
-`[lints] workspace = true`. `node tools/ci/commands/check-workspace-lints.ts --check` runs in CI and keeps
+`[lints] workspace = true`. `node .x/ci/commands/check-workspace-lints.ts --check` runs in CI and keeps
 the list of crates that have not joined yet from growing back.
 
 - **Panic-free shipped code.** Library and binary targets must not abort on any input, so
@@ -117,8 +117,8 @@ the list of crates that have not joined yet from growing back.
   some `cfg`, gate the expectation with `cfg_attr`.
 - **Skeleton `todo!()`.** Davinci level skeletons may leave bodies as `todo!()` inside a module
   that starts with `#![expect(clippy::todo, reason = "skeleton: #NNNN")]`, and only where no
-  product path reaches them. `node tools/ci/commands/check-skeleton-todos.ts --check` compares the
-  per-crate count with `tools/config/skeleton-todos.toml`; counts only go down (`--write` lowers
+  product path reaches them. `node .x/ci/commands/check-skeleton-todos.ts --check` compares the
+  per-crate count with `.x/config/skeleton-todos.toml`; counts only go down (`--write` lowers
   the baseline after you fill a module).
 
 ### Snapshot assertions in test targets
@@ -135,7 +135,7 @@ described in [Source Layout](#source-layout). `insta` keeps the recorded snapsho
 
 ## Source Layout
 
-- **500 lines per file.** `node tools/ci/commands/source-file-lengths.ts --check` (`vp run source:lengths`)
+- **500 lines per file.** `node .x/ci/commands/source-file-lengths.ts --check` (`vp run source:lengths`)
   rejects new files over 500 lines and files that grow past it. Split by responsibility, not by
   size alone: do not scatter a feature across many tiny files a reader has to hop through.
 - **Ordinary Rust module discovery.** Keep a module's unit tests in its own file as
@@ -153,10 +153,10 @@ described in [Source Layout](#source-layout). `insta` keeps the recorded snapsho
   observers beside the implementation they compile. Preserve relative fixture references and move
   each assertion's snapshots with its source file.
 
-- **Exact assertions in every test file.** `tools/commands/davinci/assertion-lint.rs` scans inline
+- **Exact assertions in every test file.** `.x/commands/next/assertion-lint.rs` scans inline
   `#[cfg(test)]` modules and every file reached through a `cfg(test)` module declaration. Partial
   assertions that already existed in out-of-line test files are held by the generated per-file
-  ratchet `docs/davinci/plan/assertion-ratchet.tsv`: counts only go down, so after replacing a
+  ratchet `docs/next/plan/assertion-ratchet.tsv`: counts only go down, so after replacing a
   `contains`/`starts_with` probe with an exact oracle, regenerate it with `--write-ratchet`.
 
 ## Language Processor Change Discipline

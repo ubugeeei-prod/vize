@@ -3,7 +3,7 @@
 use super::host::{self, CompilerWhitespacePlan, FormatterLinterPlan};
 use crate::server::{ServerState, format::FormatterContext};
 use std::path::{Path, PathBuf};
-use vize_l0::{
+use vize_shared_lib::{
     String, ToCompactString,
     config::{ConfigDocument, FormatterProfile},
 };
@@ -17,8 +17,8 @@ pub(super) fn formatter_config_dir(project_root: Option<&Path>, source_path: &Pa
 
 /// Options, validated sorting and scoped whitespace belong to one config read.
 pub(in crate::server::state) struct FormatterSnapshot {
-    options: vize_glyph::FormatOptions,
-    sorting: Result<Option<vize_glyph::ImportSortOptions>, String>,
+    options: vize_formatter::FormatOptions,
+    sorting: Result<Option<vize_formatter::ImportSortOptions>, String>,
     whitespace: CompilerWhitespacePlan,
     lint: Option<FormatterLinterPlan>,
 }
@@ -26,7 +26,7 @@ pub(in crate::server::state) struct FormatterSnapshot {
 impl Default for FormatterSnapshot {
     fn default() -> Self {
         Self {
-            options: vize_glyph::FormatOptions::default(),
+            options: vize_formatter::FormatOptions::default(),
             sorting: Ok(None),
             whitespace: CompilerWhitespacePlan::default(),
             lint: None,
@@ -60,7 +60,7 @@ impl ServerState {
     ) {
         let snapshot = FormatterSnapshot {
             options: format_options_from_config(document.formatter_profile()),
-            sorting: vize_glyph::resolve_sort_imports(document.formatter_sort_imports())
+            sorting: vize_formatter::resolve_sort_imports(document.formatter_sort_imports())
                 .map_err(|error| error.to_compact_string()),
             whitespace,
             lint: Some(FormatterLinterPlan::new(
@@ -76,13 +76,13 @@ impl ServerState {
 
     /// Get a clone of the current format options.
     #[inline]
-    pub fn get_format_options(&self) -> vize_glyph::FormatOptions {
+    pub fn get_format_options(&self) -> vize_formatter::FormatOptions {
         self.format_options.read().options.clone()
     }
 
     /// Preserve the existing options/whitespace inspection API.
     #[cfg(test)]
-    pub(crate) fn get_formatter_context(&self) -> (vize_glyph::FormatOptions, bool) {
+    pub(crate) fn get_formatter_context(&self) -> (vize_formatter::FormatOptions, bool) {
         let snapshot = self.format_options.read();
         (
             snapshot.options.clone(),
@@ -94,7 +94,7 @@ impl ServerState {
     pub(crate) fn get_formatter_context_for_path(
         &self,
         path: &Path,
-    ) -> (vize_glyph::FormatOptions, bool) {
+    ) -> (vize_formatter::FormatOptions, bool) {
         let snapshot = self.format_options.read();
         (
             snapshot.options.clone(),
@@ -115,7 +115,7 @@ impl ServerState {
             .is_some_and(|extension| extension.eq_ignore_ascii_case("vue"))
             && let Some(resolved) = snapshot.lint.as_ref().and_then(|plan| plan.resolve(path))
         {
-            vize_patina::Linter::validate_editor_directive_normalization(
+            vize_linter::Linter::validate_editor_directive_normalization(
                 &resolved.config,
                 &resolved.rule_options,
                 snapshot.options.normalize_directive_shorthands,
@@ -177,9 +177,9 @@ fn warn_formatter_refusal(path: &Path, error: &str) {
     });
 }
 
-fn format_options_from_config(profile: &FormatterProfile) -> vize_glyph::FormatOptions {
-    vize_glyph::FormatOptions::from_profile(profile).unwrap_or_else(|error| {
+fn format_options_from_config(profile: &FormatterProfile) -> vize_formatter::FormatOptions {
+    vize_formatter::FormatOptions::from_profile(profile).unwrap_or_else(|error| {
         tracing::warn!("Invalid formatter configuration: {error}");
-        vize_glyph::FormatOptions::default()
+        vize_formatter::FormatOptions::default()
     })
 }

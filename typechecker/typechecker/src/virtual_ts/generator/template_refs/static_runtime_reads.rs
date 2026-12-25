@@ -4,9 +4,9 @@
 //! to ordinary template usage would unwrap or shadow the original refs.
 
 use oxc_syntax::identifier::is_identifier_name;
-use vize_croquis::{BindingType, Croquis, ScopeData, ScopeKind};
-use vize_l0::{FxHashSet, String, append};
-use vize_relief::{PropNode, RootNode, TemplateChildNode};
+use vize_ast::{PropNode, RootNode, TemplateChildNode};
+use vize_semantic::{BindingType, Croquis, ScopeData, ScopeKind};
+use vize_shared_lib::{FxHashSet, String, append};
 
 use super::super::super::types::VirtualTsGenerationOptions;
 use super::super::legacy_vue2::needs_legacy_vue2_helpers;

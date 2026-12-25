@@ -13,7 +13,7 @@ commands {
     if [[ -x "$candidate" ]]; then perf_bin="$candidate"; break; fi
   done
   test -n "$perf_bin"
-  input="$PWD/tools/benchmarks/scripts/__in__"
+  input="$PWD/.x/benchmarks/scripts/__in__"
   {
     echo
     echo "perf stat, one process: 1 warmup + 5 passes"
@@ -25,7 +25,7 @@ commands {
     for side in base head; do
       spec=$(printf '{"label":"%s","kind":"native","path":"%s","mode":"%s"}' "$side" "$RUNNER_TEMP/$side.node" "$mode")
       "$perf_bin" stat -x, -e instructions,cycles,task-clock -o "stat-$side-$mode.csv" \
-        node tools/benchmarks/scripts/compile-history.ts --child "$spec" --input "$input" --runs 5 --warmups 1 > /dev/null
+        node .x/benchmarks/scripts/compile-history.ts --child "$spec" --input "$input" --runs 5 --warmups 1 > /dev/null
       node "$VIZE_CI_FILES/count-instructions.cjs" "stat-$side-$mode.csv" "$side" "$mode" >> compile-compare.md
     done
   done

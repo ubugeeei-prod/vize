@@ -190,7 +190,7 @@ export function verifyScopedStyles(appDir: string, tool: string): ScopedStyleChe
 /**
  * Spread of `count` component tokens across a corpus of `componentCount`.
  *
- * Only variant 0 (`index % 4 === 0`, see `tools/benchmarks/scripts/scale/component.ts`) embeds a
+ * Only variant 0 (`index % 4 === 0`, see `.x/benchmarks/scripts/scale/component.ts`) embeds a
  * `node-NNNNN` token, so indices are snapped down to a multiple of 4.
  */
 export function sampleTokens(componentCount: number, count = 6): string[] {

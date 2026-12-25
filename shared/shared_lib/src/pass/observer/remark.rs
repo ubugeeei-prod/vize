@@ -5,7 +5,7 @@
 //! shape - `{pass, kind, name, span, args}` - with **structured** args, since
 //! free-form strings are unfilterable (LLVM's own regret). The contract,
 //! including the per-pass vocabulary, lives in
-//! `docs/davinci/plan/remarks-format.md`.
+//! `docs/next/plan/remarks-format.md`.
 //!
 //! # The channel is the observer
 //!
@@ -33,7 +33,7 @@ pub mod record;
 
 pub use record::{RecordedArg, RecordedRemark, RemarkArgValue, RemarkCollector};
 
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::{PassEvent, PassObserver};
 

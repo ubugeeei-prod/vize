@@ -8,17 +8,17 @@
 
 use serde::Deserialize;
 use serde_json::{Value, json};
-use vize_atelier_sfc::scss::ScssProducts;
-use vize_l0::{
-    Allocator, SourceBlock, Span,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_compiler_emitter::{targets::css_rules, write::EmitDocument};
+use vize_compiler_sfc::scss::ScssProducts;
+use vize_ir_l1::{
     container::vue::{DescriptorOptions, Vue},
     css::lang::StyleLanguage,
 };
-use vize_l2::lang::scss::{ScssProgram, ScssRefusal};
-use vize_l4::{targets::css_rules, write::EmitDocument};
+use vize_ir_l2::lang::scss::{ScssProgram, ScssRefusal};
+use vize_shared_lib::{
+    Allocator, SourceBlock, Span,
+    config::{VueDialect, VueVersion},
+};
 
 #[derive(Deserialize)]
 struct Comparison {
@@ -291,7 +291,7 @@ fn a_variable_only_nested_rule_keeps_both_parent_properties() {
 #[test]
 #[ignore = "requires the reviewed source-owned Actions producer and pinned Dart Sass reference"]
 fn export_complete_css_and_maps_for_pinned_reference() {
-    use vize_l4::module::ScopeId;
+    use vize_compiler_emitter::module::ScopeId;
     let inputs = fixtures();
     let mut bodies: Vec<_> = inputs
         .comparisons

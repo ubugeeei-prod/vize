@@ -3,7 +3,7 @@ use super::*;
 use crate::native::template::{NativeTemplateElement, NativeTemplateRule};
 use crate::rules::vue::NoDeprecatedHtmlElementIs;
 use crate::{RuleMeta, RuleRegistry};
-use vize_l0::SmallVec;
+use vize_shared_lib::SmallVec;
 
 fn view<'o, 'a>(root: &'o ComponentTagAnalysis<'a>) -> NativeTemplateElement<'o, 'a> {
     let element = root.children().next().unwrap().into_element().unwrap();

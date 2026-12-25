@@ -136,7 +136,7 @@ remain unfinished; #6880 stays open and native compiler credit stays zero.
 ## Current public API oracles (2026-11-17)
 
 Index rows become `current-api-pinned` when a case in
-[`compile-history/cases.json`](../../../crates/vize_atelier_sfc/tests/fixtures/compile-history/cases.json)
+[`compile-history/cases.json`](../../../compiler/sfc/tests/fixtures/compile-history/cases.json)
 names the fix. Each case compiles one authored input through a public entry:
 `compile_sfc` for a whole SFC (DOM, SSR or Vapor target), or
 `compile_template_with_options` for bare DOM markup. A small option set covers
@@ -150,7 +150,7 @@ also pins each case's error count.
 
 A fix whose change has no compiled-output effect (CLI plumbing, LSP-only work,
 or a refactor with byte-identical output) is recorded beside the cohort in
-[`compile-history/dispositions.json`](../../../crates/vize_atelier_sfc/tests/fixtures/compile-history/dispositions.json)
+[`compile-history/dispositions.json`](../../../compiler/sfc/tests/fixtures/compile-history/dispositions.json)
 as `no-compile-behavior`. Each entry gives the reason and the current tests
 that cover the change.
 

@@ -2,8 +2,8 @@
 //! their shared physical script. Template-local names never create this edge.
 
 use tower_lsp::lsp_types::Location;
-use vize_canon::CorsaBridge;
-use vize_l0::String;
+use vize_shared_lib::String;
+use vize_typechecker::CorsaBridge;
 
 use crate::ide::{IdeContext, corsa_support, offset_to_position, position_to_offset};
 use crate::virtual_code::{ArtVariantInfo, BlockType};

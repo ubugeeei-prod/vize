@@ -112,7 +112,7 @@ on {
         ["default"] = "1000,5000"
       }
       reference_mapper {
-        description = "content-mapper: also time @vue/content-mapper (pinned in tools/benchmarks/typecheck-hosts)"
+        description = "content-mapper: also time @vue/content-mapper (pinned in .x/benchmarks/typecheck-hosts)"
         type = "boolean"
         ["default"] = false
       }
@@ -152,19 +152,19 @@ on {
   pull_request {
     paths = new Listing {
       ".github/workflows/03-typecheck-compare.yml"
-      "tools/ci/workflows/03-typecheck-compare/scripts/**"
-      "tools/ci/workflows/03-typecheck-compare/jobs/**"
-      "tools/benchmarks/scripts/typecheck-cold-pair*.ts"
-      "tools/benchmarks/scripts/public-mapper-process-*.ts"
+      ".x/ci/workflows/03-typecheck-compare/scripts/**"
+      ".x/ci/workflows/03-typecheck-compare/jobs/**"
+      ".x/benchmarks/scripts/typecheck-cold-pair*.ts"
+      ".x/benchmarks/scripts/public-mapper-process-*.ts"
       "tests/tooling/public-mapper-process-*.test.ts"
       "tests/tooling/fixtures/public-mapper-process-pair/**"
       "tests/tooling/fixtures/typecheck-cold-pair-packets/**"
-      "tools/benchmarks/scripts/content-mapper-pair*.ts"
-      "tools/benchmarks/scripts/content-mapper-burst-windows.ps1"
-      "tools/benchmarks/scripts/content-mapper-replay*.ts"
-      "tools/benchmarks/scripts/content-mapper-normalize-*"
-      "crates/vize_canon/src/batch/virtual_project/content_mapper/span_normalize.rs"
-      "crates/vize_canon/src/batch/virtual_project/content_mapper/span_normalize/**"
+      ".x/benchmarks/scripts/content-mapper-pair*.ts"
+      ".x/benchmarks/scripts/content-mapper-burst-windows.ps1"
+      ".x/benchmarks/scripts/content-mapper-replay*.ts"
+      ".x/benchmarks/scripts/content-mapper-normalize-*"
+      "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_normalize.rs"
+      "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_normalize/**"
       "tests/tooling/typecheck-cold-pair*.test.ts"
       "tests/tooling/content-mapper-pair*.test.ts"
       "tests/tooling/content-mapper-replay*.test.ts"
@@ -202,7 +202,7 @@ jobs {
       }
       new Dynamic {
         name = "Test the pair planners"
-        env { VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/03-typecheck-compare/scripts" }
+        env { VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/03-typecheck-compare/scripts" }
         run = ci.workflowScript("test-the-pair-planners.sh")
       }
     }
@@ -310,7 +310,7 @@ jobs {
     `runs-on` = ci.linux
     `timeout-minutes` = 120
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/03-typecheck-compare/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/03-typecheck-compare/scripts"
     }
     steps = new Listing {
       new Dynamic {
@@ -362,7 +362,7 @@ jobs {
     `runs-on` = "windows-2025"
     `timeout-minutes` = 300
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/03-typecheck-compare/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/03-typecheck-compare/scripts"
     }
     steps = new Listing {
       new Dynamic {
@@ -429,7 +429,7 @@ jobs {
     `runs-on` = ci.windows
     `timeout-minutes` = 120
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/03-typecheck-compare/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/03-typecheck-compare/scripts"
     }
     steps = new Listing {
       new Dynamic {

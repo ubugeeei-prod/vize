@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/actions/test-native-attribute-values-7502.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/actions/test-native-attribute-values-7502.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Native original attribute values
 description: Qualify pinned original history and the strict current class successor
 runs:
@@ -8,7 +8,7 @@ runs:
     - name: Prepare the pinned plugin isolation runtime
       if: ${{ !cancelled() }}
       shell: bash
-      run: vp exec node tools/support/compat/davinci/plugin-sandbox-image.ts
+      run: vp exec node .x/support/compat/next/plugin-sandbox-image.ts
     - name: Capture original native values and verify independent runtime evidence
       if: ${{ !cancelled() }}
       shell: bash

@@ -6,18 +6,18 @@ import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const ordinaryModuleRoots = [
-  "crates/vize_atelier_core",
-  "crates/vize_atelier_sfc",
-  "crates/vize_atelier_vapor",
-  "crates/vize_carton",
-  "davinci/vize_l0",
-  "crates/vize_croquis",
-  "davinci/vize_l3",
-  "davinci/vize_l2",
-  "crates/vize_patina",
-  "davinci/vize_l1_to_l2",
-  "davinci/vize_l1",
-  "tools/benchmarks/crates/davinci_harness",
+  "compiler/legacy/atelier_core",
+  "compiler/sfc",
+  "compiler/vapor",
+  "shared/carton",
+  "shared/shared_lib",
+  "semantic/semantic",
+  "next/l3",
+  "next/l2",
+  "linter/linter",
+  "next/l1_to_l2",
+  "next/l1",
+  ".x/benchmarks/crates/davinci_harness",
   "tests/davinci_test_support",
 ];
 

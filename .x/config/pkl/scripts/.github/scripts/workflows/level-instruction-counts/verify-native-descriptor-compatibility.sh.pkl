@@ -3,6 +3,6 @@ amends "../../../../../../../ci/lib/ShellScript.pkl"
 interpreter = "bash"
 
 commands {
-  module.command("cargo", List("test", "--locked", "-p", "vize_l1", "--lib", "container::vue"))
-  module.command("cargo", List("test", "--locked", "-p", "vize_atelier_sfc", "--lib", "parse::tests"))
+  module.command("cargo", List("test", "--locked", "-p", "vize_ir_l1", "--lib", "container::vue"))
+  module.command("cargo", List("test", "--locked", "-p", "vize_compiler_sfc", "--lib", "parse::tests"))
 }

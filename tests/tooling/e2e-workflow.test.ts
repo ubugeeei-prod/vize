@@ -83,12 +83,12 @@ test("PR readiness plans six isolated rows behind one stable aggregator", () => 
     "tests/_fixtures/_git/{elk,misskey,npmx.dev,nuxt-ui,reka-ui,vuefes-2025}",
     "tests/app/dev/{misskey,nuxt-ui}.spec.ts",
     "tests/app/dev/{misskey-hmr,nuxt-ui-dev-server,nuxt-ui-hmr,source-restore}.ts",
-    "tools/ci/commands/github/app-e2e-*.ts",
-    "tools/support/**",
+    ".x/ci/commands/github/app-e2e-*.ts",
+    ".x/support/**",
   ]) {
     assert.match(filters, new RegExp(path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   }
-  for (const broad of ["npm/**", "tests/**", "tools/**"]) {
+  for (const broad of ["npm/**", "tests/**", ".x/**"]) {
     assert.ok(!filters.includes(`- '${broad}'`), `unexpected broad readiness path ${broad}`);
   }
   const checkout = namedStep(plan, "Checkout readiness source");
@@ -131,7 +131,7 @@ test("PR readiness plans six isolated rows behind one stable aggregator", () => 
   assert.match(aggregate.if ?? "", /always\(\)/);
   assert.match(
     namedStep(aggregate, "Aggregate app readiness").run ?? "",
-    /node tools\/ci\/commands\/github\/app-e2e-aggregate\.ts readiness all/,
+    /node \.x\/ci\/commands\/github\/app-e2e-aggregate\.ts readiness all/,
   );
   assert.equal(
     Object.values(jobs).filter((job) => job.name === "app-readiness").length,
@@ -177,7 +177,7 @@ test("full App E2E uses a planner, isolated matrix producers, and stable release
   assert.match(aggregate.if ?? "", /always\(\)/);
   assert.match(
     namedStep(aggregate, "Aggregate full App E2E").run ?? "",
-    /node tools\/ci\/commands\/github\/app-e2e-aggregate\.ts full/,
+    /node \.x\/ci\/commands\/github\/app-e2e-aggregate\.ts full/,
   );
   assert.equal(Object.values(jobs).filter((job) => job.name === "app-e2e").length, 1);
 });
@@ -244,24 +244,24 @@ test("shared row action validates the plan and never parallelizes fixture proces
     { steps: action.runs?.steps },
     "Validate and hydrate planned fixtures",
   );
-  assert.match(hydration.run ?? "", /node tools\/ci\/commands\/github\/app-e2e-plan\.ts --profile/);
+  assert.match(hydration.run ?? "", /node \.x\/ci\/commands\/github\/app-e2e-plan\.ts --profile/);
   assert.match(hydration.run ?? "", /mapfile -t fixture_paths/);
   assert.match(
     hydration.run ?? "",
     /fixture-fetch\.ts fetch --recursive --jobs 4 --fixtures "\$fixtures_csv"/,
   );
   const install = namedStep({ steps: action.runs?.steps }, "Install JavaScript dependencies");
-  assert.match(install.run ?? "", /--filter '\.\/npm\/linter\/oxlint\.\.\.'/);
+  assert.match(install.run ?? "", /--filter '\.\/linter\/adapters\/oxlint\.\.\.'/);
   const build = namedStep({ steps: action.runs?.steps }, "Build local Vize packages");
   assert.match(build.run ?? "", /run-many\.ts/);
   for (const packagePath of [
-    "./npm/cli",
-    "./npm/builder/vite",
-    "./npm/framework/nuxt-lint-config",
-    "./npm/linter/oxlint",
-    "./npm/builder/vite-musea",
-    "./npm/framework/nuxt",
-    "./npm/framework/musea-nuxt",
+    "./cli/npm/vize",
+    "./builders/vite",
+    "./linter/adapters/nuxt-lint-config",
+    "./linter/adapters/oxlint",
+    "./gallery/adapters/vite-plugin",
+    "./builders/nuxt",
+    "./gallery/adapters/nuxt",
   ]) {
     assert.match(
       build.run ?? "",

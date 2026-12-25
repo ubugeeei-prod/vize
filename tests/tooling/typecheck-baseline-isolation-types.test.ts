@@ -4,9 +4,9 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { readDeclaredPackagePaths } from "../../tools/support/compat/fixtures/typecheck-baseline-isolation.ts";
-import { isolateUniqueLocalTypePackages } from "../../tools/support/compat/fixtures/typecheck-baseline-isolation-unique.ts";
-import { typePackageNamesFromTypes } from "../../tools/support/compat/fixtures/typecheck-baseline-isolation-types.ts";
+import { readDeclaredPackagePaths } from "../../.x/support/compat/fixtures/typecheck-baseline-isolation.ts";
+import { isolateUniqueLocalTypePackages } from "../../.x/support/compat/fixtures/typecheck-baseline-isolation-unique.ts";
+import { typePackageNamesFromTypes } from "../../.x/support/compat/fixtures/typecheck-baseline-isolation-types.ts";
 
 /**
  * `compilerOptions.types` is a type-reference walk out of the fixture (#4461).

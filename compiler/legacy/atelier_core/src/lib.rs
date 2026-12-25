@@ -29,14 +29,14 @@ pub mod retained;
 #[doc(hidden)]
 pub mod walk_probe;
 
-// Re-export from vize_relief (AST, errors, options)
-pub use vize_relief::errors::{CompilerError, CompilerErrorWithSource, CompilerResult, ErrorCode};
-pub use vize_relief::options::{
+// Re-export from vize_ast (AST, errors, options)
+pub use vize_ast::errors::{CompilerError, CompilerErrorWithSource, CompilerResult, ErrorCode};
+pub use vize_ast::options::{
     BindingMetadata, BindingType, CodegenExperimentalOptions, CodegenMode, CodegenOptions,
     CompilerOptions, ParseMode, ParserOptions, TemplateSyntaxMode, TextMode, TransformOptions,
     WhitespaceStrategy,
 };
-pub use vize_relief::{
+pub use vize_ast::{
     ArrayElement, ArrayExpression, AssignmentExpression, AttributeNode, BlockStatement,
     BlockStatementBody, CacheExpression, CallArgument, CallExpression, Callee, CommentNode,
     CompoundExpressionChild, CompoundExpressionNode, ConditionalExpression, ConstantType,
@@ -50,13 +50,13 @@ pub use vize_relief::{
     TemplateLiteralElement, TemplateTextChildNode, TextCallContent, TextCallNode, TextNode,
     VNodeCall, VNodeChildren, VNodeTag, literal_object_style,
 };
-pub use vize_relief::{errors, options};
+pub use vize_ast::{errors, options};
 
-// Re-export from vize_armature (parser, tokenizer)
-pub use vize_armature as parser;
-pub use vize_armature::tokenizer;
+// Re-export from vize_parser (parser, tokenizer)
+pub use vize_parser as parser;
+pub use vize_parser::tokenizer;
 #[expect(deprecated, reason = "kept exported until removal")]
-pub use vize_armature::{
+pub use vize_parser::{
     Parser, parse, parse_with_options, parse_with_options_and_invalid_html_self_closing,
     parse_with_options_and_template_syntax,
 };
@@ -94,4 +94,4 @@ pub use steps::{
 };
 
 /// Re-export allocator types for convenience
-pub use vize_l0::{Allocator, Box as AllocBox, CloneIn, Vec as AllocVec};
+pub use vize_shared_lib::{Allocator, Box as AllocBox, CloneIn, Vec as AllocVec};

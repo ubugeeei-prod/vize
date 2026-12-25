@@ -6,12 +6,12 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { nativePreparationIsActive } from "../../../native/scripts/test-preparation.mjs";
+import { nativePreparationIsActive } from "../../../../ffi/node/scripts/test-preparation.mjs";
 import { loadCases, wholeJson } from "../../../../tests/tooling/boolean-attribute-fix-reference.ts";
 import { currentBooleanStylePacket } from "../../../../tests/tooling/support/current-boolean-style-documentation.ts";
 
 const root = path.resolve(fileURLToPath(new URL("../../../..", import.meta.url)));
-const nativeDir = path.join(root, "npm/native");
+const nativeDir = path.join(root, "ffi/node");
 assert.ok(
   nativePreparationIsActive(nativeDir),
   "this exact source's live native build is required",
@@ -27,8 +27,8 @@ const expected =
 const fixture = path.join(root, "target/vize-tests/template-style-fixes-7905");
 const file = path.join(fixture, "CardList.vue");
 const capturePath = path.join(root, "target/template-style-fixes-7905.json");
-const plugin = path.join(root, "npm/linter/oxlint/dist/index.mjs");
-const cli = path.join(root, "npm/linter/oxlint/dist/cli.mjs");
+const plugin = path.join(root, "linter/adapters/oxlint/dist/index.mjs");
+const cli = path.join(root, "linter/adapters/oxlint/dist/cli.mjs");
 const digest = (text) => createHash("sha256").update(text).digest("hex");
 const capture = { schema: "vize.template-style-fixes-7905.v1", complete: false, observations: [] };
 function save(observation) {

@@ -30,7 +30,7 @@ jobs {
         with { `persist-credentials` = false }
       }
       ci.workspaceVp()
-      ci.command("Hydrate the read-only licensed n8n fixture", "node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures n8n")
+      ci.command("Hydrate the read-only licensed n8n fixture", "node .x/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures n8n")
       new Dynamic {
         name = "Verify complete fixture and frozen adoption configuration"
         env { VIZE_N8N_FIXTURE_REQUIRED = "1" }
@@ -44,7 +44,7 @@ jobs {
     `runs-on` = ci.linux
     `timeout-minutes` = 20
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/09-n8n-adoption/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/09-n8n-adoption/scripts"
       VIZE_TEST_REQUIRE_TSGO = "1"
       VIZE_LSP_REQUIRE_SOURCE_BUILD = "1"
       VIZE_LSP_BIN = "target/ci/vize"
@@ -74,7 +74,7 @@ jobs {
       }
       new Dynamic {
         name = "Preserve ordinary default-export navigation"
-        run = "cargo test --profile ci -p vize_maestro --lib ide::definition::service::import_target::default_export::tests -- --nocapture"
+        run = "cargo test --profile ci -p vize_language_server --lib ide::definition::service::import_target::default_export::tests -- --nocapture"
       }
       new Dynamic {
         name = "Check original n8n navigation and unsaved diagnostic repair"
@@ -83,9 +83,9 @@ jobs {
       new Dynamic {
         name = "Build the current public CLI config export"
         run = "vp pack"
-        `working-directory` = "npm/cli"
+        `working-directory` = "cli/npm/vize"
       }
-      ci.command("Hydrate unchanged licensed n8n CLI inputs", "node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures n8n")
+      ci.command("Hydrate unchanged licensed n8n CLI inputs", "node .x/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures n8n")
       new Dynamic {
         name = "Verify current-source CLI configuration, entries and independent witnesses"
         run = ci.workflowScript("verify-current-source-cli-configuration-entries-and-independent-witnesse.sh")

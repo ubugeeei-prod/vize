@@ -2,14 +2,14 @@
 
 use super::super::BatchFileResultNapi;
 
-pub(super) type Text = vize_l0::CompactString;
+pub(super) type Text = vize_shared_lib::CompactString;
 
 pub(super) fn styles(result: &BatchFileResultNapi) -> Vec<Text> {
     result
         .styles
         .iter()
         .map(|block| {
-            vize_l0::cstr!(
+            vize_shared_lib::cstr!(
                 "{:?}",
                 (
                     &block.content,
@@ -35,7 +35,7 @@ pub(super) fn custom_blocks(result: &BatchFileResultNapi) -> Vec<Text> {
                 .iter()
                 .map(|attr| (&attr.name, &attr.value))
                 .collect();
-            vize_l0::cstr!(
+            vize_shared_lib::cstr!(
                 "{:?}",
                 (
                     &block.block_type,
@@ -54,7 +54,7 @@ pub(super) fn macro_artifacts(result: &BatchFileResultNapi) -> Vec<Text> {
         .macro_artifacts
         .iter()
         .map(|artifact| {
-            vize_l0::cstr!(
+            vize_shared_lib::cstr!(
                 "{:?}",
                 (
                     &artifact.kind,
@@ -77,7 +77,7 @@ pub(super) fn module_shape(result: &BatchFileResultNapi) -> Option<Text> {
             .iter()
             .map(|import| (&import.source, &import.local, import.namespace))
             .collect();
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "{:?}",
             (
                 (

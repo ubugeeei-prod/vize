@@ -22,7 +22,7 @@
 
 **Steps:**
 
-- [x] `npm/plugin-sdk/` and `crates/vize_vitrine/src/napi/plugin_sdk*`; the same input twice must produce the same output, enforced in CI
+- [x] `linter/plugin-sdk/` and `ffi/ffi/src/napi/plugin_sdk*`; the same input twice must produce the same output, enforced in CI
 - [x] Two real-world rules and one transform hook as fixtures
 
 **Acceptance:** TS-51 GA — at least two real-world rules and one transform hook run deterministic, cached and cost-attributed; the parity bar unbroken (TS-11: a transform cannot exempt its output).
@@ -39,7 +39,7 @@
 
 **Lane:** G
 
-**Deliverable:** `docs/davinci/contracts-compat-policy.md` (written before GA) and Marquette-style canonical serialization with additive/breaking classification for contract payloads, extending `crates/vize_marquette/src/compatibility*`; the conformance suite is versioned alongside the contracts.
+**Deliverable:** `docs/next/contracts-compat-policy.md` (written before GA) and Marquette-style canonical serialization with additive/breaking classification for contract payloads, extending `crates/vize_marquette/src/compatibility*`; the conformance suite is versioned alongside the contracts.
 
 **Steps:**
 
@@ -81,7 +81,7 @@ remain open; this input does not mark acceptance.
 
 **Lane:** I
 
-**Deliverable:** `docs/davinci/completion-metrics.md`: charter #35's pinned numbers against achieved — compile throughput, peak memory, keystroke p95, fact adoption, source-map coverage, matrices without orphans — with each miss explained or remediated.
+**Deliverable:** `docs/next/completion-metrics.md`: charter #35's pinned numbers against achieved — compile throughput, peak memory, keystroke p95, fact adoption, source-map coverage, matrices without orphans — with each miss explained or remediated.
 
 **Steps:**
 
@@ -121,7 +121,7 @@ acceptance remain open; no go/no-go decision is recorded.
 
 **Lane:** J
 
-**Deliverable:** charter #45's decision point, brought forward by the Vue Fes Japan 2026 presentation (2026-10-24): what is published (architecture docs, a blog note, the talk material) and what stays internal, recorded in `docs/davinci/communications.md`, with the documents that go public passing C-25's truth pass (they claim only what ships).
+**Deliverable:** charter #45's decision point, brought forward by the Vue Fes Japan 2026 presentation (2026-10-24): what is published (architecture docs, a blog note, the talk material) and what stays internal, recorded in `docs/next/communications.md`, with the documents that go public passing C-25's truth pass (they claim only what ships).
 
 **Steps:**
 

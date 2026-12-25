@@ -5,7 +5,7 @@
 //! previous stringified value and report the gap instead of emitting code
 //! that references the client block helpers.
 
-use vize_relief::{
+use vize_ast::{
     CompoundExpressionChild, CompoundExpressionNode, ElementNode, ExpressionNode,
     InterpolationNode, RootNode, TemplateChildNode,
 };
@@ -21,7 +21,7 @@ const SPREAD_CHILD_UNSUPPORTED: &str = "spread children (`{...items}`) are only 
 /// Replace every spread-child block in `root`, report each one, and indicate
 /// whether the already-rejected root must retain its stringification contract.
 pub(crate) fn reject_spread_children<'a>(
-    allocator: &'a vize_l0::Allocator,
+    allocator: &'a vize_shared_lib::Allocator,
     root: &mut RootNode<'a>,
     diagnostics: &mut Vec<JsxDiagnostic>,
 ) -> bool {
@@ -33,7 +33,7 @@ pub(crate) fn reject_spread_children<'a>(
 }
 
 fn visit<'a>(
-    allocator: &'a vize_l0::Allocator,
+    allocator: &'a vize_shared_lib::Allocator,
     child: &mut TemplateChildNode<'a>,
     diagnostics: &mut Vec<JsxDiagnostic>,
 ) {
@@ -75,7 +75,7 @@ fn visit<'a>(
 }
 
 fn visit_element<'a>(
-    allocator: &'a vize_l0::Allocator,
+    allocator: &'a vize_shared_lib::Allocator,
     el: &mut ElementNode<'a>,
     diagnostics: &mut Vec<JsxDiagnostic>,
 ) {
@@ -110,11 +110,11 @@ pub(crate) fn has_spread_children(root: &RootNode<'_>) -> bool {
 
 /// Import the helpers the spread-child blocks reference. They are emitted as
 /// literal code, which the core codegen does not track for its preamble.
-pub(crate) fn import_spread_helpers(preamble: &mut vize_l0::String) {
-    let mut specifiers = vize_l0::String::default();
+pub(crate) fn import_spread_helpers(preamble: &mut vize_shared_lib::String) {
+    let mut specifiers = vize_shared_lib::String::default();
     for (name, alias) in SPREAD_HELPERS {
-        let bound = preamble.contains(vize_l0::cstr!(" as {alias}").as_str())
-            || preamble.contains(vize_l0::cstr!("const {alias} ").as_str());
+        let bound = preamble.contains(vize_shared_lib::cstr!(" as {alias}").as_str())
+            || preamble.contains(vize_shared_lib::cstr!("const {alias} ").as_str());
         if !bound {
             if !specifiers.is_empty() {
                 specifiers.push_str(", ");

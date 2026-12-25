@@ -1,5 +1,5 @@
 use vize_carton::{CompactString, FxHashMap, FxHashSet, String, append, camelize, capitalize};
-use vize_croquis::{Croquis, ScopeData};
+use vize_semantic::{Croquis, ScopeData};
 
 use crate::virtual_ts::component_reference::{
     component_reference_alias, contains_compact_name, is_registered_component,
@@ -33,14 +33,14 @@ pub(super) struct GlobalComponentPlan<'a> {
     slot_component_names: FxHashSet<&'a str>,
     component_check: GlobalComponentCheck,
     self_component_name: Option<String>,
-    template_ast: Option<&'a vize_relief::RootNode<'a>>,
+    template_ast: Option<&'a vize_ast::RootNode<'a>>,
     legacy_vue2: bool,
     registry_slots: FxHashMap<u32, [String; 3]>,
 }
 
 impl<'a> GlobalComponentPlan<'a> {
     pub(super) fn new(
-        (summary, template_ast): (&'a Croquis, Option<&'a vize_relief::RootNode<'a>>),
+        (summary, template_ast): (&'a Croquis, Option<&'a vize_ast::RootNode<'a>>),
         legacy_vue2: bool,
         include_all: bool,
         self_component_name: Option<&str>,
@@ -114,7 +114,7 @@ impl<'a> GlobalComponentPlan<'a> {
         syntactic_type_only_imported_names: &FxHashSet<CompactString>,
         mut diagnostics: Option<GlobalComponentDiagnostics<'_>>,
     ) {
-        if !self.enabled() || vize_croquis::facts::component_usage_slice(summary).is_empty() {
+        if !self.enabled() || vize_semantic::facts::component_usage_slice(summary).is_empty() {
             return;
         }
 
@@ -126,7 +126,7 @@ impl<'a> GlobalComponentPlan<'a> {
 
         let mut emitted_refs = FxHashSet::default();
         let mut has_header = false;
-        for (index, usage) in vize_croquis::facts::component_usage_slice(summary)
+        for (index, usage) in vize_semantic::facts::component_usage_slice(summary)
             .iter()
             .enumerate()
         {

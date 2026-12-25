@@ -526,7 +526,7 @@ async function timedAsync(fn) {
 }
 
 function loadNativeBindings() {
-  const nativePath = join(rootDir, "npm", "native");
+  const nativePath = join(rootDir, "ffi", "node");
   try {
     return require(nativePath);
   } catch (error) {
@@ -750,7 +750,7 @@ function measureCheck(inputDir, allFiles, options) {
 async function measureVite(inputDir, files, options) {
   const { build } = await import("vite");
   const officialVuePlugin = (await import("@vitejs/plugin-vue")).default;
-  const vizePluginPath = join(rootDir, "npm", "builder/vite", "dist", "index.mjs");
+  const vizePluginPath = join(rootDir, "builders", "vite", "dist", "index.mjs");
   if (!existsSync(vizePluginPath)) {
     throw new Error(
       `Vite plugin build not found: ${vizePluginPath}. Run vp run --workspace-root build:vite-plugin first.`,

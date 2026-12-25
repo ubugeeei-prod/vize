@@ -3,7 +3,7 @@
 //!
 //! # The imported practice
 //!
-//! Lean 4's `InfoTree` (`docs/davinci/prior-art-toolchains.md`): every
+//! Lean 4's `InfoTree` (`docs/next/prior-art-toolchains.md`): every
 //! elaboration step records which rule produced what, from which syntax,
 //! with before/after pairs for macro expansion - **and partial results are
 //! kept when elaboration fails**, so hover works in broken code. The
@@ -34,8 +34,8 @@
 
 use alloc::vec::Vec;
 
-use vize_l0::id::NodeId;
-use vize_l0::{Span, String};
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::{Span, String};
 
 /// One lowering decision: what rule fired, on what, producing what.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -96,7 +96,7 @@ impl ProvenanceSink for NoProvenance {
 }
 
 /// A 64-bit figure of a pointer-containing struct, so it carries the
-/// `vize_relief` guard (see `crate::op`): three owned strings (24 each) +
+/// `vize_ast` guard (see `crate::op`): three owned strings (24 each) +
 /// span (8) + the 4-byte id option, padded.
 #[cfg(target_pointer_width = "64")]
 const _: () = assert!(core::mem::size_of::<ProvenanceRecord>() == 88);
@@ -106,8 +106,8 @@ mod tests {
     use super::{NoProvenance, ProvenanceRecord, ProvenanceSink};
     use alloc::vec::Vec;
     use core::cell::Cell;
-    use vize_l0::id::NodeId;
-    use vize_l0::{Span, String};
+    use vize_shared_lib::id::NodeId;
+    use vize_shared_lib::{Span, String};
 
     fn decision(built: &Cell<u32>) -> impl FnOnce() -> ProvenanceRecord + '_ {
         || {

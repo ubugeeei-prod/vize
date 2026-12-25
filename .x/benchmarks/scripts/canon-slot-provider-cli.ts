@@ -1,4 +1,5 @@
 /** --quiet removes progress; --show-virtual-ts still emits exact source dumps. */
+import { recordedSource } from "../../support/compat/content-mapper/reviewed-source.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -70,7 +71,7 @@ export function slotCliPacket(
   const historical = text.split("\n").filter((line) => line.startsWith(prefix));
   const emitOverloadsPath =
     "crates/vize_canon/src/virtual_ts/helpers/declarations/emit-overloads.d.ts.txt";
-  const emitOverloads = fs.readFileSync(emitOverloadsPath, "utf8");
+  const emitOverloads = fs.readFileSync(recordedSource(emitOverloadsPath), "utf8");
   const declarations = beforeCanonLeftovers(emitOverloadsPath, emitOverloads)
     .split("\n")
     .filter(Boolean);

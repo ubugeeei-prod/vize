@@ -7,13 +7,13 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const baseline = "fc745ea5a2c9efcf6b1549d6312c61d4f2770697";
 const schema = "vize.js-install-closure.source-recipe.v2";
-const installerPath = "tools/support/compat/github/install-js-checks.ts";
+const installerPath = ".x/support/compat/github/install-js-checks.ts";
 export const historicalInstaller = Object.freeze({
   revision: baseline,
   path: installerPath,
-  gitBlob: "bd418ef0a2e2a0a9e66a7c0e7281a599f28afc60",
-  sha256: "d5cb222d10bf8d0e40d2a832c9b430364b1f1525b20af2667017fef6c959a763",
-  bytes: 1625,
+  gitBlob: "1f55485c368f2caed2d27de615622c8db180d459",
+  sha256: "d4b131051d2a0d6bfcd32553be271c8e7c6d6aca7d4af5423fb1efd1e4ff1cd2",
+  bytes: 1616,
 });
 const historicalFile = new URL(
   "../../../../tests/fixtures/ci/js-install-closure/install-js-checks.fc745.ts.txt",
@@ -25,10 +25,10 @@ const inputs = [
   "package.json",
   "pnpm-workspace.yaml",
   "pnpm-lock.yaml",
-  "npm/builder/shared/package.json",
-  "npm/builder/shared/mapped-module.ts",
-  "npm/builder/rspack/package.json",
-  "npm/builder/rspack/src/shared/source-map.test.ts",
+  "builders/shared/package.json",
+  "builders/shared/mapped-module.ts",
+  "builders/rspack/package.json",
+  "builders/rspack/src/shared/source-map.test.ts",
 ];
 const digest = (value) => createHash("sha256").update(value).digest("hex");
 const hashes = (root) =>
@@ -44,7 +44,7 @@ const gitText = (root, args) => git(root, args).toString("utf8").trim();
 
 export function declaredWebpackSourcesVersion(root = observer, revision = "HEAD") {
   const manifest = JSON.parse(
-    git(root, ["show", `${revision}:npm/builder/shared/package.json`]).toString("utf8"),
+    git(root, ["show", `${revision}:builders/shared/package.json`]).toString("utf8"),
   );
   const version = manifest.dependencies?.["webpack-sources"];
   assert.match(version ?? "", /^\d+\.\d+\.\d+$/, "exact webpack-sources dependency");
@@ -158,7 +158,7 @@ async function capture(role, directory, destination) {
     assert.equal(existsSync(resolve(parent, "node_modules")), false, parent);
     if (parent === dirname(parent)) break;
   }
-  assert.equal(existsSync(resolve(root, "npm/builder/shared/node_modules")), false);
+  assert.equal(existsSync(resolve(root, "builders/shared/node_modules")), false);
   const originalInputs = hashes(root);
   const expectedIssuerVersion = declaredWebpackSourcesVersion(
     root,
@@ -173,7 +173,7 @@ async function capture(role, directory, destination) {
   try {
     process.chdir(root);
     filters = (
-      await import(pathToFileURL(resolve(root, "tools/support/compat/github/install-js-checks.ts")))
+      await import(pathToFileURL(resolve(root, ".x/support/compat/github/install-js-checks.ts")))
     ).jsInstallFilters("builders");
   } finally {
     process.chdir(old);
@@ -194,7 +194,7 @@ async function capture(role, directory, destination) {
   assert.equal(projects.includes("@vize/tools"), role === "after");
   const started = performance.now();
   const install = run("install", process.execPath, [
-    "tools/support/compat/github/install-js-checks.ts",
+    ".x/support/compat/github/install-js-checks.ts",
     "builders",
   ]);
   assert.equal(install.status, 0, install.stderr);
@@ -204,7 +204,7 @@ async function capture(role, directory, destination) {
   ]);
   const tests = run("source-maps", process.execPath, [
     "--test",
-    "npm/builder/rspack/src/shared/source-map.test.ts",
+    "builders/rspack/src/shared/source-map.test.ts",
   ]);
   const issuer = JSON.parse(probe.stdout);
   if (role === "before") {
@@ -212,7 +212,7 @@ async function capture(role, directory, destination) {
     assert.equal(issuer.code, "ERR_MODULE_NOT_FOUND");
     assert.match(
       issuer.message,
-      /Cannot find package 'webpack-sources' imported from .*npm\/builder\/shared\/mapped-module\.ts/,
+      /Cannot find package 'webpack-sources' imported from .*builders\/shared\/mapped-module\.ts/,
     );
     assert.equal(tests.status, 1);
     assert.match(tests.stdout + tests.stderr, /Cannot find package 'webpack-sources'/);

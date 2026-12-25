@@ -4,8 +4,8 @@ use crate::diagnostics::JsxDiagnostic;
 use crate::syntax::RootProjection;
 use crate::{JsxLang, Lowerer, LoweringOptions, SpanMapper, analyze, finder, parse};
 use oxc_semantic::SemanticBuilder;
-use vize_croquis::Croquis;
-use vize_l0::Allocator;
+use vize_semantic::Croquis;
+use vize_shared_lib::Allocator;
 
 pub(super) struct LowerParts<'a, P: RootProjection<'a>> {
     pub(super) roots: std::vec::Vec<P::Root>,

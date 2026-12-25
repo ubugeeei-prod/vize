@@ -1,7 +1,7 @@
-use vize_armature::{ExpressionNode, PropNode, TemplateChildNode, parse_document};
-use vize_l0::{Allocator, SourceRoot};
-use vize_l1::markup::htmlish::document::ParsedDocument;
-use vize_l2::dialect::petite::{PetiteDirective, PetiteDirectiveKind, PetiteDocument};
+use vize_ir_l1::markup::htmlish::document::ParsedDocument;
+use vize_ir_l2::dialect::petite::{PetiteDirective, PetiteDirectiveKind, PetiteDocument};
+use vize_parser::{ExpressionNode, PropNode, TemplateChildNode, parse_document};
+use vize_shared_lib::{Allocator, SourceRoot};
 
 fn expression<'a>(expression: &Option<ExpressionNode<'a>>) -> Option<&'a str> {
     expression.as_ref().map(|expression| match expression {
@@ -13,7 +13,7 @@ fn expression<'a>(expression: &Option<ExpressionNode<'a>>) -> Option<&'a str> {
 fn assert_directive(
     source: &str,
     native: &PetiteDirective<'_>,
-    legacy: &vize_armature::DirectiveNode<'_>,
+    legacy: &vize_parser::DirectiveNode<'_>,
 ) {
     assert_eq!(
         native.kind(),
@@ -101,7 +101,7 @@ fn l2_petite_meaning_matches_the_shipped_document_parser() {
             "<section v-scope=\"{ x: 1 }\"><i v-effect=\"x++\"></i></section>",
             "</foreignObject></svg></body></html>",
         ),
-        include_str!("../../vize_l1/tests/fixtures/document/petite-vue-svg.html"),
+        include_str!("../../l1/tests/fixtures/document/petite-vue-svg.html"),
     ] {
         assert_matches(source);
     }

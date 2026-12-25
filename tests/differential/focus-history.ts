@@ -4,14 +4,14 @@ import path from "node:path";
 import { sha256 } from "./harness.mjs";
 import type { ObserverSpec } from "./observer-build.ts";
 
-export const FOCUS_CASES_PATH = "crates/vize_patina/tests/fixtures/focus-history/cases.json";
+export const FOCUS_CASES_PATH = "linter/linter/tests/fixtures/focus-history/cases.json";
 export const FOCUS_CASES_SHA256 =
   "5ab754f0a882fc9c7f8eb843edf454af7909793debe985c0096daa6b132708ba";
 export const FOCUS_OBSERVER: ObserverSpec = {
   product: "linter",
-  packageName: "vize_patina",
+  packageName: "vize_linter",
   exampleName: "focus_history_observer",
-  sourcePath: "crates/vize_patina/examples/focus_history_observer/main.rs",
+  sourcePath: "linter/linter/examples/focus_history_observer/main.rs",
   probes: [["--contract"]],
 };
 export const FOCUS_CONTRACT = {

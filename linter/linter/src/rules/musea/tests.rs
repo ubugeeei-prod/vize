@@ -72,7 +72,7 @@ fn test_extract_name_attr() {
 }
 
 /// The `musea/require-*` reports of the full linter on an Art file.
-fn musea_target_reports(source: &str) -> Vec<(&'static str, vize_l0::String)> {
+fn musea_target_reports(source: &str) -> Vec<(&'static str, vize_shared_lib::String)> {
     crate::Linter::with_all()
         .lint_sfc(source, "src/Counter.art.vue")
         .diagnostics
@@ -113,11 +113,11 @@ fn several_target_candidates_stay_reported() {
         [
             (
                 "musea/require-title",
-                vize_l0::String::from("Missing required 'title' attribute in <art> block")
+                vize_shared_lib::String::from("Missing required 'title' attribute in <art> block")
             ),
             (
                 "musea/require-component",
-                vize_l0::String::from("Missing 'component' attribute in <art> block")
+                vize_shared_lib::String::from("Missing 'component' attribute in <art> block")
             ),
         ]
     );

@@ -1,10 +1,10 @@
 use super::support::{FILENAME, LOCALES, NeverLookup, complete, native, parity, selected};
 use std::{borrow::Cow, cell::Cell};
-use vize_l0::{Allocator, diag::MessageLookup};
-use vize_patina::{
+use vize_linter::{
     Linter,
     native::{NativeSyntaxLint, child_facts::NativeChildFactError},
 };
+use vize_shared_lib::{Allocator, diag::MessageLookup};
 
 #[test]
 fn equal_source_foreign_owner_is_refused_before_observation_or_lookup() {

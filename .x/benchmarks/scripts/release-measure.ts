@@ -2,7 +2,7 @@
 /**
  * Release-profile measurement of a base/head source pair: level instruction
  * counts (stages, formatter, SFC parsing) and the shipped `vize` CLI and
- * `vize_vitrine` N-API library sizes, with an exact independent A/A twin per
+ * `vize_ffi` N-API library sizes, with an exact independent A/A twin per
  * side.
  *
  * Every build of the pair sees the same clock: SOURCE_DATE_EPOCH is the base
@@ -17,8 +17,8 @@
  * release codegen (fat LTO, one codegen unit) with Cargo's profile environment
  * variables, so no temporary branch has to edit `Cargo.toml`. The binaries
  * whose bytes ship are built with `--release`.
- * Usage: node tools/benchmarks/scripts/release-measure.ts --base <dir> --head <dir> --out <dir> [--no-twins]
- * Report: node tools/benchmarks/scripts/release-measure.ts --report <out-dir>
+ * Usage: node .x/benchmarks/scripts/release-measure.ts --base <dir> --head <dir> --out <dir> [--no-twins]
+ * Report: node .x/benchmarks/scripts/release-measure.ts --report <out-dir>
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -265,7 +265,7 @@ export function collectInstructionSuite(
   try {
     collect(
       "node",
-      ["tools/benchmarks/scripts/instruction-counts.mjs", ...flags, "--collect", "--out", dir],
+      [".x/benchmarks/scripts/instruction-counts.mjs", ...flags, "--collect", "--out", dir],
       source,
       env,
     );
@@ -362,7 +362,7 @@ export function measureSide(
       "--locked",
       "--release",
       "-p",
-      "vize_vitrine",
+      "vize_ffi",
       "--lib",
       "--features",
       "napi,legacy",
@@ -374,9 +374,8 @@ export function measureSide(
   );
   const sizes = {
     "`vize` CLI (stripped)": statSync(join(target, linuxTarget, "release", "vize")).size,
-    "`vize_vitrine` N-API library": statSync(
-      join(target, linuxTarget, "release", "libvize_vitrine.so"),
-    ).size,
+    "`vize_ffi` N-API library": statSync(join(target, linuxTarget, "release", "libvize_ffi.so"))
+      .size,
   };
   retainSourceCli(
     join(target, linuxTarget, "release", "vize"),

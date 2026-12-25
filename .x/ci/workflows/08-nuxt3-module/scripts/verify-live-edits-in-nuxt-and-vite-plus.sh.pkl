@@ -4,6 +4,6 @@ interpreter = "bash"
 
 commands {
   #"""
-  vp env exec node tools/support/compat/nuxt/live-edits-build.ts "$RUNNER_TEMP/live-edits-proof" "$RUNNER_TEMP/nuxt3-module-proof/source-native/custody.json"
+  vp env exec node .x/support/compat/nuxt/live-edits-build.ts "$RUNNER_TEMP/live-edits-proof" "$RUNNER_TEMP/nuxt3-module-proof/source-native/custody.json"
   """#
 }

@@ -113,13 +113,13 @@ fn original_slot_fix_refuses_default_and_true_then_false_stays_lint_clean_and_fi
     clean(root);
 
     // Same-engine cycle witness, distinct from the independently checked ESLint fix.
-    let shorthand = vize_glyph::format_sfc(FIXED, &vize_glyph::FormatOptions::default())
+    let shorthand = vize_formatter::format_sfc(FIXED, &vize_formatter::FormatOptions::default())
         .unwrap()
         .code;
-    let linter = vize_patina::Linter::with_preset(vize_patina::LintPreset::Incremental)
+    let linter = vize_linter::Linter::with_preset(vize_linter::LintPreset::Incremental)
         .with_additional_rules(vec![RULE.into()])
-        .with_v_slot_style(vize_patina::rules::vue::VSlotStyle::uniform(
-            vize_patina::rules::vue::VSlotStyleOption::Longform,
+        .with_v_slot_style(vize_linter::rules::vue::VSlotStyle::uniform(
+            vize_linter::rules::vue::VSlotStyleOption::Longform,
         ));
     assert_eq!(linter.lint_template(FIXED, "Slots.vue").warning_count, 0);
     assert_eq!(
@@ -170,13 +170,13 @@ fn original_slot_fix_refuses_default_and_true_then_false_stays_lint_clean_and_fi
         let output = run(root, &arguments);
         expect(&output, 0);
         let formatted = fs::read_to_string(&file).unwrap();
-        let options = vize_glyph::FormatOptions {
+        let options = vize_formatter::FormatOptions {
             normalize_directive_shorthands: false,
             ..Default::default()
         };
         assert_eq!(
             formatted,
-            vize_glyph::format_sfc(FIXED, &options)
+            vize_formatter::format_sfc(FIXED, &options)
                 .unwrap()
                 .code
                 .as_str()
@@ -279,7 +279,7 @@ fn slot_policy_uses_the_actual_cli_rule_registration_and_base_preset() {
     let root = project.path();
     fs::create_dir(root.join("src")).unwrap();
     let file = root.join("src/Slots.vue");
-    let expected = vize_glyph::format_sfc(FIXED, &vize_glyph::FormatOptions::default())
+    let expected = vize_formatter::format_sfc(FIXED, &vize_formatter::FormatOptions::default())
         .unwrap()
         .code;
     for (linter, active) in [

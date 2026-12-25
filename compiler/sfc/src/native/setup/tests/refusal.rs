@@ -1,7 +1,7 @@
 use crate::{NativeSfcCompileError, NativeSfcCompileOptions, compile_native_sfc};
-use vize_l0::{Allocator, String, cstr};
-use vize_l2::lang::js::SetupIssueKind;
-use vize_l4::{module::setup::SetupEmitErrorKind, targets::dom::DomErrorKind};
+use vize_compiler_emitter::{module::setup::SetupEmitErrorKind, targets::dom::DomErrorKind};
+use vize_ir_l2::lang::js::SetupIssueKind;
+use vize_shared_lib::{Allocator, String, cstr};
 
 #[test]
 fn complete_neutral_syntax_cannot_bypass_whole_setup_eligibility() -> Result<(), String> {

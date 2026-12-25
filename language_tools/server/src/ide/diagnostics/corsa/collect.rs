@@ -13,8 +13,8 @@ use super::collect_variant::{VariantProjectContext, collect_virtual_result_diagn
 use super::collect_virtual::{
     CorsaDocument, assemble_corsa_diagnostics, fetch_finished_diagnostics,
 };
-use vize_canon::{CorsaBridgeError, CorsaVueVirtualDocumentOptions};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
+use vize_typechecker::{CorsaBridgeError, CorsaVueVirtualDocumentOptions};
 
 /// One attempt either yields diagnostics (possibly empty for non-Corsa
 /// reasons such as unsupported documents) or fails on a bridge call.
@@ -28,7 +28,7 @@ pub(super) enum CollectFailure {
     /// The backend process/transport is gone or unusable (crashed,
     /// OOM-killed, disconnected, or timed out). The carried bridge must be
     /// retired so a fresh session can be spawned (#3240, #3975).
-    DeadBridge(Arc<vize_canon::CorsaBridge>, CorsaBridgeError),
+    DeadBridge(Arc<vize_typechecker::CorsaBridge>, CorsaBridgeError),
 }
 
 pub(in crate::ide::diagnostics) enum CorsaDiagnostics {
@@ -37,7 +37,7 @@ pub(in crate::ide::diagnostics) enum CorsaDiagnostics {
 }
 
 pub(super) fn classify(
-    bridge: &Arc<vize_canon::CorsaBridge>,
+    bridge: &Arc<vize_typechecker::CorsaBridge>,
     error: CorsaBridgeError,
 ) -> CollectFailure {
     match error {
@@ -194,9 +194,9 @@ impl DiagnosticService {
         #[cfg(test)]
         custody::record(state, uri, "prepared", || {
             serde_json::json!({"source":content.as_str(),"revision":revision,
-                "stamp":vize_l0::cstr!("{:?}",state.corsa_request_stamp()),
-                "document_options":vize_l0::cstr!("{document_options:?}"),
-                "virtual_options":vize_l0::cstr!("{virtual_ts_options:?}")})
+                "stamp":vize_shared_lib::cstr!("{:?}",state.corsa_request_stamp()),
+                "document_options":vize_shared_lib::cstr!("{document_options:?}"),
+                "virtual_options":vize_shared_lib::cstr!("{virtual_ts_options:?}")})
         });
         let mut resolved_dependencies = Vec::new();
         // Every virtual document projecting this SFC is synced first; the one
@@ -345,7 +345,7 @@ fn project_configuration_error(message: &str) -> Diagnostic {
         severity: Some(DiagnosticSeverity::ERROR),
         code: Some(NumberOrString::String("configuration-error".to_string())),
         source: Some(sources::TYPE_CHECKER.to_string()),
-        message: vize_l0::cstr!("Configuration error: {message}").into(),
+        message: vize_shared_lib::cstr!("Configuration error: {message}").into(),
         ..Default::default()
     }
 }
@@ -375,8 +375,8 @@ pub(in crate::ide::diagnostics) fn typecheck_timed_out_hint() -> Diagnostic {
 mod tests {
     use std::sync::Arc;
 
-    use vize_canon::{CorsaBridge, CorsaBridgeError};
-    use vize_l0::cstr;
+    use vize_shared_lib::cstr;
+    use vize_typechecker::{CorsaBridge, CorsaBridgeError};
 
     use super::{CollectFailure, classify};
 

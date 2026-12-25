@@ -85,7 +85,7 @@ function oracleRules(ruleOptions) {
 }
 
 export async function captureAuthoredOracle({
-  benchmarkManifest = path.join(root, "tools/benchmarks/scripts/package.json"),
+  benchmarkManifest = path.join(root, ".x/benchmarks/scripts/package.json"),
   onRecorded = async () => {},
   fixture = loadAuthoredCases(),
   baseRuleOptions = projection.linter.ruleOptions,

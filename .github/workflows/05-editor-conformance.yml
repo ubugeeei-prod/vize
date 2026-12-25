@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/05-editor-conformance/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/05-editor-conformance/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Editor conformance
 
 # TS-45 (Davinci P5-12): one LSP scenario with exact expectations, played
@@ -34,7 +34,7 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 30
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/05-editor-conformance/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/05-editor-conformance/scripts"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
@@ -82,7 +82,7 @@ jobs:
       matrix:
         client: [neovim, helix, zed, vscode]
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/05-editor-conformance/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/05-editor-conformance/scripts"
       CLIENT: ${{ matrix.client }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -158,11 +158,11 @@ jobs:
           name: vscode-configuration-lifecycle
           path: |
             ${{ runner.temp }}/rich-host-evidence/
-            editors/vscode/.vscode-test/host-smoke-real/failure/
-            editors/vscode/.vscode-test/host-smoke/failure/
-            editors/vscode/.vscode-test/host-smoke/output-channel/
-            editors/vscode/.vscode-test/host-smoke/fake-server/events.jsonl
-            editors/vscode/.vscode-test/host-smoke/fake-server/existing-config-events/
+            language_tools/editors/vscode/.vscode-test/host-smoke-real/failure/
+            language_tools/editors/vscode/.vscode-test/host-smoke/failure/
+            language_tools/editors/vscode/.vscode-test/host-smoke/output-channel/
+            language_tools/editors/vscode/.vscode-test/host-smoke/fake-server/events.jsonl
+            language_tools/editors/vscode/.vscode-test/host-smoke/fake-server/existing-config-events/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
@@ -190,7 +190,7 @@ jobs:
         run: . "${{ env.VIZE_CI_FILES }}/hydrate-pinned-create-vue-fixture-for-the-original-real-host-suite.sh"
       - name: Run the complete packaged VS Code authoring oracle
         if: matrix.client == 'vscode'
-        working-directory: editors/vscode
+        working-directory: language_tools/editors/vscode
         env:
           VIZE_SERVER_PATH: ${{ runner.temp }}/vize-server/vize
           VIZE_TEST_VSCODE_VERSION: "1.107.1"
@@ -210,9 +210,9 @@ jobs:
           path: |
             ${{ runner.temp }}/vscode-full-host/
             ${{ runner.temp }}/vize-server/server.json
-            editors/vscode/.vscode-test/host-smoke-real/failure/
-            editors/vscode/.vscode-test/host-smoke/failure/
-            editors/vscode/.vscode-test/host-smoke/output-channel/
+            language_tools/editors/vscode/.vscode-test/host-smoke-real/failure/
+            language_tools/editors/vscode/.vscode-test/host-smoke/failure/
+            language_tools/editors/vscode/.vscode-test/host-smoke/output-channel/
           retention-days: 14
 
   configuration-clients:
@@ -225,7 +225,7 @@ jobs:
       matrix:
         client: [vim, emacs]
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/05-editor-conformance/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/05-editor-conformance/scripts"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:

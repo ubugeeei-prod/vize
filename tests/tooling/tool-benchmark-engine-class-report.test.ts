@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { buildFairnessNotes } from "../../tools/benchmarks/scripts/benchmark-notes.ts";
-import { createSurface } from "../../tools/benchmarks/scripts/compare-tools-report.mjs";
-import { renderMarkdown } from "../../tools/benchmarks/scripts/compare-tools.mjs";
+import { buildFairnessNotes } from "../../.x/benchmarks/scripts/benchmark-notes.ts";
+import { createSurface } from "../../.x/benchmarks/scripts/compare-tools-report.mjs";
+import { renderMarkdown } from "../../.x/benchmarks/scripts/compare-tools.mjs";
 import {
   CHECK_ENGINE_CLASSES,
   SETTING_VARIANTS,
@@ -138,7 +138,7 @@ test("the type-check summary ranks engine classes beside the published ratio", (
     "| Prettier | <code>3.4.0</code> | n/a |",
     "| Node.js | <code>v24.0.0</code> | n/a |",
     "",
-    "Backend: native TypeScript engine ready at <code>/repo/node&#95;modules/.bin/tsgo</code>. Planted-diagnostic gating for the type-check rows lives in tools/benchmarks/scripts/check-gate.mjs (.github/workflows/03-check-gate.yml).",
+    "Backend: native TypeScript engine ready at <code>/repo/node&#95;modules/.bin/tsgo</code>. Planted-diagnostic gating for the type-check rows lives in .x/benchmarks/scripts/check-gate.mjs (.github/workflows/03-check-gate.yml).",
     "",
     "</details>",
     "",
@@ -174,7 +174,7 @@ test("the type-check summary ranks engine classes beside the published ratio", (
 });
 
 test("the fairness notes cite the selected mapper host lockfile", () => {
-  const hostsDir = "tools/benchmarks/typecheck-current-hosts";
+  const hostsDir = ".x/benchmarks/typecheck-current-hosts";
   const notes = buildFairnessNotes(500, false, hostsDir);
   assert.ok(notes.some((note) => note.includes(`${hostsDir}/package-lock.json`)));
 });
@@ -183,8 +183,8 @@ test("the fairness notes name the incumbent the published ratio is measured agai
   assert.deepEqual(
     buildFairnessNotes(500).filter((note) => note.startsWith("Type-check rows")),
     [
-      "Type-check rows publish their speedup against vue-tsc, the type checker Vue projects actually run. That ratio spans two TypeScript engines — vue-tsc runs the JavaScript compiler while Vize check runs native tsgo (Corsa) — so it measures the whole toolchain a reader would replace, not the Vue layer alone, and part of it is TypeScript's Go rewrite rather than anything Vize does. The per-engine-class ranking published beside it isolates the Vue layer by rating each row against the fastest row of its own engine, which is where the same-engine native checkers (verter-tsc, Golar) appear; they are reference rows and never the headline comparison, because almost nobody runs them. tools/benchmarks/scripts/check-gate.mjs publishes the same per-engine-class split with planted-diagnostic gating.",
-      "Type-check rows also run TypeScript 7.1's content-mapper hosts, `tsc --runExternalCode`, `bun check --runExternalCode` and `tsrs --runExternalCode` (default and `--fast`), each with Vize's mapper and with Vue's official `@vue/content-mapper`. `tsc` and `vize check` are also measured at `--checkers` 4, 8, 16 and the runner's vCPU count, so the full matrix shows what extra parallelism costs in CPU and memory; the full snapshot lists every measured setting. The Vize mapper is this commit's `vize` package and `@vizejs/native` build, installed into the project as files; the hosts and Vue's mapper are pinned by tools/benchmarks/typecheck-hosts/package-lock.json. `vize check` keeps its own pinned tsgo, so its engine version can differ from the mapper hosts' TypeScript; both versions are listed below.",
+      "Type-check rows publish their speedup against vue-tsc, the type checker Vue projects actually run. That ratio spans two TypeScript engines — vue-tsc runs the JavaScript compiler while Vize check runs native tsgo (Corsa) — so it measures the whole toolchain a reader would replace, not the Vue layer alone, and part of it is TypeScript's Go rewrite rather than anything Vize does. The per-engine-class ranking published beside it isolates the Vue layer by rating each row against the fastest row of its own engine, which is where the same-engine native checkers (verter-tsc, Golar) appear; they are reference rows and never the headline comparison, because almost nobody runs them. .x/benchmarks/scripts/check-gate.mjs publishes the same per-engine-class split with planted-diagnostic gating.",
+      "Type-check rows also run TypeScript 7.1's content-mapper hosts, `tsc --runExternalCode`, `bun check --runExternalCode` and `tsrs --runExternalCode` (default and `--fast`), each with Vize's mapper and with Vue's official `@vue/content-mapper`. `tsc` and `vize check` are also measured at `--checkers` 4, 8, 16 and the runner's vCPU count, so the full matrix shows what extra parallelism costs in CPU and memory; the full snapshot lists every measured setting. The Vize mapper is this commit's `vize` package and `@vizejs/native` build, installed into the project as files; the hosts and Vue's mapper are pinned by .x/benchmarks/typecheck-hosts/package-lock.json. `vize check` keeps its own pinned tsgo, so its engine version can differ from the mapper hosts' TypeScript; both versions are listed below.",
     ],
   );
 });

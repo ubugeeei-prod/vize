@@ -6,12 +6,15 @@ use std::path::PathBuf;
 fn runtime() -> Option<PathBuf> {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../node_modules/@typescript")
-        .join(&*vize_l0::cstr!(
+        .join(&*vize_shared_lib::cstr!(
             "typescript-{}",
             vize_carton::corsa_resolver::platform_suffix()
         ))
         .join("lib")
-        .join(&*vize_l0::cstr!("tsc{}", std::env::consts::EXE_SUFFIX));
+        .join(&*vize_shared_lib::cstr!(
+            "tsc{}",
+            std::env::consts::EXE_SUFFIX
+        ));
     let available = path.is_file();
     assert!(
         available || std::env::var("VIZE_TEST_REQUIRE_TSGO").as_deref() != Ok("1"),
@@ -136,7 +139,7 @@ fn batch_keeps_script_jsx_options_suppression_and_input_order() {
     let inputs = vec![
         (
             strict,
-            strict.prepare_jsx(source, jsx, vize_atelier_jsx::JsxLang::Tsx),
+            strict.prepare_jsx(source, jsx, vize_compiler_jsx::JsxLang::Tsx),
         ),
         (ordinary, ordinary.prepare_script(&suppressed, clean)),
         (ordinary, ordinary.prepare_script(source, script)),
@@ -271,7 +274,7 @@ fn batch_retains_sfc_directive_and_malformed_source_contracts() {
         "// eslint-disable-next-line type/no-floating-promises",
         "// @vize:ignore",
     ] {
-        let source = PARENT.replace("save();", &vize_l0::cstr!("{marker}\nsave();"));
+        let source = PARENT.replace("save();", &vize_shared_lib::cstr!("{marker}\nsave();"));
         let diagnostics = if marker.starts_with("// eslint-") {
             vec![boolean(&source)]
         } else {
@@ -334,7 +337,9 @@ fn concurrent_documents_keep_their_own_types_and_diagnostic_order_after_edits() 
         let mut inputs = Vec::new();
         let mut reports = Vec::new();
         for i in (0..17).rev() {
-            let path = root.path().join(vize_l0::cstr!("file{i}.ts").as_str());
+            let path = root
+                .path()
+                .join(vize_shared_lib::cstr!("file{i}.ts").as_str());
             let filename = path.to_str().unwrap();
             // Identical call offsets, different checker answers. Flip each file on refresh.
             let pending = (i + revision) % 2 == 0;
@@ -343,7 +348,7 @@ fn concurrent_documents_keep_their_own_types_and_diagnostic_order_after_edits() 
             } else {
                 "void         "
             };
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "export {{}};\n// 😀\ndeclare function save(): {result};\nsave();\n"
             );
             inputs.push((&linter, linter.prepare_script(&source, filename)));

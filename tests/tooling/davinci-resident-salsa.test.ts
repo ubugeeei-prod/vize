@@ -46,9 +46,9 @@ test("only the resident tier depends on salsa", () => {
   assert.deepEqual(outsideResidentTier(metadata), []);
 });
 
-test("the salsa check fails on an injected edge in vize_atelier_sfc", () => {
+test("the salsa check fails on an injected edge in vize_compiler_sfc", () => {
   const injected = structuredClone(metadata);
-  workspacePackage(injected, "vize_atelier_sfc").dependencies.push({
+  workspacePackage(injected, "vize_compiler_sfc").dependencies.push({
     name: "salsa",
     features: [],
     rename: null,
@@ -56,7 +56,7 @@ test("the salsa check fails on an injected edge in vize_atelier_sfc", () => {
     optional: false,
     req: "=0.28.5",
   });
-  assert.deepEqual(outsideResidentTier(injected), ["vize_atelier_sfc"]);
+  assert.deepEqual(outsideResidentTier(injected), ["vize_compiler_sfc"]);
 });
 
 test("salsa is pinned exactly with rayon off, also in the published resident crate", () => {
@@ -70,7 +70,7 @@ test("salsa is pinned exactly with rayon off, also in the published resident cra
     features: ["macros", "inventory"],
   });
   assert.equal(dependency(metadata, "vize_incremental", "salsa", null).req, "=0.28.5");
-  // vize_maestro is published to crates.io and depends on the resident tier.
+  // vize_language_server is published to crates.io and depends on the resident tier.
   assert.equal(workspacePackage(metadata, "vize_incremental").publish, null);
 });
 
@@ -101,7 +101,7 @@ test("the one-shot vize binary has no salsa in its build graph", () => {
   );
   // Scope proof: the tree is the real graph (the binary and its compiler
   // stack), not an empty or failed listing.
-  for (const name of ["vize", "vize_atelier_sfc", "vize_l1_to_l2"]) {
+  for (const name of ["vize", "vize_compiler_sfc", "vize_ir_l1_to_l2"]) {
     assert.ok(packages.has(name), `cargo tree must list ${name}`);
   }
   assert.deepEqual(
@@ -116,7 +116,7 @@ function sourcesNamingServer(dir: string): string[] {
     .readdirSync(path.join(repoRoot, dir), { recursive: true, encoding: "utf8" })
     .filter((name) => name.endsWith(".rs"))
     .map((name) => `${dir}/${name.replaceAll(path.sep, "/")}`)
-    .filter((name) => /\bvize_maestro\b/.test(readRepoFile(name)))
+    .filter((name) => /\bvize_language_server\b/.test(readRepoFile(name)))
     .sort();
 }
 
@@ -126,15 +126,13 @@ function usesAdapter(source: string): boolean {
 }
 
 test("only the adapter macro names the language server crate in the vize package", () => {
-  assert.deepEqual(sourcesNamingServer("crates/vize/src"), [
-    "crates/vize/src/cli/language_server.rs",
-  ]);
+  assert.deepEqual(sourcesNamingServer("cli/vize/src"), ["cli/vize/src/cli/language_server.rs"]);
   // The macro links the crate wherever shipped code uses it: only `vize-lsp`.
   const users = fs
-    .readdirSync(path.join(repoRoot, "crates/vize/src"), { recursive: true, encoding: "utf8" })
+    .readdirSync(path.join(repoRoot, "cli/vize/src"), { recursive: true, encoding: "utf8" })
     .filter((name) => name.endsWith(".rs"))
     .map((name) => name.replaceAll(path.sep, "/"))
-    .filter((name) => usesAdapter(readRepoFile(`crates/vize/src/${name}`)))
+    .filter((name) => usesAdapter(readRepoFile(`cli/vize/src/${name}`)))
     .sort();
   assert.deepEqual(users, ["bin/vize-lsp.rs"]);
 });
@@ -149,7 +147,7 @@ test("the adapter check sees every shipped invocation and no test-only one", () 
     assert.equal(usesAdapter(`#[cfg(feature = "maestro")]\n${invocation}\n`), true, invocation);
     assert.equal(usesAdapter(`#[cfg(test)]\nmod tests {\n${invocation}\n}\n`), false, invocation);
   }
-  const lsp = readRepoFile("crates/vize/src/commands/lsp.rs");
+  const lsp = readRepoFile("cli/vize/src/commands/lsp.rs");
   assert.equal(usesAdapter(`crate::maestro_language_server! { Injected }\n${lsp}`), true);
   assert.equal(usesAdapter("macro_rules! maestro_language_server { () => {}; }"), false);
 });

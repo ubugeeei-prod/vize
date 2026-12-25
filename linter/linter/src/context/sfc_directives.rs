@@ -3,12 +3,12 @@
 mod lexer;
 
 use memchr::memchr_iter;
-use vize_atelier_sfc::SfcDescriptor;
-use vize_l0::directive::{
+use vize_compiler_sfc::SfcDescriptor;
+use vize_ir_l1::css::lang::StyleLanguage;
+use vize_shared_lib::directive::{
     DirectiveKind, DirectiveSeverity, parse_level_severity, parse_vize_directive,
 };
-use vize_l0::{Allocator, FxHashMap, FxHashSet};
-use vize_l1::css::lang::StyleLanguage;
+use vize_shared_lib::{Allocator, FxHashMap, FxHashSet};
 
 use super::eslint_directive::{
     EslintDisableDirective, EslintDisableKind, ExactSuppressionState, InlineSuppressionState,
@@ -154,7 +154,7 @@ impl SfcDirectiveState {
                     });
                 }
                 BlockDomain::Style(lang) => {
-                    let allow_line_comments = vize_l1::container::lang::style_lang(lang)
+                    let allow_line_comments = vize_ir_l1::container::lang::style_lang(lang)
                         .ok()
                         .is_some_and(StyleLanguage::has_line_comments);
                     let mut lexer = StyleDirectiveLexer::new(allow_line_comments);
@@ -185,14 +185,14 @@ impl SfcDirectiveState {
         }
         state.template_exact = descriptor.template.as_ref().and_then(|template| {
             if template.src.is_some()
-                || !vize_l1::container::lang::is_html_template(template.lang.as_deref())
+                || !vize_ir_l1::container::lang::is_html_template(template.lang.as_deref())
                 || !template.content.contains("@vize:forget")
             {
                 return None;
             }
             let allocator = Allocator::with_capacity((template.content.len() * 4).max(64 * 1024));
             let (surface, _, _) =
-                vize_l1::markup::parse_with_authored_diagnostics(&allocator, &template.content);
+                vize_ir_l1::markup::parse_with_authored_diagnostics(&allocator, &template.content);
             let mut context = LintContext::new(&allocator, &template.content, "<sfc-directives>");
             TemplateCommentDirectives::new(&surface).prescan(&mut context);
             let mut exact = context.exact_suppressions;

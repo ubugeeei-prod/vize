@@ -1,8 +1,8 @@
 //! Configured template rules reached through `linter.ruleOptions`.
 
 use crate::{LintPreset, LintResult, Linter};
-use vize_l0::String;
-use vize_l0::config::ConfigLintRuleOptions;
+use vize_shared_lib::String;
+use vize_shared_lib::config::ConfigLintRuleOptions;
 
 fn options(value: serde_json::Value) -> ConfigLintRuleOptions {
     serde_json::from_value(value).unwrap()

@@ -1,6 +1,6 @@
 import { readToolingProgram } from "./support/program-path.ts";
 import assert from "node:assert/strict";
-import { ciBuildCommand } from "../../npm/native/scripts/formatter-history-ci-build.mjs";
+import { ciBuildCommand } from "../../ffi/node/scripts/formatter-history-ci-build.mjs";
 import fs, { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -39,23 +39,23 @@ function expectedNapiArgs(crateName: string, features: string): string {
 }
 
 test("vize native package builds with legacy Vue support", () => {
-  const packageJson = JSON.parse(readRepoFile("npm/native/package.json")) as {
+  const packageJson = JSON.parse(readRepoFile("ffi/node/package.json")) as {
     scripts?: Record<string, string>;
   };
 
   assert.equal(packageJson.scripts?.["build:ci"], "node ./scripts/build-ci.mjs");
   assert.match(ciBuildCommand.join(" "), /--features napi,legacy(?:\s|$)/);
-  assert.match(readRepoFile("npm/native/scripts/build-local.mts"), /"--features",\s+"napi,legacy"/);
+  assert.match(readRepoFile("ffi/node/scripts/build-local.mts"), /"--features",\s+"napi,legacy"/);
   assert.match(
-    readRepoFile("crates/vize_vitrine/Cargo.toml"),
-    /^legacy = \["vize\/legacy", "vize_canon\/legacy"\]$/m,
+    readRepoFile("ffi/ffi/Cargo.toml"),
+    /^legacy = \["vize\/legacy", "vize_typechecker\/legacy"\]$/m,
   );
 });
 
-test("github/build-napi-package keeps legacy features scoped to vize_vitrine", () => {
+test("github/build-napi-package keeps legacy features scoped to vize_ffi", () => {
   const tempDir = mkdtempSync(path.join(tmpdir(), "native-legacy-build-"));
   const binDir = path.join(tempDir, "bin");
-  const packageDir = path.join(tempDir, "npm", "native");
+  const packageDir = path.join(tempDir, "ffi", "node");
   const argsPath = path.join(tempDir, "vp-args.txt");
 
   try {
@@ -71,7 +71,7 @@ test("github/build-napi-package keeps legacy features scoped to vize_vitrine", (
 
     const runForCrate = (crateName: string): string => {
       const result = runToolCommand(
-        "tools/support/github/build-napi-package.ts",
+        ".x/support/github/build-napi-package.ts",
         [packageDir, `../../crates/${crateName}/Cargo.toml`, crateName, "x86_64-unknown-linux-gnu"],
         {
           cwd: tempDir,
@@ -85,8 +85,8 @@ test("github/build-napi-package keeps legacy features scoped to vize_vitrine", (
       return fs.readFileSync(argsPath, "utf-8");
     };
 
-    assert.equal(runForCrate("vize_vitrine"), expectedNapiArgs("vize_vitrine", "napi,legacy"));
-    assert.equal(runForCrate("vize_fresco"), expectedNapiArgs("vize_fresco", "napi"));
+    assert.equal(runForCrate("vize_ffi"), expectedNapiArgs("vize_ffi", "napi,legacy"));
+    assert.equal(runForCrate("vize_tui"), expectedNapiArgs("vize_tui", "napi"));
   } finally {
     rmSync(tempDir, { recursive: true, force: true });
   }

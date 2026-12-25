@@ -1,6 +1,6 @@
 #![expect(clippy::disallowed_macros, reason = "fixtures use format!")]
 
-use vize_armature::{Allocator, ParserOptions, TemplateChildNode, parse_with_options};
+use vize_parser::{Allocator, ParserOptions, TemplateChildNode, parse_with_options};
 
 #[test]
 fn lint_pragmas_follow_the_comment_option() {

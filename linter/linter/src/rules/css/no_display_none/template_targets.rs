@@ -2,11 +2,11 @@
 
 use lightningcss::properties::custom::{Token, TokenOrValue};
 use lightningcss::selector::{Component, PseudoClass, Selector};
-use vize_l0::{
+use vize_ir_l1::framework::vue::directive::{DirectivePrefix, DirectiveSyntax, VueDirectives};
+use vize_ir_l1::markup::{Attribute, Element, SurfaceChild, SurfaceTree};
+use vize_shared_lib::{
     FxHashSet, Namespace, String, ToCompactString, is_html_tag, is_math_ml_tag, is_svg_tag,
 };
-use vize_l1::framework::vue::directive::{DirectivePrefix, DirectiveSyntax, VueDirectives};
-use vize_l1::markup::{Attribute, Element, SurfaceChild, SurfaceTree};
 
 #[derive(Default)]
 pub(super) struct TemplateTargets {
@@ -99,9 +99,9 @@ impl TemplateTargets {
             return;
         };
         let raw = value.content.text;
-        let decoded = raw
-            .contains('&')
-            .then(|| vize_l4::targets::dom::artifact::decode_html_attribute_entities(raw));
+        let decoded = raw.contains('&').then(|| {
+            vize_compiler_emitter::targets::dom::artifact::decode_html_attribute_entities(raw)
+        });
         let value = decoded.as_deref().unwrap_or(raw);
         if name.eq_ignore_ascii_case("class") {
             self.classes.extend(
@@ -296,7 +296,7 @@ fn element_namespace(parent: Option<(Namespace, &str)>, tag: &str) -> Namespace 
 #[cfg(test)]
 mod tests {
     use super::TemplateTargets;
-    use vize_l0::{Allocator, FxHashSet, String};
+    use vize_shared_lib::{Allocator, FxHashSet, String};
 
     fn names(values: &[&str]) -> FxHashSet<String> {
         values.iter().copied().map(String::from).collect()
@@ -305,7 +305,7 @@ mod tests {
     fn targets(source: &str) -> TemplateTargets {
         let allocator = Allocator::new();
         let (surface, _, errors) =
-            vize_l1::markup::parse_with_authored_diagnostics(&allocator, source);
+            vize_ir_l1::markup::parse_with_authored_diagnostics(&allocator, source);
         assert_eq!(errors.len(), 0, "{errors:?}");
         TemplateTargets::from_surface(&surface)
     }

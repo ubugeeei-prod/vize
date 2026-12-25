@@ -1,4 +1,4 @@
-import { realProjectJobNamesAtRevision } from "../../../tools/support/compat/github/real-project-matrix-plan.ts";
+import { realProjectJobNamesAtRevision } from "../../../.x/support/compat/github/real-project-matrix-plan.ts";
 import { matrixSourceFixture } from "./real-project-matrix-source.ts";
 
 /** Failed-only retry: copied jobs have new API IDs but retain their real timestamps. */

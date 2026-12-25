@@ -3,14 +3,14 @@
 use super::{Context, NativeEmbed, NativeHoleKind};
 use crate::expression_coordinates::expression_coordinates;
 use crate::native::ConstructionFactory;
-use vize_l0::{Allocator, Span};
-use vize_l1::embed::prepare_vue_interpolation_in;
-use vize_l1::embed::syntax::{EmbedHole, RetainedExpression, parse_once};
-use vize_l1::embed::{Embed, EmbedSource, Grammar, Shape};
-use vize_l1::markup::Interpolation;
-use vize_l2::artifact::L2TemplateError;
-use vize_l2::expr::JsExpr;
-use vize_l2::expr::js::JsCoordinateError;
+use vize_ir_l1::embed::prepare_vue_interpolation_in;
+use vize_ir_l1::embed::syntax::{EmbedHole, RetainedExpression, parse_once};
+use vize_ir_l1::embed::{Embed, EmbedSource, Grammar, Shape};
+use vize_ir_l1::markup::Interpolation;
+use vize_ir_l2::artifact::L2TemplateError;
+use vize_ir_l2::expr::JsExpr;
+use vize_ir_l2::expr::js::JsCoordinateError;
+use vize_shared_lib::{Allocator, Span};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NativeExpressionError {
@@ -76,7 +76,10 @@ impl<'a> Context<'_, 'a> {
         span: Span,
         (rule, after): (&'static str, &'static str),
         admit: impl FnOnce(&RetainedExpression<'a>) -> Result<(), NativeHoleKind>,
-        construct: impl FnOnce(&mut R, &'a JsExpr<'a>) -> Result<vize_l0::id::NodeId, L2TemplateError>,
+        construct: impl FnOnce(
+            &mut R,
+            &'a JsExpr<'a>,
+        ) -> Result<vize_shared_lib::id::NodeId, L2TemplateError>,
     ) {
         let source_span = source.span();
         #[cfg(not(feature = "lexical-arrow-initializers"))]
@@ -175,10 +178,10 @@ fn admit_interpolation(syntax: &RetainedExpression<'_>) -> Result<(), NativeHole
 #[cfg(test)]
 mod tests {
     use crate::native::{NativeHoleKind, lower_component_native};
-    use vize_l0::{Allocator, Span, cstr};
-    use vize_l1::embed::Lang;
-    use vize_l2::expr::ExprRef;
-    use vize_l2::op::{BindingOp, Op};
+    use vize_ir_l1::embed::Lang;
+    use vize_ir_l2::expr::ExprRef;
+    use vize_ir_l2::op::{BindingOp, Op};
+    use vize_shared_lib::{Allocator, Span, cstr};
 
     #[test]
     fn actual_interpolation_window_keeps_once_ast_entities_and_full_operation_source() {
@@ -232,7 +235,7 @@ mod tests {
         assert!(!lowered.is_supported());
         assert!(lowered.holes.iter().any(|hole| hole.kind
             == NativeHoleKind::ExpressionCoordinates(
-                vize_l2::expr::js::JsCoordinateError::OutsideExpression
+                vize_ir_l2::expr::js::JsCoordinateError::OutsideExpression
             )));
         let first = lowered.embeds.first().unwrap();
         assert_eq!(first.node, None);

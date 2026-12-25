@@ -45,8 +45,8 @@ use crate::diagnostic::{Fix, LintDiagnostic, Severity, TextEdit};
 use crate::ir::TemplateSyntax;
 use crate::markup::{MarkupContext, MarkupDocument, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleHooks, RuleMeta};
-use vize_l0::{String, cstr};
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_shared_lib::{String, cstr};
 
 pub(super) static META: RuleMeta = RuleMeta {
     name: "ecosystem/tailwind-enforce-consistent-line-wrapping",

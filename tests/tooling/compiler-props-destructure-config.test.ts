@@ -4,13 +4,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { resolveViteConfigExport } from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
+import { resolveViteConfigExport } from "../../shared/carton/src/config/loader/vite-runtime.mjs";
 import { loadCompilerManifest } from "../differential/compiler.mjs";
 import {
   COMPILER_PROPS_DESTRUCTURE_ROOT,
   loadConfiguredCompilerProjectInputs,
 } from "../differential/compiler-configured-project.ts";
-import { analyzeLegacyFix } from "../../tools/support/compat/github/report-legacy-fix-fixtures.ts";
+import { analyzeLegacyFix } from "../../.x/support/compat/github/report-legacy-fix-fixtures.ts";
 
 const root = fileURLToPath(new URL("../_fixtures/differential/compiler/", import.meta.url));
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
@@ -40,7 +40,7 @@ const files = () =>
 function gate(row = fixture, bodies = files()) {
   return analyzeLegacyFix({
     title: "fix(compiler): honor props destructure configuration",
-    paths: ["crates/vize_atelier_sfc/src/compile/props_destructure_tests.rs"],
+    paths: ["compiler/sfc/src/compile/props_destructure_tests.rs"],
     readFile: (side, file) =>
       file === prefix + "manifest.json"
         ? envelope(side === "base" ? [] : [row])

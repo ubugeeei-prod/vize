@@ -10,7 +10,7 @@ import type { Products } from "./croquis-products.ts";
 import { formatTable } from "./markdown.ts";
 import { byKey } from "./ordering.ts";
 
-export const SUMMARY_COMMAND = "node tools/support/compat/davinci/croquis-consumers.ts --summary";
+export const SUMMARY_COMMAND = "node .x/support/compat/next/croquis-consumers.ts --summary";
 
 export interface ProductId {
   id: string;
@@ -78,13 +78,13 @@ export function methodLines(products: Products, analysis: Analysis): string[] {
   lines.push("**Product enumeration** — parsed from source, not hardcoded:");
   lines.push("");
   lines.push(
-    "- `pub` fields of the `Croquis` struct in `crates/vize_croquis/src/croquis.rs`" +
+    "- `pub` fields of the `Croquis` struct in `semantic/semantic/src/croquis.rs`" +
       " (rows named `Croquis.<field>`), plus the tracker/product types those fields" +
       " reference, resolved through croquis.rs's own `use crate::…` declarations.",
   );
   lines.push(
     "- Types re-exported by croquis.rs (`pub use bindings::…`, `snapshot::…`, …) and" +
-      " the crate-root `pub use` groups in `crates/vize_croquis/src/lib.rs` whose" +
+      " the crate-root `pub use` groups in `semantic/semantic/src/lib.rs` whose" +
       " source is a local module (this is what brings in the `effect_graph`," +
       " `scope`, `symbol`, `analyzer`, `drawer`, and `reactivity_overlay` families).",
   );
@@ -96,12 +96,12 @@ export function methodLines(products: Products, analysis: Analysis): string[] {
   );
   lines.push("");
   lines.push(
-    "**Consumer resolution** — symbol-aware, per `crates/*/src/**/*.rs` and `davinci/*/src/**/*.rs`:",
+    "**Consumer resolution** — symbol-aware, over the `src` folder of every Rust package:",
   );
   lines.push("");
   lines.push(
     "- Rust `use` declarations are parsed (brace groups, `as` aliases, `pub use`)" +
-      " into per-file alias tables mapping local names to `vize_croquis` items;" +
+      " into per-file alias tables mapping local names to `vize_semantic` items;" +
       " `pub use` re-export chains across crates are followed to a fixpoint" +
       " (name-level, see limits). Comments and string literals are stripped before" +
       " any counting, and the `use` declarations themselves are not counted as" +
@@ -110,7 +110,7 @@ export function methodLines(products: Products, analysis: Analysis): string[] {
   lines.push(
     "- **type rows** — sites are references to a resolved local alias, a module-" +
       "qualified member (`reactivity::ReactiveKind`), or a fully qualified" +
-      " `vize_croquis::…` path.",
+      " `vize_semantic::…` path.",
   );
   lines.push(
     "- **`Croquis.<field>` rows** — sites are field accesses (`summary.bindings`)" +
@@ -122,7 +122,7 @@ export function methodLines(products: Products, analysis: Analysis): string[] {
       " (`drawer.finish()`, `ctx.analysis()`), reads a workspace `pub` field" +
       " typed `Croquis` (`result.croquis`), or calls an associated function on" +
       " the `Croquis` type itself (`Croquis::default()`) — producer tables" +
-      " parsed from `crates/*/src` and `davinci/*/src`, matched by name. Inline chains through" +
+      " parsed from the same folders, matched by name. Inline chains through" +
       " those producers" +
       " (`entry.analysis.race_conditions`, `ctx.croquis().bindings`) are counted" +
       " too.",
@@ -155,16 +155,16 @@ export function methodLines(products: Products, analysis: Analysis): string[] {
   lines.push("- Macro-generated code is invisible to source parsing.");
   lines.push(
     "- `#[cfg(test)]` code inside `src/` is included; `tests/`, `benches/`," +
-      " `examples/` directories are not scanned. `vize_croquis` itself is excluded" +
-      " (internal use is not consumption). Note that `vize_croquis_cf` is a" +
+      " `examples/` directories are not scanned. `vize_semantic` itself is excluded" +
+      " (internal use is not consumption). Note that `vize_semantic_project` is a" +
       " separate crate and therefore counted as an external consumer, even though" +
       " it is part of the same semantic layer.",
   );
   if (globFiles.length > 0) {
-    lines.push("- Glob imports of `vize_croquis` (cannot be alias-resolved):");
+    lines.push("- Glob imports of `vize_semantic` (cannot be alias-resolved):");
     for (const g of globFiles) lines.push(`  - ${g}`);
   } else {
-    lines.push("- No glob imports (`use vize_croquis::…::*`) exist in the workspace today.");
+    lines.push("- No glob imports (`use vize_semantic::…::*`) exist in the workspace today.");
   }
   return lines;
 }
@@ -267,7 +267,7 @@ export function renderSummary(products: Products, analysis: Analysis): string {
     lines.push(`- \`${product.id}\` — gate: \`${gateOf(product.id)}\``);
   }
   lines.push("");
-  lines.push("## Non-product `vize_croquis` imports observed");
+  lines.push("## Non-product `vize_semantic` imports observed");
   lines.push("");
   const nonProductBy = rowsBy(analysis.nonProduct);
   const itemCells = [...nonProductBy.keys()]

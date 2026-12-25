@@ -355,7 +355,7 @@ from [#14869](https://github.com/ubugeeei-prod/vize/issues/14869) exercises
 - Resolve `known` from the locale file and `blockKnown` from the inline block.
   If either definition is removed, underline only its call in the shared text run.
 
-The [CLI test](../../crates/vize/tests/plugin_lint_records_cli.rs) checks these
+The [CLI test](../../cli/vize/tests/plugin_lint_records_cli.rs) checks these
 five ranges and each missing-definition case. The config passes project keys
 as rule options. The rule reads inline JSON from `sfc.customBlock` and calls
 from `script.call`. Project-wide file providers and custom block transforms

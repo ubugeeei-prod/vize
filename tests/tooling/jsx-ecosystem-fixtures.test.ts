@@ -7,19 +7,12 @@ import { fileURLToPath } from "node:url";
 // Offline shape guard for the JSX/TSX ecosystem reference manifest (the manual
 // ecosystem-coverage workflow for #1491). The smoke that actually clones and
 // compiles these repos lives in the ignored Rust test
-// `crates/vize_atelier_jsx/tests/ecosystem_smoke.rs`; this test only validates
+// `compiler/jsx/tests/ecosystem_smoke.rs`; this test only validates
 // that the committed manifest stays pinned and well-formed, so PR CI keeps the
 // ecosystem list honest without any network access.
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const manifestPath = path.join(
-  root,
-  "crates",
-  "vize_atelier_jsx",
-  "tests",
-  "ecosystem",
-  "testbeds.json",
-);
+const manifestPath = path.join(root, "compiler", "jsx", "tests", "ecosystem", "testbeds.json");
 
 interface ManifestEntry {
   id: string;
@@ -89,7 +82,7 @@ test("JSX ecosystem manifest documents the manual run command", () => {
   const manifest = readManifest();
   assert.match(
     manifest.command,
-    /cargo test -p vize_atelier_jsx --test ecosystem_smoke -- --ignored/,
+    /cargo test -p vize_compiler_jsx --test ecosystem_smoke -- --ignored/,
     "manifest should document how to run the manual ecosystem smoke",
   );
   assert.ok(manifest.description.length > 0, "manifest should describe the manual workflow");

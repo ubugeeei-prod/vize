@@ -4,8 +4,8 @@ use super::dynamic_component_alias::dynamic_component_alias;
 use crate::croquis::{TemplateExpression, TemplateExpressionKind};
 use crate::drawer::Drawer;
 use crate::drawer::helpers::is_builtin_directive;
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, PropNode};
 use vize_carton::{CompactString, profile};
-use vize_relief::{DirectiveNode, ElementNode, ExpressionNode, PropNode};
 impl Drawer {
     pub(super) fn process_element_conditional_directive(
         &mut self,

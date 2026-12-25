@@ -50,8 +50,9 @@ fn key_only_completion_does_not_admit_compound_mixed_grouped_nested_or_attribute
         "<b><i v-for='(item,key) in count'>{{key}}</i></b>",
     ] {
         let arena = Allocator::default();
-        let source =
-            vize_l0::cstr!("<script setup>let count=2</script><template>{template}</template>");
+        let source = vize_shared_lib::cstr!(
+            "<script setup>let count=2</script><template>{template}</template>"
+        );
         let observation = lower_selected_setup_sfc_native(&arena, &source, options());
         let view = observation.admitted().unwrap();
         let analysis = build_selected_setup_dom_decisions(view.setup()).unwrap();
@@ -64,7 +65,7 @@ fn key_only_completion_does_not_admit_compound_mixed_grouped_nested_or_attribute
 
 #[test]
 fn unsupported_alias_shapes_and_reserved_prefixes_keep_their_earliest_original_refusal() {
-    use vize_l1::embed::syntax::ForRefusal;
+    use vize_ir_l1::embed::syntax::ForRefusal;
 
     for (aliases, syntax_refusal) in [
         ("([item],key)", Some(ForRefusal::AliasShape)),
@@ -75,7 +76,7 @@ fn unsupported_alias_shapes_and_reserved_prefixes_keep_their_earliest_original_r
         ("(item,$key)", None),
     ] {
         let arena = Allocator::default();
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<script setup>let count=2</script><template><i v-for='{aliases} in count'>{{{{key}}}}</i></template>"
         );
         let observation = lower_selected_setup_sfc_native(&arena, &source, options());
@@ -87,7 +88,7 @@ fn unsupported_alias_shapes_and_reserved_prefixes_keep_their_earliest_original_r
             .or_else(|| owner.rejected_file().map(|file| file.rejected_for_heads()))
             .unwrap();
         let operand = match (rejected, syntax_refusal) {
-            ([vize_l2::file::RejectedL2IrFor::Syntax(input)], Some(expected)) => {
+            ([vize_ir_l2::file::RejectedL2IrFor::Syntax(input)], Some(expected)) => {
                 assert_eq!(input.kind, expected, "{aliases}");
                 assert_eq!(input.span, input.operand().value_span());
                 assert_eq!(input.operand().syntax().for_refusal(), Some(expected));
@@ -95,18 +96,21 @@ fn unsupported_alias_shapes_and_reserved_prefixes_keep_their_earliest_original_r
                 assert!(input.operand().syntax().collection().unwrap().is_ok());
                 input.operand()
             }
-            ([vize_l2::file::RejectedL2IrFor::Resolution { input, error }], None) => {
-                assert_eq!(error.part, vize_l1::embed::syntax::ForHeadPart::Aliases);
+            ([vize_ir_l2::file::RejectedL2IrFor::Resolution { input, error }], None) => {
+                assert_eq!(error.part, vize_ir_l1::embed::syntax::ForHeadPart::Aliases);
                 assert_eq!(
                     error.kind,
-                    vize_l2::resolution::ForResolutionErrorKind::ReservedAlias
+                    vize_ir_l2::resolution::ForResolutionErrorKind::ReservedAlias
                 );
                 assert_eq!(input.aliases().len(), 2);
                 input.operand()
             }
             _ => panic!("exact normally retained original alias refusal: {aliases}: {rejected:?}"),
         };
-        assert_eq!(operand.raw_value(), vize_l0::cstr!("{aliases} in count"));
+        assert_eq!(
+            operand.raw_value(),
+            vize_shared_lib::cstr!("{aliases} in count")
+        );
         assert_eq!(operand.value_span().slice(&source), operand.raw_value());
         assert!(core::ptr::eq(
             operand.syntax().source().authored_root(),

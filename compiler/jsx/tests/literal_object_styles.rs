@@ -7,7 +7,7 @@
 
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn original_literal_ast_has_canonical_object_and_css_semantics() {
@@ -91,7 +91,7 @@ fn original_literal_ast_has_canonical_object_and_css_semantics() {
             .parse_expression()
             .unwrap();
         assert_eq!(
-            vize_relief::literal_object_style(&expression).as_deref(),
+            vize_ast::literal_object_style(&expression).as_deref(),
             expected,
             "{source}"
         );

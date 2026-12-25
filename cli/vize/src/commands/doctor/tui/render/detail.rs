@@ -3,13 +3,13 @@
 mod labels;
 
 use vize_doctor::{DoctorFinding, FixSafety};
-use vize_fresco::{
+use vize_shared_lib::{String, cstr};
+use vize_tui::{
     DiagnosticPresentation, DiagnosticPresentationKind, DiagnosticTone, HeadlessSemanticNode,
     SemanticRole, SemanticState, TerminalCapabilities, TextWrap,
     terminal::{Color, Style},
     text::WrapMode,
 };
-use vize_l0::{String, cstr};
 
 use super::{StyledLine, profile, severity_tone};
 use crate::commands::doctor::{
@@ -169,7 +169,7 @@ fn evidence_rows(
             line.semantic = Some(semantic);
             line.focused = selected == Some(index)
                 && model.mode() == InteractionMode::Browse
-                && model.workspace().focus() == vize_fresco::DiagnosticWorkspaceFocus::Evidence;
+                && model.workspace().focus() == vize_tui::DiagnosticWorkspaceFocus::Evidence;
         }
         if selected == Some(index) {
             for (key, value) in &evidence.details {

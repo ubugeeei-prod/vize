@@ -1,6 +1,6 @@
 use super::{VueDemand, VueL2IrProducer, VueProgramError};
-use vize_l0::Allocator;
-use vize_l1::container::vue::{ScriptPrograms, ScriptRole};
+use vize_ir_l1::container::vue::{ScriptPrograms, ScriptRole};
+use vize_shared_lib::Allocator;
 
 impl<'a> VueL2IrProducer<'a> {
     /// Attach Vue observers to the Programs retained by this descriptor. Each

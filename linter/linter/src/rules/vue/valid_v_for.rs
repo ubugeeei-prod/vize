@@ -28,11 +28,11 @@ use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::visitor::{has_free_reference, has_free_reference_retained, parse_v_for_variables};
 use oxc_ast::ast::BindingPattern;
 use oxc_span::GetSpan;
-use vize_croquis::drawer::retain_v_for_binding_parameters;
-use vize_l0::{Allocator, CompactString, ensure_sufficient_stack};
-use vize_relief::{
+use vize_ast::{
     DirectiveNode, ElementNode, ExpressionNode, JsExpression, PropNode, TemplateChildNode,
 };
+use vize_semantic::drawer::retain_v_for_binding_parameters;
+use vize_shared_lib::{Allocator, CompactString, ensure_sufficient_stack};
 
 use super::require_v_for_key::relief_element_is_custom_component;
 
@@ -325,7 +325,7 @@ fn bound_key_directive<'a>(element: &'a ElementNode<'a>) -> Option<&'a Directive
 }
 
 fn expression_references_any(
-    expression: &vize_relief::SimpleExpressionNode<'_>,
+    expression: &vize_ast::SimpleExpressionNode<'_>,
     names: &[CompactString],
 ) -> bool {
     has_free_reference(expression, |reference| {

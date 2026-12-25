@@ -7,8 +7,8 @@
 use crate::context::LintContext;
 use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::config::BlockLangOptions;
-use vize_l0::{String, cstr};
+use vize_shared_lib::config::BlockLangOptions;
+use vize_shared_lib::{String, cstr};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/block-lang",
@@ -83,10 +83,12 @@ impl BlockLang {
     }
 }
 
-fn normalize(tag: &str, block: &vize_l0::config::BlockLangBlock) -> Policy {
+fn normalize(tag: &str, block: &vize_shared_lib::config::BlockLangBlock) -> Policy {
     let mut langs = match &block.lang {
-        Some(vize_l0::config::BlockLangNames::One(lang)) => vec![String::from(lang.as_str())],
-        Some(vize_l0::config::BlockLangNames::Many(langs)) => langs
+        Some(vize_shared_lib::config::BlockLangNames::One(lang)) => {
+            vec![String::from(lang.as_str())]
+        }
+        Some(vize_shared_lib::config::BlockLangNames::Many(langs)) => langs
             .iter()
             .map(|lang| String::from(lang.as_str()))
             .collect(),

@@ -1,7 +1,7 @@
 #![expect(clippy::disallowed_macros, reason = "fixtures use std strings")]
 use std::path::Path;
 
-use vize_canon::virtual_ts::VirtualTsOptions;
+use vize_typechecker::virtual_ts::VirtualTsOptions;
 
 use super::super::detect_nuxt_auto_imports;
 use super::super::generated_dir::resolve_nuxt_generated_dir;

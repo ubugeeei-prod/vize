@@ -4,7 +4,7 @@
 use super::binding::{MarkupBinding, MarkupBindingInner, MarkupBindingKind};
 use super::element::{MarkupElement, MarkupElementInner};
 use super::l2::binding::kind_of_directive;
-use vize_relief::ExpressionNode;
+use vize_ast::ExpressionNode;
 
 impl<'a> MarkupElement<'a> {
     /// Check whether this element is an unqualified tag with an exact name.

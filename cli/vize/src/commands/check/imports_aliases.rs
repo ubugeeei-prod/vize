@@ -2,7 +2,7 @@ use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-use vize_l0::{FxHashSet, String};
+use vize_shared_lib::{FxHashSet, String};
 
 use super::imports::ImportFileOptions;
 use super::path_cache::CanonicalPathCache;
@@ -52,7 +52,7 @@ impl PathAliasResolver {
         let unset = Self::default();
         let aliases = aliases.unwrap_or(&unset);
         let mut hasher = std::hash::DefaultHasher::new();
-        vize_canon::PackageResolutionContext::settings_identity(
+        vize_typechecker::PackageResolutionContext::settings_identity(
             aliases.module_resolution.as_deref(),
             aliases.module.as_deref(),
             aliases.custom_conditions.iter().cloned(),
@@ -140,10 +140,10 @@ impl PathAliasResolver {
 
     pub(super) fn package_resolution_context(
         &self,
-        resolver: &mut vize_canon::PackageRouteResolver,
+        resolver: &mut vize_typechecker::PackageRouteResolver,
         importer: &Path,
-        occurrence_mode: vize_canon::PackageResolutionMode,
-    ) -> (vize_canon::PackageResolutionContext, Vec<PathBuf>) {
+        occurrence_mode: vize_typechecker::PackageResolutionMode,
+    ) -> (vize_typechecker::PackageResolutionContext, Vec<PathBuf>) {
         resolver.resolution_context(
             importer,
             occurrence_mode,
@@ -155,10 +155,10 @@ impl PathAliasResolver {
 
     pub(super) fn package_resolution_context_concurrent(
         &self,
-        resolver: &vize_canon::PackageRouteResolver,
+        resolver: &vize_typechecker::PackageRouteResolver,
         importer: &Path,
-        occurrence_mode: vize_canon::PackageResolutionMode,
-    ) -> (vize_canon::PackageResolutionContext, Vec<PathBuf>) {
+        occurrence_mode: vize_typechecker::PackageResolutionMode,
+    ) -> (vize_typechecker::PackageResolutionContext, Vec<PathBuf>) {
         resolver.resolution_context_concurrent(
             importer,
             occurrence_mode,
@@ -320,7 +320,7 @@ pub(in crate::commands) fn mapper_override_candidates(
             }
             for alias in &resolver.aliases {
                 let pattern = if alias.has_wildcard {
-                    vize_l0::cstr!("{}*{}", alias.prefix, alias.suffix)
+                    vize_shared_lib::cstr!("{}*{}", alias.prefix, alias.suffix)
                 } else {
                     alias.prefix.clone()
                 };

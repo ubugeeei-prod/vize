@@ -5,7 +5,7 @@ interpreter = "bash"
 commands {
   module.strictMode
   #"""
-  planner=(node tools/ci/commands/github/app-e2e-plan.ts --profile "$PLAN_PROFILE" --suite "$PLAN_SUITE" --shard "$PLAN_SHARD")
+  planner=(node .x/ci/commands/github/app-e2e-plan.ts --profile "$PLAN_PROFILE" --suite "$PLAN_SUITE" --shard "$PLAN_SHARD")
   test "$("${planner[@]}" --field task)" = "$PLANNED_TASK"
   test "$("${planner[@]}" --field timeout)" = "$PLANNED_TIMEOUT"
   test "$("${planner[@]}" --field needs-playwright)" = "$PLANNED_BROWSER"
@@ -18,6 +18,6 @@ commands {
     exit 1
   fi
   fixtures_csv="$(IFS=,; printf '%s' "${fixture_paths[*]}")"
-  node tools/support/compat/fixtures/fixture-fetch.ts fetch --recursive --jobs 4 --fixtures "$fixtures_csv"
+  node .x/support/compat/fixtures/fixture-fetch.ts fetch --recursive --jobs 4 --fixtures "$fixtures_csv"
   """#
 }

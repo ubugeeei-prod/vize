@@ -9,7 +9,7 @@
 //! placeholder), with each symbol's range covering that component's JSX render
 //! root in the original source.
 //!
-//! Symbols are derived from the same [`vize_atelier_jsx::lower_source`] pass the
+//! Symbols are derived from the same [`vize_compiler_jsx::lower_source`] pass the
 //! diagnostics + virtual-TS paths use, so the names and ranges line up exactly
 //! with what the type-aware features see. This is a structural (parse-based)
 //! provider, like the SFC handler — it needs no Corsa bridge and is therefore
@@ -25,8 +25,8 @@
 )]
 
 use tower_lsp::lsp_types::{DocumentSymbol, Position, Range, SymbolKind, Url};
-use vize_atelier_jsx::{JsxLang, lower_source};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxLang, lower_source};
+use vize_shared_lib::Allocator;
 
 use crate::ide::offset_to_position;
 

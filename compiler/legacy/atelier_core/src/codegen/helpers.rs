@@ -6,7 +6,7 @@ mod escape_gate;
 pub use self::constant_expression::is_constant_simple_expression;
 use self::escape_gate::byte_may_need_js_escaping;
 use crate::RuntimeHelper;
-use vize_l0::{ToCompactString, general::quoted_name, js_string::push_js_string_literal};
+use vize_shared_lib::{ToCompactString, general::quoted_name, js_string::push_js_string_literal};
 
 pub(super) use quoted_name::{KeySpelling, key_spelling};
 
@@ -282,7 +282,7 @@ define_helper_aliases! {
 }
 
 // Re-export from L0 for convenience.
-pub use vize_l0::{String, camelize};
+pub use vize_shared_lib::{String, camelize};
 
 /// Check if a component is a Vue built-in that should be imported directly.
 /// Handles both PascalCase and kebab-case tag names.
@@ -306,9 +306,9 @@ mod escape_tests {
     /// Reference implementation of the JS-string escape that always runs the
     /// full char-by-char pass (no fast path). `escape_js_string`'s fast path
     /// must reproduce this exactly for every input.
-    fn reference_escape(s: &str) -> vize_l0::String {
+    fn reference_escape(s: &str) -> vize_shared_lib::String {
         let decoded = decode_html_entities(s);
-        let mut out = vize_l0::String::default();
+        let mut out = vize_shared_lib::String::default();
         for c in decoded.chars() {
             match c {
                 '\\' => out.push_str("\\\\"),

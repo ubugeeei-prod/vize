@@ -1,6 +1,6 @@
 use crate::virtual_ts::VirtualTsOptions;
 use vize_carton::{FxHashSet, String};
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 fn emit(
     script: &str,
@@ -9,10 +9,10 @@ fn emit(
     options: VirtualTsOptions,
 ) -> (Vec<(u32, [String; 3])>, String) {
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse_with_options(
+    let (root, errors) = vize_parser::parse_with_options(
         &allocator,
         template,
-        vize_relief::options::ParserOptions {
+        vize_ast::options::ParserOptions {
             is_native_tag: Some(vize_carton::is_native_tag),
             ..Default::default()
         },

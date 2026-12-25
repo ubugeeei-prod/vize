@@ -1,6 +1,6 @@
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l2::expr::ExprRef;
-use vize_l2::op::OnOp;
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::OnOp;
 
 use super::super::{EmitCx, options::BindingKind};
 

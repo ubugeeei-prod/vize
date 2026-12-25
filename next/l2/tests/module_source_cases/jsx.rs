@@ -1,12 +1,12 @@
 //! JSX profiles borrow the original completed File, never an inferred reparse.
 
 use oxc_ast::ast::{Expression, Statement};
-use vize_l0::{Allocator, SourceBlock, SourceRoot, Span};
-use vize_l1::embed::syntax::{EmbedSyntax, ProgramOptions, parse_program_once};
-use vize_l1::embed::{EmbedSource, Lang, SourceError};
-use vize_l2::file::Namespace;
-use vize_l2::lang::js::{L2IrProducer, ModuleSourceKind, ProgramInput, ProgramScope};
-use vize_l2::query::Model;
+use vize_ir_l1::embed::syntax::{EmbedSyntax, ProgramOptions, parse_program_once};
+use vize_ir_l1::embed::{EmbedSource, Lang, SourceError};
+use vize_ir_l2::file::Namespace;
+use vize_ir_l2::lang::js::{L2IrProducer, ModuleSourceKind, ProgramInput, ProgramScope};
+use vize_ir_l2::query::Model;
+use vize_shared_lib::{Allocator, SourceBlock, SourceRoot, Span};
 
 fn syntax<'a>(
     arena: &'a Allocator,

@@ -1,20 +1,20 @@
 //! Compare original component prop spellings, values, positions and usage order.
 use super::{component_projection::draw, observe};
-use vize_l0::{Allocator, Span};
-use vize_l1_to_l2::native_file::SetupComponentImports;
-use vize_l2::query::ComponentPropIssue;
+use vize_ir_l1_to_l2::native_file::SetupComponentImports;
+use vize_ir_l2::query::ComponentPropIssue;
+use vize_shared_lib::{Allocator, Span};
 
 pub(super) fn compare(
     imports: &SetupComponentImports<'_, '_>,
 ) -> Result<(usize, usize, usize), ComponentPropIssue> {
     let text = imports.source();
     let (original, start, _) = draw(text);
-    let mut usage = vize_croquis::facts::component_usage_slice(&original).iter();
+    let mut usage = vize_semantic::facts::component_usage_slice(&original).iter();
     let (mut sites, mut attrs, mut bound) = (0, 0, 0);
     imports.try_for_each_in_postorder(|site| {
         if let Some(block) = site.nonexporting_setup() {
             let span = block.span();
-            let descriptor = vize_atelier_sfc::parse_sfc(text, Default::default()).unwrap();
+            let descriptor = vize_compiler_sfc::parse_sfc(text, Default::default()).unwrap();
             let setup = descriptor.script_setup.unwrap();
             assert_eq!(
                 (span.start as usize, span.end as usize),
@@ -96,7 +96,7 @@ fn original_binding_values_keep_the_spelling_at_the_reported_operand() {
         let observed = observe(&arena, &source);
         assert!(matches!(
             observed.setup_component_imports(),
-            Err(vize_l1_to_l2::native_file::ComponentImportRefusal::SourceAssembly)
+            Err(vize_ir_l1_to_l2::native_file::ComponentImportRefusal::SourceAssembly)
         ));
         let [hole] = observed.template().unwrap().holes() else {
             panic!("expected one unsupported shorthand")

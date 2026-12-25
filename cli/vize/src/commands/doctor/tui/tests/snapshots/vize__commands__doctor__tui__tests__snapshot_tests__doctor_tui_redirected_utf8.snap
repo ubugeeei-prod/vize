@@ -1,5 +1,5 @@
 ---
-source: crates/vize/src/commands/doctor/tui/tests/snapshot_tests.rs
+source: cli/vize/src/commands/doctor/tui/tests/snapshot_tests.rs
 assertion_line: 143
 expression: screen
 ---

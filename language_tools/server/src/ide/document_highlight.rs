@@ -92,7 +92,7 @@ impl DocumentHighlightService {
 fn identifier_highlights(
     content: &str,
     packet: &crate::virtual_code::PhysicalOccurrences,
-    binding: vize_croquis::binding_occurrences::BindingIdentity,
+    binding: vize_semantic::binding_occurrences::BindingIdentity,
 ) -> Vec<DocumentHighlight> {
     let mut spans = vec![(
         binding.start as usize,

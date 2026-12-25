@@ -214,8 +214,8 @@ pub(crate) fn js_string_to_number(value: &str) -> f64 {
 }
 
 /// `makeKebabCase`.
-pub(crate) fn kebab_case(value: &str) -> vize_l0::String {
-    let mut out = vize_l0::String::with_capacity(value.len() + 2);
+pub(crate) fn kebab_case(value: &str) -> vize_shared_lib::String {
+    let mut out = vize_shared_lib::String::with_capacity(value.len() + 2);
     let mut previous_is_word = false;
     for character in value.chars() {
         let character = if character == '_' { '-' } else { character };
@@ -234,7 +234,7 @@ pub(crate) fn kebab_case(value: &str) -> vize_l0::String {
 }
 
 /// `getElementType`: a string `is` value or the authored tag, kebab-cased.
-pub(crate) fn element_type(element: &MarkupElement<'_>) -> vize_l0::String {
+pub(crate) fn element_type(element: &MarkupElement<'_>) -> vize_shared_lib::String {
     match string_attribute(element, "is").filter(|value| !value.is_empty()) {
         Some(is) => kebab_case(is),
         None => kebab_case(element.tag()),

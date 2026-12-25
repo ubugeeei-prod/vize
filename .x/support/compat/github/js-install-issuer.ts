@@ -2,8 +2,8 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 try {
-  await import(pathToFileURL(process.cwd() + "/npm/builder/shared/mapped-module.ts").href);
-  const require = createRequire(pathToFileURL(process.cwd() + "/npm/builder/shared/package.json"));
+  await import(pathToFileURL(process.cwd() + "/builders/shared/mapped-module.ts").href);
+  const require = createRequire(pathToFileURL(process.cwd() + "/builders/shared/package.json"));
   const filename = require.resolve("webpack-sources/package.json");
   console.log(
     JSON.stringify({ filename, version: JSON.parse(readFileSync(filename, "utf8")).version }),

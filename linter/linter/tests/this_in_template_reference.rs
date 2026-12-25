@@ -1,8 +1,8 @@
 //! Original Matrix sources and independently executed ESLint token references.
 
 use serde::Deserialize;
-use vize_l0::String;
-use vize_patina::{HelpLevel, LintPreset, Linter, Locale, Severity};
+use vize_linter::{HelpLevel, LintPreset, Linter, Locale, Severity};
+use vize_shared_lib::String;
 
 #[derive(Debug, Deserialize, PartialEq)]
 struct Range {

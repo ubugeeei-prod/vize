@@ -3,12 +3,12 @@
 
 use serde_json::{Value, json};
 use vize_atelier_core::CodegenOptions;
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode,
     TemplateCompileOptions, compile_sfc_for_adapter, parse_sfc,
 };
-use vize_atelier_ssr::differential::{record_lanes, with_legacy_lane};
-use vize_l0::cstr;
+use vize_compiler_ssr::differential::{record_lanes, with_legacy_lane};
+use vize_shared_lib::cstr;
 
 macro_rules! source {
     ($name:literal) => {

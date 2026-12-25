@@ -1,18 +1,18 @@
 //! Exact whole refusals retain real lower observations and no partial Doc.
 
 use super::*;
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     ExpressionRefusal, NativeVue2SfcRefusal as Refusal, Vue2TextDocumentRefusal,
 };
-use vize_l0::{
-    Span,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::vue::DescriptorIssueCode as Code,
     embed::syntax::EmbedHole,
     framework::vue::version::v2::{surface::TextRefusal, text::TextBoundaryKind},
     markup::SurfaceParseOptions,
+};
+use vize_shared_lib::{
+    Span,
+    config::{VueDialect, VueVersion},
 };
 
 pub(super) fn span(source: &str, raw: &str) -> Span {
@@ -53,14 +53,14 @@ fn dedicated_native_options_preserve_every_historical_profile_refusal() {
     }
     for (options, code) in [
         (
-            vize_l1::container::vue::DescriptorOptions {
+            vize_ir_l1::container::vue::DescriptorOptions {
                 dialect: VueDialect::PetiteVue,
                 ..NativeVue2SfcOptions::default().descriptor
             },
             Code::UnsupportedDialect,
         ),
         (
-            vize_l1::container::vue::DescriptorOptions {
+            vize_ir_l1::container::vue::DescriptorOptions {
                 template: SurfaceParseOptions {
                     experimental_in_tag_comments: true,
                     ..SurfaceParseOptions::default()

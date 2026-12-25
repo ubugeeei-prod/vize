@@ -79,9 +79,9 @@ After actual official R success and signed main integration M, retain the origin
 carrier receipt in an ordinary reviewed PR. From a checkout retaining that policy:
 
 ```sh
-node tools/support/release/corsa_bootstrap/main.ts --prepare-checkpoint \
+node .x/support/release/corsa_bootstrap/main.ts --prepare-checkpoint \
   /absolute/path/to/actual-carrier-receipt.json ACTUAL_M ACTUAL_R \
-  tools/support/release/corsa_bootstrap/completed.json
+  .x/support/release/corsa_bootstrap/completed.json
 ```
 
 This command authenticates the real carrier and official R, signed M, entire H/M

@@ -1,6 +1,6 @@
 use std::fs;
 use std::path::{Path, PathBuf};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 const MUSEA_VITE_PLUGIN: &str = "@vizejs/vite-plugin-musea";
 const VITE_CONFIG_FILES: &[&str] = &[

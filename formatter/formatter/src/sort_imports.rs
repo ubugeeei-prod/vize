@@ -2,7 +2,7 @@
 use crate::FormatError;
 pub use oxc_formatter::SortImportsOptions as ImportSortOptions;
 use oxc_formatter::{CustomGroupDefinition, GroupEntry, ImportModifier, ImportSelector};
-use vize_l0::{
+use vize_shared_lib::{
     ToCompactString,
     config::{ImportSortGroup, SortImportsSetting},
 };

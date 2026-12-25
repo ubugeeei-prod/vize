@@ -6,8 +6,8 @@
     "inputOrigin": "Authored source and formatter config exactly retain the original formatter-bind-style-policy-6098 inputs; no old fixture is modified.",
     "contractOrigin": "New exact warning-capture input for the existing Rust full3WARN/null/read-only test. These responses are not an independent old formatter golden.",
     "witness": {
-      "path": "crates/vize_maestro/src/server/handlers/tests/formatting/bind_style_policy.rs",
-      "sha256": "cb517d5e48aa24619c846b66eaf6e203c3f4d83def2f8d12f5e2b8f4e28d068d"
+      "path": "language_tools/server/src/server/handlers/tests/formatting/bind_style_policy.rs",
+      "sha256": "212c513c408d0fdaa09f8a02b3330665b013f557ff951455f572e54b036aaf94"
     }
   },
   "documentVersion": 1,

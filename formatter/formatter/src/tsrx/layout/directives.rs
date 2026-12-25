@@ -2,8 +2,8 @@
 
 use oxc_ast::ast::Expression;
 use oxc_span::{GetSpan, SourceType, Span as OxcSpan};
-use vize_l0::{Span, String, ToCompactString};
-use vize_l1::markup::tsrx::{Block, Catch, For, If, Node, Switch, TagName, Try};
+use vize_ir_l1::markup::tsrx::{Block, Catch, For, If, Node, Switch, TagName, Try};
+use vize_shared_lib::{Span, String, ToCompactString};
 
 use crate::{FormatError, format_script_with_source_type, script};
 
@@ -122,7 +122,7 @@ impl MarkupFormatter<'_, '_> {
         depth: usize,
     ) -> Result<String, FormatError> {
         let mut output =
-            vize_l0::cstr!("@switch ({}) {{", self.expression(&directive.discriminant)?);
+            vize_shared_lib::cstr!("@switch ({}) {{", self.expression(&directive.discriminant)?);
         for case in &directive.cases {
             self.newline(&mut output);
             self.indent(&mut output, depth + 1);
@@ -167,7 +167,7 @@ impl MarkupFormatter<'_, '_> {
             || Ok(String::default()),
             |params| {
                 let authored = self.slice_oxc(params.span)?.trim();
-                let wrapped = vize_l0::cstr!("function __vize{authored} {{}}");
+                let wrapped = vize_shared_lib::cstr!("function __vize{authored} {{}}");
                 let formatted = format_script_with_source_type(
                     wrapped.as_str(),
                     self.options,
@@ -187,7 +187,7 @@ impl MarkupFormatter<'_, '_> {
 
     fn for_left(&self, span: OxcSpan) -> Result<String, FormatError> {
         let source = self.slice(Span::new(span.start, span.end))?.trim();
-        let wrapped = vize_l0::cstr!("for ({source} of __vize_value) {{}}");
+        let wrapped = vize_shared_lib::cstr!("for ({source} of __vize_value) {{}}");
         let formatted = format_script_with_source_type(
             wrapped.as_str(),
             self.options,
@@ -202,7 +202,7 @@ impl MarkupFormatter<'_, '_> {
             .map(|(binding, _)| binding)
             .map(ToCompactString::to_compact_string)
             .ok_or_else(|| {
-                FormatError::ScriptFormatError(vize_l0::cstr!(
+                FormatError::ScriptFormatError(vize_shared_lib::cstr!(
                     "could not isolate formatted TSRX @for binding: {formatted}"
                 ))
             })
@@ -212,7 +212,7 @@ impl MarkupFormatter<'_, '_> {
         let span = expression.span();
         let source = self.embedded_source(span.start as usize, span.end as usize)?;
         script::format_tsx_expression(source.trim(), self.options).ok_or_else(|| {
-            FormatError::ScriptFormatError(vize_l0::cstr!(
+            FormatError::ScriptFormatError(vize_shared_lib::cstr!(
                 "could not format embedded TSRX expression: {source}"
             ))
         })
@@ -251,9 +251,10 @@ impl MarkupFormatter<'_, '_> {
     pub(super) fn tag_name(&self, name: &TagName<'_>) -> Result<String, FormatError> {
         match name {
             TagName::Static(span) => Ok(String::from(self.slice(*span)?)),
-            TagName::Dynamic { expression, .. } => {
-                Ok(vize_l0::cstr!("{{{}}}", self.expression(expression)?))
-            }
+            TagName::Dynamic { expression, .. } => Ok(vize_shared_lib::cstr!(
+                "{{{}}}",
+                self.expression(expression)?
+            )),
         }
     }
 

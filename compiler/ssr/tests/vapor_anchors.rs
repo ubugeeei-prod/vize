@@ -5,8 +5,8 @@
 //! are the only difference a reader sees between the paired snapshots.
 #![expect(clippy::panic, reason = "tests assert by panicking")]
 
-use vize_atelier_ssr::{SsrCompilerOptions, compile_ssr_with_options};
-use vize_l0::{Allocator, String};
+use vize_compiler_ssr::{SsrCompilerOptions, compile_ssr_with_options};
+use vize_shared_lib::{Allocator, String};
 
 fn compile(source: &str, vapor: bool) -> String {
     let allocator = Allocator::new();

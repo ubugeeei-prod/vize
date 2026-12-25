@@ -39,7 +39,7 @@ use oxc_ast_visit::{
 };
 use oxc_span::Span;
 use oxc_syntax::scope::ScopeFlags;
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/no-computed-properties-in-data",

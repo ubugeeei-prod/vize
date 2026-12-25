@@ -8,10 +8,10 @@ import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { aggregateNeedsResults } from "../../tools/support/compat/github/require-needs-success.ts";
-import { requireRustTier } from "../../tools/support/compat/github/require-rust-tier.ts";
-import { canonicalSourceReport } from "../../tools/support/compat/github/canonical-corpus-selection.mjs";
-import { rustDifferentialLanes } from "../../tools/support/compat/github/rust-differential-lanes.ts";
+import { aggregateNeedsResults } from "../../.x/support/compat/github/require-needs-success.ts";
+import { requireRustTier } from "../../.x/support/compat/github/require-rust-tier.ts";
+import { canonicalSourceReport } from "../../.x/support/compat/github/canonical-corpus-selection.mjs";
+import { rustDifferentialLanes } from "../../.x/support/compat/github/rust-differential-lanes.ts";
 import { checkWorkflowJobSources, readRepoFile } from "./support/github-workflows.ts";
 import { requiredUiConformance } from "./support/ui-conformance-contract.ts";
 type Step = {
@@ -67,18 +67,18 @@ const lanes = [
   "pr-playground-test",
 ];
 const tailCommands = [
-  "cargo test -p vize_l1 --features legacy-differential --test surface_corpus -- --nocapture",
-  "cargo test -p vize_l1_to_l2 --features legacy-differential --test davinci_lowering_corpus -- --nocapture",
-  "cargo test -p vize_l1_to_l2 --features legacy-differential --test davinci_dom_corpus -- --nocapture",
-  "cargo test -p vize_l1_to_l2 --features legacy-differential --test davinci_remarks_corpus -- --nocapture",
-  "cargo test -p vize_l1_to_l2 --features legacy-differential --test davinci_pug_corpus -- --nocapture",
-  "cargo test -p vize_atelier_sfc --features legacy-dom-differential --test davinci_production_reach -- --nocapture",
-  'VIZE_DAVINCI_DIFFERENTIAL_CORPUS="$PWD" cargo test -p vize_atelier_ssr --features legacy-differential --test davinci_ssr_corpus -- --nocapture',
-  "cargo test -p vize_atelier_jsx --features legacy-differential --lib vdom::l2_differential::l2_vdom_admitted_cases_match_relief_codegen -- --exact",
+  "cargo test -p vize_ir_l1 --features legacy-differential --test surface_corpus -- --nocapture",
+  "cargo test -p vize_ir_l1_to_l2 --features legacy-differential --test davinci_lowering_corpus -- --nocapture",
+  "cargo test -p vize_ir_l1_to_l2 --features legacy-differential --test davinci_dom_corpus -- --nocapture",
+  "cargo test -p vize_ir_l1_to_l2 --features legacy-differential --test davinci_remarks_corpus -- --nocapture",
+  "cargo test -p vize_ir_l1_to_l2 --features legacy-differential --test davinci_pug_corpus -- --nocapture",
+  "cargo test -p vize_compiler_sfc --features legacy-dom-differential --test davinci_production_reach -- --nocapture",
+  'VIZE_DAVINCI_DIFFERENTIAL_CORPUS="$PWD" cargo test -p vize_compiler_ssr --features legacy-differential --test davinci_ssr_corpus -- --nocapture',
+  "cargo test -p vize_compiler_jsx --features legacy-differential --lib vdom::l2_differential::l2_vdom_admitted_cases_match_relief_codegen -- --exact",
   "cargo test -p vize --features legacy --test integration -- check_nuxt_tsconfig_isolation_cli::",
   "cargo test -p vize_atelier_core --features legacy --test davinci_l2_transform_vue2",
-  "cargo test -p vize_vitrine --no-default-features --features wasm",
-  'VIZE_DAVINCI_DIFFERENTIAL_CORPUS="$PWD" cargo test -p vize_patina --features legacy-differential --test davinci_markup_differential -- --nocapture',
+  "cargo test -p vize_ffi --no-default-features --features wasm",
+  'VIZE_DAVINCI_DIFFERENTIAL_CORPUS="$PWD" cargo test -p vize_linter --features legacy-differential --test davinci_markup_differential -- --nocapture',
 ];
 const jsHistoryPath = "./.github/actions/test-js-packages-with-history";
 const jsHistory = parse(readRepoFile(jsHistoryPath, "action.yml")) as {
@@ -92,7 +92,7 @@ const commands = (job: Job) =>
 test("queue scope reaches the planner and every selected source lane remains required", () => {
   assert.equal(
     source.jobs["pr-source-plan"].steps?.find((step) => step.name === "Plan source checks")?.run,
-    'node tools/support/compat/github/plan-pr-checks.ts "$BASE_SHA" "$GITHUB_SHA" "$GITHUB_EVENT_NAME"',
+    'node .x/support/compat/github/plan-pr-checks.ts "$BASE_SHA" "$GITHUB_SHA" "$GITHUB_EVENT_NAME"',
   );
   for (const job of [
     ...lanes.slice(0, 2),
@@ -123,7 +123,7 @@ test("queue scope reaches the planner and every selected source lane remains req
   assert.equal(source.jobs["pr-js-packages"].uses, "./.github/workflows/pr-js-checks.yml");
   const jsCommands = Object.values(jsChecks.jobs).map(commands).join("\n");
   assert.match(jsCommands, /vp run --workspace-root "test:js:\$VIZE_JS_PACKAGE_GROUP"/);
-  assert.match(jsCommands, /node npm\/linter\/oxlint\/scripts\/check-project-transport\.mjs/);
+  assert.match(jsCommands, /node linter\/adapters\/oxlint\/scripts\/check-project-transport\.mjs/);
   requiredUiConformance(jsChecks.jobs["pr-js-package-conformance"]);
   assert.equal(jsHistory.runs.using, "composite");
   const fullPackageTest = jsHistory.runs.steps.find((step) => step.name === "Test JS packages");
@@ -135,7 +135,7 @@ test("queue scope reaches the planner and every selected source lane remains req
   assert.deepEqual(check.jobs["test-js-packages"].needs, producers);
   assert.equal(
     check.jobs["test-js-packages"].steps?.at(-1)?.run,
-    "node tools/support/compat/github/require-needs-success.ts --full-js-packages",
+    "node .x/support/compat/github/require-needs-success.ts --full-js-packages",
   );
   for (const [id, partition] of [
     ["full-js-package-tests", "${{ matrix.group }}"],
@@ -209,7 +209,7 @@ test("queue Rust keeps affected doctests beside archive builds and the different
   assert.equal(selected?.if, "${{ matrix.lane != 'navigation' && matrix.lane != 'none' }}");
   assert.equal(
     selected?.run,
-    'node tools/support/compat/github/rust-differential-lanes.ts "$DIFFERENTIAL_LANE" "$RUNNER_TEMP/rust-plan.json"',
+    'node .x/support/compat/github/rust-differential-lanes.ts "$DIFFERENTIAL_LANE" "$RUNNER_TEMP/rust-plan.json"',
   );
   assert.notEqual(selected?.["continue-on-error"], true);
   assert.equal(rust.jobs["merge-rust-differential"].needs, undefined);
@@ -229,11 +229,11 @@ test("queue Rust keeps affected doctests beside archive builds and the different
   const workspaceStep = recipe.runs.steps.find((step) => step.name === "Test Rust workspace");
   assert.ok(workspaceStep);
   assert.equal(workspaceStep.if, "${{ inputs.workspace-already-tested != 'true' }}");
-  assert.equal(workspaceStep.run, "node tools/support/compat/github/run-rust-workspace-tests.ts");
+  assert.equal(workspaceStep.run, "node .x/support/compat/github/run-rust-workspace-tests.ts");
   const hydration = recipe.runs.steps[0];
   assert.equal(
     hydration.run,
-    "node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus",
+    "node .x/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus",
   );
   assert.equal(hydration.if, undefined);
   assert.notEqual(hydration["continue-on-error"], true);
@@ -327,7 +327,7 @@ test("full qualification invokes the same feature runner once with mandatory run
     step.run?.includes("rust-differential-lanes.ts"),
   );
   assert.equal(shared.length, 1);
-  assert.equal(shared[0].run, "node tools/support/compat/github/rust-differential-lanes.ts --all");
+  assert.equal(shared[0].run, "node .x/support/compat/github/rust-differential-lanes.ts --all");
   assert.equal(shared[0].env?.VIZE_TEST_REQUIRE_TSGO, "1");
   assert.equal(shared[0].if, undefined);
   assert.notEqual(shared[0]["continue-on-error"], true);

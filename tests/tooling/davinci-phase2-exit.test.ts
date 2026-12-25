@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { rustRoots } from "../../tools/support/repository-layout.ts";
+import { rustRoots } from "../../.x/support/repository-layout.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -35,8 +35,8 @@ function walkFiles(root: string): string[] {
 }
 
 test("Phase 2 exit gate is fully evaluated and keeps the allocation miss visible", () => {
-  const phase = readRepoFile("docs/davinci", "plan", "phase-2.md");
-  const record = readRepoFile("docs/davinci", "plan", "phase-2-records", "p2-20.md");
+  const phase = readRepoFile("docs/next", "plan", "phase-2.md");
+  const record = readRepoFile("docs/next", "plan", "phase-2-records", "p2-20.md");
   const gate = sectionBetween(
     phase,
     /^## Exit gate \(machine-checkable\)/mu,
@@ -74,7 +74,7 @@ test("Phase 2 old-path flags are absent from live source roots", () => {
     new RegExp(String.raw`\bDomLaneSelection\b`, "u"),
     new RegExp(String.raw`\bskipped_legacy_flag\b`, "u"),
   ];
-  const roots = [...rustRoots, "tools", ".github"].map((root) => path.join(repoRoot, root));
+  const roots = [...rustRoots, ".x", ".github"].map((root) => path.join(repoRoot, root));
   const matches: string[] = [];
 
   for (const file of roots.flatMap(walkFiles)) {
@@ -90,7 +90,7 @@ test("Phase 2 old-path flags are absent from live source roots", () => {
 });
 
 test("Phase 2 corpus expansion audit records a full hydrated scope proof", () => {
-  const coverage = readRepoFile("docs/davinci", "plan", "corpus-coverage.md");
+  const coverage = readRepoFile("docs/next", "plan", "corpus-coverage.md");
   assert.match(coverage, /Hydrated: 142 of 142 manifest projects/);
   assert.match(coverage, /\| \*\*total sites\*\*[^|\n]*(?:\|[^|\n]*){5}\|\s+0 \|/);
   assert.match(coverage, /All manifest projects were hydrated for this run/);

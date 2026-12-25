@@ -1,7 +1,7 @@
 //! Scoped context semantics from the real complete retained-AST resolver.
 
 use super::DomExpressionAnalysis;
-use vize_l2::{
+use vize_ir_l2::{
     expr::JsExpr,
     resolution::{BindingId, ResolutionTable},
 };

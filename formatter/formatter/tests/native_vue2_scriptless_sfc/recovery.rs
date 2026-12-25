@@ -2,7 +2,7 @@
 
 use super::refusals::refused;
 use super::*;
-use vize_glyph::native_doc::NativeVue2SfcRefusal as Refusal;
+use vize_formatter::native_doc::NativeVue2SfcRefusal as Refusal;
 
 #[test]
 fn static_only_recovery_and_original_missing_closes_do_not_escape_global_or_cursor_guards() {
@@ -27,7 +27,7 @@ fn static_only_recovery_and_original_missing_closes_do_not_escape_global_or_curs
     assert!(owner.descriptor().component().unwrap().errors().is_empty());
     refused(
         &owner,
-        Refusal::Template(vize_glyph::native_doc::TemplateRefusal::Recovered {
+        Refusal::Template(vize_formatter::native_doc::TemplateRefusal::Recovered {
             offset: "<a><span>plain</span>".len(),
         }),
     );

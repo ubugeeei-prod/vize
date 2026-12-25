@@ -25,7 +25,7 @@ fn newly_introduced_malformed_inherited_bases_recover_without_config_edit() {
             let sibling = state.document_project_state(&b).unwrap();
             assert_eq!(
                 before.type_checker_vue_version(),
-                vize_l0::config::VueVersion::V2_7
+                vize_shared_lib::config::VueVersion::V2_7
             );
             if malformed {
                 std::fs::write(&target, "{").unwrap();
@@ -58,7 +58,7 @@ fn newly_introduced_malformed_inherited_bases_recover_without_config_edit() {
             assert!(!Arc::ptr_eq(&before, &current));
             assert_eq!(
                 current.type_checker_vue_version(),
-                vize_l0::config::VueVersion::V3
+                vize_shared_lib::config::VueVersion::V3
             );
             assert!(Arc::ptr_eq(
                 &sibling,

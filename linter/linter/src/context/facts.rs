@@ -1,7 +1,7 @@
 //! Per-artifact fact manager and analysis visibility.
 
 use super::LintContext;
-use vize_croquis::{
+use vize_semantic::{
     Croquis,
     facts::{AnalysisConsumer, AnalysisView},
 };
@@ -11,7 +11,7 @@ impl<'a> LintContext<'a> {
     #[inline]
     pub(crate) fn set_custom_elements(
         &mut self,
-        matcher: &'a vize_relief::options::CustomElementMatcher,
+        matcher: &'a vize_ast::options::CustomElementMatcher,
     ) {
         self.custom_elements = Some(matcher);
     }
@@ -27,7 +27,7 @@ impl<'a> LintContext<'a> {
     #[inline]
     pub fn set_analysis(&mut self, analysis: &'a Croquis) {
         self.analysis = Some(analysis);
-        self.facts = Some(vize_croquis::facts::CroquisFacts::new(analysis));
+        self.facts = Some(vize_semantic::facts::CroquisFacts::new(analysis));
     }
 
     /// Exclude selected rules from seeing semantic analysis in this pass.

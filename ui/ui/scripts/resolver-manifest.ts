@@ -90,7 +90,7 @@ function collectExports(file: string, result: Map<string, ExportKind>): void {
   }
 }
 
-/** Build the manifest from `packageRoot` (the `npm/ui` directory). */
+/** Build the manifest from `packageRoot` (the `ui/ui` directory). */
 export function buildUiResolverManifest(packageRoot: string): UiResolverManifest {
   const owners = new Map<
     string,

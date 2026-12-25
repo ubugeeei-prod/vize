@@ -9,9 +9,9 @@ use vize_atelier_core::{
     codegen::{CodegenResult, generate},
     options::{CodegenMode, CodegenOptions, TransformOptions},
 };
-use vize_l0::Allocator;
-use vize_l0::pass::NoObserver;
-use vize_l4::targets::dom::artifact::{DomEmitMode, DomEmitOptions};
+use vize_compiler_emitter::targets::dom::artifact::{DomEmitMode, DomEmitOptions};
+use vize_shared_lib::Allocator;
+use vize_shared_lib::pass::NoObserver;
 
 #[derive(Debug, Clone, Copy, Default)]
 pub(crate) struct CompileOptions<'a> {
@@ -36,8 +36,8 @@ pub(crate) fn compile(
         return Err("transform input exceeds the source/plugin limit".into());
     }
     let allocator = Allocator::new();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, source);
-    let mut lowered = vize_l1_to_l2::lower(&allocator, &tree, &errors);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, source);
+    let mut lowered = vize_ir_l1_to_l2::lower(&allocator, &tree, &errors);
     if !lowered.diagnostics.is_empty() {
         return Err("transform requires a diagnostic-free L2 lowering".into());
     }
@@ -140,13 +140,16 @@ pub(crate) fn compile(
     // No analysis product exists before the hooks. Every pass observes the
     // edited native arena; stale hoist/slot/model products cannot survive.
     let profile = if options.hoist_static {
-        vize_l1_to_l2::pass::TransformProfile::DEFAULT
+        vize_ir_l1_to_l2::pass::TransformProfile::DEFAULT
     } else {
-        vize_l1_to_l2::pass::TransformProfile::DEFAULT.without_static_analysis()
+        vize_ir_l1_to_l2::pass::TransformProfile::DEFAULT.without_static_analysis()
     };
-    let facts =
-        vize_l1_to_l2::pass::run_dom_transform_with_profile(&mut lowered, &mut NoObserver, profile);
-    let emitted = vize_l4::targets::dom::artifact::emit_dom_with_options(
+    let facts = vize_ir_l1_to_l2::pass::run_dom_transform_with_profile(
+        &mut lowered,
+        &mut NoObserver,
+        profile,
+    );
+    let emitted = vize_compiler_emitter::targets::dom::artifact::emit_dom_with_options(
         &lowered,
         &facts,
         &DomEmitOptions {
@@ -201,7 +204,7 @@ fn mirror<'a>(
     children: &mut [TemplateChildNode<'a>],
     applied: &[edits::Applied],
 ) {
-    vize_l0::ensure_sufficient_stack(|| {
+    vize_shared_lib::ensure_sufficient_stack(|| {
         for child in children {
             let TemplateChildNode::Element(element) = child else {
                 continue;

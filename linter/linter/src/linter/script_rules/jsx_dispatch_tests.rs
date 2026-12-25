@@ -4,7 +4,7 @@ use super::super::Linter;
 
 const RULE: &str = "script/no-ref-as-operand";
 
-fn operand_reports(source: &str, filename: &str, lang: vize_atelier_jsx::JsxLang) -> usize {
+fn operand_reports(source: &str, filename: &str, lang: vize_compiler_jsx::JsxLang) -> usize {
     Linter::new()
         .with_enabled_rules(Some(vec![RULE.into()]))
         .lint_jsx(source, filename, lang)
@@ -28,7 +28,7 @@ export default defineComponent({
 })
 ";
     assert_eq!(
-        operand_reports(source, "A.tsx", vize_atelier_jsx::JsxLang::Tsx),
+        operand_reports(source, "A.tsx", vize_compiler_jsx::JsxLang::Tsx),
         1
     );
 }
@@ -41,7 +41,7 @@ const next = count + 1
 export const View = () => <p>{next}</p>
 ";
     assert_eq!(
-        operand_reports(source, "A.jsx", vize_atelier_jsx::JsxLang::Jsx),
+        operand_reports(source, "A.jsx", vize_compiler_jsx::JsxLang::Jsx),
         1
     );
 }

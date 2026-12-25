@@ -34,17 +34,17 @@ export function supportDependencyVersions(
 }
 export const corpus = "tests/_fixtures/differential/lsp/event-rename/4075/";
 const prefixes = [
-  ...targets.flatMap((name) => [`crates/vize/tests/${name}.rs`, `crates/vize/tests/${name}/`]),
-  "crates/vize/tests/support/lsp_process.rs",
-  "crates/vize/tests/support/lsp_process/",
-  "crates/vize/tests/fixtures/content_mapper_project/tsconfig.json",
+  ...targets.flatMap((name) => [`cli/vize/tests/${name}.rs`, `cli/vize/tests/${name}/`]),
+  "cli/vize/tests/support/lsp_process.rs",
+  "cli/vize/tests/support/lsp_process/",
+  "cli/vize/tests/fixtures/content_mapper_project/tsconfig.json",
   `${corpus}named-model/`,
   `${corpus}bound-emitter/`,
 ];
 const atomicPrefixes = [
-  `crates/vize/tests/${atomicTarget}.rs`,
-  `crates/vize/tests/${atomicTarget}/`,
-  "crates/vize/tests/lsp_library_rename_refusal_cli/",
+  `cli/vize/tests/${atomicTarget}.rs`,
+  `cli/vize/tests/${atomicTarget}/`,
+  "cli/vize/tests/lsp_library_rename_refusal_cli/",
   "tests/_fixtures/differential/lsp/rename-source-authority/8009/",
   "tests/_fixtures/differential/lsp/rename-library-refusal/8010/",
   "tests/_fixtures/differential/lsp/event-rename/8010/",
@@ -85,7 +85,7 @@ export function sourceMetadata(root: string, head: string) {
     toolchain: tomlJson(read("rust-toolchain.toml").toString()).toolchain.channel,
   };
   assert.match(metadata.toolchain, /^\d+\.\d+\.\d+$/u);
-  const cli = JSON.parse(read("npm/cli/package.json").toString());
+  const cli = JSON.parse(read("cli/npm/vize/package.json").toString());
   const name = "@typescript/typescript-linux-x64";
   const declaration = cli.optionalDependencies?.[name];
   if (declaration === undefined)
@@ -252,9 +252,9 @@ export function prepareLspSource(root: string, head: string, consumer: string, o
       "--name-only",
       head,
       "--",
-      "crates/vize_carton/",
-      "davinci/vize_l0/",
-      "davinci/vize_l0_derive/",
+      "shared/carton/",
+      "shared/shared_lib/",
+      "shared/shared_lib_derive/",
     ],
     { cwd: root, encoding: "utf8", maxBuffer: 4 * 1024 * 1024 },
   )
@@ -276,7 +276,7 @@ export function prepareLspSource(root: string, head: string, consumer: string, o
       assert.equal(sha256(fs.readFileSync(path.join(sourceTree, file))), sha256(bytes), file);
       return { file, sha256: sha256(bytes) };
     });
-  const adapter = path.join(consumer, "crates/vize");
+  const adapter = path.join(consumer, "cli/vize");
   fs.mkdirSync(adapter, { recursive: true });
   const quote = (text: string) => JSON.stringify(text);
   const p = metadata.package;
@@ -284,11 +284,11 @@ export function prepareLspSource(root: string, head: string, consumer: string, o
     ([name, version]) => `${name} = ${quote(version)}`,
   );
   const manifest =
-    `[workspace]\n[package]\nname = "vize_public_lsp_contracts"\nversion = ${quote(p.version)}\nedition = ${quote(p.edition)}\nrust-version = ${quote(p["rust-version"])}\nautobins = false\nautolib = false\nautotests = false\n[dependencies]\n${dependencies.join("\n")}\nvize_carton = { path = ${quote(path.join(sourceTree, "crates/vize_carton"))} }\nvize_l0 = { path = ${quote(path.join(sourceTree, "davinci/vize_l0"))} }\n` +
+    `[workspace]\n[package]\nname = "vize_public_lsp_contracts"\nversion = ${quote(p.version)}\nedition = ${quote(p.edition)}\nrust-version = ${quote(p["rust-version"])}\nautobins = false\nautolib = false\nautotests = false\n[dependencies]\n${dependencies.join("\n")}\nvize_carton = { path = ${quote(path.join(sourceTree, "shared/carton"))} }\nvize_l0 = { path = ${quote(path.join(sourceTree, "shared/shared_lib"))} }\n` +
     supportTargets
       .map(
         (name) =>
-          `[[test]]\nname = ${quote(name)}\npath = ${quote(path.join(sourceTree, `crates/vize/tests/${name}.rs`))}\n`,
+          `[[test]]\nname = ${quote(name)}\npath = ${quote(path.join(sourceTree, `cli/vize/tests/${name}.rs`))}\n`,
       )
       .join("");
   fs.writeFileSync(path.join(adapter, "Cargo.toml"), manifest, { flag: "wx" });

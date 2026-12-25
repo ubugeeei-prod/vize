@@ -3,12 +3,12 @@ use crate::lang::js::NativeHandlerInput;
 use crate::resolution::{BindingId, BindingLookup, ResolutionErrorKind, Usage};
 use alloc::vec::Vec;
 mod statements;
-use vize_l0::{
+use vize_ir_l1::container::{Vue, vue::DescriptorOptions};
+use vize_ir_l1::markup::SelectedTemplateComponent;
+use vize_shared_lib::{
     Allocator, Span,
     config::{VueDialect, VueVersion},
 };
-use vize_l1::container::{Vue, vue::DescriptorOptions};
-use vize_l1::markup::SelectedTemplateComponent;
 
 struct Outer(&'static [(&'static str, u32)]);
 impl BindingLookup for Outer {
@@ -30,7 +30,7 @@ fn input<'a>(allocator: &'a Allocator, text: &str) -> NativeHandlerInput<'a> {
         DescriptorOptions {
             version: VueVersion::V3,
             dialect: VueDialect::Vue,
-            template: vize_l1::markup::SurfaceParseOptions::default(),
+            template: vize_ir_l1::markup::SurfaceParseOptions::default(),
         },
     );
     let selected = SelectedTemplateComponent::parse_in(allocator, descriptor.admitted().unwrap())

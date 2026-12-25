@@ -77,7 +77,7 @@ runs {
     new Dynamic {
       name = "Prepare the pinned plugin isolation runtime"
       shell = "bash"
-      run = "vp exec node tools/support/compat/davinci/plugin-sandbox-image.ts"
+      run = "vp exec node .x/support/compat/next/plugin-sandbox-image.ts"
     }
     new Dynamic {
       name = "Install CSS formatter reference browser"
@@ -132,7 +132,7 @@ runs {
         target/ci/vize.differential-build.json
         target/ci/vize.source-build.json
         target/ci/vize.source-use.json
-        npm/native/.artifacts/native/build-token-receipt.json
+        ffi/node/.artifacts/native/build-token-receipt.json
 
         """
         `if-no-files-found` = "error"
@@ -166,7 +166,7 @@ runs {
         target/ci/vize.differential-build.json
         target/ci/vize.source-build.json
         target/ci/vize.source-use.json
-        npm/native/.artifacts/native/build-token-receipt.json
+        ffi/node/.artifacts/native/build-token-receipt.json
 
         """
         `if-no-files-found` = "error"
@@ -235,7 +235,7 @@ runs {
         target/ci/vize.differential-build.json
         target/ci/vize.source-build.json
         target/ci/vize.source-use.json
-        npm/native/.artifacts/native/build-token-receipt.json
+        ffi/node/.artifacts/native/build-token-receipt.json
 
         """
         `if-no-files-found` = "error"

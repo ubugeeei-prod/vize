@@ -2,8 +2,8 @@
 use crate::style::{ExpandedRules, ScopeAtSelectorEnd, sealed};
 pub use crate::style::{Property, RuleRun};
 use alloc::vec::Vec;
-use vize_l0::{SourceBlock, Span, line_index::lsp_breaks};
-use vize_l1::css::lang::OriginalStyleStructure;
+use vize_ir_l1::css::lang::OriginalStyleStructure;
+use vize_shared_lib::{SourceBlock, Span, line_index::lsp_breaks};
 
 mod locals;
 mod lower;

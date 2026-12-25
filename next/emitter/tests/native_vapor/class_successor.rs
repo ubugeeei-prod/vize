@@ -1,14 +1,14 @@
 //! Exact original static class succeeds through the original owning Vapor path.
 use serde_json::{Value, json};
-use vize_l0::{Span, id::NodeId};
-use vize_l1::markup::AttributeValueOperand;
-use vize_l2::file::L2Ir;
-use vize_l2::{file::NativeL2IrAttributeValueState, lang::js::NativeTemplateL2Ir, op::Op};
-use vize_l3::decision::vapor::build_template_vapor_decisions;
-use vize_l4::{
+use vize_compiler_emitter::{
     targets::vapor::emit_template,
     write::{NoLinks, Recorded},
 };
+use vize_ir_l1::markup::AttributeValueOperand;
+use vize_ir_l2::file::L2Ir;
+use vize_ir_l2::{file::NativeL2IrAttributeValueState, lang::js::NativeTemplateL2Ir, op::Op};
+use vize_ir_l3::decision::vapor::build_template_vapor_decisions;
+use vize_shared_lib::{Span, id::NodeId};
 
 pub(crate) fn assert_current(owner: &NativeTemplateL2Ir<'_>, source: &str) {
     assert_eq!(source, "<template><span class=\"x\">x</span></template>");

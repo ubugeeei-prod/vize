@@ -5,7 +5,7 @@ use super::super::{
     LintResult, Linter, RULE_REQUIRE_TYPED_EMITS, RULE_REQUIRE_TYPED_PROPS, push_script_warning,
 };
 use crate::diagnostic::LintDiagnostic;
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 #[inline]
 pub(super) fn is_type_rule_active(linter: &Linter, rule_name: &str) -> bool {
@@ -16,7 +16,7 @@ pub(super) fn collect_prop_static_warning_or_probe_need(
     linter: &Linter,
     analysis: &Croquis,
     result: &mut LintResult,
-    descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
 ) -> bool {
     if !is_type_rule_active(linter, RULE_REQUIRE_TYPED_PROPS) {
         return false;
@@ -52,7 +52,7 @@ pub(super) fn collect_emit_static_warning_or_probe_need(
     linter: &Linter,
     analysis: &Croquis,
     result: &mut LintResult,
-    descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
 ) -> bool {
     if !is_type_rule_active(linter, RULE_REQUIRE_TYPED_EMITS) {
         return false;

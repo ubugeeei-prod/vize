@@ -1,10 +1,10 @@
 //! A diagnostic-only test recorder; it grants no file-resolution completeness.
 
-use vize_l0::{Span, id::NodeId};
-use vize_l2::artifact::{ComponentBody, ComponentFactory, L2TemplateError, RegionBuilder};
-use vize_l2::expr::JsExpr;
-use vize_l2::op::{Attribute, Namespace};
-use vize_l2::provenance::ProvenanceRecord;
+use vize_ir_l2::artifact::{ComponentBody, ComponentFactory, L2TemplateError, RegionBuilder};
+use vize_ir_l2::expr::JsExpr;
+use vize_ir_l2::op::{Attribute, Namespace};
+use vize_ir_l2::provenance::ProvenanceRecord;
+use vize_shared_lib::{Span, id::NodeId};
 
 pub(super) struct Sites<'a> {
     pub expressions: alloc::vec::Vec<(NodeId, &'a JsExpr<'a>)>,
@@ -50,7 +50,7 @@ impl<'a> ComponentFactory<'a> for Observed<'_, '_, 'a> {
         &mut self,
         tag: &'a str,
         namespace: Namespace,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {
@@ -64,7 +64,7 @@ impl<'a> ComponentFactory<'a> for Observed<'_, '_, 'a> {
     fn component<B: ComponentBody<'a>>(
         &mut self,
         name: &'a str,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {

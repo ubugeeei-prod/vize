@@ -3,9 +3,9 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_canon::batch::TsconfigSourceKind;
-use vize_canon::{PackageResolutionMode, PackageRouteResolver};
-use vize_l0::{FxHashMap, FxHashSet, String, cstr};
+use vize_shared_lib::{FxHashMap, FxHashSet, String, cstr};
+use vize_typechecker::batch::TsconfigSourceKind;
+use vize_typechecker::{PackageResolutionMode, PackageRouteResolver};
 
 use super::super::super::imports_aliases::PathAliasResolver;
 use super::{

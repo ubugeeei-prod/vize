@@ -1,5 +1,5 @@
 ---
-source: crates/vize_canon/src/virtual_ts/tests/vif_chain/repeated_slot_contract.rs
+source: typechecker/typechecker/src/virtual_ts/tests/vif_chain/repeated_slot_contract.rs
 expression: outputs
 ---
 [

@@ -164,9 +164,9 @@ fn run() -> Result<u8, ConfigError> {
 
 fn parse_args(root: &Path, argv: Vec<String>) -> Result<Options, ConfigError> {
     let mut options = Options {
-        budgets: root.join("docs/davinci/plan/budgets.toml"),
-        baseline: root.join("tools/benchmarks/results/davinci/baseline"),
-        results: root.join("tools/benchmarks/results/davinci"),
+        budgets: root.join("docs/next/plan/budgets.toml"),
+        baseline: root.join(".x/benchmarks/results/next/baseline"),
+        results: root.join(".x/benchmarks/results/next"),
         benches: Vec::new(),
         update_baseline: false,
         source_harness_pair: None,

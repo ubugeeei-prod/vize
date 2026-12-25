@@ -90,7 +90,7 @@
   "oracleArtifacts": [
     {
       "path": "crates/vize_patina/tests/snapshots/report_history__no-findings-output-control.snap",
-      "sha256": "bfc58cb55f077bbd5d63af6aefe1ebd914036c8b7df186844e14d16249d55376"
+      "sha256": "6f11cee1919dd4bd6a71704f1c39c16af584b914eb62f64c6a504a844439eabc"
     },
     {
       "path": "crates/vize_patina/tests/snapshots/report_history__original-line-columns.snap",
@@ -98,11 +98,11 @@
     },
     {
       "path": "crates/vize_patina/tests/snapshots/report_history__source-map-order-and-missing.snap",
-      "sha256": "7c57c37c78a6010db15fb882dbf0c5926e4ff74a845d39a76f58bc29f8fb967e"
+      "sha256": "34642933f6520de8f54ad8b5432beec347738f66aa36d9a1df0e5a6c40ff6d7b"
     },
     {
       "path": "crates/vize_patina/tests/snapshots/report_history__unicode-crlf-columns.snap",
-      "sha256": "3c66954ca7ad3698fd357394ca099fd195f1d86463967689d41c6b9723544c2d"
+      "sha256": "4dcf5af776a42be0b8f9074b3d2924a4dda651e9166b7d4841dda33a8130e7a8"
     }
   ],
   "claims": {

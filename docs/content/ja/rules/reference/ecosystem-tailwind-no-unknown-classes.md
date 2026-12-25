@@ -58,4 +58,4 @@ export default defineConfig({}).withVue({
 - [エコシステムと Nuxt のルール](../ecosystem.md)
 - [ルールのオプション](../options.md)
 - [全ルール](../all.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/rules/ecosystem/tailwind/no_unknown_classes.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/ecosystem/tailwind/no_unknown_classes.rs)

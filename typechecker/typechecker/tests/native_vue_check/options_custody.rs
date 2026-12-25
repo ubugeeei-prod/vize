@@ -2,7 +2,7 @@
 
 use super::*;
 use std::os::unix::fs::PermissionsExt;
-use vize_canon::{NativeVueError, OriginalProgramError};
+use vize_typechecker::{NativeVueError, OriginalProgramError};
 
 fn quote(path: &Path) -> String {
     cstr!("'{}'", path.to_str().unwrap().replace('\'', "'\\''"))

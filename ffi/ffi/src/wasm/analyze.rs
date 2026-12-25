@@ -51,12 +51,12 @@ pub(super) fn analyze_sfc_json_with_options(
             // Determine if this is a template scope
             let is_template_scope = matches!(
                 scope.kind,
-                vize_croquis::ScopeKind::VFor
-                    | vize_croquis::ScopeKind::VSlot
-                    | vize_croquis::ScopeKind::EventHandler
-                    | vize_croquis::ScopeKind::Callback
-                    | vize_croquis::ScopeKind::VMatch
-                    | vize_croquis::ScopeKind::VWhen
+                vize_semantic::ScopeKind::VFor
+                    | vize_semantic::ScopeKind::VSlot
+                    | vize_semantic::ScopeKind::EventHandler
+                    | vize_semantic::ScopeKind::Callback
+                    | vize_semantic::ScopeKind::VMatch
+                    | vize_semantic::ScopeKind::VWhen
             );
 
             // Adjust spans to SFC coordinates (skip global scopes at 0:0)
@@ -133,16 +133,16 @@ pub(super) fn analyze_sfc_json_with_options(
     let vir = summary.to_vir();
 
     // Convert provides to JSON
-    let provides: Vec<serde_json::Value> = vize_croquis::facts::provide_entries(&summary)
+    let provides: Vec<serde_json::Value> = vize_semantic::facts::provide_entries(&summary)
         .iter()
         .map(|p| {
             let (start, end) = script_offset_mapper.to_utf16_range(source, p.start, p.end);
             let key = match &p.key {
-                vize_croquis::provide::ProvideKey::String(s) => serde_json::json!({
+                vize_semantic::provide::ProvideKey::String(s) => serde_json::json!({
                     "type": "string",
                     "value": s.as_str(),
                 }),
-                vize_croquis::provide::ProvideKey::Symbol(s) => serde_json::json!({
+                vize_semantic::provide::ProvideKey::Symbol(s) => serde_json::json!({
                     "type": "symbol",
                     "value": s.as_str(),
                 }),
@@ -159,39 +159,39 @@ pub(super) fn analyze_sfc_json_with_options(
         .collect();
 
     // Convert injects to JSON
-    let injects: Vec<serde_json::Value> = vize_croquis::facts::inject_entries(&summary)
+    let injects: Vec<serde_json::Value> = vize_semantic::facts::inject_entries(&summary)
         .iter()
         .map(|i| {
             let (start, end) = script_offset_mapper.to_utf16_range(source, i.start, i.end);
             let key = match &i.key {
-                vize_croquis::provide::ProvideKey::String(s) => serde_json::json!({
+                vize_semantic::provide::ProvideKey::String(s) => serde_json::json!({
                     "type": "string",
                     "value": s.as_str(),
                 }),
-                vize_croquis::provide::ProvideKey::Symbol(s) => serde_json::json!({
+                vize_semantic::provide::ProvideKey::Symbol(s) => serde_json::json!({
                     "type": "symbol",
                     "value": s.as_str(),
                 }),
             };
             let pattern = match &i.pattern {
-                vize_croquis::provide::InjectPattern::Simple => "simple",
-                vize_croquis::provide::InjectPattern::ObjectDestructure(_) => "objectDestructure",
-                vize_croquis::provide::InjectPattern::ArrayDestructure(_) => "arrayDestructure",
-                vize_croquis::provide::InjectPattern::IndirectDestructure { .. } => {
+                vize_semantic::provide::InjectPattern::Simple => "simple",
+                vize_semantic::provide::InjectPattern::ObjectDestructure(_) => "objectDestructure",
+                vize_semantic::provide::InjectPattern::ArrayDestructure(_) => "arrayDestructure",
+                vize_semantic::provide::InjectPattern::IndirectDestructure { .. } => {
                     "indirectDestructure"
                 }
             };
             let destructured_props: Option<Vec<&str>> = match &i.pattern {
-                vize_croquis::provide::InjectPattern::ObjectDestructure(props) => {
+                vize_semantic::provide::InjectPattern::ObjectDestructure(props) => {
                     Some(props.iter().map(|p| p.as_str()).collect())
                 }
-                vize_croquis::provide::InjectPattern::ArrayDestructure(items) => {
+                vize_semantic::provide::InjectPattern::ArrayDestructure(items) => {
                     Some(items.iter().map(|p| p.as_str()).collect())
                 }
-                vize_croquis::provide::InjectPattern::IndirectDestructure { props, .. } => {
+                vize_semantic::provide::InjectPattern::IndirectDestructure { props, .. } => {
                     Some(props.iter().map(|p| p.as_str()).collect())
                 }
-                vize_croquis::provide::InjectPattern::Simple => None,
+                vize_semantic::provide::InjectPattern::Simple => None,
             };
             serde_json::json!({
                 "key": key,
@@ -232,8 +232,8 @@ pub(super) fn analyze_sfc_json_with_options(
                 serde_json::json!({
                 "name": te.name.as_str(),
                 "kind": match te.kind {
-                    vize_croquis::croquis::TypeExportKind::Type => "type",
-                    vize_croquis::croquis::TypeExportKind::Interface => "interface",
+                    vize_semantic::croquis::TypeExportKind::Type => "type",
+                    vize_semantic::croquis::TypeExportKind::Interface => "interface",
                 },
                 "start": start,
                 "end": end,
@@ -245,12 +245,12 @@ pub(super) fn analyze_sfc_json_with_options(
                 serde_json::json!({
                 "name": ie.name.as_str(),
                 "kind": match ie.kind {
-                    vize_croquis::croquis::InvalidExportKind::Const => "const",
-                    vize_croquis::croquis::InvalidExportKind::Let => "let",
-                    vize_croquis::croquis::InvalidExportKind::Var => "var",
-                    vize_croquis::croquis::InvalidExportKind::Function => "function",
-                    vize_croquis::croquis::InvalidExportKind::Class => "class",
-                    vize_croquis::croquis::InvalidExportKind::Default => "default",
+                    vize_semantic::croquis::InvalidExportKind::Const => "const",
+                    vize_semantic::croquis::InvalidExportKind::Let => "let",
+                    vize_semantic::croquis::InvalidExportKind::Var => "var",
+                    vize_semantic::croquis::InvalidExportKind::Function => "function",
+                    vize_semantic::croquis::InvalidExportKind::Class => "class",
+                    vize_semantic::croquis::InvalidExportKind::Default => "default",
                 },
                 "start": start,
                 "end": end,

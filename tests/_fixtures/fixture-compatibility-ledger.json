@@ -3264,7 +3264,7 @@
       "kind": "compiler",
       "selection": { "type": "membership", "membership": "ecosystem" },
       "evidence": {
-        "file": "tools/support/compat/fixtures/tool-matrix-metrics.ts",
+        "file": ".x/support/compat/fixtures/tool-matrix-metrics.ts",
         "selector": "if (tool === \"compiler\") return required(payload.compilerArtifacts?.inputFileCount, tool)"
       }
     },
@@ -3280,7 +3280,7 @@
       "kind": "linter",
       "selection": { "type": "membership", "membership": "ecosystem" },
       "evidence": {
-        "file": "tools/support/compat/fixtures/tool-matrix-metrics.ts",
+        "file": ".x/support/compat/fixtures/tool-matrix-metrics.ts",
         "selector": "if (tool === \"linter\") return required(payload.parsed?.length, tool)"
       }
     },
@@ -3288,7 +3288,7 @@
       "kind": "typechecker",
       "selection": { "type": "membership", "membership": "ecosystem" },
       "evidence": {
-        "file": "tools/support/compat/davinci/lib/corpus-baseline-contract.ts",
+        "file": ".x/support/compat/next/lib/corpus-baseline-contract.ts",
         "selector": "typechecker: [\"exitCode\", \"stderr\", \"stdout\", \"typecheckerCoverage\"]"
       }
     },
@@ -3502,7 +3502,7 @@
       "kind": "vrt",
       "selection": { "type": "fixtures", "fixturePaths": ["tests/_fixtures/_git/elk"] },
       "evidence": {
-        "file": "tools/support/compat/github/app-e2e-plan.ts",
+        "file": ".x/support/compat/github/app-e2e-plan.ts",
         "selector": "row(\"full\", \"vrt\", \"elk\""
       }
     },
@@ -3513,7 +3513,7 @@
         "fixturePaths": ["tests/_fixtures/_git/frontend-phpcon-do-website"]
       },
       "evidence": {
-        "file": "tools/support/compat/github/app-e2e-plan.ts",
+        "file": ".x/support/compat/github/app-e2e-plan.ts",
         "selector": "test:vrt:frontend-phpcon"
       }
     },
@@ -3521,7 +3521,7 @@
       "kind": "vrt",
       "selection": { "type": "fixtures", "fixturePaths": ["tests/_fixtures/_git/misskey"] },
       "evidence": {
-        "file": "tools/support/compat/github/app-e2e-plan.ts",
+        "file": ".x/support/compat/github/app-e2e-plan.ts",
         "selector": "row(\"full\", \"vrt\", \"misskey\""
       }
     },
@@ -3529,7 +3529,7 @@
       "kind": "vrt",
       "selection": { "type": "fixtures", "fixturePaths": ["tests/_fixtures/_git/npmx.dev"] },
       "evidence": {
-        "file": "tools/support/compat/github/app-e2e-plan.ts",
+        "file": ".x/support/compat/github/app-e2e-plan.ts",
         "selector": "row(\"full\", \"vrt\", \"npmx\""
       }
     },
@@ -3537,7 +3537,7 @@
       "kind": "vrt",
       "selection": { "type": "fixtures", "fixturePaths": ["tests/_fixtures/_git/vuefes-2025"] },
       "evidence": {
-        "file": "tools/support/compat/github/app-e2e-plan.ts",
+        "file": ".x/support/compat/github/app-e2e-plan.ts",
         "selector": "row(\"full\", \"vrt\", \"vuefes\""
       }
     },

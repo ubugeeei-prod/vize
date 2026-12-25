@@ -8,8 +8,8 @@ use crate::lang::js::file::native::NativeTemplateIssueKind as Kind;
 use crate::op::OriginalForId;
 use crate::resolution::ForAliasRole;
 use core::{marker::PhantomData, ops::DerefMut};
-use vize_l0::{Span, id::NodeId};
-use vize_l1::markup::{ElementView, SelectedTemplateComponent};
+use vize_ir_l1::markup::{ElementView, SelectedTemplateComponent};
+use vize_shared_lib::{Span, id::NodeId};
 
 pub(super) fn construct<'a: 'b, 'b, R>(
     original: ElementView<'_, 'a>,

@@ -1,4 +1,4 @@
-use vize_l0::config::{AttributeHyphenationOptions, HyphenationStyle};
+use vize_shared_lib::config::{AttributeHyphenationOptions, HyphenationStyle};
 
 use super::attribute_hyphenation_style;
 
@@ -18,11 +18,11 @@ pub(crate) fn validate_attribute_hyphenation_ignore(
 }
 
 pub(crate) fn configure_patina_attribute_ignore(
-    linter: vize_patina::Linter,
+    linter: vize_linter::Linter,
     style: Option<&str>,
     ignore: Option<&[String]>,
     ignore_tags: Option<&[String]>,
-) -> vize_patina::Linter {
+) -> vize_linter::Linter {
     match (ignore, ignore_tags) {
         (None, None) => linter,
         (ignore, ignore_tags) => linter.with_attribute_hyphenation_policy(

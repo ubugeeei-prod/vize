@@ -9,8 +9,9 @@ use crate::virtual_ts::generate_virtual_ts;
 
 fn emits_of(script: &str) -> std::string::String {
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, "<div>{{ model }}</div>");
-    let mut analyzer = vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+    let (root, _) = vize_parser::parse(&allocator, "<div>{{ model }}</div>");
+    let mut analyzer =
+        vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();
@@ -23,8 +24,9 @@ fn emits_of(script: &str) -> std::string::String {
 
 fn code_of(script: &str) -> std::string::String {
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, "<div>{{ model }}</div>");
-    let mut analyzer = vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+    let (root, _) = vize_parser::parse(&allocator, "<div>{{ model }}</div>");
+    let mut analyzer =
+        vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();
@@ -195,8 +197,9 @@ const foo = defineModel<string>("foo")
 void foo;
 "#;
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, "<div />");
-    let mut analyzer = vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+    let (root, _) = vize_parser::parse(&allocator, "<div />");
+    let mut analyzer =
+        vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();

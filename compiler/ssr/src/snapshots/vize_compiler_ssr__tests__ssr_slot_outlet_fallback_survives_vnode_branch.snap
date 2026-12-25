@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_ssr/src/component_tests.rs
+source: compiler/ssr/src/component_tests.rs
 expression: result.code.as_str()
 ---
 function ssrRender(_ctx, _push, _parent, _attrs) {

@@ -69,14 +69,14 @@ mod first_newline_tests;
 #[cfg(test)]
 mod tests;
 
-use vize_l0::{Allocator, ErrorCode, String, Vec, interner::Interner};
-use vize_relief::{
+use vize_ast::{
     ElementNode, PropNode, RootNode, SourceLocation, TemplateChildNode,
     errors::CompilerError,
     options::{CustomElementMatcher, ParserOptions, TemplateSyntaxMode, WhitespaceStrategy},
 };
+use vize_shared_lib::{Allocator, ErrorCode, String, Vec, interner::Interner};
 
-use vize_l1::markup::Namespace;
+use vize_ir_l1::markup::Namespace;
 
 use element::{note_html_tree_element_close, note_html_tree_element_open};
 pub(in crate::parser) use pending_text::{PendingText, TextSlot};
@@ -135,10 +135,10 @@ pub struct Parser<'a> {
     /// Whether in v-pre block
     in_v_pre: bool,
     /// Compiler opt-in custody; backing storage is reserved only for frozen tags.
-    frozen_elements: Option<Vec<'a, vize_l0::Span>>,
+    frozen_elements: Option<Vec<'a, vize_shared_lib::Span>>,
     /// The same frozen-element spans, recorded without custody: every other
     /// parse decision stays the ordinary parse's.
-    v_pre_elements: Option<Vec<'a, vize_l0::Span>>,
+    v_pre_elements: Option<Vec<'a, vize_shared_lib::Span>>,
     /// Demand-only syntax custody; native owners contain normally dropped diagnostics.
     template_syntax_facts: Option<template_syntax::TemplateSyntaxCapture<'a>>,
     /// Editor-only end-tag coordinates recorded by the original close callback.
@@ -214,7 +214,7 @@ pub(super) struct CurrentDirective<'a> {
     pub(super) _marker: std::marker::PhantomData<&'a ()>,
 }
 
-type ClosingTagCapture = std::boxed::Box<vize_l0::FxHashMap<u32, vize_l0::Span>>;
+type ClosingTagCapture = std::boxed::Box<vize_shared_lib::FxHashMap<u32, vize_shared_lib::Span>>;
 
 impl<'a> Parser<'a> {
     /// Record component end tags without a second markup parse or a larger AST.
@@ -224,7 +224,7 @@ impl<'a> Parser<'a> {
     ) -> (
         RootNode<'a>,
         std::vec::Vec<CompilerError>,
-        vize_l0::FxHashMap<u32, vize_l0::Span>,
+        vize_shared_lib::FxHashMap<u32, vize_shared_lib::Span>,
     ) {
         self.component_closing_tags = Some(std::boxed::Box::default());
         let (root, errors, _, _, closing_tags) = self.parse_inner();

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/ci/workflows/03-criterion/scripts/select-affected-criterion-suites.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/03-criterion/scripts/select-affected-criterion-suites.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 if [[ "$VAPOR_ONLY" == "true" ]]; then
-  printf '%s\n' '{"selected":["vize_atelier_vapor"],"reason":"Explicit Davinci Vapor native/retained comparison."}' > "$GITHUB_WORKSPACE/criterion-impact.json"
+  printf '%s\n' '{"selected":["vize_compiler_vapor"],"reason":"Explicit Davinci Vapor native/retained comparison."}' > "$GITHUB_WORKSPACE/criterion-impact.json"
   echo 'has_suites=true' >> "$GITHUB_OUTPUT"
 else
-  node head/tools/benchmarks/scripts/criterion-impact.ts \
+  node head/.x/benchmarks/scripts/criterion-impact.ts \
     --repo-dir "$GITHUB_WORKSPACE/head" \
     --base-sha "$PR_BASE_SHA" \
     --head-sha "$PR_HEAD_SHA" \

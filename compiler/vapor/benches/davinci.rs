@@ -1,6 +1,6 @@
 //! Davinci microbenches: the Vapor pipeline split into its three stages.
 //!
-//! Run with: cargo bench -p vize_atelier_vapor --bench davinci
+//! Run with: cargo bench -p vize_compiler_vapor --bench davinci
 //!
 //! Today's Vapor compile runs the full VDOM transform lane and then lowers
 //! from the surface AST, discarding the lane's codegen-node output
@@ -31,8 +31,8 @@ use vize_atelier_core::expr_parse_probe;
 use vize_atelier_core::lane::transform;
 use vize_atelier_core::options::TransformOptions;
 use vize_atelier_core::parser::Parser;
-use vize_atelier_vapor::{VaporCompilerOptions, compile_vapor, generate_vapor, transform_to_ir};
 use vize_carton::{Allocator, String, cstr};
+use vize_compiler_vapor::{VaporCompilerOptions, compile_vapor, generate_vapor, transform_to_ir};
 
 fn vapor_transform_options() -> TransformOptions {
     TransformOptions {
@@ -100,7 +100,7 @@ struct VaporPairFixture {
 fn native_pair(criterion: &mut Criterion) {
     let mut group = criterion.benchmark_group("vapor_native_pair");
     let fixtures: Vec<VaporPairFixture> = serde_json::from_str(include_str!(
-        "../../../tools/benchmarks/scripts/vapor-compiler-fixtures.json"
+        "../../../.x/benchmarks/scripts/vapor-compiler-fixtures.json"
     ))
     .expect("valid shared Vapor compiler fixtures");
     for fixture in fixtures {

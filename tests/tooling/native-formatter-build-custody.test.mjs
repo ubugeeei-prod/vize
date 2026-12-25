@@ -9,17 +9,17 @@ import {
   captureNativeHistoryBuild,
   nativeHistoryBuildEnvironment,
   validateNativeHistoryEnvironment,
-} from "../../npm/native/scripts/formatter-history-build.mts";
+} from "../../ffi/node/scripts/formatter-history-build.mts";
 
 // Synthetic admission controls only. Real emitted addon custody is proved by
 // the mandatory existing hosted native build, not these generated vectors.
 void test("Cargo admission requires genuine complete success and unambiguous typed native artifact", () => {
   const artifact = {
     reason: "compiler-artifact",
-    target: { name: "vize_vitrine", kind: ["cdylib", "rlib"] },
+    target: { name: "vize_ffi", kind: ["cdylib", "rlib"] },
     profile: { test: false },
     features: ["napi", "legacy"],
-    filenames: ["/synthetic/libvize_vitrine.so"],
+    filenames: ["/synthetic/libvize_ffi.so"],
   };
   const complete = (rows) => Buffer.from(rows.map((row) => JSON.stringify(row)).join("\n") + "\n");
   const finished = { reason: "build-finished", success: true };
@@ -33,7 +33,7 @@ void test("Cargo admission requires genuine complete success and unambiguous typ
     [artifact, artifact, finished],
     [{ ...artifact, features: ["legacy"] }, finished],
     [{ ...artifact, filenames: ["/synthetic/one.so", "/synthetic/two.so"] }, finished],
-    [{ ...artifact, target: { name: "vize_vitrine", kind: ["rlib"] } }, finished],
+    [{ ...artifact, target: { name: "vize_ffi", kind: ["rlib"] } }, finished],
   ])
     assert.throws(() => emittedNativeArtifact(complete(rows)));
 });

@@ -11,12 +11,12 @@ use serde_json::json;
 #[cfg(test)]
 mod fixture_transport {
     use serde_json::Value;
-    use vize_l0::hash::StableHasher128;
-    use vize_l0::key::{CachedArtifact, KeyManifest, source_block_key};
-    use vize_l2::summary::{
+    use vize_ir_l2::summary::{
         AlphaEntry, AlphaPages, Facet, GlobalAnalysis, GlobalEntry, GlobalFacet, GlobalSummary,
         SfcSummary, Signature,
     };
+    use vize_shared_lib::hash::StableHasher128;
+    use vize_shared_lib::key::{CachedArtifact, KeyManifest, source_block_key};
 
     pub(super) fn fixture() -> Value {
         serde_json::from_str(include_str!("fixtures/keys/hash-domains-v2.json")).unwrap()

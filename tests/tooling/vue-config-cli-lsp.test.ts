@@ -15,7 +15,7 @@ const source =
   '<script setup>\nconst html="<b>hello</b>";\n</script>\n<template>\n<p v-html="html" />\n</template>\n';
 const hash = (body: Buffer) => createHash("sha256").update(body).digest("hex");
 const evidenceDirectory = path.join(root, "target/differential/vue-config-cli-lsp");
-const fluentModule = pathToFileURL(path.join(root, "npm/builder/vite/src/vite-plus.ts")).href;
+const fluentModule = pathToFileURL(path.join(root, "builders/vite/src/vite-plus.ts")).href;
 const upstreamModule = import.meta.resolve("vite-plus");
 
 test("plain and public fluent Vue settings preserve whole CLI and editor results", async () => {

@@ -180,7 +180,7 @@ async fn discover_in_background(root: PathBuf) -> DiscoveryResult {
 }
 
 fn collect_workspace_declarations(root: &Path) -> Vec<PathBuf> {
-    vize_l0::micro_count!("lsp.global_components.canonicalize.calls", 1);
+    vize_shared_lib::micro_count!("lsp.global_components.canonicalize.calls", 1);
     let (root, regular_paths_are_physical) = match root.canonicalize() {
         Ok(root) => (root, true),
         Err(_) => (root.to_path_buf(), false),
@@ -211,7 +211,7 @@ fn collect_workspace_declarations(root: &Path) -> Vec<PathBuf> {
             {
                 path.to_path_buf()
             } else {
-                vize_l0::micro_count!("lsp.global_components.canonicalize.calls", 1);
+                vize_shared_lib::micro_count!("lsp.global_components.canonicalize.calls", 1);
                 std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf())
             };
             paths.push(path);

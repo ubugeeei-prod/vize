@@ -11210,8 +11210,8 @@
     "baseSource": "7b10d2d6816bf7b7a71d1f9b11d6be74724cb950",
     "headSource": "7004135883fdd3f9af8c644c7c3b0b3f8b99da37",
     "changedRustPaths": [
-      "crates/vize_atelier_sfc/src/script/context/source_snapshot/directory_index.rs",
-      "crates/vize_atelier_sfc/src/script/context/source_snapshot/directory_index/large_directory_tests.rs"
+      "compiler/sfc/src/script/context/source_snapshot/directory_index.rs",
+      "compiler/sfc/src/script/context/source_snapshot/directory_index/large_directory_tests.rs"
     ],
     "dependencyLocksAndReleaseWorkflowUnchanged": true,
     "bothVersionOnlyCandidatesAudited": true,

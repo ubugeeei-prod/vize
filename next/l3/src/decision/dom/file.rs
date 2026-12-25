@@ -2,7 +2,7 @@
 
 use super::{DomAnalysis, LiteralExpressions, vue::policy::NoReads};
 use crate::decision::{DecisionAnalysis, DecisionBuildError, DecisionTables, TargetPolicy, build};
-use vize_l2::{
+use vize_ir_l2::{
     artifact::L2Template,
     file::{L2Ir, L2IrResolution, ScopeId},
 };
@@ -42,15 +42,15 @@ impl<'owner, 'arena> DomL2IrExpression<'owner, 'arena> {
 /// runtime exposure. A target must consume an actual same-file access policy.
 ///
 /// ```compile_fail
-/// use vize_l3::decision::{DecisionAnalysis, DomL2IrAnalysis};
+/// use vize_ir_l3::decision::{DecisionAnalysis, DomL2IrAnalysis};
 /// fn discard_file<'f, 'a>(result: DomL2IrAnalysis<'f, 'a>) -> DecisionAnalysis<'f, 'a> {
 ///     result.analysis
 /// }
 /// ```
 /// The live result prevents discarding its actual file owner:
 /// ```compile_fail
-/// use vize_l2::file::L2Ir;
-/// use vize_l3::decision::build_dom_file_decisions;
+/// use vize_ir_l2::file::L2Ir;
+/// use vize_ir_l3::decision::build_dom_file_decisions;
 /// fn discard(l2ir: L2Ir<'_>) {
 ///     let result = build_dom_file_decisions(&l2ir).unwrap();
 ///     drop(l2ir);
@@ -59,7 +59,7 @@ impl<'owner, 'arena> DomL2IrExpression<'owner, 'arena> {
 /// ```
 /// A bare artifact consumer cannot silently infer framework access:
 /// ```compile_fail
-/// use vize_l3::decision::{DecisionAnalysis, DomL2IrAnalysis};
+/// use vize_ir_l3::decision::{DecisionAnalysis, DomL2IrAnalysis};
 /// fn bare(_: &DecisionAnalysis<'_, '_>) {}
 /// fn emit(result: &DomL2IrAnalysis<'_, '_>) { bare(result); }
 /// ```
@@ -130,7 +130,7 @@ pub fn build_dom_file_decisions<'owner, 'arena>(
 #[must_use]
 pub(super) fn matches_expression(
     resolution: L2IrResolution<'_, '_>,
-    expression: &vize_l2::expr::JsExpr<'_>,
+    expression: &vize_ir_l2::expr::JsExpr<'_>,
 ) -> bool {
     resolution.table().is_some_and(|table| {
         let retained = table.expression();
@@ -162,7 +162,10 @@ pub(in crate::decision) fn build_original_file_decisions<'owner, 'arena>(
 impl<'owner, 'arena> DomL2IrAnalysis<'owner, 'arena> {
     pub(in crate::decision) fn from_pair(
         target: crate::decision::build::paired::CompletedTarget<'owner, 'arena>,
-    ) -> (vize_l2::lang::js::NativeTemplateView<'owner, 'arena>, Self) {
+    ) -> (
+        vize_ir_l2::lang::js::NativeTemplateView<'owner, 'arena>,
+        Self,
+    ) {
         let (view, file, analysis) = target.into_parts();
         (
             view,

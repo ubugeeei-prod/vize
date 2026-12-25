@@ -1,7 +1,7 @@
 //! One original child traversal for the bounded complete parser-output profile.
 
-use vize_l0::{SmallVec, Span, is_html_tag, is_math_ml_tag, is_svg_tag};
-use vize_l1::markup::{ChildrenView, OwnedComponent, SurfaceChild, TagAnalysisKind, Token};
+use vize_ir_l1::markup::{ChildrenView, OwnedComponent, SurfaceChild, TagAnalysisKind, Token};
+use vize_shared_lib::{SmallVec, Span, is_html_tag, is_math_ml_tag, is_svg_tag};
 
 use super::{
     attribute, header, header_rules,
@@ -27,7 +27,7 @@ pub(in crate::native) fn component(component: &OwnedComponent<'_>) -> Result<(),
 /// Only the authentic selected constructor can supply this origin. The SFC
 /// host additionally owns and validates its exact original Descriptor frames.
 pub(in crate::native) fn selected_component(
-    selected: &vize_l1::markup::SelectedTemplateComponent<'_>,
+    selected: &vize_ir_l1::markup::SelectedTemplateComponent<'_>,
 ) -> Result<(), Refusal> {
     carrier(selected.component(), selected.component().block().start())
 }
@@ -131,7 +131,7 @@ fn walk<'o, 'a>(
         if !core::ptr::eq(child.component(), component) {
             return Err(Refusal::SourceMismatch);
         }
-        vize_l0::recursion::ensure_sufficient_stack(|| {
+        vize_shared_lib::recursion::ensure_sufficient_stack(|| {
             match child.surface() {
                 SurfaceChild::Element(_) => {
                     let element = child.into_element().ok_or(Refusal::SourceMismatch)?;
@@ -194,7 +194,8 @@ fn walk<'o, 'a>(
                     if let Some(slash) = &element.surface().open.slash {
                         checked_token(component, slash)?;
                     }
-                    if let vize_l1::markup::ElementClose::Present(close) = &element.surface().close
+                    if let vize_ir_l1::markup::ElementClose::Present(close) =
+                        &element.surface().close
                     {
                         checked_token(component, &close.lt_slash_name)?;
                         checked_token(component, &close.gt)?;
@@ -295,7 +296,7 @@ fn gap(token: &Token<'_>) -> bool {
         .all(|byte| matches!(byte, b' ' | b'\t' | b'\r' | b'\n' | 12))
 }
 
-fn header_gaps(attribute: &vize_l1::markup::Attribute<'_>) -> bool {
+fn header_gaps(attribute: &vize_ir_l1::markup::Attribute<'_>) -> bool {
     gap(&attribute.name)
         && attribute.eq.as_ref().is_none_or(gap)
         && attribute.value.as_ref().is_none_or(|value| {

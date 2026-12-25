@@ -1,32 +1,33 @@
 import {
   callbackInertBindings,
   callbackOwnerProjects,
-} from "../../tools/support/compat/content-mapper/callback-owner-projects.ts";
+} from "../../.x/support/compat/content-mapper/callback-owner-projects.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { beforeNativeAttributeNames } from "../../tools/support/compat/content-mapper/native-attribute-names-transition.ts";
-import { assertDynamicEventArgumentReference } from "../../tools/support/compat/content-mapper/callback-owner-reference.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
+import { beforeNativeAttributeNames } from "../../.x/support/compat/content-mapper/native-attribute-names-transition.ts";
+import { assertDynamicEventArgumentReference } from "../../.x/support/compat/content-mapper/callback-owner-reference.ts";
 import {
   assertCallbackNativeAttributeSource,
   assertPreservedCallbackPacket,
-} from "../../tools/support/compat/content-mapper/callback-owner-packet-parity.ts";
+} from "../../.x/support/compat/content-mapper/callback-owner-packet-parity.ts";
 import {
   currentNativeAttributeAliases,
   previousNativeAttributeAliases,
   currentSlotsExport,
   previousSlotsExport,
   nativeAttributesPath,
-} from "../../tools/support/compat/content-mapper/constructor-projection-parity.ts";
+} from "../../.x/support/compat/content-mapper/constructor-projection-parity.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
 test("native callback aliases retain the complete source asset and exact UTF-8 geometry", () => {
   const current = beforeNativeAttributeNames(
     nativeAttributesPath,
-    fs.readFileSync(path.join(root, nativeAttributesPath), "utf8"),
+    fs.readFileSync(recordedSource(nativeAttributesPath), "utf8"),
   );
   const previous = current.replace(currentNativeAttributeAliases, previousNativeAttributeAliases);
   assertCallbackNativeAttributeSource(Buffer.from(current));

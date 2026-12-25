@@ -1,8 +1,8 @@
 //! The authored Batch control gains neutral custody, without a native oracle.
 
 use super::*;
-use vize_l2::file::{DeclarationKind, Namespace};
-use vize_l4::targets::ts::project_program;
+use vize_compiler_emitter::targets::ts::project_program;
+use vize_ir_l2::file::{DeclarationKind, Namespace};
 
 #[test]
 fn historical_unused_typed_parameter_keeps_neutral_custody_and_changed_source_refusal() {
@@ -36,7 +36,7 @@ fn historical_unused_typed_parameter_keeps_neutral_custody_and_changed_source_re
     assert!(core::ptr::eq(projection.l2ir(), &original));
     assert_eq!(
         projection.document().as_str(),
-        vize_l0::cstr!("{source}\n;\nexport {{}};\n")
+        vize_shared_lib::cstr!("{source}\n;\nexport {{}};\n")
     );
     let root = tempfile::TempDir::new().unwrap();
     let path = root.path().join("helper.ts");
@@ -44,7 +44,7 @@ fn historical_unused_typed_parameter_keeps_neutral_custody_and_changed_source_re
     let bridge = project(root.path(), true);
     std::fs::write(
         &path,
-        vize_l0::cstr!("{source}// changed after File completion\n"),
+        vize_shared_lib::cstr!("{source}// changed after File completion\n"),
     )
     .unwrap();
     assert!(matches!(

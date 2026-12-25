@@ -2,8 +2,8 @@
 //! materialized path renders both CSS results before comparing bytes.
 use davinci_harness::alloc::{self, CountingAllocator};
 use std::{hint::black_box, time::Instant};
-use vize_atelier_sfc::scss::ScssProducts;
-use vize_l0::SourceRoot;
+use vize_compiler_sfc::scss::ScssProducts;
+use vize_shared_lib::SourceRoot;
 
 #[global_allocator]
 static ALLOCATOR: CountingAllocator = CountingAllocator::mimalloc();

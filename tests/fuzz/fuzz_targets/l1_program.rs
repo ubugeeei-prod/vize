@@ -3,9 +3,9 @@
 // Native whole-Program admission: no expression scaffold, PURE skip or catch.
 // One selector byte chooses an explicit source profile before one real parse.
 use libfuzzer_sys::fuzz_target;
-use vize_l0::{Allocator, Span};
-use vize_l1::embed::syntax::{ProgramGoal, ProgramOptions, parse_program_once};
-use vize_l1::embed::{EmbedSource, Lang};
+use vize_shared_lib::{Allocator, Span};
+use vize_ir_l1::embed::syntax::{ProgramGoal, ProgramOptions, parse_program_once};
+use vize_ir_l1::embed::{EmbedSource, Lang};
 
 fuzz_target!(|data: &[u8]| {
     let Some((&selector, bytes)) = data.split_first() else {

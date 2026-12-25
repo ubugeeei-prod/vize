@@ -1,6 +1,6 @@
 //! P3-15 scheduling contract. L3 has no separate effect-grouping pass, so
 //! every grouping must meet the TS-27 phase validator's edge contract. This
-//! restates its order checks without `vize_l3`: L3V001 duplicate op ids, L3V004
+//! restates its order checks without `vize_ir_l3`: L3V001 duplicate op ids, L3V004
 //! unresolved endpoints, L3V007 effect-scoped edges leaving their scope and
 //! L3V008 scheduled edges that point backward. Each check carries the
 //! declarative statement of its code as a contract, and `creusot.rs` proves

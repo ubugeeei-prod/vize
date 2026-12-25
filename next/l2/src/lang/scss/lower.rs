@@ -4,11 +4,11 @@ use super::{
     syntax,
 };
 use alloc::{collections::BTreeMap, vec::Vec};
-use vize_l0::{Span, String};
-use vize_l1::css::{
+use vize_ir_l1::css::{
     StyleNodeKind,
     lang::{OriginalStyleStructure, StyleLanguage},
 };
+use vize_shared_lib::{Span, String};
 
 struct Selector {
     text: String,

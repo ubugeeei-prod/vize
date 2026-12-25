@@ -1,7 +1,7 @@
 use super::super::attribute;
 use super::{NativeChildFactError, NativeHeaderFacts, NativeInterpolationFact, NativeLintRefusal};
-use vize_l0::Span;
-use vize_l1::markup::{ChildView, ElementClose, SurfaceChild};
+use vize_ir_l1::markup::{ChildView, ElementClose, SurfaceChild};
+use vize_shared_lib::Span;
 
 pub(super) fn observe(
     header: &NativeHeaderFacts<'_, '_>,

@@ -1,12 +1,12 @@
 use super::*;
 use crate::{source_project::SourceSnapshotCache, utils::position_to_offset};
 use tower_lsp::lsp_types::Url;
-use vize_glyph::FormatOptions;
-use vize_l0::{
+use vize_formatter::FormatOptions;
+use vize_ir_l1::container::vue::DescriptorOptions;
+use vize_shared_lib::{
     SourceRoot,
     config::{VueDialect, VueVersion},
 };
-use vize_l1::container::vue::DescriptorOptions;
 
 fn options() -> DescriptorOptions {
     DescriptorOptions {
@@ -144,7 +144,9 @@ fn header_validation_uses_real_attribute_names_order_and_optional_values() {
 
 #[test]
 fn duplicate_and_dynamic_style_flags_retain_their_spelling_and_refuse_an_edit() {
-    use vize_l1::container::vue::DescriptorIssueCode::{DuplicateAttribute, UnsupportedAttribute};
+    use vize_ir_l1::container::vue::DescriptorIssueCode::{
+        DuplicateAttribute, UnsupportedAttribute,
+    };
     for (attrs, expected, issue) in [
         (
             ":lang='expr' scoped",

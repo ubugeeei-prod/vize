@@ -1,7 +1,8 @@
 // #7866 qualifies one authored current reference. The original captured bytes
 // and their strict comparison remain observable; they are never rewritten.
 import assert from "node:assert/strict";
-import { currentSourcePath } from "../../tools/support/source-layout-relocations.ts";
+import { currentSourcePath } from "../../.x/support/source-layout-relocations.ts";
+import { beforeRoleMove } from "../../.x/support/role-move-source.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { sha256 } from "./manifest.mjs";
@@ -9,7 +10,7 @@ import { retainedFormatterFunction } from "./formatter-history-source-artifact.t
 
 const ID = "capture/style-block-keeps-box-values-and-implicit-nested-selectors/style/1";
 const AUTHORITY = "tests/_fixtures/differential/formatter-history/current-references-7866.json";
-const AUTHORITY_SHA256 = "fe19a2dc8b2281c3a0961edbaa34275697ed1a555d3ba7dc7f1ad846931ded1e";
+const AUTHORITY_SHA256 = "d369ead55ff07ed74dc29888959e6f868753070485b066e969f9a5222505bf9d";
 
 export function declarationCurrentReference(
   root: string,
@@ -64,14 +65,14 @@ export function declarationCurrentReference(
 export function validateDeclarationSnapshotAuthority(root: string) {
   const authorityPath = "tests/_fixtures/differential/formatter-history/current-snapshot-7866.json";
   const bytes = fs.readFileSync(path.join(root, authorityPath));
-  assert.equal(sha256(bytes), "c14ea44fa22125a75dd9442e73e9fa814b0159ad607f2a36af6cb111f0d4892b");
+  assert.equal(sha256(bytes), "038abc06281bba9a5589c164831fe74b47470506b849cc67d5580b7b6acfe71c");
   const authority = JSON.parse(bytes.toString());
   assert.equal(authority.schema, "vize.formatter-current-snapshot-refinement");
   assert.equal(authority.version, 1);
   assert.equal(authority.issue, 7866);
   assert.equal(authority.law, "L090");
   assert.equal(authority.function, "test_format_nested_css_at_rule");
-  assert.equal(authority.source.path, "crates/vize_glyph/src/style.rs");
+  assert.equal(authority.source.path, "formatter/formatter/src/style.rs");
   assert.equal(
     authority.source.originalSha256,
     "8e13635eab09e08a32282d372ef5379c22210cc4117fbccf05d164df76233a61",
@@ -106,7 +107,7 @@ export function validateDeclarationSnapshotAuthority(root: string) {
   assert.equal(snapshotOutput(current), authority.currentExpected);
   assert.equal(
     historical.toString().replace("    color:red\n", "    color: red;\n"),
-    current.toString(),
+    beforeRoleMove(currentSourcePath(authority.currentSnapshot.path), current).toString(),
     "only the recognized declaration punctuation may change",
   );
   assert(!current.equals(historical), "named current snapshot cannot become historical equality");

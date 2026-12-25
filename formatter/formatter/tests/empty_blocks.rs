@@ -2,8 +2,8 @@
 //! `<style lang="less" src="./index.less"></style>` as written).
 
 use serde::Deserialize;
-use vize_glyph::{FormatOptions, format_sfc};
-use vize_l0::String;
+use vize_formatter::{FormatOptions, format_sfc};
+use vize_shared_lib::String;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]

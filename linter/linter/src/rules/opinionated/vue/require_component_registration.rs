@@ -46,15 +46,15 @@ use self::self_name::{
 use crate::context::LintContext;
 use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_croquis::builtins::is_builtin_component;
-use vize_croquis::is_native_tag;
-use vize_croquis::naming::{camelize, capitalize, names_match, to_pascal_case};
-use vize_croquis::script_parser::parse_script_setup;
-use vize_croquis::{Croquis, Scope, ScopeData, ScopeKind};
-use vize_l0::String;
-use vize_l0::ToCompactString;
-use vize_relief::BindingType;
-use vize_relief::{ElementNode, PropNode, RootNode};
+use vize_ast::BindingType;
+use vize_ast::{ElementNode, PropNode, RootNode};
+use vize_semantic::builtins::is_builtin_component;
+use vize_semantic::is_native_tag;
+use vize_semantic::naming::{camelize, capitalize, names_match, to_pascal_case};
+use vize_semantic::script_parser::parse_script_setup;
+use vize_semantic::{Croquis, Scope, ScopeData, ScopeKind};
+use vize_shared_lib::String;
+use vize_shared_lib::ToCompactString;
 
 use super::component_registration::options_api_registers;
 
@@ -397,14 +397,14 @@ fn collect_components<'a>(root: &RootNode<'a>, result: &mut Vec<(String, u32, u3
         }
 
         for child in element.children.iter() {
-            if let vize_relief::TemplateChildNode::Element(el) = child {
+            if let vize_ast::TemplateChildNode::Element(el) = child {
                 visit_element(el, result);
             }
         }
     }
 
     for child in root.children.iter() {
-        if let vize_relief::TemplateChildNode::Element(el) = child {
+        if let vize_ast::TemplateChildNode::Element(el) = child {
             visit_element(el, result);
         }
     }

@@ -23,7 +23,7 @@ export const childWidthStockStates = [
 // Pass the checkout root. Dependencies resolve through the existing UI package,
 // including its coherent stock Vue/compiler/renderer family, on macOS or CI.
 export async function createChildWidthStockObserver(repositoryRoot) {
-  const uiRequire = createRequire(path.join(repositoryRoot, "npm/ui/package.json"));
+  const uiRequire = createRequire(path.join(repositoryRoot, "ui/ui/package.json"));
   const vueEntry = uiRequire.resolve("vue");
   const vueRequire = createRequire(vueEntry);
   const rendererEntry = uiRequire.resolve("vue/server-renderer");

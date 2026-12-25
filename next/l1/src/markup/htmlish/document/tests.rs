@@ -1,8 +1,8 @@
 use super::{DocumentLexicalRefusal, DocumentTokenKind as Kind, ParsedDocument};
 use crate::markup::{LexErrorCode, ProfileKind, parse_component};
 use alloc::vec::Vec;
-use vize_l0::config::VueDialect;
-use vize_l0::{Allocator, Lang, SourceRoot, Span, TemplateSyntaxMode};
+use vize_shared_lib::config::VueDialect;
+use vize_shared_lib::{Allocator, Lang, SourceRoot, Span, TemplateSyntaxMode};
 
 fn root(source: &str) -> SourceRoot<'_> {
     SourceRoot::new(source).expect("small original source")
@@ -53,7 +53,7 @@ fn declarations_are_original_document_events_without_component_reprofiling() {
         component
             .errors
             .iter()
-            .any(|error| error.code == vize_l0::ErrorCode::IncorrectlyOpenedComment)
+            .any(|error| error.code == vize_shared_lib::ErrorCode::IncorrectlyOpenedComment)
     );
 }
 

@@ -3,7 +3,7 @@
 use super::super::{RULE_NO_UNSAFE_TEMPLATE_BINDING, RULE_REQUIRE_TYPED_PROPS, TypeAwareFailure};
 use super::{PreparedSfc, prepare_with_descriptor};
 use crate::{LintPreset, Linter};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 fn configured(rules: &[&str]) -> Linter {
     Linter::with_preset(LintPreset::Opinionated)

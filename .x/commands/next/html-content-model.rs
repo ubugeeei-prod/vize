@@ -11,15 +11,15 @@
 //!
 //! Generate the HTML content-model fact table (Davinci P4-11a).
 //!
-//! `crates/vize_patina/src/html_content_model/whatwg.tsv` is derived from
+//! `linter/linter/src/html_content_model/whatwg.tsv` is derived from
 //! the pinned WHATWG snapshot excerpt in `…/html_content_model/whatwg/`:
 //! every row names the spec clause it projects, and every member comes out of
 //! the excerpt by a recipe below — no element list is typed by hand.
 //!
 //! Usage:
-//!   rust-script tools/commands/davinci/html-content-model.rs --write
-//!   rust-script tools/commands/davinci/html-content-model.rs --check [--table <path>]
-//!   rust-script tools/commands/davinci/html-content-model.rs --extract <parsing.html> <indices.html>
+//!   rust-script .x/commands/next/html-content-model.rs --write
+//!   rust-script .x/commands/next/html-content-model.rs --check [--table <path>]
+//!   rust-script .x/commands/next/html-content-model.rs --extract <parsing.html> <indices.html>
 //!
 //! `--extract` refreshes the excerpt from downloaded multipage spec pages
 //! (maintenance only; the snapshot date is recorded in the excerpt).
@@ -31,8 +31,8 @@ mod html_spec;
 mod recipes;
 mod sets;
 
-const TABLE: &str = "crates/vize_patina/src/html_content_model/whatwg.tsv";
-const EXCERPT: &str = "crates/vize_patina/src/html_content_model/whatwg";
+const TABLE: &str = "linter/linter/src/html_content_model/whatwg.tsv";
+const EXCERPT: &str = "linter/linter/src/html_content_model/whatwg";
 
 fn main() -> ExitCode {
     match run() {
@@ -81,7 +81,7 @@ fn run() -> Result<u8, String> {
                     break;
                 }
             }
-            println!("  Regenerate with: rust-script tools/commands/davinci/html-content-model.rs --write");
+            println!("  Regenerate with: rust-script .x/commands/next/html-content-model.rs --write");
             Ok(1)
         }
         _ => Err("usage: html-content-model.rs --write | --check [--table <path>] | --extract <parsing.html> <indices.html>".to_string()),

@@ -68,12 +68,12 @@ schema and reports only stages executed by the selected compiler lane:
 ## Surfaces
 
 - **Playground / browser** — the existing Compiler Inspector
-  (`vize_curator::inspector`, `vize inspector`, the playground UI) grows into
-  the full DevTool; the wasm build (`vize_vitrine`) already runs the compiler
+  (`vize_inspector::inspector`, `vize inspector`, the playground UI) grows into
+  the full DevTool; the wasm build (`vize_ffi`) already runs the compiler
   in-browser.
 - **Local server** — `vize devtool` serves the same UI against a real project,
   editor-agnostic (works next to Neovim as well as VS Code).
-- **TUI** — a `vize_fresco`-based terminal view for the pass timeline and
+- **TUI** — a `vize_tui`-based terminal view for the pass timeline and
   diagnostics workspace, following `vize doctor`'s TUI precedent.
 - **Agent format** — `--format agent` output (existing inspector precedent,
   `vize_doctor::ai_context` budgeting) for AI consumption.

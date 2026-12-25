@@ -4,7 +4,7 @@ use napi::bindgen_prelude::{Error, Result, Status};
 use napi_derive::napi;
 use rayon::prelude::{IntoParallelRefIterator, ParallelIterator};
 use std::time::Instant;
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 use super::vue_version::resolve_sfc_vue_version;
 use super::{
@@ -43,9 +43,9 @@ pub fn compile_sfc_batch(
 fn compile_sfc_batch_inner(
     pattern: String,
     opts: BatchCompileOptionsNapi,
-    vue_version: vize_l0::config::VueVersion,
+    vue_version: vize_shared_lib::config::VueVersion,
 ) -> Result<BatchCompileResultNapi> {
-    use vize_atelier_sfc::{
+    use vize_compiler_sfc::{
         ScriptCompileOptions, SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode,
         StyleCompileOptions, TemplateCompileOptions, compile_sfc_for_adapter_with_project,
         parse_sfc as sfc_parse,
@@ -100,7 +100,7 @@ fn compile_sfc_batch_inner(
     let start = Instant::now();
     // This named guard must stay alive until the parallel reduce has joined.
     #[deny(let_underscore_drop)]
-    let _type_resolution_batch = vize_atelier_sfc::join_type_resolution_batch();
+    let _type_resolution_batch = vize_compiler_sfc::join_type_resolution_batch();
     let option_bits = batch_options_bits(
         ssr,
         vapor,
@@ -154,7 +154,7 @@ fn compile_sfc_batch_inner(
 
     let compile_one = |path: &std::path::Path, source: &str| {
         let source_len = source.len();
-        let filename: vize_l0::CompactString = path.to_string_lossy().as_ref().into();
+        let filename: vize_shared_lib::CompactString = path.to_string_lossy().as_ref().into();
         let parse_opts = SfcParseOptions {
             filename: filename.clone(),
             ..Default::default()

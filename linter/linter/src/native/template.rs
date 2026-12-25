@@ -3,8 +3,8 @@
 //! The filename root and two focus-attribute builtins offer actual capabilities.
 //! Existing selected header/child APIs and the default product route are unchanged.
 
-use vize_l0::{SourceFrameError, Span, String, config::VueVersion};
-use vize_l1::markup::{ComponentSourceError, ComponentTagAnalysis};
+use vize_ir_l1::markup::{ComponentSourceError, ComponentTagAnalysis};
+use vize_shared_lib::{SourceFrameError, Span, String, config::VueVersion};
 
 use super::NativeLintRefusal;
 

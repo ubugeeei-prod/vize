@@ -4,7 +4,7 @@ import {
   baselineObserver,
   executionBaseSha,
   verifyPair,
-} from "../../tools/benchmarks/scripts/package-shadow-work-admission.ts";
+} from "../../.x/benchmarks/scripts/package-shadow-work-admission.ts";
 
 const sha = (digit: string) => digit.repeat(40);
 

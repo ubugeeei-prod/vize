@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { gitTrackedFiles } from "../../tools/support/git-tracked-files.ts";
+import { gitTrackedFiles } from "../../.x/support/git-tracked-files.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 

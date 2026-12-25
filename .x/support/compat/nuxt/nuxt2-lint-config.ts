@@ -10,7 +10,7 @@ import { asArray, asRecord, asString, at, parseJson, readJson } from "../../json
 import { importChecked, loadNuxt2 } from "./host-types.ts";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
-const corpusDir = path.join(root, "npm/framework/nuxt-lint-config/test/nuxt-version-compat");
+const corpusDir = path.join(root, "linter/adapters/nuxt-lint-config/test/nuxt-version-compat");
 const corpus = asRecord(readJson(path.join(corpusDir, "corpus.json")), "lint corpus");
 
 interface NuxtLintApi {
@@ -64,7 +64,16 @@ async function runProbe(
   for (const name of ["nuxt", "nuxt-lint-config"]) {
     const installed = distHashes(path.join(fixture, "node_modules/@vizejs", name, "dist"));
     packages[name] = installed;
-    assert.deepEqual(installed, distHashes(path.join(root, "npm/framework", name, "dist")));
+    assert.deepEqual(
+      installed,
+      distHashes(
+        path.join(
+          root,
+          name === "nuxt" ? "builders/nuxt" : "linter/adapters/nuxt-lint-config",
+          "dist",
+        ),
+      ),
+    );
   }
   const configBytes = fs.readFileSync(path.join(fixture, "nuxt.config.js"));
   const nuxt = await loadNuxt2(fixture, {
@@ -110,7 +119,7 @@ async function runProbe(
     fs.writeFileSync(input, source, { flag: "wx" });
     temporaryFiles.push(input);
     fs.writeFileSync(path.join(artifacts, sourceName), source);
-    const requireTools = createRequire(path.join(root, "tools/package.json"));
+    const requireTools = createRequire(path.join(root, ".x/package.json"));
     const oxlintRoot = path.dirname(requireTools.resolve("oxlint/package.json"));
     const rows: unknown[] = [];
     for (const value of asArray(corpus.cases, "corpus.cases")) {

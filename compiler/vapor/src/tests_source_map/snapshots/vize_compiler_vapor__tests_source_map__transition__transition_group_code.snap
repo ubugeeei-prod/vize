@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_vapor/src/tests_source_map/transition.rs
+source: compiler/vapor/src/tests_source_map/transition.rs
 expression: code
 ---
 import { createComponent as _createComponent, extend as _extend, txt as _txt, toDisplayString as _toDisplayString, setText as _setText, setAttr as _setAttr, VaporTransitionGroup as _VaporTransitionGroup, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';

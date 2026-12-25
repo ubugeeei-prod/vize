@@ -180,7 +180,7 @@ async function main() {
         server,
         sha256: binaryHash,
         sourceSha,
-        client: "Emacs Eglot using editors/emacs/vize.el",
+        client: "Emacs Eglot using language_tools/editors/emacs/vize.el",
         workspace,
       },
       null,

@@ -1,4 +1,4 @@
-use vize_l0::{Allocator, Span, Vec};
+use vize_shared_lib::{Allocator, Span, Vec};
 
 use super::{EffectId, OpId, OpKind, Phase, Region, RegionId, StateEdge};
 use crate::operand::Operand;

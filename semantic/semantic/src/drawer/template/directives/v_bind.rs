@@ -6,8 +6,8 @@
 //! - Inline callback parameter scope creation
 
 use crate::scope::CallbackScopeData;
+use vize_ast::{ElementNode, ExpressionNode};
 use vize_carton::{CompactString, cstr, profile};
-use vize_relief::{ElementNode, ExpressionNode};
 
 use crate::drawer::Drawer;
 use crate::drawer::helpers::extract_inline_callback_params;
@@ -18,7 +18,7 @@ impl Drawer {
     /// Note: `:key` extraction is done in the first pass before scope creation.
     pub(in crate::drawer) fn handle_v_bind_directive(
         &mut self,
-        dir: &vize_relief::DirectiveNode<'_>,
+        dir: &vize_ast::DirectiveNode<'_>,
         el: &ElementNode<'_>,
         scope_vars: &mut Vec<CompactString>,
     ) {
@@ -37,7 +37,7 @@ impl Drawer {
                 Some(ExpressionNode::Simple(arg))
                     if dir.shorthand
                         && arg.is_static
-                        && el.tag_type == vize_relief::ElementType::Component =>
+                        && el.tag_type == vize_ast::ElementType::Component =>
                 {
                     &arg.loc
                 }

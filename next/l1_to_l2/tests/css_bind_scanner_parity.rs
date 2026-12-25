@@ -3,11 +3,11 @@
 
 #![expect(clippy::panic, reason = "tests assert by panicking")]
 
-use vize_atelier_sfc::style::extract_css_vars;
-use vize_croquis::drawer::extract_identifier_refs_oxc;
-use vize_l0::{Allocator, String, ToCompactString};
-use vize_l1_to_l2::lower_style_block;
-use vize_l2::op::{BindingOp, Op};
+use vize_compiler_sfc::style::extract_css_vars;
+use vize_ir_l1_to_l2::lower_style_block;
+use vize_ir_l2::op::{BindingOp, Op};
+use vize_semantic::drawer::extract_identifier_refs_oxc;
+use vize_shared_lib::{Allocator, String, ToCompactString};
 
 #[derive(Debug, Eq, PartialEq)]
 struct LoweredCssBind {

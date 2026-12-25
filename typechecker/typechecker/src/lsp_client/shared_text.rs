@@ -13,7 +13,7 @@ use std::ops::Deref;
 use std::sync::Arc;
 
 use serde::{Serialize, Serializer};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 #[derive(Clone)]
 pub(crate) struct RetainedText(Arc<(String, String)>);
@@ -151,4 +151,4 @@ impl Serialize for RetainedText {
 }
 
 /// Retained document texts by URI.
-pub(crate) type DocumentTexts = vize_l0::FxHashMap<String, RetainedText>;
+pub(crate) type DocumentTexts = vize_shared_lib::FxHashMap<String, RetainedText>;

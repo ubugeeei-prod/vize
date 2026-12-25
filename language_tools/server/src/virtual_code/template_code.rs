@@ -8,8 +8,8 @@
     reason = "VirtualDocument fields store std String"
 )]
 
-use vize_armature::RootNode;
-use vize_relief::{DirectiveNode, ExpressionNode, PropNode, SourceLocation, TemplateChildNode};
+use vize_ast::{DirectiveNode, ExpressionNode, PropNode, SourceLocation, TemplateChildNode};
+use vize_parser::RootNode;
 
 use super::SourceRange;
 

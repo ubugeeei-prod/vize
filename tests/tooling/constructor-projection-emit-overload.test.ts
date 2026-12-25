@@ -8,9 +8,9 @@ import {
   readAssets,
   relocateVirtualPacket,
   type Row,
-} from "../../tools/support/compat/content-mapper/constructor-projection-parity.ts";
-import { certifyCurrentProducerPopulation } from "../../tools/support/compat/content-mapper/producer-unmapped-ignores.ts";
-import { certifyUnaffectedProjectionPackets } from "../../tools/support/compat/github/unicode-prop-projection-custody.mjs";
+} from "../../.x/support/compat/content-mapper/constructor-projection-parity.ts";
+import { certifyCurrentProducerPopulation } from "../../.x/support/compat/content-mapper/producer-unmapped-ignores.ts";
+import { certifyUnaffectedProjectionPackets } from "../../.x/support/compat/github/unicode-prop-projection-custody.mjs";
 import {
   sourcePair,
   virtualPair,

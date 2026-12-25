@@ -80,18 +80,18 @@
     },
     {
       "path": "source-baseline/source-affinity.json",
-      "bytes": 5341,
-      "sha256": "3ae57ea9af39300ffa0d40afe4673c497c99a346e3fe5b6338ef10344d2e3751"
+      "bytes": 5299,
+      "sha256": "736bca71c3416cc80c669f0baae0816aa7727c3bb2a0050388757157c9cceff4"
     }
   ],
   "observers": [
     {
-      "path": "crates/vize_glyph/tests/css_engine_boundary.rs",
+      "path": "formatter/formatter/tests/css_engine_boundary.rs",
       "bytes": 6110,
       "sha256": "dd603ce989a5d086cf2bebbd17e3306810225c08123f241a239731ea13d19889"
     },
     {
-      "path": "crates/vize_patina/tests/css_engine_boundary.rs",
+      "path": "linter/linter/tests/css_engine_boundary.rs",
       "bytes": 5272,
       "sha256": "d926ef9fcc0c862f329771822a897fc438f8a595b9fca2b6ad325b75927cc2b6"
     }

@@ -2,17 +2,17 @@
 //! This grants no native template File, DOM/ref association or default route.
 //! Offered builtin capabilities remain bounded to this whole setup proof.
 
-use vize_l0::{SourceFrameError, Span, String, config::VueVersion};
-use vize_l1::{
+use vize_ir_l1::{
     container::{ContainerError, vue::DescriptorIssue},
     embed::{SourceError, syntax::EmbedHole},
     markup::ComponentSourceError,
 };
-use vize_l2::{
+use vize_ir_l2::{
     artifact::L2TemplateError,
     file::L2IrIssue,
     lang::js::{ProgramInputError, SetupIssue},
 };
+use vize_shared_lib::{SourceFrameError, Span, String, config::VueVersion};
 
 mod context;
 mod driver;

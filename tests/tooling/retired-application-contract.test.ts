@@ -45,13 +45,13 @@ void test("workspace and release inputs no longer register the retired product",
   for (const file of [
     "Cargo.toml",
     "Cargo.lock",
-    "npm/native-host-fixture/package.json",
-    "tools/support/release/product-channels.ts",
-    "tools/support/release/jsr/packages.ts",
-    "tools/support/release/publish_crates/main.ts",
-    "tools/config/vite-plus/task-inputs.ts",
-    "tools/config/vite-plus/tested-package-groups.ts",
-    "tools/config/clippy-test-targets.json",
+    "ffi/native-host-fixture/package.json",
+    ".x/support/release/product-channels.ts",
+    ".x/support/release/jsr/packages.ts",
+    ".x/support/release/publish_crates/main.ts",
+    ".x/config/vite-plus/task-inputs.ts",
+    ".x/config/vite-plus/tested-package-groups.ts",
+    ".x/config/clippy-test-targets.json",
   ])
     assert.doesNotMatch(read(file), /marquette/i, file);
 });

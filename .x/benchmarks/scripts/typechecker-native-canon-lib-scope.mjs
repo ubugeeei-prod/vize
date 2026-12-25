@@ -15,7 +15,7 @@ export const canonLibFilters = [
   "original_outside_import_preserves_types_in_native_editor",
   "native_editor_resolves_package_alias_from_monorepo_root",
 ];
-const canon = "crates/vize_canon";
+const canon = "typechecker/typechecker";
 
 export function canonSource(root) {
   const source = physicalSource(root);
@@ -38,7 +38,7 @@ function declarationPath(target, fallback) {
 }
 
 export function outsideLibTargets(manifest, paths) {
-  assert.equal(manifest.package.name, "vize_canon", "wrong Canon package");
+  assert.equal(manifest.package.name, "vize_typechecker", "wrong Canon package");
   assert.equal(manifest.package.build, undefined, "opaque Cargo build script");
   assert.ok(!paths.has(`${canon}/build.rs`), "implicit Cargo build script");
   assert.equal(manifest.lib, undefined, "unreviewed library target configuration");
@@ -79,7 +79,7 @@ export function outsideLibTargets(manifest, paths) {
     }
   }
   if (manifest.package.autobins !== false && paths.has(`${canon}/src/main.rs`))
-    add("bin", "vize_canon", `${canon}/src/main.rs`);
+    add("bin", "vize_typechecker", `${canon}/src/main.rs`);
   for (const kind of ["test", "bin", "example", "bench"]) {
     for (const target of manifest[kind] ?? []) {
       assert.ok(
@@ -197,7 +197,7 @@ export function qualifyCanonLibCommands(workflow) {
   for (const filter of canonLibFilters) {
     const clauses = workflow.split(/\n|;\s*/u).filter((clause) => clause.includes(filter));
     assert.equal(clauses.length, 1, "ambiguous original native filter command");
-    const expected = `cargo test --locked --profile ci-opt -p vize_canon --lib ${filter} --config 'profile.ci-opt.inherits="release"' --config 'profile.ci-opt.lto="thin"' --config 'profile.ci-opt.codegen-units=16' -- --nocapture`;
+    const expected = `cargo test --locked --profile ci-opt -p vize_typechecker --lib ${filter} --config 'profile.ci-opt.inherits="release"' --config 'profile.ci-opt.lto="thin"' --config 'profile.ci-opt.codegen-units=16' -- --nocapture`;
     assert.equal(clauses[0].trim(), expected, "changed native filter/profile/target command");
   }
 }

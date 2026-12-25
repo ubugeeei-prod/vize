@@ -16,7 +16,7 @@ import {
   validateNativeJournal,
 } from "./support/n8n-installed-cli.ts";
 import { root } from "./support/n8n-cli-config-inputs.mjs";
-import { runtimeOverrides } from "../../tools/support/release/public_acceptance/installed.ts";
+import { runtimeOverrides } from "../../.x/support/release/public_acceptance/installed.ts";
 
 // Isolate inert laws from the test host's flags; real installed calls still reject every override.
 function withoutAmbientOverrides(run: () => void): void {

@@ -5,7 +5,7 @@ use super::{
 };
 use crate::server::{NativeNamesConfigurationError, ServerState};
 use std::{future::Future, task::Context};
-use vize_l0::config::VueDialect;
+use vize_shared_lib::config::VueDialect;
 mod loaders;
 mod publication;
 const SOURCE: &str = "<template><p></p></template>";

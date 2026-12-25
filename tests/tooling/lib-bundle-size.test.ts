@@ -80,7 +80,7 @@ function withinBudget(code: string, raw: number, gzip: number): void {
 }
 
 void test("event subscriptions have a small standalone production bundle", async (t) => {
-  const source = readFileSync(path.join(root, "npm/lib/events/src/use-event-listener.ts"), "utf8");
+  const source = readFileSync(path.join(root, "ui/lib/events/src/use-event-listener.ts"), "utf8");
   const { code } = await bundle(source);
   t.diagnostic(
     `events: ${Buffer.byteLength(code)} bytes, ${gzipSync(code).length} gzip bytes; Vue external`,
@@ -90,7 +90,7 @@ void test("event subscriptions have a small standalone production bundle", async
 });
 
 void test("the button ships native behavior within its budget and no initial theme CSS", async (t) => {
-  const file = path.join(root, "npm/lib/button/src/button.vue");
+  const file = path.join(root, "ui/lib/button/src/button.vue");
   const { descriptor } = parse(readFileSync(file, "utf8"), { filename: file });
   const compiled = compileScript(descriptor, { id: "vize-button", inlineTemplate: true });
   const styles: string[] = [];
@@ -114,7 +114,7 @@ void test("the button ships native behavior within its budget and no initial the
 });
 
 void test("an unused subscription adds no implementation code to the application", async () => {
-  const entry = path.join(root, "npm/lib/events/src/use-event-listener.ts").replaceAll("\\", "/");
+  const entry = path.join(root, "ui/lib/events/src/use-event-listener.ts").replaceAll("\\", "/");
   const code = await bundleOwned(entry, true);
   const baseline = await bundle("export const present = true;");
   assert.deepEqual(code, baseline);
@@ -155,7 +155,7 @@ const sourceBudgets = [
 
 for (const [name, entry, rawBudget, gzipBudget] of sourceBudgets) {
   void test(`${name}/${entry} stays within its independent production budget`, async (t) => {
-    const file = path.join(root, "npm/lib", name, "src", `${entry}.ts`);
+    const file = path.join(root, "ui/lib", name, "src", `${entry}.ts`);
     const { code } = await bundleOwned(file);
     withinBudget(code, rawBudget, gzipBudget);
     t.diagnostic(
@@ -167,7 +167,7 @@ for (const [name, entry, rawBudget, gzipBudget] of sourceBudgets) {
 }
 
 void test("the dialog includes native interactions without a theme or other library code", async (t) => {
-  const file = path.join(root, "npm/lib/dialog/src/dialog.vue");
+  const file = path.join(root, "ui/lib/dialog/src/dialog.vue");
   const { descriptor } = parse(readFileSync(file, "utf8"), { filename: file });
   const compiled = compileScript(descriptor, { id: "vize-dialog", inlineTemplate: true });
   const { code, css } = await bundle(
@@ -189,7 +189,7 @@ void test("the dialog includes native interactions without a theme or other libr
 
 for (const name of ["button", "dialog"]) {
   void test(`an unused compiled ${name} adds no JavaScript`, async () => {
-    const file = path.join(root, "npm/lib", name, "src", `${name}.vue`);
+    const file = path.join(root, "ui/lib", name, "src", `${name}.vue`);
     const { descriptor } = parse(readFileSync(file, "utf8"), { filename: file });
     const compiled = compileScript(descriptor, { id: `vize-${name}`, inlineTemplate: true });
     const directory = mkdtempSync(path.join(tmpdir(), "vize-lib-component-bundle-"));

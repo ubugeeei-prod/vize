@@ -7,7 +7,7 @@ use crate::virtual_ts::expressions::prop_sources::{
 };
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use vize_carton::{String, cstr};
-use vize_croquis::{Analyzer, AnalyzerOptions, croquis::PassedProp};
+use vize_semantic::{Analyzer, AnalyzerOptions, croquis::PassedProp};
 
 #[test]
 fn retained_line_comments_leave_delimiters_and_mappings_outside_the_comment() {

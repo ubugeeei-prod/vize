@@ -1,8 +1,8 @@
 //! Complete selected output from genuine retained regexp observations.
 
 use super::{format, operands, preservation::assert_preserved, selected};
-use vize_glyph::native_doc::{LineEnding, PrintOptions};
-use vize_l0::Allocator;
+use vize_formatter::native_doc::{LineEnding, PrintOptions};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn selected_regexp_literals_preserve_complete_outputs_and_all_former_refusal_inputs() {

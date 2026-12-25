@@ -1,10 +1,10 @@
 #![cfg(test)]
 
 use serde_json::{Value, json};
-use vize_l0::{Allocator, Namespace, SourceRoot, Span, String};
-use vize_l1::markup::htmlish::document::{
+use vize_ir_l1::markup::htmlish::document::{
     DocumentHtmlNode, DocumentHtmlRefusal as Refusal, ParsedDocument,
 };
+use vize_shared_lib::{Allocator, Namespace, SourceRoot, Span, String};
 
 const CORPUS: &str = include_str!("fixtures/document/html-phrasing.json");
 
@@ -88,7 +88,7 @@ fn phrasing_packets_retain_the_complete_browser_and_legacy_tree() {
 }
 
 fn envelope(body: &str) -> String {
-    vize_l0::cstr!("<!DOCTYPE html><html><head></head><body>{body}</body></html>")
+    vize_shared_lib::cstr!("<!DOCTYPE html><html><head></head><body>{body}</body></html>")
 }
 
 #[test]
@@ -98,7 +98,7 @@ fn adoption_agency_and_reconstruction_edges_keep_typed_refusals() {
         ("<nobr><nobr>x</nobr></nobr>", "nobr"),
     ] {
         let source = envelope(body);
-        let needle = vize_l0::cstr!("<{token}");
+        let needle = vize_shared_lib::cstr!("<{token}");
         let start = source.match_indices(needle.as_str()).nth(1).unwrap().0 + 1;
         let arena = Allocator::default();
         let owner = ParsedDocument::lex_in(&arena, SourceRoot::new(&source).unwrap());

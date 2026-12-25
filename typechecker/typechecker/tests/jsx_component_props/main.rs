@@ -185,7 +185,7 @@ fn unannotated_scoped_slot_payload_is_typed_from_the_declared_slots() {
 }
 
 /// Native DOM listener fallthrough on a component is a **deliberate divergence
-/// from vue-tsc**, pinned by `crates/vize/tests/check_jsx_component_contract_cli.rs`:
+/// from vue-tsc**, pinned by `cli/vize/tests/check_jsx_component_contract_cli.rs`:
 /// Vue forwards such a listener to the fallthrough root at runtime, so vize
 /// accepts it (vue-tsc reports `TS2322` here) while still contextually typing
 /// the event payload. This is the negative control for the scoped-slot change —

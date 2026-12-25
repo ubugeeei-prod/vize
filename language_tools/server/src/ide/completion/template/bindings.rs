@@ -8,11 +8,11 @@ use tower_lsp::lsp_types::{
     CompletionItem, CompletionItemKind, CompletionItemLabelDetails, Documentation, MarkupContent,
     MarkupKind,
 };
-use vize_croquis::ScopeKind;
-use vize_croquis::facts::{
+use vize_ast::BindingType;
+use vize_semantic::ScopeKind;
+use vize_semantic::facts::{
     Analysis, AnalysisConsumer, Bindings, BindingsTable, CroquisFacts, Demand,
 };
-use vize_relief::BindingType;
 
 use crate::ide::IdeContext;
 use crate::ide::completion::items;
@@ -161,7 +161,7 @@ pub(crate) fn analyzed_template_binding_completions(
             });
         }
 
-        for source in vize_croquis::facts::reactivity_sources(croquis) {
+        for source in vize_semantic::facts::reactivity_sources(croquis) {
             // Reactive bindings are already surfaced by the bindings loop
             // above; skip known bindings so an identifier is not offered twice.
             if bindings.contains_binding(source.name.as_str())
@@ -209,10 +209,10 @@ pub(crate) fn analyzed_template_binding_completions(
 /// Offsets are document-absolute here (no `<template>` block offset to
 /// subtract), and there is no `<script setup>` binding set to merge.
 fn petite_vue_scope_binding_completions(ctx: &IdeContext) -> Vec<CompletionItem> {
-    use vize_croquis::{Drawer, DrawerOptions};
+    use vize_semantic::{Drawer, DrawerOptions};
 
-    let allocator = vize_l0::Allocator::new();
-    let (root, _errors) = vize_armature::parse_document(&allocator, &ctx.content);
+    let allocator = vize_shared_lib::Allocator::new();
+    let (root, _errors) = vize_parser::parse_document(&allocator, &ctx.content);
 
     let mut drawer = Drawer::with_options(DrawerOptions::full());
     drawer.draw_template(&root);
@@ -328,7 +328,7 @@ mod options_api_tests {
         };
         std::fs::write(
             dir.path().join("vite.config.mjs"),
-            vize_l0::cstr!("export default {{ vue: {} }};", config).as_bytes(),
+            vize_shared_lib::cstr!("export default {{ vue: {} }};", config).as_bytes(),
         )
         .unwrap();
         state.load_workspace_config(dir.path());

@@ -104,7 +104,7 @@ mod tests {
             // The newer required-key layer is peeled first.
             super::super::jsx_required_keys::preamble_before(
                 &super::super::wrapper_props::preamble_before(
-                    vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
+                    vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS,
                 ),
             ),
         ));
@@ -112,7 +112,7 @@ mod tests {
             &preambles[1],
             super::super::jsx_required_keys::preamble_before(
                 &super::super::wrapper_props::preamble_before(
-                    vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
+                    vize_typechecker::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
                 ),
             ),
         ));

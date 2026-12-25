@@ -2,7 +2,7 @@
 
 use std::path::{Component, Path, PathBuf};
 
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 /// Canonical spellings of the directories one index update has resolved.
 ///

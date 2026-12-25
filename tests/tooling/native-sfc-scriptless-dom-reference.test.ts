@@ -6,14 +6,11 @@ import { pathToFileURL } from "node:url";
 
 const pack = JSON.parse(
   fs.readFileSync(
-    new URL(
-      "../../crates/vize_atelier_sfc/tests/fixtures/native_sfc_dom_vue_3_5_35.json",
-      import.meta.url,
-    ),
+    new URL("../../compiler/sfc/tests/fixtures/native_sfc_dom_vue_3_5_35.json", import.meta.url),
     "utf8",
   ),
 );
-const fromUi = createRequire(new URL("../../npm/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
 const fromVue = createRequire(fromUi.resolve("vue/package.json"));
 const compiler = fromVue("@vue/compiler-dom");
 const runtime = fromVue("vue");

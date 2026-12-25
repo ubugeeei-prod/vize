@@ -2,8 +2,8 @@
 
 use serde_json::{Value, json};
 use std::{fs, path::Path, time::SystemTime};
-use vize_l0::cstr;
-use vize_patina::{LintPreset, LintResult, Linter, Severity};
+use vize_linter::{LintPreset, LintResult, Linter, Severity};
+use vize_shared_lib::cstr;
 
 const CASES: &str =
     include_str!("../../../tests/_fixtures/differential/linter/css-value-tokens-7989/cases.json");

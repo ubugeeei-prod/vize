@@ -32,7 +32,7 @@ const reports = [
         NEEDS_JSON: "${{ toJSON(needs) }}",
         GH_TOKEN: "${{ github.token }}",
       },
-      run: "node tools/support/compat/github/require-rust-tier.ts --products",
+      run: "node .x/support/compat/github/require-rust-tier.ts --products",
     },
   },
   {
@@ -52,7 +52,7 @@ const reports = [
         RUN_RUST: "${{ inputs.run-rust }}",
         NEEDS_JSON: "${{ toJSON(needs) }}",
       },
-      run: "node tools/support/compat/github/require-rust-tier.ts --source",
+      run: "node .x/support/compat/github/require-rust-tier.ts --source",
     },
   },
   {
@@ -85,7 +85,7 @@ const reports = [
         NEEDS_JSON: "${{ toJSON(needs) }}",
         GH_TOKEN: "${{ github.token }}",
       },
-      run: "node tools/support/compat/github/canonical-corpus-selection.mjs --check",
+      run: "node .x/support/compat/github/canonical-corpus-selection.mjs --check",
     },
   },
   {
@@ -115,11 +115,11 @@ const reports = [
       env: {
         NEEDS_JSON: "${{ toJSON(needs) }}",
       },
-      run: "node tools/support/compat/github/composed-check-report.ts",
+      run: "node .x/support/compat/github/composed-check-report.ts",
     },
     // Run after the gate and never decide the check.
     after: ["Download test case reports", "Report test results"],
-    report: "node tools/support/compat/github/comment-test-report.ts",
+    report: "node .x/support/compat/github/comment-test-report.ts",
   },
 ];
 for (const expected of reports) {

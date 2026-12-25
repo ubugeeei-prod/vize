@@ -1,6 +1,6 @@
-use vize_l1_to_l2::native_file::NativeTemplateObservation;
-use vize_l3::decision::dom::vue::{VueReadKind, VueRenderAnalysis};
-use vize_l4::write::document::EmitDocument;
+use vize_compiler_emitter::write::document::EmitDocument;
+use vize_ir_l1_to_l2::native_file::NativeTemplateObservation;
+use vize_ir_l3::decision::dom::vue::{VueReadKind, VueRenderAnalysis};
 
 pub fn check(
     analysis: &VueRenderAnalysis<'_, '_, '_, '_, '_>,
@@ -37,7 +37,7 @@ pub fn check(
                 return Err("authored identifier spelling".into());
             }
             let name = occurrence.name;
-            let accessor = vize_l0::cstr!("$setup.{name}");
+            let accessor = vize_shared_lib::cstr!("$setup.{name}");
             if document
                 .links()
                 .iter()
@@ -58,8 +58,11 @@ pub fn check(
                 expected_names.push(occurrence.name);
             }
             for gap in [
-                vize_l0::Span::new(0, occurrence.span.start),
-                vize_l0::Span::new(occurrence.span.end, table.expression().source.len() as u32),
+                vize_shared_lib::Span::new(0, occurrence.span.start),
+                vize_shared_lib::Span::new(
+                    occurrence.span.end,
+                    table.expression().source.len() as u32,
+                ),
             ] {
                 if gap.start == gap.end {
                     continue;

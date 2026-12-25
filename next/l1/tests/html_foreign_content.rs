@@ -1,10 +1,10 @@
 #![cfg(test)]
 
 use serde_json::{Value, json};
-use vize_l0::{Allocator, Namespace, SourceRoot, Span, String};
-use vize_l1::markup::htmlish::document::{
+use vize_ir_l1::markup::htmlish::document::{
     DocumentHtmlNode, DocumentHtmlRefusal as Refusal, ParsedDocument,
 };
+use vize_shared_lib::{Allocator, Namespace, SourceRoot, Span, String};
 
 const CORPUS: &str = include_str!("fixtures/document/html-foreign-content.json");
 
@@ -30,7 +30,7 @@ fn foreign_packets_retain_complete_namespaces_frames_attributes_and_nodes() {
             let expected = match refusal["kind"].as_str().unwrap() {
                 "UnsupportedElement" => {
                     let token = refusal["token"].as_str().unwrap();
-                    let needle = vize_l0::cstr!("<{token}");
+                    let needle = vize_shared_lib::cstr!("<{token}");
                     let start = source.find(needle.as_str()).unwrap() + 1;
                     Refusal::UnsupportedElement(Span::new(
                         start as u32,
@@ -114,8 +114,9 @@ fn unclosed_and_cross_namespace_foreign_frames_refuse_without_recovery_claims() 
             true,
         ),
     ] {
-        let source = vize_l0::cstr!("<!DOCTYPE html><html><head></head><body>{body}</body></html>");
-        let needle = vize_l0::cstr!("</{token}>");
+        let source =
+            vize_shared_lib::cstr!("<!DOCTYPE html><html><head></head><body>{body}</body></html>");
+        let needle = vize_shared_lib::cstr!("</{token}>");
         let start = source.find(needle.as_str()).unwrap() + 2;
         let arena = Allocator::default();
         let owner = ParsedDocument::lex_in(&arena, SourceRoot::new(&source).unwrap());

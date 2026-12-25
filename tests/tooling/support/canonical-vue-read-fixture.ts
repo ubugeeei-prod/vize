@@ -10,7 +10,7 @@ import type {
   VueFile,
   KernelPrefixWitness,
   MetadataEntry,
-} from "../../../tools/support/compat/github/canonical-corpus-types.ts";
+} from "../../../.x/support/compat/github/canonical-corpus-types.ts";
 
 type FixtureNode = CorpusNode & {
   physicalMode: number;
@@ -45,7 +45,7 @@ export function counterexample() {
   const recordBytes = fs.readFileSync(new URL("record.json", directory));
   assert.equal(
     digest(recordBytes),
-    "dde28d69e2e8216250f824f320f26bb5c02c67e177c17b7fdc13fa837f1da9d0",
+    "ed4001c5f5bbce9b23a4d519344f7f2e2e6b1f74a70c13ea1b7db8970ae24bb4",
   );
   const record = JSON.parse(recordBytes.toString("utf8"));
   const rawBytes = fs.readFileSync(new URL("raw.json.txt", directory));

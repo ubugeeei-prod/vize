@@ -2,9 +2,9 @@
 use super::{CrossFileAnalyzer, CrossFileOptions};
 use crate::diagnostics::CrossFileDiagnosticKind;
 use std::path::Path;
-use vize_armature::parse;
 use vize_carton::Allocator;
-use vize_croquis::{Analyzer, AnalyzerOptions, Croquis};
+use vize_parser::parse;
+use vize_semantic::{Analyzer, AnalyzerOptions, Croquis};
 
 mod base;
 mod dynamic_names;

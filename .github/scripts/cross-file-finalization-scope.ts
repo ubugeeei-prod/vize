@@ -4,12 +4,12 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { rustRoots } from "../../tools/support/repository-layout.ts";
+import { rustRoots } from "../../.x/support/repository-layout.ts";
 
 export const HISTORICAL_FINALIZATION_PATHS = [
-  "crates/vize/src/commands/lint/cross_file.rs",
-  "crates/vize_vitrine/src/wasm/cross_file.rs",
-  "crates/vize_croquis_cf/benches/cross_file.rs",
+  "cli/vize/src/commands/lint/cross_file.rs",
+  "ffi/ffi/src/wasm/cross_file.rs",
+  "semantic/project/benches/cross_file.rs",
 ] as const;
 
 export function planFinalizationComparison(
@@ -30,7 +30,8 @@ export function planFinalizationComparison(
   assert.ok(
     expectedPaths.every(
       (name) =>
-        /^(?:crates|davinci)\/[A-Za-z0-9_./-]+\.rs$/u.test(name) &&
+        /^[A-Za-z0-9_./-]+\.rs$/u.test(name) &&
+        rustRoots.some((folder) => name.startsWith(`${folder}/`)) &&
         !name.split("/").some((part) => part === "." || part === ".." || part.length === 0),
     ),
     "historical source scope must contain unique relative Rust paths",
@@ -71,7 +72,7 @@ export function main(
   const changed = execFileSync(
     "git",
     ["diff", "--name-only", "-z", base!, head!, "--", ...rustRoots],
-    { encoding: "utf8" },
+    { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 },
   )
     .split("\0")
     .filter(Boolean);

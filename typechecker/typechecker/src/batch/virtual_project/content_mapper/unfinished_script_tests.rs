@@ -83,7 +83,7 @@ fn an_unfinished_script_ends_its_module_and_is_mapped_whole() {
             let transform = transform(&source, true);
             let (start, body) = script(&source, tag);
             assert_eq!(transform.extension, extension);
-            assert_eq!(transform.text, vize_l0::cstr!("{prefix}{body}"));
+            assert_eq!(transform.text, vize_shared_lib::cstr!("{prefix}{body}"));
             assert_eq!(spans(&source, &transform), [(body, body, start)]);
         }
     }
@@ -100,7 +100,7 @@ fn unchecked_javascript_stays_unchecked() {
         assert_eq!(transform.extension, CONTENT_MAPPER_VIRTUAL_EXTENSION);
         assert_eq!(
             transform.text,
-            vize_l0::cstr!("// @ts-nocheck\n{STUB}{body}")
+            vize_shared_lib::cstr!("// @ts-nocheck\n{STUB}{body}")
         );
         assert_eq!(spans(source, &transform), [(body, body, start)]);
     }
@@ -114,7 +114,7 @@ fn the_block_that_does_not_parse_follows_the_other_block() {
     let (setup_start, setup) = script(source, "<script setup lang=\"ts\">");
     assert_eq!(
         transform.text,
-        vize_l0::cstr!("{STUB}{setup}\n;\n{classic}")
+        vize_shared_lib::cstr!("{STUB}{setup}\n;\n{classic}")
     );
     assert_eq!(
         spans(source, &transform),
@@ -134,7 +134,7 @@ fn two_blocks_that_do_not_parse_keep_their_order() {
     let (_, setup) = script(source, "<script setup lang=\"ts\">");
     assert_eq!(
         transform.text,
-        vize_l0::cstr!("{STUB}{classic}\n;\n{setup}")
+        vize_shared_lib::cstr!("{STUB}{classic}\n;\n{setup}")
     );
 }
 

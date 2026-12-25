@@ -15,8 +15,8 @@
           sparse-checkout: |
             /package.json
             /.github/actions/cache-vp-bootstrap/
-            /tools/support/compat/github/require-rust-tier.ts
-            /tools/support/compat/github/require-needs-success.ts
+            /.x/support/compat/github/require-rust-tier.ts
+            /.x/support/compat/github/require-needs-success.ts
       - uses: ./.github/actions/cache-vp-bootstrap
       - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
         with:
@@ -29,4 +29,4 @@
           FEATURE_TESTS: ${{ fromJSON(inputs.rust-plan).featureTests }}
           NEEDS_JSON: ${{ toJSON(needs) }}
           GH_TOKEN: ${{ github.token }}
-        run: node tools/support/compat/github/require-rust-tier.ts --products
+        run: node .x/support/compat/github/require-rust-tier.ts --products

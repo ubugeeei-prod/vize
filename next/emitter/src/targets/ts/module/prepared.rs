@@ -6,8 +6,8 @@ use super::super::{
     output::{LinkRole, Out, TsDocument},
 };
 use super::{Cx, ModuleProjectionError, ops};
-use vize_l2::component::{Exec, RenderScope};
-use vize_l2::module::{ModuleDef, ModulePart};
+use vize_ir_l2::component::{Exec, RenderScope};
+use vize_ir_l2::module::{ModuleDef, ModulePart};
 
 // Expand both entry points at the call site so the existing module-only build
 // retains its writer and allocation code even across codegen units.

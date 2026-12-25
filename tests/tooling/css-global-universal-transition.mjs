@@ -4,7 +4,7 @@ import path from "node:path";
 import { root, sha256 } from "./css-external-target-reference.ts";
 
 export function universalTransition(cases) {
-  const fixture = path.join(root, "crates/vize_patina/tests/fixtures");
+  const fixture = path.join(root, "linter/linter/tests/fixtures");
   const source = JSON.parse(
     fs.readFileSync(path.join(fixture, "issue-7976-universal/semantic-transitions.json"), "utf8"),
   );

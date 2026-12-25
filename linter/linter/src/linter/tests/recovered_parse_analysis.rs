@@ -8,7 +8,7 @@
 //! skip is least acceptable.
 
 use super::Linter;
-use vize_l0::ToCompactString;
+use vize_shared_lib::ToCompactString;
 
 fn rule_names(result: &crate::linter::config::LintResult) -> Vec<&'static str> {
     result

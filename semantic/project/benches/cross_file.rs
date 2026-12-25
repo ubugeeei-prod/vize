@@ -1,6 +1,6 @@
 //! Benchmarks for strict cross-file analysis hot paths.
 //!
-//! Run with: cargo bench -p vize_croquis_cf --bench cross_file
+//! Run with: cargo bench -p vize_semantic_project --bench cross_file
 
 #![expect(
     clippy::disallowed_macros,
@@ -18,8 +18,8 @@
 use criterion::{BatchSize, Criterion, criterion_group, criterion_main};
 use std::{hint::black_box, path::Path};
 use vize_carton::{CompactString, cstr};
-use vize_croquis::{Analyzer, AnalyzerOptions, Croquis};
-use vize_croquis_cf::{CrossFileAnalyzer, CrossFileOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions, Croquis};
+use vize_semantic_project::{CrossFileAnalyzer, CrossFileOptions};
 
 mod string_storage;
 

@@ -8,12 +8,13 @@ import {
   PATINA_NATIVE_IR_API_ID,
   patinaNativeIrApiRegistration,
   patinaNativeIrApiRoot,
-} from "../../tools/support/compat/github/patina-native-ir-api-fixtures.ts";
+} from "../../.x/support/compat/github/patina-native-ir-api-fixtures.ts";
 import {
   analyzeLegacyFix,
   failingProducts,
-} from "../../tools/support/compat/github/report-legacy-fix-fixtures.ts";
-import { rustTestMatrix } from "../../tools/support/compat/github/rust-test-cohorts.ts";
+} from "../../.x/support/compat/github/report-legacy-fix-fixtures.ts";
+import { rustTestMatrix } from "../../.x/support/compat/github/rust-test-cohorts.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const manifest = "tests/_fixtures/differential/linter/manifest.json";
@@ -35,7 +36,7 @@ for (const source of patinaNativeIrApiRegistration.sources) {
 }
 for (const input of patinaNativeIrApiRegistration.inputs.files) {
   const path = input.path;
-  original.set(`head:${path}`, readFileSync(new URL(`../../${path}`, import.meta.url)));
+  original.set(`head:${path}`, readFileSync(recordedSource(path)));
 }
 const paths = [...patinaNativeIrApiRegistration.sources.map(({ path }) => path), manifest];
 
@@ -217,19 +218,19 @@ test("the real Rust cohort selects the entire package, including lib and integra
   const matrix = rustTestMatrix(
     {
       workspace_root: root,
-      workspace_members: ["vize_patina"],
+      workspace_members: ["vize_linter"],
       packages: [
         {
-          id: "vize_patina",
-          name: "vize_patina",
+          id: "vize_linter",
+          name: "vize_linter",
           dependencies: [],
-          manifest_path: `${root}/crates/vize_patina/Cargo.toml`,
+          manifest_path: `${root}/linter/linter/Cargo.toml`,
         },
       ],
     },
-    ["vize_patina"],
+    ["vize_linter"],
   );
   assert.equal(matrix.include.length, 1);
   assert.equal(matrix.include[0].cohort, "lint-and-format");
-  assert.ok(matrix.include[0].filter.split(" | ").includes("package(=vize_patina)"));
+  assert.ok(matrix.include[0].filter.split(" | ").includes("package(=vize_linter)"));
 });

@@ -1,4 +1,4 @@
-use vize_l0::id::NodeId;
+use vize_shared_lib::id::NodeId;
 
 /// A canonical walk failed to yield complete, correctly nested decisions.
 /// Partial scratch tables are never returned as completed analysis.

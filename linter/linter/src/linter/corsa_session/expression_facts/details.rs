@@ -4,7 +4,7 @@
 use super::super::checker_memo::CheckerMemo;
 use corsa::api::{TypeHandle, TypeResponse};
 use serde_json::{Value, json};
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 // TypeScript 7 TypeFlags, from microsoft/typescript-go internal/checker/types.go.
 const ENUM_LITERAL: u32 = 1 << 15;

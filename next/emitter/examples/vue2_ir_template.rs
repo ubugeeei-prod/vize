@@ -6,16 +6,7 @@ extern crate alloc;
 
 use alloc::vec::Vec;
 use std::{io::Write, time::Instant};
-use vize_l0::Allocator;
-use vize_l1::framework::vue::version::v2::surface::parse_component;
-use vize_l1_to_l2::native_vue2::lower_vue2_component;
-use vize_l2::{
-    artifact::L2Template,
-    expr::ExprRef,
-    resolution::{BindingId, BindingLookup, ResolutionTable, resolve_expression},
-};
-use vize_l3::decision::{build_dom_decisions, dom::ContextOnly};
-use vize_l4::{
+use vize_compiler_emitter::{
     expr::{
         ResolvedExpressions,
         vue::{Access, Binding},
@@ -23,6 +14,15 @@ use vize_l4::{
     targets::vue2::{Vue2Access, emit},
     write::Recorded,
 };
+use vize_ir_l1::framework::vue::version::v2::surface::parse_component;
+use vize_ir_l1_to_l2::native_vue2::lower_vue2_component;
+use vize_ir_l2::{
+    artifact::L2Template,
+    expr::ExprRef,
+    resolution::{BindingId, BindingLookup, ResolutionTable, resolve_expression},
+};
+use vize_ir_l3::decision::{build_dom_decisions, dom::ContextOnly};
+use vize_shared_lib::Allocator;
 
 mod vue2_ir_template_lexical;
 

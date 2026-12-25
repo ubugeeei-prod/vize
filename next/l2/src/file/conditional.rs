@@ -6,8 +6,8 @@ use crate::{
     op::{ElementOp, IfOp},
     resolution::BindingId,
 };
-use vize_l0::id::NodeId;
-use vize_l1::markup::{AttributeElse, AttributeExpressionFailure};
+use vize_ir_l1::markup::{AttributeElse, AttributeExpressionFailure};
+use vize_shared_lib::id::NodeId;
 
 #[derive(Default)]
 pub(crate) struct ConditionalStorage<'a> {

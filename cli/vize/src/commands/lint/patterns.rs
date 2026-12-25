@@ -20,38 +20,47 @@ pub(super) const LINT_DEFAULT_PATTERNS: &[&str] = &[
 pub(super) const LINT_EXTENSIONS_DISPLAY: &str =
     ".vue, .html, .htm, .js, .mjs, .cjs, .ts, .mts, .cts, .jsx, .tsx, or .tsrx";
 
-pub(super) fn no_lint_files_message(patterns: &[vize_l0::String]) -> vize_l0::String {
-    vize_l0::cstr!("No {LINT_EXTENSIONS_DISPLAY} files found matching patterns: {patterns:?}")
+pub(super) fn no_lint_files_message(
+    patterns: &[vize_shared_lib::String],
+) -> vize_shared_lib::String {
+    vize_shared_lib::cstr!(
+        "No {LINT_EXTENSIONS_DISPLAY} files found matching patterns: {patterns:?}"
+    )
 }
 
-pub(super) fn unmatched_lint_patterns_message(patterns: &[vize_l0::String]) -> vize_l0::String {
-    vize_l0::cstr!(
+pub(super) fn unmatched_lint_patterns_message(
+    patterns: &[vize_shared_lib::String],
+) -> vize_shared_lib::String {
+    vize_shared_lib::cstr!(
         "Warning: no {LINT_EXTENSIONS_DISPLAY} files found matching patterns: {patterns:?}"
     )
 }
 
-pub(super) fn write_no_files(format: vize_patina::OutputFormat, patterns: &[vize_l0::String]) {
+pub(super) fn write_no_files(
+    format: vize_linter::OutputFormat,
+    patterns: &[vize_shared_lib::String],
+) {
     eprintln!("{}", no_lint_files_message(patterns));
-    if format == vize_patina::OutputFormat::Json {
-        super::stdout::write(vize_patina::format_results(&[], &[], format).as_bytes());
+    if format == vize_linter::OutputFormat::Json {
+        super::stdout::write(vize_linter::format_results(&[], &[], format).as_bytes());
     }
 }
 
 /// Output for a run whose inputs were all ignored files: nothing to lint, and
 /// an empty JSON result so consumers still parse stdout.
-pub(super) fn write_ignored_only(format: vize_patina::OutputFormat) {
-    if format == vize_patina::OutputFormat::Json {
-        super::stdout::write(vize_patina::format_results(&[], &[], format).as_bytes());
+pub(super) fn write_ignored_only(format: vize_linter::OutputFormat) {
+    if format == vize_linter::OutputFormat::Json {
+        super::stdout::write(vize_linter::format_results(&[], &[], format).as_bytes());
     }
 }
 
-pub(super) fn write_unmatched_patterns(patterns: &[vize_l0::String]) {
+pub(super) fn write_unmatched_patterns(patterns: &[vize_shared_lib::String]) {
     eprintln!("{}", unmatched_lint_patterns_message(patterns));
 }
 
 /// One warning per explicit file the config's `ignores` excludes, as ESLint
 /// reports them; `--no-warn-ignored` silences it.
-pub(super) fn write_ignored_files(files: &[vize_l0::String]) -> usize {
+pub(super) fn write_ignored_files(files: &[vize_shared_lib::String]) -> usize {
     if !files.is_empty() {
         eprintln!(
             "Warning: files ignored because of a matching ignore pattern: {files:?}. Use --no-warn-ignored to suppress this warning."
@@ -61,8 +70,8 @@ pub(super) fn write_ignored_files(files: &[vize_l0::String]) -> usize {
 }
 
 pub(super) fn write_unmatched_explicit_patterns(
-    input_patterns: &[vize_l0::String],
-    unmatched_patterns: &[vize_l0::String],
+    input_patterns: &[vize_shared_lib::String],
+    unmatched_patterns: &[vize_shared_lib::String],
 ) -> usize {
     if !has_explicit_patterns(input_patterns) || unmatched_patterns.is_empty() {
         return 0;
@@ -72,7 +81,7 @@ pub(super) fn write_unmatched_explicit_patterns(
 }
 
 #[inline]
-pub(super) fn has_explicit_patterns(patterns: &[vize_l0::String]) -> bool {
+pub(super) fn has_explicit_patterns(patterns: &[vize_shared_lib::String]) -> bool {
     !patterns.is_empty()
         && (patterns.len() != LINT_DEFAULT_PATTERNS.len()
             || patterns
@@ -132,11 +141,11 @@ mod tests {
     fn default_lint_patterns_are_not_explicit() {
         let patterns = LINT_DEFAULT_PATTERNS
             .iter()
-            .map(|pattern| vize_l0::String::from(*pattern))
+            .map(|pattern| vize_shared_lib::String::from(*pattern))
             .collect::<Vec<_>>();
 
         assert!(!has_explicit_patterns(&patterns));
-        assert!(has_explicit_patterns(&[vize_l0::String::from(
+        assert!(has_explicit_patterns(&[vize_shared_lib::String::from(
             "src/**/*.vue"
         )]));
     }
@@ -144,8 +153,8 @@ mod tests {
     #[test]
     fn unmatched_pattern_message_lists_every_empty_input() {
         let output = unmatched_lint_patterns_message(&[
-            vize_l0::String::from("src/**/*.{vue,ts}"),
-            vize_l0::String::from("packages/*/missing.vue"),
+            vize_shared_lib::String::from("src/**/*.{vue,ts}"),
+            vize_shared_lib::String::from("packages/*/missing.vue"),
         ]);
 
         assert_eq!(

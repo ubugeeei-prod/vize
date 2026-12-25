@@ -9,8 +9,8 @@ use vize_atelier_core::{
     parser::Parser,
     walk_probe::WalkCounts,
 };
-use vize_l0::dump::capture::NoCapture;
-use vize_l0::{Allocator, String, profile, profiler::active_profiler_is_enabled};
+use vize_shared_lib::dump::capture::NoCapture;
+use vize_shared_lib::{Allocator, String, profile, profiler::active_profiler_is_enabled};
 
 use super::selection::{self, DomLegacyReason};
 use super::{pipeline::DomCompilePipelineOptions, source_map, stage_options};

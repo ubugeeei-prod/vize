@@ -9,9 +9,9 @@
 
 use core::hint::black_box;
 use std::time::Instant;
-use vize_l0::Allocator;
-use vize_l2::artifact::L2Template;
-use vize_l3::decision::{build_decisions, policy::TargetPolicy};
+use vize_ir_l2::artifact::L2Template;
+use vize_ir_l3::decision::{build_decisions, policy::TargetPolicy};
+use vize_shared_lib::Allocator;
 
 fn main() {
     let iterations = std::env::args()
@@ -30,9 +30,12 @@ fn main() {
     let artifacts: Vec<_> = sources
         .iter()
         .map(|source| {
-            let (surface, errors) = vize_l1::markup::parse(&arena, source);
-            let mut lower = vize_l1_to_l2::lower(&arena, &surface, &errors);
-            let _ = vize_l1_to_l2::pass::run_transform(&mut lower, &mut vize_l0::pass::NoObserver);
+            let (surface, errors) = vize_ir_l1::markup::parse(&arena, source);
+            let mut lower = vize_ir_l1_to_l2::lower(&arena, &surface, &errors);
+            let _ = vize_ir_l1_to_l2::pass::run_transform(
+                &mut lower,
+                &mut vize_shared_lib::pass::NoObserver,
+            );
             L2Template::try_new(lower.artifact).expect("canonical profile artifact")
         })
         .collect();
@@ -60,10 +63,10 @@ fn analyze(artifact: &L2Template<'_>) -> usize {
     #[cfg(feature = "static-hoist-decisions")]
     let owners = analysis.tables().static_owners.len();
     #[cfg(not(feature = "static-hoist-decisions"))]
-    let owners = vize_l2::analysis::static_facts::run(
+    let owners = vize_ir_l2::analysis::static_facts::run(
         artifact.root(),
         artifact.node_count(),
-        &mut vize_l2::provenance::NoProvenance,
+        &mut vize_ir_l2::provenance::NoProvenance,
     )
     .len();
     black_box((analysis.tables().nodes.len(), owners));

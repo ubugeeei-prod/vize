@@ -1,6 +1,6 @@
 use super::Bins;
-use vize_canon::batch::VirtualFile;
 use vize_carton::FxHashMap;
+use vize_typechecker::batch::VirtualFile;
 
 pub(super) fn pack(
     partitioned: &[&VirtualFile],

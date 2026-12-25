@@ -5,7 +5,7 @@ use oxc_ast::ast::{
     UpdateExpression,
 };
 use oxc_span::GetSpan;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 use super::IdentifierCollector;
 use crate::options::BindingType;
@@ -138,7 +138,7 @@ mod tests {
     use std::process::{Command, Stdio};
 
     use serde_json::{Value, json};
-    use vize_l0::{Allocator, FxHashMap};
+    use vize_shared_lib::{Allocator, FxHashMap};
 
     use crate::lane::TransformContext;
     use crate::options::{BindingMetadata, BindingType, TransformOptions};
@@ -255,7 +255,7 @@ mod tests {
             "expected": {"value": value, "event": event, "attr": attr, "calls": calls, "n": 2}}));
         }
         let input = serde_json::to_vec(&rows).unwrap();
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
         let mut child = Command::new("node")
             .arg(root.join("tests/tooling/support/setup-write-semantics-7881.mjs"))
             .current_dir(&root)

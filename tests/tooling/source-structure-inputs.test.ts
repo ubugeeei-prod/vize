@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { planToolingTests } from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+import { planToolingTests } from "../../.x/support/compat/github/plan-tooling-tests.mjs";
 
 const guard = "tests/tooling/source-file-lengths.test.ts";
 const unrelated = "tests/tooling/unrelated.test.ts";
@@ -11,7 +11,7 @@ const deferred = "tests/tooling/lsp-smoke.test.ts";
 
 function fixture() {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "vize-structure-inputs-"));
-  for (const directory of ["tests/tooling", "tests/tooling/davinci", "tests/tooling/release"]) {
+  for (const directory of ["tests/tooling", "tests/tooling/next", "tests/tooling/release"]) {
     fs.mkdirSync(path.join(cwd, directory), { recursive: true });
   }
   // Deliberately provide no literal imports or named source paths: the real
@@ -23,10 +23,10 @@ function fixture() {
 }
 
 for (const [name, changed] of [
-  ["benchmark", "crates/vize_canon/benches/partition_weight.rs"],
-  ["nested Rust test module", "crates/vize_maestro/src/server/initial_diagnostics/tests.rs"],
-  ["ordinary Rust source", "crates/vize_canon/src/lib.rs"],
-  ["frontend source", "npm/builder/vite/src/index.ts"],
+  ["benchmark", "typechecker/typechecker/benches/partition_weight.rs"],
+  ["nested Rust test module", "language_tools/server/src/server/initial_diagnostics/tests.rs"],
+  ["ordinary Rust source", "typechecker/typechecker/src/lib.rs"],
+  ["frontend source", "builders/vite/src/index.ts"],
 ] as const) {
   test(`the whole-tree structure guard is selected for ${name} changes`, () => {
     const f = fixture();
@@ -54,7 +54,7 @@ test("unknown and empty inputs retain the broad PR fallback without deferred sce
 test("the merge tier retains the entire existing suite", () => {
   const f = fixture();
   try {
-    const plan = planToolingTests(["crates/vize_canon/benches/partition_weight.rs"], {
+    const plan = planToolingTests(["typechecker/typechecker/benches/partition_weight.rs"], {
       cwd: f.cwd,
       tier: "merge",
     });

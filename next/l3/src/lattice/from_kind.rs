@@ -4,12 +4,12 @@
 //! join: this file chooses the origin, effects, escape and verdict a kind
 //! implies, and does not classify on its own.
 
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::{BindingId, BindingInput, EffectKind, EffectSet, Verdict};
 
 /// A Vue reactive-source kind, in the same order as
-/// `vize_croquis::reactivity::ReactiveKind`.
+/// `vize_semantic::reactivity::ReactiveKind`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(u8)]
 pub enum SourceKind {

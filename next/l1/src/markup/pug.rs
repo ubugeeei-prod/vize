@@ -14,7 +14,7 @@
 //! `pug-parser@6.0.0` ([`lex`], [`build`]) — so every structural decision
 //! (indentation, text-block extents, `#[…]` bounds, the newline between
 //! piped lines) is pug's own. The Vue lowering
-//! (`vize_l1_to_l2::lower::pug`) replays pug's code generator over this
+//! (`vize_ir_l1_to_l2::lower::pug`) replays pug's code generator over this
 //! tree; keyword constructs (mixin definitions, includes, conditionals,
 //! iteration, filters, code) are recognised here with pug's patterns and
 //! kept verbatim as [`PugNode::Refused`] heads with their blocks — the
@@ -49,7 +49,7 @@ mod oversize_tests;
 mod render;
 mod tree;
 
-use vize_l0::{Allocator, Vec};
+use vize_shared_lib::{Allocator, Vec};
 
 pub use error::{PugError, PugErrorCode};
 pub use render::{PugHoleCounts, check_pug_fidelity, pug_hole_counts, render_pug};

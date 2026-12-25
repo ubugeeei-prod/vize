@@ -28,9 +28,11 @@
 //!   entities, camelized same-name shorthand arguments).
 
 use oxc_span::{GetSpan, SourceType};
-use vize_l0::expression_guard::{expression_is_safe_to_parse, is_expression_trailing_trivia};
-use vize_l0::profiler::global_profiler;
-use vize_relief::{RetainedJsAst, RetainedJsAstKind, SimpleExpressionNode};
+use vize_ast::{RetainedJsAst, RetainedJsAstKind, SimpleExpressionNode};
+use vize_shared_lib::expression_guard::{
+    expression_is_safe_to_parse, is_expression_trailing_trivia,
+};
+use vize_shared_lib::profiler::global_profiler;
 
 use super::Parser;
 
@@ -125,11 +127,11 @@ impl<'a> Parser<'a> {
 /// their parameter role. Consumers only copy this compile-owned carrier.
 #[doc(hidden)]
 pub fn retain_slot_parameters_in<'a>(
-    allocator: &'a vize_l0::Allocator,
+    allocator: &'a vize_shared_lib::Allocator,
     raw: &'a str,
 ) -> RetainedJsAst<'a> {
     if !expression_is_safe_to_parse(raw) {
-        let overflow = vize_l0::expression_guard::expression_exceeds_max_depth(raw);
+        let overflow = vize_shared_lib::expression_guard::expression_exceeds_max_depth(raw);
         return RetainedJsAst::slot_refusal_in(
             allocator,
             raw,
@@ -167,7 +169,7 @@ fn parse_retained<'a>(
     raw: &'a str,
 ) -> Option<RetainedJsAst<'a>> {
     // The guard shared by every oxc entry point (see
-    // `vize_l0::expression_guard`): oxc's recursive parser cannot be
+    // `vize_shared_lib::expression_guard`): oxc's recursive parser cannot be
     // depth-limited, so pathologically nested or unbalanced text (#956,
     // #2944, #3712) must be refused before parsing, here exactly as at the
     // transform/codegen sites.

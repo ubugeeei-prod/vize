@@ -5,7 +5,7 @@ use super::super::checker_memo::CheckerMemo;
 use super::details::{DetailCache, type_detail};
 use corsa::api::TypeResponse;
 use serde_json::Value;
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 
 /// One step from a type to a member type.
 #[derive(Clone, Debug)]

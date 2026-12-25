@@ -1,11 +1,11 @@
 //! Authored scope queries through the shared derived-Pug compatibility map.
 
-use vize_atelier_sfc::croquis::{
+use vize_compiler_sfc::croquis::{
     SfcCroquisOptions, analyze_sfc_descriptor, analyze_sfc_descriptor_with_context_legacy_vue2,
     analyze_sfc_descriptor_with_context_options_api,
 };
-use vize_croquis::{Croquis, ScopeData, ScopeKind};
-use vize_l1_to_l2::lower::pug::{PugRendering, PugTemplate, derive_template_source_profiled};
+use vize_ir_l1_to_l2::lower::pug::{PugRendering, PugTemplate, derive_template_source_profiled};
+use vize_semantic::{Croquis, ScopeData, ScopeKind};
 
 use super::{TemplateScopeBinding, TemplateScopeBindingKind};
 use crate::ide::IdeContext;
@@ -23,7 +23,7 @@ pub(in crate::ide) fn is_pug(ctx: &IdeContext<'_>) -> bool {
             .and_then(|descriptor| descriptor.template.as_ref())
             .is_some_and(|template| {
                 template.src.is_none()
-                    && vize_l1::container::lang::is_pug_template(template.lang.as_deref())
+                    && vize_ir_l1::container::lang::is_pug_template(template.lang.as_deref())
             })
 }
 
@@ -35,12 +35,12 @@ fn scope<'a>(ctx: &'a IdeContext<'_>) -> Option<&'a PugScope> {
             }
             let descriptor = ctx.descriptor()?;
             let authored = descriptor.template.as_ref()?;
-            let vize_l1::container::lang::TemplateLang::Pug(profile) =
-                vize_l1::container::lang::template_lang(authored.lang.as_deref()).ok()?
+            let vize_ir_l1::container::lang::TemplateLang::Pug(profile) =
+                vize_ir_l1::container::lang::template_lang(authored.lang.as_deref()).ok()?
             else {
                 return None;
             };
-            let template = vize_l0::profile!(
+            let template = vize_shared_lib::profile!(
                 "maestro.template_scope.pug.derive",
                 derive_template_source_profiled(
                     &authored.content,
@@ -51,14 +51,14 @@ fn scope<'a>(ctx: &'a IdeContext<'_>) -> Option<&'a PugScope> {
             if template.has_errors() {
                 return None;
             }
-            let allocator = vize_l0::Allocator::new();
-            let (root, errors) = vize_armature::parse(&allocator, &template.html);
+            let allocator = vize_shared_lib::Allocator::new();
+            let (root, errors) = vize_parser::parse(&allocator, &template.html);
             if !errors.is_empty() {
                 return None;
             }
             let mut options = SfcCroquisOptions::full();
             options.template_is_derived = true;
-            let croquis = vize_l0::profile!("maestro.template_scope.pug.analyze", {
+            let croquis = vize_shared_lib::profile!("maestro.template_scope.pug.analyze", {
                 if ctx.state.legacy_vue2_enabled() {
                     analyze_sfc_descriptor_with_context_legacy_vue2(
                         descriptor,
@@ -153,7 +153,7 @@ pub(super) fn binding_at(ctx: &IdeContext<'_>, word: &str) -> Option<TemplateSco
         }
         _ => return None,
     };
-    let declaration = scope.template.map.to_pug(vize_l0::Span::new(
+    let declaration = scope.template.map.to_pug(vize_shared_lib::Span::new(
         binding.declaration_offset,
         binding
             .declaration_offset

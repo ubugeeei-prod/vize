@@ -60,9 +60,9 @@ on {
   pull_request {
     paths = new Listing {
       ".github/workflows/03-vscode-startup.yml"
-      "tools/ci/workflows/03-vscode-startup/scripts/**"
-      "editors/vscode/test/run-startup-latency.ts"
-      "editors/vscode/test/suite/startup-latency.cjs"
+      ".x/ci/workflows/03-vscode-startup/scripts/**"
+      "language_tools/editors/vscode/test/run-startup-latency.ts"
+      "language_tools/editors/vscode/test/suite/startup-latency.cjs"
     }
   }
 }
@@ -81,7 +81,7 @@ jobs {
     `runs-on` = ci.linux
     `timeout-minutes` = 10
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/03-vscode-startup/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/03-vscode-startup/scripts"
     }
     steps = new Listing {
       new Dynamic {
@@ -159,7 +159,7 @@ jobs {
     `runs-on` = ci.linux
     `timeout-minutes` = 60
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/03-vscode-startup/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/03-vscode-startup/scripts"
       SERVER_VERSION = "${{ inputs.server_version }}"
       ROUNDS = "${{ inputs.rounds }}"
       LAYOUTS = "${{ inputs.layouts }}"
@@ -215,7 +215,7 @@ jobs {
     `runs-on` = ci.windows
     `timeout-minutes` = 60
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/03-vscode-startup/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/03-vscode-startup/scripts"
       SERVER_VERSION = "${{ inputs.server_version }}"
       ROUNDS = "${{ inputs.rounds }}"
       LAYOUTS = "${{ inputs.layouts }}"
@@ -271,7 +271,7 @@ jobs {
     `runs-on` = "windows-2025-vs2026"
     `timeout-minutes` = 120
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/03-vscode-startup/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/03-vscode-startup/scripts"
       SERVER_VERSION = "${{ inputs.server_version }}"
       ROUNDS = "${{ inputs.rounds }}"
       LAYOUTS = "${{ inputs.layouts }}"

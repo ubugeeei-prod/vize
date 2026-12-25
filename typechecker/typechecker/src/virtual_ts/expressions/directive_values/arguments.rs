@@ -1,8 +1,8 @@
 //! Custom directive arguments are binding values, not JavaScript property keys.
 
 use super::DirectiveValueBinding;
+use vize_ast::{DirectiveNode, ExpressionNode};
 use vize_carton::{FxHashMap, FxHashSet};
-use vize_relief::{DirectiveNode, ExpressionNode};
 
 #[derive(Default)]
 pub(crate) struct DirectiveValueBindings {
@@ -27,7 +27,7 @@ pub(super) fn collect(directive: &DirectiveNode<'_>, bindings: &mut DirectiveVal
 #[cfg(test)]
 mod tests {
     use super::{DirectiveValueBindings, collect};
-    use vize_relief::{PropNode, TemplateChildNode};
+    use vize_ast::{PropNode, TemplateChildNode};
 
     #[test]
     fn parser_identity_and_exact_spans_separate_custom_from_builtin_arguments() {
@@ -39,7 +39,7 @@ mod tests {
             " v-slot:[slotArg] v-on:[eventArg]=\"handler\"></div>",
         );
         let allocator = vize_carton::Allocator::new();
-        let (root, errors) = vize_armature::parse(&allocator, source);
+        let (root, errors) = vize_parser::parse(&allocator, source);
         assert_eq!(format!("{errors:?}"), "[]");
         let TemplateChildNode::Element(element) = &root.children[0] else {
             panic!("the original parsed element is required");

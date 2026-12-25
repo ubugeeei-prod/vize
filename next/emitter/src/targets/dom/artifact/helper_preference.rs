@@ -7,15 +7,15 @@ mod unref;
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::ensure_sufficient_stack;
-use vize_l0::side_table::SideTable;
-use vize_l2::expr::{ExprRef, OpaqueReason};
-use vize_l2::op::{ComponentOp, Op, Region};
+use vize_ir_l2::expr::{ExprRef, OpaqueReason};
+use vize_ir_l2::op::{ComponentOp, Op, Region};
+use vize_shared_lib::ensure_sufficient_stack;
+use vize_shared_lib::side_table::SideTable;
 
-use vize_l2::analysis::fragment_facts::LoopFragment;
-use vize_l2::analysis::pass_facts::L2Analyses;
-use vize_l2::analysis::text_facts::TextParts;
-use vize_l2::walk::PageWalk;
+use vize_ir_l2::analysis::fragment_facts::LoopFragment;
+use vize_ir_l2::analysis::pass_facts::L2Analyses;
+use vize_ir_l2::analysis::text_facts::TextParts;
+use vize_ir_l2::walk::PageWalk;
 
 use super::buf::Buf;
 use super::helper::Helper;
@@ -66,7 +66,7 @@ impl PreferCx<'_> {
 /// template uses before the render body. Each list used to cost a walk of
 /// the whole template. Collecting both here saves those two walks per
 /// compile (the Cranelift ægraph lesson in
-/// `docs/davinci/prior-art-backends.md`: passes over the same nodes compose
+/// `docs/next/prior-art-backends.md`: passes over the same nodes compose
 /// into one visit). Each list keeps the order its own walk produced:
 /// directives in pre-order (an owner's bindings before its children),
 /// components in post-order (children before the component). The replaced

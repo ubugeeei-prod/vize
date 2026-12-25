@@ -4,14 +4,14 @@ use super::super::{NativeWalkState, PendingNativeComponent};
 use crate::native::{NativeComponent, NativeVueConstructionError, Point, Probe};
 use crate::vue_file::VueL2IrProducer;
 use std::panic::{AssertUnwindSafe, catch_unwind};
-use vize_l0::{Allocator, SourceRoot, id::NodeId};
-use vize_l1::embed::Lang;
-use vize_l1::embed::{
+use vize_ir_l1::embed::Lang;
+use vize_ir_l1::embed::{
     EmbedSource,
     syntax::{ProgramOptions, parse_program_once},
 };
-use vize_l2::lang::js::ProgramInput;
-use vize_l2::{artifact::Builder, expr::ExprRef, file::L2IrIssueKind, op::Op};
+use vize_ir_l2::lang::js::ProgramInput;
+use vize_ir_l2::{artifact::Builder, expr::ExprRef, file::L2IrIssueKind, op::Op};
+use vize_shared_lib::{Allocator, SourceRoot, id::NodeId};
 
 mod admission;
 
@@ -247,7 +247,7 @@ fn diagnostic_normal_end_cannot_become_native_or_strip_started_observations() {
 #[test]
 fn foreign_equal_source_keeps_pending_and_rejects_native_before_any_ast_mint() {
     let a = Allocator::default();
-    let original = vize_l0::String::from("<p>{{value}}</p>");
+    let original = vize_shared_lib::String::from("<p>{{value}}</p>");
     let foreign = original.clone();
     let component =
         NativeComponent::parse_in(&a, SourceRoot::new(&original).unwrap().whole_block()).unwrap();

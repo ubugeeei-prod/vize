@@ -5,8 +5,8 @@ use oxc_ast::ast::{ImportDeclaration, ImportDeclarationSpecifier};
 use crate::ScopeBinding;
 use crate::croquis::ImportStatementInfo;
 use crate::scope::{ExternalModuleScopeData, ImportedExport};
+use vize_ast::BindingType;
 use vize_carton::CompactString;
-use vize_relief::BindingType;
 
 use super::super::ScriptParseResult;
 use super::super::result::{is_composable_name, is_local_module_specifier};

@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/maintenance/deploy-docs.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/maintenance/deploy-docs.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Deploy docs
 
 on:
@@ -47,7 +47,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/deploy-docs/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -91,7 +91,7 @@ jobs:
 
       - name: Create site structure
         if: ${{ steps.main.outputs.eligible == 'true' }}
-        run: node tools/support/github/create-site-structure.ts
+        run: node .x/support/github/create-site-structure.ts
 
       - name: Setup Pages
         if: ${{ steps.main.outputs.eligible == 'true' }}

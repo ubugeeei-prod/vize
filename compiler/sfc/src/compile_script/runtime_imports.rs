@@ -1,7 +1,7 @@
 //! The source of compiler-generated Vue imports, separate from authored imports.
 use vize_carton::String;
 use vize_carton::string_builder::TextBuf;
-use vize_l0::js_string::push_js_string_literal;
+use vize_shared_lib::js_string::push_js_string_literal;
 
 pub(crate) struct RuntimeModule<'a> {
     pub(crate) name: &'a str,

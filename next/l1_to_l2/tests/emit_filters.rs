@@ -10,12 +10,12 @@
 use crate::support;
 
 use support::with_transformed_caps;
-use vize_l0::Allocator;
-use vize_l0::config::VueVersion;
-use vize_l1_to_l2::LegacyCaps;
-use vize_l4::targets::dom::artifact::{
+use vize_compiler_emitter::targets::dom::artifact::{
     DomEmitOptions, emit_dom, emit_dom_source_with_caps, emit_dom_source_with_options,
 };
+use vize_ir_l1_to_l2::LegacyCaps;
+use vize_shared_lib::Allocator;
+use vize_shared_lib::config::VueVersion;
 
 fn vue2() -> LegacyCaps {
     LegacyCaps::for_version(VueVersion::V2)

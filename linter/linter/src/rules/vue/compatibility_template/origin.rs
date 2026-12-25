@@ -2,8 +2,8 @@
 
 use crate::ir::ByteRange;
 use oxc_span::Span;
-use vize_l0::String;
-use vize_l1::markup::entity::{EntityContext, decode_one};
+use vize_ir_l1::markup::entity::{EntityContext, decode_one};
+use vize_shared_lib::String;
 
 pub(super) struct Origin {
     start: u32,
@@ -14,7 +14,7 @@ impl Origin {
     pub(super) fn new(
         source: &str,
         content: &str,
-        span: vize_l0::Span,
+        span: vize_shared_lib::Span,
         context: EntityContext,
     ) -> Option<Self> {
         let authored = source.get(span.start as usize..span.end as usize)?;

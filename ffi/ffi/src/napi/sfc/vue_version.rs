@@ -4,7 +4,7 @@
 //! Vue 3 helpers, so an explicit legacy selection must never fall through to it.
 
 use napi::{Error, Result, Status};
-use vize_l0::config::VueVersion;
+use vize_shared_lib::config::VueVersion;
 
 pub(super) fn resolve_sfc_vue_version(value: Option<&str>) -> Result<VueVersion> {
     let version = value
@@ -32,7 +32,7 @@ pub(super) fn resolve_sfc_vue_version(value: Option<&str>) -> Result<VueVersion>
 #[cfg(test)]
 mod tests {
     use super::resolve_sfc_vue_version;
-    use vize_l0::config::VueVersion;
+    use vize_shared_lib::config::VueVersion;
 
     #[test]
     fn default_and_explicit_modern_select_the_same_runtime() {

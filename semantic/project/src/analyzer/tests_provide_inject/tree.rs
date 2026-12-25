@@ -8,7 +8,7 @@ fn test_provide_inject_multiple_levels() {
         CrossFileAnalyzer::new(CrossFileOptions::default().with_provide_inject(true));
 
     // Grandparent provides 'globalState'
-    let mut gp_analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut gp_analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     gp_analyzer.analyze_script_setup(
         r#"import { provide } from 'vue'
 provide('globalState', { app: 'test' })"#,
@@ -19,7 +19,7 @@ provide('globalState', { app: 'test' })"#,
     let gp_analysis = gp_analyzer.finish();
 
     // Parent doesn't provide/inject anything, just passes through
-    let mut parent_analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut parent_analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     parent_analyzer.analyze_script_setup(r#"// No provide/inject"#);
     parent_analyzer
         .croquis_mut()
@@ -27,7 +27,7 @@ provide('globalState', { app: 'test' })"#,
     let parent_analysis = parent_analyzer.finish();
 
     // Child injects 'globalState' (from grandparent)
-    let mut child_analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut child_analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     child_analyzer.analyze_script_setup(
         r#"import { inject } from 'vue'
 const state = inject('globalState')"#,
@@ -73,7 +73,7 @@ fn test_provide_inject_tree_keeps_pass_through_component() {
     let mut analyzer =
         CrossFileAnalyzer::new(CrossFileOptions::default().with_provide_inject(true));
 
-    let mut app_analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut app_analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     app_analyzer.analyze_script_setup(
         r#"import { provide, reactive } from 'vue'
 const state = reactive({ count: 0 })
@@ -84,14 +84,14 @@ provide('state', state)"#,
         .note_used_component(vize_carton::CompactString::new("Middle"));
     let app_analysis = app_analyzer.finish();
 
-    let mut middle_analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut middle_analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     middle_analyzer.analyze_script_setup("// pass-through component");
     middle_analyzer
         .croquis_mut()
         .note_used_component(vize_carton::CompactString::new("Leaf"));
     let middle_analysis = middle_analyzer.finish();
 
-    let mut leaf_analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut leaf_analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     leaf_analyzer.analyze_script_setup(
         r#"import { inject } from 'vue'
 const state = inject('state')"#,
@@ -222,8 +222,8 @@ const count = inject('count')"#,
 
 fn script_analysis_with_component_usages(
     script: &str,
-    usages: Vec<vize_croquis::analysis::ComponentUsage>,
-) -> vize_croquis::Croquis {
+    usages: Vec<vize_semantic::analysis::ComponentUsage>,
+) -> vize_semantic::Croquis {
     let mut analysis = script_analysis(script, &[]);
     for usage in usages {
         analysis.note_used_component(usage.name.clone());
@@ -236,8 +236,8 @@ fn component_usage_with_span(
     component: &str,
     start: u32,
     end: u32,
-) -> vize_croquis::analysis::ComponentUsage {
-    vize_croquis::analysis::ComponentUsage {
+) -> vize_semantic::analysis::ComponentUsage {
+    vize_semantic::analysis::ComponentUsage {
         name: vize_carton::CompactString::new(component),
         start,
         end,
@@ -246,7 +246,7 @@ fn component_usage_with_span(
         slots: vize_carton::SmallVec::new(),
         has_spread_attrs: false,
         spread_props: vize_carton::SmallVec::new(),
-        scope_id: vize_croquis::ScopeId::ROOT,
+        scope_id: vize_semantic::ScopeId::ROOT,
         vif_guard: None,
     }
 }

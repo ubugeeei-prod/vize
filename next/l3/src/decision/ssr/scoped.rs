@@ -2,7 +2,7 @@
 
 use super::{SsrAnalysis, SsrL2IrAnalysis, SsrTemplateBuildError};
 use crate::decision::DecisionTables;
-use vize_l2::{
+use vize_ir_l2::{
     artifact::L2Template,
     file::L2Ir,
     lang::js::{NativeScopedTemplateView, NativeTemplateL2Ir},
@@ -12,19 +12,19 @@ use vize_l2::{
 /// analysis, generated CSS, a scope flag or independently paired decisions.
 ///
 /// ```compile_fail
-/// use vize_l2::lang::js::NativeTemplateView;
-/// use vize_l3::decision::ssr::build_scoped_template_ssr_decisions;
+/// use vize_ir_l2::lang::js::NativeTemplateView;
+/// use vize_ir_l3::decision::ssr::build_scoped_template_ssr_decisions;
 /// fn promote(view: NativeTemplateView<'_, '_>) { let _ = build_scoped_template_ssr_decisions(view); }
 /// ```
 /// ```compile_fail
-/// use vize_l2::lang::js::NativeScopedTemplateView;
-/// use vize_l3::decision::ssr::{SsrL2IrAnalysis, TemplateScopedSsrAnalysis};
+/// use vize_ir_l2::lang::js::NativeScopedTemplateView;
+/// use vize_ir_l3::decision::ssr::{SsrL2IrAnalysis, TemplateScopedSsrAnalysis};
 /// fn forge<'o, 'a>(view: NativeScopedTemplateView<'o, 'a>, analysis: SsrL2IrAnalysis<'o, 'a>) {
 ///     let _ = TemplateScopedSsrAnalysis { view, analysis };
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_l3::decision::ssr::TemplateScopedSsrAnalysis;
+/// use vize_ir_l3::decision::ssr::TemplateScopedSsrAnalysis;
 /// fn copy(receipt: TemplateScopedSsrAnalysis<'_, '_>) { let _ = receipt.clone(); }
 /// ```
 pub struct TemplateScopedSsrAnalysis<'owner, 'arena> {

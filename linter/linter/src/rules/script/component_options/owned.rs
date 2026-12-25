@@ -6,7 +6,7 @@ use oxc_ast::{
 };
 use oxc_semantic::Semantic;
 use oxc_span::Span;
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 use super::property_key_name;
 use crate::rules::script::component_bindings::{ComponentBindings, FactoryValue, ImportKind};

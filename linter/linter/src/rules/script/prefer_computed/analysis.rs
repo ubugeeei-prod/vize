@@ -6,7 +6,7 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_syntax::operator::{AssignmentOperator, UnaryOperator};
-use vize_l0::{CompactString, FxHashMap, FxHashSet};
+use vize_shared_lib::{CompactString, FxHashMap, FxHashSet};
 
 #[derive(Default)]
 pub(super) struct Inventory {
@@ -255,7 +255,9 @@ fn member_path(expression: &Expression<'_>) -> Option<CompactString> {
 
 fn source_path(expression: &Expression<'_>) -> Option<CompactString> {
     match unwrap_expression(expression) {
-        Expression::Identifier(identifier) => Some(vize_l0::cstr!("{}.value", identifier.name)),
+        Expression::Identifier(identifier) => {
+            Some(vize_shared_lib::cstr!("{}.value", identifier.name))
+        }
         Expression::ArrowFunctionExpression(arrow) if !arrow.r#async && arrow.expression => {
             let Statement::ExpressionStatement(statement) = arrow.body.statements.first()? else {
                 return None;

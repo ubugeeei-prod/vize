@@ -207,8 +207,8 @@ export function measureViteDevSurfaces(
   rootDir: string,
   options: { runs: number; warmups: number },
 ): MeasuredSurface[] {
-  const benchDir = join(rootDir, "tools", "benchmarks", "scripts");
-  const vizePluginPath = join(rootDir, "npm", "builder", "vite", "dist", "index.mjs");
+  const benchDir = join(rootDir, ".x", "benchmarks", "scripts");
+  const vizePluginPath = join(rootDir, "builders", "vite", "dist", "index.mjs");
   if (!existsSync(vizePluginPath)) {
     throw new Error(
       `Vite plugin build not found: ${vizePluginPath}. Run vp run --workspace-root build:vite-plugin first.`,

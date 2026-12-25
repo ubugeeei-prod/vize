@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import { formatSfc } from "../../npm/native/index.js";
+import { formatSfc } from "../../ffi/node/index.js";
 
 const fixtures = JSON.parse(
   fs.readFileSync(

@@ -81,7 +81,8 @@ fn checked_teleport_payload_owns_runtime_kind_and_target() {
         .operands
         .iter_mut()
         .find(|operand| {
-            operand.role == vize_l3::operand::OperandRole::Attribute && operand.name == Some("to")
+            operand.role == vize_ir_l3::operand::OperandRole::Attribute
+                && operand.name == Some("to")
         })
         .unwrap();
     target.value.text = "#replacement";

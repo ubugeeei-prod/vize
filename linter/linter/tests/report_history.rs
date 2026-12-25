@@ -8,10 +8,10 @@
 )]
 
 use serde::Deserialize;
-use vize_l0::String;
-use vize_patina::{
+use vize_linter::{
     HelpLevel, LintPreset, LintResult, Linter, Locale, OutputFormat, format_results,
 };
+use vize_shared_lib::String;
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]

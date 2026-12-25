@@ -3,7 +3,15 @@
 
 use super::super::{resolve_test_tsgo_binary, snapshot_project_diagnostics};
 
-fn diagnostics(listener: &str) -> Option<Vec<(vize_l0::String, Option<u32>, vize_l0::String)>> {
+fn diagnostics(
+    listener: &str,
+) -> Option<
+    Vec<(
+        vize_shared_lib::String,
+        Option<u32>,
+        vize_shared_lib::String,
+    )>,
+> {
     let probe = format!(
         r#"<script setup lang="ts">
 import Child from './Child.vue';

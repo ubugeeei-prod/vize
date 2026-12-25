@@ -5,7 +5,7 @@
 mod common;
 
 use common::{snapshot_cases, vdom_code};
-use vize_atelier_jsx::JsxLang;
+use vize_compiler_jsx::JsxLang;
 
 #[test]
 fn vdom_parity_matrix_snapshot() {

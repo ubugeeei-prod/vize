@@ -1,10 +1,10 @@
 use super::{assert_bindings, assert_output, options};
 use oxc_span::GetSpan;
 use std::panic::{AssertUnwindSafe, catch_unwind};
-use vize_glyph::native_doc::{LineEnding, NativeSfcObservation, observe_native_sfc_in};
-use vize_l0::{Allocator, Span};
-use vize_l1::embed::DecodeSegmentKind;
-use vize_l1::markup::AttributeBindingExpression;
+use vize_formatter::native_doc::{LineEnding, NativeSfcObservation, observe_native_sfc_in};
+use vize_ir_l1::embed::DecodeSegmentKind;
+use vize_ir_l1::markup::AttributeBindingExpression;
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn whole_owner_moves_keep_all_three_vectors_actual_ast_roots_and_reject_foreign_equal_source() {

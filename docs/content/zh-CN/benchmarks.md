@@ -19,7 +19,7 @@ description: "查看 Vize 在哪些任务中节省时间，在哪些任务中仍
 
 **测量时间:** 2026-12-24T04:23:48.540Z · **运行环境:** `blacksmith-32vcpu-ubuntu-2404` (32 CPU, x64) · **测量次数 / 预热次数:** 5 / 1.
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [源代码提交](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [原始 JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [源代码提交](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [原始 JSON](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/tool-benchmark-latest.json)
 
 编译、lint 和格式化使用记录中的单线程配置。lint 比较 ESLint Vue recommended API 与 Vize ecosystem CLI，包含记录中的规则排除；规则集和启动边界不同。构建保留记录中的配置：Vite 一次预编译全部输入，而非使用默认分块。完整快照保留并行扩展和全部配置。可移植编译对两种工具均使用单线程顺序循环。
 
@@ -89,11 +89,11 @@ tsc 7: `Version 7.1.2` · bun: `1.5.0` · tsrs: `Version 7.1.2 (tsrs 7.1.0, micr
 
 **测量时间:** 2026-12-07T04:47:44.234Z · **运行环境:** `blacksmith-32vcpu-ubuntu-2404` (32 CPU, x64) · **测量次数 / 预热次数:** 3 / 1.
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47751565763) · [源代码提交](https://github.com/ubugeeei-prod/vize/commit/65fe556597cd4335c6e915e5daa1b80f52632edf) · [原始 JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-linux.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47751565763) · [源代码提交](https://github.com/ubugeeei-prod/vize/commit/65fe556597cd4335c6e915e5daa1b80f52632edf) · [原始 JSON](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/portable-public-linux.json)
 
 **精确的软件包版本:** `@vizejs/native@0.857.0` · `@vizejs/vite-plugin@0.857.0` · `@vitejs/plugin-vue@6.0.10` · `vite@8.0.0` · `vue@3.5.46` · `typescript@6.0.3`.
 
-[npm 锁文件](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-linux/package-lock.json) · SHA-256: `7793e1277fcfe5da4617b0b14f68a2955ddd88182080766d7b9eb1ac73d4af54`
+[npm 锁文件](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/portable-public-linux/package-lock.json) · SHA-256: `7793e1277fcfe5da4617b0b14f68a2955ddd88182080766d7b9eb1ac73d4af54`
 
 | 任务                                             | 文件数 | 现有工具               | 现有工具耗时 | Vize 耗时 | 比较       |
 | ------------------------------------------------ | ------ | ---------------------- | ------------ | --------- | ---------- |
@@ -111,11 +111,11 @@ tsc 7: `Version 7.1.2` · bun: `1.5.0` · tsrs: `Version 7.1.2 (tsrs 7.1.0, micr
 
 **测量时间:** 2026-12-07T04:48:17.612Z · **运行环境:** `blacksmith-12vcpu-macos-15` (12 CPU, arm64) · **测量次数 / 预热次数:** 3 / 1.
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47751565763) · [源代码提交](https://github.com/ubugeeei-prod/vize/commit/65fe556597cd4335c6e915e5daa1b80f52632edf) · [原始 JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-darwin.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47751565763) · [源代码提交](https://github.com/ubugeeei-prod/vize/commit/65fe556597cd4335c6e915e5daa1b80f52632edf) · [原始 JSON](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/portable-public-darwin.json)
 
 **精确的软件包版本:** `@vizejs/native@0.857.0` · `@vizejs/vite-plugin@0.857.0` · `@vitejs/plugin-vue@6.0.10` · `vite@8.0.0` · `vue@3.5.46` · `typescript@6.0.3`.
 
-[npm 锁文件](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-darwin/package-lock.json) · SHA-256: `7793e1277fcfe5da4617b0b14f68a2955ddd88182080766d7b9eb1ac73d4af54`
+[npm 锁文件](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/portable-public-darwin/package-lock.json) · SHA-256: `7793e1277fcfe5da4617b0b14f68a2955ddd88182080766d7b9eb1ac73d4af54`
 
 | 任务                                             | 文件数 | 现有工具               | 现有工具耗时 | Vize 耗时 | 比较      |
 | ------------------------------------------------ | ------ | ---------------------- | ------------ | --------- | --------- |
@@ -133,11 +133,11 @@ tsc 7: `Version 7.1.2` · bun: `1.5.0` · tsrs: `Version 7.1.2 (tsrs 7.1.0, micr
 
 **测量时间:** 2026-12-07T04:48:55.514Z · **运行环境:** `blacksmith-32vcpu-windows-2025` (32 CPU, x64) · **测量次数 / 预热次数:** 3 / 1.
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47751565763) · [源代码提交](https://github.com/ubugeeei-prod/vize/commit/65fe556597cd4335c6e915e5daa1b80f52632edf) · [原始 JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-win32.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47751565763) · [源代码提交](https://github.com/ubugeeei-prod/vize/commit/65fe556597cd4335c6e915e5daa1b80f52632edf) · [原始 JSON](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/portable-public-win32.json)
 
 **精确的软件包版本:** `@vizejs/native@0.857.0` · `@vizejs/vite-plugin@0.857.0` · `@vitejs/plugin-vue@6.0.10` · `vite@8.0.0` · `vue@3.5.46` · `typescript@6.0.3`.
 
-[npm 锁文件](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-win32/package-lock.json) · SHA-256: `7793e1277fcfe5da4617b0b14f68a2955ddd88182080766d7b9eb1ac73d4af54`
+[npm 锁文件](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/portable-public-win32/package-lock.json) · SHA-256: `7793e1277fcfe5da4617b0b14f68a2955ddd88182080766d7b9eb1ac73d4af54`
 
 | 任务                                             | 文件数 | 现有工具               | 现有工具耗时 | Vize 耗时 | 比较      |
 | ------------------------------------------------ | ------ | ---------------------- | ------------ | --------- | --------- |

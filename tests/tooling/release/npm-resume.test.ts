@@ -8,7 +8,7 @@ import {
   releaseRunSource,
   validateResumePolicy,
   type ResumePolicyInput,
-} from "../../../tools/support/release/npm_resume/policy.ts";
+} from "../../../.x/support/release/npm_resume/policy.ts";
 
 const valid = (): ResumePolicyInput => ({
   repository: "ubugeeei-prod/vize",

@@ -1,8 +1,8 @@
 use super::css_tests::{decode_map, position};
 use super::{NativeSfcCompileError, NativeSfcCompileOptions, compile_native_sfc};
 use crate::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
-use vize_l0::Allocator;
-use vize_l4::module::AssemblyError;
+use vize_compiler_emitter::module::AssemblyError;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn four_source_bound_scoped_modules_css_and_default_identity_match_complete_contracts() {

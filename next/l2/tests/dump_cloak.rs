@@ -1,13 +1,13 @@
 //! TS-16 for `vue.cloak` (P2-11): Vue's `v-cloak` DOM cloak marker as a
 //! dialect binding, parseable and mirrorable like the other L2 ops.
 
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::{Allocator, Box, Span, String, Vec as ArenaVec};
-use vize_l2::dump::{
+use vize_ir_l2::dump::{
     Binding as DumpBinding, Element as DumpElement, Op as DumpOp, Page as L2Page,
     VueCloak as DumpVueCloak,
 };
-use vize_l2::op::{BindingOp, ElementOp, Namespace, Op, Region, VueCloakOp};
+use vize_ir_l2::op::{BindingOp, ElementOp, Namespace, Op, Region, VueCloakOp};
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::{Allocator, Box, Span, String, Vec as ArenaVec};
 
 const CANONICAL: &str = "\
 [l2-dump-v2]

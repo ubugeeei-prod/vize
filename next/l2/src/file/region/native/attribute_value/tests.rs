@@ -3,13 +3,13 @@
 use crate::file::{L2Ir, NativeL2IrAttributeValueState as State};
 use crate::lang::js::{NativeTemplateIssueKind as Kind, NativeTemplateL2Ir, NativeTemplateOwner};
 use crate::op::{ElementOp, Op};
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
+};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
 };
 
 mod interruption;

@@ -20,8 +20,8 @@ use super::{
 use generate::generate_for_item;
 use helpers::extract_for_params;
 pub(crate) use helpers::{get_element_key, is_numeric_source};
-use vize_l0::String;
-use vize_l0::ToCompactString;
+use vize_shared_lib::String;
+use vize_shared_lib::ToCompactString;
 
 /// Generate for node
 pub fn generate_for(ctx: &mut CodegenContext, for_node: &ForNode<'_>) {

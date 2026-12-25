@@ -74,7 +74,7 @@ vize check
 
 ## テスト方法
 
-Vite プラグインまたはネイティブコンパイラが変わるたびに、CI はバージョンを固定した Void 1.1.12 と `@void/vue` のアプリ（`tools/support/compat/void/fixtures/void-vue`）をビルドし、次の項目を確認します。
+Vite プラグインまたはネイティブコンパイラが変わるたびに、CI はバージョンを固定した Void 1.1.12 と `@void/vue` のアプリ（`.x/support/compat/void/fixtures/void-vue`）をビルドし、次の項目を確認します。
 
 - 本番ビルドと、`vite preview` による workerd 上の SSR（ルートの CSS と KV バインディングを含む）
 - 開発時の SSR、ハイドレーション、状態を保つ HMR

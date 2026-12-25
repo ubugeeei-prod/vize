@@ -14,9 +14,9 @@ pub(super) fn source_needs_virtual_registration(
     canonical_paths: &mut CanonicalPathCache,
     options: ImportFileOptions,
     aliases: Option<&PathAliasResolver>,
-    mut packages: Option<&mut vize_canon::PackageRouteResolver>,
+    mut packages: Option<&mut vize_typechecker::PackageRouteResolver>,
     session: &mut LocalImportSession,
-    discovered_routes: &mut Vec<vize_canon::PackageRouteBinding>,
+    discovered_routes: &mut Vec<vize_typechecker::PackageRouteBinding>,
 ) -> bool {
     let mut needs_registration = false;
     let alias_scope = AliasScope::new(aliases, options);
@@ -111,7 +111,7 @@ pub(super) fn source_needs_virtual_registration(
             let candidate = Path::new(specifier.as_str());
             let resolved = if is_relative_specifier(&specifier) {
                 session.local_resolutions.resolve(
-                    &vize_l0::typescript_ownership::join_specifier(dir, specifier.as_str()),
+                    &vize_shared_lib::typescript_ownership::join_specifier(dir, specifier.as_str()),
                     canonical_paths,
                     options,
                 )
@@ -138,7 +138,7 @@ pub(super) fn source_needs_virtual_registration(
                 });
                 if aliased.is_some() {
                     aliased
-                } else if vize_canon::batch::is_vue_runtime_support_specifier(&specifier) {
+                } else if vize_typechecker::batch::is_vue_runtime_support_specifier(&specifier) {
                     None
                 } else if let Some(packages) = packages.as_deref_mut() {
                     // The frontier that read this file usually resolved these
@@ -164,7 +164,7 @@ pub(super) fn source_needs_virtual_registration(
                                         occurrence.mode,
                                         None,
                                         None,
-                                        std::iter::empty::<vize_l0::String>(),
+                                        std::iter::empty::<vize_shared_lib::String>(),
                                     ),
                                 };
                                 session
@@ -173,7 +173,8 @@ pub(super) fn source_needs_virtual_registration(
                                 computed
                             }
                         };
-                    let source_options = vize_canon::PackageSourceOptions::new(options.include_js);
+                    let source_options =
+                        vize_typechecker::PackageSourceOptions::new(options.include_js);
                     let lookup_key = (
                         dir.to_path_buf(),
                         specifier.clone(),
@@ -208,7 +209,7 @@ pub(super) fn source_needs_virtual_registration(
                             route.manifest_path.clone(),
                             specifier.clone(),
                             context.clone(),
-                            vize_canon::batch::PACKAGE_REACHABILITY_BUDGET_REVISION,
+                            vize_typechecker::batch::PACKAGE_REACHABILITY_BUDGET_REVISION,
                         );
                         let reachability = match session
                             .registration_cache
@@ -255,7 +256,7 @@ pub(super) fn source_needs_virtual_registration(
                             &mut invalidation_paths,
                         );
                         // Every importer of the route shares its reachability set.
-                        discovered_routes.push(vize_canon::PackageRouteBinding {
+                        discovered_routes.push(vize_typechecker::PackageRouteBinding {
                             importer_path: file.clone(),
                             specifier: specifier.clone(),
                             occurrence_mode: occurrence.mode,

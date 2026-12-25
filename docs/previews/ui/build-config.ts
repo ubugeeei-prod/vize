@@ -3,17 +3,17 @@ import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
 import path from "node:path";
 
-import { uiFamilyCatalog } from "../../../npm/ui/src/catalog/family-catalog.ts";
-import { themePresets } from "../../../npm/ui/src/families/foundations/theme/theme-constants.ts";
-import { publicExample, publicPackage } from "../../../npm/ui/scripts/reference-docs/examples.ts";
-import { COMPOSABLE_CATALOG } from "../../../npm/compose/core/src/catalog.ts";
+import { uiFamilyCatalog } from "../../../ui/ui/src/catalog/family-catalog.ts";
+import { themePresets } from "../../../ui/ui/src/families/foundations/theme/theme-constants.ts";
+import { publicExample, publicPackage } from "../../../ui/ui/scripts/reference-docs/examples.ts";
+import { COMPOSABLE_CATALOG } from "../../../ui/compose/core/src/catalog.ts";
 import {
   composableExamples,
   composableExampleSource,
-} from "../../../npm/ui/scripts/reference-docs/composable-examples.ts";
+} from "../../../ui/ui/scripts/reference-docs/composable-examples.ts";
 
 const docsRoot = path.resolve(import.meta.dirname, "../..");
-export const uiRoot = path.resolve(docsRoot, "../npm/ui");
+export const uiRoot = path.resolve(docsRoot, "../ui/ui");
 export const uiRequire = createRequire(path.join(uiRoot, "package.json"));
 export const previewExamples = uiFamilyCatalog.flatMap((entry) => {
   const source = publicExample(uiRoot, entry);
@@ -21,7 +21,7 @@ export const previewExamples = uiFamilyCatalog.flatMap((entry) => {
     ? []
     : [{ entry, source, sourceSha256: createHash("sha256").update(source).digest("hex") }];
 });
-const composableRoot = path.resolve(docsRoot, "../npm/compose/core");
+const composableRoot = path.resolve(docsRoot, "../ui/compose/core");
 export const previewComposableExamples = composableExamples.map((example) => {
   const source = composableExampleSource(composableRoot, example.name);
   return {

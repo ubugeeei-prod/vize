@@ -15,11 +15,11 @@ use std::{
     process::{Command, Stdio},
 };
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode,
     StyleCompileOptions, TemplateCompileOptions, compile_sfc_for_adapter, parse_sfc,
 };
-use vize_l0::profiler::global_profiler;
+use vize_shared_lib::profiler::global_profiler;
 
 const CASES: &str = include_str!(
     "../../../tests/_fixtures/differential/compiler/slot-default-setup-bindings-8142/original-runtime-cases.json"
@@ -61,7 +61,9 @@ fn inline_setup_defaults_preserve_all_original_typed_slot_runtime_laws() {
                         },
                         template: TemplateCompileOptions {
                             id: Some(filename.into()),
-                            compiler_options: Some(vize_atelier_dom::DomCompilerOptions::default()),
+                            compiler_options: Some(
+                                vize_compiler_vdom::DomCompilerOptions::default(),
+                            ),
                             ..Default::default()
                         },
                         style: StyleCompileOptions {
@@ -78,7 +80,7 @@ fn inline_setup_defaults_preserve_all_original_typed_slot_runtime_laws() {
                 )
             };
             let result = if legacy {
-                vize_atelier_dom::differential::with_legacy_lane(compile)
+                vize_compiler_vdom::differential::with_legacy_lane(compile)
             } else {
                 compile()
             };

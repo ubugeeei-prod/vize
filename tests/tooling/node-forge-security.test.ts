@@ -11,7 +11,7 @@ import YAML from "yaml";
 import {
   verifyForgePrivateKeyShapes,
   verifyForgeSecurity,
-} from "../../tools/support/security/node-forge-laws.ts";
+} from "../../.x/support/security/node-forge-laws.ts";
 import {
   advisoryId,
   assertCleanReport,
@@ -19,7 +19,7 @@ import {
   assertForgePackage,
   assertListhenPackage,
   assertNoDirectForge,
-} from "../../tools/support/security/node-forge-proof.ts";
+} from "../../.x/support/security/node-forge-proof.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const workspace = YAML.parse(fs.readFileSync(path.join(root, "pnpm-workspace.yaml"), "utf8"));
@@ -94,7 +94,7 @@ test("changed registry, version, graph, aliases or direct importer reject recogn
 });
 
 test("no old or new Forge patch registration can inherit the upstream proof", () => {
-  const forgePatchPrefix = "patches/" + "node-" + "forge@";
+  const forgePatchPrefix = ".x/upstream/patches/" + "node-" + "forge@";
   for (const version of ["1.4.0", "1.4.1", "1.4.2", "1.4.3", "1.4.4"]) {
     for (const patch of [
       "unexpected-patch-hash",

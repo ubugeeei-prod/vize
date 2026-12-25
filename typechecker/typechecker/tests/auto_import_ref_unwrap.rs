@@ -10,17 +10,17 @@
 #![expect(clippy::disallowed_macros, reason = "fixtures use std strings")]
 #![expect(clippy::disallowed_types, reason = "fixtures use std strings")]
 
-use vize_canon::virtual_ts::{
+use vize_semantic::{Analyzer, AnalyzerOptions};
+use vize_typechecker::virtual_ts::{
     TemplateGlobal, VirtualTsOptions, generate_virtual_ts_with_offsets,
     generate_virtual_ts_with_offsets_legacy_vue2, generate_virtual_ts_with_offsets_options_api,
 };
-use vize_croquis::{Analyzer, AnalyzerOptions};
 
 const REF_STUB: &str = "declare const currentUser: typeof import('./composables')['currentUser'];";
 
 fn generate(script: &str, template: &str, options: &VirtualTsOptions) -> String {
-    let allocator = vize_l0::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let allocator = vize_shared_lib::Allocator::new();
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
@@ -31,8 +31,8 @@ fn generate(script: &str, template: &str, options: &VirtualTsOptions) -> String 
 }
 
 fn generate_legacy(script: &str, template: &str, options: &VirtualTsOptions) -> String {
-    let allocator = vize_l0::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let allocator = vize_shared_lib::Allocator::new();
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
@@ -169,8 +169,8 @@ export default defineComponent({
     },
 })
 "#;
-    let allocator = vize_l0::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, r#"<div>{{ currentUser.account }}</div>"#);
+    let allocator = vize_shared_lib::Allocator::new();
+    let (root, _) = vize_parser::parse(&allocator, r#"<div>{{ currentUser.account }}</div>"#);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full()).with_options_api();
     analyzer.analyze_script_plain(script);
     analyzer.analyze_template(&root);

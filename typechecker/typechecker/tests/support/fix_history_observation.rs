@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use serde::Serialize;
 use sha2::{Digest, Sha256};
-use vize_canon::BatchTypeCheckResult;
+use vize_typechecker::BatchTypeCheckResult;
 
 use super::fix_history_contract::{Diagnostic, Input};
 

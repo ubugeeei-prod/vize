@@ -13,7 +13,7 @@ use crate::server::ServerState;
 use crate::virtual_code::{VirtualDocument, VirtualDocuments, project_template_fragment};
 
 fn source(color: &str) -> String {
-    vize_l0::cstr!(
+    vize_shared_lib::cstr!(
         "<script setup lang=\"ts\">\nconst message = 'hi'\n</script>\n\
          <template>\n  <div>{{{{ message }}}}</div>\n</template>\n\
          <style scoped>\n.box {{ color: {color}; }}\n</style>\n"
@@ -33,13 +33,13 @@ fn styles(docs: &VirtualDocuments) -> Vec<(String, String)> {
 fn style_documents(color: &str) -> Vec<(String, String)> {
     vec![(
         "/Snapshot.vue.__style_0.css".to_string(),
-        vize_l0::cstr!("\n.box {{ color: {color}; }}\n").to_string(),
+        vize_shared_lib::cstr!("\n.box {{ color: {color}; }}\n").to_string(),
     )]
 }
 
 fn legacy_standalone_document(uri: &Url, source: &str) -> VirtualDocument {
-    let allocator = vize_l0::Allocator::new();
-    let (root, _errors) = vize_armature::parse(&allocator, source);
+    let allocator = vize_shared_lib::Allocator::new();
+    let (root, _errors) = vize_parser::parse(&allocator, source);
     let base_uri = uri.path();
     project_template_fragment(
         None,
@@ -48,14 +48,14 @@ fn legacy_standalone_document(uri: &Url, source: &str) -> VirtualDocument {
         None,
         &root,
         0,
-        vize_l0::cstr!("{base_uri}.__template.ts").to_string(),
+        vize_shared_lib::cstr!("{base_uri}.__template.ts").to_string(),
     )
 }
 
 #[cfg(feature = "retained-program")]
 fn assert_petite_semantic_reuse_is_selected(source: &str) {
-    let allocator = vize_l0::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, source);
+    let allocator = vize_shared_lib::Allocator::new();
+    let (root, errors) = vize_parser::parse(&allocator, source);
     assert!(errors.is_empty(), "legacy fixture must parse: {errors:?}");
     assert!(
         super::petite_semantic_reuse(&allocator, &root, source).is_some(),
@@ -131,7 +131,7 @@ fn ide_context_survives_a_virtual_docs_write_across_an_await() {
 #[cfg(feature = "retained-program")]
 fn standalone_petite_davinci_route_preserves_the_complete_legacy_projection() {
     let state = ServerState::new();
-    state.set_dialect_config(Some(vize_l0::dialect::VueDialect::PetiteVue));
+    state.set_dialect_config(Some(vize_shared_lib::dialect::VueDialect::PetiteVue));
     for (index, source) in [
         r#"<div v-scope="{ count: 0, msg: 'x' }" v-effect="count > 0">{{ count }} {{ msg }}</div>"#,
         r#"<main v-scope><i v-scope="count"></i><b v-effect=""></b></main>"#,
@@ -145,7 +145,7 @@ fn standalone_petite_davinci_route_preserves_the_complete_legacy_projection() {
     .enumerate()
     {
         assert_petite_semantic_reuse_is_selected(source);
-        let uri = Url::parse(&vize_l0::cstr!("file:///petite-{index}.html")).unwrap();
+        let uri = Url::parse(&vize_shared_lib::cstr!("file:///petite-{index}.html")).unwrap();
         let legacy = legacy_standalone_document(&uri, source);
         state.update_virtual_docs(&uri, source);
         let actual = state
@@ -153,8 +153,8 @@ fn standalone_petite_davinci_route_preserves_the_complete_legacy_projection() {
             .and_then(|documents| documents.template.clone())
             .expect("standalone template document");
         assert_eq!(
-            vize_l0::cstr!("{actual:#?}"),
-            vize_l0::cstr!("{legacy:#?}"),
+            vize_shared_lib::cstr!("{actual:#?}"),
+            vize_shared_lib::cstr!("{legacy:#?}"),
             "source: {source}"
         );
     }
@@ -164,7 +164,7 @@ fn standalone_petite_davinci_route_preserves_the_complete_legacy_projection() {
 #[cfg(not(feature = "retained-program"))]
 fn standalone_petite_without_retained_program_keeps_the_complete_legacy_projection() {
     let state = ServerState::new();
-    state.set_dialect_config(Some(vize_l0::dialect::VueDialect::PetiteVue));
+    state.set_dialect_config(Some(vize_shared_lib::dialect::VueDialect::PetiteVue));
     let uri = Url::parse("file:///petite-without-retained-program.html").unwrap();
     let source = r#"<div v-scope="{ count: 0 }" v-effect="count++">{{ count }}</div>"#;
     let legacy = legacy_standalone_document(&uri, source);
@@ -174,21 +174,24 @@ fn standalone_petite_without_retained_program_keeps_the_complete_legacy_projecti
         .get_virtual_docs(&uri)
         .and_then(|documents| documents.template.clone())
         .expect("fallback template document");
-    assert_eq!(vize_l0::cstr!("{actual:#?}"), vize_l0::cstr!("{legacy:#?}"));
+    assert_eq!(
+        vize_shared_lib::cstr!("{actual:#?}"),
+        vize_shared_lib::cstr!("{legacy:#?}")
+    );
 }
 
 #[test]
 fn refused_petite_document_keeps_the_complete_legacy_projection() {
     let state = ServerState::new();
-    state.set_dialect_config(Some(vize_l0::dialect::VueDialect::PetiteVue));
+    state.set_dialect_config(Some(vize_shared_lib::dialect::VueDialect::PetiteVue));
     let uri = Url::parse("file:///petite-refused.html").unwrap();
     let source = "<div v-scope='unterminated";
     let legacy = legacy_standalone_document(&uri, source);
 
     #[cfg(feature = "retained-program")]
     {
-        let allocator = vize_l0::Allocator::new();
-        let (root, _errors) = vize_armature::parse(&allocator, source);
+        let allocator = vize_shared_lib::Allocator::new();
+        let (root, _errors) = vize_parser::parse(&allocator, source);
         assert!(super::petite_semantic_reuse(&allocator, &root, source).is_none());
     }
 
@@ -197,5 +200,8 @@ fn refused_petite_document_keeps_the_complete_legacy_projection() {
         .get_virtual_docs(&uri)
         .and_then(|documents| documents.template.clone())
         .expect("fallback template document");
-    assert_eq!(vize_l0::cstr!("{actual:#?}"), vize_l0::cstr!("{legacy:#?}"));
+    assert_eq!(
+        vize_shared_lib::cstr!("{actual:#?}"),
+        vize_shared_lib::cstr!("{legacy:#?}")
+    );
 }

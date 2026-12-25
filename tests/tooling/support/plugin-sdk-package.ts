@@ -20,7 +20,7 @@ function run(command: string, args: string[], cwd: string, env: NodeJS.ProcessEn
 export function verifyStandalonePluginSdk(
   root: string,
   nativeInterop = true,
-  nativeTypesPath = path.join(root, "npm/native/index.d.ts"),
+  nativeTypesPath = path.join(root, "ffi/node/index.d.ts"),
   installPolicy: "offline" | "default" = "offline",
 ) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-plugin-sdk-install-"));
@@ -51,7 +51,7 @@ export function verifyStandalonePluginSdk(
         "npm",
         [
           "pack",
-          path.join(root, "npm/plugin-sdk"),
+          path.join(root, "linter/plugin-sdk"),
           "--json",
           "--ignore-scripts",
           "--pack-destination",
@@ -135,9 +135,7 @@ export function verifyStandalonePluginSdk(
       const peer = path.join(directory, "node_modules/@vizejs/native");
       fs.mkdirSync(peer, { recursive: true });
       fs.copyFileSync(nativeTypesPath, path.join(peer, "index.d.ts"));
-      const native = JSON.parse(
-        fs.readFileSync(path.join(root, "npm/native/package.json"), "utf8"),
-      );
+      const native = JSON.parse(fs.readFileSync(path.join(root, "ffi/node/package.json"), "utf8"));
       fs.writeFileSync(
         path.join(peer, "package.json"),
         JSON.stringify({ name: native.name, version: native.version, types: "index.d.ts" }),

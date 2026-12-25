@@ -29,7 +29,7 @@ fn definition_handler_keeps_whole_alias_and_relative_open_buffer_locations() {
             ]
             .map(|(name, specifier)| {
                 let uri = Url::from_file_path(root.join(name)).unwrap();
-                let source = vize_l0::cstr!(
+                let source = vize_shared_lib::cstr!(
                     "<script setup lang=\"ts\">\nimport Child from \"{specifier}\";\n</script>\n<template><Child /></template>\n"
                 )
                 .replace('\n', newline);

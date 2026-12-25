@@ -46,15 +46,15 @@ mod use_list_tests;
 pub(crate) fn visit_jsx<R: super::MarkupRule>(
     rule: &R,
     source: &str,
-    lang: vize_atelier_jsx::JsxLang,
+    lang: vize_compiler_jsx::JsxLang,
 ) -> Vec<crate::LintDiagnostic> {
     use super::{L2Markup, MarkupContext, MarkupDocument};
-    let arena = vize_l0::Allocator::with_capacity(source.len() * 4 + 1024);
+    let arena = vize_shared_lib::Allocator::with_capacity(source.len() * 4 + 1024);
     let output =
-        vize_atelier_jsx::lower_source_with_lint_syntax(&arena, arena.as_oxc(), source, lang);
+        vize_compiler_jsx::lower_source_with_lint_syntax(&arena, arena.as_oxc(), source, lang);
     // Element-shaped product lint admits OXC parse diagnostics and does not
     // promote lowering-only refusals (e.g. an unknown namespace) to errors.
-    let parsed = vize_atelier_jsx::parse_module(arena.as_oxc(), source, lang);
+    let parsed = vize_compiler_jsx::parse_module(arena.as_oxc(), source, lang);
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
     let mut diagnostics = Vec::new();
     for root in output.roots() {
@@ -82,8 +82,8 @@ mod markup_ir_tests {
     use crate::rules::a11y::ImgAlt;
     use crate::rules::vapor::{NoVueLifecycleEvents, PreferStaticClass};
     use crate::rules::vue::RequireVForKey;
-    use vize_atelier_jsx::JsxLang;
-    use vize_l0::Allocator;
+    use vize_compiler_jsx::JsxLang;
+    use vize_shared_lib::Allocator;
 
     #[derive(Default)]
     struct ElementsAndTextProbe {
@@ -169,7 +169,7 @@ mod markup_ir_tests {
     fn elements_and_text_traversal_keeps_balanced_ancestry() {
         let source = r#"<div title="x">Hello <span v-if="ok">world</span>{{ value }}</div>"#;
         let allocator = Allocator::with_capacity(source.len() * 4 + 1024);
-        let parser = vize_armature::Parser::new(&allocator, source);
+        let parser = vize_parser::Parser::new(&allocator, source);
         let (root, _errors) = parser.parse();
         let document = MarkupDocument::new(&root, TemplateSyntax::Vue);
         let mut lint = LintContext::new(&allocator, source, "test.vue");
@@ -187,7 +187,7 @@ mod markup_ir_tests {
     /// Run a markup rule over a Vue template and return the diagnostic count.
     fn run_over_template<R: MarkupRule>(rule: &R, source: &str) -> usize {
         let allocator = Allocator::with_capacity(source.len() * 4 + 1024);
-        let parser = vize_armature::Parser::new(&allocator, source);
+        let parser = vize_parser::Parser::new(&allocator, source);
         let (root, _errors) = parser.parse();
         let document = MarkupDocument::new(&root, TemplateSyntax::Vue);
 
@@ -203,7 +203,7 @@ mod markup_ir_tests {
     fn run_over_jsx_lowered<R: MarkupRule>(rule: &R, source: &str) -> usize {
         let allocator = Allocator::with_capacity(source.len() * 4 + 1024);
         let lowered =
-            vize_atelier_jsx::lower_source(&allocator, allocator.as_oxc(), source, JsxLang::Jsx);
+            vize_compiler_jsx::lower_source(&allocator, allocator.as_oxc(), source, JsxLang::Jsx);
 
         let mut total = 0;
         for lowered_root in &lowered.roots {
@@ -378,7 +378,7 @@ mod markup_ir_tests {
         // attribute, `key={…}` is a key binding.
         let arena = Allocator::new();
         let source = "const C = () => <li id=\"a\" class={cls} key={k} onClick={f} />;";
-        let lowered = vize_atelier_jsx::lower_source(&arena, arena.as_oxc(), source, JsxLang::Jsx);
+        let lowered = vize_compiler_jsx::lower_source(&arena, arena.as_oxc(), source, JsxLang::Jsx);
         assert!(lowered.diagnostics.is_empty());
         let markup = L2Markup::from_projected_root(lowered.roots[0].l2.as_ref().unwrap());
         let document = MarkupDocument::from_l2(&markup, TemplateSyntax::Vue);
@@ -415,7 +415,7 @@ mod markup_ir_tests {
         // Modifiers come through the normalized binding view for templates.
         let allocator = Allocator::with_capacity(1024);
         let source = r#"<button @click.stop.prevent="f"></button>"#;
-        let parser = vize_armature::Parser::new(&allocator, source);
+        let parser = vize_parser::Parser::new(&allocator, source);
         let (root, _errors) = parser.parse();
         let document = MarkupDocument::new(&root, TemplateSyntax::Vue);
 
@@ -437,7 +437,7 @@ mod markup_ir_tests {
         let rule = ImgAlt;
         let allocator = Allocator::with_capacity(1024);
         let source = r#"<div><img src="/p.jpg" /></div>"#;
-        let parser = vize_armature::Parser::new(&allocator, source);
+        let parser = vize_parser::Parser::new(&allocator, source);
         let (root, _errors) = parser.parse();
         let document = MarkupDocument::new(&root, TemplateSyntax::Vue);
         let mut lint = LintContext::new(&allocator, source, "test.vue");

@@ -1,8 +1,8 @@
 //! Decoded names and hoisted imports must compose at the public compiler boundary.
 
 use std::collections::BTreeMap;
-use vize_atelier_sfc::{BindingType, SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
-use vize_l0::{String, cstr};
+use vize_compiler_sfc::{BindingType, SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_shared_lib::{String, cstr};
 
 #[test]
 fn escaped_api_alias_and_module_names_are_hoisted_for_every_backend() -> Result<(), String> {

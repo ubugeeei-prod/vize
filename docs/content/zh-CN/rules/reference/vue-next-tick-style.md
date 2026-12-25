@@ -69,4 +69,4 @@ Vize 报告得更多。它检查所有 script 块，包括 `<script setup>` 和�
 - [Vue 规则](../vue.md)
 - [规则选项](/rules/options.md)
 - [全部规则](../all.md)
-- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/rules/vue/compatibility_sfc/next_tick_style.rs)
+- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/vue/compatibility_sfc/next_tick_style.rs)

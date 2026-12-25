@@ -2,7 +2,7 @@ use super::*;
 use alloc::{format, vec::Vec};
 use oxc_ast::ast::BindingPattern;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot};
+use vize_shared_lib::{Allocator, SourceRoot};
 
 #[test]
 fn original_owner_and_ordered_statement_frames_survive_each_file_grammar() {

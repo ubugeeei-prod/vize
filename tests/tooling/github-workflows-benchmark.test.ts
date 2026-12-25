@@ -54,7 +54,7 @@ test("benchmark workflow comments from trusted code after a read-only benchmark 
   );
   assert.match(benchmarkJob, /name:\s*pr-benchmark/);
   assert.doesNotMatch(benchmarkJob, /node base\/tools\/benchmarks\/scripts\/comment-pr\.mjs/);
-  assert.doesNotMatch(benchmarkJob, /node tools\/benchmarks\/scripts\/comment-pr\.mjs/);
+  assert.doesNotMatch(benchmarkJob, /node \.x\/benchmarks\/scripts\/comment-pr\.mjs/);
   assert.match(benchmarkJob, /--threshold "\$VIZE_BENCH_REGRESSION_THRESHOLD_PERCENT"/);
 
   assert.match(budgetJob, /needs:\n\s+- pr-benchmark\b/);
@@ -71,7 +71,7 @@ test("benchmark workflow comments from trusted code after a read-only benchmark 
   assert.doesNotMatch(budgetJob, /issues\/\$\{process\.env\.PR_NUMBER\}\/labels/);
   assert.match(
     budgetJob,
-    /node head\/tools\/benchmarks\/scripts\/enforce-pr-budget\.ts[\s\S]*--json benchmark-results\.json[\s\S]*--labels-json "\$PR_LABELS_JSON"/,
+    /node head\/\.x\/benchmarks\/scripts\/enforce-pr-budget\.ts[\s\S]*--json benchmark-results\.json[\s\S]*--labels-json "\$PR_LABELS_JSON"/,
   );
   // The TypeScript budget script needs the pinned workspace Node, not the image default.
   assert.match(
@@ -101,7 +101,7 @@ test("benchmark workflow comments from trusted code after a read-only benchmark 
   );
   assert.match(
     commentJob,
-    /node tools\/benchmarks\/scripts\/comment-pr\.mjs --body benchmark-summary\.md --comment-key "\$BENCHMARK_COMMENT_KEY"/,
+    /node \.x\/benchmarks\/scripts\/comment-pr\.mjs --body benchmark-summary\.md --comment-key "\$BENCHMARK_COMMENT_KEY"/,
   );
 });
 
@@ -299,7 +299,7 @@ test("criterion bench workflow runs an A/B micro-benchmark and a dialect guard",
     /cargo install critcmp --version 0\.1\.8 --locked/,
   );
   const runStep = workflowStepBody(abJob, "Run criterion A/B");
-  assert.match(runStep, /node head\/tools\/benchmarks\/scripts\/criterion-ab\.ts/);
+  assert.match(runStep, /node head\/\.x\/benchmarks\/scripts\/criterion-ab\.ts/);
   assert.match(runStep, /--target-dir "\$GITHUB_WORKSPACE\/head\/target"/);
   const impactPath = impactStep.match(/--out "([^"]+)"/)?.[1];
   const selectionPath = runStep.match(/--selection "([^"]+)"/)?.[1];
@@ -323,9 +323,9 @@ test("criterion bench workflow runs an A/B micro-benchmark and a dialect guard",
   );
   assert.match(
     guardJob,
-    /node tools\/benchmarks\/scripts\/generate\.mjs "\$DIALECT_GUARD_FILE_COUNT"/,
+    /node \.x\/benchmarks\/scripts\/generate\.mjs "\$DIALECT_GUARD_FILE_COUNT"/,
   );
-  assert.match(guardJob, /node tools\/benchmarks\/scripts\/dialect-guard\.ts/);
+  assert.match(guardJob, /node \.x\/benchmarks\/scripts\/dialect-guard\.ts/);
   assert.match(guardJob, /--off-bin target\/off\/ci-opt\/vize/);
   assert.match(guardJob, /--on-bin target\/on\/ci-opt\/vize/);
   assert.match(guardJob, /--threshold "\$DIALECT_GUARD_THRESHOLD_PERCENT"/);

@@ -147,11 +147,11 @@ fn art_component_path(ctx: &IdeContext<'_>, component_name: &str) -> Option<Stri
         return None;
     }
 
-    let allocator = vize_l0::Allocator::new();
-    let art_desc = vize_musea::parse_art(
+    let allocator = vize_shared_lib::Allocator::new();
+    let art_desc = vize_gallery::parse_art(
         &allocator,
         &ctx.content,
-        vize_musea::ArtParseOptions::default(),
+        vize_gallery::ArtParseOptions::default(),
     )
     .ok()?;
     let component_path = art_desc.metadata.component?;

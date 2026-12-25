@@ -2,17 +2,17 @@ import assert from "node:assert/strict";
 import { Readable } from "node:stream";
 import { gzipSync } from "node:zlib";
 import { test } from "node:test";
-import { writeTar, writeTarGz } from "../../tools/support/archive/tar.ts";
-import { evidenceTarStream } from "../../tools/benchmarks/scripts/cold-evidence-tar.ts";
+import { writeTar, writeTarGz } from "../../.x/support/archive/tar.ts";
+import { evidenceTarStream } from "../../.x/benchmarks/scripts/cold-evidence-tar.ts";
 import {
   coldEvidenceCollector,
   selectedEvidence,
-} from "../../tools/benchmarks/scripts/cold-evidence-thin.ts";
+} from "../../.x/benchmarks/scripts/cold-evidence-thin.ts";
 import {
   parseEvidenceJson,
   recordEvidence,
   stringifyEvidenceJson,
-} from "../../tools/benchmarks/scripts/cold-evidence-json.ts";
+} from "../../.x/benchmarks/scripts/cold-evidence-json.ts";
 
 void test("metadata JSON preserves u64/i64 lexemes without converting strings", () => {
   const source =

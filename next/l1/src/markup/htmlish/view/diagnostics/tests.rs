@@ -5,8 +5,8 @@ use crate::container::Vue;
 use crate::container::vue::DescriptorOptions;
 use crate::markup::SurfaceParseOptions;
 use crate::markup::{SelectedTemplateComponent, TagAnalysisRefusal};
-use vize_l0::config::{VueDialect, VueVersion};
-use vize_l0::{Allocator, ErrorCode, SourceRoot};
+use vize_shared_lib::config::{VueDialect, VueVersion};
+use vize_shared_lib::{Allocator, ErrorCode, SourceRoot};
 
 fn same_selected_facts(
     left: crate::markup::ChildrenView<'_, '_>,
@@ -117,7 +117,7 @@ fn complete_diagnostics_preserve_global_refusal_including_empty_rewrites() {
     let error = owner.view().full_diagnostics()[0];
     assert_eq!(
         error.span(source.len() as u32),
-        vize_l0::Span::new(0, source.len() as u32)
+        vize_shared_lib::Span::new(0, source.len() as u32)
     );
     assert_eq!(
         error.message(source),

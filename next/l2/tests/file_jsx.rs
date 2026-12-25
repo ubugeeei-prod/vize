@@ -8,9 +8,9 @@ mod support {
 }
 use oxc_span::SourceType;
 use support::file_jsx::{LawResult, Required, lower};
-use vize_l0::{Allocator, Span};
-use vize_l2::file::{InitializerKind, L2IrIssueKind, Namespace, ReferenceTarget};
-use vize_l2::resolution::Usage;
+use vize_ir_l2::file::{InitializerKind, L2IrIssueKind, Namespace, ReferenceTarget};
+use vize_ir_l2::resolution::Usage;
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn original_jsx_and_tsx_profiles_transition_from_refusal_to_real_component_binding_facts()
@@ -216,7 +216,7 @@ fn unsupported_tag_namespace_generic_and_ts_subtrees_rollback_only_the_real_expr
     ] {
         let arena = Allocator::default();
         let mut source =
-            vize_l0::String::from("const Comp = 1; const value = 2; value; const view = ");
+            vize_shared_lib::String::from("const Comp = 1; const value = 2; value; const view = ");
         source.push_str(unsupported);
         source.push(';');
         let file = lower(

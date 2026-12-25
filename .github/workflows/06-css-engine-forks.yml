@@ -1,12 +1,12 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/06-css-engine-forks/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/06-css-engine-forks/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: CSS engine forks
 on:
   pull_request:
     paths:
       - "Cargo.lock"
-      - "upstream/forks/lightningcss/**"
-      - "upstream/forks/parcel_sourcemap/**"
+      - ".x/upstream/forks/lightningcss/**"
+      - ".x/upstream/forks/parcel_sourcemap/**"
       - ".github/workflows/06-css-engine-forks.yml"
   workflow_dispatch:
 permissions: { contents: read }

@@ -7,8 +7,8 @@ use std::{
     ffi::OsStr,
     path::{Component, Path, PathBuf},
 };
-use vize_l0::{String, ToCompactString};
-use vize_l1_to_l2::style::preprocess_inputs::OriginalPreprocessorInput;
+use vize_ir_l1_to_l2::style::preprocess_inputs::OriginalPreprocessorInput;
+use vize_shared_lib::{String, ToCompactString};
 
 #[derive(Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]

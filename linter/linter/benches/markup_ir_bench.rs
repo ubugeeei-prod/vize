@@ -12,13 +12,13 @@
 
 use criterion::{Criterion, Throughput, criterion_group, criterion_main};
 use std::hint::black_box;
-use vize_l0::Allocator;
-use vize_l0::String;
-use vize_l0::append;
-use vize_patina::ir::TemplateSyntax;
-use vize_patina::markup::{MarkupContext, MarkupDocument};
-use vize_patina::rules::a11y::ImgAlt;
-use vize_patina::{JsxLang, LintContext, Linter, RuleRegistry};
+use vize_linter::ir::TemplateSyntax;
+use vize_linter::markup::{MarkupContext, MarkupDocument};
+use vize_linter::rules::a11y::ImgAlt;
+use vize_linter::{JsxLang, LintContext, Linter, RuleRegistry};
+use vize_shared_lib::Allocator;
+use vize_shared_lib::String;
+use vize_shared_lib::append;
 
 /// A representative template with a mix of elements, bindings, and `<img>`
 /// nodes (the rule's trigger), large enough to exercise traversal.
@@ -49,7 +49,7 @@ fn lint_template_only(linter: &Linter, source: &str) -> usize {
 /// `MarkupRule` over the zero-copy [`MarkupDocument`].
 fn lint_via_markup_ir(source: &str) -> usize {
     let allocator = Allocator::with_capacity(source.len() * 4 + 1024);
-    let parser = vize_armature::Parser::new(&allocator, source);
+    let parser = vize_parser::Parser::new(&allocator, source);
     let (root, _errors) = parser.parse();
     let document = MarkupDocument::new(&root, TemplateSyntax::Vue);
 
@@ -99,7 +99,7 @@ fn lint_jsx_via_lowering(linter: &Linter, source: &str) -> usize {
 }
 
 fn bench_jsx_ir_vs_lowering(c: &mut Criterion) {
-    use vize_patina::rules::vue::A11yImgAlt;
+    use vize_linter::rules::vue::A11yImgAlt;
 
     let module = sample_jsx();
 

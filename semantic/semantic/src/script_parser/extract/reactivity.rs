@@ -3,8 +3,8 @@ use oxc_ast::ast::{CallExpression, Expression};
 use crate::reactivity::ReactiveKind;
 use crate::scope::ScopeKind;
 use crate::setup_context::SetupContextViolationKind;
+use vize_ast::BindingType;
 use vize_carton::{CompactString, FxHashMap};
-use vize_relief::BindingType;
 
 use super::super::ScriptParseResult;
 

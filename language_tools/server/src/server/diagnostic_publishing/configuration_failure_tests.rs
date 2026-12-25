@@ -136,7 +136,7 @@ fn missing_compiler_base_publishes_once_keeps_backend_and_repairs_after_watch() 
                     },{
                         "range":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}},
                         "severity":1,"code":"configuration-error","source":"vize/types",
-                        "message":vize_l0::cstr!("Configuration error: cannot resolve tsconfig extends \"./base.json\" from {}",config.display())
+                        "message":vize_shared_lib::cstr!("Configuration error: cannot resolve tsconfig extends \"./base.json\" from {}",config.display())
                     }]
                 }})
             );

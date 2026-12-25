@@ -22,7 +22,7 @@ use crate::rules::vue::{
     SfcElementOrder, SfcElementOrderOptions, SlotNameCasingStyle, VBindStyle, VBindStyleOption,
     VOnStyle, VOnStyleOption, VSlotStyle,
 };
-use vize_l0::{String, config::NoBareStringsInTemplateOptions as BareStringsOptions};
+use vize_shared_lib::{String, config::NoBareStringsInTemplateOptions as BareStringsOptions};
 
 impl Linter {
     /// Configure exact component-name exemptions without enabling the rule.
@@ -75,7 +75,7 @@ impl Linter {
     /// Configure every `a11y/anchor-has-content` option.
     pub fn with_anchor_has_content_options(
         mut self,
-        options: &vize_l0::config::AnchorHasContentOptions,
+        options: &vize_shared_lib::config::AnchorHasContentOptions,
     ) -> Self {
         if self.registry.has_rule("a11y/anchor-has-content") {
             self.registry.replace(Box::new(
@@ -99,7 +99,7 @@ impl Linter {
     #[inline]
     pub fn with_define_macros_order(
         mut self,
-        options: vize_l0::config::DefineMacrosOrderOptions,
+        options: vize_shared_lib::config::DefineMacrosOrderOptions,
     ) -> Self {
         self.script_rule_overrides.insert(
             "script/define-macros-order",
@@ -137,7 +137,7 @@ impl Linter {
     #[inline]
     pub fn with_define_props_destructuring(
         mut self,
-        mode: vize_l0::config::PropsDestructureMode,
+        mode: vize_shared_lib::config::PropsDestructureMode,
     ) -> Self {
         self.script_rule_overrides.insert(
             "script/define-props-destructuring",
@@ -166,7 +166,7 @@ impl Linter {
     /// Configure strict boolean allowances without enabling the opt-in rule.
     pub fn with_strict_boolean_expressions_options(
         mut self,
-        options: vize_l0::config::StrictBooleanExpressionsOptions,
+        options: vize_shared_lib::config::StrictBooleanExpressionsOptions,
     ) -> Self {
         self.strict_boolean_options = options;
         self
@@ -176,7 +176,7 @@ impl Linter {
     /// `linter.ruleOptions`.
     pub fn with_type_aware_rule_options(
         mut self,
-        options: vize_l0::config::TypeAwareRuleOptions,
+        options: vize_shared_lib::config::TypeAwareRuleOptions,
     ) -> Self {
         self.type_aware_options = options;
         self
@@ -465,7 +465,7 @@ impl Linter {
     pub fn with_attribute_hyphenation_options(
         self,
         style: HyphenationStyle,
-        ignore: Vec<vize_l0::String>,
+        ignore: Vec<vize_shared_lib::String>,
     ) -> Self {
         self.with_attribute_hyphenation_policy(style, ignore, Vec::new())
     }
@@ -475,8 +475,8 @@ impl Linter {
     pub fn with_attribute_hyphenation_policy(
         mut self,
         style: HyphenationStyle,
-        ignore: Vec<vize_l0::String>,
-        ignore_tags: Vec<vize_l0::String>,
+        ignore: Vec<vize_shared_lib::String>,
+        ignore_tags: Vec<vize_shared_lib::String>,
     ) -> Self {
         if self.registry.has_rule("vue/attribute-hyphenation") {
             let mut rule = AttributeHyphenation::new(style);

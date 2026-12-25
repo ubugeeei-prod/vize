@@ -37,7 +37,7 @@ export {};
     )
     .unwrap();
 
-    let mut options = vize_canon::virtual_ts::VirtualTsOptions::default();
+    let mut options = vize_typechecker::virtual_ts::VirtualTsOptions::default();
     collect_project_global_component_stubs(
         &mut options,
         std::slice::from_ref(&dts_path),
@@ -91,7 +91,7 @@ export {};
     )
     .unwrap();
 
-    let mut options = vize_canon::virtual_ts::VirtualTsOptions::default();
+    let mut options = vize_typechecker::virtual_ts::VirtualTsOptions::default();
     collect_project_global_component_stubs(
         &mut options,
         &[project_root.join("src/UserComponent.vue")],

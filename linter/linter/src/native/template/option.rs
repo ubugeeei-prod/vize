@@ -1,8 +1,8 @@
 //! Original first-option header observations, never decoded text/value facts.
 
 use super::{NativeTemplateAttributeKind, NativeTemplateElement, NativeTemplateLintRefusal};
-use vize_l0::Span;
-use vize_l1::markup::{Element, OwnedComponent};
+use vize_ir_l1::markup::{Element, OwnedComponent};
+use vize_shared_lib::Span;
 
 /// Raw authored attribute syntax. `Absent` does not establish a text value.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -80,7 +80,7 @@ impl<'o, 'a> NativeFirstOptionData<'o, 'a> {
 /// before observing a value or issuing an opening-only diagnostic.
 ///
 /// ```compile_fail
-/// use vize_patina::native::template::NativeTemplateFirstOption;
+/// use vize_linter::native::template::NativeTemplateFirstOption;
 /// let proof = NativeTemplateFirstOption {};
 /// ```
 pub struct NativeTemplateFirstOption<'s, 'o, 'a> {

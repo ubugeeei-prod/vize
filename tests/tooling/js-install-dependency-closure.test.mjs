@@ -4,8 +4,8 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { testedPackageGroups } from "../../tools/config/vite-plus/tested-package-groups.ts";
-import { jsInstallFilters } from "../../tools/support/compat/github/install-js-checks.ts";
+import { testedPackageGroups } from "../../.x/config/vite-plus/tested-package-groups.ts";
+import { jsInstallFilters } from "../../.x/support/compat/github/install-js-checks.ts";
 import {
   compareInstallClosure,
   currentInstallSource,
@@ -13,7 +13,7 @@ import {
   historicalInstaller,
   inspectInstallRecipe,
   prepareInstallRecipe,
-} from "../../tools/support/compat/github/js-install-closure.mjs";
+} from "../../.x/support/compat/github/js-install-closure.mjs";
 
 const compareNames = (left, right) => (left < right ? -1 : left > right ? 1 : 0);
 
@@ -24,9 +24,9 @@ void test("the pinned package manager selects private transitive dependencies fo
     readFileSync(new URL("../../package.json", import.meta.url)),
   ).packageManager;
   const special = new Map([
-    ["fresco-conformance", ["./npm/fresco-native"]],
-    ["ui-conformance", ["./npm/ui", "./npm/cli"]],
-    ["original-project", ["./npm/linter/oxlint"]],
+    ["fresco-conformance", ["./tui/native"]],
+    ["ui-conformance", ["./ui/ui", "./cli/npm/vize"]],
+    ["original-project", ["./linter/adapters/oxlint"]],
   ]);
   const groups = new Map([
     ...testedPackageGroups.map(({ name, packages, prebuilt }) => [
@@ -36,9 +36,9 @@ void test("the pinned package manager selects private transitive dependencies fo
     ...special,
   ]);
   const paths = new Set([...groups.values()].flat());
-  const native = "./npm/native";
-  const tools = "./tools";
-  const uiFixture = "./npm/builder/vite/example";
+  const native = "./ffi/node";
+  const tools = "./.x";
+  const uiFixture = "./builders/vite/example";
   const names = new Map(
     [...paths, native, tools, uiFixture].map((path, index) => [path, `fixture-${index}`]),
   );
@@ -61,7 +61,7 @@ void test("the pinned package manager selects private transitive dependencies fo
     write(".", { name: "fixture-root", private: true, packageManager: manager });
     writeFileSync(
       join(fixture, "pnpm-workspace.yaml"),
-      "packages:\n  - 'npm/*'\n  - 'npm/builder/*'\n  - 'npm/builder/unplugin/example'\n  - 'npm/linter/*'\n  - 'npm/builder/vite/example'\n  - 'npm/framework/*'\n  - 'npm/compose/*'\n  - 'npm/lib/*'\n  - 'packages/*'\n  - 'tools'\n",
+      "packages:\n  - 'cli/npm/*'\n  - 'ffi/*'\n  - 'formatter/*'\n  - 'gallery/*'\n  - 'inspector/*'\n  - 'builders/*'\n  - 'builders/unplugin/example'\n  - 'builders/vite/example'\n  - 'linter/*'\n  - 'tui/*'\n  - 'typechecker/*'\n  - 'ui/*'\n  - 'ui/compose/*'\n  - 'ui/lib/*'\n  - 'packages/*'\n  - '.x'\n",
     );
     for (const [path, name] of names) {
       write(path, { name, devDependencies: { "fixture-shared": "workspace:*" } });
@@ -94,7 +94,7 @@ void test("the pinned package manager selects private transitive dependencies fo
     );
 
     // Preserve the original failure as a causal control against the actual pnpm matcher.
-    const rspack = "./npm/builder/rspack";
+    const rspack = "./builders/rspack";
     assert.deepEqual(select([`${rspack}...`]), [names.get(rspack)]);
     assert.deepEqual(
       select([`{${rspack}}...`]),
@@ -248,11 +248,11 @@ void test("a current source permits only the exact historical installer overlay"
     "package.json",
     "pnpm-workspace.yaml",
     "pnpm-lock.yaml",
-    "npm/builder/shared/package.json",
-    "npm/builder/shared/mapped-module.ts",
-    "npm/builder/rspack/package.json",
-    "npm/builder/rspack/src/shared/source-map.test.ts",
-    "tools/config/vite-plus/tested-package-groups.ts",
+    "builders/shared/package.json",
+    "builders/shared/mapped-module.ts",
+    "builders/rspack/package.json",
+    "builders/rspack/src/shared/source-map.test.ts",
+    ".x/config/vite-plus/tested-package-groups.ts",
     historicalInstaller.path,
   ];
   try {
@@ -265,13 +265,13 @@ void test("a current source permits only the exact historical installer overlay"
       writeFileSync(join(source, file), `current source ${file}\n`);
     }
     writeFileSync(
-      join(source, "npm/builder/shared/package.json"),
+      join(source, "builders/shared/package.json"),
       JSON.stringify({ dependencies: { "webpack-sources": "3.3.3" } }),
     );
     git("add", ".");
     git("commit", "--quiet", "-m", "test: current source fixture");
     const current = currentInstallSource(source);
-    const manifestPath = join(source, "npm/builder/shared/package.json");
+    const manifestPath = join(source, "builders/shared/package.json");
     const manifest = readFileSync(manifestPath);
     writeFileSync(manifestPath, JSON.stringify({ dependencies: { "webpack-sources": "9.9.9" } }));
     assert.equal(declaredWebpackSourcesVersion(source, current.source.revision), "3.3.3");
@@ -309,14 +309,14 @@ void test("a current source permits only the exact historical installer overlay"
     );
     git("restore", "package.json");
     writeFileSync(
-      join(source, "tools/config/vite-plus/tested-package-groups.ts"),
+      join(source, ".x/config/vite-plus/tested-package-groups.ts"),
       "changed import closure",
     );
     assert.throws(
       () => inspectInstallRecipe("before", source, current),
       /only the declared recipe overlay/,
     );
-    git("restore", "tools/config/vite-plus/tested-package-groups.ts");
+    git("restore", ".x/config/vite-plus/tested-package-groups.ts");
     writeFileSync(join(source, "unexpected.txt"), "unknown source");
     assert.throws(() => inspectInstallRecipe("before", source, current), /untracked source change/);
     rmSync(join(source, "unexpected.txt"));

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import {
   inspectDirectoryDependencies,
   type CargoDependency,
-} from "../../tools/support/compat/davinci/directory-dependencies.ts";
+} from "../../.x/support/compat/next/directory-dependencies.ts";
 
 type FixtureDependency = CargoDependency & { optional: boolean; rename: string | null };
 
@@ -14,9 +14,9 @@ function fixture() {
     manifest_path: string;
     dependencies: FixtureDependency[];
   }[] = [
-    ["native", "davinci"],
-    ["product", "crates"],
-    ["helper", "tools"],
+    ["native", "next"],
+    ["product", "compiler"],
+    ["helper", ".x"],
   ].map(([name, directory]) => ({
     id: name,
     name,
@@ -55,7 +55,7 @@ for (const extra of [
   { kind: "build" },
   { optional: true },
   { target: "cfg(windows)" },
-  { rename: "vize_l0" },
+  { rename: "vize_shared_lib" },
 ]) {
   void test(`reverse declaration is rejected: ${JSON.stringify(extra)}`, () => {
     const value = fixture();

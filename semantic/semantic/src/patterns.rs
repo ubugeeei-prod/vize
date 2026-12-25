@@ -1,7 +1,7 @@
 //! Shared RFC 823 semantic facts consumed by compiler and editor tooling.
 
-use vize_armature::patterns::MatchArm;
 use vize_carton::CompactString;
+use vize_parser::patterns::MatchArm;
 
 /// A subject is evaluated in the enclosing scope before arm bindings exist.
 #[derive(Debug, Clone)]

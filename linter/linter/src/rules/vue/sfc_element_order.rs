@@ -42,8 +42,8 @@ use self::options::{CompiledSfcElementOrder, SfcElementType};
 use crate::context::LintContext;
 use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_atelier_sfc::{BlockLocation, SfcParseOptions, parse_sfc};
-use vize_l0::{String, cstr, profile};
+use vize_compiler_sfc::{BlockLocation, SfcParseOptions, parse_sfc};
+use vize_shared_lib::{String, cstr, profile};
 
 pub use options::{SfcElementOrderGroup, SfcElementOrderOptions};
 

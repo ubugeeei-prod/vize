@@ -333,8 +333,7 @@ pub(super) fn authorize(previous: &Value, lock: &[u8], package: &[u8]) -> Checke
         return Ok(None);
     }
     let predecessor = oracle_update();
-    let jsx_oracle =
-        fs::read(support::source(JSX_ORACLE)).map_err(|_| "complete JSX oracle")?;
+    let jsx_oracle = fs::read(support::source(JSX_ORACLE)).map_err(|_| "complete JSX oracle")?;
     if verify_oracle_update(previous, &predecessor, lock, package, &jsx_oracle).is_ok() {
         return Ok(Some(predecessor));
     }
@@ -354,8 +353,8 @@ pub(super) fn authorize(previous: &Value, lock: &[u8], package: &[u8]) -> Checke
             .unwrap_or(picomatch_predecessor);
     let workspace = node_forge_security::reconstruct_workspace_predecessor(&runtime_predecessor)
         .unwrap_or(runtime_predecessor);
-    let tests_package = fs::read(support::source(TESTS_PACKAGE))
-        .map_err(|_| "complete tests manifest")?;
+    let tests_package =
+        fs::read(support::source(TESTS_PACKAGE)).map_err(|_| "complete tests manifest")?;
     let oracle = fs::read(support::source(SETUP_AWAIT_ORACLE))
         .map_err(|_| "complete setup-await oracle manifest")?;
     let support_script = fs::read(support::source(SETUP_AWAIT_SUPPORT))
@@ -403,14 +402,14 @@ pub(super) fn authorize(previous: &Value, lock: &[u8], package: &[u8]) -> Checke
     let predecessor_bytes = fs::read(support::corpus().join(PARCEL_UPDATE))
         .map_err(|_| "complete JavaScript tooling qualification predecessor")?;
     let update = tooling_update();
-    let babel_manifest = fs::read(support::source(BABEL_MANIFEST))
-        .map_err(|_| "complete Babel manifest")?;
-    let eslint_manifest = fs::read(support::source(ESLINT_MANIFEST))
-        .map_err(|_| "complete ESLint manifest")?;
-    let oxlint_manifest = fs::read(support::source(OXLINT_MANIFEST))
-        .map_err(|_| "complete Oxlint manifest")?;
-    let prettier_manifest = fs::read(support::source(PRETTIER_MANIFEST))
-        .map_err(|_| "complete Prettier manifest")?;
+    let babel_manifest =
+        fs::read(support::source(BABEL_MANIFEST)).map_err(|_| "complete Babel manifest")?;
+    let eslint_manifest =
+        fs::read(support::source(ESLINT_MANIFEST)).map_err(|_| "complete ESLint manifest")?;
+    let oxlint_manifest =
+        fs::read(support::source(OXLINT_MANIFEST)).map_err(|_| "complete Oxlint manifest")?;
+    let prettier_manifest =
+        fs::read(support::source(PRETTIER_MANIFEST)).map_err(|_| "complete Prettier manifest")?;
     let graph = ToolingQualificationGraph {
         lock,
         package,
@@ -427,8 +426,8 @@ pub(super) fn authorize(previous: &Value, lock: &[u8], package: &[u8]) -> Checke
     let predecessor_bytes = fs::read(support::corpus().join(TOOLING_UPDATE))
         .map_err(|_| "complete Fresco qualification predecessor")?;
     let update = fresco_update();
-    let fresco_manifest = fs::read(support::source(FRESCO_MANIFEST))
-        .map_err(|_| "complete Fresco manifest")?;
+    let fresco_manifest =
+        fs::read(support::source(FRESCO_MANIFEST)).map_err(|_| "complete Fresco manifest")?;
     let graph = FrescoQualificationGraph {
         lock,
         package,

@@ -4,7 +4,7 @@ use super::{ReliefOnly, linter};
 use crate::diagnostic::LintDiagnostic;
 use crate::linter::LintResult;
 use crate::rules::vue::NoUnsafeUrl;
-use vize_atelier_jsx::JsxLang;
+use vize_compiler_jsx::JsxLang;
 
 const TEMPLATES: &[&str] = &[
     r#"<a href="javascript:alert(1)" :href="url" HREF="vbscript:run()" v-bind:HREF="url">日本語😀</a>"#,

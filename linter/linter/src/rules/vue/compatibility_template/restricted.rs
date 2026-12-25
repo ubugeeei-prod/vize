@@ -1,7 +1,7 @@
 //! `vue/no-restricted-syntax`: configured esquery selectors over the template.
 //!
 //! The template is matched as vue-eslint-parser shapes it (see `tree`), with
-//! the selector subset of [`vize_l0::config::esquery`].
+//! the selector subset of [`vize_shared_lib::config::esquery`].
 
 mod matcher;
 mod tree;
@@ -13,9 +13,9 @@ use crate::rule::{Rule, RuleCategory, RuleMeta};
 use matcher::{Regexes, Tree};
 use regex::Regex;
 use serde_json::Value;
-use vize_l0::config::esquery::{self, HasArgument, Selector, Simple, Value as Expected};
-use vize_l0::{String, cstr};
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_shared_lib::config::esquery::{self, HasArgument, Selector, Simple, Value as Expected};
+use vize_shared_lib::{String, cstr};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-restricted-syntax",

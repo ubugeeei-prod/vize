@@ -1,9 +1,9 @@
 //! Safe handle mutation must never reach an unchecked scope read.
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
+use vize_ast::BindingType;
 use vize_carton::cstr;
-use vize_croquis::{ScopeBinding, ScopeChain, ScopeId, ScopeKind};
-use vize_relief::BindingType;
+use vize_semantic::{ScopeBinding, ScopeChain, ScopeId, ScopeKind};
 
 fn add(chain: &mut ScopeChain, name: &str, offset: u32) {
     chain.add_binding(

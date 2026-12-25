@@ -8,10 +8,10 @@ use crate::diagnostics::JsxDiagnostic;
 use crate::l2::{JsxL2Root, L2Refusal};
 use crate::syntax::{PlainRoots, RootProjection};
 use crate::{LoweredRoot, Lowerer};
+use vize_ast::{ElementNode, RootNode};
 use vize_atelier_core::codegen::{AuthoredElementCalls, CallEnvelopeError};
-use vize_l0::{Allocator, Span};
-use vize_l1_to_l2::framework::vue::jsx::{JsxComponent, JsxRoot};
-use vize_relief::{ElementNode, RootNode};
+use vize_ir_l1_to_l2::framework::vue::jsx::{JsxComponent, JsxRoot};
+use vize_shared_lib::{Allocator, Span};
 
 pub(crate) type NativeLowerOutput<'a> = crate::source::LowerParts<'a, NativeRoots>;
 

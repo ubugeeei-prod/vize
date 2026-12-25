@@ -1,12 +1,12 @@
 use super::support::{iframe_parity as parity, native, owner};
 use vize_carton::i18n::{Locale, translator};
-use vize_l0::{Allocator, Span};
-use vize_patina::native::{NativeLintRefusal, NativeSyntaxLint};
+use vize_linter::native::{NativeLintRefusal, NativeSyntaxLint};
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn complete_warning_help_and_closed_element_range_match_all_locales() {
     let element = "<iframe src='https://example.com'>fallback</iframe>";
-    let source = vize_l0::cstr!("<template>{element}</template>");
+    let source = vize_shared_lib::cstr!("<template>{element}</template>");
     for locale in [Locale::En, Locale::Ja, Locale::Zh] {
         let output = parity(&source, locale);
         assert_eq!(output.len(), 1);
@@ -33,7 +33,7 @@ fn static_title_requires_a_non_whitespace_decoded_scalar() {
         "&#160;",
         "\u{3000}",
     ] {
-        let source = vize_l0::cstr!("<template><iframe title='{title}' /></template>");
+        let source = vize_shared_lib::cstr!("<template><iframe title='{title}' /></template>");
         assert_eq!(parity(&source, Locale::En).len(), 1, "{title:?}");
     }
     for title in [
@@ -47,7 +47,7 @@ fn static_title_requires_a_non_whitespace_decoded_scalar() {
         "&amp=",
         "&#0;",
     ] {
-        let source = vize_l0::cstr!("<template><iframe title='{title}' /></template>");
+        let source = vize_shared_lib::cstr!("<template><iframe title='{title}' /></template>");
         assert!(parity(&source, Locale::En).is_empty(), "{title:?}");
     }
     assert_eq!(
@@ -69,7 +69,7 @@ fn typed_static_title_bindings_are_opaque_and_keep_authored_modifiers() {
         ":title='null'",
         ":title=\"''\"",
     ] {
-        let source = vize_l0::cstr!("<template><iframe {header} /></template>");
+        let source = vize_shared_lib::cstr!("<template><iframe {header} /></template>");
         assert!(parity(&source, Locale::En).is_empty(), "{header}");
     }
 }
@@ -83,11 +83,11 @@ fn exact_tag_argument_and_non_binding_controls_match() {
         "v-model:title='description'",
         "data-title='description'",
     ] {
-        let source = vize_l0::cstr!("<template><iframe {header} /></template>");
+        let source = vize_shared_lib::cstr!("<template><iframe {header} /></template>");
         assert_eq!(parity(&source, Locale::En).len(), 1, "{header}");
     }
     for tag in ["IFRAME", "Iframe", "my-iframe", "svg:iframe", "div"] {
-        let source = vize_l0::cstr!("<template><{tag} /></template>");
+        let source = vize_shared_lib::cstr!("<template><{tag} /></template>");
         assert!(parity(&source, Locale::En).is_empty(), "{tag}");
     }
 }
@@ -134,7 +134,8 @@ fn later_unresolved_headers_refuse_before_a_known_title_result() {
         ("@[key]", true),
         ("v-unknown", false),
     ] {
-        let source = vize_l0::cstr!("<template><iframe title='known' {head}='value' /></template>");
+        let source =
+            vize_shared_lib::cstr!("<template><iframe title='known' {head}='value' /></template>");
         let arena = Allocator::default();
         let original = owner(&arena, &source);
         let lint = NativeSyntaxLint::new(&original).unwrap();

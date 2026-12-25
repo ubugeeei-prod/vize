@@ -3,15 +3,15 @@
 use std::path::Path;
 
 use vize_carton::{CompactString, smallvec};
-use vize_croquis::facts::spec::agreement::Agreement;
-use vize_croquis::{AnalyzerOptions, ScopeId, analysis::ComponentUsage};
-use vize_l0::analysis::Analysis;
+use vize_semantic::facts::spec::agreement::Agreement;
+use vize_semantic::{AnalyzerOptions, ScopeId, analysis::ComponentUsage};
+use vize_shared_lib::analysis::Analysis;
 
 use super::{ProjectFacts, RenderTree, RenderTreeReader, render_tree::evaluate};
 use crate::{CrossFileAnalyzer, CrossFileOptions, PropsValidationIssueKind};
 
-fn script(source: &str, component: Option<&str>) -> vize_croquis::Croquis {
-    let mut analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+fn script(source: &str, component: Option<&str>) -> vize_semantic::Croquis {
+    let mut analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(source);
     let mut analysis = analyzer.finish();
     if let Some(component) = component {

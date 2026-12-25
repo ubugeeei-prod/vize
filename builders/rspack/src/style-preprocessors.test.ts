@@ -1,6 +1,6 @@
 // Real Rspack builds of SFCs whose scoped and module blocks use scss, sass,
 // less or stylus, through css-loader and through native CSS. The host's
-// preprocessor loader (the stand-in in npm/builder/shared) must run before
+// preprocessor loader (the stand-in in builders/shared) must run before
 // Vize scopes; `v-bind()` must read the `useCssVars` variable and `$style`
 // must be the class map css-loader or Rspack generated.
 import fs from "node:fs";

@@ -1,24 +1,24 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import type { PortableSnapshot } from "../../tools/benchmarks/scripts/benchmark-types.ts";
-import { mismatchCell } from "../../tools/benchmarks/scripts/benchmark-comparability.ts";
+import type { PortableSnapshot } from "../../.x/benchmarks/scripts/benchmark-types.ts";
+import { mismatchCell } from "../../.x/benchmarks/scripts/benchmark-comparability.ts";
 import {
   comparison,
   pairMismatch,
   showcasePage,
   showcasePair,
-} from "../../tools/benchmarks/scripts/benchmark-showcase.ts";
-import { chartPath } from "../../tools/benchmarks/scripts/benchmark-charts.ts";
+} from "../../.x/benchmarks/scripts/benchmark-showcase.ts";
+import { chartPath } from "../../.x/benchmarks/scripts/benchmark-charts.ts";
 import {
   SHOWCASE_LOCALES,
   type ShowcaseLocale,
-} from "../../tools/benchmarks/scripts/benchmark-showcase-locales.ts";
-import { surfaceLabel } from "../../tools/benchmarks/scripts/published-snapshot-locales.mjs";
+} from "../../.x/benchmarks/scripts/benchmark-showcase-locales.ts";
+import { surfaceLabel } from "../../.x/benchmarks/scripts/published-snapshot-locales.mjs";
 
 const data = JSON.parse(
   readFileSync(
-    new URL("../../tools/benchmarks/results/tool-benchmark-latest.json", import.meta.url),
+    new URL("../../.x/benchmarks/results/tool-benchmark-latest.json", import.meta.url),
     "utf8",
   ),
 );
@@ -26,7 +26,7 @@ const portable = ["linux", "darwin", "win32"].map(
   (platform) =>
     JSON.parse(
       readFileSync(
-        new URL(`../../tools/benchmarks/results/portable-public-${platform}.json`, import.meta.url),
+        new URL(`../../.x/benchmarks/results/portable-public-${platform}.json`, import.meta.url),
         "utf8",
       ),
     ) as PortableSnapshot,

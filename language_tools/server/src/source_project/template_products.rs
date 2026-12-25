@@ -4,9 +4,9 @@ use crate::{
     document::DocumentStore,
     virtual_code::{TemplateOperandProducts, TemplateProductRefusal, VirtualCodeGenerator},
 };
-use vize_l0::Allocator;
-use vize_l1::container::vue::DescriptorOptions;
-use vize_l1_to_l2::native_file::{NativeSfcIssue, NativeSfcObservation, lower_sfc_native};
+use vize_ir_l1::container::vue::DescriptorOptions;
+use vize_ir_l1_to_l2::native_file::{NativeSfcIssue, NativeSfcObservation, lower_sfc_native};
+use vize_shared_lib::Allocator;
 
 type NativeTemplateProducer =
     for<'a> fn(&'a Allocator, &'a str, DescriptorOptions) -> NativeSfcObservation<'a>;
@@ -51,7 +51,7 @@ impl SourceQuery {
         self.run_native_template_with(
             documents,
             options,
-            vize_l1_to_l2::native_file::lower_sfc_with_listener_references,
+            vize_ir_l1_to_l2::native_file::lower_sfc_with_listener_references,
         )
         .await
     }
@@ -68,7 +68,7 @@ impl SourceQuery {
         self.run_native_template_with(
             documents,
             options,
-            vize_l1_to_l2::native_file::lower_sfc_with_lexical_initializers,
+            vize_ir_l1_to_l2::native_file::lower_sfc_with_lexical_initializers,
         )
         .await
     }

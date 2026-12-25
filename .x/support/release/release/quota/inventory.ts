@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-export const CRATE_INVENTORY_PATH = "tools/support/release/publish_crates/main.ts";
+export const CRATE_INVENTORY_PATH = ".x/support/release/publish_crates/main.ts";
 function requireValue(value: unknown, message: string): asserts value {
   if (!value) throw new Error(message);
 }

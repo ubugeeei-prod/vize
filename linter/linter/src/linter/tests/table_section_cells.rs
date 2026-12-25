@@ -16,9 +16,9 @@ fn direct_table_section_cells_do_not_report_foster_parenting() {
     );
 }
 
-fn element_tags<'a>(ops: &[vize_l2::op::Op<'a>], out: &mut Vec<&'a str>) {
+fn element_tags<'a>(ops: &[vize_ir_l2::op::Op<'a>], out: &mut Vec<&'a str>) {
     for op in ops {
-        if let vize_l2::op::Op::Element(element) = op {
+        if let vize_ir_l2::op::Op::Element(element) = op {
             out.push(element.tag);
             element_tags(&element.children.ops, out);
         }
@@ -28,7 +28,7 @@ fn element_tags<'a>(ops: &[vize_l2::op::Op<'a>], out: &mut Vec<&'a str>) {
 #[test]
 fn sfc_templates_keep_authored_rows_and_html_documents_keep_parser_owners() {
     let source = "<table><tr><td>row</td></tr></table>";
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
 
     let mut component = Vec::new();
     let template = crate::markup::LintL2Template::lower(&allocator, source);

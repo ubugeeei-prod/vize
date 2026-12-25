@@ -26,7 +26,7 @@ use super::{
 };
 use crate::diagnostic::Severity;
 use crate::rule::RuleCategory;
-use vize_relief::ExpressionNode;
+use vize_ast::ExpressionNode;
 
 static META: RuleMeta = RuleMeta {
     name: "a11y/no-redundant-roles",

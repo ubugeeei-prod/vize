@@ -25,9 +25,9 @@ on {
     paths = List(
       ".github/workflows/11-dependency-audit.yml",
       ".github/workflows/release.yml",
-      "tools/ci/workflows/11-dependency-audit/**",
-      "tools/config/pkl/workflows/release/**",
-      "tools/config/pkl/parts/release/**"
+      ".x/ci/workflows/11-dependency-audit/**",
+      ".x/config/pkl/workflows/release/**",
+      ".x/config/pkl/parts/release/**"
     )
   }
 }
@@ -76,7 +76,7 @@ jobs {
       }
       new Dynamic {
         name = "Audit production npm dependencies against current advisories"
-        run = "node tools/ci/commands/npm-audit-retry.ts"
+        run = "node .x/ci/commands/npm-audit-retry.ts"
       }
       ci.rust("1.100.0")
       new Dynamic {

@@ -98,7 +98,7 @@ mod tests {
         );
         assert_eq!(
             size_of::<Object<'static>>(),
-            size_of::<vize_l0::Span>() + 2 * size_of::<Vec<usize>>()
+            size_of::<vize_shared_lib::Span>() + 2 * size_of::<Vec<usize>>()
         );
         assert_eq!(
             size_of::<OptionsBindingObserver<'static>>(),
@@ -110,7 +110,7 @@ mod tests {
         );
         let mut objects = Vec::new();
         objects.push(Object {
-            span: vize_l0::Span::new(0, 0),
+            span: vize_shared_lib::Span::new(0, 0),
             keys: Vec::new(),
             options: Vec::new(),
         });

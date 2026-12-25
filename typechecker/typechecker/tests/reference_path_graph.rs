@@ -1,7 +1,7 @@
 //! Path references own the complete declaration graph in production scans.
 #![expect(clippy::unwrap_used, reason = "fixture assertions panic")]
 
-use vize_canon::BatchTypeChecker;
+use vize_typechecker::BatchTypeChecker;
 
 use davinci_test_support::reference_path_project as project;
 

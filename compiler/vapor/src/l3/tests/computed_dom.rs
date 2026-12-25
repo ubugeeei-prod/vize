@@ -123,9 +123,11 @@ fn checked_computed_dom_payload_owns_keys_and_values() {
     let mut s3 = super::lowered_source(&allocator, r#"<div title="fixed" :[name]="value"></div>"#);
     for operand in &mut s3.l3ir.operands {
         match (operand.role, operand.value.text) {
-            (vize_l3::operand::OperandRole::Name, "name") => operand.value.text = "otherName",
-            (vize_l3::operand::OperandRole::Value, "value") => operand.value.text = "otherValue",
-            (vize_l3::operand::OperandRole::Attribute, "fixed") => operand.value.text = "restored",
+            (vize_ir_l3::operand::OperandRole::Name, "name") => operand.value.text = "otherName",
+            (vize_ir_l3::operand::OperandRole::Value, "value") => operand.value.text = "otherValue",
+            (vize_ir_l3::operand::OperandRole::Attribute, "fixed") => {
+                operand.value.text = "restored"
+            }
             _ => {}
         }
     }

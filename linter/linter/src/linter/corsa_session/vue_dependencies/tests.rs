@@ -1,5 +1,5 @@
 use super::{PathAliases, materialize, prepare};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 mod root_specifiers;
 
@@ -20,9 +20,9 @@ fn self_and_mutual_imports_never_alias_lint_probe_documents() {
         if mutual {
             std::fs::write(&second, "<script setup lang=\"ts\">import Peer from './First.vue'; defineProps<{ label: string }>();</script><template><span /></template>").unwrap();
         }
-        let descriptor = vize_atelier_sfc::parse_sfc(&source, Default::default()).unwrap();
+        let descriptor = vize_compiler_sfc::parse_sfc(&source, Default::default()).unwrap();
         let generated = super::project_component(&descriptor, None, &first.to_string_lossy());
-        let mut cache = vize_l0::FxHashMap::default();
+        let mut cache = vize_shared_lib::FxHashMap::default();
         let aliases = PathAliases::default();
         let prepared = prepare(
             &generated,
@@ -31,10 +31,10 @@ fn self_and_mutual_imports_never_alias_lint_probe_documents() {
             root,
             &aliases,
             &mut cache,
-            &vize_l0::FxHashSet::default(),
+            &vize_shared_lib::FxHashSet::default(),
         );
         assert_eq!(prepared.files.len(), if mutual { 2 } else { 1 });
-        let paths: vize_l0::FxHashSet<_> = prepared
+        let paths: vize_shared_lib::FxHashSet<_> = prepared
             .files
             .iter()
             .map(|(path, _)| path.clone())
@@ -42,9 +42,9 @@ fn self_and_mutual_imports_never_alias_lint_probe_documents() {
         let first_mirror = session.join("First.vue.patina.component.ts");
         let second_mirror = session.join("Second.vue.patina.component.ts");
         let expected_paths = if mutual {
-            vize_l0::FxHashSet::from_iter([first_mirror.clone(), second_mirror.clone()])
+            vize_shared_lib::FxHashSet::from_iter([first_mirror.clone(), second_mirror.clone()])
         } else {
-            vize_l0::FxHashSet::from_iter([first_mirror.clone()])
+            vize_shared_lib::FxHashSet::from_iter([first_mirror.clone()])
         };
         assert_eq!(
             paths, expected_paths,
@@ -107,7 +107,7 @@ fn tsx_and_external_component_mirrors_keep_disjoint_identities() {
             serde_json::to_string(child.to_str().unwrap()).unwrap()
         );
         let session = project_root.join("private-session");
-        let mut cache = vize_l0::FxHashMap::default();
+        let mut cache = vize_shared_lib::FxHashMap::default();
         let prepared = prepare(
             &source,
             &project_root.join("Parent.vue").to_string_lossy(),
@@ -115,7 +115,7 @@ fn tsx_and_external_component_mirrors_keep_disjoint_identities() {
             &project_root,
             &PathAliases::default(),
             &mut cache,
-            &vize_l0::FxHashSet::default(),
+            &vize_shared_lib::FxHashSet::default(),
         );
         assert_eq!(prepared.files.len(), 1);
         let (target, code) = prepared.files.first().unwrap();
@@ -177,9 +177,9 @@ fn projected_imports_escape_both_quotes_and_preserve_unicode_query_offsets() {
         let source = cstr!(
             "<script setup lang=\"ts\">\nimport Child from {quote}./Child.vue{quote};\nconst marker = Child;\n</script>"
         );
-        let descriptor = vize_atelier_sfc::parse_sfc(&source, Default::default()).unwrap();
+        let descriptor = vize_compiler_sfc::parse_sfc(&source, Default::default()).unwrap();
         let projected = super::project_component(&descriptor, None, &filename.to_string_lossy());
-        let mut cache = vize_l0::FxHashMap::default();
+        let mut cache = vize_shared_lib::FxHashMap::default();
         let aliases = PathAliases::default();
         let prepared = prepare(
             &projected,
@@ -188,7 +188,7 @@ fn projected_imports_escape_both_quotes_and_preserve_unicode_query_offsets() {
             &project,
             &aliases,
             &mut cache,
-            &vize_l0::FxHashSet::default(),
+            &vize_shared_lib::FxHashSet::default(),
         );
         assert_eq!(prepared.files.len(), 1, "quoted dependency must resolve");
         let (target, _) = prepared.files.first().expect("private child mirror");
@@ -260,8 +260,8 @@ fn retained_component_frontier_is_materialized_once_for_a_chain() {
         .expect("write chain component");
     }
 
-    let mut cache = vize_l0::FxHashMap::default();
-    let mut retained = vize_l0::FxHashSet::default();
+    let mut cache = vize_shared_lib::FxHashMap::default();
+    let mut retained = vize_shared_lib::FxHashSet::default();
     let aliases = PathAliases::default();
     let mut materialized = 0;
     for index in (0..COMPONENTS).rev() {
@@ -300,7 +300,7 @@ fn real_component_imports_have_private_mirrors_and_keep_query_offsets() {
         missing.display()
     );
     let session = fixtures.join("private-test-session");
-    let mut cache = vize_l0::FxHashMap::default();
+    let mut cache = vize_shared_lib::FxHashMap::default();
     let aliases = PathAliases::default();
     let prepared = prepare(
         &source,
@@ -309,7 +309,7 @@ fn real_component_imports_have_private_mirrors_and_keep_query_offsets() {
         &fixtures,
         &aliases,
         &mut cache,
-        &vize_l0::FxHashSet::default(),
+        &vize_shared_lib::FxHashSet::default(),
     );
     assert_eq!(prepared.files.len(), 1);
     let (target, component) = &prepared.files[0];
@@ -353,7 +353,7 @@ fn path_aliased_vue_imports_have_private_mirrors() {
         }
     });
     let aliases = PathAliases::from_tsconfig(&config.to_string(), &project_root);
-    let mut cache = vize_l0::FxHashMap::default();
+    let mut cache = vize_shared_lib::FxHashMap::default();
     let prepared = prepare(
         source,
         &project_root.join("src/Parent.vue").to_string_lossy(),
@@ -361,7 +361,7 @@ fn path_aliased_vue_imports_have_private_mirrors() {
         &project_root,
         &aliases,
         &mut cache,
-        &vize_l0::FxHashSet::default(),
+        &vize_shared_lib::FxHashSet::default(),
     );
     assert_eq!(prepared.files.len(), 1);
     let (target, component) = &prepared.files[0];

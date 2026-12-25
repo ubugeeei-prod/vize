@@ -5,13 +5,13 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const phasePath = path.join(repoRoot, "docs/davinci", "plan", "phase-3.md");
-const recordsRoot = path.join(repoRoot, "docs/davinci", "plan", "phase-3-records");
+const phasePath = path.join(repoRoot, "docs/next", "plan", "phase-3.md");
+const recordsRoot = path.join(repoRoot, "docs/next", "plan", "phase-3-records");
 const phaseExitRecordPath = path.join(recordsRoot, "p3-16.md");
-const budgetsPath = path.join(repoRoot, "docs/davinci", "plan", "budgets.toml");
+const budgetsPath = path.join(repoRoot, "docs/next", "plan", "budgets.toml");
 const benchmarkBaselineRoot = path.join(
   repoRoot,
-  "tools",
+  ".x",
   "benchmarks",
   "results",
   "davinci",
@@ -33,16 +33,13 @@ const phaseExitGateDefinitions = [
   {
     id: "p3-16-parity",
     text: "Vapor: TS-33 behavioral parity green; SSR **and VDOM**: TS-11 byte-empty (P3-7 changes patch-flag derivation, so DOM parity re-gates here)",
-    witnesses: [
-      ".github/workflows/07-reference-backends.yml",
-      "tools/commands/davinci/corpus-diff.ts",
-    ],
+    witnesses: [".github/workflows/07-reference-backends.yml", ".x/commands/next/corpus-diff.ts"],
   },
   {
     id: "p3-16-source-map",
     text: "TS-31 source-map coverage ≥ budget on all three backends",
     witnesses: [
-      "crates/vize_atelier_sfc/tests/davinci_ts31_sourcemap.rs",
+      "compiler/sfc/tests/davinci_ts31_sourcemap.rs",
       "tests/tooling/davinci-sourcemap-coverage.test.ts",
     ],
   },
@@ -50,7 +47,7 @@ const phaseExitGateDefinitions = [
     id: "p3-16-production-reach",
     text: "Production reach: `[reach]` floors held and raised, production-path DOM parity oracle empty, no DOM shape refused for its Croquis summary (P3-17)",
     witnesses: [
-      "crates/vize_atelier_sfc/tests/davinci_production_reach.rs",
+      "compiler/sfc/tests/davinci_production_reach.rs",
       ".github/workflows/07-canonical-corpus.yml",
     ],
   },
@@ -59,14 +56,14 @@ const phaseExitGateDefinitions = [
     text: "Vapor compile bench beats the pinned double-transform floor",
     witnesses: [
       ".github/workflows/03-criterion.yml",
-      "docs/davinci/plan/phase-3-records/p3-6-production-perf.md",
+      "docs/next/plan/phase-3-records/p3-6-production-perf.md",
     ],
   },
   {
     id: "p3-16-legacy-retirement",
     text: "TS-32 remarks-diff clean; old vapor/ssr lanes + flags deleted",
     witnesses: [
-      "davinci/vize_l1_to_l2/tests/davinci_remarks_corpus.rs",
+      "next/l1_to_l2/tests/davinci_remarks_corpus.rs",
       "tests/tooling/davinci-remarks-diff-lane.test.ts",
     ],
   },
@@ -80,22 +77,22 @@ const phaseExitGateDefinitions = [
 const retirementSentinels = [
   {
     label: "Vapor legacy selector",
-    path: "crates/vize_atelier_vapor/src/l3.rs",
+    path: "compiler/vapor/src/l3.rs",
     pattern: /enum VaporL3BridgeStatus[\s\S]*?Legacy\(LegacyReason\)/u,
   },
   {
     label: "SSR legacy selector",
-    path: "crates/vize_atelier_ssr/src/l4.rs",
+    path: "compiler/ssr/src/l4.rs",
     pattern: /enum SsrL4Selection[\s\S]*?Legacy\(LegacyReason\)/u,
   },
   {
     label: "Vapor legacy-differential feature",
-    path: "crates/vize_atelier_vapor/Cargo.toml",
+    path: "compiler/vapor/Cargo.toml",
     pattern: /^legacy-differential\s*=/mu,
   },
   {
     label: "SSR legacy-differential feature",
-    path: "crates/vize_atelier_ssr/Cargo.toml",
+    path: "compiler/ssr/Cargo.toml",
     pattern: /^legacy-differential\s*=/mu,
   },
 ] as const;

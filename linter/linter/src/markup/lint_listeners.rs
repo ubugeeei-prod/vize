@@ -7,11 +7,11 @@ use super::{MarkupDirective, MarkupDocument, MarkupDocumentInner, MarkupElement}
 use crate::context::LintContext;
 use crate::diagnostic::LintDiagnostic;
 use crate::ir::ByteRange;
-use vize_l0::Span;
-use vize_l1::framework::vue::directive::{
+use vize_ir_l1::framework::vue::directive::{
     ArgSyntax, DirectivePrefix, DirectiveSyntax, VueDirectives,
 };
-use vize_l1::markup::{Attribute, Element};
+use vize_ir_l1::markup::{Attribute, Element};
+use vize_shared_lib::Span;
 
 #[derive(Clone, Copy)]
 enum ListenerElement<'a> {

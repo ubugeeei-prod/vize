@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { defineConfig as defineVpConfig, type ConfigEnv } from "vite-plus";
 import { defineConfig, withVue } from "../vite-plus.ts";
 import { resolveConfigExport, resolveViteConfigExport } from "../config.ts";
-import { projectViteConfigSource } from "../../../../cli/src/config/vite-runtime.mjs";
+import { projectViteConfigSource } from "../../../../cli/npm/vize/src/config/vite-runtime.mjs";
 import { normalizeConfig, resolveConfig } from "./config.ts";
 import { runTools } from "./runner.ts";
 import {

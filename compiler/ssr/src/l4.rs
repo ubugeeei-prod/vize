@@ -18,11 +18,11 @@ pub use l2_input::{
 };
 
 use vize_atelier_core::TemplateSyntaxMode;
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::{Allocator, String, profile, profiler::global_profiler};
-use vize_l0::{dump::capture::CaptureSink, level::Level};
-use vize_l1::markup::SurfaceParseOptions;
-use vize_l4::targets::dom::artifact::TransformExpressions;
+use vize_compiler_emitter::targets::dom::artifact::TransformExpressions;
+use vize_ir_l1::markup::SurfaceParseOptions;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::{Allocator, String, profile, profiler::global_profiler};
+use vize_shared_lib::{dump::capture::CaptureSink, level::Level};
 
 use crate::codegen::SsrCodegenResult;
 use crate::options::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
@@ -37,8 +37,8 @@ pub(crate) struct SsrL4Request<'o> {
     pub(crate) has_custom_elements: bool,
     /// Original parser bundle; direct L2 entry never receives this authority.
     pub(crate) frozen: Option<(
-        &'o vize_relief::RootNode<'o>,
-        &'o vize_armature::parser::FrozenElements<'o>,
+        &'o vize_ast::RootNode<'o>,
+        &'o vize_parser::parser::FrozenElements<'o>,
     )>,
 }
 
@@ -165,14 +165,14 @@ pub(crate) use source::{select_ssr_lane, select_ssr_lane_direct};
 /// `defer.slot-directive` is the Info recorded for a directive the legacy
 /// slot walker does not render. `v-pre` is the exception: it freezes the
 /// outlet fallback as text, which the plan still interpolates.
-fn admitted_rule(record: &vize_l2::provenance::ProvenanceRecord) -> bool {
+fn admitted_rule(record: &vize_ir_l2::provenance::ProvenanceRecord) -> bool {
     record.rule.as_str() == "defer.slot-directive" || ADMITTED_RULES.contains(&record.rule.as_str())
 }
 
 /// The slot `v-model` and custom-directive errors note that the directive
 /// has no outlet op. The legacy SSR walker ignores them and renders the outlet.
-fn blocks_surface(diagnostic: &vize_l0::diag::Diagnostic) -> bool {
-    diagnostic.severity() != vize_l0::diag::Severity::Info
+fn blocks_surface(diagnostic: &vize_shared_lib::diag::Diagnostic) -> bool {
+    diagnostic.severity() != vize_shared_lib::diag::Severity::Info
         && !matches!(
             diagnostic.message.as_str(),
             "v-model is not supported on <slot> outlets."
@@ -182,14 +182,14 @@ fn blocks_surface(diagnostic: &vize_l0::diag::Diagnostic) -> bool {
 
 /// `@vize:` comments that still drop (`v-if` / `v-else` gaps) stay on the
 /// legacy walker. In-tree directive comments are `lower.comment`.
-fn drops_directive(record: &vize_l2::provenance::ProvenanceRecord) -> bool {
+fn drops_directive(record: &vize_ir_l2::provenance::ProvenanceRecord) -> bool {
     if !matches!(record.rule.as_str(), "drop.comment" | "drop.branch-gap") {
         return false;
     }
     let text = record.before.as_str();
     let text = text.strip_prefix("<!--").unwrap_or(text);
     let text = text.strip_suffix("-->").unwrap_or(text);
-    vize_l0::directive::parse_vize_directive(text, 1, 0).is_some()
+    vize_shared_lib::directive::parse_vize_directive(text, 1, 0).is_some()
 }
 
 /// Options under which L1 and L2 see the same template the SSR parser sees.

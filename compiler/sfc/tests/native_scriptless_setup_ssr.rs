@@ -1,6 +1,6 @@
-use vize_atelier_sfc::{NativeSsrSfcCompileOptions, compile_native_setup_ssr_sfc};
-use vize_l0::Allocator;
-use vize_l3::decision::ssr::build_selected_setup_ssr_decisions;
+use vize_compiler_sfc::{NativeSsrSfcCompileOptions, compile_native_setup_ssr_sfc};
+use vize_ir_l3::decision::ssr::build_selected_setup_ssr_decisions;
+use vize_shared_lib::Allocator;
 
 mod native_setup_ssr;
 use native_setup_ssr::{refusals, rows};

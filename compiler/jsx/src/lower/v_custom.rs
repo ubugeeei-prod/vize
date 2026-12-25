@@ -7,8 +7,8 @@
 
 use oxc_ast::ast::{ArrayExpressionElement, Expression};
 use oxc_span::GetSpan;
-use vize_relief::SourceLocation;
-use vize_relief::{DirectiveNode, PropNode, SimpleExpressionNode};
+use vize_ast::SourceLocation;
+use vize_ast::{DirectiveNode, PropNode, SimpleExpressionNode};
 
 use super::Lowerer;
 

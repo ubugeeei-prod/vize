@@ -2,14 +2,14 @@
 
 use super::{ForName, ForParts};
 use crate::lower::{Lowered, lower, lower_preserving_comments, lower_source_block};
-use vize_l0::{Allocator, SourceRoot, Span, String, cstr};
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{ForOp, Op};
-use vize_l2::scope::{ScopeAnalysis, ScopeOrigin};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{ForOp, Op};
+use vize_ir_l2::scope::{ScopeAnalysis, ScopeOrigin};
+use vize_shared_lib::{Allocator, SourceRoot, Span, String, cstr};
 
 fn with_for(source: &str, check: impl FnOnce(&Lowered<'_>, &ForOp<'_>, &ScopeAnalysis, &ForParts)) {
     let arena = Allocator::new();
-    let (tree, errors) = vize_l1::markup::parse(&arena, source);
+    let (tree, errors) = vize_ir_l1::markup::parse(&arena, source);
     assert!(errors.is_empty(), "{errors:?}");
     let lowered = lower(&arena, &tree, &errors);
     let Some(Op::For(for_op)) = lowered.artifact.root.ops.first() else {
@@ -186,7 +186,7 @@ fn source_block_origins_stay_file_absolute_after_unicode_and_crlf() {
     assert!(block.is_err());
     let actual = source.get(prefix.len()..).unwrap();
     let block = root.block(actual, prefix.len() as u32).unwrap();
-    let (tree, errors) = vize_l1::markup::parse(&arena, actual);
+    let (tree, errors) = vize_ir_l1::markup::parse(&arena, actual);
     assert!(errors.is_empty());
     let lowered = lower_source_block(&arena, &tree, &errors, block);
     let (id, scope) = lowered.artifact.scopes.iter().next().unwrap();
@@ -206,7 +206,7 @@ fn source_block_origins_stay_file_absolute_after_unicode_and_crlf() {
 
 fn retained_sources(source: &str) -> alloc::vec::Vec<String> {
     let arena = Allocator::new();
-    let (tree, errors) = vize_l1::markup::parse(&arena, source);
+    let (tree, errors) = vize_ir_l1::markup::parse(&arena, source);
     assert!(errors.is_empty(), "{errors:?}");
     let lowered = lower_preserving_comments(&arena, &tree, &errors);
     lowered
@@ -231,7 +231,7 @@ fn lint_lowering_retains_dynamic_template_wrapper_keys() {
     assert_eq!(retained[1], "row.kind == 1");
 
     let arena = Allocator::new();
-    let (tree, errors) = vize_l1::markup::parse(&arena, source);
+    let (tree, errors) = vize_ir_l1::markup::parse(&arena, source);
     let lowered = lower_preserving_comments(&arena, &tree, &errors);
     let ExprRef::Js(key) = &lowered.consumed_expressions[0] else {
         panic!("dynamic :key was not retained");

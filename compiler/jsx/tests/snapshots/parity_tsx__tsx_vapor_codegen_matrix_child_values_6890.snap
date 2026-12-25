@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_jsx/tests/parity_tsx.rs
+source: compiler/jsx/tests/parity_tsx.rs
 assertion_line: 44
 expression: "snapshot_cases(&cases, |source| { vapor_code(source, JsxLang::Tsx, false) })"
 ---

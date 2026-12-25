@@ -1,13 +1,13 @@
 # JSX/TSX Parity Inventory (Part of #1491)
 
-A tracked matrix of the JSX/TSX parity surface for `vize_atelier_jsx`: which
+A tracked matrix of the JSX/TSX parity surface for `vize_compiler_jsx`: which
 reference cases (from `@vue/babel-plugin-jsx` and `vue-jsx-vapor`) are **covered**
 by an executable test, the **backend** that covers them, and which are
 **explicitly deferred** with a reason.
 
 These tests assert **Vize's** output structure (helper calls, patch flags,
 template strings, slot objects, `v-if`/`v-for`/`v-model` shapes), not byte-for-byte
-babel parity — Vize emits through its own `vize_atelier_dom` / `vize_atelier_vapor`
+babel parity — Vize emits through its own `vize_compiler_vdom` / `vize_compiler_vapor`
 codegen, so hoisting and block-tree details are intentionally Vize-shaped.
 
 > **Semantic parity against the real plugin** is tracked separately in
@@ -162,7 +162,7 @@ check/lint lanes.
 - **Run it**:
 
   ```text
-  cargo test -p vize_atelier_jsx --test ecosystem_smoke -- --ignored --nocapture
+  cargo test -p vize_compiler_jsx --test ecosystem_smoke -- --ignored --nocapture
   ```
 
   The smoke (`tests/ecosystem_smoke.rs`) shallow-clones each pinned entry, walks
@@ -183,19 +183,19 @@ is a maintainer infra decision, tracked alongside #1501's benchmark-CI lane.
 The JSX/TSX cost surface is benchmarked along **four** dimensions so a timing
 regression points at the stage that caused it, not just "JSX got slower". All
 four are A/B-compared (base vs head) in the `criterion-ab` GitHub Actions lane
-(`.github/workflows/03-criterion.yml`, via `tools/benchmarks/scripts/criterion-ab.ts`), which
-runs both the `vize_atelier_jsx` `jsx_compile` and the `vize_patina`
+(`.github/workflows/03-criterion.yml`, via `.x/benchmarks/scripts/criterion-ab.ts`), which
+runs both the `vize_compiler_jsx` `jsx_compile` and the `vize_linter`
 `markup_ir_bench` targets:
 
-| Dimension             | Bench group(s)                                                    | Bench file                                | Measures                                           |
-| --------------------- | ----------------------------------------------------------------- | ----------------------------------------- | -------------------------------------------------- |
-| Parser / lowering     | `jsx_lower`                                                       | `vize_atelier_jsx/benches/jsx_compile.rs` | parse + lower to the shared relief IR              |
-| Croquis analysis      | `jsx_croquis_analyze`                                             | `vize_atelier_jsx/benches/jsx_compile.rs` | binding/scope/reactivity, isolated (parse hoisted) |
-| Patina rule traversal | `jsx_lint`                                                        | `vize_patina/benches/markup_ir_bench.rs`  | `Linter::lint_jsx` IR path vs lowering fallback    |
-| VDOM / Vapor codegen  | `jsx_compile_vdom`, `jsx_compile_vapor`, `jsx_compile_mode_aware` | `vize_atelier_jsx/benches/jsx_compile.rs` | backend codegen for each output mode               |
+| Dimension             | Bench group(s)                                                    | Bench file                                 | Measures                                           |
+| --------------------- | ----------------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------- |
+| Parser / lowering     | `jsx_lower`                                                       | `vize_compiler_jsx/benches/jsx_compile.rs` | parse + lower to the shared relief IR              |
+| Croquis analysis      | `jsx_croquis_analyze`                                             | `vize_compiler_jsx/benches/jsx_compile.rs` | binding/scope/reactivity, isolated (parse hoisted) |
+| Patina rule traversal | `jsx_lint`                                                        | `vize_linter/benches/markup_ir_bench.rs`   | `Linter::lint_jsx` IR path vs lowering fallback    |
+| VDOM / Vapor codegen  | `jsx_compile_vdom`, `jsx_compile_vapor`, `jsx_compile_mode_aware` | `vize_compiler_jsx/benches/jsx_compile.rs` | backend codegen for each output mode               |
 
 **Regression threshold.** The lane is report-only by default (criterion is noisy
 on shared runners). The documented JSX regression threshold is **10%**: setting
 `CRITERION_AB_THRESHOLD: 10` in the workflow flips the lane into a hard gate that
 fails on a +10% median regression on any of the ids above — see the `--threshold`
-documentation in `tools/benchmarks/scripts/criterion-ab.ts`.
+documentation in `.x/benchmarks/scripts/criterion-ab.ts`.

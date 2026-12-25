@@ -1,5 +1,5 @@
 use oxc_span::SourceType;
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 use super::super::{Embed, EmbedHole, EmbedSource, Grammar, Lang, Shape, parse_once};
 
@@ -47,7 +47,7 @@ fn strict_semantic_formals_retain_full_context_refusal_and_authored_observations
     let allocator = Allocator::default();
     for lang in [Lang::Js, Lang::Ts] {
         for spelling in ["arguments", "eval", "yield", "\\u0065val", "\\u0079ield"] {
-            let authored = vize_l0::cstr!("zz{} /*kept*/zz", spelling);
+            let authored = vize_shared_lib::cstr!("zz{} /*kept*/zz", spelling);
             let source =
                 EmbedSource::authored(&authored, Span::new(2, authored.len() as u32 - 2)).unwrap();
             let syntax = parse_once(

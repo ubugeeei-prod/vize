@@ -1,10 +1,10 @@
 use super::{NativeHoleKind, lower_component_native, retain_expression_in};
-use vize_l0::{Allocator, Span, cstr};
-use vize_l1::embed::syntax::{EmbedHole, parse_once};
-use vize_l1::embed::{Embed, Grammar, Lang, Shape, prepare_attribute_value};
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{Namespace, Op};
-use vize_l2::walk::NodeRef;
+use vize_ir_l1::embed::syntax::{EmbedHole, parse_once};
+use vize_ir_l1::embed::{Embed, Grammar, Lang, Shape, prepare_attribute_value};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{Namespace, Op};
+use vize_ir_l2::walk::NodeRef;
+use vize_shared_lib::{Allocator, Span, cstr};
 
 #[test]
 fn actual_native_component_keeps_the_once_ast_and_ordered_partial_ownership() {
@@ -211,14 +211,14 @@ fn real_component_carrier_keeps_full_surface_errors_and_partial_native_nodes() {
     assert!(!lowered.is_supported());
     assert!(lowered.component.authored.is_none());
     assert_eq!(
-        vize_l1::markup::htmlish::render::check_fidelity(&lowered.component.tree),
+        vize_ir_l1::markup::htmlish::render::check_fidelity(&lowered.component.tree),
         Ok(())
     );
     let error = lowered
         .component
         .errors
         .iter()
-        .find(|error| error.code == vize_l0::ErrorCode::IncorrectlyOpenedComment)
+        .find(|error| error.code == vize_shared_lib::ErrorCode::IncorrectlyOpenedComment)
         .unwrap();
     assert!(lowered.holes.iter().any(|hole| {
         hole.kind == NativeHoleKind::Surface(error.code)
@@ -235,10 +235,10 @@ fn real_component_carrier_keeps_full_surface_errors_and_partial_native_nodes() {
 #[test]
 fn long_full_pre_argument_retains_verbatim_refusal_and_its_authored_extent() {
     let a = Allocator::default();
-    let opens: vize_l0::String = (0..64)
+    let opens: vize_shared_lib::String = (0..64)
         .map(|index| if index % 2 == 0 { '(' } else { '[' })
         .collect();
-    let closes: vize_l0::String = opens
+    let closes: vize_shared_lib::String = opens
         .chars()
         .rev()
         .map(|ch| if ch == '(' { ')' } else { ']' })

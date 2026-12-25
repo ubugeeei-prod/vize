@@ -5,7 +5,7 @@ use crate::{
     options::{BindingMetadata, BindingType, TransformOptions},
     parser::Parser,
 };
-use vize_l0::{Allocator, FxHashMap};
+use vize_shared_lib::{Allocator, FxHashMap};
 
 #[test]
 fn dynamic_arguments_use_existing_context_setup_global_and_scope_rules() {
@@ -27,7 +27,7 @@ fn dynamic_arguments_use_existing_context_setup_global_and_scope_rules() {
     ] {
         for spelling in [":", "v-bind:", "@", "v-on:"] {
             let arena = Allocator::new();
-            let source = vize_l0::cstr!("<Child {spelling}[{argument}]=\"value\"></Child>");
+            let source = vize_shared_lib::cstr!("<Child {spelling}[{argument}]=\"value\"></Child>");
             let (mut root, errors) = Parser::new(&arena, &source).parse();
             assert!(errors.is_empty(), "{errors:?}");
             let TemplateChildNode::Element(el) = &mut root.children[0] else {
@@ -83,7 +83,8 @@ fn setup_key_expressions_keep_binding_kinds_helpers_and_authored_spans() {
         for inline in [false, true] {
             for spelling in [":", "v-bind:", "@", "v-on:"] {
                 let arena = Allocator::new();
-                let source = vize_l0::cstr!("<Child {spelling}[keys[index]]=\"value\"></Child>");
+                let source =
+                    vize_shared_lib::cstr!("<Child {spelling}[keys[index]]=\"value\"></Child>");
                 let (mut root, errors) = Parser::new(&arena, &source).parse();
                 assert!(errors.is_empty(), "{errors:?}");
                 let TemplateChildNode::Element(el) = &mut root.children[0] else {
@@ -143,7 +144,7 @@ fn setup_key_expressions_keep_binding_kinds_helpers_and_authored_spans() {
 
 fn collect_keys(
     children: &[TemplateChildNode<'_>],
-    result: &mut Vec<(vize_l0::Span, std::string::String)>,
+    result: &mut Vec<(vize_shared_lib::Span, std::string::String)>,
 ) {
     for child in children {
         match child {
@@ -230,7 +231,8 @@ fn literal_ssr_keys_and_default_dom_vapor_carriers_keep_original_content() {
         for argument in arguments {
             for spelling in [":", "v-bind:", "@", "v-on:"] {
                 let arena = Allocator::new();
-                let source = vize_l0::cstr!("<Child {spelling}[{argument}]=\"value\"></Child>");
+                let source =
+                    vize_shared_lib::cstr!("<Child {spelling}[{argument}]=\"value\"></Child>");
                 let (mut root, errors) = Parser::new(&arena, &source).parse();
                 assert!(errors.is_empty(), "{errors:?}");
                 let mut before = Vec::new();

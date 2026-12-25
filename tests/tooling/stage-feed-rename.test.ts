@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { eligible, moves, rewrite, run } from "../../tools/support/levels/rename-stage-feed.ts";
+import { eligible, moves, rewrite, run } from "../../.x/support/levels/rename-stage-feed.ts";
 
 const old = ["spol", "vero"].join("");
 const Old = ["Spol", "vero"].join("");
@@ -34,16 +34,16 @@ test("the rename maps the member, identifiers, span key and prose", () => {
 test("docs keep historical prose and frozen custody keeps its bytes", () => {
   const doc = `The ${Old} feed (\`${old}-feed.schema.json\`), \`--test ${old}_payload\``;
   assert.equal(
-    rewrite("docs/davinci/plan/remarks-format.md", doc),
+    rewrite("docs/next/plan/remarks-format.md", doc),
     `The ${Old} feed (\`stage-ladder-feed.schema.json\`), \`--test ${old}_payload\``,
   );
   assert.equal(
-    rewrite("docs/davinci/plan/test-suites.md", doc),
+    rewrite("docs/next/plan/test-suites.md", doc),
     `The ${Old} feed (\`stage-ladder-feed.schema.json\`), \`--test stage_feed_payload\``,
   );
-  assert.equal(eligible("crates/vize_curator/src/inspector/payload.rs"), true);
+  assert.equal(eligible("inspector/inspector/src/inspector/payload.rs"), true);
   assert.equal(eligible("tests/_fixtures/tooling/moonbit-pinned-transport/a.log"), false);
-  assert.equal(eligible("tools/support/cross_file/async_component/public-before.json.txt"), false);
+  assert.equal(eligible(".x/support/cross_file/async_component/public-before.json.txt"), false);
 });
 
 test("an unmapped spelling in a live file fails loudly", (context) => {

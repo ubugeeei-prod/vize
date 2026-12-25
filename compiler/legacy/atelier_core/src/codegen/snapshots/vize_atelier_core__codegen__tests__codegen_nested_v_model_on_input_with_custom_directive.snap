@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_core/src/codegen/tests.rs
+source: compiler/legacy/atelier_core/src/codegen/tests.rs
 expression: output.as_str()
 ---
 const { resolveDirective: _resolveDirective, vModelText: _vModelText, withDirectives: _withDirectives, createElementVNode: _createElementVNode, openBlock: _openBlock, createElementBlock: _createElementBlock } = Vue

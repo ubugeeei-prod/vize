@@ -7,22 +7,22 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { kernelPrefixObserver } from "./support/kernel-prefix-observation.ts";
 import { fixture, metadataFailure } from "./support/canonical-leaf-fixture.ts";
-import { nativeWalkIdentity } from "../../tools/support/compat/github/canonical-corpus-finite-walk.mjs";
+import { nativeWalkIdentity } from "../../.x/support/compat/github/canonical-corpus-finite-walk.mjs";
 import {
   cycleOwner,
   resolveLogical,
   walkCommittedGraph,
-} from "../../tools/support/compat/github/canonical-corpus-logical-walk.ts";
+} from "../../.x/support/compat/github/canonical-corpus-logical-walk.ts";
 import {
   collectorHarness,
   collectNativePhysical,
-} from "../../tools/support/compat/github/canonical-corpus-native-walk.ts";
+} from "../../.x/support/compat/github/canonical-corpus-native-walk.ts";
 import type {
   Boundary,
   CorpusIdentity,
   NativeObservation,
   NativeReceipt,
-} from "../../tools/support/compat/github/canonical-corpus-types.ts";
+} from "../../.x/support/compat/github/canonical-corpus-types.ts";
 
 type StatArguments = Parameters<typeof fs.statSync>;
 type StatTail = StatArguments extends [unknown, ...infer Rest] ? Rest : never;
@@ -135,7 +135,7 @@ await test("a refused owned non-Vue regular leaf needs exact raw metadata and in
       validateLeafRefusalArchive,
       requireLeafRefusalIdentity,
       verifyLeafRefusalObservation,
-    } = await import("../../tools/support/compat/github/canonical-corpus-leaf-archive.ts");
+    } = await import("../../.x/support/compat/github/canonical-corpus-leaf-archive.ts");
     assert(raw?.physical && raw.metadata);
     assert.deepEqual(
       actual.files,

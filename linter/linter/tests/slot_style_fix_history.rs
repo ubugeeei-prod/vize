@@ -1,11 +1,11 @@
 //! #7905: authored slot edits, whole original results and UTF-16 rendering.
 
 use serde::Deserialize;
-use vize_l0::cstr;
-use vize_patina::{
+use vize_linter::{
     Fix, HelpLevel, JsxLang, LintDiagnostic, LintPreset, LintResult, Linter, Locale, TextEdit,
     telegraph::LspEmitter,
 };
+use vize_shared_lib::cstr;
 
 const RULE: &str = "vue/v-slot-style";
 const HELP: &str = "**Shorthand:** `<template #header>` (default)\n**Longform:** `<template v-slot:header>`\n\nChoose one style and be consistent.";

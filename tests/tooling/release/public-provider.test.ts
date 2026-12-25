@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { validatePublicProvider } from "../../../tools/support/release/public-provider.ts";
+import { validatePublicProvider } from "../../../.x/support/release/public-provider.ts";
 
 const version = "0.602.0";
 const source = "92223735e9c41cefbfe584d7f364e4847569c92b";

@@ -15,12 +15,12 @@
 //! still-deferred built-ins keep their counted `defer.slot-directive`
 //! records with realization (P2-11) as the named owner.
 
-use vize_l0::{Box, String, Vec, cstr};
-use vize_l1::markup::Element;
-use vize_l2::artifact::OpFamily;
+use vize_ir_l1::markup::Element;
+use vize_ir_l2::artifact::OpFamily;
+use vize_shared_lib::{Box, String, Vec, cstr};
 
-use vize_l2::op::{Attribute, BindingOp, DynamicName, Namespace, Op, Region, SlotOp};
-use vize_l2::provenance::ProvenanceSink;
+use vize_ir_l2::op::{Attribute, BindingOp, DynamicName, Namespace, Op, Region, SlotOp};
+use vize_ir_l2::provenance::ProvenanceSink;
 
 use super::binding::{defer, lower_slot_content};
 use super::bindop::{RULE_SAME_NAME, lower_bind, lower_on};

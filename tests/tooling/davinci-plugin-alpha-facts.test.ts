@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { test } from "node:test";
 
-const native = createRequire(import.meta.url)("../../npm/native/index.js");
+const native = createRequire(import.meta.url)("../../ffi/node/index.js");
 const groups = [
   "component-signature",
   "prop-types",

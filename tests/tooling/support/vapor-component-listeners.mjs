@@ -58,7 +58,7 @@ try {
     "MutationObserver",
   ])
     globalThis[name] = name === "window" ? window : window[name];
-  const fromUi = createRequire(new URL("../../../npm/ui/package.json", import.meta.url));
+  const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
   const fromVue = createRequire(fromUi.resolve("vue-vapor-runtime/package.json"));
   const compiler = fromVue("vue/compiler-sfc");
   const vue = await loadRuntime({ production: input.production });

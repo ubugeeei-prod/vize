@@ -2,7 +2,7 @@
 //! Vue template nesting for Component, over the same original event tape.
 
 use alloc::vec::Vec;
-use vize_l0::{Allocator, SourceRoot, Span, String};
+use vize_shared_lib::{Allocator, SourceRoot, Span, String};
 
 use super::{Refusal, construct_as};
 use crate::markup::htmlish::document::{DocumentHtmlNode, ParsedDocument};

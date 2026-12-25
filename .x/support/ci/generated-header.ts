@@ -1,7 +1,7 @@
 // Every Pkl output opens with a notice that names its source module, so a reader
 // who lands in a generated file knows where to make the change instead.
 
-const regenerate = "node tools/commands/generate/repository-config.ts";
+const regenerate = "node .x/commands/generate/repository-config.ts";
 
 export type CommentStyle = "hash" | "slash" | "batch" | "html";
 
@@ -42,7 +42,10 @@ export function withoutGeneratedHeader(text: string, style: CommentStyle): strin
   const [first, second] = notice("").map((line) => comment(style, line));
   const marker = " Generated from ";
   const sourcePrefix = first!.slice(0, first!.indexOf(marker) + marker.length);
-  if (!lines[0]?.startsWith(sourcePrefix) || lines[1] !== second) return text;
+  // Before the role folders the generator lay in `tools`, and frozen records say so.
+  const recorded = second!.replace(".x/", "tools/");
+  if (!lines[0]?.startsWith(sourcePrefix) || (lines[1] !== second && lines[1] !== recorded))
+    return text;
   const bodyStart = style === "html" && lines[2] === "" ? 3 : 2;
   return lead + lines.slice(bodyStart).join("\n");
 }

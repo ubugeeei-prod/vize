@@ -3,7 +3,7 @@
 use std::io;
 use std::path::Path;
 
-use vize_canon::{
+use vize_typechecker::{
     ContentMapperDiagnosticDirective, ContentMapperDiagnosticDirectives, ContentMapperTransform,
     project_declaration_as_typescript,
 };

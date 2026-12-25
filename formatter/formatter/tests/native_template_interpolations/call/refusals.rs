@@ -2,8 +2,10 @@
 
 use super::super::{operands, selected};
 use super::SCRIPTS;
-use vize_glyph::native_doc::{ExpressionRefusal, NativeTemplateRefusal, native_template_document};
-use vize_l0::Allocator;
+use vize_formatter::native_doc::{
+    ExpressionRefusal, NativeTemplateRefusal, native_template_document,
+};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn unsupported_calls_and_descendants_refuse_the_complete_selected_document() {
@@ -36,7 +38,7 @@ fn unsupported_calls_and_descendants_refuse_the_complete_selected_document() {
                 continue;
             }
             let arena = Allocator::default();
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<template>{{{{f(a)}}}}<p>{{{{/*原*/ {content}}}}}</p></template>{script}"
             );
             let owner = selected(&arena, &source);
@@ -86,8 +88,9 @@ fn unsupported_calls_and_descendants_refuse_the_complete_selected_document() {
 fn genuine_call_syntax_holes_and_foreign_or_misordered_operands_never_admit() {
     for content in ["f(a +)", "f(,)", "f(...)"] {
         let arena = Allocator::default();
-        let source =
-            vize_l0::cstr!("<template>{{{{f(a)}}}}<p>{{{{/*kept*/ {content}}}}}</p></template>");
+        let source = vize_shared_lib::cstr!(
+            "<template>{{{{f(a)}}}}<p>{{{{/*kept*/ {content}}}}}</p></template>"
+        );
         let owner = selected(&arena, &source);
         let original = operands(&owner);
         let operand = original.get(1).unwrap();

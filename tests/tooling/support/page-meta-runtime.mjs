@@ -38,7 +38,7 @@ for (const name of [
   "ShadowRoot",
 ])
   globalThis[name] = name === "window" ? window : window[name];
-const fromUi = createRequire(new URL("../../../npm/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
 const stable = fromUi("vue");
 const stableCompiler = fromUi("vue/compiler-sfc");
 const server = fromUi("vue/server-renderer");

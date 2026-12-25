@@ -8,8 +8,8 @@ use crate::markup::SurfaceParseOptions;
 use crate::markup::{SurfaceChild, check_fidelity};
 use oxc_ast::ast::Expression;
 use std::panic::{AssertUnwindSafe, catch_unwind};
-use vize_l0::config::{VueDialect, VueVersion};
-use vize_l0::{Allocator, String};
+use vize_shared_lib::config::{VueDialect, VueVersion};
+use vize_shared_lib::{Allocator, String};
 
 fn options() -> DescriptorOptions {
     DescriptorOptions {
@@ -31,15 +31,15 @@ fn whole_original_envelope_body_and_callback_positions_survive_consumption() {
         selected.closing_name(),
     );
     let block = selected.block();
-    let container = vize_l0::cstr!("{:?}", owner.container());
+    let container = vize_shared_lib::cstr!("{:?}", owner.container());
     let blocks = owner.container().blocks.as_ptr();
     let issues = owner.issues().as_ptr();
     let component = selected.component();
-    let tree = vize_l0::cstr!("{:?}", component.tree());
+    let tree = vize_shared_lib::cstr!("{:?}", component.tree());
     let children = component.tree().children.as_ptr();
-    let errors = vize_l0::cstr!("{:?}", component.errors());
+    let errors = vize_shared_lib::cstr!("{:?}", component.errors());
     let error_storage = component.errors().as_ptr();
-    let unsupported = vize_l0::cstr!("{:?}", component.unsupported());
+    let unsupported = vize_shared_lib::cstr!("{:?}", component.unsupported());
     let original_bindings: alloc::vec::Vec<_> = component
         .bindings()
         .iter()
@@ -57,7 +57,7 @@ fn whole_original_envelope_body_and_callback_positions_survive_consumption() {
     assert!(core::ptr::eq(pool.source(), source));
     assert!(core::ptr::eq(pool.root().unwrap().source(), source));
     assert_eq!(pool.options(), options());
-    assert_eq!(vize_l0::cstr!("{:?}", pool.container()), container);
+    assert_eq!(vize_shared_lib::cstr!("{:?}", pool.container()), container);
     assert_eq!(pool.container().blocks.as_ptr(), blocks);
     assert_eq!(pool.issues().as_ptr(), issues);
     let selected = pool.selected().unwrap();
@@ -81,12 +81,15 @@ fn whole_original_envelope_body_and_callback_positions_survive_consumption() {
         block.root_source()
     ));
     let component = selected.component();
-    assert_eq!(vize_l0::cstr!("{:?}", component.tree()), tree);
+    assert_eq!(vize_shared_lib::cstr!("{:?}", component.tree()), tree);
     assert_eq!(component.tree().children.as_ptr(), children);
     assert_eq!(check_fidelity(component.tree()), Ok(()));
-    assert_eq!(vize_l0::cstr!("{:?}", component.errors()), errors);
+    assert_eq!(vize_shared_lib::cstr!("{:?}", component.errors()), errors);
     assert_eq!(component.errors().as_ptr(), error_storage);
-    assert_eq!(vize_l0::cstr!("{:?}", component.unsupported()), unsupported);
+    assert_eq!(
+        vize_shared_lib::cstr!("{:?}", component.unsupported()),
+        unsupported
+    );
     let moved_bindings: alloc::vec::Vec<_> = component
         .bindings()
         .iter()
@@ -136,17 +139,17 @@ fn refused_descriptor_preserves_every_block_option_and_original_issue() {
     ] {
         let owner = Vue.observe_vue2_descriptor(&arena, source, options);
         let refusal = owner.selected().unwrap_err();
-        let issues = vize_l0::cstr!("{:?}", refusal.issues());
-        let errors = vize_l0::cstr!("{:?}", refusal.errors());
-        let container = vize_l0::cstr!("{:?}", owner.container());
+        let issues = vize_shared_lib::cstr!("{:?}", refusal.issues());
+        let errors = vize_shared_lib::cstr!("{:?}", refusal.errors());
+        let container = vize_shared_lib::cstr!("{:?}", owner.container());
         assert!(owner.component().is_none());
         let pool = owner.into_expression_pool();
         assert_eq!(pool.options(), options);
         assert!(core::ptr::eq(pool.source(), source));
-        assert_eq!(vize_l0::cstr!("{:?}", pool.container()), container);
+        assert_eq!(vize_shared_lib::cstr!("{:?}", pool.container()), container);
         let refusal = pool.selected().unwrap_err();
-        assert_eq!(vize_l0::cstr!("{:?}", refusal.issues()), issues);
-        assert_eq!(vize_l0::cstr!("{:?}", refusal.errors()), errors);
+        assert_eq!(vize_shared_lib::cstr!("{:?}", refusal.issues()), issues);
+        assert_eq!(vize_shared_lib::cstr!("{:?}", refusal.errors()), errors);
         assert!(pool.component().is_none());
     }
 }
@@ -304,10 +307,10 @@ fn empty_and_literal_bodies_keep_their_complete_original_surface() {
         "<template>雪🦀 fixed<!--kept--></template>",
     ] {
         let owner = Vue.observe_vue2_descriptor(&arena, source, options());
-        let original = vize_l0::cstr!("{:?}", owner.component().unwrap().tree());
+        let original = vize_shared_lib::cstr!("{:?}", owner.component().unwrap().tree());
         let pool = owner.into_expression_pool();
         let component = pool.selected().unwrap().component();
-        assert_eq!(vize_l0::cstr!("{:?}", component.tree()), original);
+        assert_eq!(vize_shared_lib::cstr!("{:?}", component.tree()), original);
         assert_eq!(check_fidelity(component.tree()), Ok(()));
         assert!(component.bindings().is_empty());
     }

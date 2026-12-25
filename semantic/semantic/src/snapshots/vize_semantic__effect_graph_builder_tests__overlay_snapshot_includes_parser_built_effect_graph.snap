@@ -1,5 +1,5 @@
 ---
-source: crates/vize_croquis/src/effect_graph_builder_tests.rs
+source: semantic/semantic/src/effect_graph_builder_tests.rs
 expression: json
 ---
 {

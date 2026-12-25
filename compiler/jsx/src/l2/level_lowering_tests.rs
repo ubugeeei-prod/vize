@@ -6,7 +6,7 @@
 
 use serde_json::Value;
 use vize_atelier_core::lane::ScriptTables;
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 use super::try_lower_root;
 use crate::lower::BabelLoweringOptions;
@@ -82,7 +82,7 @@ const TSX_SHAPES: &[&str] = &[
 ];
 
 /// Every case, and whether each of its roots must take the level lowering.
-fn sources() -> Vec<(vize_l0::String, JsxLang, bool)> {
+fn sources() -> Vec<(vize_shared_lib::String, JsxLang, bool)> {
     let mut sources = Vec::new();
     for corpus in [VAPOR_CORPUS, BABEL_CORPUS] {
         let corpus: Value = serde_json::from_str(corpus).expect("corpus JSON");
@@ -169,7 +169,7 @@ fn vdom_code<'a>(
     lang: JsxLang,
     root: LoweredRoot<'a>,
     tables: &ScriptTables,
-) -> (vize_l0::String, vize_l0::String) {
+) -> (vize_shared_lib::String, vize_shared_lib::String) {
     let mut diagnostics = Vec::new();
     let component = compile_root_to_vdom(
         allocator,

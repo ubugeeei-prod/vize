@@ -9,7 +9,7 @@ use oxc_ast_visit::{
 use oxc_parser::Parser;
 use oxc_span::{SourceType, Span};
 use tower_lsp::lsp_types::FoldingRange;
-use vize_atelier_sfc::SfcScriptBlock;
+use vize_compiler_sfc::SfcScriptBlock;
 
 use super::region;
 

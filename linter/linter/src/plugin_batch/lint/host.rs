@@ -25,8 +25,8 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use vize_carton::config::file_policy::ProjectFilePlan;
 use vize_carton::config::plugin_plan::{VerifiedPluginPlan, document_plugin_plan};
 use vize_carton::config::{PluginLintSidecar, SidecarBudget, SidecarReply};
-use vize_l0::config::{ConfigDocument, LintRuleSeverity};
-use vize_l0::{FxHashMap, FxHashSet, cstr};
+use vize_shared_lib::config::{ConfigDocument, LintRuleSeverity};
+use vize_shared_lib::{FxHashMap, FxHashSet, cstr};
 
 use super::PluginLintJobs;
 use crate::LintDiagnostic;
@@ -66,7 +66,7 @@ pub struct PluginLintHost {
 struct FileScopes {
     files: ProjectFilePlan,
     plan: VerifiedPluginPlan,
-    product: vize_l0::String,
+    product: vize_shared_lib::String,
 }
 
 #[derive(Default)]
@@ -82,7 +82,7 @@ impl PluginLintHost {
     pub fn plan(
         document: &ConfigDocument,
         source_path: Option<&Path>,
-        severities: &FxHashMap<vize_l0::String, LintRuleSeverity>,
+        severities: &FxHashMap<vize_shared_lib::String, LintRuleSeverity>,
         product: &str,
     ) -> Option<Self> {
         match document_plugin_plan(document) {
@@ -129,7 +129,7 @@ impl PluginLintHost {
     pub fn for_plan(
         plan: &VerifiedPluginPlan,
         source_path: Option<&Path>,
-        severities: &FxHashMap<vize_l0::String, LintRuleSeverity>,
+        severities: &FxHashMap<vize_shared_lib::String, LintRuleSeverity>,
         product: &str,
     ) -> Option<Self> {
         let jobs = match PluginLintJobs::plan(plan, severities, product) {

@@ -5,7 +5,7 @@ on {
   pull_request {
     paths = new Listing {
       ".github/workflows/05-checker-consumers.yml"
-      "tools/ci/workflows/05-checker-consumers/**"
+      ".x/ci/workflows/05-checker-consumers/**"
     }
   }
   workflow_dispatch {
@@ -52,7 +52,7 @@ jobs {
         env {
           VIZE_CONSUMER_VERSION = "${{ inputs.version || '0.921.0' }}"
         }
-        run = "node tools/ci/workflows/05-checker-consumers/scripts/compare.ts"
+        run = "node .x/ci/workflows/05-checker-consumers/scripts/compare.ts"
       }
       new Dynamic {
         uses = ci.uploadArtifact

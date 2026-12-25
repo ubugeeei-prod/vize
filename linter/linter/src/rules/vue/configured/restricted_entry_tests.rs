@@ -2,7 +2,7 @@
 //! `vue/no-restricted-v-on`, read through `linter.ruleOptions`.
 
 use super::tests::reports;
-use vize_l0::config::ConfigLintRuleOptions;
+use vize_shared_lib::config::ConfigLintRuleOptions;
 
 const ELEMENTS: &str = "vue/no-restricted-html-elements";
 const V_ON: &str = "vue/no-restricted-v-on";

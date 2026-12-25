@@ -7,8 +7,8 @@ use std::{
     sync::atomic::{AtomicUsize, Ordering},
     time::Instant,
 };
-use vize_atelier_sfc::module_shape::finalize_module_output_with_map;
-use vize_l0::cstr;
+use vize_compiler_sfc::module_shape::finalize_module_output_with_map;
+use vize_shared_lib::cstr;
 
 use super::batch_products::{BatchProducts, CompileCall, OwnedProducts, SharedProducts};
 use super::types::ModuleShapeNapi;
@@ -35,7 +35,7 @@ pub fn compile_sfc_batch_with_results_napi<'env>(
     options: Option<BatchCompileOptionsNapi>,
 ) -> Result<Object<'env>> {
     let share = super::batch_boundary::shares_dependency_arrays(options.as_ref());
-    let packet = vize_atelier_sfc::with_batch_dependency_names(files.len(), |names| {
+    let packet = vize_compiler_sfc::with_batch_dependency_names(files.len(), |names| {
         compile_sfc_batch_with_products(files, options, SharedProducts(names))
     })?;
     super::batch_boundary::with_shared_results(env, packet, share)
@@ -63,10 +63,10 @@ pub(super) fn compile_sfc_batch_with_products<M: BatchProducts>(
 fn compile_sfc_batch_with_results_inner<M: BatchProducts>(
     files: Vec<BatchFileInputNapi>,
     opts: BatchCompileOptionsNapi,
-    vue_version: vize_l0::config::VueVersion,
+    vue_version: vize_shared_lib::config::VueVersion,
     mode: &M,
 ) -> Result<M::Batch> {
-    use vize_atelier_sfc::{
+    use vize_compiler_sfc::{
         ScriptCompileOptions, SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode,
         StyleCompileOptions, TemplateCompileOptions, parse_sfc as sfc_parse,
     };
@@ -116,18 +116,18 @@ fn compile_sfc_batch_with_results_inner<M: BatchProducts>(
     // later hits of a shared types barrel skip their revalidation syscalls.
     // The named guard must stay alive until the parallel collection has joined.
     #[deny(let_underscore_drop)]
-    let _type_resolution_batch = vize_atelier_sfc::join_type_resolution_batch();
+    let _type_resolution_batch = vize_compiler_sfc::join_type_resolution_batch();
 
     // Indexed parallel map keeps results in input order (deterministic) and
     // collects lock-free, replacing the previous contended `Mutex<Vec>`.
     let results: Vec<M::Row> = files
         .into_par_iter()
         .map(|file| {
-            let scope_id: vize_l0::String = file.scope_id.as_deref().map_or_else(
-                || vize_atelier_sfc::generate_bundler_scope_id(&file.path, None, false, None),
+            let scope_id: vize_shared_lib::String = file.scope_id.as_deref().map_or_else(
+                || vize_compiler_sfc::generate_bundler_scope_id(&file.path, None, false, None),
                 Into::into,
             );
-            let filename_cs: vize_l0::CompactString = file.path.as_str().into();
+            let filename_cs: vize_shared_lib::CompactString = file.path.as_str().into();
             let descriptor = match sfc_parse(
                 &file.source,
                 SfcParseOptions {

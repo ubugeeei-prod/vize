@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/release/release-npm-bootstrap.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/release/release-npm-bootstrap.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Prepare npm first-publish handoff
 
 on:
@@ -22,10 +22,10 @@ on:
         required: true
         type: choice
         options:
-          - npm/framework/nuxt-lint-config
-          - npm/plugin-sdk
-          - npm/locale/ja
-          - npm/locale/zh
+          - linter/adapters/nuxt-lint-config
+          - linter/plugin-sdk
+          - shared/i18n/locale-ja
+          - shared/i18n/locale-zh
 
 run-name: Prepare npm handoff for ${{ inputs.package_path }} from ${{ inputs.tag_name }} run ${{ inputs.release_run_id }}
 
@@ -59,7 +59,7 @@ jobs:
         env:
           BOOTSTRAP_STAGE_ROOT: ${{ runner.temp }}/npm-bootstrap-stage
           GITHUB_TOKEN: ${{ github.token }}
-        run: node tools/support/release/npm_bootstrap/policy.ts preflight
+        run: node .x/support/release/npm_bootstrap/policy.ts preflight
       - name: Download the exact npm-packages artifact
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
@@ -71,16 +71,16 @@ jobs:
       - name: Validate the allowlisted artifact package
         id: artifact
         env: { BOOTSTRAP_STAGE_ROOT: "${{ runner.temp }}/npm-bootstrap-stage" }
-        run: node tools/support/release/npm_bootstrap/policy.ts artifact
+        run: node .x/support/release/npm_bootstrap/policy.ts artifact
       - name: Resolve publish-time workspace and catalog protocols
         env:
           BOOTSTRAP_PACKAGE_ROOT: ${{ steps.artifact.outputs.package_root }}
-        run: node tools/support/release/prepare_npm_publish_manifest/main.ts "$BOOTSTRAP_PACKAGE_ROOT"
+        run: node .x/support/release/prepare_npm_publish_manifest/main.ts "$BOOTSTRAP_PACKAGE_ROOT"
       - name: Validate the standalone publish manifest
         env: { BOOTSTRAP_STAGE_ROOT: "${{ runner.temp }}/npm-bootstrap-stage" }
-        run: node tools/support/release/npm_bootstrap/policy.ts prepared
+        run: node .x/support/release/npm_bootstrap/policy.ts prepared
       - name: Confirm the package is still absent from npm
-        run: node tools/support/release/npm_bootstrap/policy.ts registry
+        run: node .x/support/release/npm_bootstrap/policy.ts registry
       - name: Pack the deterministic local first-publish handoff
         id: handoff
         env:
@@ -92,7 +92,7 @@ jobs:
           RELEASE_PARENT_SHA: ${{ steps.policy.outputs.parent_sha }}
           SOURCE_ARTIFACT_DIGEST: ${{ steps.policy.outputs.artifact_digest }}
           SOURCE_ARTIFACT_ID: ${{ steps.policy.outputs.artifact_id }}
-        run: node tools/support/release/npm_bootstrap/handoff.ts
+        run: node .x/support/release/npm_bootstrap/handoff.ts
       - name: Upload the exact npm CLI handoff
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:

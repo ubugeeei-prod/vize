@@ -12,7 +12,7 @@ let
   inherit (workspace.package) version license;
 
   # Installed binary -> the crate that produces it. The napi and wasm crates
-  # (`vize_fresco`, `vize_vitrine`) are deliberately absent: one links against
+  # (`vize_tui`, `vize_ffi`) are deliberately absent: one links against
   # the Node headers napi-build expects and the other only makes sense for the
   # wasm32 target, so neither builds as a host binary and neither is what
   # `nix run` should hand you.
@@ -24,17 +24,22 @@ let
     "vize" = "vize";
   };
 
+  # Where the package of each such crate lives.
+  crateFolders = {
+    "vize" = "cli/vize";
+  };
+
   mainProgram = "vize";
 
   # The binary crate states its own description; it is not restated here.
-  describe = crate: (lib.importTOML (root + "/crates/${crate}/Cargo.toml")).package.description;
+  describe = crate: (lib.importTOML (root + "/${crateFolders.${crate}}/Cargo.toml")).package.description;
 
   # `filterCargoSources` keeps only what Cargo itself reads, but parts of this
   # workspace are embedded at compile time with `include_str!`: the carton
   # message catalogues, the canon TypeScript preamble,
   # the Patina WHATWG content model TSV, and the resident resource
   # preset. The CLI's config schema
-  # lives outside `crates/` entirely, beside
+  # lives outside the Rust packages entirely, beside
   # the npm package that also ships it. Filtered out, they fail the build
   # during macro expansion rather than at link time, which is why the error
   # names a file and not a symbol.
@@ -50,12 +55,28 @@ let
     ".tsv"
   ];
 
+  # Folders that hold Rust packages, as in `.x/support/repository-layout.ts`.
+  rustFolders = [
+    "cli/vize"
+    "compiler"
+    "ffi/ffi"
+    "formatter/formatter"
+    "gallery/gallery"
+    "inspector/doctor"
+    "inspector/inspector"
+    "language_tools/server"
+    "linter/linter"
+    "shared"
+    "tui/tui"
+    "typechecker/typechecker"
+  ];
+
   externalAssets = [
-    "/crates/vize/src/commands/inspector/official_compiler.ts"
-    "/crates/vize_carton/src/config/loader/module-runtime.mjs"
-    "/crates/vize_carton/src/config/loader/vite-runtime.mjs"
-    "/npm/cli/schemas/vize.config.schema.json"
-    "/docs/davinci/plan/budgets.toml"
+    "/cli/vize/src/commands/inspector/official_compiler.ts"
+    "/shared/carton/src/config/loader/module-runtime.mjs"
+    "/shared/carton/src/config/loader/vite-runtime.mjs"
+    "/cli/npm/vize/schemas/vize.config.schema.json"
+    "/docs/next/plan/budgets.toml"
   ];
 
   src = lib.cleanSourceWith {
@@ -65,7 +86,7 @@ let
       path: type:
       craneLib.filterCargoSources path type
       || (
-        (lib.hasInfix "/crates/" path || lib.hasInfix "/davinci/" path)
+        lib.any (folder: lib.hasPrefix "${toString root}/${folder}/" path) rustFolders
         && lib.any (suffix: lib.hasSuffix suffix path) crateAssetSuffixes
       )
       || lib.any (asset: lib.hasSuffix asset path) externalAssets;
@@ -89,8 +110,8 @@ let
 
   # Vize remains manifest-only, but both parser identities are real
   # dependencies of official OXC crates. Their APIs must survive local stubs.
-  patchedParser = lib.cleanSource (root + /upstream/forks/oxc_parser);
-  patchedParserCompat = lib.cleanSource (root + /upstream/forks/oxc_parser_compat);
+  patchedParser = lib.cleanSource (root + /.x/upstream/forks/oxc_parser);
+  patchedParserCompat = lib.cleanSource (root + /.x/upstream/forks/oxc_parser_compat);
   cargoArtifacts = craneLib.buildDepsOnly (
     commonArgs
     // {
@@ -115,7 +136,7 @@ craneLib.buildPackage (
       homepage = "https://vizejs.dev";
       inherit mainProgram;
       license = lib.getLicenseFromSpdxId license;
-      platforms = import (root + /tools/nix/systems.nix);
+      platforms = import (root + /.x/nix/systems.nix);
     };
   }
 )

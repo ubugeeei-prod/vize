@@ -60,7 +60,7 @@ pub fn evaluate(
         })
         || descriptor.template.as_ref().is_some_and(|block| {
             block.src.is_some()
-                || !vize_l1::container::lang::is_html_template(block.lang.as_deref())
+                || !vize_ir_l1::container::lang::is_html_template(block.lang.as_deref())
         })
         || descriptor.styles.iter().any(|block| block.src.is_some())
     {

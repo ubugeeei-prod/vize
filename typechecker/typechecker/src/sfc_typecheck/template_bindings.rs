@@ -2,7 +2,7 @@
 //! group through a declared demand (Davinci P4-3a).
 
 use vize_carton::cstr;
-use vize_croquis::facts::{Analysis, AnalysisConsumer, CroquisFacts, Demand, UndefinedRefs};
+use vize_semantic::facts::{Analysis, AnalysisConsumer, CroquisFacts, Demand, UndefinedRefs};
 
 use super::{SfcTypeCheckResult, SfcTypeDiagnostic, SfcTypeSeverity};
 
@@ -15,7 +15,7 @@ impl AnalysisConsumer for TemplateBindingCheck {
 }
 
 pub fn check_template_bindings(
-    summary: &vize_croquis::Croquis,
+    summary: &vize_semantic::Croquis,
     template_offset: u32,
     result: &mut SfcTypeCheckResult,
     _strict: bool,

@@ -1,18 +1,20 @@
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
-    container::{Vue, vue::DescriptorOptions},
-    markup::{SelectedTemplateComponent, SurfaceParseOptions},
-};
-use vize_l2::lang::js::{NativeTemplateL2Ir, NativeTemplateOwner};
-use vize_l3::decision::ssr::{SsrTemplateBuildError, SsrUnsupported, build_template_ssr_decisions};
-use vize_l4::{
+use vize_compiler_emitter::{
     module::{ModuleParts, RenderFunctionName, assemble, assemble_template},
     runtime::{Runtime, vocabulary},
     targets::ssr::{SsrErrorKind, emit_template},
     write::{NoLinks, Recorded},
+};
+use vize_ir_l1::{
+    container::{Vue, vue::DescriptorOptions},
+    markup::{SelectedTemplateComponent, SurfaceParseOptions},
+};
+use vize_ir_l2::lang::js::{NativeTemplateL2Ir, NativeTemplateOwner};
+use vize_ir_l3::decision::ssr::{
+    SsrTemplateBuildError, SsrUnsupported, build_template_ssr_decisions,
+};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
 };
 
 #[expect(

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/tests/scoped_slot_no_slotted.rs
+source: compiler/sfc/tests/scoped_slot_no_slotted.rs
 expression: compat
 ---
 import { renderSlot as _renderSlot, openBlock as _openBlock, createElementBlock as _createElementBlock, createTextVNode as _createTextVNode } from "vue"

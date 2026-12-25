@@ -66,8 +66,8 @@ its parents before attempting recovery. Record the original C/H, current PR and
 branch heads, durable `release-pin/<tag>` marker, annotated tag, original Release
 run and operator lease. A matching public tag or successful build does not make
 the changed branch a qualified replacement. The existing
-[source-head guard](../../tools/support/release/pr_pin_lock.rs) and
-[recovery regression](../../tools/support/release/pr_pin_recovery_tests.rs)
+[source-head guard](../../.x/support/release/pr_pin_lock.rs) and
+[recovery regression](../../.x/support/release/pr_pin_recovery_tests.rs)
 deliberately refuse to rewrite the source during ordinary resume.
 
 Review any proposed restoration as a separate operation: retain a backup ref,
@@ -159,7 +159,7 @@ The command performs the whole release:
    publication jobs succeed and the GitHub Release is publicly available.
 
 Release qualification follows the
-[2026-10-15 scope decision](../davinci/decisions/2026-10-15-release-qualification-scope.md):
+[2026-10-15 scope decision](../next/decisions/2026-10-15-release-qualification-scope.md):
 the release's own builds, preflight and required Check jobs must pass. Check
 still includes its required tooling, JavaScript package and semver checks.
 Fuzz replay, Miri, Real Project Matrix, Docs build and Benchmark retain their

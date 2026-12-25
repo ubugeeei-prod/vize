@@ -13,36 +13,37 @@ import {
   hasRegistryBaseline,
   renamedPackages,
   verifyChecksum,
-} from "../../tools/ci/commands/github/semver-baseline.ts";
+} from "../../.x/ci/commands/github/semver-baseline.ts";
+import { recordedCrate } from "../../.x/support/role-move-source.ts";
+import { parse } from "yaml";
 import { repoRoot } from "./_helpers/tool-commands.ts";
 import { writeFakeCommand } from "./support/fake-command.ts";
 
 test("immutable renamed-package baseline rejects corruption and preserves old manifest API", () => {
   const source =
-    '[package]\nname = "vize_s1_to_s2"\nversion = "0.428.1"\n[lib]\nname = "vize_s1_to_s2"\npath = "src/lib.rs"\n[dependencies.vize_s0]\npackage = "vize_carton"\nversion = "=0.428.1"\n';
-  const adapted = adaptPublishedManifest(source, "vize_s1_to_s2", "vize_l1_to_l2", "0.428.1");
-  assert.equal(adapted.replaceAll("vize_l1_to_l2", "vize_s1_to_s2"), source);
+    '[package]\nname = "vize_l1_to_l2"\nversion = "0.428.1"\n[lib]\nname = "vize_l1_to_l2"\npath = "src/lib.rs"\n[dependencies.vize_l0]\npackage = "vize_carton"\nversion = "=0.428.1"\n';
+  const adapted = adaptPublishedManifest(source, "vize_l1_to_l2", "vize_ir_l1_to_l2", "0.428.1");
+  assert.equal(adapted.replaceAll("vize_ir_l1_to_l2", "vize_l1_to_l2"), source);
   assert.match(
     adaptWorkspaceDependency(
-      '[workspace.dependencies]\nvize_s1_to_s2 = { path = "crates/vize_s1_to_s2", version = "=0.427.99" }\n',
-      "vize_s1_to_s2",
+      '[workspace.dependencies]\nvize_l1_to_l2 = { path = "davinci/vize_l1_to_l2", version = "=0.427.99" }\n',
       "vize_l1_to_l2",
+      "vize_ir_l1_to_l2",
     ),
-    /vize_s1_to_s2 = \{ path = "crates\/vize_s1_to_s2", version = "=0\.427\.99", package = "vize_l1_to_l2" \}/u,
+    /vize_l1_to_l2 = \{ path = "davinci\/vize_l1_to_l2", version = "=0\.427\.99", package = "vize_ir_l1_to_l2" \}/u,
   );
   assert.throws(
     () =>
       adaptPublishedManifest(
         source.replaceAll("0.428.1", "0.429.0"),
-        "vize_s1_to_s2",
         "vize_l1_to_l2",
+        "vize_ir_l1_to_l2",
         "0.428.1",
       ),
     /identity mismatch/u,
   );
   assert.equal(compareVersions("0.429.0", "0.428.1") > 0, true);
   assert.equal(compareVersions("0.429.0-beta.1", "0.429.0") < 0, true);
-  assert.equal(renamedPackages.at(-1)?.[2], "0.429.0");
   assert.throws(() => verifyChecksum(Buffer.from("changed API"), renamedPackages[2][3]));
   assert.doesNotThrow(() =>
     verifyChecksum(
@@ -50,22 +51,38 @@ test("immutable renamed-package baseline rejects corruption and preserves old ma
       "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     ),
   );
-  assert.throws(() => hasRegistryBaseline("", "vize_l1", "0.429.0"), /empty/u);
+  assert.throws(() => hasRegistryBaseline("", "vize_ir_l1", "0.429.0"), /empty/u);
   assert.equal(
-    hasRegistryBaseline('{"name":"vize_l1","vers":"0.429.0","yanked":false}', "vize_l1", "0.429.0"),
+    hasRegistryBaseline(
+      '{"name":"vize_ir_l1","vers":"0.429.0","yanked":false}',
+      "vize_ir_l1",
+      "0.429.0",
+    ),
     true,
   );
+});
+
+test("every checked package that changed its name has the baseline of its last old name", () => {
+  const workflow = parse(
+    fs.readFileSync(path.join(repoRoot, ".github/workflows/check.yml"), "utf8"),
+  ) as { jobs: Record<string, { strategy: { matrix: { crate: string[] } } }> };
+  const renamed = workflow.jobs["semver-checks"]!.strategy.matrix.crate.map((name) => [
+    name,
+    recordedCrate(name),
+  ]).filter(([name, before]) => name !== before);
+  assert.ok(renamed.length > 0);
+  assert.deepEqual(renamedPackages.map(([name, before]) => [name, before]).sort(), renamed.sort());
 });
 
 test("registry failures cannot turn the first-publish baseline into a skipped check", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-semver-registry-"));
   const bin = path.join(root, "bin");
   fs.mkdirSync(bin);
-  fs.mkdirSync(path.join(root, "davinci", "vize_l1_to_l2"), { recursive: true });
-  fs.writeFileSync(path.join(root, "Cargo.toml"), '[workspace.package]\nversion = "0.429.0"\n');
+  fs.mkdirSync(path.join(root, "next", "l1_to_l2"), { recursive: true });
+  fs.writeFileSync(path.join(root, "Cargo.toml"), '[workspace.package]\nversion = "0.936.0"\n');
   fs.writeFileSync(
-    path.join(root, "davinci", "vize_l1_to_l2", "Cargo.toml"),
-    '[package]\nname = "vize_l1_to_l2"\nversion.workspace = true\n',
+    path.join(root, "next", "l1_to_l2", "Cargo.toml"),
+    '[package]\nname = "vize_ir_l1_to_l2"\nversion.workspace = true\n',
   );
   writeFakeCommand(
     bin,
@@ -83,8 +100,8 @@ test("registry failures cannot turn the first-publish baseline into a skipped ch
       const result = spawnSync(
         process.execPath,
         [
-          path.join(repoRoot, "tools/ci/commands/github/semver-baseline.ts"),
-          "vize_l1_to_l2",
+          path.join(repoRoot, ".x/ci/commands/github/semver-baseline.ts"),
+          "vize_ir_l1_to_l2",
           output,
         ],
         {
@@ -117,16 +134,16 @@ test("a renamed package uses the exact Git parent source and version before regi
     assert.equal(result.status, 0, `${result.stderr}\n${result.stdout}`);
     return result.stdout.trim();
   };
-  const oldCrate = path.join(root, "crates", "vize_s1_to_s2");
+  const oldCrate = path.join(root, "davinci", "vize_l1_to_l2");
   const oldSource = 'pub fn initial_fourteen_api() -> &\'static str { "exact parent" }\n';
   fs.mkdirSync(path.join(oldCrate, "src"), { recursive: true });
   fs.writeFileSync(
     path.join(root, "Cargo.toml"),
-    '[workspace.package]\nversion = "0.427.99"\n[workspace.dependencies]\nvize_s1_to_s2 = { path = "crates/vize_s1_to_s2", version = "=0.427.99" }\n',
+    '[workspace.package]\nversion = "0.427.99"\n[workspace.dependencies]\nvize_l1_to_l2 = { path = "davinci/vize_l1_to_l2", version = "=0.427.99" }\n',
   );
   fs.writeFileSync(
     path.join(oldCrate, "Cargo.toml"),
-    '[package]\nname = "vize_s1_to_s2"\nversion.workspace = true\n[dependencies]\nvize_s1.workspace = true\n',
+    '[package]\nname = "vize_l1_to_l2"\nversion.workspace = true\n[dependencies]\nvize_l1.workspace = true\n',
   );
   fs.writeFileSync(path.join(oldCrate, "src/lib.rs"), oldSource);
   git(["init", "-q"]);
@@ -143,20 +160,20 @@ test("a renamed package uses the exact Git parent source and version before regi
     "exact API parent",
   ]);
   const base = git(["rev-parse", "HEAD"]);
-  const newCrate = path.join(root, "davinci", "vize_l1_to_l2");
+  const newCrate = path.join(root, "next", "l1_to_l2");
   fs.mkdirSync(path.dirname(newCrate), { recursive: true });
   fs.renameSync(oldCrate, newCrate);
   fs.writeFileSync(
     path.join(newCrate, "Cargo.toml"),
-    '[package]\nname = "vize_l1_to_l2"\nversion.workspace = true\n',
+    '[package]\nname = "vize_ir_l1_to_l2"\nversion.workspace = true\n',
   );
   fs.writeFileSync(path.join(newCrate, "src/lib.rs"), "pub fn changed_current_api() {}\n");
   const run = (revision: string) =>
     spawnSync(
       process.execPath,
       [
-        path.join(repoRoot, "tools/ci/commands/github/semver-baseline.ts"),
-        "vize_l1_to_l2",
+        path.join(repoRoot, ".x/ci/commands/github/semver-baseline.ts"),
+        "vize_ir_l1_to_l2",
         fs.mkdtempSync(path.join(root, "baseline-")),
         revision,
       ],
@@ -168,18 +185,18 @@ test("a renamed package uses the exact Git parent source and version before regi
     const baseline = exact.stdout.trim();
     assert.equal(fs.readFileSync(path.join(baseline, "src/lib.rs"), "utf8"), oldSource);
     const manifest = fs.readFileSync(path.join(baseline, "Cargo.toml"), "utf8");
-    assert.match(manifest, /name = "vize_l1_to_l2"/u);
-    assert.match(manifest, /vize_s1\.workspace = true/u);
+    assert.match(manifest, /name = "vize_ir_l1_to_l2"/u);
+    assert.match(manifest, /vize_l1\.workspace = true/u);
     const workspace = fs.readFileSync(path.resolve(baseline, "../../Cargo.toml"), "utf8");
     assert.match(workspace, /version = "0\.427\.99"/u);
     assert.match(
       workspace,
-      /vize_s1_to_s2 = \{ path = "crates\/vize_s1_to_s2", version = "=0\.427\.99"\s*, package = "vize_l1_to_l2" \}/u,
+      /vize_l1_to_l2 = \{ path = "davinci\/vize_l1_to_l2", version = "=0\.427\.99"\s*, package = "vize_ir_l1_to_l2" \}/u,
     );
     assert.match(exact.stderr, new RegExp(base));
     assert.notEqual(run("missing-base").status, 0);
     // Once the package already exists in the base, preserve --baseline-rev.
-    git(["add", "Cargo.toml", "crates", "davinci"]);
+    git(["add", "Cargo.toml", "davinci", "compiler"]);
     git([
       "-c",
       "user.name=Vize",
@@ -226,11 +243,11 @@ test("release SemVer invokes the required check with the immutable baseline and 
       "commands/fixture-tool-matrix-compiler/vize-requires-explicit-zero-file-expectation.js",
     ),
   );
-  const script = path.join(repoRoot, "tools/ci/commands/github/check-semver.ts");
+  const script = path.join(repoRoot, ".x/ci/commands/github/check-semver.ts");
   const run = (extra: NodeJS.ProcessEnv = {}) => {
     fs.writeFileSync(log, "");
     fs.writeFileSync(helperLog, "");
-    return spawnSync(process.execPath, [script, "vize_l1_to_l2"], {
+    return spawnSync(process.execPath, [script, "vize_ir_l1_to_l2"], {
       cwd: root,
       encoding: "utf8",
       env: {
@@ -263,7 +280,7 @@ test("release SemVer invokes the required check with the immutable baseline and 
         "semver-checks",
         "check-release",
         "--package",
-        "vize_l1_to_l2",
+        "vize_ir_l1_to_l2",
         "--color",
         "never",
         "--baseline-root",
@@ -276,7 +293,7 @@ test("release SemVer invokes the required check with the immutable baseline and 
     const registered = run();
     assert.equal(registered.status, 0, registered.stderr);
     assert.deepEqual(logged(), [
-      ["semver-checks", "check-release", "--package", "vize_l1_to_l2", "--color", "never"],
+      ["semver-checks", "check-release", "--package", "vize_ir_l1_to_l2", "--color", "never"],
     ]);
 
     const failed = run({ SEMVER_TEST_FAIL: "1" });
@@ -291,7 +308,7 @@ test("release SemVer invokes the required check with the immutable baseline and 
         "semver-checks",
         "check-release",
         "--package",
-        "vize_l1_to_l2",
+        "vize_ir_l1_to_l2",
         "--color",
         "never",
         "--baseline-rev",
@@ -306,7 +323,7 @@ test("release SemVer invokes the required check with the immutable baseline and 
         "semver-checks",
         "check-release",
         "--package",
-        "vize_l1_to_l2",
+        "vize_ir_l1_to_l2",
         "--color",
         "never",
         "--baseline-root",
@@ -325,7 +342,7 @@ test("release SemVer invokes the required check with the immutable baseline and 
         "semver-checks",
         "check-release",
         "--package",
-        "vize_l1_to_l2",
+        "vize_ir_l1_to_l2",
         "--color",
         "never",
         "--release-type",

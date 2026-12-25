@@ -8,9 +8,9 @@ use support::{
     assert_transformed_sound, assert_transformed_sound_caps, with_transformed,
     with_transformed_caps,
 };
-use vize_l0::config::VueVersion;
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l1_to_l2::LegacyCaps;
+use vize_ir_l1_to_l2::LegacyCaps;
+use vize_shared_lib::config::VueVersion;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
 
 fn vue2() -> LegacyCaps {
     LegacyCaps::for_version(VueVersion::V2)

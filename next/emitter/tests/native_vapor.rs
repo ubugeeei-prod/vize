@@ -4,19 +4,19 @@ mod native_vapor {
     pub(crate) mod class_successor;
 }
 
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
+use vize_compiler_emitter::{
+    targets::vapor::{VaporErrorKind, emit_template},
+    write::{NoLinks, Recorded},
 };
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
 };
-use vize_l2::lang::js::{NativeTemplateL2Ir, NativeTemplateOwner};
-use vize_l3::decision::vapor::{VaporUnsupported, build_template_vapor_decisions};
-use vize_l4::{
-    targets::vapor::{VaporErrorKind, emit_template},
-    write::{NoLinks, Recorded},
+use vize_ir_l2::lang::js::{NativeTemplateL2Ir, NativeTemplateOwner};
+use vize_ir_l3::decision::vapor::{VaporUnsupported, build_template_vapor_decisions};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
 };
 
 fn original<'a>(arena: &'a Allocator, source: &'a str) -> NativeTemplateL2Ir<'a> {
@@ -185,11 +185,11 @@ fn unsupported_original_lower_events_cannot_authorize_the_target() {
 
 #[test]
 fn whole_component_assembly_never_omits_original_scripts_or_styles() {
-    use vize_l1::embed::{
+    use vize_compiler_emitter::targets::vapor::emit_component;
+    use vize_ir_l1::embed::{
         EmbedSource,
         syntax::{ProgramOptions, parse_program_once},
     };
-    use vize_l4::targets::vapor::emit_component;
     for (source, expected) in [
         (
             "<script>const unrelated=1;</script><template><div/></template>",
@@ -232,10 +232,12 @@ fn whole_component_assembly_never_omits_original_scripts_or_styles() {
             );
             let program = syntax.admitted_program().unwrap();
             match script.role() {
-                vize_l1::container::vue::ScriptRole::Ordinary => {
+                vize_ir_l1::container::vue::ScriptRole::Ordinary => {
                     owner.ordinary_program(program).unwrap()
                 }
-                vize_l1::container::vue::ScriptRole::Setup => owner.setup_program(program).unwrap(),
+                vize_ir_l1::container::vue::ScriptRole::Setup => {
+                    owner.setup_program(program).unwrap()
+                }
             };
         }
         {

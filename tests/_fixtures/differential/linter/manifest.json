@@ -15,7 +15,7 @@
       "id": "current-api",
       "api": "--current-api",
       "cases": {
-        "path": "crates/vize_patina/tests/fixtures/lint-history/cases.json",
+        "path": "linter/linter/tests/fixtures/lint-history/cases.json",
         "sha256": "c374a45c6fdb65db60245544af5dcc52c8fa909f42e0837f1a9c4808fd65d0f5"
       }
     },
@@ -23,7 +23,7 @@
       "id": "next-tick",
       "api": "--current-api",
       "cases": {
-        "path": "crates/vize_patina/tests/fixtures/next-tick-history/cases.json",
+        "path": "linter/linter/tests/fixtures/next-tick-history/cases.json",
         "sha256": "96b1745c527e4a65fc0347566d015d5063271e90d7fdc8d21fe160c54856c5c2"
       }
     },
@@ -31,7 +31,7 @@
       "id": "report",
       "api": "--report",
       "cases": {
-        "path": "crates/vize_patina/tests/fixtures/report-history/cases.json",
+        "path": "linter/linter/tests/fixtures/report-history/cases.json",
         "sha256": "c10833e985b26e524cc9a0d0e469c3e651850fbe9dd6293d8f2854e692ef5622"
       }
     },
@@ -47,14 +47,14 @@
       "id": "component-name",
       "api": "--current-api",
       "cases": {
-        "path": "crates/vize_patina/tests/fixtures/component-name-history/cases.json",
+        "path": "linter/linter/tests/fixtures/component-name-history/cases.json",
         "sha256": "fbfd90d83575d667de540ff6340be9f3d5a329ad40bbc5d4c971e709b19de9ac"
       }
     }
   ],
   "oracles": {
     "path": "tests/_fixtures/differential/linter/oracle-index.json",
-    "sha256": "baee458bb26eca73d9ca30dbbc45d62e43de631a702ad9c67631215cd6d696b1"
+    "sha256": "8f0e2dd5ef5fb0f6fb8533ce09baff163a564db3c2f503604588bd4631a65301"
   },
   "cases": [
     {
@@ -372,7 +372,7 @@
           {
             "path": "runtime-controls.original.json",
             "role": "independent-product-runtime-counterfactual",
-            "sha256": "96711d8ae2e3d73365ed768b3acff4334bf0d241cbf13764f4a95102a076a5fa"
+            "sha256": "8f5960c9a77b9f6afc03129fad7f83d247f28da1e12df721ad130296cbf215f8"
           },
           {
             "path": "vite-runtime-6852.mjs.fixture",
@@ -425,12 +425,12 @@
           {
             "path": "reference-process.original.json",
             "role": "independent-reference-subprocess",
-            "sha256": "352cc00f7c621fedafed977c4acb38443cb7bc27984630d18b7efbb4971c2f9f"
+            "sha256": "c07158f08ea01b9287012a13550c9d453789bdd2ae70d1c50752f9bad9a58bdd"
           },
           {
             "path": "reference-custody.json",
             "role": "source-qualified-reference-custody",
-            "sha256": "a989d313149ed438785b6fe76a3754cb83a5903797362122ccc9f8cec443d830"
+            "sha256": "89eb551c683154ec1dbd2044cf2223d19fe133f5ba905a047e0f4e174d0140b3"
           }
         ]
       },
@@ -22189,7 +22189,7 @@
           },
           {
             "path": "cases.json",
-            "sha256": "78c714fb4c510a41a18df29fdc434d3c187546c7b416fcb244a5a44979741b8a"
+            "sha256": "f378742da34f59cd96e0fc66acfd63ae1af96ce21a15b8dba6044bb5f8edbe13"
           }
         ]
       },
@@ -22227,7 +22227,7 @@
           },
           {
             "path": "cases.json",
-            "sha256": "adacad5b6d7eeedddadcdde38ea57d514809b39eb46b9002d323302d9d7cfa1e"
+            "sha256": "32445a2a8550efa2bf76a923884ca742be4ba26bdb54716bd4d5606a6a0ec537"
           }
         ]
       },
@@ -22608,7 +22608,7 @@
           {
             "path": "cases.json",
             "role": "provenance-and-counterfactuals",
-            "sha256": "09b6e78f87682f110addbc1ee5451dced5799fe7e50661b745d1041320d39afa"
+            "sha256": "e003d2f520372c07093d4c3b19127dc485a8b42b7cd5e8f8622c70d631af08f5"
           }
         ]
       },
@@ -22943,7 +22943,7 @@
           },
           {
             "path": "cases.json",
-            "sha256": "79ab70cfa5269ea5eb3a5e3df70127cf4feda7872a17f0ffd67bf5071de98226"
+            "sha256": "c75308c77ed67d3ff01789e9d0b8205f81fb6301aab120955223cdf28842362e"
           }
         ]
       },
@@ -28632,7 +28632,7 @@
           },
           {
             "path": "source-provenance.json",
-            "sha256": "75f0d546557a17ef12f7c79547a98a495c12d4af142ae9608515d0e1e5a19e4e",
+            "sha256": "8710b327f24863aacaf97e2e4b83d329d01aaab281c8790bc6fc219926635b02",
             "role": "source-custody"
           }
         ]
@@ -28675,7 +28675,7 @@
           {
             "path": "source-provenance.json",
             "role": "source-custody",
-            "sha256": "17799eff67320b2e6a5f2f8f7431c227171896723be20d279f1024fdcd03b4c8"
+            "sha256": "4ef9f9c04c7039b02e6616669e4f0a5ed28a655fa51648d858840405c0927a62"
           }
         ]
       },
@@ -30865,7 +30865,7 @@
           {
             "path": "cases.json",
             "role": "independent-reference-and-counterfactuals",
-            "sha256": "c9b6aa51d99e794802efdb43d27907e54201aa806a6ed0665d0e084b2526b5fa"
+            "sha256": "7054db1e5737f9be0cd1ab3758d4ce2bacd869fe1ca72126a002325eb90ae631"
           }
         ]
       },

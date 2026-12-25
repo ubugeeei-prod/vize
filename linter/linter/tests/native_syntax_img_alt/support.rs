@@ -1,18 +1,18 @@
 use serde_json::{Value, json};
 use vize_carton::i18n::{Locale, translator};
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-    diag::{PartKind, Stage},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::{ChildrenView, SelectedTemplateComponent, SurfaceParseOptions},
 };
-use vize_patina::{
+use vize_linter::{
     LintDiagnostic, Linter, RuleRegistry,
     native::{NativeLintFinding, NativeSyntaxLint},
     rules::a11y::{IframeHasTitle, ImgAlt, TabindexNoPositive},
+};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
+    diag::{PartKind, Stage},
 };
 
 pub fn owner<'a>(arena: &'a Allocator, source: &'a str) -> SelectedTemplateComponent<'a> {
@@ -33,7 +33,10 @@ pub fn owner<'a>(arena: &'a Allocator, source: &'a str) -> SelectedTemplateCompo
 pub fn native(finding: &NativeLintFinding) -> Value {
     let diagnostic = finding.diagnostic();
     assert_eq!(diagnostic.stage, Stage::Surface);
-    assert_eq!(diagnostic.severity(), vize_l0::diag::Severity::Warning);
+    assert_eq!(
+        diagnostic.severity(),
+        vize_shared_lib::diag::Severity::Warning
+    );
     assert!(diagnostic.witness().is_none());
     assert_eq!(diagnostic.parts.len(), 1);
     let help = &diagnostic.parts[0];

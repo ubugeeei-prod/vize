@@ -9,9 +9,9 @@ use davinci_harness::alloc::{self, CountingAllocator};
 use input::options;
 use std::{alloc::System, hint::black_box, time::Instant};
 use std::{fs, path::Path};
-use vize_l0::Allocator;
-use vize_l1_to_l2::native_file::{NativeSfcObservation, lower_sfc_native};
-use vize_l4::targets::ts::vue::StyledVueInput;
+use vize_compiler_emitter::targets::ts::vue::StyledVueInput;
+use vize_ir_l1_to_l2::native_file::{NativeSfcObservation, lower_sfc_native};
+use vize_shared_lib::Allocator;
 
 #[global_allocator]
 static ALLOCATOR: CountingAllocator<System> = CountingAllocator::system();

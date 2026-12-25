@@ -4,20 +4,20 @@ use super::{
     NativeSelectedSfcIssue, NativeSelectedSfcIssueKind, NativeSelectedSfcObservation,
     selected::{self, SelectedMode},
 };
-use vize_l0::{Allocator, Span};
-use vize_l1::{
+use vize_ir_l1::{
     container::vue::{DescriptorOptions, L1Ir},
     css::StyleSyntax,
     markup::SurfaceParseOptions,
 };
-use vize_l2::lang::js::{NativeScopedTemplateIssueKind as Kind, NativeScopedTemplateView};
+use vize_ir_l2::lang::js::{NativeScopedTemplateIssueKind as Kind, NativeScopedTemplateView};
+use vize_shared_lib::{Allocator, Span};
 
 /// Original Descriptor, original CSS parser owner and sole selected File stay
 /// normally owned together. This route performs the CSS parse once, before the
 /// same original template cursor; no generated CSS or scope policy lives here.
 ///
 /// ```compile_fail
-/// use vize_l1_to_l2::native_file::{NativeSelectedScopedSfcObservation, NativeSelectedSfcObservation};
+/// use vize_ir_l1_to_l2::native_file::{NativeSelectedScopedSfcObservation, NativeSelectedSfcObservation};
 /// fn pair(original: NativeSelectedSfcObservation<'_>) {
 ///     let _ = NativeSelectedScopedSfcObservation { original };
 /// }
@@ -62,18 +62,18 @@ impl<'a> NativeSelectedScopedSfcObservation<'a> {
 /// construct this whole-envelope view. The original owners stay borrowed.
 ///
 /// ```compile_fail
-/// use vize_l1_to_l2::native_file::{NativeSelectedScopedSfc, NativeSelectedScopedSfcObservation};
-/// use vize_l2::lang::js::NativeScopedTemplateView;
+/// use vize_ir_l1_to_l2::native_file::{NativeSelectedScopedSfc, NativeSelectedScopedSfcObservation};
+/// use vize_ir_l2::lang::js::NativeScopedTemplateView;
 /// fn forge<'o, 'a>(observation: &'o NativeSelectedScopedSfcObservation<'a>, scoped: NativeScopedTemplateView<'o, 'a>) {
 ///     let _ = NativeSelectedScopedSfc { observation, scoped };
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_l1_to_l2::native_file::NativeSelectedScopedSfc;
+/// use vize_ir_l1_to_l2::native_file::NativeSelectedScopedSfc;
 /// fn copy(view: NativeSelectedScopedSfc<'_, '_>) { let _ = view.clone(); }
 /// ```
 /// ```compile_fail
-/// use vize_l1_to_l2::native_file::NativeSelectedScopedSfcObservation;
+/// use vize_ir_l1_to_l2::native_file::NativeSelectedScopedSfcObservation;
 /// fn discard(owner: NativeSelectedScopedSfcObservation<'_>) {
 ///     let view = owner.admitted().unwrap(); drop(owner);
 ///     let _ = view.into_scoped_template_view();
@@ -142,7 +142,7 @@ pub(super) fn observe<'a>(
             .iter()
             .any(|attr| match (attr.name, attr.value) {
                 ("scoped", None) => false,
-                ("lang", Some(lang)) => !vize_l1::container::lang::is_css_style(Some(lang)),
+                ("lang", Some(lang)) => !vize_ir_l1::container::lang::is_css_style(Some(lang)),
                 _ => true,
             })
     {

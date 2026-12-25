@@ -30,7 +30,7 @@ import {
   s3Problems,
 } from "./davinci-diagnostic-catalog-producers.ts";
 
-// TS-53 (docs/davinci/plan/test-suites.md), catalog half: every word the
+// TS-53 (docs/next/plan/test-suites.md), catalog half: every word the
 // Davinci diagnostic renderer prints around producer text, and every
 // diagnostic code a producer can emit, exists in en, ja and zh; every renderer
 // snapshot case is committed in all three locales. Codes are enumerated from
@@ -38,7 +38,7 @@ import {
 // phrase, code or case without its translations fails here. The rendering
 // half is `cargo test -p vize --test integration diagnostic_render`.
 
-const vocabularySource = read("crates", "vize", "src", "render", "catalog.rs");
+const vocabularySource = read("cli", "vize", "src", "render", "catalog.rs");
 
 /** `entries` with `key`'s entry replaced by `edit(entry)`, or dropped. */
 function edited(
@@ -248,7 +248,7 @@ test("TS-53: the catalog check fails on a removed, emptied or drifted entry", ()
 
 /** The TS-53 renderer case names, from the case list and its modules. */
 export function renderCaseNames(): string[] {
-  const dir = path.join("crates", "vize", "tests", "diagnostic_render");
+  const dir = path.join("cli", "vize", "tests", "diagnostic_render");
   const cases = read(dir, "cases.rs");
   const listStart = cases.indexOf("pub const ALL: &[&Case] = &[");
   assert.notEqual(listStart, -1, "cases.rs declares the case list");
@@ -265,7 +265,7 @@ export function renderCaseNames(): string[] {
 /** `=== <code>` headers of one locale's explain snapshot, in order. */
 function explainCodes(locale: string): string[] {
   const historical = read(
-    "crates",
+    "cli",
     "vize",
     "src",
     "commands",
@@ -322,7 +322,7 @@ test("TS-53: vize explain has one generated page per diagnostic producer code", 
     .map((code) => `\`${code}\` has no explain page`);
   assert.deepEqual(missing, ["`vue/require-v-for-key` has no explain page"]);
 
-  const page = read("crates", "vize", "src", "commands", "explain", "snapshots", "en.txt");
+  const page = read("cli", "vize", "src", "commands", "explain", "snapshots", "en.txt");
   const ruleAt = page.indexOf("=== vue/require-v-for-key\n");
   const rule = page.slice(ruleAt, page.indexOf("\n=== ", ruleAt + 1));
   assert.match(rule, /^tier: exact$/m);
@@ -338,7 +338,7 @@ test("TS-53: witness-why snapshots for the P4-3c and P4-11b witnesses", () => {
   for (const name of ["witness_unused_binding", "witness_composed_nesting"]) {
     for (const locale of locales) {
       const text = read(
-        "crates",
+        "cli",
         "vize",
         "tests",
         "snapshots",
@@ -351,7 +351,7 @@ test("TS-53: witness-why snapshots for the P4-3c and P4-11b witnesses", () => {
     }
   }
   const composed = read(
-    "crates",
+    "cli",
     "vize",
     "tests",
     "snapshots",
@@ -360,7 +360,7 @@ test("TS-53: witness-why snapshots for the P4-3c and P4-11b witnesses", () => {
   );
   assert.equal(composed.split("\n").filter((line) => line.includes("= note:")).length, 2);
   const unused = read(
-    "crates",
+    "cli",
     "vize",
     "tests",
     "snapshots",
@@ -380,7 +380,7 @@ test("TS-53: every renderer case is committed in every locale, and nothing else 
     .flatMap((name) => [...locales.map((locale) => `${name}.${locale}.txt`), `${name}.en.ansi`])
     .sort();
   const committed = fs
-    .readdirSync(path.join(repoRoot, "crates", "vize", "tests", "snapshots", "diagnostic_render"))
+    .readdirSync(path.join(repoRoot, "cli", "vize", "tests", "snapshots", "diagnostic_render"))
     .sort();
   assert.deepEqual(committed, expected);
 });

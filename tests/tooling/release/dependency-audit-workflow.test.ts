@@ -72,7 +72,7 @@ test("audit source validation rejects moving refs and checkout mismatches", () =
   function status(mode: string, source: string): number | null {
     return spawnSync(
       process.execPath,
-      [path.join(root, "tools/ci/workflows/11-dependency-audit/scripts/audit-source.ts"), mode],
+      [path.join(root, ".x/ci/workflows/11-dependency-audit/scripts/audit-source.ts"), mode],
       {
         cwd: root,
         env: { ...process.env, AUDIT_SOURCE_SHA: source },
@@ -92,7 +92,7 @@ test("both audits run unconditionally without publication permissions or ignored
   assert.equal(job.permissions, undefined);
   const commands = job.steps.map((step) => step.run);
   const install = commands.indexOf("vp install --frozen-lockfile --prefer-offline");
-  const npm = commands.indexOf("node tools/ci/commands/npm-audit-retry.ts");
+  const npm = commands.indexOf("node .x/ci/commands/npm-audit-retry.ts");
   const cargo = commands.indexOf("cargo audit --deny warnings");
   assert.ok(install > 0 && npm > install && cargo > npm);
   const setup = job.steps.find((step) => step.uses?.startsWith("voidzero-dev/setup-vp@"))!;

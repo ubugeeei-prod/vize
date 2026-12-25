@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
-use vize_l0::{String as CompactString, config::VueVersion, cstr};
+use vize_shared_lib::{String as CompactString, config::VueVersion, cstr};
 
 use super::ContentMapperTransformOptions;
 use super::tsconfig_gen::snapshot_vue_compiler_options;
@@ -43,7 +43,7 @@ impl ContentMapperProjectConfiguration {
         config_file_name: &Path,
         compiler_options: &Map<std::string::String, Value>,
     ) -> CorsaResult<(Self, Option<PathBuf>)> {
-        vize_l0::profile!(
+        vize_shared_lib::profile!(
             "canon.content_mapper.project_configuration",
             Self::load_host_configuration(config_file_name, Some(compiler_options))
         )

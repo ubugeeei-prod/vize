@@ -1,10 +1,10 @@
 use oxc_syntax::identifier::is_identifier_name;
 use vize_carton::{FxHashSet, String, append, cstr};
-use vize_croquis::{
+use vize_semantic::{
     Croquis,
     macros::{ModelDefinition, PropDefinition},
 };
-use vize_l0::ts;
+use vize_shared_lib::ts;
 
 use crate::virtual_ts::{
     helpers::push_ts_string_literal, model_types::model_value_type, types::RESOLVED_RUNTIME_DEFAULT,

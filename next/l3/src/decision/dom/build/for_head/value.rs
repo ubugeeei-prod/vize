@@ -2,7 +2,7 @@
 
 use super::super::{DomBuilder, DomExpressionAnalysis};
 use crate::decision::dom::vue::{VueReadKind, policy::FileReads};
-use vize_l2::{
+use vize_ir_l2::{
     expr::JsExpr,
     file::{BindingRef, L2IrResolution},
     op::Op,
@@ -101,13 +101,13 @@ mod tests {
     extern crate std;
     use super::*;
     use crate::decision::dom::{DomChild, DomChildren, DomUnsupported, LiteralExpressions};
-    use vize_l0::{
+    use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+    use vize_ir_l1_to_l2::native_file::lower_selected_setup_sfc_native;
+    use vize_ir_l2::{file::DeclarationKind, lang::js::NativeSelectedSetup};
+    use vize_shared_lib::{
         Allocator,
         config::{VueDialect, VueVersion},
     };
-    use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-    use vize_l1_to_l2::native_file::lower_selected_setup_sfc_native;
-    use vize_l2::{file::DeclarationKind, lang::js::NativeSelectedSetup};
 
     struct Reads<'v, 'o, 'a>(&'v NativeSelectedSetup<'o, 'a>);
     impl<'o, 'a> FileReads<'o, 'a> for Reads<'_, 'o, 'a> {
@@ -171,7 +171,7 @@ mod tests {
         let [record] = file.native_interpolations() else {
             panic!("original");
         };
-        let vize_l2::file::NativeL2IrInterpolationState::Admitted(node) = record.state() else {
+        let vize_ir_l2::file::NativeL2IrInterpolationState::Admitted(node) = record.state() else {
             panic!("attached");
         };
         let resolution = file.expression(node).unwrap();
@@ -222,7 +222,7 @@ mod tests {
         assert!(builder.facts.vue_expressions.get(node).is_some());
         // One genuine row is required at the existing root Leave; a missing table
         // cannot turn the dynamic body into an eligible static fallback.
-        builder.facts.vue_expressions = vize_l0::side_table::SideTable::new();
+        builder.facts.vue_expressions = vize_shared_lib::side_table::SideTable::new();
         builder.leave(original.id().node()).unwrap();
         assert_eq!(
             builder.facts.unsupported.last().unwrap().reason,
@@ -279,7 +279,7 @@ mod tests {
         let [record] = file.native_interpolations() else {
             panic!("original");
         };
-        let vize_l2::file::NativeL2IrInterpolationState::Admitted(node) = record.state() else {
+        let vize_ir_l2::file::NativeL2IrInterpolationState::Admitted(node) = record.state() else {
             panic!("attached");
         };
         let head = file.for_head_for(original).unwrap();

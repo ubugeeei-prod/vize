@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { sourceRevision } from "../differential/build-receipt.ts";
-import { sharedOracleAuthority } from "../../tools/support/compat/github/source-cli-identity.ts";
+import { sharedOracleAuthority } from "../../.x/support/compat/github/source-cli-identity.ts";
 import { repoRoot } from "./realworld-patch.ts";
 
 export type CompilerOutput = {

@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import {
   assertInstalledMapperContract,
   runInstalledContentMapperChecks,
-} from "../../tools/support/compat/npm/smoke-release-runtime.ts";
+} from "../../.x/support/compat/npm/smoke-release-runtime.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -68,7 +68,7 @@ test("installed Content Mapper contract accepts the production package shape", (
 
 test("stable Node release smoke pins the production Content Mapper contract", () => {
   const smoke = fs.readFileSync(
-    path.join(root, "tools/support/release/smoke_release_install/runtime.ts"),
+    path.join(root, ".x/support/release/smoke_release_install/runtime.ts"),
     "utf8",
   );
   for (const field of ["dynamicConfig", "exec", "compilerOptions"])

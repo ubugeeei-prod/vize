@@ -6,8 +6,8 @@
     "noEmit": true,
     "skipLibCheck": true,
     "types": ["node"],
-    "typeRoots": ["../../../../npm/ui/node_modules/@types"],
-    "paths": { "typescript": ["../../../../npm/ui/node_modules/typescript/lib/typescript.d.ts"] }
+    "typeRoots": ["../../../../ui/ui/node_modules/@types"],
+    "paths": { "typescript": ["../../../../ui/ui/node_modules/typescript/lib/typescript.d.ts"] }
   },
   "files": ["checker.ts"]
 }

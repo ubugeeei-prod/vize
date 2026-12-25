@@ -10,7 +10,7 @@ impl DependencyGraph {
     /// Stable-partition just this boundary so one finalization has the same
     /// incoming vectors as repeated finalization, without resolving again.
     pub(crate) fn finalize_importer_order(&mut self) {
-        let profiler = vize_l0::profiler::global_profiler();
+        let profiler = vize_shared_lib::profiler::global_profiler();
         let _phase = profiler.global_span("croquis_cf.dependencies.order_incoming");
         let mut components = SmallVec::<[_; 8]>::new();
         let mut partitioned = 0;

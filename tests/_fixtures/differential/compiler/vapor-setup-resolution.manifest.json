@@ -29,6 +29,6 @@
       "sha256": "55108f5a25bc61b300e33e8503326b85b1f93703220efea63a2f3939340bf0ff"
     }
   ],
-  "runtime": "crates/vize_atelier_sfc/tests/vapor_setup_resolution.rs",
+  "runtime": "compiler/sfc/tests/vapor_setup_resolution.rs",
   "boundary": "Filename recursion/import precedence and setup directive resolution; native custom-directive admission and whole native SFC remain separate."
 }

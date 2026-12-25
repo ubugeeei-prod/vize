@@ -95,7 +95,7 @@ fn install_shared_helper_package(project: &Path) {
     // declarations all match its helper ABI (#11874); any other SDK silently
     // keeps the inline helpers. Install the subpath exactly as published.
     let published: serde_json::Value =
-        serde_json::from_str(include_str!("../../../../npm/cli/package.json")).unwrap();
+        serde_json::from_str(include_str!("../../../npm/vize/package.json")).unwrap();
     manifest["exports"] = json!({
         "./content-mapper-helpers": published["exports"]["./content-mapper-helpers"].clone(),
     });
@@ -105,19 +105,19 @@ fn install_shared_helper_package(project: &Path) {
     for (name, contents) in [
         (
             "content-mapper-helpers.d.ts",
-            include_str!("../../../../npm/cli/content-mapper-helpers.d.ts"),
+            include_str!("../../../npm/vize/content-mapper-helpers.d.ts"),
         ),
         (
             "content-mapper-helpers.d.mts",
-            include_str!("../../../../npm/cli/content-mapper-helpers.d.mts"),
+            include_str!("../../../npm/vize/content-mapper-helpers.d.mts"),
         ),
         (
             "content-mapper-helpers.d.cts",
-            include_str!("../../../../npm/cli/content-mapper-helpers.d.cts"),
+            include_str!("../../../npm/vize/content-mapper-helpers.d.cts"),
         ),
         (
             "generated/content-mapper-types.d.ts",
-            include_str!("../../../../npm/cli/generated/content-mapper-types.d.ts"),
+            include_str!("../../../npm/vize/generated/content-mapper-types.d.ts"),
         ),
     ] {
         let path = package_root.join(name);

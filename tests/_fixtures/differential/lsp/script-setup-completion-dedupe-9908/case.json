@@ -3,7 +3,7 @@
   "id": "lsp/regression/script-setup-completion-dedupe-9908",
   "provenance": {
     "fixCommit": "80ebffecc09368ca5a6f139f0c086e39f073b328",
-    "witnessPath": "crates/vize/tests/lsp_script_setup_completion_dedup_cli.rs",
+    "witnessPath": "cli/vize/tests/lsp_script_setup_completion_dedup_cli.rs",
     "witnessTest": "native_script_setup_completion_merges_checker_builtins_and_globals_by_label",
     "inputOrigin": "exact minimal reproduction from issue 9908",
     "contractOrigin": "the dedicated stdio regression validates complete native completion labels and metadata; this differential row pins and admits the exact authored SFC bytes"

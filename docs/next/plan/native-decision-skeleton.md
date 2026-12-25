@@ -6,14 +6,14 @@ before feature implementation, with ownership rearchitecture taking priority.
 That skeleton now has a [bounded native producer](../decisions/2026-10-01-l3-native-artifact-decisions.md)
 over the sealed canonical L2 artifact; it does not finish #6839.
 
-| Responsibility                                           | Native owner                                   | State                                                |
-| -------------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------- |
-| Semantic tree and binding scopes                         | `vize_l2::artifact::Artifact`                  | Sealed native owner; product integration unfinished  |
-| Static, dynamic-binding, placement and control decisions | `vize_l3::decision`                            | Conservative facts; placement always Inline          |
-| Per-target eligibility criteria                          | `vize_l3::decision::policy::{dom, ssr, vapor}` | Cloak/event filtering only; full criteria unfinished |
-| Borrowed L2 to shared L3 decisions                       | `vize_l3::decision::build_decisions`           | Owner-bound result; conversion edge re-exports       |
-| Flat reactive program                                    | `vize_l3::L3Ir`                                | Existing artifact; demand-only split unfinished      |
-| Decision encoding, helper numbering and emission         | Future `vize_l4`                               | Separate #6840 ownership work; not implemented here  |
+| Responsibility                                           | Native owner                                      | State                                                |
+| -------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------- |
+| Semantic tree and binding scopes                         | `vize_ir_l2::artifact::Artifact`                  | Sealed native owner; product integration unfinished  |
+| Static, dynamic-binding, placement and control decisions | `vize_ir_l3::decision`                            | Conservative facts; placement always Inline          |
+| Per-target eligibility criteria                          | `vize_ir_l3::decision::policy::{dom, ssr, vapor}` | Cloak/event filtering only; full criteria unfinished |
+| Borrowed L2 to shared L3 decisions                       | `vize_ir_l3::decision::build_decisions`           | Owner-bound result; conversion edge re-exports       |
+| Flat reactive program                                    | `vize_ir_l3::L3Ir`                                | Existing artifact; demand-only split unfinished      |
+| Decision encoding, helper numbering and emission         | Future `vize_compiler_emitter`                    | Separate #6840 ownership work; not implemented here  |
 
 `NativeAnalysis` retains the actual immutable L2 artifact borrow and exposes
 its selected policy and complete `DecisionTables` read-only. It has no public

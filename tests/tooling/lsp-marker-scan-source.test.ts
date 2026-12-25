@@ -5,7 +5,7 @@ import {
   recordLspMarkerProductionDiff,
   selectLspMarkerSources,
   verifyLspMarkerProductionReceipt,
-} from "../../tools/support/compat/davinci/lsp-marker-scan-source.ts";
+} from "../../.x/support/compat/next/lsp-marker-scan-source.ts";
 
 const oldBase = "a".repeat(40);
 const actualBase = "b".repeat(40);
@@ -75,7 +75,7 @@ test("production receipts bind the selected sources and exact marker paths", () 
   ]);
   assert.equal(changed.productionChanged, true);
   assert.deepEqual(changed.productionFiles, [
-    "crates/vize_maestro/src/server/state/project_contexts/root_discovery/linux.rs",
+    "language_tools/server/src/server/state/project_contexts/root_discovery/linux.rs",
   ]);
   assert.equal(verifyLspMarkerProductionReceipt(changed, actualBase, merge), changed);
   const unchanged = recordLspMarkerProductionDiff(selected, []);

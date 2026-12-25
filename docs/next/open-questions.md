@@ -8,8 +8,8 @@
 ## Decided (stubs)
 
 - **Naming** → charter #11. Stage aliases are the primary implementation names
-  (`vize_l1`, `vize_l2`, `vize_l3`, `vize_l1_to_l2`). L1 has already been
-  mechanically renamed from Sinopia; L3 now uses the physical `vize_l3`
+  (`vize_ir_l1`, `vize_ir_l2`, `vize_ir_l3`, `vize_ir_l1_to_l2`). L1 has already been
+  mechanically renamed from Sinopia; L3 now uses the physical `vize_ir_l3`
   package id. Remaining type and serialized codenames are tracked in #6832;
   product art names remain outside the level rename scope.
 - **L3 scope** → charter #9. DOM + Vapor through L3; SSR thin L2→L4 path
@@ -46,7 +46,7 @@ earn corpus trust gets its fact group demand-gated to zero cost rather than
 deleted, per charter #5.
 
 **Re-measured at the phase-4 re-cut (2026-09-21):** provide/inject and race
-analysis are now read by `vize_croquis_cf`'s cross-file rules, which `vize lint`
+analysis are now read by `vize_semantic_project`'s cross-file rules, which `vize lint`
 and Doctor enable; `EffectGraph` feeds Doctor and the croquis_cf complexity
 report. The zero-consumer products are now `Croquis.hoists`, `Croquis.symbols`,
 `Croquis.used_directives` and the `reactivity_overlay` family
@@ -78,7 +78,7 @@ amends this in its first installment, after which this entry becomes a stub.
 Which metric family for template CFGs — cyclomatic, cognitive, or both — and
 how cross-file attribution works (does a complex child component tax its
 parents, or only its own score?), plus thresholds and rule presentation. The
-existing scorer (`vize_croquis_cf/src/rules/complexity.rs`) counts `v-if`s,
+existing scorer (`vize_semantic_project/src/rules/complexity.rs`) counts `v-if`s,
 `v-for`s, components and logical operators scanned from expression text; it has
 no CFG and sums a whole project.
 
@@ -142,7 +142,7 @@ compatibility stays a non-goal.
 population pass in the fact demand graph that declares its ambient inputs and
 exclusively owns its output groups. **Settled and landed** by
 [P4-10a](./plan/phase-4-tasks-last.md#p4-10a--provider-contract-and-vue-router-provider):
-the contract as built — `vize_croquis_cf::providers`, the const single-writer
+the contract as built — `vize_semantic_project::providers`, the const single-writer
 registry and the in-tree Vue Router provider — is recorded in the
 [P4-10a record](./plan/phase-4-records/p4-10a.md).
 
@@ -175,7 +175,7 @@ settles.
 - **#11 Naming:**
   - The stages are renamed to levels L0–L4, and crates carry level names
     only.
-  - `vize_davinci` is deleted and its contents move into `vize_l0`.
+  - `vize_davinci` is deleted and its contents move into `vize_shared_lib`.
   - Codenames (including Folio) become doc-only aliases.
   - Croquis keeps its name as a legacy product crate, not as the name of the
     semantic engine.

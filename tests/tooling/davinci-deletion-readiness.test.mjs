@@ -16,9 +16,7 @@ const registrySha = "d".repeat(64);
 const receiptSha = "b".repeat(64);
 const projects = Array.from({ length: 150 }, (_, index) => `project-${index}`);
 const checkedInPolicy = JSON.parse(
-  fs.readFileSync(
-    new URL("../../docs/davinci/plan/deletion-readiness-policy.json", import.meta.url),
-  ),
+  fs.readFileSync(new URL("../../docs/next/plan/deletion-readiness-policy.json", import.meta.url)),
 );
 const checkedInRegistry = JSON.parse(
   fs.readFileSync(new URL("../_fixtures/vue-ecosystem-fixtures.json", import.meta.url)),

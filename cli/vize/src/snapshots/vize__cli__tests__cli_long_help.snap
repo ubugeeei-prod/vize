@@ -1,5 +1,5 @@
 ---
-source: crates/vize/src/cli.rs
+source: cli/vize/src/cli.rs
 assertion_line: 146
 expression: normalize_help(help)
 ---

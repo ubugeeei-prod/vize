@@ -3,13 +3,10 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 
-import {
-  gateViolations,
-  renderSummary,
-} from "../../tools/support/compat/davinci/lib/croquis-render.ts";
-import { renderCroquisArtifacts } from "../../tools/support/compat/davinci/lib/croquis-shards.ts";
-import type { Analysis, SiteRow } from "../../tools/support/compat/davinci/lib/croquis-analysis.ts";
-import type { Products } from "../../tools/support/compat/davinci/lib/croquis-products.ts";
+import { gateViolations, renderSummary } from "../../.x/support/compat/next/lib/croquis-render.ts";
+import { renderCroquisArtifacts } from "../../.x/support/compat/next/lib/croquis-shards.ts";
+import type { Analysis, SiteRow } from "../../.x/support/compat/next/lib/croquis-analysis.ts";
+import type { Products } from "../../.x/support/compat/next/lib/croquis-products.ts";
 
 const products: Products = {
   typeProducts: new Map([["Span", { name: "Span", module: "scope" }]]),
@@ -19,10 +16,10 @@ const products: Products = {
 
 function analysis(grep: number, resolved = 0, nonProduct = 0): Analysis {
   const row = (product: string, sites: number): SiteRow => ({
-    crate: "vize_l2",
+    crate: "vize_ir_l2",
     product,
     sites,
-    files: new Set(["davinci/vize_l2/src/file.rs"]),
+    files: new Set(["next/l2/src/file.rs"]),
   });
   return {
     crates: [],
@@ -40,14 +37,14 @@ void test("unrelated native grep additions retain exact committed consumption an
     renderCroquisArtifacts(products, after),
     renderCroquisArtifacts(products, before),
   );
-  assert.match(renderSummary(products, before), /`vize_l2` \(1\/2\)/u);
-  assert.match(renderSummary(products, after), /`vize_l2` \(1\/3\)/u);
+  assert.match(renderSummary(products, before), /`vize_ir_l2` \(1\/2\)/u);
+  assert.match(renderSummary(products, after), /`vize_ir_l2` \(1\/3\)/u);
 });
 
 void test("grep-only native crates remain visible without generating a conflicting committed count", () => {
   const result = analysis(4);
   assert.equal(renderCroquisArtifacts(products, result).length, 1);
-  assert.match(renderSummary(products, result), /`vize_l2` \(0\/4\)/u);
+  assert.match(renderSummary(products, result), /`vize_ir_l2` \(0\/4\)/u);
   const ungated: Products = {
     ...products,
     typeProducts: new Map([["UngatedNewProduct", { name: "UngatedNewProduct", module: "scope" }]]),
@@ -66,12 +63,12 @@ void test("resolved consumption and non-product changes still change byte-compar
 
 void test("the actual check producer prints source-qualified per-crate diagnostics", () => {
   const generator = fileURLToPath(
-    new URL("../../tools/support/compat/davinci/croquis-consumers.ts", import.meta.url),
+    new URL("../../.x/support/compat/next/croquis-consumers.ts", import.meta.url),
   );
   const result = spawnSync(process.execPath, [generator, "--check"], { encoding: "utf8" });
   assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
   assert.match(result.stdout, /^Analyzed working tree at HEAD `[0-9a-f]{40}`\./u);
   assert.match(result.stdout, /## Cross-check: symbol-resolved vs naive grep/u);
-  assert.match(result.stdout, /`vize_l2` \(\d+\/\d+\)/u);
+  assert.match(result.stdout, /`vize_ir_l2` \(\d+\/\d+\)/u);
   assert.match(result.stdout, /croquis consumption matrix is up to date/u);
 });

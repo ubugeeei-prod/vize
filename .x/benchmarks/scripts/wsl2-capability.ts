@@ -31,19 +31,19 @@ import {
 } from "./wsl2-capability-contract.ts";
 
 const sourceFiles = [
-  "tools/benchmarks/scripts/wsl2-capability.ts",
-  "tools/benchmarks/scripts/wsl2-capability-contract.ts",
-  "tools/ci/workflows/04-typecheck-wsl2/workflow.pkl",
+  ".x/benchmarks/scripts/wsl2-capability.ts",
+  ".x/benchmarks/scripts/wsl2-capability-contract.ts",
+  ".x/ci/workflows/04-typecheck-wsl2/workflow.pkl",
   ".github/workflows/04-typecheck-wsl2.yml",
-  "tools/ci/workflows/04-typecheck-wsl2/scripts/initialize-capability.ps1",
-  "tools/ci/workflows/04-typecheck-wsl2/scripts/initialize-capability.ps1.pkl",
-  "tools/ci/workflows/04-typecheck-wsl2/scripts/probe-capability.ps1",
-  "tools/ci/workflows/04-typecheck-wsl2/scripts/probe-capability.ps1.pkl",
-  "tools/ci/workflows/04-typecheck-wsl2/jobs/capability.pkl",
-  "tools/ci/workflows/04-typecheck-wsl2/scripts/install-node-24-in-wsl2.sh",
-  "tools/ci/workflows/04-typecheck-wsl2/scripts/install-node-24-in-wsl2.sh.pkl",
-  "tools/benchmarks/typecheck-hosts/package.json",
-  "tools/benchmarks/typecheck-hosts/package-lock.json",
+  ".x/ci/workflows/04-typecheck-wsl2/scripts/initialize-capability.ps1",
+  ".x/ci/workflows/04-typecheck-wsl2/scripts/initialize-capability.ps1.pkl",
+  ".x/ci/workflows/04-typecheck-wsl2/scripts/probe-capability.ps1",
+  ".x/ci/workflows/04-typecheck-wsl2/scripts/probe-capability.ps1.pkl",
+  ".x/ci/workflows/04-typecheck-wsl2/jobs/capability.pkl",
+  ".x/ci/workflows/04-typecheck-wsl2/scripts/install-node-24-in-wsl2.sh",
+  ".x/ci/workflows/04-typecheck-wsl2/scripts/install-node-24-in-wsl2.sh.pkl",
+  ".x/benchmarks/typecheck-hosts/package.json",
+  ".x/benchmarks/typecheck-hosts/package-lock.json",
 ];
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const sha = (bytes: string | Uint8Array) => createHash("sha256").update(bytes).digest("hex");

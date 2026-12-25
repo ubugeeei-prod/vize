@@ -10,7 +10,7 @@ title: Reliures WASM
 
 `@vizejs/wasm` fournit des liaisons WebAssembly pour exécuter directement le compilateur Vue dans le navigateur. Cela permet la compilation, le linting et la mise en forme SFC en temps réel sans serveur — idéal pour les terrains de jeux, la documentation et les outils éducatifs.
 
-Les liaisons WASM sont compilées à partir de la même base de code Rust que les liaisons CLI et NAPI (`vize_vitrine`), garantissant une sortie de compilation identique sur toutes les plateformes.
+Les liaisons WASM sont compilées à partir de la même base de code Rust que les liaisons CLI et NAPI (`vize_ffi`), garantissant une sortie de compilation identique sur toutes les plateformes.
 
 ## Installation
 
@@ -163,15 +163,16 @@ Utilisez des liaisons WASM pour une compilation légère dans des environnements
 cargo install wasm-bindgen-cli
 
 # Build WASM
-cargo build --release -p vize_vitrine \
+cargo build --release -p vize_ffi \
   --no-default-features \
   --features wasm \
   --target wasm32-unknown-unknown
 
 # Generate JS bindings
 wasm-bindgen \
-  target/wasm32-unknown-unknown/release/vize_vitrine.wasm \
-  --out-dir npm/wasm \
+  target/wasm32-unknown-unknown/release/vize_ffi.wasm \
+  --out-dir ffi/wasm \
+  --out-name vize_vitrine \
   --target web
 ```
 

@@ -16,7 +16,7 @@ function version(): string {
 async function run(context: DriverContext): Promise<void> {
   const scenarioFile = path.join(context.scratch, "scenario.resolved.json");
   fs.writeFileSync(scenarioFile, JSON.stringify(context.scenario));
-  const plugin = path.join(repoRoot, "editors", "nvim");
+  const plugin = path.join(repoRoot, "language_tools", "editors", "nvim");
   const driver = path.join(suiteRoot, "drivers", "neovim.lua");
   const child = spawn(
     nvim,

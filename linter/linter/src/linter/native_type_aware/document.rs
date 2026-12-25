@@ -3,17 +3,17 @@
 //! The text is the L4 emission document Canon returns. Markers are inserted
 //! at the setup close that document writes, `// Invoke setup to verify types`.
 
-use vize_atelier_sfc::SfcDescriptor;
-use vize_atelier_sfc::croquis::{
+use vize_ast::RootNode;
+use vize_semantic::drawer::LintTemplate;
+use vize_compiler_sfc::SfcDescriptor;
+use vize_compiler_sfc::croquis::{
     SfcCroquisOptions, analyze_sfc_descriptor_with_lint_template_context,
 };
-use vize_canon::virtual_ts::{
+use vize_shared_lib::String;
+use vize_typechecker::virtual_ts::{
     ProjectionMapping, VirtualTsOptions, VirtualTsOutput, generate_virtual_ts_with_offsets,
     generate_virtual_ts_with_offsets_options_api, generate_virtual_ts_with_split_offsets,
 };
-use vize_croquis::drawer::LintTemplate;
-use vize_l0::String;
-use vize_relief::RootNode;
 
 pub(super) struct TypeAwareDocument {
     pub content: String,
@@ -91,10 +91,10 @@ fn project<'a>(
     options.analyzer_options.collect_template_expressions = true;
     let use_options_api = descriptor.script_setup.is_none() && descriptor.script.is_some();
     let allocator = oxc_allocator::Allocator::default();
-    let scripts = vize_atelier_sfc::croquis::SfcScriptParses::new(
+    let scripts = vize_compiler_sfc::croquis::SfcScriptParses::new(
         &allocator,
         descriptor,
-        vize_atelier_sfc::croquis::SfcScriptParses::compile_language,
+        vize_compiler_sfc::croquis::SfcScriptParses::compile_language,
         None,
     );
     let analysis = analyze_sfc_descriptor_with_lint_template_context(
@@ -170,7 +170,7 @@ fn project<'a>(
     reason = "virtual document generation inputs"
 )]
 fn generate_document(
-    croquis: &vize_croquis::Croquis,
+    croquis: &vize_semantic::Croquis,
     script_text: &str,
     template: Option<&RootNode<'_>>,
     script_origin: u32,
@@ -246,10 +246,10 @@ mod tests {
     fn canon_document_closes_setup_where_markers_insert() {
         let source = "<script setup lang=\"ts\">\nconst message = 'Hello'\n</script>\n<template><p>{{ message }}</p></template>\n";
         let descriptor =
-            vize_atelier_sfc::parse_sfc(source, vize_atelier_sfc::SfcParseOptions::default())
+            vize_compiler_sfc::parse_sfc(source, vize_compiler_sfc::SfcParseOptions::default())
                 .expect("sfc");
         let template = descriptor.template.as_ref().expect("template");
-        let allocator = vize_l0::Allocator::new();
+        let allocator = vize_shared_lib::Allocator::new();
         let l2 = crate::markup::LintInput::lower(&allocator, template.content.as_ref());
         let script = descriptor.script_setup.as_ref().expect("script");
         let document = project_type_aware(
@@ -269,10 +269,10 @@ mod tests {
     fn member_expression_maps_into_the_checker_document() {
         let source = "<script setup lang=\"ts\">\nconst payload: any = { title: \"Untyped\" };\n</script>\n\n<template>\n  <p>{{ payload.title }}</p>\n</template>\n";
         let descriptor =
-            vize_atelier_sfc::parse_sfc(source, vize_atelier_sfc::SfcParseOptions::default())
+            vize_compiler_sfc::parse_sfc(source, vize_compiler_sfc::SfcParseOptions::default())
                 .expect("sfc");
         let template = descriptor.template.as_ref().expect("template");
-        let allocator = vize_l0::Allocator::new();
+        let allocator = vize_shared_lib::Allocator::new();
         let l2 = crate::markup::LintInput::lower(&allocator, template.content.as_ref());
         let script = descriptor.script_setup.as_ref().expect("script");
         let document = project_type_aware(
@@ -297,7 +297,7 @@ mod tests {
     fn an_unresolved_ref_is_not_forced_through_the_boolean_key() {
         let source = "<script setup lang=\"ts\">\nimport type { Ref } from 'vue'\nconst props = defineProps<{ count: Ref<number> }>()\n</script>\n";
         let descriptor =
-            vize_atelier_sfc::parse_sfc(source, vize_atelier_sfc::SfcParseOptions::default())
+            vize_compiler_sfc::parse_sfc(source, vize_compiler_sfc::SfcParseOptions::default())
                 .expect("sfc");
         let script = descriptor.script_setup.as_ref().expect("script");
         let document = project_type_aware(
@@ -324,10 +324,10 @@ mod tests {
     fn sibling_script_type_export_is_in_the_checker_document() {
         let source = "<script lang=\"ts\">\nexport type Item = { name: string }\n</script>\n<script setup lang=\"ts\">\ndefineProps<{ item: Item }>()\n</script>\n<template>{{ item.name }}</template>\n";
         let descriptor =
-            vize_atelier_sfc::parse_sfc(source, vize_atelier_sfc::SfcParseOptions::default())
+            vize_compiler_sfc::parse_sfc(source, vize_compiler_sfc::SfcParseOptions::default())
                 .expect("sfc");
         let template = descriptor.template.as_ref().expect("template");
-        let allocator = vize_l0::Allocator::new();
+        let allocator = vize_shared_lib::Allocator::new();
         let l2 = crate::markup::LintInput::lower(&allocator, template.content.as_ref());
         let script = descriptor.script_setup.as_ref().expect("script setup");
         let document = project_type_aware(

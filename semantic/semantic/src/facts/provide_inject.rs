@@ -3,11 +3,11 @@
 //! Provides, injects, and composable calls in tracker order. Cross-file
 //! pairing reads this table; it does not walk `Croquis.provide_inject`.
 
-use vize_l0::analysis::{
+use vize_shared_lib::analysis::{
     Analysis, AnalysisConsumer, AnalysisProducer, AnalysisTable, AnalysisTableBuilder,
     AnalysisView, Demand, ids,
 };
-use vize_l0::pass::AnalysisId;
+use vize_shared_lib::pass::AnalysisId;
 
 use crate::Croquis;
 use crate::provide::{ComposableCall, InjectEntry, ProvideEntry};

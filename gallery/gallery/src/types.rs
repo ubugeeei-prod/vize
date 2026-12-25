@@ -1,4 +1,4 @@
-//! Type definitions for vize_musea.
+//! Type definitions for vize_gallery.
 //!
 //! This module contains the core data structures for representing
 //! Art files (*.art.vue) and their components.
@@ -6,7 +6,7 @@
 //! All types are designed for zero-copy parsing with arena allocation.
 
 use serde::{Deserialize, Serialize};
-use vize_l0::{Allocator, FxHashMap, String, ToCompactString, Vec as ArenaVec};
+use vize_shared_lib::{Allocator, FxHashMap, String, ToCompactString, Vec as ArenaVec};
 
 /// Parsed Art file descriptor.
 ///

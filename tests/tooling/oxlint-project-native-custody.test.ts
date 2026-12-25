@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { toolingProgram } from "./support/program-path.ts";
 
 const hook = fileURLToPath(
-  new URL("../../npm/linter/oxlint/scripts/project-native-custody.cjs", import.meta.url),
+  new URL("../../linter/adapters/oxlint/scripts/project-native-custody.cjs", import.meta.url),
 );
 const hash = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 const program = toolingProgram("native/observe-oxlint-addon.cjs");

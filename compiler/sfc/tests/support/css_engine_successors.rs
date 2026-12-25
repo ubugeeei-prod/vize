@@ -2,8 +2,8 @@
 
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use vize_atelier_sfc::{CssCompileOptions, compile_css, parse_css_ast, print_css_ast};
-use vize_l0::{String, cstr};
+use vize_compiler_sfc::{CssCompileOptions, compile_css, parse_css_ast, print_css_ast};
+use vize_shared_lib::{String, cstr};
 
 const AUTHORITY: &str = include_str!(
     "../../../../tests/_fixtures/differential/css-engine-vendor-exit/finite-successors.json"

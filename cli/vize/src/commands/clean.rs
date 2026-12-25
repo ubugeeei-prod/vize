@@ -251,12 +251,12 @@ fn node_modules_vize_artifact_paths(root: &Path) -> Vec<PathBuf> {
 
 fn current_canon_artifact_paths(root: &Path) -> Vec<PathBuf> {
     let mut paths = vec![
-        vize_canon::project_virtual_root(root),
-        vize_canon::persistent_batch_storage_root(root),
+        vize_typechecker::project_virtual_root(root),
+        vize_typechecker::persistent_batch_storage_root(root),
     ];
-    paths.push(vize_canon::project_virtual_access_path(root));
-    paths.extend(vize_canon::project_virtual_lock_paths(root));
-    for legacy in vize_canon::legacy_project_virtual_roots(root) {
+    paths.push(vize_typechecker::project_virtual_access_path(root));
+    paths.extend(vize_typechecker::project_virtual_lock_paths(root));
+    for legacy in vize_typechecker::legacy_project_virtual_roots(root) {
         paths.push(legacy.clone());
         paths.push(legacy.with_extension("lock"));
         paths.push(legacy.with_extension("materialize.lock"));
@@ -287,7 +287,7 @@ fn remove_empty_artifact_roots(root: &Path, scope: CleanScope) {
         // project's create_dir_all or lock-file creation. Only remove the
         // current namespace above; retain its shared ancestors. Legacy roots
         // belong to this project/worktree and are no longer materialized.
-        for virtual_root in vize_canon::legacy_project_virtual_roots(root) {
+        for virtual_root in vize_typechecker::legacy_project_virtual_roots(root) {
             let Some(projects_dir) = virtual_root.parent() else {
                 continue;
             };

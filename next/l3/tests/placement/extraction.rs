@@ -6,17 +6,19 @@
 //! (5 edges), and update path 1 + 1 + 1 + (1 + 2 re-rendered) + 1 = 7.
 
 use super::fixture::{Build, JS, LIT, fixture};
-use vize_l0::dump::remarks::RemarkLog;
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::pass::{Fusability, NoObserver, PassKind, Preserved, RemarkCollector, RemarkCounter};
-use vize_l0::{Allocator, Span};
-use vize_l3::extract::{
+use vize_ir_l3::extract::{
     Decision, DecisionKind, Delta, EXTRACT, Extraction, Metric, Metrics, OptTier, Reason, extract,
 };
-use vize_l3::op::{OpId, OpKind};
-use vize_l3::optimize::{OPTIMIZE, optimize};
-use vize_l3::placement::{ANNOTATE, Placement, annotate};
-use vize_l3::verify::verify;
+use vize_ir_l3::op::{OpId, OpKind};
+use vize_ir_l3::optimize::{OPTIMIZE, optimize};
+use vize_ir_l3::placement::{ANNOTATE, Placement, annotate};
+use vize_ir_l3::verify::verify;
+use vize_shared_lib::dump::remarks::RemarkLog;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::pass::{
+    Fusability, NoObserver, PassKind, Preserved, RemarkCollector, RemarkCounter,
+};
+use vize_shared_lib::{Allocator, Span};
 
 const CANONICAL: Metrics = Metrics {
     emitted_size: 192,
@@ -262,12 +264,12 @@ fn both_passes_are_optional_graph_preserving_barriers_of_one_l3_pipeline() {
 #[cfg(feature = "streamed-pass-groups")]
 #[test]
 fn grouped_real_optimizer_preserves_every_placement_decision_and_remark() {
-    use vize_l0::pass::run_grouped_pipeline;
-    use vize_l3::{
+    use vize_ir_l3::{
         extract::EXTRACT,
         optimize::OPTIMIZE,
         placement::{ANNOTATE, annotate},
     };
+    use vize_shared_lib::pass::run_grouped_pipeline;
     for tier in [OptTier::O0, OptTier::O1, OptTier::O2, OptTier::O3] {
         let arena = Allocator::default();
         let mut baseline = fixture(&arena, (LIT, "hi"));

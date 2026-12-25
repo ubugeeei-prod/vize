@@ -22,7 +22,7 @@ mod tests;
 
 use core::fmt;
 use serde_json::{Map, Value};
-use vize_l0::analysis::AnalysisManager;
+use vize_shared_lib::analysis::AnalysisManager;
 
 use super::batch::{BuiltBatch, PluginSpec, build_batch};
 use super::document::PluginDocument;

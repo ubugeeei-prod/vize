@@ -2,7 +2,7 @@
 //! The entire former panic-only example remains frozen in the vendor-exit fixture.
 
 use serde_json::{Value, json};
-use vize_atelier_sfc::{CssCompileOptions, compile_css, parse_css_ast, print_css_ast};
+use vize_compiler_sfc::{CssCompileOptions, compile_css, parse_css_ast, print_css_ast};
 
 const _: () = assert!(
     cfg!(panic = "unwind"),

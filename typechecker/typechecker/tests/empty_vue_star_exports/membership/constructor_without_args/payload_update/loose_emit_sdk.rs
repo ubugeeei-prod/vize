@@ -30,9 +30,7 @@ fn load_uncached() -> Value {
     assert_eq!(record["files"].as_array().unwrap().len(), 6);
     assert_eq!(record["newAssets"].as_array().unwrap().len(), 1);
     for asset in record["newAssets"].as_array().unwrap() {
-        let current =
-            fs::read_to_string(support::source(asset["path"].as_str().unwrap()))
-                .unwrap();
+        let current = fs::read_to_string(support::source(asset["path"].as_str().unwrap())).unwrap();
         let current =
             super::emit_member_infer::source_before(asset["path"].as_str().unwrap(), current);
         let previous =
@@ -116,7 +114,7 @@ mod tests {
                     .is_err()
             );
         }
-        let physical = vize_canon::virtual_ts::SHARED_PREAMBLE_DTS;
+        let physical = vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS;
         let current = super::super::integrated_source::preamble_before_input_and_overload(physical);
         let previous = preamble_before(&current);
         authenticate(&previous, &record["preamble"]["before"]);

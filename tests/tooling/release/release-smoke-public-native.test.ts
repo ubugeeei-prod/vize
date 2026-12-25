@@ -7,7 +7,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { toolingProgram } from "../support/program-path.ts";
-import { runCommand } from "../../../tools/support/release/smoke_release_install/process.ts";
+import { runCommand } from "../../../.x/support/release/smoke_release_install/process.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 // Immutable public product fixture, independent of the next workspace version.
@@ -106,7 +106,7 @@ test(
         packages.push(directory);
       }
       assert.equal(sourceImages.length, 1, "one actual platform native image required");
-      const entry = path.join(root, "tools/commands/release/npm/smoke-release-install.ts");
+      const entry = path.join(root, ".x/commands/release/npm/smoke-release-install.ts");
       const result = spawnSync(
         process.execPath,
         [entry, "--runtime-checks", "--keep-temp", ...packages],

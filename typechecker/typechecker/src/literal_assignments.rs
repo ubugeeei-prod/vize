@@ -1,8 +1,8 @@
 //! Per-binding type products from verified original TS initializer judgments.
 use crate::{SfcTypeDiagnostic, SfcTypeSeverity};
 use oxc_ast::ast::VariableDeclarationKind;
-use vize_l0::{Span, cstr};
-use vize_l2::query::script::assignments::{Assignment, CheckedAssignments, Primitive, Verdict};
+use vize_ir_l2::query::script::assignments::{Assignment, CheckedAssignments, Primitive, Verdict};
+use vize_shared_lib::{Span, cstr};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BindingType {

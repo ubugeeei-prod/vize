@@ -1,8 +1,8 @@
 //! The original group tag and attachments on the selected string-plan path.
 
 use vize_atelier_core::codegen::document::EmitDocument;
-use vize_l2::op::{self as l2, DynamicName};
-use vize_l4::targets::dom::artifact::{TransformContent, decode_template_entities};
+use vize_compiler_emitter::targets::dom::artifact::{TransformContent, decode_template_entities};
+use vize_ir_l2::op::{self as l2, DynamicName};
 
 use super::attrs::Attached;
 use super::spans::attribute_value_start;
@@ -10,7 +10,7 @@ use super::{Emitter, Flags, Result};
 use crate::l4::string_plan::SsrSegmentSource as Source;
 
 enum Tag {
-    Static(vize_l0::String, u32),
+    Static(vize_shared_lib::String, u32),
     Dynamic(EmitDocument),
 }
 
@@ -118,9 +118,9 @@ mod tests {
     use super::admit_directives;
     use crate::l4::AdmissionFailure;
     use crate::l4::string_plan::{SsrSegmentSource as Source, lower_l2_to_string_plan};
-    use vize_l0::Allocator;
-    use vize_l2::op as l2;
-    use vize_l2_to_l3::PartitionKind;
+    use vize_ir_l2::op as l2;
+    use vize_ir_l2_to_l3::PartitionKind;
+    use vize_shared_lib::Allocator;
 
     fn error_text(error: AdmissionFailure) -> &'static str {
         match error {
@@ -144,10 +144,10 @@ mod tests {
             ),
         ] {
             let allocator = Allocator::new();
-            let (tree, errors) = vize_l1::markup::parse(&allocator, source);
+            let (tree, errors) = vize_ir_l1::markup::parse(&allocator, source);
             assert_eq!(errors.len(), 0);
-            let lowered = vize_l1_to_l2::lower(&allocator, &tree, &errors);
-            let partitioned = vize_l2_to_l3::lower(&allocator, &lowered.artifact.root);
+            let lowered = vize_ir_l1_to_l2::lower(&allocator, &tree, &errors);
+            let partitioned = vize_ir_l2_to_l3::lower(&allocator, &lowered.artifact.root);
             let planned =
                 lower_l2_to_string_plan(&allocator, &lowered.artifact.root, &partitioned.partition);
             assert_eq!(planned.errors.len(), 0);

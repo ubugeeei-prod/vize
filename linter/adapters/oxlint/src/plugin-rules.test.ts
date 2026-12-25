@@ -10,8 +10,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const packageDir = path.dirname(fileURLToPath(import.meta.url));
 const workspaceRoot = path.resolve(packageDir, "../../../..");
-const pluginEntry = path.join(workspaceRoot, "npm/linter/oxlint/dist/index.mjs");
-const sdk = pathToFileURL(path.join(workspaceRoot, "npm/plugin-sdk/v2.js")).href;
+const pluginEntry = path.join(workspaceRoot, "linter/adapters/oxlint/dist/index.mjs");
+const sdk = pathToFileURL(path.join(workspaceRoot, "linter/plugin-sdk/v2.js")).href;
 // Oxlint reports physical paths (macOS tmpdir is a symlink).
 const fixtureRoot = fs.realpathSync(
   fs.mkdtempSync(path.join(os.tmpdir(), "oxlint-vize-plugin-rules-")),
@@ -238,7 +238,7 @@ function runOxlint(
   const result = spawnSync(
     wrapper ? process.execPath : oxlint,
     [
-      ...(wrapper ? [path.join(workspaceRoot, "npm/linter/oxlint/bin/oxlint-vize")] : []),
+      ...(wrapper ? [path.join(workspaceRoot, "linter/adapters/oxlint/bin/oxlint-vize")] : []),
       "-c",
       ".oxlintrc.json",
       "-f",
@@ -277,7 +277,7 @@ function createReportedFixture(name: string): string {
   fs.writeFileSync(path.join(fixture, ".oxlintrc.json"), JSON.stringify(config));
   fs.mkdirSync(path.join(fixture, "node_modules/@vizejs"), { recursive: true });
   fs.symlinkSync(
-    path.join(workspaceRoot, "npm/plugin-sdk"),
+    path.join(workspaceRoot, "linter/plugin-sdk"),
     path.join(fixture, "node_modules/@vizejs/plugin-sdk"),
     "junction",
   );

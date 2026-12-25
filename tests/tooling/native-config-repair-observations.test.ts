@@ -11,7 +11,7 @@ import { nativeLoaderPath } from "./support/native-config-script.ts";
 import {
   failedConfigModuleRequests,
   importConfigModuleWithDependencies,
-} from "../../crates/vize_carton/src/config/loader/module-runtime.mjs";
+} from "../../shared/carton/src/config/loader/module-runtime.mjs";
 
 const require = createRequire(import.meta.url);
 const vite = dirname(require.resolve("vite/package.json"));

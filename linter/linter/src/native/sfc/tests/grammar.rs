@@ -4,7 +4,7 @@ use crate::{
     HelpLevel, Severity,
     native::{NativeLintRefusal, template::NativeTemplateLintRefusal as Template},
 };
-use vize_l1::markup::TagAnalysisRefusal;
+use vize_ir_l1::markup::TagAnalysisRefusal;
 
 #[test]
 fn exact_and_modified_pre_never_turn_whole_selected_literal_body_into_clean_credit() {

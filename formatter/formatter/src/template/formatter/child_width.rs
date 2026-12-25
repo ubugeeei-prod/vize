@@ -5,7 +5,7 @@ use super::{
 };
 use crate::template::helpers::{is_whitespace, parse_closing_tag};
 use unicode_width::UnicodeWidthStr;
-use vize_l0::string_builder::TextBuf;
+use vize_shared_lib::string_builder::TextBuf;
 
 pub(super) fn hugged_closing_name(
     source: &[u8],

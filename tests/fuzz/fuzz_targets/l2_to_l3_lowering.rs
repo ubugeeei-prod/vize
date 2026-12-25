@@ -9,20 +9,20 @@
 // verify, leave the graph page byte-identical, and round-trip its own page;
 // O3 extraction must do the same and keep the partition export current.
 use libfuzzer_sys::fuzz_target;
-use vize_l0::dump::remarks::RemarkLog;
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::pass::RemarkCollector;
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1::markup::parse;
-use vize_l1_to_l2::lower as lower_l1_to_l2;
-use vize_l2_to_l3::{Lowered, PartitionKind, lower as lower_l2_to_l3};
-use vize_l3::dump::Page as L3Page;
-use vize_l3::extract::OptTier;
-use vize_l3::extract::dump::Page as ExtractionPage;
-use vize_l3::optimize::optimize;
-use vize_l3::placement::annotate;
-use vize_l3::placement::dump::Page as PlacementPage;
-use vize_l3::verify::verify;
+use vize_shared_lib::dump::remarks::RemarkLog;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::pass::RemarkCollector;
+use vize_shared_lib::{Allocator, SourceRoot, Span};
+use vize_ir_l1::markup::parse;
+use vize_ir_l1_to_l2::lower as lower_l1_to_l2;
+use vize_ir_l2_to_l3::{Lowered, PartitionKind, lower as lower_l2_to_l3};
+use vize_ir_l3::dump::Page as L3Page;
+use vize_ir_l3::extract::OptTier;
+use vize_ir_l3::extract::dump::Page as ExtractionPage;
+use vize_ir_l3::optimize::optimize;
+use vize_ir_l3::placement::annotate;
+use vize_ir_l3::placement::dump::Page as PlacementPage;
+use vize_ir_l3::verify::verify;
 
 fuzz_target!(|data: &[u8]| {
     let Ok(source) = std::str::from_utf8(data) else {

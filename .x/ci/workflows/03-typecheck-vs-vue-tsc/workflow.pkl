@@ -8,8 +8,8 @@ on {
   pull_request {
     paths = new Listing {
       ".github/workflows/03-typecheck-vs-vue-tsc.yml"
-      "tools/ci/workflows/03-typecheck-vs-vue-tsc/scripts/**"
-      "tools/benchmarks/scripts/typecheck-vs-vue-tsc*.ts"
+      ".x/ci/workflows/03-typecheck-vs-vue-tsc/scripts/**"
+      ".x/benchmarks/scripts/typecheck-vs-vue-tsc*.ts"
       "tests/tooling/typecheck-vs-vue-tsc*.test.ts"
       "tests/_fixtures/tooling/typecheck-vs-vue-tsc-provider/**"
     }
@@ -59,7 +59,7 @@ jobs {
     `runs-on` = ci.linux
     `timeout-minutes` = 240
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/03-typecheck-vs-vue-tsc/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/03-typecheck-vs-vue-tsc/scripts"
     }
     steps = new Listing {
       new Dynamic {

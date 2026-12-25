@@ -5,7 +5,7 @@ fn whole_unicode_source_keeps_original_slot_frame_callback_ast_and_prepared_map(
     let prefix = "前🍣\n<!--head-->\n";
     let open = "<template>";
     let body = "<p>雪{{ /*keep*/ msg &amp;&amp; 条件 }}</p>";
-    let source = vize_l0::cstr!("{prefix}{open}{body}</TeMpLaTe >後");
+    let source = vize_shared_lib::cstr!("{prefix}{open}{body}</TeMpLaTe >後");
     let arena = Allocator::default();
     let owner = Vue.observe_vue1_descriptor(&arena, &source, options());
     let selected = owner.selected().unwrap();
@@ -147,7 +147,7 @@ fn same_buffer_equal_bytes_and_foreign_arena_cannot_pair_original_children() {
     let detached = String::from(block.source());
     assert_eq!(
         owner.root().unwrap().block(&detached, block.start()),
-        Err(vize_l0::SourceFrameError::BlockNotRootSlice)
+        Err(vize_shared_lib::SourceFrameError::BlockNotRootSlice)
     );
 }
 

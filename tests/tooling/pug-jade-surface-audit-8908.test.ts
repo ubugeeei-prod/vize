@@ -41,7 +41,7 @@ type Audit = {
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const auditPath = "tests/_fixtures/pug-jade-surface-audit-8908/audit.json";
-const decisionPath = "docs/davinci/decisions/2026-10-22-8908-pug-jade-surface-audit.md";
+const decisionPath = "docs/next/decisions/2026-10-22-8908-pug-jade-surface-audit.md";
 
 function read(relative: string): string {
   return fs.readFileSync(path.join(root, relative), "utf8");

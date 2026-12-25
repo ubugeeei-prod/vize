@@ -2,7 +2,7 @@ use super::NoBrowserGlobalsInSsr;
 use crate::Linter;
 use crate::context::{LintContext, SsrMode};
 use crate::rule::{Rule, RuleRegistry};
-use vize_l0::CompactString;
+use vize_shared_lib::CompactString;
 
 fn lint_with_ssr(source: &str) -> Vec<CompactString> {
     let mut registry = RuleRegistry::new();
@@ -10,7 +10,7 @@ fn lint_with_ssr(source: &str) -> Vec<CompactString> {
     let _linter = Linter::with_registry(registry);
 
     // Create allocator and context
-    use vize_l0::Allocator;
+    use vize_shared_lib::Allocator;
     let allocator = Allocator::with_capacity(1024);
     let mut ctx = LintContext::with_locale(
         &allocator,
@@ -20,7 +20,7 @@ fn lint_with_ssr(source: &str) -> Vec<CompactString> {
     );
     ctx.set_ssr_mode(SsrMode::Enabled);
 
-    let parser = vize_armature::Parser::new(&allocator, source);
+    let parser = vize_parser::Parser::new(&allocator, source);
     let (root, _) = parser.parse();
 
     let rules: Vec<Box<dyn Rule>> = vec![Box::new(NoBrowserGlobalsInSsr)];

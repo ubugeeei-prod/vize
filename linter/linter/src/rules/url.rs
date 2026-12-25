@@ -1,4 +1,4 @@
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub(crate) fn normalized_scheme(value: &str) -> Option<(String, &str)> {
     let mut scheme = String::default();

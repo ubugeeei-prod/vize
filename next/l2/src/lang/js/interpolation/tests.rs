@@ -1,11 +1,11 @@
 use super::{NativeInterpolationInput, NativeInterpolationInputError};
-use vize_l0::{
-    Allocator, String,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
+};
+use vize_shared_lib::{
+    Allocator, String,
+    config::{VueDialect, VueVersion},
 };
 
 mod ownership;

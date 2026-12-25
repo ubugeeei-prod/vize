@@ -5,8 +5,8 @@ mod tests;
 use std::path::Path;
 use std::sync::Arc;
 use vize_carton::FxHashSet;
-use vize_croquis::types::ResolvedTypeWorld;
-use vize_croquis::types::world::TypeModuleReference;
+use vize_semantic::types::ResolvedTypeWorld;
+use vize_semantic::types::world::TypeModuleReference;
 
 use super::super::TypeSourceSnapshot;
 use super::path_key;

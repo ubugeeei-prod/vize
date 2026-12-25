@@ -2,16 +2,16 @@
 use davinci_test_support::native_dom_file as support;
 
 use support::{construct, script};
-use vize_l0::Allocator;
-use vize_l2::{
+use vize_compiler_emitter::module::assemble_template;
+use vize_compiler_emitter::runtime::{Runtime, vocabulary};
+use vize_compiler_emitter::targets::dom::{DomErrorKind, emit_file};
+use vize_compiler_emitter::write::{NoLinks, Recorded};
+use vize_ir_l2::{
     file::{Namespace, TemplateScope},
     lang::js::{L2IrProducer, ProgramInput, ProgramScope},
 };
-use vize_l3::decision::{build_dom_file_decisions, dom::DomUnsupported};
-use vize_l4::module::assemble_template;
-use vize_l4::runtime::{Runtime, vocabulary};
-use vize_l4::targets::dom::{DomErrorKind, emit_file};
-use vize_l4::write::{NoLinks, Recorded};
+use vize_ir_l3::decision::{build_dom_file_decisions, dom::DomUnsupported};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn complete_static_and_literal_modules_keep_real_file_owners_and_link_sinks() {

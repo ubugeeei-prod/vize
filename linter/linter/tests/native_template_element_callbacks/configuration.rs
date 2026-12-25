@@ -3,9 +3,8 @@ use std::sync::{
     Arc,
     atomic::{AtomicBool, Ordering},
 };
-use vize_l0::config::VueVersion;
-use vize_l1::markup::ComponentTagAnalysis;
-use vize_patina::{
+use vize_ir_l1::markup::ComponentTagAnalysis;
+use vize_linter::{
     HelpLevel, Linter, Locale, Rule, RuleMeta, RuleRegistry, Severity,
     native::{
         NativeLintRefusal,
@@ -15,6 +14,7 @@ use vize_patina::{
         },
     },
 };
+use vize_shared_lib::config::VueVersion;
 
 struct RootOnly;
 impl Rule for RootOnly {
@@ -145,7 +145,7 @@ fn disabled_instance_does_not_narrow_or_receive_callbacks_but_enabled_order_is_e
             ":[name]",
             ":[name]='opaque'",
             "opaque",
-            vize_l1::markup::ArgSyntax::Dynamic(span(source, "name")),
+            vize_ir_l1::markup::ArgSyntax::Dynamic(span(source, "name")),
         ),
     ];
     assert_eq!(*log.lock().unwrap(), [once.clone(), once].concat());
@@ -229,8 +229,8 @@ fn configured_locale_help_severity_and_unsorted_root_element_attribute_order_mat
             assert_eq!(result.error_count, 4);
             assert_eq!(result.warning_count, 4);
             let ranges = [
-                vize_l0::Span::new(0, 0),
-                vize_l0::Span::new(0, 0),
+                vize_shared_lib::Span::new(0, 0),
+                vize_shared_lib::Span::new(0, 0),
                 span(source, "id='&amp;'"),
                 span(source, ":title.camel='opaque'"),
                 span(source, "id='&amp;'"),

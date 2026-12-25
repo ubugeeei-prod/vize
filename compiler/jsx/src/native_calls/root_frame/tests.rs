@@ -8,10 +8,10 @@ use crate::{JsxCompatMode, JsxOutputMode, Lowerer, SpanMapper};
 use oxc_ast::ast::Program;
 use oxc_parser::Parser;
 use oxc_semantic::{Scoping, SemanticBuilder};
-use vize_l0::Allocator;
-use vize_l1_to_l2::framework::vue::jsx::{
+use vize_ir_l1_to_l2::framework::vue::jsx::{
     JsxRoot, ModuleVisitor, PrologueIssue, RootContext, walk_module,
 };
+use vize_shared_lib::Allocator;
 
 fn inspect(source: &str, check: impl FnOnce(&Program<'_>, &RootFrame<'_, '_, '_>, Scoping)) {
     let parse = oxc_allocator::Allocator::default();
@@ -97,7 +97,7 @@ fn one_original_program_index_keeps_later_roots_and_rejects_foreign_identity_and
         let [safe, unsupported] = keys.0.as_slice() else {
             panic!("two actual roots");
         };
-        let foreign_source = vize_l0::String::from(source);
+        let foreign_source = vize_shared_lib::String::from(source);
         assert!(!std::ptr::eq(source, foreign_source.as_str()));
         assert!(!frame.supports(foreign_source.as_str(), *safe));
         assert!(frame.index.borrow().is_none());

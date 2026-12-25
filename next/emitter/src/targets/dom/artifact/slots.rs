@@ -18,10 +18,10 @@ use oxc_ast_visit::{
     walk::{walk_arrow_function_expression, walk_function},
 };
 use oxc_syntax::scope::ScopeFlags;
-use vize_l0::{String, ensure_sufficient_stack};
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{BindingOp, DynamicName, Op, Region};
-use vize_l2::scope::ScopeOrigin;
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{BindingOp, DynamicName, Op, Region};
+use vize_ir_l2::scope::ScopeOrigin;
+use vize_shared_lib::{String, ensure_sufficient_stack};
 
 pub(super) use self::capture::{
     SlotPiece, capture, capture_child, emit_template_pieces, is_slot_template, is_whitespace_text,
@@ -33,7 +33,7 @@ use super::UnsupportedReason as Reason;
 use super::buf::Buf;
 use super::js::{RawJs, expr_source};
 use super::prefix::PrefixScope;
-use vize_l2::analysis::slot_facts::{SlotAnalysis, SlotCarrier, SlotName};
+use vize_ir_l2::analysis::slot_facts::{SlotAnalysis, SlotCarrier, SlotName};
 
 /// First `v-slots="expr"` (no argument) on the component, matching
 /// `codegen/slots/detect.rs`. An argument spelling is a different
@@ -87,11 +87,13 @@ pub(super) fn filler_default_needs_props_placeholder(children: &Region<'_>) -> b
         let Op::Text(text) = op else {
             return false;
         };
-        if !vize_l2::analysis::slot_facts::legacy_slot_filler_text(text.content) {
+        if !vize_ir_l2::analysis::slot_facts::legacy_slot_filler_text(text.content) {
             return false;
         }
         needs_placeholder |=
-            vize_l2::analysis::slot_facts::legacy_slot_filler_needs_props_placeholder(text.content);
+            vize_ir_l2::analysis::slot_facts::legacy_slot_filler_needs_props_placeholder(
+                text.content,
+            );
     }
     needs_placeholder
 }

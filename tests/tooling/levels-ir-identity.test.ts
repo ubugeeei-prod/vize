@@ -7,14 +7,14 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { relocator } from "../../tools/commands/levels/ir-identity.ts";
+import { relocator } from "../../.x/commands/levels/ir-identity.ts";
 import {
   compareModules,
   demangleV0,
   isIdentical,
   normalizeModule,
-} from "../../tools/support/levels/ir-normalize.ts";
-import { steps } from "../../tools/commands/davinci/level-layout-move.ts";
+} from "../../.x/support/levels/ir-normalize.ts";
+import { steps } from "../../.x/commands/next/level-layout-move.ts";
 
 test("v0 symbols demangle to paths without crate disambiguators", () => {
   assert.equal(demangleV0("_RNvNtCsjFKpBQnPn3V_5probe1a1f"), "probe::a::f");
@@ -58,7 +58,7 @@ test("the CLI compares saved IR and exits 1 on a change", (t) => {
   const base = write("base.ll", module("_RNvNtCsAAAA_5probe1a1f", add));
   const moved = write("moved.ll", module("_RNvNtCsBBBB_5probe1b1f", add, "alloc_ffff", 9));
   const changed = write("changed.ll", module("_RNvNtCsAAAA_5probe1a1f", "  %0 = mul i64 %x, 5"));
-  const cli = new URL("../../tools/commands/levels/ir-identity.ts", import.meta.url);
+  const cli = new URL("../../.x/commands/levels/ir-identity.ts", import.meta.url);
   const run = (...args: string[]) =>
     spawnSync(process.execPath, [fileURLToPath(cli), ...args], { encoding: "utf8" });
   const same = run("--ir", base, moved, "--rename-path", "probe::a=probe::b");
@@ -113,8 +113,8 @@ test("level-layout-move steps relocate base paths to the head spelling", () => {
   assert.ok(step);
   const move = relocator({ steps: [step], paths: [], identifiers: new Map() });
   assert.equal(
-    move("<vize_l1::markup::lex::Lexer>::run"),
-    "<vize_l1::markup::htmlish::lex::Lexer>::run",
+    move("<vize_ir_l1::markup::lex::Lexer>::run"),
+    "<vize_ir_l1::markup::htmlish::lex::Lexer>::run",
   );
   assert.equal(move("other::markup::lex::f"), "other::markup::lex::f");
 });

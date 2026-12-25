@@ -4,9 +4,9 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { readDeclaredPackagePaths } from "../../tools/support/compat/fixtures/typecheck-baseline-isolation.ts";
-import { isolateUniqueLocalTypePackages } from "../../tools/support/compat/fixtures/typecheck-baseline-isolation-unique.ts";
-import { pluginPackageNamesFromConfigs } from "../../tools/support/compat/fixtures/typecheck-baseline-isolation-plugins.ts";
+import { readDeclaredPackagePaths } from "../../.x/support/compat/fixtures/typecheck-baseline-isolation.ts";
+import { isolateUniqueLocalTypePackages } from "../../.x/support/compat/fixtures/typecheck-baseline-isolation-unique.ts";
+import { pluginPackageNamesFromConfigs } from "../../.x/support/compat/fixtures/typecheck-baseline-isolation-plugins.ts";
 
 /**
  * Language-service plugins resolve by climbing `node_modules` (#4461). Unique

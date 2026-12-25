@@ -1,11 +1,11 @@
 //! Original compiler-owned script Programs can serve the editor on the same source.
 use super::{ScriptQueryProducts, ScriptQueryRefusal, ServerState, SourceSnapshot, script_frame};
 use core::ops::ControlFlow;
-use vize_atelier_sfc::SfcScriptBlock;
-use vize_l0::{Allocator, SourceBlock, SourceRoot};
-use vize_l1::embed::authored_program::AuthoredProgram;
-use vize_l1::{container::vue::ScriptRole, embed::syntax::EmbedSyntax};
-use vize_l1_to_l2::native_file::NativeSfcObservation;
+use vize_compiler_sfc::SfcScriptBlock;
+use vize_ir_l1::embed::authored_program::AuthoredProgram;
+use vize_ir_l1::{container::vue::ScriptRole, embed::syntax::EmbedSyntax};
+use vize_ir_l1_to_l2::native_file::NativeSfcObservation;
+use vize_shared_lib::{Allocator, SourceBlock, SourceRoot};
 
 impl SourceSnapshot {
     /// Collect the ordinary outline and file-rename candidates after native SFC lowering.

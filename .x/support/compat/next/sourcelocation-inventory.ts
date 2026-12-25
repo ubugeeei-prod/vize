@@ -1,10 +1,10 @@
 // SourceLocation consumer inventory (Davinci P0-9).
 //
 // Counts every textual read of the relief `SourceLocation` members that the
-// Davinci `Span` type (davinci/vize_l0/src/span.rs) deleted —
+// Davinci `Span` type (shared/shared_lib/src/span.rs) deleted —
 // `source`, `start.line`, `start.column`, `end.line`, `end.column` — across
-// `crates/*/src/**/*.rs`, grouped by crate and member, and emits the
-// migration record as docs/davinci/plan/sourcelocation-inventory.md. The
+// every Rust package, grouped by crate and member, and emits the
+// migration record as docs/next/plan/sourcelocation-inventory.md. The
 // migration is fully executed (P1-3 retired `source`, P1-4 retired
 // line/column with the `Position` type itself), so the scan doubles as the
 // ratchet: any member read coming back fails regeneration, as does any
@@ -20,9 +20,9 @@
 // or deleted consumer fails regeneration instead of going silently stale.
 //
 // Usage:
-//   node tools/support/compat/davinci/sourcelocation-inventory.ts --write     # regenerate
-//   node tools/support/compat/davinci/sourcelocation-inventory.ts --check     # diff committed
-//   node tools/support/compat/davinci/sourcelocation-inventory.ts --summary   # span-read counts
+//   node .x/support/compat/next/sourcelocation-inventory.ts --write     # regenerate
+//   node .x/support/compat/next/sourcelocation-inventory.ts --check     # diff committed
+//   node .x/support/compat/next/sourcelocation-inventory.ts --summary   # span-read counts
 //
 // Node builtins only. Output is deterministic (stable sort everywhere,
 // no timestamps, no absolute paths).
@@ -38,9 +38,9 @@ import {
   scanWorkspace,
 } from "./lib/sourcelocation-scan.ts";
 
-const ARTIFACT_REL = "docs/davinci/plan/sourcelocation-inventory.md";
-const REGEN_COMMAND = "node tools/support/compat/davinci/sourcelocation-inventory.ts --write";
-const SUMMARY_COMMAND = "node tools/support/compat/davinci/sourcelocation-inventory.ts --summary";
+const ARTIFACT_REL = "docs/next/plan/sourcelocation-inventory.md";
+const REGEN_COMMAND = "node .x/support/compat/next/sourcelocation-inventory.ts --write";
+const SUMMARY_COMMAND = "node .x/support/compat/next/sourcelocation-inventory.ts --summary";
 
 /** `source` reads counted at generation time of the P0-9 map, all migrated
  * away from `SourceLocation::source` by Davinci P1-3. */
@@ -75,7 +75,7 @@ function generate(scan: WorkspaceScan): string {
 
   // The deleted carriers must stay deleted (P1-4).
   assertAnchorAbsent(
-    "crates/vize_relief/src/relief/core.rs",
+    "compiler/ast/src/relief/core.rs",
     /pub struct Position/,
     "the eager `Position { offset, line, column }` type",
   );
@@ -99,60 +99,54 @@ function generate(scan: WorkspaceScan): string {
   // L1 decoded template projection, and the remaining named consumers still
   // slice their source through Span.
   const g1Codegen = citeAnchor(
-    "crates/vize_atelier_core/src/codegen/expression/generate.rs",
+    "compiler/legacy/atelier_core/src/codegen/expression/generate.rs",
     /^\s*let content = &simple\.content;$/,
   );
   const g1Croquis = citeAnchor(
-    "crates/vize_croquis/src/drawer/template/components.rs",
+    "semantic/semantic/src/drawer/template/components.rs",
     /span\.slice\(&self\.template_source\)/,
   );
   const g1Patina = citeAnchor(
-    "crates/vize_patina/src/rules/script/template_scan.rs",
+    "linter/linter/src/rules/script/template_scan.rs",
     /DecodedSource::interpolation\(self\.root\.source, &interpolation\.content\)/,
   );
-  const g1Vapor = citeAnchor(
-    "crates/vize_atelier_vapor/src/steps/v_on.rs",
-    /span\.slice\(source\)/,
-  );
+  const g1Vapor = citeAnchor("compiler/vapor/src/steps/v_on.rs", /span\.slice\(source\)/);
 
   // Group 2 citations: line/column consumers, anchored on their migrated
   // offset-derived forms.
   const g2Comment = citeAnchor(
-    "crates/vize_armature/src/parser/element/comment.rs",
+    "compiler/parser/src/parser/element/comment.rs",
     /parse_vize_directive\(content, 1, loc\.span\.start\)/,
   );
   const g2RenderedPosition = citeAnchor(
-    "crates/vize_relief/src/errors/render.rs",
+    "compiler/ast/src/errors/render.rs",
     /struct RenderedPosition/,
   );
-  const g2LineIndex = citeAnchor("davinci/vize_l0/src/line_index.rs", /pub struct LineIndex/);
-  const g2ReliefTest = citeAnchor(
-    "crates/vize_relief/src/relief/tests.rs",
-    /fn source_location_stub/,
-  );
+  const g2LineIndex = citeAnchor("shared/shared_lib/src/line_index.rs", /pub struct LineIndex/);
+  const g2ReliefTest = citeAnchor("compiler/ast/src/relief/tests.rs", /fn source_location_stub/);
 
   // Group 3 citations: what remains of the deleted carriers.
-  const g3Mapper = citeAnchor("crates/vize_atelier_jsx/src/span.rs", /pub struct SpanMapper/);
+  const g3Mapper = citeAnchor("compiler/jsx/src/span.rs", /pub struct SpanMapper/);
   const g3Stub = citeAnchor(
-    "crates/vize_relief/src/relief/core.rs",
+    "compiler/ast/src/relief/core.rs",
     /static STUB_LOCATION: SourceLocation/,
   );
   const g3Simple = citeAnchor(
-    "crates/vize_relief/src/relief/expressions.rs",
+    "compiler/ast/src/relief/expressions.rs",
     /pub struct SimpleExpressionNode/,
   );
 
   return `<!-- GENERATED FILE — do not edit by hand.
      Regenerate: ${REGEN_COMMAND}
-     Verify:     node tools/support/compat/davinci/sourcelocation-inventory.ts --check
-     Generator:  tools/support/compat/davinci/sourcelocation-inventory.ts -->
+     Verify:     node .x/support/compat/next/sourcelocation-inventory.ts --check
+     Generator:  .x/support/compat/next/sourcelocation-inventory.ts -->
 
 # \`SourceLocation\` consumer inventory
 
 Every textual read of the relief \`SourceLocation\` members that
-\`vize_carton::Span\` (\`davinci/vize_l0/src/span.rs\`) deleted —
+\`vize_carton::Span\` (\`shared/shared_lib/src/span.rs\`) deleted —
 \`source\`, \`start.line\`, \`start.column\`, \`end.line\`, \`end.column\` —
-across \`crates/*/src\`, plus the migration group each consumer moved to as
+across every Rust package's \`src\`, plus the migration group each consumer moved to as
 relief nodes switched to two-u32 byte spans instead of owned
 \`{ start: Position, end: Position, source: String }\` triples
 ([architecture.md](../architecture.md), L0). This was the migration map
@@ -165,7 +159,7 @@ any read — or any deleted carrier — comes back.
 ## Resolution method (and its limits)
 
 - Comments and string literals are stripped first
-  (\`tools/support/compat/davinci/lib/rust-source.ts\`); member paths are then counted
+  (\`.x/support/compat/next/lib/rust-source.ts\`); member paths are then counted
   **textually** on loc-shaped receivers only: chained \`.loc.<member>\`,
   \`.loc().<member>\`, \`.location.<member>\` accesses, and bare locals named
   \`loc\` / \`location\` / \`*_loc\` / \`*_location\`.
@@ -180,11 +174,11 @@ any read — or any deleted carrier — comes back.
   after the file's first \`#[cfg(test)]\` attribute.
 - The scan is not type-resolved. Known imprecision, spot-checked:
   - \`vize_doctor\` defines a namesake path+offset \`SourceLocation\`
-    (\`crates/vize_doctor/src/model/evidence.rs\`) that is already
+    (\`inspector/doctor/src/model/evidence.rs\`) that is already
     span-shaped; its members (\`path\`, \`start: u32\`, \`end: u32\`) never
     form any of the five member paths, so it cannot contribute rows here and
     needed no migration.
-  - \`BlockLocation\` (\`crates/vize_atelier_sfc/src/types.rs\`) also sits
+  - \`BlockLocation\` (\`compiler/sfc/src/types.rs\`) also sits
     behind \`loc\` fields, but its \`start\`/\`end\` are plain \`usize\`
     offsets with flat \`start_line\`/\`start_column\` siblings — none of the
     five member paths exist on it, so it cannot collide either.
@@ -234,7 +228,7 @@ Where each read went:
   keeps \`SourceLocation\` span-only while making multiline diagnostics point
   at the actual line and column instead of the retired frozen
   \`line: 1, column: offset + 1\` approximation
-- \`crates/vize_maestro/src/utils/position.rs\` — \`source_location_to_range\`
+- \`language_tools/server/src/utils/position.rs\` — \`source_location_to_range\`
   / \`internal_to_lsp_position\` converted stored \`Position\`s to LSP
   positions; they had no callers and are deleted (regeneration asserts they
   stay gone)
@@ -247,7 +241,7 @@ Where each read went:
 Structures whose entire job was carrying or converting the eager
 representation:
 
-- \`crates/vize_relief/src/relief/core.rs\` — the \`Position\` type itself
+- \`compiler/ast/src/relief/core.rs\` — the \`Position\` type itself
   is gone; \`SourceLocation\` is the 8-byte \`{ span: Span }\` (regeneration
   asserts \`pub struct Position\` stays gone from the module)
 - \`${g3Mapper}\` — \`SpanMapper\` no longer expands oxc byte spans into
@@ -280,7 +274,7 @@ function main() {
   const mode = process.argv[2];
   if (mode !== "--write" && mode !== "--check" && mode !== "--summary") {
     console.error(
-      "usage: node tools/support/compat/davinci/sourcelocation-inventory.ts --write | --check | --summary",
+      "usage: node .x/support/compat/next/sourcelocation-inventory.ts --write | --check | --summary",
     );
     process.exit(2);
   }

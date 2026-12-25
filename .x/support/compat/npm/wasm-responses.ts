@@ -5,7 +5,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { serialize } from "node:v8";
 
-type Browser = typeof import("../../../../npm/wasm/index.js");
+type Browser = typeof import("../../../../ffi/wasm/index.js");
 
 async function load(directory: string): Promise<Browser> {
   const entry: Browser = await import(pathToFileURL(path.join(directory, "index.js")).href);

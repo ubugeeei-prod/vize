@@ -17,7 +17,7 @@ The runner compiles the original Rust admission controls outside all measured wi
 receipt binds the source hash, compiler arguments/version and actual binary bytes:
 
 ```sh
-taskset -c 0-7 node tools/benchmarks/scripts/source-pmu-calibration.ts \
+taskset -c 0-7 node .x/benchmarks/scripts/source-pmu-calibration.ts \
   --binary /tmp/pmu-calibration --perf /usr/bin/perf --out /tmp/pmu-admission
 ```
 
@@ -41,7 +41,7 @@ Kernel-symbol warnings do not discard a successful user-space trace.
 For macOS, establish the `time -l` scope before comparing paths:
 
 ```sh
-node tools/benchmarks/scripts/source-macos-rusage-scope.ts \
+node .x/benchmarks/scripts/source-macos-rusage-scope.ts \
   --rustc /absolute/path/to/rustc --out /tmp/mac-instruction-scope
 ```
 

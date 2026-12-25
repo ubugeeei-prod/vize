@@ -3,7 +3,7 @@
     clippy::disallowed_macros,
     reason = "regressions assert complete independent output and immutable options"
 )]
-use vize_glyph::{
+use vize_formatter::{
     Allocator, FormatOptions, VueVersion, format_script_with_source_type,
     format_sfc_with_vue_version,
 };

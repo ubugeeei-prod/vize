@@ -4,7 +4,7 @@
 //! tags, select rules and the table content model branch on associated constants.
 //! `html_structure` builds with `Document`; tests also build with `Component`.
 
-use vize_l0::{Namespace, Span, Vec};
+use vize_shared_lib::{Namespace, Span, Vec};
 
 use super::{DocumentHtmlRefusal as Refusal, DocumentHtmlStructure, Element};
 use crate::markup::htmlish::document::{DocumentTokenKind as Kind, ParsedDocument};

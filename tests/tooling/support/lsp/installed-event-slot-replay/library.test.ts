@@ -5,7 +5,6 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { gunzipSync } from "node:zlib";
-import { currentSourcePath } from "../../../../../tools/support/source-layout-relocations.ts";
 import { utf16Position } from "../installed-alias-replay/apply.ts";
 import {
   applyLibraryTransaction,
@@ -195,10 +194,12 @@ test("whole artifact, compressed packet and original source tampering refuse bef
   );
   try {
     fs.cpSync(fixtureRoot, root, { recursive: true });
+    // The loader checks the fixtures only, not the Rust tests that wrote them.
     for (const file of Object.keys(manifest.sourceFiles)) {
+      if (file.startsWith("crates/")) continue;
       const target = path.join(temporary, file);
       fs.mkdirSync(path.dirname(target), { recursive: true });
-      fs.copyFileSync(path.join(repositoryRoot, currentSourcePath(file)), target);
+      fs.copyFileSync(path.join(repositoryRoot, file), target);
     }
     assert.equal(loadFrozenLibraryCases(root).length, 22);
     const files = [

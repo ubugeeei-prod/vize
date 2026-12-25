@@ -32,7 +32,7 @@ use oxc_ast_visit::{
 use oxc_semantic::Scoping;
 use oxc_span::Span;
 use oxc_syntax::{reference::ReferenceId, scope::ScopeFlags, symbol::SymbolId};
-use vize_l0::{FxHashMap, FxHashSet};
+use vize_shared_lib::{FxHashMap, FxHashSet};
 
 /// The API a deferred callback is passed to, as the label names it.
 pub(super) type DeferredApi = &'static str;

@@ -5,7 +5,7 @@ use crate::artifact::L2TemplateError;
 use crate::file::{L2Ir, RejectedL2Ir};
 use alloc::boxed::Box;
 use oxc_parser::ProgramObservation;
-use vize_l0::{Allocator, SourceBlock};
+use vize_shared_lib::{Allocator, SourceBlock};
 
 mod markup;
 mod recorder;
@@ -39,8 +39,8 @@ enum Phase {
 ///
 /// ```compile_fail
 /// use oxc_ast::ast::Program;
-/// use vize_l0::{Allocator, SourceBlock};
-/// use vize_l2::lang::js::JsxL2IrProducer;
+/// use vize_shared_lib::{Allocator, SourceBlock};
+/// use vize_ir_l2::lang::js::JsxL2IrProducer;
 /// fn forge<'a>(arena: &'a Allocator, program: Program<'a>, block: SourceBlock<'a>) {
 ///     let _ = JsxL2IrProducer::new(arena, program, block, 0);
 /// }
@@ -57,7 +57,7 @@ pub struct JsxL2IrProducer<'a> {
 /// A completed source body retains its actual original observation and File.
 ///
 /// ```compile_fail
-/// use vize_l2::lang::js::JsxL2Ir;
+/// use vize_ir_l2::lang::js::JsxL2Ir;
 /// fn forge<'a>() { let _ = JsxL2Ir { observation: todo!(), l2ir: todo!(), records: vec![] }; }
 /// ```
 pub struct JsxL2Ir<'a> {

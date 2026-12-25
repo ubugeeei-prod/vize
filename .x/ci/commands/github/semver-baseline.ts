@@ -4,42 +4,70 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { isEntrypoint, runEntrypoint } from "../../../support/command-runtime.ts";
-import {
-  inRustRoots,
-  rustPackageDirectory,
-  rustRoots,
-} from "../../../support/repository-layout.ts";
+import { inRustRoots, rustPackageDirectory } from "../../../support/repository-layout.ts";
 
+// Packages published under another name until the folders got their role names. A
+// row serves until the new name has its first version in the registry.
 export const renamedPackages = [
   [
-    "vize_l1",
-    "vize_s1",
-    "0.428.1",
-    "f28076ad1b5a7adbe4439a57e158a99584dcd4e0d980e0f8b70c8650ce5e243b",
+    "vize_parser",
+    "vize_armature",
+    "0.935.0",
+    "a26b0de8b921f2dc70474c6c605d6f2b554917c3afdcfccc5d2b6be0f9678029",
   ],
   [
-    "vize_l2",
-    "vize_s2",
-    "0.428.1",
-    "5fc5c0a5d6f0118ab070c76963a8be9e17e14ff5895f727d8fe0b9c428e3c18a",
+    "vize_compiler_vdom",
+    "vize_atelier_dom",
+    "0.935.0",
+    "7a89c4f8a86a3080e789e7fb2c74670bb9c1e0e355e837c7ff2e4662a5be9993",
   ],
   [
+    "vize_compiler_sfc",
+    "vize_atelier_sfc",
+    "0.935.0",
+    "aa94977ad2c768b06b8d0e11dc40de2efd067873a9fe407c6da9b56af7153484",
+  ],
+  [
+    "vize_compiler_ssr",
+    "vize_atelier_ssr",
+    "0.935.0",
+    "4b4b75ed6961f7999dc65f3ccee50f9622a233f469786f0effec593e89b9a565",
+  ],
+  [
+    "vize_compiler_vapor",
+    "vize_atelier_vapor",
+    "0.935.0",
+    "59fde4dacf5c25a78e3142731176b4c882369e5a00f544e5656e79a947979051",
+  ],
+  [
+    "vize_semantic",
+    "vize_croquis",
+    "0.935.0",
+    "8c083c75acf74bec561873a1bbe8535f5cfa1021b82b16d723053d561d4d81f1",
+  ],
+  [
+    "vize_tui",
+    "vize_fresco",
+    "0.935.0",
+    "fd648e4e1747440500dfd9a84d4e05087a2600a5cbe96fe126b64806aa7b39d3",
+  ],
+  [
+    "vize_gallery",
+    "vize_musea",
+    "0.935.0",
+    "402de4f60d0faf2877fc368bb3f1031174fe5c8409b567f419aa343e9a0dfd5f",
+  ],
+  [
+    "vize_ast",
+    "vize_relief",
+    "0.935.0",
+    "6c184a8cd060d7d6a153bade32e3389bf4db7ece5caf729fb5af67e02ca3788c",
+  ],
+  [
+    "vize_ir_l1_to_l2",
     "vize_l1_to_l2",
-    "vize_s1_to_s2",
-    "0.428.1",
-    "92e2f8378bb827ae67f6471e08a6ac8aef40e6dfacdab5044449b1637031d241",
-  ],
-  [
-    "vize_l2_to_l3",
-    "vize_s2_to_s3",
-    "0.428.1",
-    "02aa69e3f234592083045ad076cf33f681c84505ccc571da452f6bcaf4227f45",
-  ],
-  [
-    "vize_l3",
-    "vize_impeto",
-    "0.429.0",
-    "d51929bec2e0ece251a468179854df74184b46126d764fb6a606a3579934badf",
+    "0.935.0",
+    "b6d55df3a10595472ac051d24ef10f1ec9115881781ce89f1478ca420cb797af",
   ],
 ] as const;
 
@@ -183,6 +211,9 @@ function adaptGitManifest(source: string, oldName: string, newName: string): str
   return adapted;
 }
 
+/** Bases from before the packages moved into folders named after their role. */
+const beforeRoleFolders = /^(?:crates|davinci)\/vize_\w+$/u;
+
 export function adaptWorkspaceDependency(source: string, oldName: string, newName: string): string {
   const dependencies = section(source, "workspace.dependencies");
   const pattern = new RegExp(
@@ -193,7 +224,7 @@ export function adaptWorkspaceDependency(source: string, oldName: string, newNam
   if (match === null) throw new Error("actual base workspace dependency lookup is missing");
   const details = match[2];
   const dependencyPath = /\bpath\s*=\s*"([^"]+)"/u.exec(details)?.[1];
-  if (!inRustRoots(dependencyPath ?? "") || path.basename(dependencyPath ?? "") !== oldName) {
+  if (!inRustRoots(`${dependencyPath}/`) && !beforeRoleFolders.test(dependencyPath ?? "")) {
     throw new Error("actual base workspace dependency path mismatch");
   }
   const packageName = /\bpackage\s*=\s*"([^"]+)"/u.exec(details)?.[1];
@@ -281,6 +312,21 @@ function download(url: string, destination: string): number {
   return status;
 }
 
+/** The folder of a package in a revision, wherever that revision keeps its packages. */
+function directoryAt(sha: string, packageName: string): string | undefined {
+  const pattern = `^name[[:space:]]*=[[:space:]]*"${packageName}"`;
+  const found = capture("git", ["grep", "-lE", pattern, sha, "--", ":(glob)**/Cargo.toml"]);
+  // Git reports "nothing found" as 1; every other failure must stop the check.
+  if (found.status > 1) throw new Error(`cannot search the actual base: ${found.stderr}`);
+  for (const line of found.stdout.split("\n").filter(Boolean)) {
+    const manifest = line.slice(sha.length + 1);
+    if (manifest.startsWith("tests/")) continue;
+    const source = requireSuccess("git", ["show", line], "cannot read actual base manifest");
+    if (stringField(source, "package", "name") === packageName) return path.dirname(manifest);
+  }
+  return undefined;
+}
+
 function prepareGitBaseline(
   packageName: string,
   oldName: string,
@@ -290,15 +336,9 @@ function prepareGitBaseline(
   const verified = capture("git", ["rev-parse", "--verify", `${base}^{commit}`]);
   if (verified.status !== 0) throw new Error("actual Git base is unavailable");
   const sha = verified.stdout.trim();
-  for (const directory of rustRoots) {
-    const current = capture("git", ["show", `${sha}:${directory}/${packageName}/Cargo.toml`]);
-    if (current.status === 0) {
-      if (stringField(current.stdout, "package", "name") !== packageName) {
-        throw new Error("actual base new-package manifest identity mismatch");
-      }
-      return undefined;
-    }
-  }
+  if (directoryAt(sha, packageName) !== undefined) return undefined;
+  const directory = directoryAt(sha, oldName);
+  if (directory === undefined) throw new Error("actual base package manifest is missing");
 
   const archive = path.join(destination, "actual-base.tar");
   requireSuccess(
@@ -307,8 +347,6 @@ function prepareGitBaseline(
     "cannot archive actual base",
   );
   requireSuccess("tar", ["-xf", archive, "-C", destination], "cannot extract actual Git base");
-  const directory = rustPackageDirectory(destination, oldName);
-  if (directory === undefined) throw new Error("actual base package manifest is missing");
   const root = path.join(destination, directory);
   const manifestPath = path.join(root, "Cargo.toml");
   const workspacePath = path.join(destination, "Cargo.toml");
@@ -330,7 +368,7 @@ function run(args: readonly string[]): void {
   const [packageName, destinationInput, ...base] = args;
   if (packageName === undefined || destinationInput === undefined) {
     throw new Error(
-      "Usage: node tools/ci/commands/github/semver-baseline.ts <package> <empty-directory> [actual-base-revision]",
+      "Usage: node .x/ci/commands/github/semver-baseline.ts <package> <empty-directory> [actual-base-revision]",
     );
   }
   if (base.length > 1) throw new Error("expected at most one actual base revision");

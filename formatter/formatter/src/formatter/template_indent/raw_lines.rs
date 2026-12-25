@@ -2,7 +2,7 @@
 
 use super::super::raw_mask::compute_raw_line_mask;
 use super::write_line;
-use vize_l0::string_builder::TextBuf;
+use vize_shared_lib::string_builder::TextBuf;
 
 /// The mask describes the state at each line's start. A separator entering a
 /// raw continuation is therefore raw, including the opening line's separator;
@@ -44,7 +44,7 @@ pub(super) fn write(output: &mut TextBuf, source: &str, indent: &str, newline: &
 #[cfg(test)]
 mod tests {
     use super::write;
-    use vize_l0::string_builder::TextBuf;
+    use vize_shared_lib::string_builder::TextBuf;
 
     #[test]
     fn raw_boundaries_keep_authored_separators_then_resume_layout() {

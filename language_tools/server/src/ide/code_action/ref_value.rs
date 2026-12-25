@@ -196,20 +196,20 @@ pub(super) fn is_reactive_ref_in_script(
     if let Some(answer) = products.and_then(|products| products.is_reactive_ref(name)) {
         return answer;
     }
-    use vize_croquis::reactivity::ReactiveKind;
+    use vize_semantic::reactivity::ReactiveKind;
     let Some(descriptor) = ctx.descriptor() else {
         return false;
     };
     let Some(ref script_setup) = descriptor.script_setup else {
         return false;
     };
-    let mut analyzer = vize_croquis::Drawer::with_options(vize_croquis::DrawerOptions {
+    let mut analyzer = vize_semantic::Drawer::with_options(vize_semantic::DrawerOptions {
         analyze_script: true,
         ..Default::default()
     });
     analyzer.analyze_script_setup(&script_setup.content);
     let croquis = analyzer.finish();
-    vize_croquis::facts::reactivity_lookup(&croquis, name).is_some_and(|source| {
+    vize_semantic::facts::reactivity_lookup(&croquis, name).is_some_and(|source| {
         matches!(
             source.kind,
             ReactiveKind::Ref

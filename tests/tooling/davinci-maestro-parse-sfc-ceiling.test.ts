@@ -19,9 +19,9 @@ import { fileURLToPath } from "node:url";
 import { maskRustNonCode } from "./davinci-storage-rust-syntax.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const maestroSrc = path.join(repoRoot, "crates/vize_maestro/src");
+const maestroSrc = path.join(repoRoot, "language_tools/server/src");
 
-/** `parse_sfc` call sites left in `crates/vize_maestro/src` (81 before P5-6a, 50 before P5-6b, 47 before semantic tokens, 46 before inlay hints, 45 before document links, 44 before annotations and structure, 40 before context consumers, 32 before template refs and diagnostics, 29 before the remaining request paths). */
+/** `parse_sfc` call sites left in `language_tools/server/src` (81 before P5-6a, 50 before P5-6b, 47 before semantic tokens, 46 before inlay hints, 45 before document links, 44 before annotations and structure, 40 before context consumers, 32 before template refs and diagnostics, 29 before the remaining request paths). */
 const CEILING = 15;
 
 /**
@@ -180,7 +180,7 @@ test("the crate-wide parse_sfc count equals its ceiling", () => {
 
 test("the count fails on an injected call and ignores comments", () => {
   const injected = new Map([
-    ["ide/hover/injected.rs", "let d = vize_atelier_sfc::parse_sfc(&ctx.content, options);"],
+    ["ide/hover/injected.rs", "let d = vize_compiler_sfc::parse_sfc(&ctx.content, options);"],
     ["ide/hover/comment.rs", "    // re-parsing with `parse_sfc(` is gone"],
   ]);
   assert.deepEqual(parseSfcSites(injected), ["ide/hover/injected.rs:1"]);
@@ -193,7 +193,7 @@ test("the count preserves authored lines across multiline calls, comments and li
     'let text = "雪😀 parse_sfc(";',
     'let raw = br###"parse_sfc(',
     'inside a raw string"###;',
-    "let first = vize_atelier_sfc::parse_sfc",
+    "let first = vize_compiler_sfc::parse_sfc",
     " /* across lines */ (source, options);",
     "#[cfg(test)]",
     "fn test_parse() { parse_sfc /* inline */ (source, options); }",

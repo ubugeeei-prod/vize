@@ -76,7 +76,7 @@ jobs {
       }
     }
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/11-fuzz/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/11-fuzz/scripts"
     }
     steps = new Listing {
       ci.use(ci.checkout)
@@ -118,7 +118,7 @@ jobs {
           `run-install` = false
         }
       }
-      ci.command("Seed fuzz corpus from repository fixtures", "node tools/ci/commands/fuzz/seed-corpus.ts")
+      ci.command("Seed fuzz corpus from repository fixtures", "node .x/ci/commands/fuzz/seed-corpus.ts")
       new Dynamic {
         name = "Restore grown corpus cache"
         `if` = "${{ github.event_name != 'merge_group' }}"
@@ -191,7 +191,7 @@ jobs {
           FUZZ_OUTCOME = "${{ steps.fuzz.outcome || 'skipped' }}"
           FUZZ_TARGET = "${{ matrix.target }}"
         }
-        run = #"node tools/ci/commands/fuzz/enforce-result.ts "$FUZZ_EVENT_NAME" "$FUZZ_TARGET" "$FUZZ_OUTCOME""#
+        run = #"node .x/ci/commands/fuzz/enforce-result.ts "$FUZZ_EVENT_NAME" "$FUZZ_TARGET" "$FUZZ_OUTCOME""#
       }
     }
   }

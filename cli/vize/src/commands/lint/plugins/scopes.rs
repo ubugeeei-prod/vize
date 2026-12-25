@@ -2,8 +2,8 @@
 use crate::config::plugin_plan::VerifiedPluginPlan;
 use crate::config::{LintRuleSeverity, LinterConfig, LinterConfigPlan};
 use std::path::{Path, PathBuf};
-use vize_l0::{FxHashMap, String};
-use vize_patina::plugin_batch::lint::PluginLintJobs;
+use vize_linter::plugin_batch::lint::PluginLintJobs;
+use vize_shared_lib::{FxHashMap, String};
 
 pub(super) struct ScopedJobs {
     pub(super) jobs: Vec<Option<PluginLintJobs>>,

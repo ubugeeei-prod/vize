@@ -1,6 +1,6 @@
 //! Whole public CSS outputs for comment, number and stabilization fixes.
 
-use vize_glyph::{FormatError, FormatOptions, format_style};
+use vize_formatter::{FormatError, FormatOptions, format_style};
 
 #[expect(clippy::unwrap_used, reason = "fixture assertions fail by panicking")]
 fn check(name: &str, source: &str) {

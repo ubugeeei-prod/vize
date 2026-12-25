@@ -1,3 +1,4 @@
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -138,7 +139,7 @@ await test("bare reserved-name authority retains complete frozen references and 
     "d0fe46840f15d3aee0cad8b0394b4c67dd1f738a9ddaba39f55073fefd9df6b7",
   );
   assert.equal(
-    sha256(fs.readFileSync(path.join(root, primary.observer.wholeJson.path))),
+    sha256(fs.readFileSync(recordedSource(primary.observer.wholeJson.path))),
     primary.observer.wholeJson.sha256,
   );
   assert.equal(primary.corpus.path, "cases.json");

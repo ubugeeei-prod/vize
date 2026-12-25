@@ -17,10 +17,10 @@ enum Entry {
     Link(PathBuf),
 }
 
-fn hash(bytes: &[u8]) -> vize_l0::String {
+fn hash(bytes: &[u8]) -> vize_shared_lib::String {
     Sha256::digest(bytes)
         .iter()
-        .map(|byte| vize_l0::cstr!("{byte:02x}"))
+        .map(|byte| vize_shared_lib::cstr!("{byte:02x}"))
         .collect()
 }
 
@@ -88,7 +88,7 @@ fn default_native_overlay_preserves_the_whole_linked_installation_and_authored_p
         .unwrap();
     let vue = [
         repo.join("node_modules/vue"),
-        repo.join("npm/builder/vite/node_modules/vue"),
+        repo.join("builders/vite/node_modules/vue"),
     ]
     .into_iter()
     .find(|path| path.join("package.json").is_file())

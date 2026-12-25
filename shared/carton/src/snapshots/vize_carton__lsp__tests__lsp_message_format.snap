@@ -1,5 +1,5 @@
 ---
-source: crates/vize_carton/src/lsp.rs
+source: shared/carton/src/lsp.rs
 expression: msg.as_str()
 ---
 Content-Length: 40

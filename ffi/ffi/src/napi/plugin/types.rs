@@ -39,7 +39,7 @@ pub struct ViteDevMiddlewareRewriteNapi {
     pub fs_path: String,
 }
 
-impl From<DynamicImportAliasRuleNapi> for vize_atelier_sfc::vite_plugin::DynamicImportAliasRule {
+impl From<DynamicImportAliasRuleNapi> for vize_compiler_sfc::vite_plugin::DynamicImportAliasRule {
     fn from(rule: DynamicImportAliasRuleNapi) -> Self {
         Self {
             from_prefix: rule.from_prefix.into(),
@@ -48,7 +48,7 @@ impl From<DynamicImportAliasRuleNapi> for vize_atelier_sfc::vite_plugin::Dynamic
     }
 }
 
-impl From<CssAliasRuleNapi> for vize_atelier_sfc::vite_plugin::CssAliasRule {
+impl From<CssAliasRuleNapi> for vize_compiler_sfc::vite_plugin::CssAliasRule {
     fn from(rule: CssAliasRuleNapi) -> Self {
         Self {
             find: rule.find.into(),
@@ -59,7 +59,7 @@ impl From<CssAliasRuleNapi> for vize_atelier_sfc::vite_plugin::CssAliasRule {
     }
 }
 
-impl From<DefineReplacementNapi> for vize_atelier_sfc::vite_plugin::DefineReplacement {
+impl From<DefineReplacementNapi> for vize_compiler_sfc::vite_plugin::DefineReplacement {
     fn from(define: DefineReplacementNapi) -> Self {
         Self {
             key: define.key.into(),
@@ -68,7 +68,7 @@ impl From<DefineReplacementNapi> for vize_atelier_sfc::vite_plugin::DefineReplac
     }
 }
 
-impl From<HmrHashesNapi> for vize_atelier_sfc::vite_plugin::HmrHashes {
+impl From<HmrHashesNapi> for vize_compiler_sfc::vite_plugin::HmrHashes {
     fn from(hashes: HmrHashesNapi) -> Self {
         Self {
             script_hash: hashes.script_hash.map(Into::into),
@@ -78,8 +78,8 @@ impl From<HmrHashesNapi> for vize_atelier_sfc::vite_plugin::HmrHashes {
     }
 }
 
-impl From<vize_atelier_sfc::vite_plugin::ViteIdParts> for ViteIdPartsNapi {
-    fn from(parts: vize_atelier_sfc::vite_plugin::ViteIdParts) -> Self {
+impl From<vize_compiler_sfc::vite_plugin::ViteIdParts> for ViteIdPartsNapi {
+    fn from(parts: vize_compiler_sfc::vite_plugin::ViteIdParts) -> Self {
         Self {
             request: parts.request.into(),
             query_suffix: parts.query_suffix.into(),
@@ -87,10 +87,10 @@ impl From<vize_atelier_sfc::vite_plugin::ViteIdParts> for ViteIdPartsNapi {
     }
 }
 
-impl From<vize_atelier_sfc::vite_plugin::ViteDevMiddlewareRewrite>
+impl From<vize_compiler_sfc::vite_plugin::ViteDevMiddlewareRewrite>
     for ViteDevMiddlewareRewriteNapi
 {
-    fn from(rewrite: vize_atelier_sfc::vite_plugin::ViteDevMiddlewareRewrite) -> Self {
+    fn from(rewrite: vize_compiler_sfc::vite_plugin::ViteDevMiddlewareRewrite) -> Self {
         Self {
             cleaned_url: rewrite.cleaned_url.into(),
             fs_path: rewrite.fs_path.into(),

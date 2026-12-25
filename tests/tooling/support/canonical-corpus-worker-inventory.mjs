@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import { gitObjectId } from "../../../tools/support/compat/github/canonical-corpus-inventory.mjs";
-import { sha256 } from "../../../tools/support/compat/github/canonical-corpus-identity.mjs";
+import { gitObjectId } from "../../../.x/support/compat/github/canonical-corpus-inventory.mjs";
+import { sha256 } from "../../../.x/support/compat/github/canonical-corpus-identity.mjs";
 
 export function canonicalWorkerInventory(fileCount = 42998, repositoryCount = 147) {
   const bytes = Buffer.from("<template> fixture </template>\r\n");

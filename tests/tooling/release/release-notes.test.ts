@@ -9,7 +9,7 @@ import {
   coAuthorCredits,
   generateReleaseNotes,
   previousPublishedTag,
-} from "../../../tools/support/release/github_release_notes.ts";
+} from "../../../.x/support/release/github_release_notes.ts";
 import {
   coAuthorFixtures,
   incompleteMetadataResponses,
@@ -270,7 +270,7 @@ test("incomplete GraphQL data and repeated cursors fail before release-note gene
 
 test("the real command preserves generated notes and evergreen scope and refuses a different checkout", () => {
   const root = mkdtempSync(join(tmpdir(), "vize-release-notes-command-"));
-  const script = new URL("../../../tools/support/release/github_release_notes.ts", import.meta.url);
+  const script = new URL("../../../.x/support/release/github_release_notes.ts", import.meta.url);
   try {
     const git = (...args: string[]) =>
       execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();

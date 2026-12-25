@@ -3,7 +3,7 @@ use oxc_ast::ast::{
     ImportExpression, StringLiteral, TSExternalModuleReference, TSImportType,
 };
 use oxc_ast_visit::{Visit, walk};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 #[derive(Default)]
 pub(super) struct Specifiers(pub(super) Vec<(u32, u32, String)>);

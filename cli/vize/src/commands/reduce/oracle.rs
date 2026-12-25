@@ -11,13 +11,13 @@
 
 use std::process::{Command, Stdio};
 
-use vize_atelier_dom::{DomCompilerOptions, compile_template_legacy_with_options};
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_curator::repro::Page as ReproPage;
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::pass::{BudgetObserver, Pair, RemarkCollector, RemarkKind};
-use vize_l0::stage::pipeline_wire_id;
-use vize_l0::{Allocator, String, cstr};
+use vize_compiler_vdom::{DomCompilerOptions, compile_template_legacy_with_options};
+use vize_inspector::repro::Page as ReproPage;
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::pass::{BudgetObserver, Pair, RemarkCollector, RemarkKind};
+use vize_shared_lib::stage::pipeline_wire_id;
+use vize_shared_lib::{Allocator, String, cstr};
 
 use crate::commands::davinci_ice::{self, IceFailure};
 
@@ -57,7 +57,7 @@ pub(crate) enum Check {
 /// One L2 run's observable products.
 struct L2Run {
     folio: String,
-    remarks: Vec<vize_l0::pass::observer::RecordedRemark>,
+    remarks: Vec<vize_shared_lib::pass::observer::RecordedRemark>,
     diagnostics: Vec<String>,
     walks: u32,
 }
@@ -65,19 +65,24 @@ struct L2Run {
 fn l2_run(source: &str) -> Option<L2Run> {
     let descriptor = parse_sfc(source, SfcParseOptions::default()).ok()?;
     let template = descriptor.template.as_ref()?;
-    let html = vize_l1::container::lang::is_html_template(template.lang.as_deref());
+    let html = vize_ir_l1::container::lang::is_html_template(template.lang.as_deref());
     if template.src.is_some() || !html {
         return None;
     }
     let allocator = Allocator::default();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, &template.content);
-    let mut lowered =
-        vize_l1_to_l2::lower_with_caps(&allocator, &tree, &errors, vize_l1_to_l2::LegacyCaps::VUE3);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, &template.content);
+    let mut lowered = vize_ir_l1_to_l2::lower_with_caps(
+        &allocator,
+        &tree,
+        &errors,
+        vize_ir_l1_to_l2::LegacyCaps::VUE3,
+    );
     let mut observers = Pair(BudgetObserver::new(), RemarkCollector::new());
-    let _facts = vize_l1_to_l2::pass::run_transform(&mut lowered, &mut observers);
+    let _facts = vize_ir_l1_to_l2::pass::run_transform(&mut lowered, &mut observers);
     let Pair(budget, remarks) = observers;
     Some(L2Run {
-        folio: vize_l2::dump::Page::of(&lowered.artifact.root.ops).print_to_string(DumpMode::Full),
+        folio: vize_ir_l2::dump::Page::of(&lowered.artifact.root.ops)
+            .print_to_string(DumpMode::Full),
         remarks: remarks.finish(),
         diagnostics: lowered
             .diagnostics
@@ -126,11 +131,11 @@ fn dom_diverges(source: &str) -> bool {
 
     let new_allocator = Allocator::new();
     let Ok(new_output) =
-        vize_l4::targets::dom::artifact::emit_dom_source_patch_facts_observed_with_options(
+        vize_compiler_emitter::targets::dom::artifact::emit_dom_source_patch_facts_observed_with_options(
             &new_allocator,
             &template.content,
-            vize_l1_to_l2::LegacyCaps::VUE3,
-            &vize_l4::targets::dom::artifact::DomEmitOptions::DEFAULT,
+            vize_ir_l1_to_l2::LegacyCaps::VUE3,
+            &vize_compiler_emitter::targets::dom::artifact::DomEmitOptions::DEFAULT,
         )
     else {
         return false;

@@ -1,5 +1,5 @@
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l2::op::{BindingOp, ElementOp, Op};
+use vize_ir_l2::op::{BindingOp, ElementOp, Op};
 
 use super::buf::Buf;
 use super::props_static::PropHoistPosition;

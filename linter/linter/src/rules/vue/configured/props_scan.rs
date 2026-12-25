@@ -7,7 +7,7 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::{GetSpan, Span};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub(super) struct Group {
     pub(super) anchor: Span,

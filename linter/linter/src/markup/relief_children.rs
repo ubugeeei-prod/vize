@@ -1,5 +1,5 @@
 use super::element::{MarkupElement, MarkupElementInner};
-use vize_relief::TemplateChildNode;
+use vize_ast::TemplateChildNode;
 
 pub(super) fn walk_relief_children<'a>(
     children: &'a [TemplateChildNode<'a>],

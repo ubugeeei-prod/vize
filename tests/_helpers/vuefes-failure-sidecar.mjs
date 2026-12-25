@@ -7,13 +7,13 @@ import { fileURLToPath } from "node:url";
 import {
   ciRequestPath,
   readCiRequest,
-} from "../../npm/native/scripts/formatter-history-ci-request.mjs";
-import { ciSourceIdentity } from "../../npm/native/scripts/formatter-history-ci-build.mjs";
+} from "../../ffi/node/scripts/formatter-history-ci-request.mjs";
+import { ciSourceIdentity } from "../../ffi/node/scripts/formatter-history-ci-build.mjs";
 import { collectFailureCssom } from "./vuefes-failure-cssom.mjs";
 import { recordFailureTransport } from "./vuefes-failure-transport.mjs";
 import { writeFailureJson } from "./vuefes-failure-json.ts";
 
-const nativeDir = fileURLToPath(new URL("../../npm/native/", import.meta.url));
+const nativeDir = fileURLToPath(new URL("../../ffi/node/", import.meta.url));
 export function vuefesFailureIntent() {
   try {
     if (!fs.existsSync(ciRequestPath(nativeDir))) return null;

@@ -13,8 +13,8 @@ poc-support = { path = "../poc-support" }
 ruff_python_ast = { workspace = true }
 ruff_python_parser = { workspace = true }
 ruff_text_size = { workspace = true }
-vize_l0 = { workspace = true }
-vize_l2 = { workspace = true }
+vize_shared_lib = { workspace = true }
+vize_ir_l2 = { workspace = true }
 
 [lints]
 workspace = true

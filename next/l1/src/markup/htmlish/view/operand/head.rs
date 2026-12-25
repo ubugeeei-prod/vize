@@ -7,21 +7,21 @@ use super::{
 use crate::embed::SourceError;
 use crate::framework::vue::version::v3::operand::conditional_parts;
 use crate::markup::{DirectiveName, DirectiveSyntax, VueDirectives};
-use vize_l0::{SourceBlock, SourceRoot};
+use vize_shared_lib::{SourceBlock, SourceRoot};
 
 /// The same actual selected/header borrow and its single dialect decomposition.
 /// Copied parts are readonly metadata, not a caller-assembled observation proof.
 /// This grants no File, body, target or complete formatter authority.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::AttributeHead;
+/// use vize_ir_l1::markup::AttributeHead;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<AttributeHead<'static, 'static>>();
 /// ```
 ///
 /// ```compile_fail
-/// use vize_l0::SourceBlock;
-/// use vize_l1::markup::{AttributeHead, AttributeView,
+/// use vize_shared_lib::SourceBlock;
+/// use vize_ir_l1::markup::{AttributeHead, AttributeView,
 ///     SelectedTemplateComponent, DirectiveName, ConditionKind};
 /// fn forge<'o, 'a>(selected: &'o SelectedTemplateComponent<'a>,
 ///     attribute: AttributeView<'o, 'a>, name: SourceBlock<'a>,
@@ -32,7 +32,7 @@ use vize_l0::{SourceBlock, SourceRoot};
 /// ```
 ///
 /// ```compile_fail
-/// use vize_l1::markup::{AttributeHead, SelectedTemplateComponent};
+/// use vize_ir_l1::markup::{AttributeHead, SelectedTemplateComponent};
 /// fn escape<'a>(selected: SelectedTemplateComponent<'a>) -> AttributeHead<'a, 'a> {
 ///     let element = selected.children().next().unwrap().into_element().unwrap();
 ///     selected.observe_attribute_head(element.attributes().next().unwrap()).unwrap()

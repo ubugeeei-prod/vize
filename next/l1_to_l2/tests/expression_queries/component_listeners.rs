@@ -1,14 +1,14 @@
 //! Compare every authored listener row and original handler operand with the shipped parser.
 use super::{component_projection::draw, observe};
-use vize_l0::{
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1_to_l2::native_file::{
+    NativeSfcObservation, SetupComponentImports, lower_sfc_with_listener_references,
+};
+use vize_ir_l2::query::ComponentListenerIssue;
+use vize_shared_lib::{
     Allocator, Span,
     config::{VueDialect, VueVersion},
 };
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-use vize_l1_to_l2::native_file::{
-    NativeSfcObservation, SetupComponentImports, lower_sfc_with_listener_references,
-};
-use vize_l2::query::ComponentListenerIssue;
 
 fn listeners<'a>(arena: &'a Allocator, source: &'a str) -> NativeSfcObservation<'a> {
     lower_sfc_with_listener_references(
@@ -25,7 +25,7 @@ fn listeners<'a>(arena: &'a Allocator, source: &'a str) -> NativeSfcObservation<
 pub(super) fn compare(imports: &SetupComponentImports<'_, '_>) -> (usize, usize) {
     let source = imports.source();
     let (original, start, _) = draw(source);
-    let mut usages = vize_croquis::facts::component_usage_slice(&original).iter();
+    let mut usages = vize_semantic::facts::component_usage_slice(&original).iter();
     let (mut sites, mut events) = (0, 0);
     imports
         .try_for_each_in_postorder(|site| {
@@ -86,7 +86,7 @@ fn nested_component_listeners_keep_their_original_names_modifiers_and_handler_bi
     let imports = observation.setup_component_imports().unwrap();
     assert_eq!(compare(&imports), (3, 3));
     let file = imports.sites()[0].binding().l2ir();
-    let model = vize_l2::query::Model::new(file);
+    let model = vize_ir_l2::query::Model::new(file);
     let mut uses = Vec::new();
     // An imported component is a typed general-File refusal. Its expression rows remain
     // attached to their exact original operations, scopes and setup declarations.

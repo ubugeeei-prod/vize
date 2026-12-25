@@ -91,9 +91,11 @@ fn dense_colors_keep_complete_authored_vectors_across_template_and_style_languag
                 ] {
                     for (start, _) in source.match_indices(literal) {
                         let start_position =
-                            vize_l0::line_index::offset_to_position(&source, start);
-                        let end_position =
-                            vize_l0::line_index::offset_to_position(&source, start + literal.len());
+                            vize_shared_lib::line_index::offset_to_position(&source, start);
+                        let end_position = vize_shared_lib::line_index::offset_to_position(
+                            &source,
+                            start + literal.len(),
+                        );
                         expected.push((
                             start,
                             ColorInformation {

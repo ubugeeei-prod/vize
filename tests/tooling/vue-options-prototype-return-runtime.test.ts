@@ -12,14 +12,11 @@ type Case = {
 };
 const pack = JSON.parse(
   readFileSync(
-    new URL(
-      "../../davinci/vize_l2/tests/fixtures/vue_options_prototype_returns.json",
-      import.meta.url,
-    ),
+    new URL("../../next/l2/tests/fixtures/vue_options_prototype_returns.json", import.meta.url),
     "utf8",
   ),
 ) as { schema: string; version: number; vueVersion: string; cases: Case[] };
-const require = createRequire(new URL("../../npm/devtools/package.json", import.meta.url));
+const require = createRequire(new URL("../../inspector/devtools/package.json", import.meta.url));
 const vue = require("vue") as typeof import("vue");
 
 test("unchanged ESM distinguishes local prototype setters from every own-property form in real Vue", async () => {

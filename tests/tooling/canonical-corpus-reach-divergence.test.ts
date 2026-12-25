@@ -9,13 +9,13 @@ import { test } from "node:test";
 import {
   divergenceObservers,
   parseReachDivergences,
-} from "../../tools/support/compat/github/canonical-corpus-divergence-observers.ts";
-import { createDivergenceIssue } from "../../tools/support/compat/github/canonical-corpus-divergence-issue.mjs";
-import { createPromotionPlan } from "../../tools/support/compat/github/canonical-corpus-divergence-promotion.mjs";
+} from "../../.x/support/compat/github/canonical-corpus-divergence-observers.ts";
+import { createDivergenceIssue } from "../../.x/support/compat/github/canonical-corpus-divergence-issue.mjs";
+import { createPromotionPlan } from "../../.x/support/compat/github/canonical-corpus-divergence-promotion.mjs";
 import {
   createReductionPlan,
   runReduction,
-} from "../../tools/support/compat/github/canonical-corpus-divergence-reduction.mjs";
+} from "../../.x/support/compat/github/canonical-corpus-divergence-reduction.mjs";
 
 const { reach } = divergenceObservers;
 const fixture = "tests/_fixtures/_git/airi";

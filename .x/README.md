@@ -1,39 +1,39 @@
 # Tools
 
-`tools/commands` is the canonical command surface for repository automation.
+`.x/commands` is the canonical command surface for repository automation.
 New commands use stable Node's native TypeScript stripping and run directly with `node`.
 The remaining Rust Script entrypoints are migration debt and cannot grow.
 
-Reusable helpers belong in `tools/support`; user-facing automation belongs in
-`tools/commands`. Keep command files thin and put testable behavior in focused
+Reusable helpers belong in `.x/support`; user-facing automation belongs in
+`.x/commands`. Keep command files thin and put testable behavior in focused
 support modules.
 
 ## Layout
 
-- `tools/commands/agents`: agent-facing local automation.
-- `tools/commands/benchmarks`: benchmark workflow dispatch.
-- `tools/ci`: CI sources and commands: `lib/` (shared Pkl modules, parts and programs), `commands/` (GitHub Actions, fuzz and hosted verification helpers) and, as workflows move, `workflows/NN-name/` (each workflow's Pkl source, jobs and programs).
-- `tools/commands/davinci`: Davinci roadmap, matrix, corpus, and budget commands.
-- `tools/commands/editors`: editor extension packaging and real-server checks.
-- `tools/commands/fixtures`: real-project and generated fixture orchestration.
-- `tools/commands/generate`: generators for checked-in repository configuration and rule types.
-- `tools/commands/levels`: codegen, IR, and package identity checks between revisions.
-- `tools/commands/release`: release and npm publication commands.
-- `tools/support`: shared command support modules grouped by use case.
-- `tools/support/github` and `tools/support/tasks`: strictly typed TypeScript commands for
+- `.x/commands/agents`: agent-facing local automation.
+- `.x/commands/benchmarks`: benchmark workflow dispatch.
+- `.x/ci`: CI sources and commands: `lib/` (shared Pkl modules, parts and programs), `commands/` (GitHub Actions, fuzz and hosted verification helpers) and, as workflows move, `workflows/NN-name/` (each workflow's Pkl source, jobs and programs).
+- `.x/commands/next`: Davinci roadmap, matrix, corpus, and budget commands.
+- `.x/commands/editors`: editor extension packaging and real-server checks.
+- `.x/commands/fixtures`: real-project and generated fixture orchestration.
+- `.x/commands/generate`: generators for checked-in repository configuration and rule types.
+- `.x/commands/levels`: codegen, IR, and package identity checks between revisions.
+- `.x/commands/release`: release and npm publication commands.
+- `.x/support`: shared command support modules grouped by use case.
+- `.x/support/github` and `.x/support/tasks`: strictly typed TypeScript commands for
   GitHub Actions job steps and root Vite+ tasks, run directly with `node`.
 
-Run `node tools/ci/commands/verify-tool-layout.ts` after adding or removing tool
+Run `node .x/ci/commands/verify-tool-layout.ts` after adding or removing tool
 entrypoints. It verifies the stable Node command surface, prevents the remaining
 Rust Script budget from growing, and keeps retired command runners absent.
 
 ## Editing repository workflows and scripts
 
-The Pkl modules in `tools/config/pkl/` own the repository's workflows, composite
+The Pkl modules in `.x/config/pkl/` own the repository's workflows, composite
 actions, shell entrypoints, pnpm workspace, and service configuration. The
 [workflow catalog](../.github/workflows/README.md) links to each workflow group.
 
-| To change                    | Edit under `tools/config/pkl/`      |
+| To change                    | Edit under `.x/config/pkl/`         |
 | ---------------------------- | ----------------------------------- |
 | GitHub workflow              | `workflows/<area>/<workflow>.pkl`   |
 | Shared action or runner pin  | `Actions.pkl`                       |
@@ -45,8 +45,8 @@ actions, shell entrypoints, pnpm workspace, and service configuration. The
 After installing workspace dependencies, regenerate the checked-in outputs and verify them:
 
 ```sh
-node tools/commands/generate/repository-config.ts
-node tools/commands/generate/repository-config.ts --check
+node .x/commands/generate/repository-config.ts
+node .x/commands/generate/repository-config.ts --check
 ```
 
 Every generated file opens with a `DO NOT EDIT` notice that names its Pkl source.
@@ -67,14 +67,14 @@ display name `Benchmark - <subject>`. Use `ShellScript.pkl` to quote command
 arguments and verify source revisions, for example `module.requireCheckout("SOURCE_SHA")`.
 When workflows use the same program, put it in `parts/shell/` and amend it from
 each entrypoint module. Put runtime logic that needs process I/O in a typed
-driver under `tools/` and call it from the recipe.
+driver under `.x/` and call it from the recipe.
 
 The generator checks every first-party package script for inline commands.
 A multi-command package script invokes its generated `scripts/package-tasks.cjs` entrypoint.
 Declare each command's executable and argument list in the package's `tasks.pkl`.
 Use `directory` and `environment` for package-local setup. Root Vite+ sequences use
-`steps(...)` in `tools/config/vite-plus/tasks/`, and Nix shell hooks read the
-generated files under `tools/nix/scripts/`.
+`steps(...)` in `.x/config/vite-plus/tasks/`, and Nix shell hooks read the
+generated files under `.x/nix/scripts/`.
 
 ## Writing scripts in ush
 
@@ -99,7 +99,7 @@ let log = $"$evidence/tests.tap"
 vp node docs/scripts/ensure-browser.ts
 mkdir_p $evidence
 node --test --test-reporter=tap tests/tooling/docs-preview-readiness-browser.test.ts |& tee $log
-node tools/support/github/docs-preview-readiness.ts $log $evidence
+node .x/support/github/docs-preview-readiness.ts $log $evidence
 ```
 
 - Open with one comment line saying what the program does and why.
@@ -118,7 +118,7 @@ node tools/support/github/docs-preview-readiness.ts $log $evidence
   such as `std::int::sub`, call ush when the build runs, so the generator refuses
   them. Integer arithmetic such as `n + -1` compiles to the shell's own.
 - Put helpers that several programs share in a `lib/` module, such as
-  `tools/ci/lib/github.ush`, and import it with `mod "../../../lib/github.ush"`.
+  `.x/ci/lib/github.ush`, and import it with `mod "../../../lib/github.ush"`.
   Modules are inlined into each build and have no build of their own.
 - Run a workflow program with `ci.workflowProgram("<name>")` and a composite
   action's with `ci.actionProgram("<name>")`. WSL steps use `ci.wslProgram("<name>")`.
@@ -127,7 +127,7 @@ node tools/support/github/docs-preview-readiness.ts $log $evidence
 
 ## Typecheck comparison evidence
 
-`tools/commands/fixtures/typecheck-divergence-report.rs` writes
+`.x/commands/fixtures/typecheck-divergence-report.rs` writes
 `<project>-typecheck-observations.json` after the reference diagnostic and coverage runs,
 before evaluating mutation controls or documented differences. It retains the complete
 native report, reference stdout/stderr, source and generated configs, and source/provider

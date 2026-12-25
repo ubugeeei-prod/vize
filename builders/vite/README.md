@@ -73,8 +73,8 @@ come from that peer. Ordinary Vite users do not need to install it. Built-in
 Run `vp run editor:setup` to recommend Vize alongside the Vite Plus extension
 pack while preserving existing workspace settings and Oxc's non-Vue formatter.
 
-See the [Vite+ guide](../../../docs/content/guide/vite-plus.md) and
-[editor setup](../../../docs/content/guide/vite-plus-editor.md) for configuration,
+See the [Vite+ guide](../../docs/content/guide/vite-plus.md) and
+[editor setup](../../docs/content/guide/vite-plus-editor.md) for configuration,
 task naming, native editor config, and tool ownership.
 
 ## Vite
@@ -156,7 +156,7 @@ editor feature switches retain their documented precedence.
 Dedicated `vize.config.*` files and top-level `vize:` settings are retired. Move
 native settings to `vue:` and TypeScript settings to `tsconfig.json`. A leftover
 dedicated file beside a Vite configuration is an error, the same migration error
-as a dedicated-only project. See the [configuration guide](../../../docs/content/guide/configuration.md).
+as a dedicated-only project. See the [configuration guide](../../docs/content/guide/configuration.md).
 
 ### Nuxt
 
@@ -174,7 +174,7 @@ export default defineNuxtConfig({
 ```
 
 The module installs the compiler integration and handles the existing Nuxt Vue
-plugin. See the [Nuxt integration guide](../../../docs/content/integrations/nuxt.md)
+plugin. See the [Nuxt integration guide](../../docs/content/integrations/nuxt.md)
 for module options and project setup.
 
 ## Options

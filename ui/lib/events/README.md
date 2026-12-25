@@ -8,7 +8,7 @@ This package is experimental. The source registry can be built from this checkou
 the modular package has not yet been published.
 
 ```sh
-pnpm --dir npm/lib/events build
+pnpm --dir ui/lib/events build
 
 # In your application, using the CLI built from this checkout:
 vize lib --registry /path/to/vize/npm/lib/events pull events/use-event-listener --dry-run
@@ -46,8 +46,8 @@ The application imports the local file and Vue. It has no runtime dependency on 
 Use `vize lib diff events/use-event-listener` and `vize lib update events/use-event-listener`
 with the same registry. Overlapping local and upstream changes are reported before writing.
 
-Run `pnpm --dir npm/lib/events exec playwright install chromium` once, then
-`pnpm --dir npm/lib/events test`. Vitest Browser Mode checks native event behavior,
+Run `pnpm --dir ui/lib/events exec playwright install chromium` once, then
+`pnpm --dir ui/lib/events test`. Vitest Browser Mode checks native event behavior,
 reactive targets and options, template refs, and component disposal in Chromium.
 
 The adjacent `.art.vue` gallery variant and Browser Mode use the same `.play.ts` scenario.

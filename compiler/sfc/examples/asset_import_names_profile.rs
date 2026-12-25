@@ -2,8 +2,8 @@
 
 use serde_json::json;
 use std::{hint::black_box, time::Instant};
-use vize_atelier_sfc::collect_template_asset_urls;
-use vize_l0::profiler::{ProfilingAllocator, allocation_snapshot, global_profiler};
+use vize_compiler_sfc::collect_template_asset_urls;
+use vize_shared_lib::profiler::{ProfilingAllocator, allocation_snapshot, global_profiler};
 
 #[global_allocator]
 static ALLOCATOR: ProfilingAllocator<mimalloc::MiMalloc> =

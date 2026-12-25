@@ -15,13 +15,13 @@
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /package.json
-            /tools/support/compat/github/canonical-corpus-selection.mjs
-            /tools/support/compat/github/plan-source-checks.ts
-            /tools/support/compat/github/require-needs-success.ts
+            /.x/support/compat/github/canonical-corpus-selection.mjs
+            /.x/support/compat/github/plan-source-checks.ts
+            /.x/support/compat/github/require-needs-success.ts
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with: { node-version-file: package.json, package-manager-cache: false }
       - name: Require every source gate to succeed
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
           GH_TOKEN: ${{ github.token }}
-        run: node tools/support/compat/github/canonical-corpus-selection.mjs --check
+        run: node .x/support/compat/github/canonical-corpus-selection.mjs --check

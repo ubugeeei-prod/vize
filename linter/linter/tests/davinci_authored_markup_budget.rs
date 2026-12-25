@@ -3,10 +3,10 @@
 //! concurrent result-channel bookkeeping must stay outside these windows.
 
 use davinci_harness::alloc::{CountingAllocator, mark_installed, measure, measure_returning};
-use vize_l0::Allocator;
-use vize_patina::ir::TemplateSyntax;
-use vize_patina::markup::{LintL2Template, MarkupContext, MarkupDocument};
-use vize_patina::{LintContext, Linter, RuleRegistry};
+use vize_linter::ir::TemplateSyntax;
+use vize_linter::markup::{LintL2Template, MarkupContext, MarkupDocument};
+use vize_linter::{LintContext, Linter, RuleRegistry};
+use vize_shared_lib::Allocator;
 
 #[global_allocator]
 static GLOBAL: CountingAllocator = CountingAllocator::mimalloc();
@@ -62,9 +62,10 @@ fn authored_projection_reuses_ordinary_storage_and_holds_the_facade_budget() {
     ] {
         let normal_arena = Allocator::new();
         let authored_arena = Allocator::new();
-        let (_normal, normal) = measure_returning(|| vize_l1::markup::parse(&normal_arena, source));
+        let (_normal, normal) =
+            measure_returning(|| vize_ir_l1::markup::parse(&normal_arena, source));
         let ((_tree, extra, _errors), projected) =
-            measure_returning(|| vize_l1::markup::parse_with_authored(&authored_arena, source));
+            measure_returning(|| vize_ir_l1::markup::parse_with_authored(&authored_arena, source));
         assert!(
             extra.is_none(),
             "ordinary source must reuse its existing tree"

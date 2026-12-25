@@ -2,8 +2,8 @@
   "schema": "vize.script-binding-identity.capture",
   "version": 1,
   "productionRevision": "944cae9d371139f4cd8503112b6d4510726f4884",
-  "observerSource": "crates/vize_atelier_sfc/tests/script_binding_fixture.rs",
-  "observerSha256": "a27e3d452e818311640ab83c386140a1cc08b81245001fd72a98d9352058b3b2",
+  "observerSource": "compiler/sfc/tests/script_binding_fixture.rs",
+  "observerSha256": "097c2a71f419e6be8cbf72b6e6d5f068949797bbabe0502a171e098a6e63997b",
   "inputSha256": "22ea2baf2d221afcb36d9aef1cd124dd8d570aea7b60854e3c53af3faf3e8af2",
   "toolchain": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: aarch64-apple-darwin\nrelease: 1.100.0\nLLVM version: 23.1.5\n",
   "command": [
@@ -41,8 +41,8 @@
     "worktree": "/private/tmp/vize-script-binding-base-20261205",
     "trackedProductSourceChanged": false,
     "testSourceSha256": {
-      "crates/vize_atelier_sfc/tests/script_binding_fixture.rs": "a27e3d452e818311640ab83c386140a1cc08b81245001fd72a98d9352058b3b2",
-      "crates/vize_atelier_sfc/tests/script_binding_spelling.rs": "9c30f2733263110869520039e39aed4ddb9e2c83b0aa55de12c7b0c3a069dbe7"
+      "compiler/sfc/tests/script_binding_fixture.rs": "097c2a71f419e6be8cbf72b6e6d5f068949797bbabe0502a171e098a6e63997b",
+      "compiler/sfc/tests/script_binding_spelling.rs": "a93ab740130f8adeab751c6f82de44ddb9211d44bacde6d825b528cc1f79c761"
     },
     "command": [
       "cargo",

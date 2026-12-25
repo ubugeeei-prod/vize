@@ -56,7 +56,7 @@ fn css_language_server_handlers_complete_hover_and_resolve_without_starting_miss
             assert!(!missing.exists());
             std::fs::write(
                 project.path().join("vite.config.mjs"),
-                vize_l0::cstr!("export default {{ vue: {} }};", serde_json::to_string(&serde_json::json!({
+                vize_shared_lib::cstr!("export default {{ vue: {} }};", serde_json::to_string(&serde_json::json!({
                     "typeChecker": { "corsaPath": missing },
                     "languageServer": { "completion": true, "hover": true, "typecheck": true, "lint": false }
                 }))

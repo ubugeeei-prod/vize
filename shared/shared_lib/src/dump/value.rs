@@ -8,12 +8,12 @@
 //!
 //! Values are line-atomic: a value containing `\n` would span physical
 //! lines and break the byte round-trip, so embedding one is outside the
-//! contract (`docs/davinci/plan/folio-format.md`, "Derived pages"). The
+//! contract (`docs/next/plan/folio-format.md`, "Derived pages"). The
 //! same goes for a map key containing `=`.
 
 use core::fmt;
 
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 use crate::dump::Error as DumpError;
 

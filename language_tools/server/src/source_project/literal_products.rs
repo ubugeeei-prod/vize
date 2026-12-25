@@ -6,21 +6,21 @@ use oxc_span::SourceType;
 use tower_lsp::lsp_types::{
     Diagnostic, DiagnosticSeverity, Hover, NumberOrString, Position, Range,
 };
-use vize_canon::{
-    SfcTypeDiagnostic,
-    literal_assignments::{BindingType, visit_binding_types},
-};
-use vize_l0::{Allocator, Span};
-use vize_l1::{
+use vize_ir_l1::{
     container::vue::{L1Ir, ScriptRole},
     embed::{Lang, authored_program::AuthoredProgram},
 };
-use vize_l2::query::script::assignments::{
+use vize_ir_l2::query::script::assignments::{
     AssignmentError, LiteralAssignments, Row, ScriptRefusal,
 };
-use vize_patina::{
+use vize_linter::{
     LintDiagnostic,
     checked_prefer_const::{PreferConstRefusal, default_prefer_const},
+};
+use vize_shared_lib::{Allocator, Span};
+use vize_typechecker::{
+    SfcTypeDiagnostic,
+    literal_assignments::{BindingType, visit_binding_types},
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_l0::{FxHashMap, String, cstr};
+use vize_shared_lib::{FxHashMap, String, cstr};
 
 use crate::commands::check::path_cache::CanonicalPathCache;
 

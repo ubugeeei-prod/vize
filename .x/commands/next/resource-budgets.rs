@@ -11,7 +11,7 @@
 //! ```
 //!
 //! Davinci P5-11a (TS-44 baselines): measures the resident language server (`vize-lsp`) and
-//! gates `docs/davinci/plan/budgets.toml [resource]`.
+//! gates `docs/next/plan/budgets.toml [resource]`.
 //!
 //!   --measure  --preset <id> [--runs N] [--keystrokes K] [--idle-seconds S]
 //!              [--server <vize-lsp>] [--out <json>]   record one measurement
@@ -72,7 +72,7 @@ fn flag(args: &[String], name: &str) -> Option<String> {
 
 fn run(args: Vec<String>) -> Result<(), String> {
     let repo = common::repo_root()?;
-    let budgets = flag(&args, "--budgets").map_or_else(|| repo.join("docs/davinci/plan/budgets.toml"), PathBuf::from);
+    let budgets = flag(&args, "--budgets").map_or_else(|| repo.join("docs/next/plan/budgets.toml"), PathBuf::from);
     if args.iter().any(|arg| arg == "--measure") {
         return measure(&repo, &args);
     }
@@ -282,7 +282,7 @@ fn measure(repo: &Path, args: &[String]) -> Result<(), String> {
     let output = json!({
         "preset": preset,
         "server": server.display().to_string(),
-        "project": "editors/vscode/test-fixtures/extension-host/real-vue (src/Scenario.vue, the TS-45 fixture)",
+        "project": "language_tools/editors/vscode/test-fixtures/extension-host/real-vue (src/Scenario.vue, the TS-45 fixture)",
         "runs": runs,
         "keystrokes_per_run": keystrokes,
         "idle_seconds": idle,
@@ -382,7 +382,7 @@ fn measure_run(server: &Path, workspace: &Path, keystrokes: usize, idle: u64, sa
 /// uses (it resolves Vue and the TypeScript 7 runtime through Node's module
 /// resolution, which is what a pnpm install lays out).
 fn prepare_workspace(repo: &Path, workspace: &Path) -> Result<PathBuf, String> {
-    let helper = repo.join("tools/support/compat/editor-e2e/prepare-workspace.ts");
+    let helper = repo.join(".x/support/compat/editor-e2e/prepare-workspace.ts");
     let output = common::run_capture_in("node", &[helper.as_path(), workspace], repo)?;
     if output.status != 0 {
         return Err(format!("preparing the fixture workspace failed:\n{}", output.stderr));

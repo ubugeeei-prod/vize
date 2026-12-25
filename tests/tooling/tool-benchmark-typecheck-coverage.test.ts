@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { createSurface } from "../../tools/benchmarks/scripts/compare-tools-report.mjs";
+import { createSurface } from "../../.x/benchmarks/scripts/compare-tools-report.mjs";
 import { CHECK_ENGINE_CLASSES, CHECK_VARIANTS } from "./support/benchmark/check-surface.ts";
 
 function checkSurface(variants = CHECK_VARIANTS) {

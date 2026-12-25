@@ -10,12 +10,12 @@ import {
   argumentMessage,
   missingMessage,
   position,
-} from "../../../../tools/support/compat/nuxt/javascript-workspace-cli.ts";
+} from "../../../../.x/support/compat/nuxt/javascript-workspace-cli.ts";
 import {
   outputLabelDiagnostic,
   outputTag,
-} from "../../../../tools/support/compat/nuxt/javascript-workspace-lint.ts";
-import { save, sha } from "../../../../tools/support/compat/nuxt/javascript-workspace-project.ts";
+} from "../../../../.x/support/compat/nuxt/javascript-workspace-lint.ts";
+import { save, sha } from "../../../../.x/support/compat/nuxt/javascript-workspace-project.ts";
 
 type Context = { project: string; artifacts: string; cohort: { nuxt?: string } };
 const lintHelp =

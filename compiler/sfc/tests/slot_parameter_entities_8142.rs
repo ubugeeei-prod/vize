@@ -15,14 +15,14 @@ use std::{
     process::{Command, Stdio},
 };
 use vize_atelier_core::options::CodegenMode;
-use vize_atelier_dom::{
+use vize_compiler_vdom::{
     DomCompilerOptions, compile_template_legacy_with_options, compile_template_with_options,
 };
-use vize_croquis::{
+use vize_semantic::{
     ScopeKind,
     drawer::{Drawer, DrawerOptions},
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 const CONTROLS: &str = include_str!(
     "../../../tests/_fixtures/differential/compiler/slot-parameter-entities-8142/controls.json"
@@ -38,7 +38,7 @@ fn decoded_legacy_slot_entity_output_preserves_literal_controls_and_known_gaps()
     for case in cases {
         let source = case["source"].as_str().expect("whole original source");
         let allocator = Allocator::new();
-        let (root, parser_errors) = vize_armature::parse(&allocator, source);
+        let (root, parser_errors) = vize_parser::parse(&allocator, source);
         let mut drawer = Drawer::with_options(DrawerOptions::full());
         drawer.draw_template(&root);
         let croquis = drawer.finish();

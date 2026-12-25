@@ -2,8 +2,8 @@
 
 use super::{NativeNavigationProject, NavigationRefusal, coordinates};
 use tower_lsp::lsp_types::{DocumentHighlight, DocumentHighlightKind, Position, Url};
-use vize_l0::Span;
-use vize_l2::resolution::Usage;
+use vize_ir_l2::resolution::Usage;
+use vize_shared_lib::Span;
 
 impl NativeNavigationProject<'_> {
     pub async fn highlights(

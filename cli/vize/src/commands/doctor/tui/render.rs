@@ -5,13 +5,13 @@ mod detail;
 mod tree;
 
 use vize_doctor::FindingSeverity;
-use vize_fresco::{
+use vize_shared_lib::{String, cstr};
+use vize_tui::{
     DiagnosticPresentation, DiagnosticPresentationProfile, DiagnosticTone,
     DiagnosticWorkspaceFocus, DiagnosticWorkspaceMode, DiagnosticWorkspacePane,
     HeadlessSemanticNode, Rect, SemanticRole, SemanticState, TerminalCapabilities,
     terminal::{Cursor, Style},
 };
-use vize_l0::{String, cstr};
 
 use super::{DoctorSource, DoctorTuiError};
 use crate::commands::doctor::tui::model::{DoctorTuiModel, InteractionMode, severity_label};
@@ -139,7 +139,7 @@ fn render_findings(
             " "
         };
         let severity = DiagnosticPresentation::new(
-            vize_fresco::DiagnosticPresentationKind::Severity,
+            vize_tui::DiagnosticPresentationKind::Severity,
             severity_label(finding.assessment.severity),
             severity_tone(finding.assessment.severity),
         )?;
@@ -214,7 +214,7 @@ fn render_detail(
 
 fn render_divider(
     builder: &mut DoctorFrameBuilder,
-    layout: vize_fresco::DiagnosticWorkspaceLayout,
+    layout: vize_tui::DiagnosticWorkspaceLayout,
     capabilities: TerminalCapabilities,
 ) {
     let x = layout.findings().x.saturating_add(layout.findings().width);

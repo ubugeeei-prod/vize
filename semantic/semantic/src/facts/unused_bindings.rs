@@ -3,8 +3,10 @@
 //! Population is an explicit Drawer demand. The producer only projects the
 //! stored relation; it never parses script text or guesses usage.
 
-use vize_l0::analysis::{Analysis, AnalysisProducer, AnalysisTable, AnalysisView, Demand, ids};
-use vize_l0::pass::AnalysisId;
+use vize_shared_lib::analysis::{
+    Analysis, AnalysisProducer, AnalysisTable, AnalysisView, Demand, ids,
+};
+use vize_shared_lib::pass::AnalysisId;
 
 use super::{Bindings, BindingsTable};
 use crate::Croquis;

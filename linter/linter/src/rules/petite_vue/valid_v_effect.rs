@@ -31,8 +31,8 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::ir::ByteRange;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l2::dialect::petite::PetiteDirectiveKind;
-use vize_relief::{DirectiveNode, ElementNode, ExpressionNode};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode};
+use vize_ir_l2::dialect::petite::PetiteDirectiveKind;
 
 static META: RuleMeta = RuleMeta {
     name: "petite-vue/valid-v-effect",

@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Instant, SystemTime};
 
 use serde::Serialize;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 use super::collect::{collect_check_files_with_ignores, normalize_input_path};
 use super::{

@@ -30,7 +30,7 @@ const workflow = parseYaml(
 const shard = ["splitpanes", "layoutit-grid", "cssgridgenerator"];
 const fixtures =
   "--fixtures tests/_fixtures/_projects --fixtures tests/_fixtures/vue-language-tools";
-const driver = "node tools/commands/davinci/incremental-equivalence.ts";
+const driver = "node .x/commands/next/incremental-equivalence.ts";
 
 function runs(job: Job): string[] {
   return job.steps.flatMap((step) => (step.run ? step.run.trim().split("\n") : []));
@@ -42,11 +42,11 @@ test("the incrementality workflow triggers on the resident tier and its keyers",
   assert.ok(!Object.hasOwn(workflow.on, "pull_request"));
   const paths = workflow.on.push.paths;
   for (const required of [
-    "crates/vize_incremental/**",
-    "davinci/vize_l0/**",
-    "davinci/vize_l2/**",
-    "davinci/vize_l1_to_l2/**",
-    "tools/commands/davinci/incremental-equivalence/**",
+    "shared/incremental/**",
+    "shared/shared_lib/**",
+    "next/l2/**",
+    "next/l1_to_l2/**",
+    ".x/commands/next/incremental-equivalence/**",
     ".github/workflows/07-incremental.yml",
   ]) {
     assert.ok(paths.includes(required), `push must trigger on ${required}`);
@@ -65,20 +65,20 @@ test("TS-42 runs over the hydrated corpus shard and proves the seeded defect cau
   );
   assert.ok(job.steps.some((step) => step.uses?.startsWith("voidzero-dev/setup-vp@")));
   assert.deepEqual(runs(job), [
-    "node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 3 --fixtures splitpanes,layoutit-grid,cssgridgenerator",
+    "node .x/support/compat/fixtures/fixture-fetch.ts fetch --jobs 3 --fixtures splitpanes,layoutit-grid,cssgridgenerator",
     "cargo test -p vize_incremental",
     "cargo test --locked --profile ci-opt -p vize_incremental --features block-queries --lib block_query::",
     `git ls-files -z -- '*.vue' '*.vue.txt' > "$RUNNER_TEMP/resident-block-query-files"`,
     "cargo test --locked --profile ci-opt -p vize_incremental --features block-queries --lib block_query::corpus::original_documents -- --exact --ignored --nocapture",
     "cargo run --locked --profile ci-opt -p vize_incremental --features block-queries --example resident_block_alloc",
     "cargo test --locked --profile ci-opt -p vize_incremental --features block-queries --test resident_block_profile -- --exact paired_resident_requests --ignored --nocapture",
-    "cargo test -p vize_maestro production_alpha_corpus_edits_match_clean -- --ignored --nocapture",
+    "cargo test -p vize_language_server production_alpha_corpus_edits_match_clean -- --ignored --nocapture",
     `${driver} --corpus-shard ${fixtures}`,
     "cargo test -p vize_incremental --features seeded-stale-cache --test equivalence",
     `${driver} --corpus-shard ${fixtures} --seeded`,
   ]);
   const source = fs.readFileSync(
-    path.join(repoRoot, "tools/commands/davinci/incremental-equivalence.ts"),
+    path.join(repoRoot, ".x/commands/next/incremental-equivalence.ts"),
     "utf8",
   );
   assert.ok(
@@ -86,7 +86,7 @@ test("TS-42 runs over the hydrated corpus shard and proves the seeded defect cau
     "the driver's shard must be the hydrated one",
   );
   const scripts = fs
-    .readdirSync(path.join(repoRoot, "tools/commands/davinci/incremental-equivalence/scripts"))
+    .readdirSync(path.join(repoRoot, ".x/commands/next/incremental-equivalence/scripts"))
     .filter((name) => name.endsWith(".edits"));
   assert.deepEqual(scripts.toSorted(), [
     "01-template-keystrokes.edits",
@@ -111,8 +111,8 @@ test("TS-43 compares the golden keys on a Linux and a macOS lane", () => {
   assert.deepEqual(
     runs(job).filter((line) => line.startsWith("cargo test")),
     [
-      "cargo test -p vize_l0 --test artifact_keys --test key_manifests --test hash_domains -- --nocapture",
-      "cargo test -p vize_l2 --test sfc_summary --test global_summary -- --nocapture",
+      "cargo test -p vize_shared_lib --test artifact_keys --test key_manifests --test hash_domains -- --nocapture",
+      "cargo test -p vize_ir_l2 --test sfc_summary --test global_summary -- --nocapture",
     ],
   );
 });

@@ -1,10 +1,10 @@
 //! One original historical child/token visit, without a modern carrier.
 
-use vize_l0::{Allocator, SourceBlock, SourceFrameError, Span, Vec};
-use vize_l1::{
+use vize_ir_l1::{
     framework::vue::version::v2::surface::{ComponentParse, TextChild, TextChildren},
     markup::SurfaceChild,
 };
+use vize_shared_lib::{Allocator, SourceBlock, SourceFrameError, Span, Vec};
 
 use super::template::{Cursor, close_element, verbatim};
 use super::vue2_sfc::{NativeVue2SfcNode, NativeVue2SfcRefusal};

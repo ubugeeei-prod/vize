@@ -1,7 +1,7 @@
 //! Bound only contiguous, generated native-name checks, after actual admission.
 use crate::virtual_ts::{TextBuf, VizeMapping};
 use vize_carton::append;
-use vize_croquis::script_parser::ScriptParses;
+use vize_semantic::script_parser::ScriptParses;
 
 const CHUNK: usize = 256;
 const THRESHOLD: usize = CHUNK * 2;
@@ -9,8 +9,8 @@ const OPEN: &str = "  void (() => {\n";
 const CLOSE: &str = "  });\n";
 
 pub(super) fn may_isolate(
-    root: &vize_relief::RootNode<'_>,
-    summary: &vize_croquis::Croquis,
+    root: &vize_ast::RootNode<'_>,
+    summary: &vize_semantic::Croquis,
     script: Option<&str>,
     parses: Option<&ScriptParses<'_>>,
 ) -> bool {
@@ -66,8 +66,8 @@ impl NameCheckChunks {
         ts: &mut TextBuf,
         mappings: &mut [VizeMapping],
         (root, summary, script, parses): (
-            &vize_relief::RootNode<'_>,
-            &vize_croquis::Croquis,
+            &vize_ast::RootNode<'_>,
+            &vize_semantic::Croquis,
             Option<&str>,
             Option<&ScriptParses<'_>>,
         ),

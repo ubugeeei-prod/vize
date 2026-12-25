@@ -1,9 +1,9 @@
 //! `v-cloak` lowering into the Vue dialect cloak marker.
 
-use vize_l0::{Box, String};
-use vize_l1::markup::Attribute;
-use vize_l2::op::{BindingOp, VueCloakOp};
-use vize_l2::provenance::ProvenanceSink;
+use vize_ir_l1::markup::Attribute;
+use vize_ir_l2::op::{BindingOp, VueCloakOp};
+use vize_ir_l2::provenance::ProvenanceSink;
+use vize_shared_lib::{Box, String};
 
 use super::cx::{Cx, attr_slice, attr_span};
 use super::directive::Directive;

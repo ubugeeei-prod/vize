@@ -1,7 +1,7 @@
 //! Error reporting and recoverable-error message construction.
 
-use vize_l0::{ErrorCode, String, appends};
-use vize_relief::errors::CompilerError;
+use vize_ast::errors::CompilerError;
+use vize_shared_lib::{ErrorCode, String, appends};
 
 use super::super::Parser;
 
@@ -26,7 +26,7 @@ impl<'a> Parser<'a> {
     }
 
     fn recovery_error_message(&self, code: ErrorCode) -> Option<String> {
-        // `RECOVERED_PARSE_CODES` (vize_relief) is the single source of truth
+        // `RECOVERED_PARSE_CODES` (vize_ast) is the single source of truth
         // for which defects the parser recovers from, and patina keys its
         // analysis gating off the same classification (#3294). Consulting it
         // here means the message table below cannot claim a recovery the
@@ -121,12 +121,12 @@ impl<'a> Parser<'a> {
 
 #[cfg(test)]
 mod tests {
-    use vize_l0::{Allocator, ErrorCode};
-    use vize_relief::errors::{CompilerError, recovery::RECOVERED_PARSE_CODES};
+    use vize_ast::errors::{CompilerError, recovery::RECOVERED_PARSE_CODES};
+    use vize_shared_lib::{Allocator, ErrorCode};
 
     use crate::parser::Parser;
 
-    /// `CompilerError::is_recovered_parse` (vize_relief) and the recovery
+    /// `CompilerError::is_recovered_parse` (vize_ast) and the recovery
     /// messages constructed above must describe the same set of defects
     /// (#3294). Both sides now read the shared `RECOVERED_PARSE_CODES`
     /// classification rather than keeping their own copies, so this pins every

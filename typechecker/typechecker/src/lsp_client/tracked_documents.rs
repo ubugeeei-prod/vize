@@ -5,7 +5,7 @@ use std::{borrow::Borrow, ops::Deref};
 
 use serde::{Serialize, Serializer};
 use sha2::{Digest, Sha256};
-use vize_l0::{FxHashMap, FxHashSet, String};
+use vize_shared_lib::{FxHashMap, FxHashSet, String};
 
 use super::shared_text::RetainedText;
 

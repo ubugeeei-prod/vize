@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/checks/v1-supported-matrix.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/checks/v1-supported-matrix.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: V1 qualification manifest
 
 on:
@@ -41,7 +41,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/v1-supported-matrix/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -61,7 +61,7 @@ jobs:
         shell: bash
         run: . "${{ env.VIZE_CI_FILES }}/verify-the-exact-source-checkout.sh"
       - name: Reject a stale generated manifest
-        run: node tools/commands/release/v1-support-matrix.ts --check
+        run: node .x/commands/release/v1-support-matrix.ts --check
       - name: Verify closed support, boundary and identity inventories
         shell: bash
         run: . "${{ env.VIZE_CI_FILES }}/verify-qualification-contracts.sh"
@@ -180,7 +180,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/v1-supported-matrix/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -221,7 +221,7 @@ jobs:
       - name: Install the frozen source graph
         run: vp install --frozen-lockfile --prefer-offline
       - name: Build the candidate's actual native image
-        run: vp run --filter './npm/native' build:ci
+        run: vp run --filter './ffi/node' build:ci
       - name: Capture the actual source image authority
         shell: bash
         run: . "${{ env.VIZE_CI_FILES }}/capture-compiler-source-image-authority.sh"
@@ -230,7 +230,7 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund --prefix "$COMPILER_FIXTURE/runtime"
       - name: Pack the vize launcher that runs the native image
         if: ${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}
-        working-directory: npm/cli
+        working-directory: cli/npm/vize
         run: vp pack
       - name: Pack the Vite plugin that runs the native image
         if: ${{ matrix.platform == 'linux' && matrix.arch == 'x64' && matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}
@@ -243,11 +243,11 @@ jobs:
       - name: Pack the Musea gallery that uses that plugin
         if: ${{ matrix.platform == 'linux' && matrix.arch == 'x64' && matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}
         shell: bash
-        run: vp run --filter './npm/builder/vite-musea' build
+        run: vp run --filter './gallery/adapters/vite-plugin' build
       - name: Pack Musea's MCP server and Nuxt layer
         if: ${{ matrix.platform == 'linux' && matrix.arch == 'x64' && matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}
         shell: bash
-        run: vp run --filter './npm/mcp-musea' --filter './npm/framework/musea-nuxt' build
+        run: vp run --filter './gallery/mcp' --filter './gallery/adapters/nuxt' build
       - name: Install the pinned VS Code that shows Musea's art files
         if: ${{ matrix.platform == 'linux' && matrix.arch == 'x64' && matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}
         shell: bash
@@ -256,9 +256,9 @@ jobs:
         run: . "${{ env.VIZE_CI_FILES }}/stage-vs-code.sh"
       - name: Build the Windows entry of the content mapper
         if: ${{ runner.os == 'Windows' }}
-        run: node tools/support/github/native-cli.ts build-launcher npm/cli/bin/vize-content-mapper.exe
+        run: node .x/support/github/native-cli.ts build-launcher cli/npm/vize/bin/vize-content-mapper.exe
       - name: Observe both actual processes before five-case admission
-        run: node tools/commands/release/v1-compiler-five-case.ts
+        run: node .x/commands/release/v1-compiler-five-case.ts
       - name: Publish only verified five-case bundles
         if: ${{ matrix.platform == 'linux' && matrix.arch == 'x64' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
@@ -285,7 +285,7 @@ jobs:
         if: ${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}
         env:
           VIZE_BUN_HOST_EXECUTABLE: ${{ steps.bun-host.outputs.bun-path }}
-        run: node tools/commands/release/v1-compiler-five-case.ts --host-bun
+        run: node .x/commands/release/v1-compiler-five-case.ts --host-bun
       - name: Publish verified Bun VDOM host receipts
         if: ${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
@@ -302,7 +302,7 @@ jobs:
           package-manager-cache: false
       - name: Replay every VDOM language under Node 22
         if: ${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}
-        run: node tools/commands/release/v1-compiler-five-case.ts --host-node22
+        run: node .x/commands/release/v1-compiler-five-case.ts --host-node22
       - name: Publish verified Node 22 VDOM host receipts
         if: ${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
@@ -318,10 +318,10 @@ jobs:
           name: v1-five-case-raw-${{ env.SOURCE_SHA }}-${{ matrix.platform }}-${{ matrix.arch }}-compiler-${{ matrix.backend }}-${{ matrix.source-kind }}-${{ github.run_attempt }}
           path: |-
             .qualification/v1-compiler-five-case/raw
-            npm/native/*.node
-            npm/native/index.js
-            npm/native/index.d.ts
-            npm/native/.artifacts/native/build-token-receipt.json
+            ffi/node/*.node
+            ffi/node/index.js
+            ffi/node/index.d.ts
+            ffi/node/.artifacts/native/build-token-receipt.json
           archive: true
           include-hidden-files: true
           if-no-files-found: warn
@@ -358,7 +358,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/v1-supported-matrix/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -393,11 +393,11 @@ jobs:
       - name: Install the frozen source graph
         run: vp install --frozen-lockfile --prefer-offline
       - name: Build the musl image
-        run: node tools/support/github/build-napi-package.ts npm/native ../../crates/vize_vitrine/Cargo.toml vize_vitrine "$RELEASE_TARGET" --cross-compile
+        run: node .x/support/github/build-napi-package.ts ffi/node ../../ffi/ffi/Cargo.toml vize_ffi "$RELEASE_TARGET" --cross-compile
       - name: Apply the native package entrypoint to the cross-build
-        run: node npm/native/scripts/sync-entrypoint.mjs
+        run: node ffi/node/scripts/sync-entrypoint.mjs
       - name: Pack the vize launcher that runs the musl image
-        working-directory: npm/cli
+        working-directory: cli/npm/vize
         run: vp pack
       - name: Verify the loaded image and all VDOM and Glyph selectors on Alpine
         shell: bash
@@ -416,9 +416,9 @@ jobs:
           name: v1-five-case-raw-${{ env.SOURCE_SHA }}-linux-${{ matrix.arch }}-musl-${{ github.run_attempt }}
           path: |-
             .qualification/v1-compiler-five-case/raw
-            npm/native/*.node
-            npm/native/index.js
-            npm/native/index.d.ts
+            ffi/node/*.node
+            ffi/node/index.js
+            ffi/node/index.d.ts
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 90
@@ -462,7 +462,7 @@ jobs:
       - name: Install the Vue 3 runtime
         run: npm ci --ignore-scripts --no-audit --no-fund --prefix tests/fixtures/qualification/v1-check-five-case/vue-3.x
       - name: Build the server and replay every selector twice
-        run: node tools/commands/release/v1-lsp-five-case.ts lsp-server
+        run: node .x/commands/release/v1-lsp-five-case.ts lsp-server
       - name: Publish only verified five-case bundles
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
@@ -531,7 +531,7 @@ jobs:
         env:
           VIZE_TEST_VSCODE_VERSION: 1.107.1
       - name: Build the server and replay every selector twice
-        run: node tools/commands/release/v1-lsp-five-case.ts vscode-jsx
+        run: node .x/commands/release/v1-lsp-five-case.ts vscode-jsx
       - name: Publish only verified five-case bundles
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:

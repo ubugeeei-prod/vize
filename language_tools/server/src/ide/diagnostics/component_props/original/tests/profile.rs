@@ -34,8 +34,8 @@ fn profile(
             .map(|site| {
                 (
                     site.name_span(),
-                    vize_l0::String::new(site.module()),
-                    vize_l0::String::new(site.export()),
+                    vize_shared_lib::String::new(site.module()),
+                    vize_shared_lib::String::new(site.export()),
                 )
             })
             .collect();

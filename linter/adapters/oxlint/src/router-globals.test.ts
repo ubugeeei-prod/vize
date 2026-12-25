@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const packageDir = path.dirname(fileURLToPath(import.meta.url));
 const workspaceRoot = path.resolve(packageDir, "../../../..");
-const pluginEntry = path.join(workspaceRoot, "npm/linter/oxlint/dist/index.mjs");
+const pluginEntry = path.join(workspaceRoot, "linter/adapters/oxlint/dist/index.mjs");
 const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "oxlint-vize-router-globals-"));
 const oxlint = findOxlintBin();
 

@@ -15,10 +15,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 
-import {
-  invocationWords,
-  isProgramCommand,
-} from "../../../tools/support/ci/automation-commands.ts";
+import { invocationWords, isProgramCommand } from "../../../.x/support/ci/automation-commands.ts";
 import type {
   BackendRequest,
   CacheAction,

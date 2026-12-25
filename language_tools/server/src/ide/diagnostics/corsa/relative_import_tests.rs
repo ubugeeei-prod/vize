@@ -3,7 +3,7 @@ use super::collect_virtual::{
 };
 use crate::DiagnosticService;
 use tower_lsp::lsp_types::Url;
-use vize_canon::{CorsaBridge, CorsaBridgeConfig, CorsaVueVirtualDocumentOptions};
+use vize_typechecker::{CorsaBridge, CorsaBridgeConfig, CorsaVueVirtualDocumentOptions};
 
 #[test]
 fn editor_relative_vue_imports_resolve_existing_siblings() {
@@ -175,7 +175,7 @@ defineSlots<{
                         .unwrap()
                         .to_file_path()
                         .unwrap();
-                    vize_l0::cstr!(
+                    vize_shared_lib::cstr!(
                         "import {name} from \"{}\";",
                         path.to_string_lossy().replace('\\', "/")
                     )
@@ -228,16 +228,16 @@ fn incomplete_template_expression_does_not_drop_sibling_vue_import() {
     let parent = root.join("Parent.vue");
     std::fs::write(root.join("Child.vue"), "<template><span /></template>\n").expect("child");
     let script = "<script setup lang=\"ts\">\nimport Child from './Child.vue'\n</script>\n";
-    let mut clean = vize_l0::String::from("");
+    let mut clean = vize_shared_lib::String::from("");
     clean.push_str(script);
     clean.push_str("<template><Child label=\"x\" /></template>\n");
-    let mut member = vize_l0::String::from("");
+    let mut member = vize_shared_lib::String::from("");
     member.push_str(script);
     member.push_str("<template><Child label=\"x\" />{{ foo. }}</template>\n");
-    let mut prop = vize_l0::String::from("");
+    let mut prop = vize_shared_lib::String::from("");
     prop.push_str(script);
     prop.push_str("<template><Child label=\"x\" :title=\"foo.\" /></template>\n");
-    let mut unclosed = vize_l0::String::from("");
+    let mut unclosed = vize_shared_lib::String::from("");
     unclosed.push_str(script);
     unclosed.push_str("<template><Child label=\"x\" />{{ foo</template>\n");
     let cases = [clean, member, prop, unclosed];
@@ -270,7 +270,7 @@ fn incomplete_template_expression_does_not_drop_sibling_vue_import() {
             parsed.diagnostics,
             generated.code
         );
-        imports.push(vize_l0::cstr!("{import}"));
+        imports.push(vize_shared_lib::cstr!("{import}"));
     }
     let expected = imports.first().expect("sibling import");
     assert!(

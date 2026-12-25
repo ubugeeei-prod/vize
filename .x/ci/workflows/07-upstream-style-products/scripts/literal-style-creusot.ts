@@ -19,8 +19,8 @@ export const creusotWrapperSha256 =
   "b4bdf19b4c3abbdeb51a3b22bdce58d2e517bdc78f01349fcb2497d5c0bdb2e6";
 export const metadataCounts = {
   "Cargo.lock": 497,
-  "crates/vize_incremental/providers/graph/Cargo.lock": 203,
-  "editors/zed/Cargo.lock": 86,
+  "shared/incremental/providers/graph/Cargo.lock": 203,
+  "language_tools/editors/zed/Cargo.lock": 86,
   "tests/formal/creusot/Cargo.lock": 44,
 } as const;
 
@@ -47,7 +47,7 @@ export function verifyCreusot(source: string, artifacts: string): string {
     "pinned Creusot checkout unchanged",
   );
   const flake = object(
-    parse(readFileSync(join(source, "tools/nix/creusot/flake.lock"))),
+    parse(readFileSync(join(source, ".x/nix/creusot/flake.lock"))),
     "owning Creusot flake",
   );
   const pinned = object(

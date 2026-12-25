@@ -1,7 +1,7 @@
 use std::{cmp::Ordering, path::PathBuf};
 
 use rayon::prelude::*;
-use vize_canon::{PackageResolutionContext, PackageRouteBinding};
+use vize_typechecker::{PackageResolutionContext, PackageRouteBinding};
 
 /// Byte-order sort and dedup. It avoids `PathBuf`'s component-wise compare and
 /// hash over long package-manager paths; merged bindings carry tens of
@@ -84,7 +84,7 @@ fn same_binding_key(left: &PackageRouteBinding, right: &PackageRouteBinding) -> 
 
 #[cfg(test)]
 mod tests {
-    use vize_canon::{PackageResolutionContext, PackageResolutionMode};
+    use vize_typechecker::{PackageResolutionContext, PackageResolutionMode};
 
     use super::*;
 
@@ -94,7 +94,7 @@ mod tests {
     ) -> PackageRouteBinding {
         PackageRouteBinding {
             importer_path: PathBuf::from("/workspace/src/app.ts"),
-            specifier: vize_l0::String::from("pkg"),
+            specifier: vize_shared_lib::String::from("pkg"),
             occurrence_mode: mode,
             context: PackageResolutionContext::new(Some("bundler"), mode, ["import"]),
             route: None,

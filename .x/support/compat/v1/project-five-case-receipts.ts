@@ -168,7 +168,7 @@ function installWorkspace(
 }
 
 /**
- * Runs the product, by default the packaged launcher in `npm/cli/bin`, on the
+ * Runs the product, by default the packaged launcher in `cli/npm/vize/bin`, on the
  * native image that the qualification job already built.
  */
 export function produceProjects<Project>(
@@ -180,7 +180,7 @@ export function produceProjects<Project>(
   bundles: string,
   executable: string,
 ) {
-  const target = path.join(root, product.target ?? "npm/cli/bin/vize");
+  const target = path.join(root, product.target ?? "cli/npm/vize/bin/vize");
   const installs = product.installs ?? vueModeInstalls;
   const locks = Object.values(installs).map((fixture) => `${fixture}/package-lock.json`);
   const context = {
@@ -199,7 +199,7 @@ export function produceProjects<Project>(
       installWorkspace(root, workspace, installs);
       const { status, signal, error, stdout, stderr } = spawnSync(
         executable,
-        [path.join(root, "tools/support/compat/v1", product.worker), target, workspace, output],
+        [path.join(root, ".x/support/compat/v1", product.worker), target, workspace, output],
         { cwd: root, encoding: "utf8", timeout: 300_000 },
       );
       const result = { status, signal, error: error?.message ?? null, stdout, stderr };

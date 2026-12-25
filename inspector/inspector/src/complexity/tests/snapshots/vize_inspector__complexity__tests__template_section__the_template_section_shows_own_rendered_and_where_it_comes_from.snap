@@ -1,5 +1,5 @@
 ---
-source: crates/vize_curator/src/complexity/tests/template_section.rs
+source: inspector/inspector/src/complexity/tests/template_section.rs
 expression: section
 ---
 

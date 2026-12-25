@@ -4,7 +4,7 @@
 // panics converted to explicit diagnostics are valid results; panics escaping
 // the API still abort and produce a reproducer. Do not skip numeric/math inputs.
 use libfuzzer_sys::fuzz_target;
-use vize_atelier_sfc::{CssCompileOptions, parse_css_ast};
+use vize_compiler_sfc::{CssCompileOptions, parse_css_ast};
 
 use davinci_test_support::css_fuzz_boundary as boundary;
 
@@ -60,7 +60,7 @@ fn skip_string(bytes: &[u8], i: usize) -> usize {
 /// end of input. Parens inside CSS comments and quoted strings are skipped like
 /// the tokenizer skips them, so `rgb(/* ) */` and `rgb(")")` still count as
 /// unterminated; this mirrors the lexical handling of the production guard in
-/// `vize_atelier_sfc::css::parser::engine_boundary::value_guard`.
+/// `vize_compiler_sfc::css::parser::engine_boundary::value_guard`.
 fn function_group_unterminated(lower: &str, name: &str) -> bool {
     let bytes = lower.as_bytes();
     let mut from = 0;

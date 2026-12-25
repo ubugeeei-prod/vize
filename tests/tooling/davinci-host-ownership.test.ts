@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { metadata, readRepoFile } from "./support/davinci-stage-dependencies.ts";
-import { scanConsumerMigrationSurfaces } from "../../tools/support/compat/davinci/lib/consumer-migration-scan.ts";
+import { scanConsumerMigrationSurfaces } from "../../.x/support/compat/next/lib/consumer-migration-scan.ts";
+import { isLevelName } from "../../.x/support/compat/next/stage-dependencies.ts";
 
 test("stage catalogue names every actual level package and excludes host facades", () => {
-  const source = readRepoFile("davinci/vize_l0/src/stage.rs");
+  const source = readRepoFile("shared/shared_lib/src/stage.rs");
   const levels = new Map(
     [...source.matchAll(/pub const (L\d): LayerCrate = LayerCrate \{([^}]+)\};/gu)].map(
       ([, symbol, body]) => [symbol, body],
@@ -20,10 +21,14 @@ test("stage catalogue names every actual level package and excludes host facades
       .sort(),
     [...levels.keys()].sort(),
   );
-  const packages = metadata.packages.filter((pkg) => /^vize_l\d$/u.test(pkg.name));
+  const packages = metadata.packages.filter(
+    (pkg) => isLevelName(pkg.name) && !/_derive$|_to_/u.test(pkg.name),
+  );
   assert.equal(levels.size, packages.length);
   for (const pkg of packages) {
-    const symbol = pkg.name.slice("vize_".length).toUpperCase();
+    const symbol =
+      { vize_shared_lib: "L0", vize_compiler_emitter: "L4" }[pkg.name] ??
+      pkg.name.slice("vize_ir_".length).toUpperCase();
     const body = levels.get(symbol);
     assert.ok(body, `${pkg.name} is missing from the exported catalogue`);
     for (const field of ["crate_alias", "package"]) {

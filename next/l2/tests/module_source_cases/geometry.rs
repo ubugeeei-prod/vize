@@ -1,9 +1,9 @@
 use super::{lower, moved, observe};
 use oxc_ast::ast::{Statement, StringLiteral};
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l2::file::Namespace;
-use vize_l2::lang::js::{ModuleSourceKind, ProgramInput};
+use vize_ir_l2::file::Namespace;
+use vize_ir_l2::lang::js::{ModuleSourceKind, ProgramInput};
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 #[test]
 fn moved_original_js_owners_keep_real_operands_rows_and_authored_geometry() {

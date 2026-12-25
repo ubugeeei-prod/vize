@@ -5,7 +5,9 @@ use core::time::Duration;
 use super::super::{
     ProfileExport, ProfileExportBudget, ProfileExportOptions, assemble, export_report,
 };
-use vize_l0::profiler::{AllocationSnapshot, CounterMetrics, Metrics, Profiler, SpanAttribution};
+use vize_shared_lib::profiler::{
+    AllocationSnapshot, CounterMetrics, Metrics, Profiler, SpanAttribution,
+};
 
 fn fixture_report(
     spans: Vec<(&'static str, SpanAttribution, Metrics)>,

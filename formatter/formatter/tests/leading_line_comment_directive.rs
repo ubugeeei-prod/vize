@@ -1,5 +1,5 @@
 //! #7924: authored leading comments keep tokens while continuation depth stabilizes.
-use vize_glyph::{EndOfLine, FormatOptions, format_sfc};
+use vize_formatter::{EndOfLine, FormatOptions, format_sfc};
 
 const ORIGINAL: &str = include_str!(
     "../../../tests/_fixtures/differential/formatter/sfc-leading-line-comment-directive/Min.vue.txt"

@@ -3,7 +3,7 @@
 use super::span_features::content_mapper_span_features;
 use super::{ContentMapperSpanKind, SpanCandidate, VizeMapping, candidate};
 use std::ops::Range;
-use vize_l0::SmallVec;
+use vize_shared_lib::SmallVec;
 
 pub(super) fn candidates(
     source: &str,
@@ -255,10 +255,9 @@ mod tests {
     #[test]
     #[expect(clippy::string_slice, reason = "tests assert by panicking")]
     fn original_call_signature_definition_keeps_the_complete_quoted_span() {
-        let original_fixture = include_str!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../vize/tests/fixtures/content_mapper_project/src/CallSignatureChild.vue"
-        ));
+        let original_fixture = include_str!(
+            "../../../../../../cli/vize/tests/fixtures/content_mapper_project/src/CallSignatureChild.vue"
+        );
         assert_eq!(
             ORIGINAL, original_fixture,
             "original input bytes stay intact"
@@ -348,6 +347,7 @@ mod tests {
 #[cfg(test)]
 mod model_tests {
     use serde_json::json;
+    use vize_shared_lib::{String, cstr};
 
     use super::super::span_features::{
         CONTENT_MAPPER_SPAN_FEATURES_ALL, CONTENT_MAPPER_SPAN_FEATURES_WHOLE_SYMBOL,
@@ -356,9 +356,9 @@ mod model_tests {
     use super::{VizeMapping, model_triplet};
     use crate::virtual_ts::VizeSubSpan;
 
-    fn rows(name: &str, literal: &str) -> (vize_l0::String, vize_l0::String, Vec<VizeMapping>) {
-        let source = vize_l0::cstr!("defineModel<string>({literal})");
-        let generated = vize_l0::cstr!(
+    fn rows(name: &str, literal: &str) -> (String, String, Vec<VizeMapping>) {
+        let source = cstr!("defineModel<string>({literal})");
+        let generated = cstr!(
             "  \"{name}\": string;\n  /* __vize_model_event */ \"update:{name}\": [value: string];\n"
         );
         let authored = source.find(literal).unwrap() + 1;
@@ -385,7 +385,7 @@ mod model_tests {
     fn native_inner_rows_preserve_complete_protocol_model_prop_and_event_packets() {
         for name in ["saveItem", "save-item"] {
             for quote in ['\'', '"', '`'] {
-                let literal = vize_l0::cstr!("{quote}{name}{quote}");
+                let literal = cstr!("{quote}{name}{quote}");
                 let (source, generated, mappings) = rows(name, &literal);
                 let original = source.find(literal.as_str()).unwrap();
                 let event = generated.find("\"update:").unwrap();

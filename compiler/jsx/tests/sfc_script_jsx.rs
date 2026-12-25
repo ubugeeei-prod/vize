@@ -4,14 +4,14 @@
 //! does, and the JSX lowering compiles that module. Each module here is the
 //! whole lowered output.
 
-use vize_atelier_jsx::{
+use vize_compiler_jsx::{
     HostScope, JsxCompileConfig, JsxComponent, JsxLang, JsxOutputMode, VaporCompileOptions,
     compile_jsx,
 };
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
-use vize_l0::Allocator;
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_shared_lib::Allocator;
 
-fn lower(source: &str, lang: JsxLang) -> vize_l0::String {
+fn lower(source: &str, lang: JsxLang) -> vize_shared_lib::String {
     let descriptor = parse_sfc(source, SfcParseOptions::default()).expect("SFC");
     let sfc = compile_sfc(&descriptor, SfcCompileOptions::default()).expect("compile");
     assert!(sfc.errors.is_empty(), "{:?}", sfc.errors);

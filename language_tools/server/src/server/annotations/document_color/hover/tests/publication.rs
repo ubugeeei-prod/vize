@@ -115,7 +115,7 @@ fn concrete_color_hover_keeps_the_local_route_with_typechecking_enabled() {
         }});
         std::fs::write(
             project.path().join("vite.config.mjs"),
-            vize_l0::cstr!("export default {};", config).as_bytes(),
+            vize_shared_lib::cstr!("export default {};", config).as_bytes(),
         )
         .unwrap();
         let (service, _socket) = LspService::new(MaestroServer::new);

@@ -6,12 +6,12 @@ on {
   pull_request {
     paths = new Listing {
       ".github/workflows/04-content-mapper-cold-start.yml"
-      "tools/ci/workflows/04-content-mapper-cold-start/scripts/**"
-      "crates/vize/Cargo.toml"
-      "crates/vize/tests/content_mapper_tsgo_cli/memo_expression.rs"
+      ".x/ci/workflows/04-content-mapper-cold-start/scripts/**"
+      "cli/vize/Cargo.toml"
+      "cli/vize/tests/content_mapper_tsgo_cli/memo_expression.rs"
       "tests/tooling/content-mapper-process-receipt.test.ts"
-      "tools/support/compat/content-mapper/process-receipt.ts"
-      "tools/support/release/type-admission-mapper-host.ts"
+      ".x/support/compat/content-mapper/process-receipt.ts"
+      ".x/support/release/type-admission-mapper-host.ts"
     }
   }
   // Still the full qualification of every main commit (no paths), but post-merge:
@@ -39,7 +39,7 @@ jobs {
     `runs-on` = ci.macos
     `timeout-minutes` = 20
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/04-content-mapper-cold-start/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/04-content-mapper-cold-start/scripts"
     }
     steps = new Listing {
       new Dynamic {

@@ -6,7 +6,11 @@ use super::{
     selection,
 };
 
-fn paired_code(source: &str, options: SsrCompilerOptions, admitted: bool) -> vize_l0::String {
+fn paired_code(
+    source: &str,
+    options: SsrCompilerOptions,
+    admitted: bool,
+) -> vize_shared_lib::String {
     paired_result(source, options, admitted).code
 }
 
@@ -118,9 +122,9 @@ fn dynamic_camel_helpers_keep_scope_aware_keys_and_full_import_map_parity() {
                 "$setup.keys[_ctx.index]"
             };
             assert!(
-                result
-                    .code
-                    .contains(vize_l0::cstr!("[_camelize(({key}) || \"\") || \"\"]").as_str()),
+                result.code.contains(
+                    vize_shared_lib::cstr!("[_camelize(({key}) || \"\") || \"\"]").as_str()
+                ),
                 "{result:?}"
             );
             assert_eq!(

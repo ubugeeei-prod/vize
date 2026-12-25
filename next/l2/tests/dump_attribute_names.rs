@@ -1,9 +1,9 @@
 //! Attribute tokens retain authored spelling independently of value delimiters.
 
-use vize_l0::dump::{Dump, Mode};
-use vize_l0::{Span, String};
-use vize_l2::dump::{Attribute, Element, Op, Page};
-use vize_l2::op::Namespace;
+use vize_ir_l2::dump::{Attribute, Element, Op, Page};
+use vize_ir_l2::op::Namespace;
+use vize_shared_lib::dump::{Dump, Mode};
+use vize_shared_lib::{Span, String};
 
 fn page(name: &str, value: Option<&str>) -> Page {
     Page {

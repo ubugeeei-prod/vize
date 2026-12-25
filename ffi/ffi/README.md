@@ -1,9 +1,9 @@
 <h1 align="center">
-  <img src="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/assets/crates/vize_vitrine.svg" alt="vize_vitrine logo" width="120" height="120" /><br>
-  vize_vitrine
+  <img src="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/assets/crates/vize_vitrine.svg" alt="vize_ffi logo" width="120" height="120" /><br>
+  vize_ffi
 </h1>
 
-`vize_vitrine` exposes Vize functionality to JavaScript through NAPI and WASM bindings.
+`vize_ffi` exposes Vize functionality to JavaScript through NAPI and WASM bindings.
 
 ## Highlights
 
@@ -25,7 +25,7 @@ enabled, equivalent browser-facing bindings are exported.
 
 ## Related Crates
 
-- `npm/native` and `npm/wasm` publish this crate to JS users
+- `ffi/node` and `ffi/wasm` publish this crate to JS users
 - `@vizejs/vite-plugin`, `@vizejs/musea-mcp-server`, and other packages consume these bindings
 
 ## License

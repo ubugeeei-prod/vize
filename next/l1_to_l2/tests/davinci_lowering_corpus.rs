@@ -19,7 +19,7 @@
 //!
 //! ```text
 //! VIZE_DAVINCI_DIFFERENTIAL_CORPUS=tests/_fixtures/_git \
-//!     cargo test -p vize_l1_to_l2 --features legacy-differential \
+//!     cargo test -p vize_ir_l1_to_l2 --features legacy-differential \
 //!     --test davinci_lowering_corpus -- --nocapture
 //! ```
 

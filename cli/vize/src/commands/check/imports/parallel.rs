@@ -4,10 +4,10 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 use rayon::prelude::*;
-use vize_canon::{
+use vize_shared_lib::{FxHashMap, FxHashSet, String};
+use vize_typechecker::{
     PackageResolutionContext, PackageResolutionMode, PackageRouteResolver, PackageSourceOptions,
 };
-use vize_l0::{FxHashMap, FxHashSet, String};
 
 use super::super::imports_aliases::PathAliasResolver;
 use super::super::path_cache::CanonicalPathCache;
@@ -95,7 +95,9 @@ pub(super) fn prepare_pending(
     let package_imports = bare
         .into_iter()
         .filter(|import| !alias_hit(alias_targets, &import.specifier))
-        .filter(|import| !vize_canon::batch::is_vue_runtime_support_specifier(&import.specifier))
+        .filter(|import| {
+            !vize_typechecker::batch::is_vue_runtime_support_specifier(&import.specifier)
+        })
         .collect::<Vec<_>>();
     resolve_context_misses(&package_imports, session, packages, aliases, scope);
     resolve_package_misses(&package_imports, session, packages, options, scope);
@@ -130,7 +132,7 @@ fn next_wave(
             let specifier = occurrence.specifier.as_str();
             if is_relative_specifier(specifier) {
                 if let Some(target) = session.local_resolutions.resolve(
-                    &vize_l0::typescript_ownership::join_specifier(dir, specifier),
+                    &vize_shared_lib::typescript_ownership::join_specifier(dir, specifier),
                     canonical_paths,
                     options,
                 ) {

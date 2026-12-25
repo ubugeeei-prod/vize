@@ -1,7 +1,7 @@
 //! Server text and JavaScript string encodings retain their whole authored span.
 
 use crate::write::{LinkSink, Writer};
-use vize_l0::{Span, String};
+use vize_shared_lib::{Span, String};
 
 /// HTML data/attribute escaping precedes template-string escaping. Every input
 /// character is consumed exactly once, so entity-looking values never recurse.

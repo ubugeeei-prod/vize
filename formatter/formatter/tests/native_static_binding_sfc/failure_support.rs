@@ -1,10 +1,10 @@
 use super::{assert_original, options};
 use oxc_ast::ast::Expression;
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     LineEnding, NativeSfcObservation, NativeSfcRefusal, ObservedNativeTemplateRefusal,
 };
-use vize_l0::Span;
-use vize_l1::markup::{ConditionKind, SurfaceChild};
+use vize_ir_l1::markup::{ConditionKind, SurfaceChild};
+use vize_shared_lib::Span;
 
 pub(super) fn refused(owner: &NativeSfcObservation<'_>, source: &str, expected: NativeSfcRefusal) {
     assert_eq!(owner.source(), source);
@@ -18,7 +18,9 @@ pub(super) fn refused(owner: &NativeSfcObservation<'_>, source: &str, expected: 
     }
 }
 
-pub(super) fn document(refusal: vize_glyph::native_doc::NativeTemplateRefusal) -> NativeSfcRefusal {
+pub(super) fn document(
+    refusal: vize_formatter::native_doc::NativeTemplateRefusal,
+) -> NativeSfcRefusal {
     NativeSfcRefusal::Template(ObservedNativeTemplateRefusal::Document { index: 1, refusal })
 }
 

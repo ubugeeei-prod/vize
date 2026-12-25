@@ -1,6 +1,6 @@
 use vize_atelier_core::TemplateSyntaxMode;
-use vize_atelier_dom::{DomCompilerOptions, compile_template_with_template_syntax};
-use vize_l0::Allocator;
+use vize_compiler_vdom::{DomCompilerOptions, compile_template_with_template_syntax};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn authored_table_section_cells_are_not_wrapped_in_an_implicit_row() {

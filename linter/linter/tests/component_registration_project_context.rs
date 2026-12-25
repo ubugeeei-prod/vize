@@ -1,7 +1,7 @@
 //! Complete authored registration controls with genuine explicit project policy.
 use serde_json::{Value, json};
-use vize_patina::{HelpLevel, LintPreset, LintResult, Linter};
-use vize_relief::options::CustomElementMatcher;
+use vize_ast::options::CustomElementMatcher;
+use vize_linter::{HelpLevel, LintPreset, LintResult, Linter};
 
 const RULE: &str = "vue/require-component-registration";
 const CASES: &str = include_str!(
@@ -28,7 +28,7 @@ fn complete(result: &LintResult) -> Value {
     })
 }
 
-fn names(value: &Value) -> Vec<vize_l0::String> {
+fn names(value: &Value) -> Vec<vize_shared_lib::String> {
     value
         .as_array()
         .map(|names| {
@@ -170,7 +170,7 @@ fn custom_element_policy_does_not_enable_unselected_or_disabled_rules() {
 
 #[test]
 fn jsx_and_tsx_fallback_rules_use_the_same_explicit_custom_element_policy() {
-    use vize_atelier_jsx::JsxLang;
+    use vize_compiler_jsx::JsxLang;
     let source = "const View = () => <section><x-owned /><x-missing /></section>;";
     let mut observations = Vec::new();
     for (lang, filename) in [

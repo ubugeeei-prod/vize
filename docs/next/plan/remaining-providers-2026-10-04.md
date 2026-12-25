@@ -31,8 +31,8 @@ Four fixture issues remain OPEN; only formatter #6882 is CLOSED.
 
 ## Source anchors and inventory limits
 
-- Compiler: `crates/vize_atelier_sfc/src/lib.rs:73` calls
-  `vize_croquis::sfc::parse_sfc`; separate native exports follow in the same file.
+- Compiler: `compiler/sfc/src/lib.rs:73` calls
+  `vize_semantic::sfc::parse_sfc`; separate native exports follow in the same file.
 - Canon: `batch/virtual_project/vue_codegen.rs:198` performs actual Croquis
   analysis and `:257` calls `generate_virtual_ts_with_offsets_and_checks`.
 - Glyph: `formatter.rs:102` parses the existing descriptor; public

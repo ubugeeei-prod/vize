@@ -28,6 +28,6 @@ commands {
       ;;
     *) echo "unknown small Node suite: $SMALL_NODE_SUITE" >&2; exit 2 ;;
   esac
-  node tools/support/compat/github/js-test-cases.ts capture -- node --test "${tests[@]}"
+  node .x/support/compat/github/js-test-cases.ts capture -- node --test "${tests[@]}"
   """#
 }

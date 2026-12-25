@@ -1,12 +1,14 @@
 //! Whole selected-template documents own authentic original body observations.
 
-use vize_glyph::native_doc::{LineEnding, PrintOptions, observed_native_template_document, print};
-use vize_l0::config::{VueDialect, VueVersion};
-use vize_l0::{Allocator, String};
-use vize_l1::container::Vue;
-use vize_l1::container::vue::DescriptorOptions;
-use vize_l1::markup::{ChildrenView, InterpolationOperand, SelectedTemplateComponent};
-use vize_l1::markup::{SurfaceChild, SurfaceParseOptions};
+use vize_formatter::native_doc::{
+    LineEnding, PrintOptions, observed_native_template_document, print,
+};
+use vize_ir_l1::container::Vue;
+use vize_ir_l1::container::vue::DescriptorOptions;
+use vize_ir_l1::markup::{ChildrenView, InterpolationOperand, SelectedTemplateComponent};
+use vize_ir_l1::markup::{SurfaceChild, SurfaceParseOptions};
+use vize_shared_lib::config::{VueDialect, VueVersion};
+use vize_shared_lib::{Allocator, String};
 
 mod budgets;
 mod custody;
@@ -55,7 +57,7 @@ fn format(source: &str, options: PrintOptions) -> String {
     let document = observed_native_template_document(&owner, &arena).unwrap();
     assert!(core::ptr::eq(document.original(), &owner));
     assert_eq!(
-        vize_l1::markup::check_fidelity(&owner.component().carrier().tree),
+        vize_ir_l1::markup::check_fidelity(&owner.component().carrier().tree),
         Ok(())
     );
     print(document.document(), &options)
@@ -66,7 +68,7 @@ fn assert_fixed(source: &str, script: &str) {
         for ending in [LineEnding::Lf, LineEnding::CrLf] {
             let options = options(width, ending);
             let output = format(source, options);
-            let replay = vize_l0::cstr!("<template>{output}</template>{script}");
+            let replay = vize_shared_lib::cstr!("<template>{output}</template>{script}");
             assert_eq!(format(&replay, options), output, "{source}");
         }
     }

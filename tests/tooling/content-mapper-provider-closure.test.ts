@@ -11,7 +11,7 @@ import {
   providerClosureRole,
   providerClosureTests,
   typescriptPackageDirectory,
-} from "../../tools/support/compat/content-mapper/provider-closure.ts";
+} from "../../.x/support/compat/content-mapper/provider-closure.ts";
 import { readRepoFile } from "./support/github-workflows.ts";
 
 type Step = {
@@ -62,14 +62,14 @@ test("scheduled conformance always runs and retains the provider closure", () =>
     "${{ github.event.inputs['targeted-test'] != 'generic-body-error' && github.event.inputs['targeted-test'] != 'reported-library-components' }}",
   );
   assert.equal(closure?.shell, "bash");
-  assert.equal(closure?.run, "node tools/support/compat/content-mapper/provider-closure.ts");
+  assert.equal(closure?.run, "node .x/support/compat/content-mapper/provider-closure.ts");
   assert.deepEqual(closure?.env, {
     VIZE_CONTENT_MAPPER_PROVIDER_CLOSURE_DIR:
       "${{ runner.temp }}/content-mapper-editor-stress/provider-closure",
     VIZE_TEST_CONTENT_MAPPER_TSGO: "${{ runner.temp }}/tsgo",
     VIZE_TEST_CONTENT_MAPPER_JAVASCRIPT_TSC:
-      "${{ github.workspace }}/npm/cli/node_modules/.bin/tsc",
-    VIZE_TEST_CONTENT_MAPPER_VUE: "${{ github.workspace }}/npm/cli/node_modules/vue",
+      "${{ github.workspace }}/cli/npm/vize/node_modules/.bin/tsc",
+    VIZE_TEST_CONTENT_MAPPER_VUE: "${{ github.workspace }}/cli/npm/vize/node_modules/vue",
     VIZE_TEST_REPORTED_DYNAMIC_TARGETS_PROVIDER_ROLE: "standard-go-d6-vue35",
     VIZE_TEST_REPORTED_DYNAMIC_TARGETS_REQUIRED: "1",
     VIZE_TEST_REPORTED_DYNAMIC_TARGETS_CAPTURE_DIR:

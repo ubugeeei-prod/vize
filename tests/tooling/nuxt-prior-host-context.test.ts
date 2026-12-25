@@ -10,7 +10,7 @@ import {
   preparePriorNuxtHostContext,
   priorNuxtConstructor,
   priorNuxtSource,
-} from "../../tools/support/compat/nuxt/prior-host-context.mjs";
+} from "../../.x/support/compat/nuxt/prior-host-context.mjs";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const fixture = path.join(
@@ -111,7 +111,7 @@ void test("a failed historical Vite build removes only its borrowed dependency l
   const modules = path.join(packageDirectory, "node_modules");
   const manifest = '{"name":"@vizejs/vite-plugin","version":"0.432.0"}\n';
   try {
-    fs.mkdirSync(path.join(current, "npm/builder/vite/node_modules"), { recursive: true });
+    fs.mkdirSync(path.join(current, "builders/vite/node_modules"), { recursive: true });
     fs.mkdirSync(packageDirectory, { recursive: true });
     fs.writeFileSync(path.join(packageDirectory, "package.json"), manifest);
     let calls = 0;
@@ -178,13 +178,21 @@ void test("the original driver, prefetch algorithm and complete failed prior log
       '      dist: packageHashes(path.join(priorPackage, "dist")),\n',
       '      dist: packageHashes(path.join(priorPackage, "dist")),\n      viteTree: git("rev-parse", `${prior}:npm/builder/vite`),\n      viteDist: packageHashes(path.join(priorVitePackage, "dist")),\n',
     ],
+    // The live driver reads its own checkout by the role folders.
+    [
+      '"tools/support/compat/nuxt/fixtures/nuxt-prefetch-manifest"',
+      '".x/support/compat/nuxt/fixtures/nuxt-prefetch-manifest"',
+    ],
+    ['"npm/framework/nuxt/node_modules"', '"builders/nuxt/node_modules"'],
+    ['"npm/framework/nuxt/dist"', '"builders/nuxt/dist"'],
+    ['"npm/builder/vite/dist"', '"builders/vite/dist"'],
   ];
   for (const [before, after] of sourceClosure) {
     assert.equal(expected.split(before).length, 2);
     expected = expected.replace(before, after);
   }
   assert.deepEqual(
-    fs.readFileSync(path.join(root, "tools/support/compat/nuxt/prefetch-manifest-build.mjs")),
+    fs.readFileSync(path.join(root, ".x/support/compat/nuxt/prefetch-manifest-build.mjs")),
     Buffer.from(expected),
   );
   const failure = fs.readFileSync(path.join(fixture, "original-prior-generate.log.fixture"));

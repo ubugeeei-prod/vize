@@ -45,15 +45,15 @@ pub(crate) mod value_tokens;
 pub use strip_comments::strip_vize_comments;
 pub use style_rule::StyleRule;
 
-use vize_l0::FxHashSet;
-use vize_l1::css::lang::StyleLanguage;
+use vize_ir_l1::css::lang::StyleLanguage;
+use vize_shared_lib::FxHashSet;
 
 use lightningcss::stylesheet::StyleSheet;
 use memchr::memmem;
 
 use crate::diagnostic::{LintDiagnostic, Severity};
-use vize_l0::String;
-use vize_l0::ToCompactString;
+use vize_shared_lib::String;
+use vize_shared_lib::ToCompactString;
 
 pub use no_display_none::NoDisplayNone;
 pub use no_hardcoded_values::NoHardcodedValues;

@@ -3,9 +3,9 @@
 //!
 //! The committed fact page is exactly what `evaluate` prints for an enumerated
 //! input matrix. `davinci_test_support::l3_reference::lattice` re-enumerates the
-//! same matrix, parses this page without `vize_l3` and recomputes every class
+//! same matrix, parses this page without `vize_ir_l3` and recomputes every class
 //! from the declarative rule table. The lattice laws themselves are
-//! proved on this evaluator by `davinci/vize_l3/src/lattice/creusot.rs`. Regenerate
+//! proved on this evaluator by `next/l3/src/lattice/creusot.rs`. Regenerate
 //! the page with `VIZE_UPDATE_LATTICE_REFERENCE_FIXTURE=1` only when the rule
 //! spec changes.
 
@@ -18,13 +18,13 @@
 use std::path::Path;
 
 use davinci_test_support::l3_reference::{fixtures, lattice};
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::{Allocator, Span};
-use vize_l3::lattice::dump::Page as ReactivityPage;
-use vize_l3::lattice::{
+use vize_ir_l3::lattice::dump::Page as ReactivityPage;
+use vize_ir_l3::lattice::{
     BindingId, BindingInput, BindingOrigin, EffectKind, EffectSet, EscapeKind, ReactivityClass,
     Verdict, evaluate,
 };
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::{Allocator, Span};
 
 const EFFECTS: [EffectKind; 8] = [
     EffectKind::Freeze,

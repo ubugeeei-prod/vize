@@ -1,5 +1,5 @@
 ---
-source: crates/vize/tests/diagnostic_digest_hints_cli.rs
+source: cli/vize/tests/diagnostic_digest_hints_cli.rs
 expression: normalize_build(&output.stderr)
 ---
 

@@ -1,7 +1,7 @@
 //! Relocation proof laws.
 
 use super::*;
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 #[test]
 fn cached_proof_keeps_effects_captures_and_uninitialized_reads_in_place() {
@@ -96,7 +96,7 @@ fn only_read_only_destructuring_loop_aliases_are_plain_reads() {
 
 mod handler_tests {
     use super::super::RelocationSafety;
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     #[test]
     fn only_render_time_handler_reads_need_an_initialized_const() {

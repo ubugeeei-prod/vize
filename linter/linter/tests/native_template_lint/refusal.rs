@@ -1,17 +1,17 @@
 use super::support::*;
-use vize_l0::Span;
-use vize_l1::markup::TagAnalysisRefusal;
-use vize_patina::{
+use vize_ir_l1::markup::TagAnalysisRefusal;
+use vize_linter::{
     HelpLevel, LintPreset, Linter, Severity,
     native::{NativeLintRefusal, template::NativeTemplateLintRefusal as Refusal},
 };
+use vize_shared_lib::Span;
 
 const FILE: &str = "myComponent.vue";
 fn span(source: &str, text: &str) -> Span {
     let start = source.find(text).unwrap() as u32;
     Span::new(start, start + text.len() as u32)
 }
-fn root_warning(locale: vize_patina::Locale) -> serde_json::Value {
+fn root_warning(locale: vize_linter::Locale) -> serde_json::Value {
     warning(locale, HelpLevel::Full, "myComponent", Severity::Warning)
 }
 fn original_warning(source: &str) {

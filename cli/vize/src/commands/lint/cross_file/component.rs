@@ -10,17 +10,19 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
 use vize_carton::i18n::{Locale, t, t_fmt};
-use vize_croquis_cf::{CrossFileAnalyzer, FileId};
-use vize_l0::{Allocator, CompactString, FxHashMap, FxHashSet, cstr, line_index::LineIndex};
-use vize_patina::html_content_model::witness::{
+use vize_linter::html_content_model::witness::{
     self, CrossComponentNesting, NestingEvidence, witnessed,
 };
-use vize_patina::html_content_model::{
+use vize_linter::html_content_model::{
     ComposedFinding, Family, NodeKind, Skeleton, composable_skeleton, compose_with,
 };
-use vize_patina::{HelpLevel, LintDiagnostic, LintResult};
+use vize_linter::{HelpLevel, LintDiagnostic, LintResult};
+use vize_semantic_project::{CrossFileAnalyzer, FileId};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_shared_lib::{
+    Allocator, CompactString, FxHashMap, FxHashSet, cstr, line_index::LineIndex,
+};
 
 use super::super::routes::config::{CrossFileRuleSettings, configure};
 use super::absent_props::absent_falsy_props;
@@ -90,8 +92,11 @@ pub(super) fn apply<S: AsRef<str>>(
         .collect();
     let resolve = |file: u32, tag: &str| -> Option<u32> {
         let file_id = ids.get(&(file as usize))?;
-        let target =
-            vize_croquis_cf::facts::imported_render_target(analyzer.registry(), *file_id, tag)?;
+        let target = vize_semantic_project::facts::imported_render_target(
+            analyzer.registry(),
+            *file_id,
+            tag,
+        )?;
         let index = *file_indexes.get(&target)?;
         templates.get(index)?.as_ref().map(|_| index as u32)
     };
@@ -105,13 +110,15 @@ pub(super) fn apply<S: AsRef<str>>(
     // TS-36: a finding is reported only when its witness chain verifies
     // against the fact base (P4-6b), never on the composer's word alone.
     let evidence = NestingEvidence::new(&skeletons, &findings);
-    let proofs = witnessed(&evidence, |_| vize_l0::String::default());
+    let proofs = witnessed(&evidence, |_| vize_shared_lib::String::default());
     let verified: Vec<bool> = match witness::facts(&evidence) {
         Ok(manager) => {
             let view = manager.view::<CrossComponentNesting>();
             proofs
                 .iter()
-                .map(|proof| vize_l0::diag::verify::verify(proof, &view, &witness::CHECKS).is_ok())
+                .map(|proof| {
+                    vize_shared_lib::diag::verify::verify(proof, &view, &witness::CHECKS).is_ok()
+                })
                 .collect()
         }
         Err(_) => vec![false; proofs.len()],

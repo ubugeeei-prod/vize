@@ -5,10 +5,8 @@ mod lowering;
 mod names;
 mod syntax;
 
-use vize_armature::patterns::{
-    MatchArm, PatternKind, attribute_source_offset, parse_match_pattern,
-};
-use vize_l0::{String, Vec, cstr, ensure_sufficient_stack};
+use vize_parser::patterns::{MatchArm, PatternKind, attribute_source_offset, parse_match_pattern};
+use vize_shared_lib::{String, Vec, cstr, ensure_sufficient_stack};
 
 use crate::{
     DirectiveNode, ElementNode, ErrorCode, PropNode, RootNode, SourceLocation, TemplateChildNode,

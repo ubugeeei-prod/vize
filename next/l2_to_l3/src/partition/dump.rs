@@ -3,7 +3,7 @@
 //!
 //! The facts are computed once during L2→L3 lowering and read by SSR without
 //! L3 (P3-3), so they are an artifact of their own rather than a column of
-//! the graph-only [`vize_l3::dump::Page`]. Before this page the only
+//! the graph-only [`vize_ir_l3::dump::Page`]. Before this page the only
 //! printer was a test-local helper in the TS-17 snapshot suite; the page is
 //! now the one spelling every consumer (snapshots, the stage feed) shares.
 
@@ -11,9 +11,9 @@ use alloc::vec::Vec;
 use core::fmt;
 use core::str::SplitWhitespace;
 
-use vize_l0::dump::value::DumpValue;
-use vize_l0::dump::{Dump, Error as DumpError};
-use vize_l0::{Span, cstr};
+use vize_shared_lib::dump::value::DumpValue;
+use vize_shared_lib::dump::{Dump, Error as DumpError};
+use vize_shared_lib::{Span, cstr};
 
 use super::{PartitionAnalysis, PartitionInfo, PartitionKind};
 

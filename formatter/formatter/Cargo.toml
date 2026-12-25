@@ -1,5 +1,5 @@
 [package]
-name = "vize_glyph"
+name = "vize_formatter"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -18,8 +18,8 @@ observed-style = []
 
 [dependencies]
 # Internal crates
-vize_l0.workspace = true
-vize_l1.workspace = true
+vize_shared_lib.workspace = true
+vize_ir_l1.workspace = true
 
 # OXC dependencies
 oxc_allocator.workspace = true
@@ -41,8 +41,8 @@ memchr.workspace = true
 unicode-width.workspace = true
 
 [dev-dependencies]
-vize_l1 = { workspace = true, features = ["program-snapshot"] }
-vize_l2.workspace = true
+vize_ir_l1 = { workspace = true, features = ["program-snapshot"] }
+vize_ir_l2.workspace = true
 davinci_test_support = { workspace = true, features = ["formatter"] }
 criterion.workspace = true
 davinci_harness.workspace = true
@@ -67,7 +67,7 @@ workspace = true
 
 [[test]]
 name = "selected_script_programs"
-required-features = ["retained-script", "vize_l2/script-queries"]
+required-features = ["retained-script", "vize_ir_l2/script-queries"]
 
 [[test]]
 name = "observed_style"

@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/10-fresco/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/10-fresco/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Fresco
 
 # Cross-platform lanes for the Fresco terminal UI stack (#3113 M0).
@@ -57,13 +57,13 @@ jobs:
           cache: true
           run-install: false
       - name: Install Fresco JS dependencies
-        run: vp install --frozen-lockfile --prefer-offline --filter './npm/fresco...'
+        run: vp install --frozen-lockfile --prefer-offline --filter './tui/fresco...'
       - name: Check Fresco JS
-        run: vp run --filter './npm/fresco' check
+        run: vp run --filter './tui/fresco' check
       - name: Build Fresco JS
-        run: vp run --filter './npm/fresco' build
+        run: vp run --filter './tui/fresco' build
       - name: Test Fresco JS
-        run: vp run --filter './npm/fresco' test
+        run: vp run --filter './tui/fresco' test
 
   fresco-rust:
     name: Fresco Rust (${{ matrix.platform.target }})
@@ -106,5 +106,5 @@ jobs:
         with:
           shared-key: fresco-rust-${{ matrix.platform.target }}
           cache-workspace-crates: "true"
-      - name: Test vize_fresco
-        run: cargo test -p vize_fresco
+      - name: Test vize_tui
+        run: cargo test -p vize_tui

@@ -10,7 +10,7 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::markup::{MarkupContext, MarkupElement, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-invalid-html-attribute",
@@ -178,7 +178,7 @@ mod tests {
     use super::NoInvalidHtmlAttribute;
     use crate::linter::Linter;
     use crate::rule::RuleRegistry;
-    use vize_atelier_jsx::JsxLang;
+    use vize_compiler_jsx::JsxLang;
 
     fn create_linter() -> Linter {
         let mut registry = RuleRegistry::new();

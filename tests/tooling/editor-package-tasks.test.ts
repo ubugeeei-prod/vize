@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { taskCatalog } from "../../tools/config/vite-plus/task-groups.ts";
-import { workspaceTaskSteps } from "../../tools/config/vite-plus/task-plan.ts";
+import { taskCatalog } from "../../.x/config/vite-plus/task-groups.ts";
+import { workspaceTaskSteps } from "../../.x/config/vite-plus/task-plan.ts";
 import { readRepoFile } from "./support/github-workflows.ts";
 
 test("CI packages each editor archive and runs its package guard", () => {
@@ -27,14 +27,14 @@ test("CI packages each editor archive and runs its package guard", () => {
         "-czf",
         archive,
         "-C",
-        "editors",
+        "language_tools/editors",
         editor,
       ],
       environment: { COPYFILE_DISABLE: "1", LC_ALL: "C", LANG: "C" },
     });
     assert.deepEqual(verify, {
       program: "node",
-      arguments: [`tools/commands/editors/${guard}/assert-${editor}-package.ts`, archive],
+      arguments: [`.x/commands/editors/${guard}/assert-${editor}-package.ts`, archive],
     });
     const expected = { program: "vp", arguments: ["run", "--workspace-root", name] };
     assert.ok(all.some((step) => step.program === "vp" && step.arguments?.at(-1) === name));
@@ -54,21 +54,21 @@ test("VS Code package and host checks use the extension's local tools", () => {
     const commands = workspaceTaskSteps(taskCatalog[name]);
     assert.deepEqual(commands[0], {
       program: "node",
-      arguments: ["tools/commands/editors/vscode/ensure-dependencies.ts"],
+      arguments: [".x/commands/editors/vscode/ensure-dependencies.ts"],
     });
     assert.ok(
       commands.some(
         (step) =>
-          step.directory === "editors/vscode" &&
+          step.directory === "language_tools/editors/vscode" &&
           step.program === "rust-script" &&
-          step.arguments?.includes("../../tools/commands/editors/vscode/assert-vsix-package.rs"),
+          step.arguments?.includes("../../../.x/commands/editors/vscode/assert-vsix-package.rs"),
       ),
     );
   }
   assert.deepEqual(workspaceTaskSteps(taskCatalog["test:vscode-extension:host"]).at(-1), {
     program: "pnpm",
     arguments: ["run", "test:host"],
-    directory: "editors/vscode",
+    directory: "language_tools/editors/vscode",
   });
   assert.equal(workspaceTaskSteps(taskCatalog["test:zed-extension:unit"])[0]?.program, "cargo");
   assert.equal(workspaceTaskSteps(taskCatalog["test:nvim-extension:headless"])[0]?.program, "nvim");

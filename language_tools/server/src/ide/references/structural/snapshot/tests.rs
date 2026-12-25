@@ -26,7 +26,7 @@ fn packet(ctx: &IdeContext<'_>, name: Option<&str>, entry: &Entry) -> Option<ser
         "generated": [entry.generated.start, entry.generated.end], "authored": entry.authored,
         "declaration": entry.declaration,
         "edit": super::super::edits::render(entry.edit, "__authored__", "__new__"),
-        "symbol": vize_l0::cstr!("{:?}", entry.symbol).as_str(),
+        "symbol": vize_shared_lib::cstr!("{:?}", entry.symbol).as_str(),
     })).collect()))
 }
 
@@ -144,18 +144,16 @@ fn every_projection_coordinate_and_policy_change_refuses_the_old_entry() {
             Mutation::Patterned => changed.patterned = !changed.patterned,
             Mutation::Code => changed.code.push(' '),
             Mutation::Mapping => changed.mappings[0].src_range.start += 1,
-            Mutation::SubSpan => {
-                changed.mappings[0]
-                    .sub_spans
-                    .push(vize_canon::virtual_ts::mapping::VizeSubSpan {
-                        gen_range: 0..1,
-                        src_range: 1..2,
-                    })
-            }
+            Mutation::SubSpan => changed.mappings[0].sub_spans.push(
+                vize_typechecker::virtual_ts::mapping::VizeSubSpan {
+                    gen_range: 0..1,
+                    src_range: 1..2,
+                },
+            ),
             Mutation::Link => changed.links.push(VizeSemanticLink {
                 source_range: 0..1,
                 target_range: 1..2,
-                kind: vize_canon::virtual_ts::VizeSemanticLinkKind::VueSetupTemplateRefUnwrap,
+                kind: vize_typechecker::virtual_ts::VizeSemanticLinkKind::VueSetupTemplateRefUnwrap,
             }),
             Mutation::Order => {
                 assert!(changed.mappings.len() > 1);
@@ -324,7 +322,7 @@ fn dependency_changes_are_observed_before_any_cache_lookup() {
 
 #[test]
 fn large_source_admission_refusal_returns_the_same_fresh_packet() {
-    let source = vize_l0::cstr!(
+    let source = vize_shared_lib::cstr!(
         "<script setup>/*{}*/const alpha = 1;</script>\n<template>{{{{ alpha }}}}</template>",
         "x".repeat(256 * 1024)
     );

@@ -64,7 +64,7 @@ pub(super) fn run_worker(
             );
             let started = Instant::now();
             crate::runtime::block_on(async {
-                let phase = vize_canon::corsa_bridge::EditorPreparationPhase::start(
+                let phase = vize_typechecker::corsa_bridge::EditorPreparationPhase::start(
                     "initial_type_configuration_admission",
                     1,
                 );

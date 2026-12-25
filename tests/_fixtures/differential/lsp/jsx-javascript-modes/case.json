@@ -3,7 +3,7 @@
   "id": "lsp/regression/jsx-javascript-modes",
   "provenance": {
     "fixCommit": "888f4192e8d784db9c0853838a1bf81a51e46cd8",
-    "witnessPath": "crates/vize/tests/check_native_lsp_jsx_javascript_modes.rs",
+    "witnessPath": "cli/vize/tests/check_native_lsp_jsx_javascript_modes.rs",
     "witnessTest": "hover_reads_jsdoc_types_and_diagnostics_follow_the_options",
     "inputOrigin": "The witness module and compiler options in its allowJs mode with a leading @ts-check pragma.",
     "contractOrigin": "TypeScript checks the module as JavaScript: the JSDoc parameter is a string and the parameter without JSDoc is an implicit any. Folding provides the completed request barrier."

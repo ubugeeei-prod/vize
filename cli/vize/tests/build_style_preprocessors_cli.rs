@@ -6,13 +6,13 @@
 )]
 
 //! `vize build` runs the project's sass/less/stylus before scoping (#8905–#8907).
-//! The project installs the stand-ins from npm/builder/shared.
+//! The project installs the stand-ins from builders/shared.
 
 use std::{fs, path::Path, process::Command};
 
 const STAND_INS: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../npm/builder/shared/test-preprocessors.cjs"
+    "/../../builders/shared/test-preprocessors.cjs"
 );
 
 const CARD: &str = r#"<script setup>
@@ -78,7 +78,7 @@ fn build(dir: &Path, name: &str) -> (Option<i32>, String, serde_json::Value) {
 
 const EMBEDDED_COMPILER: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../npm/builder/shared/test-preprocessor-programs/sass-embedded-compiler.cjs"
+    "/../../builders/shared/test-preprocessor-programs/sass-embedded-compiler.cjs"
 );
 
 /// How the `sass-embedded` stand-in exposes its Dart compiler.

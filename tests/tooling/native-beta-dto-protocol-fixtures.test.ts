@@ -9,8 +9,10 @@ import {
   nativeBetaDtoObserverBoundary,
   nativeBetaDtoProtocolSource,
   newNativeBetaDtoProtocolCases,
-} from "../../tools/support/compat/github/native-beta-dto-fixtures.ts";
+} from "../../.x/support/compat/github/native-beta-dto-fixtures.ts";
 import { loadTypecheckerManifest } from "../differential/typechecker.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
+import { roleFolderPath } from "../../.x/support/role-move-source.ts";
 
 const manifestPath = "tests/_fixtures/differential/typechecker/manifest.json";
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
@@ -38,7 +40,7 @@ function read(side: "base" | "head", path: string): Buffer | null {
     // This synthetic initial registration consumes its frozen source-pair actor.
     // Current producer/observer controls still read the actual working-tree bytes.
     return side === "head" && !historicalProduction.has(path)
-      ? fs.readFileSync(path)
+      ? fs.readFileSync(recordedSource(path))
       : execFileSync("git", ["show", `${side === "head" ? historicalSnapshot : before}:${path}`], {
           stdio: ["ignore", "pipe", "ignore"],
         });
@@ -58,9 +60,10 @@ function validate(
 void test("one closed DTO registration consumes actual ABI and four-role authority outside batch rates", () => {
   assert.deepEqual(validate(), [NATIVE_BETA_DTO_PROTOCOL_ID]);
   const changed = "crates/vize_canon/src/lsp_client/session/capabilities.rs";
-  assert.notDeepEqual(fs.readFileSync(changed), read("head", changed));
+  const live = fs.readFileSync(roleFolderPath(changed));
+  assert.notDeepEqual(live, read("head", changed));
   assert.throws(
-    () => validate([row], [], { [changed]: fs.readFileSync(changed) }),
+    () => validate([row], [], { [changed]: live }),
     "today's changed ABI source cannot inherit the historical registration",
   );
   const loaded = loadTypecheckerManifest(manifestPath);
@@ -91,7 +94,7 @@ void test("typed producers retain historical bytes and only the exact registered
     );
     assert.equal(entry.currentPath, renamed.replace(/\.mjs$/u, ".ts"));
     assert.equal(entry.historicalSha256, hash(fs.readFileSync(entry.archivedPath)));
-    assert.equal(entry.currentSha256, hash(fs.readFileSync(entry.currentPath)));
+    assert.equal(entry.currentSha256, hash(fs.readFileSync(recordedSource(entry.currentPath))));
     for (const path of [entry.archivedPath, entry.currentPath]) {
       assert.throws(() => validate([row], [], { [path]: null }));
       assert.throws(() => validate([row], [], { [path]: Buffer.from("changed producer\n") }));
@@ -328,7 +331,7 @@ void test("current observer successor requires its exact bounded runtime and act
     assert.throws(() =>
       validate([row], [], {
         [path]: Buffer.concat([
-          fs.readFileSync(path),
+          fs.readFileSync(recordedSource(path)),
           Buffer.from("\ntype ChangedContract = unknown;\n"),
         ]),
       }),
@@ -423,7 +426,7 @@ void test("raw complete ABI source identities, request pairs and producer files 
 
 void test("shared report requires the genuine DTO row and keeps mixed Canon batch requirements", async () => {
   const { analyzeLegacyFix } =
-    await import("../../tools/support/compat/github/report-legacy-fix-fixtures.ts");
+    await import("../../.x/support/compat/github/report-legacy-fix-fixtures.ts");
   const dtoPath = "crates/vize_canon/src/lsp_client/initial_diagnostics/diagnostic_response.rs";
   const ordinary = Buffer.from("<template><div /></template>\n");
   const batch = {

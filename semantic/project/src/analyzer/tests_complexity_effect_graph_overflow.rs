@@ -1,5 +1,5 @@
 use super::{CrossFileAnalyzer, CrossFileOptions};
-use vize_croquis::{Croquis, EffectGraphSummary};
+use vize_semantic::{Croquis, EffectGraphSummary};
 
 #[test]
 fn explicit_max_effect_summaries_saturate_global_and_hotspot_counts() {
@@ -71,7 +71,7 @@ const right = computed(() => left.value)
         let analysis = analyzer.get_analysis(file_id).unwrap();
 
         assert_eq!(
-            vize_croquis::facts::reactivity_count(analysis),
+            vize_semantic::facts::reactivity_count(analysis),
             2,
             "path={path}"
         );

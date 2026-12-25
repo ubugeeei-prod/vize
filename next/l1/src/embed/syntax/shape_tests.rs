@@ -1,6 +1,6 @@
 use oxc_ast::ast::{BindingPattern, Expression, Statement};
 use oxc_span::GetSpan;
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 use super::{Embed, EmbedHole, EmbedSource, Grammar, Lang, Shape, SourceError, parse_once};
 use crate::embed::prepare_attribute_value;
@@ -282,7 +282,7 @@ fn admission_counts_actual_wrapper_and_keeps_composite_shapes_unsupported() {
     let handler = parse_once(&allocator, raw_embed(&text, Shape::HandlerBody, Lang::Js));
     assert_eq!(handler.hole(), Some(EmbedHole::TokenBudget));
     assert_eq!(handler.diagnostics().count(), 0);
-    let parameters = vize_l0::cstr!("{}x", "x,".repeat(15));
+    let parameters = vize_shared_lib::cstr!("{}x", "x,".repeat(15));
     let slot = parse_once(
         &allocator,
         raw_embed(&parameters, Shape::SlotParams, Lang::Js),

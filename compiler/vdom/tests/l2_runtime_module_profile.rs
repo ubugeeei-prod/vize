@@ -4,12 +4,12 @@
 #![expect(clippy::panic, reason = "tests assert by panicking")]
 
 use vize_atelier_core::options::{CodegenMode, CodegenOptions, TemplateSyntaxMode};
-use vize_atelier_dom::{
+use vize_compiler_vdom::{
     DomCompilerOptions, compile_template_with_template_syntax_and_codegen_options,
 };
-use vize_l0::Allocator;
-use vize_l0::String;
-use vize_l0::profiler::{CounterSummary, global_profiler};
+use vize_shared_lib::Allocator;
+use vize_shared_lib::String;
+use vize_shared_lib::profiler::{CounterSummary, global_profiler};
 
 #[test]
 fn source_map_disabled_runtime_module_name_stays_on_l2_codegen() {

@@ -1,11 +1,11 @@
 //! Comment and CDATA processing.
 
-use vize_l0::{
+use vize_ast::{CommentNode, TemplateChildNode};
+use vize_ir_l1::markup::Namespace;
+use vize_shared_lib::{
     Box, ErrorCode,
     directive::{DirectiveKind, parse_vize_directive},
 };
-use vize_l1::markup::Namespace;
-use vize_relief::{CommentNode, TemplateChildNode};
 
 use super::super::Parser;
 

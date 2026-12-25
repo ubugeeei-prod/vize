@@ -12,10 +12,10 @@ import { fileURLToPath } from "node:url";
 import {
   assertPackedMapperExecutable,
   tarballModes,
-} from "../../tools/support/release/smoke_release_install/content-mapper-launch.ts";
+} from "../../.x/support/release/smoke_release_install/content-mapper-launch.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const cli = path.join(root, "npm/cli");
+const cli = path.join(root, "cli/npm/vize");
 const shim = path.join(cli, "bin/vize-content-mapper");
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "vize-shim-packaging-"));
 after(() => fs.rmSync(scratch, { force: true, recursive: true }));

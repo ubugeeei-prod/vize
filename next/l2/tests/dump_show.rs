@@ -1,14 +1,14 @@
 //! TS-16 for `vue.show` (P2-11): Vue's `v-show` display toggle as a
 //! dialect binding, parseable and mirrorable like the other L2 ops.
 
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::{Allocator, Box, Span, String, Vec as ArenaVec};
-use vize_l2::dump::{
+use vize_ir_l2::dump::{
     Binding as DumpBinding, Element as DumpElement, Expr as DumpExpr, Op as DumpOp, Page as L2Page,
     VueShow as DumpVueShow,
 };
-use vize_l2::expr::{ExprRef, JsExpr};
-use vize_l2::op::{BindingOp, ElementOp, Namespace, Op, Region, VueShowOp};
+use vize_ir_l2::expr::{ExprRef, JsExpr};
+use vize_ir_l2::op::{BindingOp, ElementOp, Namespace, Op, Region, VueShowOp};
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::{Allocator, Box, Span, String, Vec as ArenaVec};
 
 const CANONICAL: &str = "\
 [l2-dump-v2]

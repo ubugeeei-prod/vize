@@ -1,9 +1,9 @@
 //! `ui.bind` value admission for emitter-only JS edge cases.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::Span;
-use vize_l2::expr::{ExprRef, JsExpr};
-use vize_l2::op::BindOp;
+use vize_ir_l2::expr::{ExprRef, JsExpr};
+use vize_ir_l2::op::BindOp;
+use vize_shared_lib::Span;
 
 use super::entity::decode_html_entities;
 use super::js::{RawJs, js_expr_source};

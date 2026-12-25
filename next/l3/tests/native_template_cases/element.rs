@@ -1,8 +1,8 @@
-use vize_l0::{Span, cstr};
-use vize_l2::{lang::js::NativeTemplateIssueKind, op::Namespace, walk::NodeRef};
-use vize_l3::decision::dom::{
+use vize_ir_l2::{lang::js::NativeTemplateIssueKind, op::Namespace, walk::NodeRef};
+use vize_ir_l3::decision::dom::{
     DomChanges, DomChild, DomChildren, DomDependency, DomRootKind, DomText,
 };
+use vize_shared_lib::{Span, cstr};
 
 use crate::{Allocator, NodeId, Op, StaticLevel, TargetPolicy, build_template_dom_decisions};
 use crate::{check, completed, owner};

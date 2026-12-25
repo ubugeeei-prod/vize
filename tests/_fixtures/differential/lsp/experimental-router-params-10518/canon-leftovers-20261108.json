@@ -4,7 +4,7 @@
   "pullRequest": 12162,
   "qualificationCredit": false,
   "sourceReceipt": {
-    "path": "crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/canon_leftovers_11499.json",
+    "path": "typechecker/typechecker/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/canon_leftovers_11499.json",
     "sha256": "250e01138d163f77a5d98b20bc97f562a663ebb924c17c810b9d9cf02280128e"
   },
   "observation": {

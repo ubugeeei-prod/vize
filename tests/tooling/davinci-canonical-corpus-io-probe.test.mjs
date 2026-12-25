@@ -12,11 +12,11 @@ import {
   literalPath,
   literalPrefixes,
   probeVariant,
-} from "../../tools/support/compat/github/canonical-corpus-io-probe.mjs";
-import { gitObjectId } from "../../tools/support/compat/github/canonical-corpus-inventory.mjs";
-import { qualifyProbeVectors } from "../../tools/support/compat/github/canonical-corpus-finite-walk.mjs";
-import { parseNativeVector } from "../../tools/support/compat/github/canonical-corpus-native-walk.ts";
-import { observerProcesses } from "../../tools/support/compat/github/canonical-corpus-shard-plan.ts";
+} from "../../.x/support/compat/github/canonical-corpus-io-probe.mjs";
+import { gitObjectId } from "../../.x/support/compat/github/canonical-corpus-inventory.mjs";
+import { qualifyProbeVectors } from "../../.x/support/compat/github/canonical-corpus-finite-walk.mjs";
+import { parseNativeVector } from "../../.x/support/compat/github/canonical-corpus-native-walk.ts";
+import { observerProcesses } from "../../.x/support/compat/github/canonical-corpus-shard-plan.ts";
 
 const temporary = mkdtempSync(join(tmpdir(), "canonical-io-control-"));
 after(() => rmSync(temporary, { recursive: true, force: true }));
@@ -249,7 +249,7 @@ void test("diagnostics cannot suppress the ordinary SSR worker or become an acce
   assert.match(workflow.slice(fatal, upload), /exit 1/);
   assert.match(
     workflow.slice(ssr, diagnostic),
-    /run: node tools\/support\/compat\/github\/canonical-corpus-shards\.ts run ssr-pug ssr-pug\.log\n/,
+    /run: node \.x\/support\/compat\/github\/canonical-corpus-shards\.ts run ssr-pug ssr-pug\.log\n/,
   );
   // The ordinary worker still runs the complete SSR binary and the pug corpus.
   assert.deepEqual(
@@ -258,6 +258,6 @@ void test("diagnostics cannot suppress the ordinary SSR worker or become an acce
         observerProcesses("ssr-pug").map((entry) => `${entry.suite.package}:${entry.suite.test}`),
       ),
     ],
-    ["vize_atelier_ssr:davinci_ssr_corpus", "vize_l1_to_l2:davinci_pug_corpus"],
+    ["vize_compiler_ssr:davinci_ssr_corpus", "vize_ir_l1_to_l2:davinci_pug_corpus"],
   );
 });

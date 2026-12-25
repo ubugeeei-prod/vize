@@ -6,7 +6,7 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 use oxc_semantic::{Scoping, SemanticBuilder};
 use oxc_span::SourceType;
-use vize_l0::ensure_sufficient_stack;
+use vize_shared_lib::ensure_sufficient_stack;
 
 #[expect(
     clippy::panic,

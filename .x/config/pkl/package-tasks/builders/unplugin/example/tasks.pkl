@@ -1,4 +1,4 @@
-amends "../../../../../PackageTasks.pkl"
+amends "../../../../PackageTasks.pkl"
 
 local buildUnplugin = module.run("pnpm", List("--dir", "..", "run", "build"))
 

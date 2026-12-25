@@ -59,7 +59,7 @@ Você também pode baixar binários específicos da plataforma de
 Para desenvolvimento local dentro deste repositório, instale a build do workspace:
 
 ```bash
-cargo install --path crates/vize --force --locked
+cargo install --path cli/vize --force --locked
 ```
 
 ## Scripts de Pacote npm vs CLI Rust
@@ -94,7 +94,7 @@ Quando invocado sem um comando, `vize` por padrão é `build`.
 | `lsp`          | Inicie o servidor de idiomas                                     |
 | `ide`          | Instalar ou gerenciar integrações de editores                    |
 
-Todos os relatórios `--profile` terminais são feitos pela caixa de `vize_curator` apenas local. Os ganchos de instrumentação
+Todos os relatórios `--profile` terminais são feitos pela caixa de `vize_inspector` apenas local. Os ganchos de instrumentação
 permanecem em `vize_carton`, enquanto o curador possui a forma do relatório CLI ao lado
 artefatos voltados para o inspetor e para o agente.
 
@@ -207,7 +207,7 @@ vize check --tsconfig tsconfig.app.json
 vize check --profile src
 ```
 
-`vize check` é respaldado por sessões de projetos `vize_canon` e Corsa expostas por meio de [`corsa-bind`](https://github.com/ubugeeei/corsa-bind). O Vize gera TypeScript virtual para SFCs do Vue, executa diagnósticos de projeto em um caminho nativo e mapeia os resultados de volta para as localizações originais.
+`vize check` é respaldado por sessões de projetos `vize_typechecker` e Corsa expostas por meio de [`corsa-bind`](https://github.com/ubugeeei/corsa-bind). O Vize gera TypeScript virtual para SFCs do Vue, executa diagnósticos de projeto em um caminho nativo e mapeia os resultados de volta para as localizações originais.
 
 Quando não há caminhos explícitos, `vize check` usa `tsconfig.json` `files` / `include` /
 `exclude` se disponível. Entradas explícitas podem ser arquivos, diretórios ou globos e podem incluir `.vue`,
@@ -275,7 +275,7 @@ inspetor do compilador. O navegador então inspeciona a saída do Vue, a saída 
 
 Use `--format agent` quando outra ferramenta local ou agente de IA precisar da mesma reprodução sem abrir o navegador
 . O relatório contém a carga útil exata, URL do playground, métricas resumo e gráfico de importação.
-Metadados de carga útil, gráfico e diferencial de linha são construídos pela caixa de `vize_curator` local exclusiva para que a CLI e
+Metadados de carga útil, gráfico e diferencial de linha são construídos pela caixa de `vize_inspector` local exclusiva para que a CLI e
 inspeção do playground permaneçam alinhadas.
 
 Principais opções:

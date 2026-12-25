@@ -87,8 +87,8 @@ const greeting = await Promise.resolve("Hello");
 
 ## 関連ページ
 
-[公開の説明](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/src/commands/explain/snapshots/ja.txt)
+[公開の説明](https://github.com/ubugeeei-prod/vize/blob/main/cli/vize/src/commands/explain/snapshots/ja.txt)
 
-[生成元](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_croquis_cf/src/rules/boundary.rs)
+[生成元](https://github.com/ubugeeei-prod/vize/blob/main/semantic/project/src/rules/boundary.rs)
 
 [ファイル間ルール一覧](../cross-file.md)

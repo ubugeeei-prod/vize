@@ -4,7 +4,7 @@ use super::{L2IrRegion, TemplateBody, TemplateChildRegion, TemplatePolicy};
 use crate::artifact::{ElementAllocation, L2TemplateError, RegionBuilder};
 use crate::op::{Attribute, Namespace};
 use core::{marker::PhantomData, ops::DerefMut};
-use vize_l0::{Span, id::NodeId};
+use vize_shared_lib::{Span, id::NodeId};
 
 impl<'a: 'b, 'b, R, P> L2IrRegion<'_, 'b, 'a, R, P>
 where
@@ -15,7 +15,7 @@ where
         &mut self,
         tag: &'a str,
         namespace: Namespace,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<(NodeId, ElementAllocation<'a>), L2TemplateError> {

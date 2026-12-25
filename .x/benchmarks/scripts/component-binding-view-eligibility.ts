@@ -5,6 +5,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
+import { rustRoots } from "../../support/repository-layout.ts";
 const hash = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 const save = (file: string, value: unknown) =>
   fs.writeFileSync(file, JSON.stringify(value, null, 2) + "\n", { flag: "wx" });
@@ -59,7 +60,7 @@ function retainSourceDelta(root: string, provenance: Record<string, unknown>) {
     base,
     head,
     "--",
-    ":(glob)crates/*/src/**",
+    ...rustRoots.map((root) => `:(glob)${root}/**/src/**`),
   ];
   const result = spawnSync("git", args, {
     maxBuffer: 4 * 1024 * 1024,

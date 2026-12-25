@@ -1,14 +1,14 @@
 //! Existing strict/opaque contracts retain their original negative visit order.
 
 use super::{assert_output, options};
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     LineEnding, NativeSfcDirectivePolicy, NativeSfcOptions, NativeSfcRefusal,
     NativeTemplateRefusal, NativeTemplateValuePolicy, ObservedNativeTemplateRefusal,
     TemplateRefusal, UnsupportedSyntax, observe_native_sfc_in,
     observed_native_template_document_with_policy, print,
 };
-use vize_l0::{Allocator, Span};
-use vize_l1::markup::InterpolationError;
+use vize_ir_l1::markup::InterpolationError;
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn original_v_pre_negative_route_preserves_opaque_bytes_and_strict_value_refusal() {

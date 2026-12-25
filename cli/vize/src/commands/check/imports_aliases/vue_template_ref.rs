@@ -48,9 +48,9 @@ pub(in crate::commands::check) fn imports_alias_vue_template_ref(
     tsconfig_path: &Path,
 ) -> Option<(PathBuf, bool)> {
     let path = PathAliasResolver::from_tsconfig(Some(tsconfig_path))
-        .alias_target_file(vize_canon::virtual_ts::TemplateRefOwnership::IMPORTS_ALIAS)?;
+        .alias_target_file(vize_typechecker::virtual_ts::TemplateRefOwnership::IMPORTS_ALIAS)?;
     let reexported = std::fs::read_to_string(&path)
-        .is_ok_and(|source| vize_canon::batch::reexports_vue_template_ref(&source));
+        .is_ok_and(|source| vize_typechecker::batch::reexports_vue_template_ref(&source));
     Some((path, reexported))
 }
 

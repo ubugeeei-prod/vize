@@ -22,7 +22,7 @@ pub(super) fn positions(
     }
     let range = start..end;
     let mut positions = Vec::new();
-    let mut collect = |request_uri: &vize_l0::String, result: &VirtualTsResult| {
+    let mut collect = |request_uri: &vize_shared_lib::String, result: &VirtualTsResult| {
         positions.extend(
             super::super::mapping::source_range_to_virtual_positions(result, source, &range)
                 .into_iter()
@@ -43,7 +43,8 @@ pub(super) fn positions(
     }
     for materialized in &document.materialized_sources {
         if materialized.source_uri == definition.uri
-            && materialized.mapping_kind == vize_canon::CorsaMaterializedMappingKind::Generated
+            && materialized.mapping_kind
+                == vize_typechecker::CorsaMaterializedMappingKind::Generated
         {
             collect(&materialized.request_uri, &materialized.virtual_result);
         }

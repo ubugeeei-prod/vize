@@ -7,8 +7,8 @@ use crate::{
 };
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use vize_l0::Allocator;
-use vize_l4::targets::dom::DomMode;
+use vize_compiler_emitter::targets::dom::DomMode;
+use vize_shared_lib::Allocator;
 
 mod custody;
 mod finish;
@@ -158,7 +158,7 @@ fn three_original_checkbox_models_retain_all_target_mode_attempts_before_verdict
             }
         }
     }
-    if core::mem::size_of::<vize_l2::file::Declaration>() != 96 {
+    if core::mem::size_of::<vize_ir_l2::file::Declaration>() != 96 {
         failures.push("original Declaration layout must stay96".into());
     }
     let complete = failures.is_empty()
@@ -179,9 +179,9 @@ fn three_original_checkbox_models_retain_all_target_mode_attempts_before_verdict
         "nativeCaptureComplete":complete,"failures":failures,
         "fixtures":captures,"custody":owners,"attempts":attempts,"refusals":refusals,
         "refusalInputPack":refusal_pack,
-        "layouts":{"declaration":core::mem::size_of::<vize_l2::file::Declaration>(),
-            "nativeModel":core::mem::size_of::<vize_l2::file::NativeL2IrModel<'_>>(),
-            "modelOp":core::mem::size_of::<vize_l2::op::ModelOp<'_>>()},
+        "layouts":{"declaration":core::mem::size_of::<vize_ir_l2::file::Declaration>(),
+            "nativeModel":core::mem::size_of::<vize_ir_l2::file::NativeL2IrModel<'_>>(),
+            "modelOp":core::mem::size_of::<vize_ir_l2::op::ModelOp<'_>>()},
     });
     finish::write(capture, complete)
 }

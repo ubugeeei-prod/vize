@@ -1,10 +1,10 @@
 use vize_atelier_core::{TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_atelier_ssr::{
+use vize_compiler_ssr::{
     Allocator, SsrCodegenResult, SsrCompilerExperimentalOptions, SsrCompilerOptions,
     compile_ssr_with_sfc_slotted_context, compile_ssr_with_sfc_slotted_context_and_capture,
 };
-use vize_l0::dump::{Dump, Mode};
-use vize_l0::{
+use vize_shared_lib::dump::{Dump, Mode};
+use vize_shared_lib::{
     dump::capture::{CaptureOutcome, StageCapture},
     level::Level,
 };
@@ -84,13 +84,13 @@ fn accepted_ssr_pages_describe_the_module_emitter_input() {
         ]
     );
     assert_eq!(capture.pages[0].text.as_str(), "<div>hello</div>");
-    let l2 = vize_l2::dump::Page::parse(&capture.pages[1].text).expect("L2 page parses");
+    let l2 = vize_ir_l2::dump::Page::parse(&capture.pages[1].text).expect("L2 page parses");
     assert_eq!(l2.print_to_string(Mode::Full), capture.pages[1].text);
-    let l3 = vize_l3::dump::Page::parse(&capture.pages[3].text).expect("L3 page parses");
+    let l3 = vize_ir_l3::dump::Page::parse(&capture.pages[3].text).expect("L3 page parses");
     assert_eq!(l3.print_to_string(Mode::Full), capture.pages[3].text);
     // The SSR backend returns two chunks; this is the exact SFC render
     // module assembly, before the SFC script is composed around it.
-    let mut render_module = vize_l0::String::default();
+    let mut render_module = vize_shared_lib::String::default();
     render_module.push_str(&result.preamble);
     render_module.push('\n');
     render_module.push_str(&result.code);

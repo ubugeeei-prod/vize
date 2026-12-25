@@ -119,7 +119,7 @@ test("JSX child successors retain original goldens, exact observed pointers and 
   assert.deepEqual(manifest.history, [
     {
       path: "tests/_fixtures/differential/jsx/child-values-6890-golden-successors.f7c306d.json",
-      sha256: "8ac88305e4ad75ba58a3bddda61ceefa93a5f6ce522d7edae6df90ea6a3895f9",
+      sha256: "f4aee1fc2501097d962ff7dd9ee1e2e88f3d788248ff4f6d780612314175e96c",
     },
   ]);
   assert.equal(hash(read(manifest.history![0].path)), manifest.history![0].sha256);

@@ -6,7 +6,7 @@ commands {
   #"""
   timeout \
     --signal=TERM \
-    --kill-after=30s 45m vp exec node tools/support/compat/davinci/lsp-resources.ts \
+    --kill-after=30s 45m vp exec node .x/support/compat/next/lsp-resources.ts \
     --server target/ci-opt/vize \
     --files 10000 \
     --warm-providers 16 \

@@ -1,6 +1,6 @@
 use crate::{NativeSfcCompileError, NativeSfcCompileOptions, compile_native_sfc};
-use vize_l0::{Allocator, String, cstr};
-use vize_l2::lang::js::SetupIssueKind;
+use vize_ir_l2::lang::js::SetupIssueKind;
+use vize_shared_lib::{Allocator, String, cstr};
 
 #[test]
 fn strict_module_early_errors_refuse_with_the_complete_original_observation() -> Result<(), String>

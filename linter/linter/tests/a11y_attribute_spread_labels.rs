@@ -1,6 +1,6 @@
 //! #8961: a `v-bind` object spread can supply `for`, `id` and `aria-labelledby`.
 
-use vize_patina::{LintPreset, Linter};
+use vize_linter::{LintPreset, Linter};
 
 const RULES: [&str; 2] = ["a11y/label-has-for", "a11y/form-control-has-label"];
 

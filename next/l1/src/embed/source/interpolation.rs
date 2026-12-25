@@ -1,6 +1,6 @@
 //! Vue interpolation prepares authored edges before the sole language parse.
 
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 use super::{EmbedSource, SourceError, checked_add, checked_span, prepare_decoded_value};
 use crate::markup::entity::EntityContext;

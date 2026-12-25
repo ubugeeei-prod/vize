@@ -2,7 +2,7 @@
 
 use oxc_ast::ast::{Expression, ObjectExpression, ObjectPropertyKind, PropertyKey};
 use oxc_span::GetSpan;
-use vize_l0::{String, append};
+use vize_shared_lib::{String, append};
 
 use self::static_args::{
     ModuleBindings, args_contain_unmigrated_bindings, args_has_static_property,

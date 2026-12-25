@@ -90,8 +90,8 @@ fn original_handler_entity_spelling_half_open_utf8_and_utf16_are_preserved() {
             .unwrap()
             .is_none()
     );
-    let (line, column) =
-        vize_l0::line_index::LineIndex::new(source).line_col(reference.span().start as usize);
+    let (line, column) = vize_shared_lib::line_index::LineIndex::new(source)
+        .line_col(reference.span().start as usize);
     assert_eq!(line, 1);
     let line_start = source.find('\n').unwrap() + 1;
     assert_eq!(

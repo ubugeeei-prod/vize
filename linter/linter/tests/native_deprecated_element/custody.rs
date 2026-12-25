@@ -3,12 +3,12 @@ use super::support::{
     registered, selected, span, warning,
 };
 use std::{borrow::Cow, cell::Cell};
-use vize_l0::{Allocator, cstr, diag::MessageLookup};
-use vize_l1::markup::{OwnedComponent, TemplateGrammar, check_fidelity};
-use vize_patina::{
+use vize_ir_l1::markup::{OwnedComponent, TemplateGrammar, check_fidelity};
+use vize_linter::{
     Linter,
     native::{NativeLintRefusal, NativeSyntaxLint},
 };
+use vize_shared_lib::{Allocator, cstr, diag::MessageLookup};
 
 #[test]
 fn equal_foreign_owners_and_raw_parses_refuse_before_lookup_with_source_custody_retained() {
@@ -111,7 +111,7 @@ fn original_selected_owner_can_move_after_borrows_end_without_reparse_or_profile
         let lint = NativeSyntaxLint::new(&owner).unwrap();
         let element = owner.children().next().unwrap().into_element().unwrap();
         assert!(
-            lint.deprecated_element(&element, &messages(vize_patina::Locale::En))
+            lint.deprecated_element(&element, &messages(vize_linter::Locale::En))
                 .unwrap()
                 .is_some()
         );

@@ -8,7 +8,7 @@
 import { createRequire } from "node:module";
 import type * as TypeScript from "typescript";
 
-import type { SfcErrorDetail } from "../../shared/code-frame.ts";
+import type { SfcErrorDetail } from "../../../../builders/shared/code-frame.ts";
 import { extractWithDefaults } from "./with-defaults.js";
 
 /** JSON defaults proven without evaluating component code. */

@@ -74,7 +74,7 @@ fn standard_tsgo_accepts_unimported_framework_global_components() {
         let output = check_project(&tsgo, project.path(), "tsconfig.json");
         if !output.status.success() {
             let source = std::fs::read_to_string(project.path().join("src/App.vue")).unwrap();
-            let transform = vize_canon::generate_vue_content_mapper_transform(
+            let transform = vize_typechecker::generate_vue_content_mapper_transform(
                 &project.path().join("src/App.vue"),
                 &source,
             )

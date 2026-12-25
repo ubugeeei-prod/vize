@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { rustFeatureRow } from "../../tools/support/ci/rust-feature-tests.ts";
-import { differentialSteps } from "../../tools/support/compat/github/rust-differential-lanes.ts";
+import { rustFeatureRow } from "../../.x/support/ci/rust-feature-tests.ts";
+import { differentialSteps } from "../../.x/support/compat/github/rust-differential-lanes.ts";
 
 import {
   checkWorkflowJobSources,
@@ -13,9 +13,9 @@ import {
 // its floors live in reach-budgets.toml [reach] for exactly the measured shapes,
 // and the plan record names every shape the Rust gate measures.
 const reachCommand =
-  "test --locked -p vize_atelier_sfc --features legacy-dom-differential --test davinci_production_reach -- --nocapture";
+  "test --locked -p vize_compiler_sfc --features legacy-dom-differential --test davinci_production_reach -- --nocapture";
 const recordedMapsCommand =
-  "test --locked -p vize_atelier_sfc --features legacy-dom-differential --test recorded_template_maps -- --nocapture";
+  "test --locked -p vize_compiler_sfc --features legacy-dom-differential --test recorded_template_maps -- --nocapture";
 const shapes = ["dom_inline", "dom_module", "ssr", "vapor"];
 
 function reachSection(budgets: string): string {
@@ -28,19 +28,19 @@ function reachSection(budgets: string): string {
 
 test("the recorded template map gate runs in the feature lane and the differential recipe", () => {
   assert.match(
-    readRepoFile("crates", "vize_atelier_sfc", "Cargo.toml"),
+    readRepoFile("compiler", "sfc", "Cargo.toml"),
     /^\[\[test\]\]\nname = "recorded_template_maps"\nrequired-features = \["legacy-dom-differential"\]$/mu,
   );
   assert.deepEqual(
-    differentialSteps("sfc", ["vize_atelier_sfc"])
+    differentialSteps("sfc", ["vize_compiler_sfc"])
       .map((step) => step.args.join(" "))
       .filter((command) => command === recordedMapsCommand),
     [recordedMapsCommand],
   );
   assert.deepEqual(rustFeatureRow("production-reach").commands, [
-    "test -p vize_atelier_sfc --features legacy-dom-differential --test davinci_production_reach",
-    "test -p vize_atelier_sfc --features legacy-dom-differential --test recorded_template_maps",
-    "test -p vize_atelier_sfc --features legacy-dom-differential --test inline_constant_style",
+    "test -p vize_compiler_sfc --features legacy-dom-differential --test davinci_production_reach",
+    "test -p vize_compiler_sfc --features legacy-dom-differential --test recorded_template_maps",
+    "test -p vize_compiler_sfc --features legacy-dom-differential --test inline_constant_style",
   ]);
 });
 
@@ -53,24 +53,15 @@ test("the P3-17 production-reach gate is wired, budgeted and recorded", () => {
     "test-rust-workspace-differential",
     "action.yml",
   );
-  const manifest = readRepoFile("crates", "vize_atelier_sfc", "Cargo.toml");
-  const budgets = readRepoFile("docs/davinci", "plan", "reach-budgets.toml");
-  const record = readRepoFile("docs/davinci", "plan", "phase-3-records", "p3-17.md");
-  const shapesSource = readRepoFile(
-    "crates",
-    "vize_atelier_sfc",
-    "src",
-    "dom_differential",
-    "shapes.rs",
-  );
+  const manifest = readRepoFile("compiler", "sfc", "Cargo.toml");
+  const budgets = readRepoFile("docs/next", "plan", "reach-budgets.toml");
+  const record = readRepoFile("docs/next", "plan", "phase-3-records", "p3-17.md");
+  const shapesSource = readRepoFile("compiler", "sfc", "src", "dom_differential", "shapes.rs");
 
   assert.match(nativeJob, /uses: \.\/\.github\/actions\/test-rust-workspace-differential/);
-  assert.match(
-    recipe,
-    /run: node tools\/support\/compat\/github\/rust-differential-lanes\.ts --all/,
-  );
+  assert.match(recipe, /run: node \.x\/support\/compat\/github\/rust-differential-lanes\.ts --all/);
   assert.ok(
-    differentialSteps("sfc", ["vize_atelier_sfc"]).some(
+    differentialSteps("sfc", ["vize_compiler_sfc"]).some(
       (step) => step.args.join(" ") === reachCommand,
     ),
     "the shared recipe must run the feature-gated reach test",
@@ -81,7 +72,7 @@ test("the P3-17 production-reach gate is wired, budgeted and recorded", () => {
   );
   assert.match(
     manifest,
-    /^legacy-dom-differential = \["vize_atelier_dom\/legacy-differential"\]$/mu,
+    /^legacy-dom-differential = \["vize_compiler_vdom\/legacy-differential"\]$/mu,
   );
 
   const section = reachSection(budgets);

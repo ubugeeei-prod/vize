@@ -10,8 +10,8 @@
 use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
 
-pub fn digest(bytes: &[u8]) -> vize_l0::String {
-    let mut hex = vize_l0::String::with_capacity(64);
+pub fn digest(bytes: &[u8]) -> vize_shared_lib::String {
+    let mut hex = vize_shared_lib::String::with_capacity(64);
     for byte in Sha256::digest(bytes) {
         hex.push(char::from(b"0123456789abcdef"[usize::from(byte >> 4)]));
         hex.push(char::from(b"0123456789abcdef"[usize::from(byte & 15)]));
@@ -43,7 +43,7 @@ pub fn prepare(
     } else {
         "types/builder-env.d.ts"
     };
-    let mut reference = vize_l0::String::from(include_str!(
+    let mut reference = vize_shared_lib::String::from(include_str!(
         "../../fixtures/typechecker/reference-path-module/env.d.ts.txt"
     ));
     if leading_dot {
@@ -75,7 +75,7 @@ pub fn prepare(
     let source = if invalid {
         SOURCE.replace("text: string", "text: number").into()
     } else {
-        vize_l0::String::from(SOURCE)
+        vize_shared_lib::String::from(SOURCE)
     };
     let files = [
         ("tsconfig.json", config.as_slice()),

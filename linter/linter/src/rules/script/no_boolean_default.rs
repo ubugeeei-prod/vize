@@ -50,8 +50,8 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::{Visit, walk::walk_call_expression};
 use oxc_span::GetSpan;
-use vize_l0::config::BooleanDefaultPolicy;
-use vize_l0::{FxHashMap, FxHashSet};
+use vize_shared_lib::config::BooleanDefaultPolicy;
+use vize_shared_lib::{FxHashMap, FxHashSet};
 
 use super::props_emits::typed_prop_defaults::{collect_setup_props_with_types, is_false_literal};
 

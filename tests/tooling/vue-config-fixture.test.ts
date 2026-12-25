@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
-import { projectViteConfigSource } from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
+import { projectViteConfigSource } from "../../shared/carton/src/config/loader/vite-runtime.mjs";
 import {
   inlineVuePluginFixtureOptions,
   nativeConfigToVueOptions,

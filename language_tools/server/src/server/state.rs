@@ -69,15 +69,15 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use dashmap::DashMap;
 use parking_lot::{Mutex, RwLock};
 use tower_lsp::lsp_types::{Diagnostic, Url};
-use vize_l0::config::{GlobalTypesConfig, LinterConfig, TypeCheckerConfig};
-use vize_l0::dialect::VueDialect;
+use vize_shared_lib::config::{GlobalTypesConfig, LinterConfig, TypeCheckerConfig};
+use vize_shared_lib::dialect::VueDialect;
 
 #[cfg(feature = "native")]
 use futures::lock::Mutex as AsyncMutex;
 #[cfg(feature = "native")]
 use std::sync::OnceLock;
 #[cfg(feature = "native")]
-use vize_canon::{BatchTypeChecker, CorsaBridge};
+use vize_typechecker::{BatchTypeChecker, CorsaBridge};
 
 use crate::document::DocumentStore;
 use crate::virtual_code::VirtualCodeGenerator;
@@ -144,12 +144,12 @@ pub struct ServerState {
     /// Importer-scoped package routes reused by synchronous IDE requests.
     /// The resolver validates manifest, link, and source inputs before each
     /// cache hit, so session reuse cannot return a stale export target.
-    pub(crate) package_route_resolver: Mutex<vize_canon::PackageRouteResolver>,
+    pub(crate) package_route_resolver: Mutex<vize_typechecker::PackageRouteResolver>,
     /// Package routes of imported components (diagnostics, hover, completion,
     /// slot and event definition). Apart from the resolver the import index
     /// and Corsa share, so a diagnostics pass neither waits on their lookups
     /// nor moves their validation epoch.
-    pub(crate) component_route_resolver: Mutex<vize_canon::PackageRouteResolver>,
+    pub(crate) component_route_resolver: Mutex<vize_typechecker::PackageRouteResolver>,
     /// Physical path identities used by canonical editor mapping. File events
     /// invalidate the table before the next request.
     #[cfg(feature = "native")]
@@ -191,17 +191,17 @@ pub struct ServerState {
     type_checker_options_api: RwLock<bool>,
     /// Vue 2.7 / Nuxt 2 type checker compatibility flag from config.
     type_checker_legacy_vue2: RwLock<bool>,
-    type_checker_vue_version: RwLock<vize_l0::config::VueVersion>,
+    type_checker_vue_version: RwLock<vize_shared_lib::config::VueVersion>,
     /// Type-aware LSP features for `.jsx`/`.tsx` Vue components (#1498).
     /// Fresh projects enable these; dedicated config retains its opt-in default.
     /// Mixed React projects can disable them with `typeChecker.jsxTypecheck`.
     type_checker_jsx_typecheck: RwLock<bool>,
     experimental_patterned_template: AtomicBool,
     /// Linter options shared by LSP diagnostics.
-    linter_config: RwLock<(LinterConfig, vize_l0::config::LinterFeatureFlags)>,
+    linter_config: RwLock<(LinterConfig, vize_shared_lib::config::LinterFeatureFlags)>,
     /// Typed per-rule lint options (`linter.ruleOptions`) for configurable
     /// script rules; loaded alongside `linter_config` (#1891).
-    linter_rule_options: RwLock<vize_l0::config::ConfigLintRuleOptions>,
+    linter_rule_options: RwLock<vize_shared_lib::config::ConfigLintRuleOptions>,
     /// Explicit Vue dialect from config (`dialect` key). `None` means the
     /// dialect is detected structurally per document.
     dialect_config: RwLock<Option<VueDialect>>,
@@ -350,7 +350,7 @@ impl ServerState {
         match self.documents.get(uri) {
             Some(document) if document.petite_vue_detected() => VueDialect::PetiteVue,
             Some(_) => VueDialect::Vue,
-            None => vize_l0::dialect::standalone_html_dialect(None, content),
+            None => vize_shared_lib::dialect::standalone_html_dialect(None, content),
         }
     }
 

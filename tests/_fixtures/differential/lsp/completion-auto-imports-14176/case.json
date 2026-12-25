@@ -3,7 +3,7 @@
   "id": "lsp/regression/completion-auto-imports-14176",
   "provenance": {
     "fixCommit": "5b456171c81e88f5b255ba64d5c68b0090680636",
-    "witnessPath": "crates/vize_maestro/src/ide/completion/auto_import_tests.rs",
+    "witnessPath": "language_tools/server/src/ide/completion/auto_import_tests.rs",
     "witnessTest": "closed_local_components_are_suggested_imported_and_invalidated",
     "inputOrigin": "exact App.vue and closed HelloWorld.vue inputs from issue 14176",
     "contractOrigin": "authored complete completion packet, validated by the source regression serialization; no transport capture claim"

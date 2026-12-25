@@ -2,14 +2,15 @@
 
 use super::CorsaProjectClient;
 use crate::file_uri::path_to_file_uri;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 const URI: &str =
     "file:///workspace/independent-project/long-owned-component-path/component.vue.ts";
 
 fn source(revision: &str) -> String {
     String::from(
-        vize_l0::cstr!("// 雪😀 {revision}\r\nexport const value = '{revision}';\r\n").repeat(128),
+        vize_shared_lib::cstr!("// 雪😀 {revision}\r\nexport const value = '{revision}';\r\n")
+            .repeat(128),
     )
 }
 

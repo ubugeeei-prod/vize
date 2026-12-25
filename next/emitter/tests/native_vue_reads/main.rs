@@ -3,19 +3,19 @@
 mod maps;
 mod refusals;
 
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::container::vue::DescriptorOptions;
-use vize_l1_to_l2::native_file::lower_sfc_native;
-use vize_l2::file::vue::VueExposure;
-use vize_l3::decision::dom::vue::build_vue_render_decisions;
-use vize_l4::{
+use vize_compiler_emitter::{
     module::assemble_template,
     runtime::{Runtime, vocabulary},
     targets::dom::{DomErrorKind, emit_vue},
     write::{NoLinks, Recorded},
+};
+use vize_ir_l1::container::vue::DescriptorOptions;
+use vize_ir_l1_to_l2::native_file::lower_sfc_native;
+use vize_ir_l2::file::vue::VueExposure;
+use vize_ir_l3::decision::dom::vue::build_vue_render_decisions;
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
 };
 
 fn fixtures() -> Result<Vec<serde_json::Value>, serde_json::Error> {
@@ -36,7 +36,7 @@ fn options() -> DescriptorOptions {
     DescriptorOptions {
         version: VueVersion::V3,
         dialect: VueDialect::Vue,
-        template: vize_l1::markup::SurfaceParseOptions::default(),
+        template: vize_ir_l1::markup::SurfaceParseOptions::default(),
     }
 }
 

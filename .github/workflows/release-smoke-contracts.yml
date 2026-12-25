@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/release/release-smoke-contracts.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/release/release-smoke-contracts.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Release smoke contracts
 on:
   pull_request:
@@ -10,21 +10,21 @@ on:
       - ".github/scripts/workflows/release/**"
       - ".github/actions/release-npm-artifacts/**"
       - ".github/actions/setup-runtime-package-managers/**"
-      - "tools/commands/release/npm/smoke-release-install.ts"
-      - "tools/support/release/smoke_release_install/**"
-      - tools/support/command-invocation.ts
-      - tools/support/repository-layout.ts
-      - tools/support/compat/npm/smoke-*
-      - tools/support/compat/github/legacy-fix-fixture-report.ts
-      - tools/support/compat/github/native-beta-dto-fixtures.ts
-      - tools/support/compat/github/report-legacy-fix-fixtures.ts
-      - npm/cli/**
-      - npm/native/**
-      - npm/builder/vite/**
-      - npm/builder/unplugin/**
-      - npm/linter/oxlint/**
-      - crates/vize_carton/src/config/loader/js/runtime_file.rs
-      - crates/vize_carton/src/config/loader/js/runtime_file/tests.rs
+      - ".x/commands/release/npm/smoke-release-install.ts"
+      - ".x/support/release/smoke_release_install/**"
+      - .x/support/command-invocation.ts
+      - .x/support/repository-layout.ts
+      - .x/support/compat/npm/smoke-*
+      - .x/support/compat/github/legacy-fix-fixture-report.ts
+      - .x/support/compat/github/native-beta-dto-fixtures.ts
+      - .x/support/compat/github/report-legacy-fix-fixtures.ts
+      - cli/npm/vize/**
+      - ffi/node/**
+      - builders/vite/**
+      - builders/unplugin/**
+      - linter/adapters/oxlint/**
+      - shared/carton/src/config/loader/js/runtime_file.rs
+      - shared/carton/src/config/loader/js/runtime_file/tests.rs
       - tests/tooling/release/release-smoke-*
       - tests/tooling/legacy-fix-fixture-report.test.ts
       - tests/tooling/support/release-smoke-*

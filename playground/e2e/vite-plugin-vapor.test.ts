@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
-import native from "../../npm/native/index.js";
+import native from "../../ffi/node/index.js";
 
 import {
   buildCompileBatchOptions,
   buildCompileFileOptions,
-} from "../../npm/builder/vite/src/compile-options.ts";
+} from "../../builders/vite/src/compile-options.ts";
 
 const { compileSfc } = native;
 

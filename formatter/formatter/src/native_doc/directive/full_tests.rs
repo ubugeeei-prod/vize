@@ -2,11 +2,11 @@
 
 use super::name_document;
 use crate::native_doc::{TemplateRefusal, UnsupportedSyntax, document::Kind};
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1::{
+use vize_ir_l1::{
     framework::vue::version::v3::VueDirectives,
     markup::{DirectiveName, DirectivePrefix, DirectiveSyntax},
 };
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 #[test]
 fn full_names_and_complete_modifier_runs_borrow_original_pieces() {

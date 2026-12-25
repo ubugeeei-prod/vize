@@ -96,7 +96,7 @@ void test("invalid trivia and stale offsets still fail instead of binding a comp
 void test("pinned differential module uses the same comment-aware builder splice", () => {
   const code = readFileSync(
     new URL(
-      "../../../../tests/_fixtures/differential/compiler/module-export-trivia-11764/module.expected.txt",
+      "../../../tests/_fixtures/differential/compiler/module-export-trivia-11764/module.expected.txt",
       import.meta.url,
     ),
     "utf8",

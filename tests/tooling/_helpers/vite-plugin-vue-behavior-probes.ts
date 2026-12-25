@@ -14,7 +14,7 @@ import {
   probeFilterApiAssignment,
   probeVersionApi,
 } from "./vite-plugin-vue-api-probes.ts";
-import { vize } from "../../../npm/builder/vite/src/plugin/index.ts";
+import { vize } from "../../../builders/vite/src/plugin/index.ts";
 
 type AnyHook = (...args: never[]) => unknown;
 

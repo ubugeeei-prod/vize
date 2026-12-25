@@ -3,7 +3,7 @@
 //! Compiles the TS-31 fixture battery with source maps on for every live
 //! backend, decodes the maps with an independent decoder, classifies every
 //! authored anchor, and compares the measurement with the committed report at
-//! `docs/davinci/plan/ts31-sourcemap-coverage.json`. The legacy text-matching
+//! `docs/next/plan/ts31-sourcemap-coverage.json`. The legacy text-matching
 //! recovery is deleted, so `legacy-sfc/text-matching-recovery` is not
 //! remeasured: the harness copies that row's frozen anchor statuses out of
 //! the committed report, including when `VIZE_UPDATE_TS31_REPORT=1` rewrites
@@ -11,7 +11,7 @@
 //! `tests/tooling/davinci-sourcemap-coverage.test.ts`.
 //!
 //! Regenerate the report after an intentional emitter change with
-//! `VIZE_UPDATE_TS31_REPORT=1 cargo test -p vize_atelier_sfc --test davinci_ts31_sourcemap`.
+//! `VIZE_UPDATE_TS31_REPORT=1 cargo test -p vize_compiler_sfc --test davinci_ts31_sourcemap`.
 
 #![expect(
     clippy::disallowed_macros,
@@ -44,7 +44,7 @@ const FROZEN_LEGACY_ROW: &str = "legacy-sfc/text-matching-recovery";
 
 fn report_path() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../docs/davinci/plan/ts31-sourcemap-coverage.json")
+        .join("../../docs/next/plan/ts31-sourcemap-coverage.json")
 }
 
 fn measure_fixture(rows: &mut Rows, backend: Backend, fixture: &Fixture, filename: &str) {
@@ -110,7 +110,7 @@ fn measure_battery(frozen_legacy: serde_json::Value) -> serde_json::Value {
     );
     serde_json::json!({
         "suite": "TS-31",
-        "command": "cargo test -p vize_atelier_sfc --test davinci_ts31_sourcemap",
+        "command": "cargo test -p vize_compiler_sfc --test davinci_ts31_sourcemap",
         "battery": {
             "templates": templates.len(),
             "sfcs": sfcs.len(),

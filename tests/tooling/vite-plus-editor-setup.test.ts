@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const plugin = path.join(root, "npm/builder/vite");
+const plugin = path.join(root, "builders/vite");
 const require = createRequire(path.join(plugin, "package.json"));
 const { parse: parseJsonc } = require("jsonc-parser");
 const vpPackage = require.resolve("vite-plus/package.json");
@@ -28,7 +28,7 @@ function run(cwd: string, args: string[], expected = 0) {
 }
 
 void test("packed editor:setup preserves project policy, explicit ownership and whole JSONC comments", () => {
-  for (const directory of ["npm/cli", "npm/builder/unplugin", "npm/builder/vite"]) {
+  for (const directory of ["cli/npm/vize", "builders/unplugin", "builders/vite"]) {
     run(path.join(root, directory), ["pack"]);
   }
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-editor-policy-10932-"));

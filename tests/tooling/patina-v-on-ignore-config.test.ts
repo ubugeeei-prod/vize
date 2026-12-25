@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import { test } from "node:test";
-import type { LintRuleOptions } from "../../npm/cli/src/types/generated.ts";
+import type { LintRuleOptions } from "../../cli/npm/vize/src/types/generated.ts";
 import {
   vueConfigOptions,
   mergeVueConfigOptions,
   projectViteConfigSource,
-} from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
+} from "../../shared/carton/src/config/loader/vite-runtime.mjs";
 
 type Equal<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
@@ -18,7 +18,7 @@ const declarationContract: Equal<
 const root = new URL("../../", import.meta.url);
 const rule = "vue/v-on-event-hyphenation";
 const schema = JSON.parse(
-  fs.readFileSync(new URL("npm/cli/schemas/vize.config.schema.json", root), "utf8"),
+  fs.readFileSync(new URL("cli/npm/vize/schemas/vize.config.schema.json", root), "utf8"),
 ) as {
   definitions: { LintRuleOptions: { properties: Record<string, unknown> } };
 };
@@ -79,7 +79,7 @@ test("public declarations, schema and Pkl retain strings plus only the documente
   assert.equal(validator.validateSchema(optionSchema), true);
   assert.throws(() => validator.compile({ type: "string", unsupportedIgnoreKeyword: true }), Error);
   for (const name of ["LinterConfig.pkl", "vize.pkl"]) {
-    const source = fs.readFileSync(new URL(`npm/cli/pkl/${name}`, root), "utf8");
+    const source = fs.readFileSync(new URL(`cli/npm/vize/pkl/${name}`, root), "utf8");
     const declaration = /^class VOnEventHyphenationOptions \{([\s\S]*?)^\}/mu.exec(source);
     assert(declaration);
     assert.deepEqual(

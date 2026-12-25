@@ -3,8 +3,8 @@ import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { canonicalSourceReport } from "../../tools/support/compat/github/canonical-corpus-selection.mjs";
-import { aggregateNeedsResults } from "../../tools/support/compat/github/require-needs-success.ts";
+import { canonicalSourceReport } from "../../.x/support/compat/github/canonical-corpus-selection.mjs";
+import { aggregateNeedsResults } from "../../.x/support/compat/github/require-needs-success.ts";
 import { checkWorkflowJobSources, readRepoFile } from "./support/github-workflows.ts";
 
 type Step = {
@@ -100,7 +100,7 @@ void test("one original CLI/oracle build supplies each digest-strict consumer wi
   assert.ok(build >= 0 && build < pack && pack < upload);
   assert.equal(
     steps[build].run,
-    "cargo build --profile ci -p vize && vp exec node tests/differential/build-receipt.ts && cat target/ci/vize.differential-build.json && cargo build --profile ci -p vize_atelier_sfc --example cli_build_result_oracle",
+    "cargo build --profile ci -p vize && vp exec node tests/differential/build-receipt.ts && cat target/ci/vize.differential-build.json && cargo build --profile ci -p vize_compiler_sfc --example cli_build_result_oracle",
   );
   for (const step of [steps[build], steps[pack], steps[upload]]) {
     assert.equal(step.if, undefined);

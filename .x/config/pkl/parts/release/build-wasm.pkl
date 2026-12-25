@@ -36,7 +36,7 @@ steps = new Listing {
     uses = "taiki-e/install-action@184183c2401be73c3bf42c2e61268aa5855379c1"  // v2
     with { tool = "wasm-bindgen-cli@0.2.129" }
   }
-  ci.command("Build WASM", "node tools/support/tasks/build-vize-wasm-package.ts")
+  ci.command("Build WASM", "node .x/support/tasks/build-vize-wasm-package.ts")
   new Dynamic {
     uses = ci.setupVp
     with {
@@ -53,7 +53,7 @@ steps = new Listing {
     uses = ci.uploadArtifact
     with {
       name = "npm-package-wasm"
-      path = "npm/wasm"
+      path = "ffi/wasm"
       `if-no-files-found` = "error"
       `compression-level` = 1
     }

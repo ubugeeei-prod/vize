@@ -55,5 +55,5 @@ SFC の構造は修復されません。
 
 - [ネイティブの lint 実行設定](../../guide/lint-execution.md)
 - [`parser/template`](./parser-template.md)
-- [SFC 診断のソースコード](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/linter/engine/parse_diagnostics.rs)
-- [Art variant 診断のソースコード](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/linter/engine/sfc/art.rs)
+- [SFC 診断のソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/linter/engine/parse_diagnostics.rs)
+- [Art variant 診断のソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/linter/engine/sfc/art.rs)

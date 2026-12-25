@@ -4,7 +4,7 @@
 //! remaining lines join with one space and tabs render as spaces. Text without
 //! a line break or tab is unchanged.
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// The rendered text, borrowed when unchanged; empty when nothing renders.
 pub(super) fn normalized(value: &str) -> Option<String> {

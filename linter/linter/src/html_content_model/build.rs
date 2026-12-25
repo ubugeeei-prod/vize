@@ -4,8 +4,8 @@
 
 use std::cell::RefCell;
 
-use vize_armature::{Parser, ParserOptions, TemplateSyntaxMode};
-use vize_l0::{Allocator, CompactString, Span};
+use vize_parser::{Parser, ParserOptions, TemplateSyntaxMode};
+use vize_shared_lib::{Allocator, CompactString, Span};
 
 use super::build_helpers::{
     compiler_ns, component_kind, element_node, intrinsic_member_tag, is_dynamic_is, name_span,

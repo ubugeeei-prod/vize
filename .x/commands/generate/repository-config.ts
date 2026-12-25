@@ -35,10 +35,10 @@ import { protectedWorkflows, workflowNameViolations } from "../../support/ci/wor
 import { readWorkflowEntries, renderWorkflowCatalog } from "../../ci/commands/workflow-catalog.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const sources = path.join(root, "tools/config/pkl");
+const sources = path.join(root, ".x/config/pkl");
 
 // The product CLI already owns the repository's pinned Pkl distribution.
-const cliRequire = createRequire(new URL("../../../npm/cli/package.json", import.meta.url));
+const cliRequire = createRequire(new URL("../../../cli/npm/vize/package.json", import.meta.url));
 const pkl = cliRequire("@pkl-community/pkl") as { getExePath(): string };
 
 type Product = PklProduct;
@@ -56,7 +56,7 @@ function evaluate(products: Product[]): ConfigValue[] {
       "--color",
       "never",
       "--root-dir",
-      path.join(root, "tools"),
+      path.join(root, ".x"),
       "--allowed-modules",
       "pkl:,file:",
       "--allowed-resources",
@@ -79,7 +79,7 @@ function evaluate(products: Product[]): ConfigValue[] {
 
 // These snapshots are compared with the original reports and workflow revisions.
 const archivedFixtureInputs = new Set([
-  "crates/vize_patina/tests/fixtures/issue-7905/original-command.sh",
+  "linter/linter/tests/fixtures/issue-7905/original-command.sh",
   "tests/_fixtures/byte-custody/npm/builder/unplugin/package.json",
   "tests/_fixtures/byte-custody/npm/cli/package.json",
   "tests/_fixtures/byte-custody/package.json",
@@ -109,8 +109,8 @@ const historicalStepBodies = new Set([
 const custodyPinnedOutputs = new Set(["pnpm-workspace.yaml"]);
 
 const vendoredDirectories = [
-  "upstream/",
-  "crates/vize_patina/tests/fixtures/unsafe-template-binding/reports-8752-8755/reference/",
+  ".x/upstream/",
+  "linter/linter/tests/fixtures/unsafe-template-binding/reports-8752-8755/reference/",
   "tests/_fixtures/_projects/lint-dependencies/npmx.dev/",
   "tests/_fixtures/reference/vue2/",
   "tests/_fixtures/reka-tsconfig-provider/",
@@ -182,8 +182,8 @@ function verifyInventory(products: Product[]): void {
 // Shared helpers that belong to no single workflow.
 const workflowNeutralDirectories = new Map([
   [".github/scripts/workflows", ["shared"]],
-  ["tools/config/pkl/scripts/.github/scripts/workflows", []],
-  ["tools/config/pkl/parts", ["shell", "test-native-canon"]],
+  [".x/config/pkl/scripts/.github/scripts/workflows", []],
+  [".x/config/pkl/parts", ["shell", "test-native-canon"]],
 ]);
 
 // One stem names a workflow's Pkl source, output, driver, script and part directories,
@@ -221,7 +221,7 @@ function isScript(value: ConfigValue): value is { text: string; executable: bool
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   if (args.length > 1 || args.some((arg) => arg !== "--check")) {
-    throw new Error("Usage: node tools/commands/generate/repository-config.ts [--check]");
+    throw new Error("Usage: node .x/commands/generate/repository-config.ts [--check]");
   }
   const check = args[0] === "--check";
   const products = listProducts();
@@ -287,7 +287,7 @@ async function main(): Promise<void> {
     throw new Error(`Move long commands into named programs:\n${sizeViolations.join("\n")}`);
   if (check && changes.length) {
     throw new Error(
-      `Regenerate Pkl outputs with \`node tools/commands/generate/repository-config.ts\`:\n${changes.map(({ target }) => target).join("\n")}`,
+      `Regenerate Pkl outputs with \`node .x/commands/generate/repository-config.ts\`:\n${changes.map(({ target }) => target).join("\n")}`,
     );
   }
   for (const { target, text, executable } of changes) {
@@ -302,7 +302,7 @@ async function main(): Promise<void> {
   const contents = withGeneratedHeader(
     renderWorkflowCatalog(readWorkflowEntries(root)),
     "html",
-    "tools/config/pkl/workflows",
+    ".x/config/pkl/workflows",
   );
   if (readOutput(catalog) !== contents) {
     if (check) throw new Error("The workflow catalog needs regeneration");

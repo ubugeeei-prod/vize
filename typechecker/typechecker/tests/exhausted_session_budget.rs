@@ -16,7 +16,7 @@ use std::{
     os::unix::fs::PermissionsExt,
     path::{Path, PathBuf},
 };
-use vize_canon::{BatchTypeChecker, BatchTypeCheckerOptions, BatchTypeCheckerTrait};
+use vize_typechecker::{BatchTypeChecker, BatchTypeCheckerOptions, BatchTypeCheckerTrait};
 
 const CORPUS: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -111,7 +111,10 @@ fn degraded(root: &Path, native: &Path) -> PathBuf {
     program
 }
 
-fn rows(root: &Path, result: &vize_canon::BatchTypeCheckResult) -> Vec<(String, u32, Option<u32>)> {
+fn rows(
+    root: &Path,
+    result: &vize_typechecker::BatchTypeCheckResult,
+) -> Vec<(String, u32, Option<u32>)> {
     let root = root.canonicalize().unwrap();
     let mut rows: Vec<_> = result
         .diagnostics
@@ -141,7 +144,7 @@ fn clean_rows() -> Vec<(String, u32, Option<u32>)> {
 
 const REFUSAL: &str = "Same-config native diagnostic completion failed: corsa error (exit code 1): the project session gave up comparing types (1 TS2859 diagnostics), so its result is incomplete and was discarded";
 
-fn refusal(error: &vize_canon::CorsaError) -> Option<String> {
+fn refusal(error: &vize_typechecker::CorsaError) -> Option<String> {
     error.to_string().lines().last().map(str::to_owned)
 }
 

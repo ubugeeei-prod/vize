@@ -1,7 +1,7 @@
 use super::*;
-use vize_l0::id::NodeId;
-use vize_l1::markup::SurfaceChild;
-use vize_l2::op::Op;
+use vize_ir_l1::markup::SurfaceChild;
+use vize_ir_l2::op::Op;
+use vize_shared_lib::id::NodeId;
 
 mod refusal;
 

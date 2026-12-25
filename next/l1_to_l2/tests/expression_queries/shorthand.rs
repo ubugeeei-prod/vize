@@ -1,16 +1,16 @@
 //! Same-name binds share the authored argument and retain its expression owner.
 use super::{component_props, observe};
-use vize_l0::{
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1_to_l2::{
+    native::NativeHoleKind,
+    native_file::{NativeSfcObservation, lower_sfc_with_authored_bind_shorthand},
+};
+use vize_ir_l2::query::Model;
+use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},
     line_index::LineBreaks,
 };
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-use vize_l1_to_l2::{
-    native::NativeHoleKind,
-    native_file::{NativeSfcObservation, lower_sfc_with_authored_bind_shorthand},
-};
-use vize_l2::query::Model;
 
 fn shorthand<'a>(
     arena: &'a Allocator,

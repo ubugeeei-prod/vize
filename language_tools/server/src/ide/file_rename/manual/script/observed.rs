@@ -3,8 +3,8 @@ use super::{ModuleSpecifierCollector, SourceType, script_source_type};
 use crate::source_project::{ScriptModuleSpecifier, ScriptQueryProducts};
 use memchr::memmem::Finder;
 use std::sync::LazyLock;
-use vize_l0::Span;
-use vize_l1::embed::authored_program::AuthoredProgram;
+use vize_ir_l1::embed::authored_program::AuthoredProgram;
+use vize_shared_lib::Span;
 
 mod authored;
 
@@ -89,7 +89,7 @@ impl ScriptQueryProducts {
 #[cfg(test)]
 impl ScriptQueryProducts {
     pub(crate) fn reference_specifiers(
-        descriptor: &vize_croquis::sfc::SfcDescriptor<'_>,
+        descriptor: &vize_semantic::sfc::SfcDescriptor<'_>,
     ) -> Vec<ScriptModuleSpecifier> {
         let mut selected = Vec::new();
         for block in [descriptor.script.as_ref(), descriptor.script_setup.as_ref()]

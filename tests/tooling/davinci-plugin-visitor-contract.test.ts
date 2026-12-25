@@ -8,7 +8,7 @@ import {
   defineVisitorPlugin,
   negotiateVisitorPlugin,
   runVisitorFixture,
-} from "../../npm/plugin-sdk/visitor.js";
+} from "../../linter/plugin-sdk/visitor.js";
 
 function expectFailure(callback: () => unknown, code: string, message: RegExp) {
   assert.throws(callback, (error: unknown) => {

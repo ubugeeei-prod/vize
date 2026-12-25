@@ -17,9 +17,9 @@ use std::{path::Path, sync::Arc};
 
 use parking_lot::Mutex;
 use tower_lsp::lsp_types::Url;
-use vize_atelier_sfc::script::TypeSourceSnapshot;
+use vize_compiler_sfc::script::TypeSourceSnapshot;
 use vize_incremental::{ComponentSurface, ParsedSfc, ResidentDocuments, SharedDescriptor};
-use vize_l2::summary::AlphaPages;
+use vize_ir_l2::summary::AlphaPages;
 
 use super::ServerState;
 

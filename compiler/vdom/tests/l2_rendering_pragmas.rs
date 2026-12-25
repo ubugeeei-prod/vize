@@ -7,11 +7,11 @@
 )]
 
 use vize_atelier_core::options::{CodegenOptions, CustomElementMatcher, TemplateSyntaxMode};
-use vize_atelier_dom::{
+use vize_compiler_vdom::{
     DomCompilerOptions,
     compile_sfc_template_with_custom_elements_and_template_syntax_and_hoisted_scope_id_with_sections_and_codegen_options,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 const LEADING: &str = include_str!(
     "../../../tests/_fixtures/differential/compiler/dev-comment-hydration/leading.template.txt"

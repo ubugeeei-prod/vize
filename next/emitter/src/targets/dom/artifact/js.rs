@@ -2,9 +2,9 @@
 //! cannot depend on `vize_atelier_core`; byte-identical output is the P2-11 bar.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::general::quoted_name::{KeySpelling, key_spelling};
-use vize_l0::{Span, String};
-use vize_l2::expr::{ExprRef, JsExpr, OpaqueExpr, OpaqueReason};
+use vize_ir_l2::expr::{ExprRef, JsExpr, OpaqueExpr, OpaqueReason};
+use vize_shared_lib::general::quoted_name::{KeySpelling, key_spelling};
+use vize_shared_lib::{Span, String};
 
 use super::entity::decode_html_entities;
 pub(super) use super::js_comment::RawJs;
@@ -187,7 +187,7 @@ impl<L: DomLinks> super::EmitCx<'_, L> {
     /// argument) as a double-quoted JavaScript string literal.
     #[inline(always)]
     pub(super) fn push_checked_quoted_name(&mut self, name: &str) {
-        if vize_l0::general::quoted_name::name_needs_escape(name) {
+        if vize_shared_lib::general::quoted_name::name_needs_escape(name) {
             self.push_escaped_quoted_name(name);
         } else {
             self.buf.push("\"");
@@ -206,7 +206,7 @@ impl<L: DomLinks> super::EmitCx<'_, L> {
     #[inline(never)]
     fn push_escaped_quoted_name(&mut self, name: &str) {
         self.escape_names = true;
-        let contents = vize_l0::general::quoted_name::escaped_name_contents(name);
+        let contents = vize_shared_lib::general::quoted_name::escaped_name_contents(name);
         self.buf.push("\"");
         self.buf.push(contents.as_str());
         self.buf.push("\"");
@@ -215,12 +215,12 @@ impl<L: DomLinks> super::EmitCx<'_, L> {
 
 #[cfg(test)]
 mod tests {
-    use vize_l0::Span;
-    use vize_l2::expr::{ExprRef, JsExpr, OpaqueExpr, OpaqueReason};
+    use vize_ir_l2::expr::{ExprRef, JsExpr, OpaqueExpr, OpaqueReason};
+    use vize_shared_lib::Span;
 
     use super::{js_expr_source, parse_rejected_expression_is_raw_js, parse_rejected_raw_js};
 
-    fn rejected<'a>(allocator: &'a vize_l0::Allocator, source: &'a str) -> ExprRef<'a> {
+    fn rejected<'a>(allocator: &'a vize_shared_lib::Allocator, source: &'a str) -> ExprRef<'a> {
         ExprRef::Opaque(allocator.alloc(OpaqueExpr {
             reason: OpaqueReason::ParseRejected,
             source,
@@ -230,7 +230,7 @@ mod tests {
 
     #[test]
     fn rewrites_parsed_js_line_comments() {
-        let allocator = vize_l0::Allocator::new();
+        let allocator = vize_shared_lib::Allocator::new();
         let source = "{ value, // note\nnext }";
         let js = JsExpr::parse_in(&allocator, source, Span::new(0, source.len() as u32))
             .expect("object expression with a line comment parses");
@@ -240,7 +240,7 @@ mod tests {
 
     #[test]
     fn rewrites_line_comments_only_when_rewritten_source_is_js() {
-        let allocator = vize_l0::Allocator::new();
+        let allocator = vize_shared_lib::Allocator::new();
         let raw = parse_rejected_raw_js(&rejected(&allocator, "ok // comment"), false)
             .expect("line comment can be rewritten");
         assert_eq!(raw.as_str(), "ok /*  comment */");
@@ -249,7 +249,7 @@ mod tests {
 
     #[test]
     fn classifies_supported_raw_rejections_without_admitting_invalid_syntax() {
-        let allocator = vize_l0::Allocator::new();
+        let allocator = vize_shared_lib::Allocator::new();
         for source in [
             "state.ok\n// note\n",
             "state.ok // note\n",

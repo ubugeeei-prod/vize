@@ -16,9 +16,11 @@
 use crate::support;
 
 use vize_atelier_core::options::{BindingMetadata, BindingType, CodegenMode, CodegenOptions};
-use vize_atelier_dom::DomCompilerOptions;
-use vize_l0::FxHashMap;
-use vize_l4::targets::dom::artifact::{BindingKind, BindingTable, DomEmitMode, DomEmitOptions};
+use vize_compiler_emitter::targets::dom::artifact::{
+    BindingKind, BindingTable, DomEmitMode, DomEmitOptions,
+};
+use vize_compiler_vdom::DomCompilerOptions;
+use vize_shared_lib::FxHashMap;
 
 const BATTERY: &[(&str, &str)] = &[
     // The three writable setup kinds take the pair.
@@ -206,12 +208,12 @@ fn the_same_battery_keeps_string_refs_without_the_inline_option() {
 fn the_pair_and_its_patch_flag_are_inline_only() {
     let metadata = metadata();
     let table = table(&metadata);
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let render = |src: &str, inline: bool| {
-        vize_l4::targets::dom::artifact::emit_dom_source_with_options(
+        vize_compiler_emitter::targets::dom::artifact::emit_dom_source_with_options(
             &allocator,
             src,
-            vize_l1_to_l2::LegacyCaps::VUE3,
+            vize_ir_l1_to_l2::LegacyCaps::VUE3,
             &emit_options(&table, inline),
         )
         .expect("template ref witness must emit")
@@ -240,10 +242,10 @@ fn the_pair_and_its_patch_flag_are_inline_only() {
     // between them. The flag closes the multiline call, so read that
     // line rather than the `return`.
     let flag_line = |src: &str, inline: bool| {
-        vize_l4::targets::dom::artifact::emit_dom_source_with_options(
+        vize_compiler_emitter::targets::dom::artifact::emit_dom_source_with_options(
             &allocator,
             src,
-            vize_l1_to_l2::LegacyCaps::VUE3,
+            vize_ir_l1_to_l2::LegacyCaps::VUE3,
             &emit_options(&table, inline),
         )
         .expect("template ref witness must emit")

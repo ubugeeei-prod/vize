@@ -7,7 +7,7 @@
 
 use super::{assert_virtual_ts_snapshot, generate_virtual_ts_with_offsets};
 use crate::sfc_typecheck::{SfcTypeCheckOptions, type_check_sfc};
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 fn generate_virtual_ts_from_sfc(source: &str) -> vize_carton::String {
     let options = SfcTypeCheckOptions::new("test.vue").with_virtual_ts();

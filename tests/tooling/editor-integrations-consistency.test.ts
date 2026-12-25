@@ -33,10 +33,10 @@ type VscodeManifest = {
 // each Vue language, instead of re-checking either side's literal fields (those
 // are already covered in editor-integrations.test.ts).
 test("VS Code and Zed agree on language ids, display names, and extensions", () => {
-  const vscode = readJson<VscodeManifest>("editors/vscode/package.json");
-  const zedExtension = readText("editors/zed/extension.toml");
-  const zedArtConfig = readText("editors/zed/languages/art-vue/config.toml");
-  const zedVueConfig = readText("editors/zed/languages/vue/config.toml");
+  const vscode = readJson<VscodeManifest>("language_tools/editors/vscode/package.json");
+  const zedExtension = readText("language_tools/editors/zed/extension.toml");
+  const zedArtConfig = readText("language_tools/editors/zed/languages/art-vue/config.toml");
+  const zedVueConfig = readText("language_tools/editors/zed/languages/vue/config.toml");
 
   const vscodeLanguages = new Map(
     (vscode.contributes?.languages ?? []).map((language) => [language.id, language]),
@@ -82,14 +82,14 @@ test("VS Code and Zed agree on language ids, display names, and extensions", () 
 // and the map must name that scope; the minimum agreed embed set is reconciled
 // across BOTH. vscode-embedded-languages.test.ts checks the resolved language.
 test("scopeName / TextMate embed scopes align with declared embeddedLanguages", () => {
-  const vscode = readJson<VscodeManifest>("editors/vscode/package.json");
+  const vscode = readJson<VscodeManifest>("language_tools/editors/vscode/package.json");
   const vueGrammarContribution = (vscode.contributes?.grammars ?? []).find(
     (grammar) => grammar.language === "vue",
   );
   assert.ok(vueGrammarContribution, "vscode should contribute a vue grammar");
   assert.equal(vueGrammarContribution.scopeName, "source.vue");
 
-  const grammar = readJson<unknown>("editors/vscode/syntaxes/vue.tmLanguage.json");
+  const grammar = readJson<unknown>("language_tools/editors/vscode/syntaxes/vue.tmLanguage.json");
   // Scope assigned by each embedding rule -> the sub-grammars that rule includes.
   const embeddedIncludes = new Map<string, string[]>();
   const walk = (node: unknown): void => {

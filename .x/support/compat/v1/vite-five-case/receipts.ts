@@ -51,7 +51,7 @@ function packet(projects: ViteObservation[], id: string) {
 export const viteProduct: ProjectProduct<ViteObservation> = {
   id: "vite",
   worker: "vite-five-case/worker.ts",
-  target: "npm/builder/vite",
+  target: "builders/vite",
   installs: Object.fromEntries(
     Object.values(VITE_VUE_FIXTURES).map((name) => [
       name,

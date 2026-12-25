@@ -1,15 +1,15 @@
 //! Native facts for the normal `<script>` half of #6844.
 
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1::embed::{
+use vize_ir_l1::embed::{
     EmbedSource, Lang,
     syntax::{ProgramOptions, parse_program_once},
 };
-use vize_l2::framework::vue::{
+use vize_ir_l2::framework::vue::{
     OrdinaryAnalysis, OrdinaryAnalysisIncomplete, OrdinaryObserver, ReactiveSource,
     SetupBindingKind,
 };
-use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 fn observe(source: &str) -> Option<OrdinaryAnalysis> {
     let arena = Allocator::default();

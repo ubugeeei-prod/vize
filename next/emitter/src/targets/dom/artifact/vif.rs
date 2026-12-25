@@ -2,10 +2,10 @@
 //! emission.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::id::NodeId;
-use vize_l0::{Span, ToCompactString};
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{AndOp, IfOp, Op, Region};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{AndOp, IfOp, Op, Region};
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::{Span, ToCompactString};
 
 use super::EmitCx;
 use super::EmitError;
@@ -133,9 +133,9 @@ pub(super) fn emit_and<L: DomLinks>(
 #[inline(never)]
 fn note_branch_key<L: DomLinks>(
     cx: &mut EmitCx<'_, L>,
-    facts: Option<&vize_l2::analysis::if_facts::IfAnalysis>,
+    facts: Option<&vize_ir_l2::analysis::if_facts::IfAnalysis>,
     index: usize,
-    branch: &vize_l2::op::IfBranch<'_>,
+    branch: &vize_ir_l2::op::IfBranch<'_>,
     key: &str,
 ) {
     let Some(branch_key) = facts
@@ -144,7 +144,8 @@ fn note_branch_key<L: DomLinks>(
     else {
         return;
     };
-    let vize_l2::analysis::if_facts::BranchKeyKind::Dynamic { bind_index, .. } = &branch_key.kind
+    let vize_ir_l2::analysis::if_facts::BranchKeyKind::Dynamic { bind_index, .. } =
+        &branch_key.kind
     else {
         return;
     };
@@ -154,7 +155,7 @@ fn note_branch_key<L: DomLinks>(
         _ => None,
     });
     let span = match retained {
-        Some(vize_l2::op::BindingOp::Bind(bind)) => bind
+        Some(vize_ir_l2::op::BindingOp::Bind(bind)) => bind
             .value
             .map(|value| cx.node_span(value.source(), value.span())),
         _ => None,

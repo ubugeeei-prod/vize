@@ -16,9 +16,9 @@
       "sourceSha256": "e0c92eebc595e3f9be95a1a2a8daa8714d828f6e88bb24c27708ed7ca47ca3ed",
       "facet": "summary",
       "historical": "adversarial_snapshots__mode_aware_multi_component_summary.snap",
-      "historicalSha256": "e2ff65fa0335523d61f319b3d4bb98145593ec87c0a1dfb8fdc31575bd89deac",
+      "historicalSha256": "e54eff01b800e468fe91f83654374cc079ece5fa7e1f34332c450854d4b5c459",
       "successor": "adversarial_snapshots__mode_aware_multi_component_summary_authored_native_10701.snap",
-      "successorSha256": "0f24139f60d333840d7c0e8850e2229b699b6f07b544de2cee343038d8bfbfa6",
+      "successorSha256": "5e1a7d0d6ec5c92a1c5fdaa51dcf86094444c16b8cd06beafc5cc2be7c0c796d",
       "runtime": false
     },
     {
@@ -27,9 +27,9 @@
       "sourceSha256": "e0c92eebc595e3f9be95a1a2a8daa8714d828f6e88bb24c27708ed7ca47ca3ed",
       "facet": "module",
       "historical": "adversarial_snapshots__mode_aware_multi_component_module.snap",
-      "historicalSha256": "ab8f8989c666fcde8e2e3cdf36c84f399f52cf4f818b7a32690dbe8cec4fe24e",
+      "historicalSha256": "1830b98312a7f7da1cfac29e3816eb1410f0c09ad84aedb0100721e0002bf36b",
       "successor": "adversarial_snapshots__mode_aware_multi_component_module_authored_native_10701.snap",
-      "successorSha256": "267d44d76083393ace89ba2a267c0255428b1bbb5bbb3509e4eb771158d174a9",
+      "successorSha256": "3d90b3a96165bfd74bf3584204706c082b21d357d75e83aff9d27bc41d8dd12d",
       "runtime": false
     },
     {
@@ -38,9 +38,9 @@
       "sourceSha256": "a29ce6884de5398e846fcf1b28e4f37d38e460a3c759e762b8509ff226fbbf44",
       "facet": "summary",
       "historical": "adversarial_snapshots__scoped_style_extraction_vapor.snap",
-      "historicalSha256": "6afd8d0687bb236533ea32ebe570b4ff9497eb427c2d53f8f22e26e629cc2ae9",
+      "historicalSha256": "703b47bbedf98297d90a435ec38a2e860bfb3bc3369826e032cb9f5b6f273a33",
       "successor": "adversarial_snapshots__scoped_style_extraction_shared_scope_10701_vapor.snap",
-      "successorSha256": "a92f0e8e1ce49fe658da744d2b97242f08557d7cbe7596ce25d3208ef10bf578",
+      "successorSha256": "b4c01b188d4ac9d17e712c0402ad28932efa7455092df4b7215751f21e510a02",
       "runtime": false
     }
   ]

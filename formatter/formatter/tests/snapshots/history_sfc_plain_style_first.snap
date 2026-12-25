@@ -1,5 +1,5 @@
 ---
-source: crates/vize_glyph/tests/sfc_style_order.rs
+source: formatter/formatter/tests/sfc_style_order.rs
 expression: output.as_bytes().to_vec()
 extension: txt
 snapshot_kind: binary

@@ -1,7 +1,7 @@
 use super::{
     DecodeMap, EmbedSource, SourceError, prepare_attribute_value, prepare_vue_interpolation_in,
 };
-use vize_l0::{Allocator, Span, String};
+use vize_shared_lib::{Allocator, Span, String};
 
 fn same_buffer(left: &str, right: &str) -> bool {
     left.as_ptr() == right.as_ptr() && left.len() == right.len()

@@ -1,6 +1,6 @@
 //! Template assembly uses the same checked preamble and linked append path.
 
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::{AssemblyError, assemble_template};
 use crate::runtime::{Helper, Runtime, vocabulary};

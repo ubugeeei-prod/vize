@@ -5,7 +5,7 @@ use super::super::pending::{
 };
 use std::time::{Duration, Instant};
 use tower_lsp::lsp_types::Url;
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 #[expect(
     clippy::disallowed_macros,

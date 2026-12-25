@@ -417,7 +417,7 @@ export function patinaRuleInventory() {
   const names = new Set(PATINA_RULES.map(([name]) => name));
   assert.equal(names.size, PATINA_RULES.length, "duplicate Patina rule identity");
   return {
-    source: "tools/support/compat/v1/patina-rule-registry.ts",
+    source: ".x/support/compat/v1/patina-rule-registry.ts",
     registrySha256: createHash("sha256").update(JSON.stringify(PATINA_RULES)).digest("hex"),
     ruleCount: names.size,
     declarations: [false, true].flatMap((plainScripts) =>

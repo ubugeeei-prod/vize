@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { sha256 } from "./harness.mjs";
-import { inRustRoots, rustRoots } from "../../tools/support/repository-layout.ts";
+import { inRustRoots, rustRoots } from "../../.x/support/repository-layout.ts";
 
 export interface ObserverSpec {
   product: string;
@@ -85,7 +85,7 @@ export function productObserverSourceIdentity(repoRoot: string, spec: ObserverSp
     "rust-toolchain.toml",
     ...rustRoots,
     "tests",
-    "tools/benchmarks/crates",
+    ".x/benchmarks/crates",
   ];
   const untracked = git(repoRoot, [
     "ls-files",

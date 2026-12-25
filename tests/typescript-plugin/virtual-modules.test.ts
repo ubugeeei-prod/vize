@@ -4,7 +4,10 @@ import { createRequire } from "node:module";
 import { test } from "node:test";
 import vm from "node:vm";
 
-const filename = new URL("../../npm/typescript-plugin/virtual-modules.cjs", import.meta.url);
+const filename = new URL(
+  "../../typechecker/adapters/typescript-plugin/virtual-modules.cjs",
+  import.meta.url,
+);
 const require = createRequire(filename);
 
 function fixture(watch = true, projectVersioned = true) {

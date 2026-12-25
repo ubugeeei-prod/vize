@@ -6,7 +6,7 @@ const { test } = require("node:test");
 const ts = require("../node_modules/typescript");
 
 const root = path.resolve(__dirname, "../..");
-const pluginSource = path.join(root, "npm/typescript-plugin");
+const pluginSource = path.join(root, "typechecker/adapters/typescript-plugin");
 
 function temporary(t) {
   const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "vize-ts-host-")));
@@ -27,7 +27,7 @@ function fakeNative(directory) {
   write(directory, {
     "package.json": { name: "@vizejs/native", version: "0.0.0", main: "index.js" },
     "index.js": `exports.generateVueLanguageCode = () => JSON.stringify({ text: "export {};\\n", extension: ".tsx", mappings: [], diagnostics: [] });`,
-    "language-projection.js": `module.exports = require(${JSON.stringify(path.join(root, "npm/native/language-projection.js"))});`,
+    "language-projection.js": `module.exports = require(${JSON.stringify(path.join(root, "ffi/node/language-projection.js"))});`,
   });
   return directory;
 }

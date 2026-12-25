@@ -1,7 +1,7 @@
 //! Independent reference packets plus two physically proven reference blind spots (#9226).
 
 use serde::Deserialize;
-use vize_patina::{HelpLevel, LintPreset, Linter, Locale, Severity};
+use vize_linter::{HelpLevel, LintPreset, Linter, Locale, Severity};
 
 #[derive(Debug, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]

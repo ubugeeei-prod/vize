@@ -2,7 +2,7 @@
 
 use super::LintDiagnostic;
 use core::{fmt, ops::Index};
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 #[derive(Clone, Copy)]
 enum Origin {

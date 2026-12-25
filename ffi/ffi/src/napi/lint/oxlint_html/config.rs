@@ -1,8 +1,8 @@
 use std::path::Path;
 
 use serde_json::Value;
-use vize_l0::{FxHashMap, String, ToCompactString, cstr};
-use vize_patina::{Linter, Severity};
+use vize_linter::{Linter, Severity};
+use vize_shared_lib::{FxHashMap, String, ToCompactString, cstr};
 
 use super::super::lint_options::{
     PatinaLintOptionsNapi, create_patina_linter, patina_help_level_from_option,

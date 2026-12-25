@@ -5,10 +5,10 @@
 use crate::support;
 
 use support::{artifact, with_lowered};
-use vize_l0::id::NodeId;
-use vize_l0::{Span, String};
-use vize_l2::provenance::ProvenanceRecord;
-use vize_l2::scope::{ScopeAnalysis, ScopeBinding, ScopeOrigin, ScopeTag};
+use vize_ir_l2::provenance::ProvenanceRecord;
+use vize_ir_l2::scope::{ScopeAnalysis, ScopeBinding, ScopeOrigin, ScopeTag};
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::{Span, String};
 
 fn authored(name: &str, start: u32, end: u32) -> ScopeBinding {
     ScopeBinding {

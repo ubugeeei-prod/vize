@@ -1,8 +1,8 @@
 //! Blocks outside the template walk complete the demanded read relation.
 
 use crate::SfcDescriptor;
-use vize_croquis::croquis::TemplateBindingReads;
-use vize_croquis::drawer::extract_identifiers_checked;
+use vize_semantic::croquis::TemplateBindingReads;
+use vize_semantic::drawer::extract_identifiers_checked;
 
 /// Join `<style>` `v-bind()` reads, and mark the relation incomplete when a
 /// block that can read a script name was not walked.
@@ -20,7 +20,7 @@ pub(super) fn complete(
     }
     for style in &descriptor.styles {
         let Some(ranges) =
-            vize_croquis::sfc::__internal::checked_v_bind_expression_ranges(&style.content)
+            vize_semantic::sfc::__internal::checked_v_bind_expression_ranges(&style.content)
         else {
             reads.mark_incomplete();
             return;
@@ -54,7 +54,7 @@ mod tests {
             .as_ref()
             .filter(|template| template.src.is_none())
             .map(|template| {
-                vize_armature::Parser::new(&allocator, template.content.as_ref())
+                vize_parser::Parser::new(&allocator, template.content.as_ref())
                     .parse()
                     .0
             });

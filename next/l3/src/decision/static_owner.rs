@@ -4,7 +4,7 @@
 //! namespace and slot-carrier rules. It neither invokes that producer nor
 //! reparses expressions; the common retained-expression classifier stays L2.
 
-use vize_l2::op::{BindingOp, Namespace, Op};
+use vize_ir_l2::op::{BindingOp, Namespace, Op};
 
 use super::StaticLevel;
 

@@ -11,7 +11,7 @@ fn module_link_existing_live_worker_cap_waits_for_original_owner_exit() {
     let mut uris = Vec::new();
     let mut workers = Vec::new();
     for index in 0..16 {
-        let uri = Url::parse(&vize_l0::cstr!("file:///module-cap-{index}.ts")).unwrap();
+        let uri = Url::parse(&vize_shared_lib::cstr!("file:///module-cap-{index}.ts")).unwrap();
         documents.open(
             uri.clone(),
             "import './a.ts';".into(),

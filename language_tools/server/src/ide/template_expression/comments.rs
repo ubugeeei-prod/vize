@@ -51,7 +51,7 @@ mod tests {
             "/* close 日本語 */ close()",
             "`raw // close ${close /* comment */}`",
         ] {
-            let source = vize_l0::cstr!("<button @click=\"{value}\" />");
+            let source = vize_shared_lib::cstr!("<button @click=\"{value}\" />");
             let comment = if value.starts_with('`') {
                 "comment"
             } else {

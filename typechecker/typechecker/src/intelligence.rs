@@ -9,13 +9,13 @@
 //! - Lazy computation (only compute what's needed)
 //! - Reusable across IDE and non-IDE contexts
 
+use vize_ast::BindingType;
 use vize_carton::CompactString;
 use vize_carton::cstr;
-use vize_croquis::Croquis;
-use vize_croquis::facts::{
+use vize_semantic::Croquis;
+use vize_semantic::facts::{
     Analysis, AnalysisConsumer, Bindings, BindingsTable, CroquisFacts, Demand,
 };
-use vize_relief::BindingType;
 
 use crate::virtual_ts::ProjectionMapping;
 mod span;

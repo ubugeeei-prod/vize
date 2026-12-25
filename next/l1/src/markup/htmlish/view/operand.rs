@@ -7,7 +7,7 @@
 
 use alloc::boxed::Box;
 use oxc_parser::AdmittedExpression;
-use vize_l0::{SourceBlock, Span};
+use vize_shared_lib::{SourceBlock, Span};
 
 use super::{AttributeView, SelectedTemplateComponent, TemplateGrammar};
 use crate::embed::syntax::{EmbedSyntax, RetainedExpression, parse_once};
@@ -73,7 +73,7 @@ impl<'a> From<AttributeOperandError> for AttributeExpressionFailure<'a> {
 /// No caller AST, language, map, source range or allocator can assemble it.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::AttributeExpression;
+/// use vize_ir_l1::markup::AttributeExpression;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<AttributeExpression<'static>>();
 /// ```

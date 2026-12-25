@@ -5,8 +5,8 @@
     reason = "exact source/profile fixtures use owned JSON"
 )]
 use serde_json::json;
-use vize_atelier_jsx::{JsxCompileConfig, JsxLang, JsxOutputMode, compile_jsx};
-use vize_l0::{Allocator, profiler::global_profiler};
+use vize_compiler_jsx::{JsxCompileConfig, JsxLang, JsxOutputMode, compile_jsx};
+use vize_shared_lib::{Allocator, profiler::global_profiler};
 
 const REFUSAL: &str = "Vapor/SSR component-object bindings may be used only as JSX component tags or direct exports; local calls, callable aliases, introspection and value escapes require an explicit callable representation";
 

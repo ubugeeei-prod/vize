@@ -1,8 +1,8 @@
 //! Whole selected Call documents keep actual syntax, source and framing custody.
 
 use super::{format, preservation::assert_preserved};
-use vize_glyph::native_doc::{LineEnding, PrintOptions};
-use vize_l0::Allocator;
+use vize_formatter::native_doc::{LineEnding, PrintOptions};
+use vize_shared_lib::Allocator;
 
 mod custody;
 mod refusals;
@@ -33,7 +33,7 @@ fn ordinary_calls_pin_complete_selected_js_ts_outputs_without_new_call_breaks() 
         ("/*#__PURE__*/f(a)", "/*#__PURE__*/f ( a )"),
     ] {
         for script in SCRIPTS {
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<!--前--><template><!--keep--><p>{{{{{content}}}}}</p></template>{script}"
             );
             for width in WIDTHS {
@@ -49,13 +49,15 @@ fn ordinary_calls_pin_complete_selected_js_ts_outputs_without_new_call_breaks() 
                         ..PrintOptions::default()
                     };
                     let expected = if width < 80 {
-                        vize_l0::cstr!("<!--keep--><p>{{{{{newline}    {body}{newline}  }}}}</p>")
+                        vize_shared_lib::cstr!(
+                            "<!--keep--><p>{{{{{newline}    {body}{newline}  }}}}</p>"
+                        )
                     } else {
-                        vize_l0::cstr!("<!--keep--><p>{{{{ {body} }}}}</p>")
+                        vize_shared_lib::cstr!("<!--keep--><p>{{{{ {body} }}}}</p>")
                     };
                     let output = format(&source, options);
                     assert_eq!(output, expected, "{source} / {options:?}");
-                    let replay = vize_l0::cstr!("<template>{output}</template>{script}");
+                    let replay = vize_shared_lib::cstr!("<template>{output}</template>{script}");
                     assert_eq!(format(&replay, options), output, "{replay}");
                 }
             }
@@ -70,11 +72,11 @@ fn ordinary_calls_pin_complete_selected_js_ts_outputs_without_new_call_breaks() 
                 "\r\n"
             };
             let expected = if width < 80 {
-                vize_l0::cstr!(
+                vize_shared_lib::cstr!(
                     "<p>{{{{{newline}    f ( a +{newline}      b, c ){newline}  }}}}</p>"
                 )
             } else {
-                vize_l0::String::from("<p>{{ f ( a + b, c ) }}</p>")
+                vize_shared_lib::String::from("<p>{{ f ( a + b, c ) }}</p>")
             };
             assert_eq!(
                 format(
@@ -104,7 +106,8 @@ fn call_arguments_keep_authored_comments_entities_and_physical_lf_at_every_width
         ("f(a,&#47;&#47;tail\n b)", "f ( a,&#47;&#47;tail\n b )"),
     ] {
         for script in SCRIPTS {
-            let source = vize_l0::cstr!("<template><p>{{{{{content}}}}}</p></template>{script}");
+            let source =
+                vize_shared_lib::cstr!("<template><p>{{{{{content}}}}}</p></template>{script}");
             for width in WIDTHS {
                 for line_ending in [LineEnding::Lf, LineEnding::CrLf] {
                     let newline = if line_ending == LineEnding::Lf {
@@ -120,10 +123,10 @@ fn call_arguments_keep_authored_comments_entities_and_physical_lf_at_every_width
                     let output = format(&source, options);
                     assert_eq!(
                         output,
-                        vize_l0::cstr!("<p>{{{{{newline}    {body}{newline}  }}}}</p>"),
+                        vize_shared_lib::cstr!("<p>{{{{{newline}    {body}{newline}  }}}}</p>"),
                         "{source} / {options:?}"
                     );
-                    let replay = vize_l0::cstr!("<template>{output}</template>{script}");
+                    let replay = vize_shared_lib::cstr!("<template>{output}</template>{script}");
                     assert_eq!(format(&replay, options), output, "{replay}");
                 }
             }
@@ -132,7 +135,8 @@ fn call_arguments_keep_authored_comments_entities_and_physical_lf_at_every_width
     }
     for terminator in ["", "\r"] {
         let arena = Allocator::default();
-        let source = vize_l0::cstr!("<template>{{{{f(&#39;//x&#39;{terminator})}}}}</template>");
+        let source =
+            vize_shared_lib::cstr!("<template>{{{{f(&#39;//x&#39;{terminator})}}}}</template>");
         let descriptor = super::Vue.observe_descriptor(
             &arena,
             &source,
@@ -143,10 +147,8 @@ fn call_arguments_keep_authored_comments_entities_and_physical_lf_at_every_width
             },
         );
         assert!(descriptor.admitted().is_err(), "{source}");
-        assert!(
-            descriptor.issues().iter().any(|issue| issue.code
-                == vize_l1::container::vue::DescriptorIssueCode::UnsupportedBoundary)
-        );
+        assert!(descriptor.issues().iter().any(|issue| issue.code
+            == vize_ir_l1::container::vue::DescriptorIssueCode::UnsupportedBoundary));
         assert!(core::ptr::eq(descriptor.source(), source.as_str()));
     }
 }

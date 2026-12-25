@@ -1,8 +1,8 @@
 //! The Elk NavUser nested template branch is a Fragment, not an attrs owner.
 #![cfg(feature = "legacy-differential")]
 
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
-use vize_atelier_ssr::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_compiler_ssr::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
 
 const CASES: &[(&str, &str, bool)] = &[
     (
@@ -139,7 +139,7 @@ const CASES: &[(&str, &str, bool)] = &[
 
 // #11920: execute the actual public client compiler alongside both SSR routes.
 fn client_module(source: &str) -> serde_json::Value {
-    let mut sfc_source = vize_l0::String::from("<template>");
+    let mut sfc_source = vize_shared_lib::String::from("<template>");
     sfc_source.push_str(source);
     sfc_source.push_str("</template>");
     let descriptor =
@@ -200,7 +200,7 @@ fn nested_template_conditionals_keep_fragments_and_both_emission_routes() {
                 source_map_filename: Some("NestedBranch.vue".into()),
                 ..Default::default()
             };
-            let pair = vize_atelier_ssr::differential::compare_ssr_lanes(
+            let pair = vize_compiler_ssr::differential::compare_ssr_lanes(
                 source,
                 &compiler_options,
                 &experimental_options,

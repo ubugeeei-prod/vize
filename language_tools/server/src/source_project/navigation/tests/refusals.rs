@@ -2,8 +2,8 @@ use super::{
     Arc, DocumentStore, NativeNavigationProject, NavigationRefusal, Position, SourceQueryProject,
     block_on, location, uri,
 };
-use vize_l0::Span;
-use vize_l2::file::L2IrIssueKind::{UnresolvedReference, UnsupportedSyntax};
+use vize_ir_l2::file::L2IrIssueKind::{UnresolvedReference, UnsupportedSyntax};
+use vize_shared_lib::Span;
 
 #[test]
 fn actual_document_language_controls_the_profile_despite_uri_or_source() {

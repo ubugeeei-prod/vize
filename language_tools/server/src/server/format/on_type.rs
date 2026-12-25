@@ -54,8 +54,8 @@ pub(crate) fn format_on_type(
     content: &str,
     filename: &str,
     position: Position,
-    options: &vize_glyph::FormatOptions,
-    vue_version: vize_glyph::VueVersion,
+    options: &vize_formatter::FormatOptions,
+    vue_version: vize_formatter::VueVersion,
 ) -> Option<Vec<TextEdit>> {
     format_on_type_with_template_whitespace(
         content,
@@ -72,8 +72,8 @@ pub(crate) fn format_on_type_with_template_whitespace(
     content: &str,
     filename: &str,
     position: Position,
-    options: &vize_glyph::FormatOptions,
-    vue_version: vize_glyph::VueVersion,
+    options: &vize_formatter::FormatOptions,
+    vue_version: vize_formatter::VueVersion,
     preserve_template_whitespace: bool,
 ) -> Option<Vec<TextEdit>> {
     format_on_type_with_context(
@@ -90,11 +90,11 @@ pub(crate) fn format_on_type_with_context(
     filename: &str,
     position: Position,
     context: &super::FormatterContext,
-    vue_version: vize_glyph::VueVersion,
+    vue_version: vize_formatter::VueVersion,
 ) -> Option<Vec<TextEdit>> {
     let line_start = position_to_offset(content, position.line, 0)?;
 
-    let allocator = vize_glyph::Allocator::with_capacity(content.len());
+    let allocator = vize_formatter::Allocator::with_capacity(content.len());
     let formatted = context
         .formatter(&allocator, vue_version)
         // Import moves or added group spacing must not hide a later indent.

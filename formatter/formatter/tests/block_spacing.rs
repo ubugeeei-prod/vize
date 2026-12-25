@@ -1,10 +1,10 @@
 //! `blockSpacing` chooses the line breaks between top-level SFC blocks:
 //! `blank-line` writes exactly one blank line, `preserve` keeps an authored
 //! blank line (at most one) and adds none, as Prettier does.
-use vize_glyph::{BlockSpacing, EndOfLine, FormatOptions, FormatPreset, format_sfc};
+use vize_formatter::{BlockSpacing, EndOfLine, FormatOptions, FormatPreset, format_sfc};
 
 fn assert_fixed_point(input: &str, expected: &str, options: &FormatOptions) {
-    let mut current: vize_l0::String = input.into();
+    let mut current: vize_shared_lib::String = input.into();
     for pass in 0..3 {
         let result = format_sfc(&current, options).expect("format");
         assert_eq!(result.code.as_str(), expected, "pass {pass}");
@@ -82,7 +82,7 @@ fn block_spacing_overrides_either_preset() {
 #[test]
 fn config_block_spacing_applies_after_the_preset() {
     let profile = |json: &str| {
-        serde_json::from_str::<vize_l0::config::ConfigDocument>(json)
+        serde_json::from_str::<vize_shared_lib::config::ConfigDocument>(json)
             .map(|document| FormatOptions::from_profile(document.formatter_profile()))
     };
     let preset = profile(r#"{"formatter":{"preset":"prettier"}}"#).unwrap();

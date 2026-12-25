@@ -1,5 +1,5 @@
 [package]
-name = "vize_armature"
+name = "vize_parser"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,15 +11,15 @@ metadata.vize.stability = "alpha-supported"
 [features]
 # Opt-in support for legacy Vue lines (v0.10 / v0.11 / v1 / v2). Off by default so the
 # Vue 3 `vize` binary never compiles it. See the `legacy` module. Forwards to
-# `vize_relief/_legacy` so legacy-only AST surface (e.g. the Vue 1 raw-HTML
+# `vize_ast/_legacy` so legacy-only AST surface (e.g. the Vue 1 raw-HTML
 # `InterpolationNode::raw` flag this parser sets) is available.
-legacy = ["vize_relief/_legacy", "vize_l1/legacy"]
-native-lex-parity = ["vize_l1/native-markup-lex"]
+legacy = ["vize_ast/_legacy", "vize_ir_l1/legacy"]
+native-lex-parity = ["vize_ir_l1/native-markup-lex"]
 
 [dependencies]
-vize_l0 = { workspace = true }
-vize_l1 = { workspace = true }
-vize_relief = { workspace = true }
+vize_shared_lib = { workspace = true }
+vize_ir_l1 = { workspace = true }
+vize_ast = { workspace = true }
 
 compact_str = { workspace = true }
 oxc_allocator = { workspace = true }
@@ -55,9 +55,9 @@ required-features = ["native-lex-parity"]
 # constructible-struct field-add lint would otherwise flag every capability as
 # a major break.
 #
-# `vize_relief` avoids this by underscore-prefixing its `_legacy` feature so
+# `vize_ast` avoids this by underscore-prefixing its `_legacy` feature so
 # the cargo-semver-checks default feature heuristic excludes it (see the
-# comment on `_legacy` in `vize_relief/Cargo.toml`). `vize_armature`'s
+# comment on `_legacy` in `vize_ast/Cargo.toml`). `vize_parser`'s
 # `legacy` feature shipped without the `_` prefix (#1408), and renaming it
 # now would itself trip `feature_missing`, so we allow this specific lint
 # instead. Whether the accumulated legacy delta deserves a version bump is a

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_jsx/tests/compile.rs
+source: compiler/jsx/tests/compile.rs
 assertion_line: 195
 expression: out.module_code()
 ---

@@ -1,4 +1,4 @@
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 /// A closed, non-raw marker from one actual direct child. Content is opaque,
 /// including zero-width, invalid JavaScript and entity-spelled expressions.

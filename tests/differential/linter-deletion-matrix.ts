@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { typecheckUnits } from "../../tools/support/compat/fixtures/typecheck-targets.ts";
+import { typecheckUnits } from "../../.x/support/compat/fixtures/typecheck-targets.ts";
 import {
   type JsonRecord,
   type LintProjectReport,

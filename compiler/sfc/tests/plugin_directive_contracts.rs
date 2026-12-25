@@ -9,8 +9,8 @@
     reason = "tests assert by panicking; insta and fixtures use format!"
 )]
 
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
-use vize_l0::config::{DirectiveContract, DirectiveContracts, DirectiveModifier};
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_shared_lib::config::{DirectiveContract, DirectiveContracts, DirectiveModifier};
 
 const SOURCE: &str = r#"<script setup>
 const payload = { id: 1 }
@@ -43,14 +43,14 @@ fn options(ssr: bool, vapor: bool, contracts: DirectiveContracts) -> SfcCompileO
     let mut options = SfcCompileOptions::default();
     options.template.ssr = ssr;
     options.vapor = vapor;
-    options.template.compiler_options = Some(vize_atelier_dom::DomCompilerOptions {
+    options.template.compiler_options = Some(vize_compiler_vdom::DomCompilerOptions {
         directive_contracts: contracts,
         ..Default::default()
     });
     options
 }
 
-fn compile(source: &str, options: SfcCompileOptions) -> vize_atelier_sfc::SfcCompileResult {
+fn compile(source: &str, options: SfcCompileOptions) -> vize_compiler_sfc::SfcCompileResult {
     let descriptor = parse_sfc(source, SfcParseOptions::default()).expect("parse SFC");
     compile_sfc(&descriptor, options).expect("compile SFC")
 }

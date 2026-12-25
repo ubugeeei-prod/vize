@@ -7,7 +7,7 @@ use crate::rules::{
     HyphenationStyle, NoMutatingPropsOptions, SfcElementOrderGroup, SfcElementOrderOptions,
     VOnEventHyphenationStyle,
 };
-use vize_l0::config::{
+use vize_shared_lib::config::{
     ConfigLintRuleOptions, CustomEventNameCasing, HtmlQuoteStyle as ConfigHtmlQuoteStyle,
     HtmlSelfClosingStyle as ConfigSelfClosingStyle, HyphenationStyle as ConfigHyphenationStyle,
     TemplateComponentNameCasing, VOnStyle as ConfigVOnStyle,
@@ -77,23 +77,23 @@ impl Linter {
         }
         if let Some(value) = options.prop_name_casing() {
             self = self.with_prop_name_casing(match value {
-                vize_l0::config::PropNameCasingStyle::CamelCase => {
+                vize_shared_lib::config::PropNameCasingStyle::CamelCase => {
                     crate::rules::vue::PropNameCasingOption::CamelCase
                 }
-                vize_l0::config::PropNameCasingStyle::SnakeCase => {
+                vize_shared_lib::config::PropNameCasingStyle::SnakeCase => {
                     crate::rules::vue::PropNameCasingOption::SnakeCase
                 }
             });
         }
         if let Some(value) = options.slot_name_casing() {
             self = self.with_slot_name_casing(match value {
-                vize_l0::config::SlotNameCasingStyle::CamelCase => {
+                vize_shared_lib::config::SlotNameCasingStyle::CamelCase => {
                     crate::rules::vue::SlotNameCasingStyle::CamelCase
                 }
-                vize_l0::config::SlotNameCasingStyle::KebabCase => {
+                vize_shared_lib::config::SlotNameCasingStyle::KebabCase => {
                     crate::rules::vue::SlotNameCasingStyle::KebabCase
                 }
-                vize_l0::config::SlotNameCasingStyle::Singleword => {
+                vize_shared_lib::config::SlotNameCasingStyle::Singleword => {
                     crate::rules::vue::SlotNameCasingStyle::Singleword
                 }
             });
@@ -138,7 +138,7 @@ impl Linter {
         }
         if let Some(value) = options.enforce_style_attribute() {
             use crate::rules::vue::StyleAttribute;
-            use vize_l0::config::StyleAttributeMode;
+            use vize_shared_lib::config::StyleAttributeMode;
 
             let allowed = value
                 .allow
@@ -171,7 +171,7 @@ impl Linter {
         if let Some(value) = options.sort_keys() {
             self.registry
                 .replace(Box::new(crate::rules::vue::SortKeys::new(
-                    matches!(value.order, vize_l0::config::SortKeysOrder::Desc),
+                    matches!(value.order, vize_shared_lib::config::SortKeysOrder::Desc),
                     value.case_sensitive,
                     value.natural,
                 )));
@@ -207,10 +207,10 @@ impl Linter {
         }
         if let Some(value) = options.mustache_interpolation_spacing() {
             self = self.with_mustache_interpolation_spacing(match value {
-                vize_l0::config::MustacheInterpolationSpacingStyle::Always => {
+                vize_shared_lib::config::MustacheInterpolationSpacingStyle::Always => {
                     crate::rules::vue::MustacheInterpolationSpacingStyle::Always
                 }
-                vize_l0::config::MustacheInterpolationSpacingStyle::Never => {
+                vize_shared_lib::config::MustacheInterpolationSpacingStyle::Never => {
                     crate::rules::vue::MustacheInterpolationSpacingStyle::Never
                 }
             });

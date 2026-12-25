@@ -36,7 +36,7 @@ const previous = `
 type $NativeEmitPropsFactory<C> = C extends new (...args: any[]) => { $emit: any } ? C extends { readonly __vizeComponentMarker: true } ? $ConstructorEmitPropsFactory<C extends { readonly __vizeFallthroughProps?: infer F } ? F : {}, $EmitOwnedKeys<C>> : typeof __vizeConstructorEmitProps : (component: C) => (props: any) => {};
 export type $EmitPropsFactory<C> = $IsAny<C> extends true ? (component: C) => (props: any) => {} : C extends { __vizeResolveEmitProps?: infer F } ? F extends (...args: any[]) => any ? (component: C) => F : $NativeEmitPropsFactory<C> : C extends { __vizeResolveProps?: infer F } ? F extends (...args: any[]) => any ? (component: C) => F : $NativeEmitPropsFactory<C> : $NativeEmitPropsFactory<C>;
 `;
-const leaf = "npm/cli/virtual-ts-emits.d.ts";
+const leaf = "cli/npm/vize/virtual-ts-emits.d.ts";
 const previousLeafSha256 = "88aa94a140aff34fa904615d1ca84b3cc70d186ca3209eec3bde3dc34b67c59e";
 const previousNative =
   "type $NativeEmitPropsFactory<C> = C extends new (...args: any[]) => { $emit: any } ? C extends { readonly __vizeComponentMarker: true } ? $ConstructorEmitPropsFactory<C extends { readonly __vizeFallthroughProps?: infer F } ? F : {}, $EmitOwnedKeys<C>> : $EmitIsWide<C> extends true ? $LooseEmitPropsFactory<C> : typeof __vizeConstructorEmitProps : $LooseEmitPropsFactory<C>;";
@@ -94,7 +94,7 @@ export async function emitInferenceExports(
   pending: ReadonlyMap<string, string>,
 ): Promise<Map<string, string>> {
   const read = (file: string) => pending.get(file) ?? readFileSync(path.join(root, file), "utf8");
-  const base = "crates/vize_canon/src/virtual_ts/helpers/declarations/";
+  const base = "typechecker/typechecker/src/virtual_ts/helpers/declarations/";
   const embedded = family(read(base + "emit-inference.d.ts.txt"), "embedded emit inference");
   const shared = family(read(base + "shared-emit-inference.d.ts.txt"), "shared emit inference");
   for (const current of [embedded, shared])
@@ -159,7 +159,7 @@ export async function emitInferenceExports(
   }
   outputs.set(leaf, canonical.code);
   for (const extension of ["ts", "mts", "cts"]) {
-    const file = `npm/cli/virtual-ts.d.${extension}`;
+    const file = `cli/npm/vize/virtual-ts.d.${extension}`;
     const text = read(file);
     const published = family(text, file);
     const actual = {

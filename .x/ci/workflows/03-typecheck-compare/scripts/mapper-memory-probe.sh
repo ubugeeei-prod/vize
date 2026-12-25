@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/ci/workflows/03-typecheck-compare/scripts/mapper-memory-probe.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/03-typecheck-compare/scripts/mapper-memory-probe.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set -euo pipefail
 size=$(echo "$SIZES" | tr "," "\n" | sort -n | tail -1)
 project="$RUNNER_TEMP/pair/vue-$size"

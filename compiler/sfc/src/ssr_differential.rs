@@ -8,7 +8,7 @@
 //! as it does in production. The SSR corpus gate and the reducer's divergence
 //! predicate share this comparison, so a reduced witness differs exactly when
 //! the corpus counts a divergence. Lane pinning comes from the caller
-//! (`vize_atelier_ssr::differential::on_both_lanes`), so this module never arms
+//! (`vize_compiler_ssr::differential::on_both_lanes`), so this module never arms
 //! the SSR differential itself.
 
 use vize_atelier_core::CodegenOptions;
@@ -75,7 +75,7 @@ fn is_ts(descriptor: &SfcDescriptor) -> bool {
             .is_some_and(|block| ts(block.lang.as_deref()))
 }
 
-/// The options `vize_vitrine`'s SFC adapter builds for an SSR compile.
+/// The options `vize_ffi`'s SFC adapter builds for an SSR compile.
 fn adapter_options(name: &str, descriptor: &SfcDescriptor) -> SfcCompileOptions {
     let filename = String::from(name);
     let scoped = descriptor.styles.iter().any(|style| style.scoped);

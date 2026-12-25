@@ -9,8 +9,8 @@ import {
   matrixRuleOptions,
   matrixVueVersion,
   writeMatrixConfig,
-} from "../../tools/support/fixtures/lint_divergence/matrix_rule_options.ts";
-import { toolArgs } from "../../tools/support/compat/fixtures/tool-matrix-command.ts";
+} from "../../.x/support/fixtures/lint_divergence/matrix_rule_options.ts";
+import { toolArgs } from "../../.x/support/compat/fixtures/tool-matrix-command.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const ruleMap = JSON.parse(

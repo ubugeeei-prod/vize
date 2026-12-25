@@ -6,7 +6,7 @@ use std::{
     path::{Path, PathBuf},
     process::Command,
 };
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 mod checked_report;
 
@@ -65,9 +65,9 @@ fn project(dir: &Path, config: &str, files: &[(&str, &str)]) {
 }
 
 /// Exit code and combined output.
-fn run(command: &mut Command) -> (Option<i32>, vize_l0::String) {
+fn run(command: &mut Command) -> (Option<i32>, vize_shared_lib::String) {
     let output = command.output().unwrap();
-    let mut text = vize_l0::String::from(std::str::from_utf8(&output.stdout).unwrap());
+    let mut text = vize_shared_lib::String::from(std::str::from_utf8(&output.stdout).unwrap());
     text.push_str(std::str::from_utf8(&output.stderr).unwrap());
     (output.status.code(), text)
 }

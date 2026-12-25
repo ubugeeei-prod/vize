@@ -2,12 +2,12 @@
 
 use std::path::{Path, PathBuf};
 use vize_atelier_core::{TemplateSyntaxMode, WhitespaceStrategy};
-use vize_l0::String;
-use vize_l0::config::{
+use vize_shared_lib::String;
+use vize_shared_lib::config::{
     CompilerConfigEntryWithScript, CompilerPropsDestructure, ConfigExperimentalVueFlags,
     ConfigFeatureFlags, DirectiveContracts, VueVersion,
 };
-use vize_l0::hash::hash_bytes;
+use vize_shared_lib::hash::hash_bytes;
 
 use crate::commands::build::{BuildArgs, ScriptExtension};
 use crate::commands::davinci_ice;
@@ -431,8 +431,8 @@ mod tests;
 
 pub(super) fn props_destructure_mode(
     mode: CompilerPropsDestructure,
-) -> vize_atelier_sfc::PropsDestructure {
-    use vize_atelier_sfc::PropsDestructure;
+) -> vize_compiler_sfc::PropsDestructure {
+    use vize_compiler_sfc::PropsDestructure;
     match mode {
         CompilerPropsDestructure::False => PropsDestructure::False,
         CompilerPropsDestructure::True => PropsDestructure::True,

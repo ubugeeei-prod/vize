@@ -30,8 +30,8 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::CompactString;
-use vize_relief::{ElementNode, PropNode, TemplateChildNode};
+use vize_ast::{ElementNode, PropNode, TemplateChildNode};
+use vize_shared_lib::CompactString;
 
 use super::authored_closing;
 
@@ -91,9 +91,7 @@ impl NoChildContent {
             && Self::has_child_content(element)
         {
             let loc = authored_closing::find(ctx.source, element.loc.span.end, element.tag)
-                .map(|closing| {
-                    vize_relief::SourceLocation::new(element.loc.span.end, closing.start)
-                })
+                .map(|closing| vize_ast::SourceLocation::new(element.loc.span.end, closing.start))
                 .unwrap_or_else(|| element.loc.clone());
             ctx.error_with_help(
                 ctx.t_fmt(

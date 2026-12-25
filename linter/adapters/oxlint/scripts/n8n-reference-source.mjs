@@ -58,7 +58,7 @@ export async function prepareReferenceSource(output) {
   process.once("exit", () => fs.rmSync(root, { recursive: true, force: true }));
   const entries = await materializeReferenceTree(repository, root, referenceSource.head);
   fs.symlinkSync(
-    path.join(repository, "npm/linter/oxlint/node_modules"),
+    path.join(repository, "linter/adapters/oxlint/node_modules"),
     path.join(root, "node_modules"),
   );
   const args = ["pack"];

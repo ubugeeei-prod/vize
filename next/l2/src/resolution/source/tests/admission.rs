@@ -3,7 +3,7 @@ use crate::resolution::{ResolutionErrorKind, source::ProgramReferenceSource};
 use oxc_ast::ast::Statement;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, Span, String};
+use vize_shared_lib::{Allocator, Span, String};
 
 #[test]
 #[cfg(target_pointer_width = "64")]

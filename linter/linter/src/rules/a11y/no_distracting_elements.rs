@@ -11,7 +11,7 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::markup::{MarkupContext, MarkupElement, MarkupRule};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
 
 static META: RuleMeta = RuleMeta {
     name: "a11y/no-distracting-elements",

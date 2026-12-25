@@ -4,11 +4,11 @@ use std::ops::Range as ByteRange;
 use std::path::{Path, PathBuf};
 
 use tower_lsp::lsp_types::{GotoDefinitionResponse, Location, Position, Range, Url};
-use vize_canon::{PackageRouteResolver, PackageSourceOptions};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
+use vize_typechecker::{PackageRouteResolver, PackageSourceOptions};
 
 #[cfg(feature = "native")]
-use vize_canon::{CorsaBridge, LspLocation};
+use vize_typechecker::{CorsaBridge, LspLocation};
 
 use super::IdeContext;
 #[cfg(feature = "native")]

@@ -332,7 +332,7 @@ when a case serves no surface or a row names an unknown case.
 Run the focused oracle with:
 
 ```text
-cargo test -p vize_atelier_jsx --test vue_jsx_vapor_compat_oracle
+cargo test -p vize_compiler_jsx --test vue_jsx_vapor_compat_oracle
 ```
 
 The ordered-source rows cover both static/object orders, two spread objects

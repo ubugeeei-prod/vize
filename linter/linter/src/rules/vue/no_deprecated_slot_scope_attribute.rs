@@ -28,8 +28,8 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::markup::{MarkupAttribute, MarkupContext, MarkupElement, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::dialect::VueDialect;
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
+use vize_shared_lib::dialect::VueDialect;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-deprecated-slot-scope-attribute",

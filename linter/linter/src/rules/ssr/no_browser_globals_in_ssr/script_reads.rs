@@ -19,7 +19,7 @@ use oxc_parser::Parser;
 use oxc_semantic::{Semantic, SemanticBuilder};
 use oxc_span::{SourceType, Span};
 use oxc_syntax::{operator::UnaryOperator, scope::ScopeFlags, symbol::SymbolId};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub(super) fn check(ctx: &mut LintContext<'_>) {
     if !ctx.is_ssr_enabled() || !ctx.is_rule_enabled(META.name) {

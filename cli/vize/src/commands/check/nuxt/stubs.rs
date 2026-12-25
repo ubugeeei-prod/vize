@@ -2,7 +2,9 @@
 
 use std::{fs, path::Path};
 
-use vize_l0::{FxHashSet, String, ToCompactString, cstr, profile, profiler::global_profiler};
+use vize_shared_lib::{
+    FxHashSet, String, ToCompactString, cstr, profile, profiler::global_profiler,
+};
 
 pub(super) fn push_declared_const(
     stubs: &mut Vec<String>,

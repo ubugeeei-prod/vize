@@ -13,7 +13,7 @@
 
 use alloc::boxed::Box;
 use alloc::vec::Vec;
-use vize_l0::{Span, id::NodeId, side_table::SideTable};
+use vize_shared_lib::{Span, id::NodeId, side_table::SideTable};
 
 use crate::analysis::for_facts::ForParts;
 use crate::analysis::fragment_facts::{BranchFragments, LoopFragment};

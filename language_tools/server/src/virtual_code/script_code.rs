@@ -7,8 +7,8 @@
     reason = "VirtualDocument fields store std String"
 )]
 
-use vize_atelier_sfc::SfcScriptBlock;
-use vize_croquis::{Drawer, DrawerOptions};
+use vize_compiler_sfc::SfcScriptBlock;
+use vize_semantic::{Drawer, DrawerOptions};
 
 use super::{
     ProjectionMapping, ProjectionMeta, ProjectionSpanKind, VirtualDocument, VirtualLanguage,
@@ -112,7 +112,7 @@ impl ScriptCodeGenerator {
     #[cfg(feature = "experimental-template-operand-products")]
     pub(crate) fn generate_original_setup_with_exports(
         &mut self,
-        script: vize_l0::SourceBlock<'_>,
+        script: vize_shared_lib::SourceBlock<'_>,
         bindings: &[String],
     ) -> VirtualDocument {
         self.generate_source_with_exports(script.source(), script.start(), true, bindings)
@@ -218,7 +218,7 @@ pub(super) fn extract_simple_bindings_demand(
     capture: bool,
 ) -> (
     Vec<String>,
-    Option<vize_croquis::binding_occurrences::BindingOccurrences>,
+    Option<vize_semantic::binding_occurrences::BindingOccurrences>,
 ) {
     if !is_setup {
         return (Vec::new(), None);

@@ -5,8 +5,8 @@
 //! and option: the default, `"promise"` and `"callback"`, over a JavaScript
 //! and a TypeScript component.
 use serde_json::{Value, json};
-use vize_l0::config::ConfigLintRuleOptions;
-use vize_patina::{LintPreset, Linter};
+use vize_linter::{LintPreset, Linter};
+use vize_shared_lib::config::ConfigLintRuleOptions;
 
 const RULE: &str = "vue/next-tick-style";
 const CORPUS: &str = include_str!(

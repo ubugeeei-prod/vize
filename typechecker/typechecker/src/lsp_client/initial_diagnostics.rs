@@ -4,7 +4,7 @@
 use std::{path::PathBuf, sync::Arc};
 
 use corsa::api::{ApiClient, CapabilitiesResponse, ManagedSnapshot, ProjectResponse};
-use vize_l0::{FxHashMap, String, cstr};
+use vize_shared_lib::{FxHashMap, String, cstr};
 
 use super::{CorsaProjectClient, PhasedDiagnostic};
 use crate::lsp_client::shared_text::DocumentTexts;

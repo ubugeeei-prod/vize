@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/script/no_use_computed_property_like_method.rs
+source: linter/linter/src/rules/script/no_use_computed_property_like_method.rs
 expression: result.diagnostics
 ---
 [

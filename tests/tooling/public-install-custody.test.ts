@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { toolingProgram } from "./support/program-path.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const producer = path.join(root, "tools/support/release/public_install");
+const producer = path.join(root, ".x/support/release/public_install");
 const hook = path.join(producer, "native-custody.cjs");
 const overrideKeys = [
   "NODE_OPTIONS",

@@ -10,7 +10,7 @@ export const MODEL_BINDING_UNIT_REASON =
 export const MODEL_BINDING_UNIT_SESSION = {
   kind: "reported-model-binding-source-unit-v1",
   state: "source-inspected",
-  executor: "crates/vize_maestro/src/ide/corsa_support/canonical/model_links.rs",
+  executor: "language_tools/server/src/ide/corsa_support/canonical/model_links.rs",
   test: "ide::corsa_support::canonical::model_links::tests::model_prop_locations_follow_the_distinct_native_update_identity",
   input: "input.json",
   sourceVariants: 8,

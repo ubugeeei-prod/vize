@@ -8,8 +8,8 @@ use crate::file::region::{L2IrRegion, Lookup};
 use crate::lang::js::{NativeForInput, file::native::NativeTemplateIssueKind as Kind};
 use crate::resolution::{ForResolutionErrorKind, ResolutionErrorKind, resolve_for_facts};
 use core::ops::DerefMut;
-use vize_l0::Span;
-use vize_l1::markup::{AttributeView, SelectedTemplateComponent};
+use vize_ir_l1::markup::{AttributeView, SelectedTemplateComponent};
+use vize_shared_lib::Span;
 
 pub(super) struct ObservedFor {
     pub(super) index: usize,
@@ -100,13 +100,13 @@ where
             Ok(facts) => facts,
             Err(error) => {
                 let original_source = match error.part {
-                    vize_l1::embed::syntax::ForHeadPart::Aliases => input
+                    vize_ir_l1::embed::syntax::ForHeadPart::Aliases => input
                         .operand()
                         .syntax()
                         .aliases()
                         .and_then(Result::ok)
                         .map(|aliases| aliases.source()),
-                    vize_l1::embed::syntax::ForHeadPart::Collection => input
+                    vize_ir_l1::embed::syntax::ForHeadPart::Collection => input
                         .operand()
                         .syntax()
                         .collection()

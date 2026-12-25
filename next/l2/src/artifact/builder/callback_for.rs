@@ -8,7 +8,7 @@ use crate::op::ForBinding;
 use crate::scope::{ScopeAnalysis, ScopeBinding, ScopeOrigin, ScopeTag};
 use oxc_ast::ast::FormalParameters;
 use oxc_span::GetSpan;
-use vize_l0::{Span, id::NodeId};
+use vize_shared_lib::{Span, id::NodeId};
 
 /// The authored head of a callback loop, as the host parser produced it.
 #[derive(Debug, Clone, Copy)]
@@ -59,7 +59,7 @@ impl<'a> Builder<'a> {
             })));
             for identifier in param.pattern.get_binding_identifiers() {
                 bindings.push(ScopeBinding {
-                    name: vize_l0::String::from(identifier.name.as_str()),
+                    name: vize_shared_lib::String::from(identifier.name.as_str()),
                     origin: ScopeOrigin::Authored {
                         span: Span::new(identifier.span.start, identifier.span.end),
                     },

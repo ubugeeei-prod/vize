@@ -5,8 +5,8 @@ import { setImmediate } from "node:timers/promises";
 import {
   prerequisitePublishFlags,
   type NpmPublication,
-} from "../../tools/support/release/publish_npm_package_dirs/dependencies.ts";
-import { publishReadyPackages } from "../../tools/support/release/publish_npm_package_dirs/scheduler.ts";
+} from "../../.x/support/release/publish_npm_package_dirs/dependencies.ts";
+import { publishReadyPackages } from "../../.x/support/release/publish_npm_package_dirs/scheduler.ts";
 
 const plan: NpmPublication[] = [
   { name: "provider", directory: "/provider", prerequisites: [], dependents: [1] },

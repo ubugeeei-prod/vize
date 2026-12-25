@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { CONFIG_FREE_PROJECT_SHAPES } from "../../../tools/support/compat/npm/smoke-release-init-config-free.ts";
+import { CONFIG_FREE_PROJECT_SHAPES } from "../../../.x/support/compat/npm/smoke-release-init-config-free.ts";
 import {
   FRESH_INIT_MATRIX,
   PROJECT_SHAPES,
-} from "../../../tools/support/compat/npm/smoke-release-init-shapes.ts";
-import { PACKAGE_MANAGERS } from "../../../tools/support/compat/npm/smoke-release-init-managers.ts";
+} from "../../../.x/support/compat/npm/smoke-release-init-shapes.ts";
+import { PACKAGE_MANAGERS } from "../../../.x/support/compat/npm/smoke-release-init-managers.ts";
 import { readRepoFile } from "../support/github-workflows.ts";
-import { expectedInitOutput } from "../../../tools/support/compat/npm/smoke-release-init-project.ts";
+import { expectedInitOutput } from "../../../.x/support/compat/npm/smoke-release-init-project.ts";
 
 const CHANGED_FIELDS = new Set([
   "detection",
@@ -92,7 +92,7 @@ test("every original manager cell retains its entire current discovery packet", 
 });
 
 test("the genuine packed driver selects the named successor and checks both init passes", () => {
-  const source = readRepoFile("tools/support/compat/npm/smoke-release-init-fresh.mjs");
+  const source = readRepoFile(".x/support/compat/npm/smoke-release-init-fresh.mjs");
   assert.ok(source.includes("CONFIG_FREE_PROJECT_SHAPES as PROJECT_SHAPES"));
   assert.equal(source.match(/assertNoDedicatedConfig\(projectRoot\);/gu)?.length, 2);
   assert.ok(source.includes('name.startsWith("vize.config.")'));

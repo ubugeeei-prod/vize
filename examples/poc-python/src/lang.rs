@@ -9,10 +9,10 @@ mod script;
 
 use poc_support::Error;
 use ruff_text_size::TextRange;
-use vize_l0::Span;
+use vize_ir_l2::expr::{ExprDialect, ExprRef};
+use vize_shared_lib::Span;
 #[cfg(test)]
-use vize_l0::String;
-use vize_l2::expr::{ExprDialect, ExprRef};
+use vize_shared_lib::String;
 
 pub(crate) use script::script;
 

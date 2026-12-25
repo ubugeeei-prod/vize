@@ -3,14 +3,14 @@
 use super::{SCRIPTS, WIDTHS, assert_preserved, newline, options};
 use crate::{operands, selected};
 use oxc_ast::ast::Expression;
-use vize_glyph::native_doc::{LineEnding, native_template_document, print};
-use vize_l0::Allocator;
+use vize_formatter::native_doc::{LineEnding, native_template_document, print};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn conditional_document_keeps_original_owner_three_children_pure_call_and_all_source_storage() {
     for script in SCRIPTS {
         let arena = Allocator::default();
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<!--前--><template><p>{{{{/*#__PURE__*/f&#40;a&#41; &#63; /*yes*/b &#58; /*no*/c}}}}</p></template>{script}"
         );
         let owner = selected(&arena, &source);
@@ -61,9 +61,9 @@ fn conditional_document_keeps_original_owner_three_children_pure_call_and_all_so
                 let generated = newline(line_ending);
                 let body = "/*#__PURE__*/f &#40; a &#41; &#63; /*yes*/b &#58; /*no*/c";
                 let expected = if width < 80 {
-                    vize_l0::cstr!("<p>{{{{{generated}    {body}{generated}  }}}}</p>")
+                    vize_shared_lib::cstr!("<p>{{{{{generated}    {body}{generated}  }}}}</p>")
                 } else {
-                    vize_l0::cstr!("<p>{{{{ {body} }}}}</p>")
+                    vize_shared_lib::cstr!("<p>{{{{ {body} }}}}</p>")
                 };
                 assert_eq!(
                     print(document.document(), &options(width, line_ending)),

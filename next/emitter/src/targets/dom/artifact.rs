@@ -1,6 +1,6 @@
 //! L2 → DOM render-function emission (P2-11).
 //!
-//! The published home for the DOM backend. `vize_atelier_dom` calls this
+//! The published home for the DOM backend. `vize_compiler_vdom` calls this
 //! module for normal DOM emission; it writes JS directly from L2 ops, without
 //! relief codegen-nodes.
 //!
@@ -120,19 +120,19 @@ mod vnode_static;
 mod vtext;
 
 use alloc::vec::Vec as StdVec;
-use vize_l0::String;
-use vize_l0::id::NodeId;
+use vize_shared_lib::String;
+use vize_shared_lib::id::NodeId;
 
 use crate::write::NoLinks;
-use vize_l0::side_table::SideTable;
-use vize_l2::op::Namespace;
-use vize_l2::scope::ScopeAnalysis;
+use vize_ir_l2::op::Namespace;
+use vize_ir_l2::scope::ScopeAnalysis;
+use vize_shared_lib::side_table::SideTable;
 
-use vize_l2::analysis::fragment_facts::{BranchFragments, LoopFragment};
-use vize_l2::analysis::if_facts::IfAnalysis;
-use vize_l2::analysis::pass_facts::L2Analyses;
-use vize_l2::analysis::text_facts::TextParts;
-use vize_l2::walk::PageWalk;
+use vize_ir_l2::analysis::fragment_facts::{BranchFragments, LoopFragment};
+use vize_ir_l2::analysis::if_facts::IfAnalysis;
+use vize_ir_l2::analysis::pass_facts::L2Analyses;
+use vize_ir_l2::analysis::text_facts::TextParts;
+use vize_ir_l2::walk::PageWalk;
 
 pub use self::budget::{
     DomEmitBudget, ObservedDomEmit, RecordedDomEmit, emit_dom_source_observed,

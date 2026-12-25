@@ -54,7 +54,7 @@ const busy = inject(BusyKey)
         .into_iter()
         .map(|path| (path.to_path_buf(), fs::read_to_string(path).unwrap()))
         .collect::<Vec<_>>();
-    let output = build_cross_file_lint_output(&files, vize_patina::HelpLevel::Short, false);
+    let output = build_cross_file_lint_output(&files, vize_linter::HelpLevel::Short, false);
 
     for file_name in ["bare.vue", "login.vue"] {
         let result = result_for_file(&output.results, file_name);

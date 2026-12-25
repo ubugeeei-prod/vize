@@ -1,6 +1,6 @@
 use super::{NativeLinkedNamesRoute, NativeNamesConfigurationError, ServerState};
 use serde_json::json;
-use vize_l0::config::VueDialect;
+use vize_shared_lib::config::VueDialect;
 
 #[test]
 fn ordinary_legacy_and_disabled_routes_allocate_no_generation_identities() {

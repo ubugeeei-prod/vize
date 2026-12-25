@@ -5,7 +5,7 @@ use crate::NuxtRenderDirs;
 use crate::graph::DependencyEdge;
 use crate::registry::{FileId, ModuleEntry};
 use std::path::Path;
-use vize_croquis::croquis::NuxtPageLayout;
+use vize_semantic::croquis::NuxtPageLayout;
 
 #[derive(Clone, Copy)]
 struct NuxtRenderEdge {
@@ -15,7 +15,7 @@ struct NuxtRenderEdge {
 }
 
 fn uses(entry: &ModuleEntry, names: [&str; 2]) -> bool {
-    vize_croquis::facts::used_component_name_list(&entry.analysis)
+    vize_semantic::facts::used_component_name_list(&entry.analysis)
         .iter()
         .any(|name| names.contains(&name.as_str()))
 }
@@ -32,7 +32,7 @@ impl CrossFileAnalyzer {
     /// `<NuxtPage>` of parent pages. These components have no static import
     /// edge, so the runtime ancestry is recorded after all SFCs are registered.
     pub(super) fn add_nuxt_render_edges(&mut self) {
-        let profiler = vize_l0::profiler::global_profiler();
+        let profiler = vize_shared_lib::profiler::global_profiler();
         let _phase = profiler.global_span("croquis_cf.dependencies.nuxt_render");
         profiler.record_counter("croquis_cf.dependencies.nuxt_render.calls", 1);
         // Configured dirs resolve against the project root like registered paths.

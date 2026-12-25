@@ -11,8 +11,8 @@ mod expectations;
 use expectations::expect_interval;
 mod semantic_diagnostics;
 
-use vize_atelier_sfc::SfcDescriptor;
-use vize_l0::{FxHashSet, String as CompactString};
+use vize_compiler_sfc::SfcDescriptor;
+use vize_shared_lib::{FxHashSet, String as CompactString};
 
 use super::super::vue_codegen::generic_attribute::GenericCopies;
 use crate::template_diagnostic_directives::{DirectivePolicy, TemplateDiagnosticDirectives};

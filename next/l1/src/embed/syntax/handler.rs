@@ -5,7 +5,7 @@ use oxc_ast::ast::FunctionBody;
 use oxc_diagnostics::Diagnostics;
 use oxc_parser::{AdmittedHandlerBody, HandlerBodyObservation};
 use oxc_span::SourceType;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::{
     CommentView, DiagnosticView, EmbedHole, EmbedSource, EmbedSyntax, Grammar, Shape, SourceError,
@@ -16,7 +16,7 @@ use super::{
 /// Raw arena roots can outlive this owner; admission remains a short owner borrow.
 ///
 /// ```compile_fail
-/// use vize_l1::embed::syntax::RetainedHandlerBody;
+/// use vize_ir_l1::embed::syntax::RetainedHandlerBody;
 /// fn substitute<'a>(owner: &mut RetainedHandlerBody<'a>) {
 ///     owner.observation = None;
 /// }
@@ -166,7 +166,7 @@ mod tests {
     use alloc::borrow::ToOwned;
     use oxc_ast::ast::{Expression, Statement};
     use oxc_span::{GetSpan, SourceType};
-    use vize_l0::{Allocator, Span};
+    use vize_shared_lib::{Allocator, Span};
 
     use super::super::{Embed, EmbedHole, EmbedSource, Grammar, Lang, Shape, parse_once};
     use crate::embed::prepare_attribute_value;

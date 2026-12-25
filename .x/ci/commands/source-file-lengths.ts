@@ -1,6 +1,7 @@
 import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import fs from "node:fs";
 import { pklGeneratedTargets } from "../../support/ci/pkl-products.ts";
+import { recordedPath } from "../../support/role-move-source.ts";
 
 interface SourceFile {
   path: string;
@@ -59,18 +60,18 @@ function isExcluded(file: string, generated: ReadonlySet<string>): boolean {
     file.endsWith("pnpm-lock.yaml") ||
     file.endsWith("package-lock.json") ||
     file.endsWith(".lock") ||
-    file.startsWith("tools/benchmarks/results/") ||
-    file.startsWith("tools/commands/") ||
-    file.startsWith("tools/ci/commands/") ||
-    file.startsWith("tools/support/") ||
-    file.startsWith("upstream/forks/") ||
-    file === "npm/cli/schemas/vize.config.schema.json" ||
-    file === "npm/cli/src/types/generated.ts" ||
+    file.startsWith(".x/benchmarks/results/") ||
+    file.startsWith(".x/commands/") ||
+    file.startsWith(".x/ci/commands/") ||
+    file.startsWith(".x/support/") ||
+    file.startsWith(".x/upstream/forks/") ||
+    file === "cli/npm/vize/schemas/vize.config.schema.json" ||
+    file === "cli/npm/vize/src/types/generated.ts" ||
     file === "docs/release/v1-supported-matrix.json" ||
-    // Byte copies of crates/vize_carton/src/i18n/<code>.json (tools/commands/generate/locale-packages.ts).
-    /^npm\/locale\/[a-z]+\/messages\.json$/u.test(file) ||
-    file === "docs/davinci/plan/croquis-consumption.md" ||
-    file === "docs/davinci/plan/corpus-coverage.md" ||
+    // Byte copies of shared/carton/src/i18n/<code>.json (.x/commands/generate/locale-packages.ts).
+    /^shared\/i18n\/locale-[a-z]+\/messages\.json$/u.test(file) ||
+    file === "docs/next/plan/croquis-consumption.md" ||
+    file === "docs/next/plan/corpus-coverage.md" ||
     file === "package.json" ||
     file.endsWith("/package.json") ||
     ["ja", "zh-CN", "pt-BR", "fr"].some((locale) => file.startsWith(`docs/content/${locale}/`)) ||
@@ -94,10 +95,10 @@ function isExcluded(file: string, generated: ReadonlySet<string>): boolean {
       "coverage",
     ].some((segment) => hasSegment(file, segment)) ||
     [
-      "npm/native/index.js",
-      "npm/native/index.d.ts",
-      "npm/fresco-native/index.js",
-      "npm/fresco-native/index.d.ts",
+      "ffi/node/index.js",
+      "ffi/node/index.d.ts",
+      "tui/native/index.js",
+      "tui/native/index.d.ts",
     ].includes(file)
   );
 }
@@ -176,8 +177,8 @@ function moduleLayoutFailures(paths: readonly string[]): string[] {
   const failures: string[] = [];
   for (const file of paths.filter((candidate) => candidate.endsWith(".rs"))) {
     if (
-      !file.startsWith("tools/commands/") &&
-      !file.startsWith("tools/ci/commands/") &&
+      !file.startsWith(".x/commands/") &&
+      !file.startsWith(".x/ci/commands/") &&
       ["fixtures", "_fixtures", "__fixtures__"].some((segment) => hasSegment(file, segment))
     ) {
       continue;
@@ -244,8 +245,12 @@ function baseLines(
   file: string,
   renames: ReadonlyMap<string, string>,
 ): number | undefined {
-  const result = git(["show", `${reference}:${renames.get(file) ?? file}`]);
-  return result.status === 0 ? lineCount(result.stdout) : undefined;
+  // Git gives up on renames when a change moves every package; the layout record does not.
+  for (const before of new Set([renames.get(file) ?? file, recordedPath(file)])) {
+    const result = git(["show", `${reference}:${before}`]);
+    if (result.status === 0) return lineCount(result.stdout);
+  }
+  return undefined;
 }
 
 function failures(
@@ -302,7 +307,7 @@ function main(): number {
       reference = value;
     } else if (argument === "--help") {
       console.log(
-        "Usage: node tools/ci/commands/source-file-lengths.ts [--check --base-ref <ref>] [--max-lines 500] [--limit 50]",
+        "Usage: node .x/ci/commands/source-file-lengths.ts [--check --base-ref <ref>] [--max-lines 500] [--limit 50]",
       );
       return 0;
     } else throw new Error(`Unknown argument: ${argument}`);

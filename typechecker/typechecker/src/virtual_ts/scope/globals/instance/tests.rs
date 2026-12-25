@@ -7,7 +7,7 @@ use crate::virtual_ts::{
     generate_virtual_ts_with_offsets_options_api,
 };
 use vize_carton::config::VueVersion;
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 const SCRIPT: &str = "const label = 'x'\n";
 const TEMPLATE: &str =
@@ -19,7 +19,7 @@ fn generate(strict: bool) -> VirtualTsOutput {
 
 fn generate_for(strict: bool, dialect: VueVersion) -> VirtualTsOutput {
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, TEMPLATE);
+    let (root, _) = vize_parser::parse(&allocator, TEMPLATE);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(SCRIPT);
@@ -214,7 +214,7 @@ fn vue2_maps_the_single_declaration_to_the_first_occurrence() {
 fn options_api_reads_the_authored_instance() {
     let script = "import { defineComponent } from 'vue'\nexport default defineComponent({})\n";
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, TEMPLATE);
+    let (root, _) = vize_parser::parse(&allocator, TEMPLATE);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full()).with_options_api();
     analyzer.analyze_script_plain(script);
     analyzer.analyze_template(&root);
@@ -270,7 +270,7 @@ fn options_api_lexical_members_do_not_gain_public_instance_reads() {
 "#;
     let template = "<p>{{ label }}:{{ count }}:{{ doubled }}:{{ increment() }}:{{ missing }}</p>";
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full()).with_options_api();
     analyzer.analyze_script_plain(script);
     analyzer.analyze_template(&root);
@@ -341,7 +341,7 @@ export default defineComponent({
 "#;
     let template = "<p>{{ count }}:{{ fromBase.toFixed() }}:{{ fromMixin.toFixed() }}:{{ fromMixin }}:{{ missing }}</p>";
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full()).with_options_api();
     analyzer.analyze_script_plain(script);
     analyzer.analyze_template(&root);
@@ -438,7 +438,7 @@ export default {
 "#;
     let template = "<p>{{ label }}:{{ count }}:{{ doubled }}:{{ increment() }}:{{ fromSpread }}:{{ fromComputed }}:{{ missing }}</p>";
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_plain(script);
     analyzer.analyze_template(&root);

@@ -4,7 +4,7 @@
 //! `compileSfc` binding: a `.jsx`/`.tsx` source string in, generated render
 //! code + diagnostics out. The per-component `"use vue:vapor"` /
 //! `"use vue:vdom"` directive prologue is handled inside
-//! [`vize_atelier_jsx::compile_jsx`]; the `jsxMode` / `vapor` options here only
+//! [`vize_compiler_jsx::compile_jsx`]; the `jsxMode` / `vapor` options here only
 //! select the *default* mode for components without an explicit directive.
 //!
 //! Mode selection mirrors the NAPI binding and the `compiler.jsxMode` config:
@@ -16,10 +16,10 @@
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
 
-use vize_atelier_jsx::{
+use vize_compiler_jsx::{
     JsxCompatMode, JsxCompileConfig, JsxLang, JsxOutputMode, compile_jsx as jsx_compile,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 use super::serde::to_json_js_value;
 
@@ -351,7 +351,7 @@ mod tests {
         // qualified NAPI fixture as an independent whole-packet contract; this
         // host test does not claim wasm-bindgen/Node ABI execution.
         let snapshot = include_str!(
-            "../napi/jsx/snapshots/vize_vitrine__napi__jsx__tests__jsx_authored_ssr_dto_10701.snap"
+            "../napi/jsx/snapshots/vize_ffi__napi__jsx__tests__jsx_authored_ssr_dto_10701.snap"
         );
         let (_, body) = snapshot.split_once("\n---\n").expect("snapshot metadata");
         let expected: serde_json::Value = serde_json::from_str(body).expect("complete NAPI DTO");

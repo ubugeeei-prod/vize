@@ -143,7 +143,7 @@ export function runFormatterHistoryCli({
       fix: "d25a270fe1d8e8ce8d15b345d6874caa63079374",
       issue: 6882,
       witness:
-        "crates/vize_glyph/tests/sfc_check_mode.rs::check_mode_still_flags_script_needing_second_stabilization_pass",
+        "formatter/formatter/tests/sfc_check_mode.rs::check_mode_still_flags_script_needing_second_stabilization_pass",
       expectedStreams: "repository-authored; actual observations retained separately",
     },
     rows,

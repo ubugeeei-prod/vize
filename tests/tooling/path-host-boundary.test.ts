@@ -3,14 +3,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { rewritePathImports } from "../../tools/support/compat/levels/move-path-host.ts";
-import { pathHostCallers } from "../../tools/support/compat/levels/path-host-callers.ts";
+import { rewritePathImports } from "../../.x/support/compat/levels/move-path-host.ts";
+import { pathHostCallers } from "../../.x/support/compat/levels/path-host-callers.ts";
 import { withoutHostRuntimeReferences } from "./support/davinci-host-imports.ts";
 import { withoutPathHostReferences } from "./support/davinci-path-host-imports.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const read = (file: string) => fs.readFileSync(path.join(root, file), "utf8");
-const caller = "crates/vize/src/commands/check/path_cache.rs";
+const caller = "cli/vize/src/commands/check/path_cache.rs";
 const source = read(caller);
 const forbidden = /\bvize_carton::|use vize_carton\b/u;
 // The path host move is complete. These tests keep the host import boundary;
@@ -18,8 +18,10 @@ const forbidden = /\bvize_carton::|use vize_carton\b/u;
 
 test("path import rewriting keeps literal and comment data", () => {
   assert.equal(
-    rewritePathImports('let name = "vize_l0::path::is_git_metadata_path"; // vize_l0::path\n'),
-    'let name = "vize_l0::path::is_git_metadata_path"; // vize_l0::path\n',
+    rewritePathImports(
+      'let name = "vize_shared_lib::path::is_git_metadata_path"; // vize_shared_lib::path\n',
+    ),
+    'let name = "vize_shared_lib::path::is_git_metadata_path"; // vize_shared_lib::path\n',
   );
 });
 
@@ -31,7 +33,7 @@ test("only the complete finite host references are admitted", () => {
       file,
     );
   }
-  assert.match(withoutPathHostReferences(source, "davinci/vize_l1/src/fixture.rs"), forbidden);
+  assert.match(withoutPathHostReferences(source, "next/l1/src/fixture.rs"), forbidden);
 });
 
 test("additional path APIs and identifier suffixes retain rejection", () => {
@@ -60,7 +62,7 @@ test("module aliases, grouped uses, wildcards, storage and literal references st
 });
 
 test("Maestro path and source IO compose without admitting extra source IO", () => {
-  const file = "crates/vize_maestro/src/server/state/global_tag_names.rs";
+  const file = "language_tools/server/src/server/state/global_tag_names.rs";
   const actual = read(file);
   assert.doesNotMatch(withoutHostRuntimeReferences(actual, file), forbidden);
   for (const extra of [
@@ -76,11 +78,11 @@ test("Maestro path and source IO compose without admitting extra source IO", () 
 
 test("regression hosts retain exact real canonicalizer boundaries", () => {
   for (const file of [
-    "crates/vize_canon/src/batch/type_checker/tests/recent_issues/constructor_vue_return_consumer.rs",
-    "crates/vize_canon/src/corsa_bridge/vue_document/build/tests/native_union.rs",
-    "crates/vize_maestro/src/server/native_requests/tests.rs",
-    "crates/vize_maestro/src/server/project_contexts/operation_admission_tests.rs",
-    "crates/vize_patina/src/linter/corsa_session/probe/signature_owner_tests.rs",
+    "typechecker/typechecker/src/batch/type_checker/tests/recent_issues/constructor_vue_return_consumer.rs",
+    "typechecker/typechecker/src/corsa_bridge/vue_document/build/tests/native_union.rs",
+    "language_tools/server/src/server/native_requests/tests.rs",
+    "language_tools/server/src/server/project_contexts/operation_admission_tests.rs",
+    "linter/linter/src/linter/corsa_session/probe/signature_owner_tests.rs",
   ]) {
     const actual = read(file);
     const pathReference = /\bvize_carton::path\b/u;
@@ -97,7 +99,7 @@ test("regression hosts retain exact real canonicalizer boundaries", () => {
 });
 
 test("Musea story discovery admits only its complete physical metadata-path calls", () => {
-  const file = "crates/vize/src/commands/musea/files.rs";
+  const file = "cli/vize/src/commands/musea/files.rs";
   const actual = read(file);
   const call = "vize_carton::path::is_git_metadata_path";
   assert.ok(actual.includes(call));

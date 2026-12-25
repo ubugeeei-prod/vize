@@ -16,7 +16,7 @@ use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 use oxc_transformer::{TransformOptions, Transformer};
-use vize_l0::{Allocator, String, expression_guard::expression_is_safe_to_parse};
+use vize_shared_lib::{Allocator, String, expression_guard::expression_is_safe_to_parse};
 
 pub(in crate::targets::dom::artifact) use detect::needs_typescript_stripping;
 

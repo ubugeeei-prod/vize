@@ -27,7 +27,7 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::{DirectiveNode, ElementNode, ExpressionNode, PropNode, TemplateChildNode};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, PropNode, TemplateChildNode};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-array-index-key",
@@ -114,7 +114,7 @@ fn has_v_for(element: &ElementNode<'_>) -> bool {
 
 fn key_binding<'a>(
     element: &'a ElementNode<'a>,
-) -> Option<(&'a str, &'a vize_relief::SourceLocation)> {
+) -> Option<(&'a str, &'a vize_ast::SourceLocation)> {
     for prop in element.props.iter() {
         let PropNode::Directive(dir) = prop else {
             continue;
@@ -131,7 +131,7 @@ fn key_binding<'a>(
     None
 }
 
-fn report_index_key(ctx: &mut LintContext<'_>, loc: &vize_relief::SourceLocation) {
+fn report_index_key(ctx: &mut LintContext<'_>, loc: &vize_ast::SourceLocation) {
     ctx.warn_with_help(
         ctx.t("vue/no-array-index-key.message"),
         loc,

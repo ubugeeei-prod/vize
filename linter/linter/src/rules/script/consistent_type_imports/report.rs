@@ -5,7 +5,7 @@ use oxc_ast::ast::{
     ImportDeclaration, ImportDeclarationSpecifier, Program, Statement, TSModuleDeclarationBody,
 };
 use oxc_span::Span;
-use vize_l0::{CompactString, String, cstr};
+use vize_shared_lib::{CompactString, String, cstr};
 
 use super::rewrite::{Placement, inline_type_keyword, rewrite, type_placement};
 use super::uses::ComponentUses;

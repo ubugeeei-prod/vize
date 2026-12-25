@@ -6,9 +6,9 @@ import test from "node:test";
 import {
   collectFreshReports,
   validatePair,
-} from "../../tools/benchmarks/scripts/level-memory-lib.mjs";
-import { collectNormal } from "../../tools/benchmarks/scripts/level-memory-runner.mjs";
-import * as memory from "../../tools/benchmarks/scripts/level-memory-lib.mjs";
+} from "../../.x/benchmarks/scripts/level-memory-lib.mjs";
+import { collectNormal } from "../../.x/benchmarks/scripts/level-memory-runner.mjs";
+import * as memory from "../../.x/benchmarks/scripts/level-memory-lib.mjs";
 import {
   fixture,
   sourceHarnessFixture,

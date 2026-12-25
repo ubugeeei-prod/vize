@@ -1,3 +1,4 @@
+import { beforeRoleNames } from "../../.x/support/role-move-source.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
@@ -17,9 +18,11 @@ import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 import { parse as parseToml } from "@iarna/toml";
 import { readAutomationPrograms } from "./support/automation-source.ts";
-import { beforeNativeSmokeReleasePayloads } from "../../tools/support/compat/github/native-smoke-release-payload-successor.ts";
+import { beforeNativeSmokeReleasePayloads } from "../../.x/support/compat/github/native-smoke-release-payload-successor.ts";
 
 const source = readAutomationPrograms(".github", "workflows", "06-native-smoke.yml");
+// The record names every folder as before the role folders.
+const recorded = beforeRoleNames(source);
 const record = JSON.parse(
   readFileSync(
     new URL("../_fixtures/tooling/native-smoke-release-payloads.json", import.meta.url),
@@ -28,15 +31,15 @@ const record = JSON.parse(
 );
 
 test("the native smoke successor preserves its complete predecessor and all host rows", () => {
-  const restored = beforeNativeSmokeReleasePayloads(source);
+  const restored = beforeNativeSmokeReleasePayloads(recorded);
   assert.equal(
     restored,
-    source
+    recorded
       .replace(record.afterJob, record.beforeJob)
       .replace(record.afterMuslJob, record.beforeMuslJob)
       .replace(record.afterHostJob, record.beforeHostJob),
   );
-  const current = parse(source);
+  const current = parse(recorded);
   const before = parse(restored);
   const job = current.jobs["fresh-install-smoke"];
   const predecessor = before.jobs["fresh-install-smoke"];
@@ -155,7 +158,7 @@ test("a failed native CLI build cannot stage an existing cached executable", (t)
   const marker = path.join(directory, "staged");
   const script = fileURLToPath(
     new URL(
-      "../../tools/ci/workflows/06-native-smoke/scripts/stage-the-native-vize-executable.sh",
+      "../../.x/ci/workflows/06-native-smoke/scripts/stage-the-native-vize-executable.sh",
       import.meta.url,
     ),
   );
@@ -194,7 +197,7 @@ test("Intel Mac native CLI smoke and staging use the explicit Cargo target direc
       "bash",
       [
         fileURLToPath(
-          new URL(`../../tools/ci/workflows/06-native-smoke/scripts/${script}`, import.meta.url),
+          new URL(`../../.x/ci/workflows/06-native-smoke/scripts/${script}`, import.meta.url),
         ),
       ],
       {
@@ -223,7 +226,7 @@ test("Intel Mac native CLI smoke and staging use the explicit Cargo target direc
   ]);
   assert.deepEqual(
     readFileSync(path.join(directory, "staging-args"), "utf8").trimEnd().split("\n").slice(1),
-    ["stage-host", "npm/native", `target/${target}/release/vize`, "npm/cli"],
+    ["stage-host", "ffi/node", `target/${target}/release/vize`, "cli/npm/vize"],
   );
 });
 
@@ -238,8 +241,8 @@ test("native smoke custody refuses altered matrix, commands and unrelated workfl
     ['CARGO_PROFILE_RELEASE_LTO: "off"', 'CARGO_PROFILE_RELEASE_LTO: "thin"'],
     ['CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"', 'CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "256"'],
   ]) {
-    assert.ok(source.includes(from), from);
-    assert.throws(() => beforeNativeSmokeReleasePayloads(source.replace(from, to)));
+    assert.ok(recorded.includes(from), from);
+    assert.throws(() => beforeNativeSmokeReleasePayloads(recorded.replace(from, to)));
   }
-  assert.throws(() => beforeNativeSmokeReleasePayloads(source + "# unreviewed\n"));
+  assert.throws(() => beforeNativeSmokeReleasePayloads(recorded + "# unreviewed\n"));
 });

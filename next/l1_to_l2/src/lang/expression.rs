@@ -5,10 +5,10 @@ use oxc_ast::ast::Statement;
 use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
-use vize_l0::expression_guard::scan::line_comment_terminator;
-use vize_l0::{Allocator, Span, String, cstr};
-use vize_l2::expr::{ExprRef, ForeignExpr, OpaqueExpr, OpaqueReason, VueFilterExpr};
-use vize_l2::provenance::ProvenanceSink;
+use vize_ir_l2::expr::{ExprRef, ForeignExpr, OpaqueExpr, OpaqueReason, VueFilterExpr};
+use vize_ir_l2::provenance::ProvenanceSink;
+use vize_shared_lib::expression_guard::scan::line_comment_terminator;
+use vize_shared_lib::{Allocator, Span, String, cstr};
 
 use super::cx::Cx;
 
@@ -61,7 +61,7 @@ fn ends_in_line_comment(allocator: &Allocator, source: &str) -> bool {
 #[cfg(test)]
 mod trim_tests {
     use super::trimmed_attribute_expression_text;
-    use vize_l0::Allocator;
+    use vize_shared_lib::Allocator;
 
     #[test]
     fn trailing_line_comments_keep_exactly_their_authored_terminator() {
@@ -109,7 +109,7 @@ pub(crate) fn expression_in<'a>(
             dialect: dialect.name,
             source: slice,
             span,
-            facts: vize_l0::Vec::new_in(&cx.allocator),
+            facts: vize_shared_lib::Vec::new_in(&cx.allocator),
         }));
     }
     ExprRef::parse_js_in(cx.allocator, slice, span)

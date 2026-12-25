@@ -1,12 +1,12 @@
 //! Authored callees keep receiver ownership without changing other references.
 use super::*;
 use crate::virtual_ts::VirtualTsOutput;
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 const SCRIPT: &str = "import { shared } from './shared'; import Child from './Child.vue'; export default { mixins: [shared] };";
 fn generate(template: &str, script: &str) -> VirtualTsOutput {
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full()).with_options_api();
     analyzer.analyze_script_plain(script);
     analyzer.analyze_template(&root);

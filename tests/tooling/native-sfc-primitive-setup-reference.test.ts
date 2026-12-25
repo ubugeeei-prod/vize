@@ -17,7 +17,7 @@ for (const [family, count] of [
   const pack = JSON.parse(
     fs.readFileSync(
       new URL(
-        `../../crates/vize_atelier_sfc/tests/fixtures/native_sfc_${family}_setup_vue_3_5_35.json`,
+        `../../compiler/sfc/tests/fixtures/native_sfc_${family}_setup_vue_3_5_35.json`,
         import.meta.url,
       ),
       "utf8",
@@ -72,7 +72,7 @@ for (const [family, count] of [
     { skip: !captured },
     () => {
       assert.equal(captured.schema, `vize.native-sfc.${family}-setup-capture`);
-      assert.equal(captured.adapter, "vize_atelier_sfc::compile_native_sfc");
+      assert.equal(captured.adapter, "vize_compiler_sfc::compile_native_sfc");
       assert.deepEqual(
         captured.fixtures,
         pack.fixtures.map(({ id, source, code, nativeMap, bindings }: any) => ({

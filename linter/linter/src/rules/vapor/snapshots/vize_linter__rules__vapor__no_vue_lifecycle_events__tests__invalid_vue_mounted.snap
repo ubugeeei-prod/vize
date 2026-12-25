@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/vapor/no_vue_lifecycle_events.rs
+source: linter/linter/src/rules/vapor/no_vue_lifecycle_events.rs
 expression: result.diagnostics
 ---
 [

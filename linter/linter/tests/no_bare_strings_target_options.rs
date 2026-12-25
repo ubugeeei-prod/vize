@@ -5,8 +5,8 @@
 //! source and options, covering the default targets, replaced attribute maps,
 //! component-name lookups and replaced directive lists.
 use serde_json::{Value, json};
-use vize_l0::config::ConfigLintRuleOptions;
-use vize_patina::{LintPreset, Linter};
+use vize_linter::{LintPreset, Linter};
+use vize_shared_lib::config::ConfigLintRuleOptions;
 
 const RULE: &str = "vue/no-bare-strings-in-template";
 const CORPUS: &str = include_str!(

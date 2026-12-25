@@ -9,10 +9,7 @@ import babel, { type PluginObj } from "@babel/core";
 import jsx from "@vue/babel-plugin-jsx";
 import { Window } from "happy-dom";
 
-const fixture = new URL(
-  "../../davinci/vize_l2/tests/fixtures/jsx-static-fragments/",
-  import.meta.url,
-);
+const fixture = new URL("../../next/l2/tests/fixtures/jsx-static-fragments/", import.meta.url);
 const input = readFileSync(new URL("cases.json", fixture), "utf8");
 const cases = JSON.parse(input).cases as Array<{
   id: string;

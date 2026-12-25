@@ -5,12 +5,12 @@ use crate::{
     runtime::{Runtime, vocabulary},
     write::{LinkSink, Writer},
 };
-use vize_l0::{Span, id::NodeId};
-use vize_l2::{
+use vize_ir_l2::{
     file::{NativeL2IrModelKind, NativeL2IrModelState},
     op::ElementOp,
 };
-use vize_l3::decision::ssr::{SelectedSetupSsrAnalysis, SsrL2IrModel};
+use vize_ir_l3::decision::ssr::{SelectedSetupSsrAnalysis, SsrL2IrModel};
+use vize_shared_lib::{Span, id::NodeId};
 
 pub(super) fn prelude<L: LinkSink>(
     writer: &mut Writer<L>,

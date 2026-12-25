@@ -1,6 +1,6 @@
 //! Total-work guards also bound acyclic graphs and cached include expansions.
-use vize_l0::String;
-use vize_l1_to_l2::lower::pug::{PugIncludes, PugRendering, derive_template_source_including};
+use vize_ir_l1_to_l2::lower::pug::{PugIncludes, PugRendering, derive_template_source_including};
+use vize_shared_lib::String;
 
 struct Branching {
     reads: usize,
@@ -15,11 +15,11 @@ impl PugIncludes for Branching {
             .parse::<usize>()
             .expect("depth");
         let content = if depth < 20 {
-            vize_l0::cstr!("include {next}.pug\ninclude {next}.pug\n", next = depth + 1)
+            vize_shared_lib::cstr!("include {next}.pug\ninclude {next}.pug\n", next = depth + 1)
         } else {
             String::from("p leaf\n")
         };
-        Ok((vize_l0::cstr!("/root/{path}"), content))
+        Ok((vize_shared_lib::cstr!("/root/{path}"), content))
     }
 }
 
@@ -51,7 +51,7 @@ impl PugIncludes for Raw {
     fn read(&mut self, _from: &str, path: &str) -> Result<(String, String), String> {
         self.reads += 1;
         Ok((
-            vize_l0::cstr!("/root/{path}"),
+            vize_shared_lib::cstr!("/root/{path}"),
             String::from("x".repeat(self.bytes).as_str()),
         ))
     }

@@ -36,7 +36,7 @@ function pack(directory: string) {
 // Stage just the published JS facade and the matching platform addon. Other
 // platform archives and CLI binaries are not exercised by these native checks.
 function packages(root: string, temporary: string, binary: string) {
-  const folder = path.join(root, "npm/native");
+  const folder = path.join(root, "ffi/node");
   const facade = JSON.parse(readFileSync(path.join(folder, "package.json"), "utf8"));
   const filename = path.basename(binary);
   const match = /^vize-vitrine\.(.+)\.node$/u.exec(filename);
@@ -112,7 +112,7 @@ export function nativeProductInstalls(
         workerName: string,
         outputFile: string,
       ): T {
-        const worker = path.join(root, "tools/support/compat/v1", workerName);
+        const worker = path.join(root, ".x/support/compat/v1", workerName);
         const stdout = run(cwd, process.execPath, [worker, "--installed", images.name]);
         assert.equal(stdout, "");
         const capture = JSON.parse(readFileSync(path.join(cwd, outputFile), "utf8")) as T;

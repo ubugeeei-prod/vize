@@ -13,12 +13,12 @@
 
 use crate::support;
 
-use vize_l0::Span;
-use vize_l0::id::NodeId;
-use vize_l1_to_l2::pass::{BranchKey, BranchKeyKind, vif};
-use vize_l2::dump::{
+use vize_ir_l1_to_l2::pass::{BranchKey, BranchKeyKind, vif};
+use vize_ir_l2::dump::{
     Attribute as DumpAttribute, Element as DumpElement, Op as DumpOp, Page as L2Page,
 };
+use vize_shared_lib::Span;
+use vize_shared_lib::id::NodeId;
 
 use support::{assert_transformed_sound, with_transformed};
 

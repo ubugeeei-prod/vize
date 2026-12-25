@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { selectPrTier } from "../../tools/support/compat/github/select-pr-tier.ts";
+import { selectPrTier } from "../../.x/support/compat/github/select-pr-tier.ts";
 import { readRepoFile } from "./support/github-workflows.ts";
 
 const pr = (paths: string[], labels: string[] = []) =>
   selectPrTier({ eventName: "pull_request", paths, labels });
 
 test("the merge queue always runs the heavy lanes", () => {
-  for (const paths of [[], ["README.md"], ["crates/vize_canon/src/lib.rs"]]) {
+  for (const paths of [[], ["README.md"], ["typechecker/typechecker/src/lib.rs"]]) {
     assert.equal(selectPrTier({ eventName: "merge_group", paths, labels: [] }), "heavy");
     assert.equal(selectPrTier({ eventName: "merge_group", paths, labels: ["hotfix"] }), "heavy");
   }
@@ -17,18 +17,18 @@ test("the merge queue always runs the heavy lanes", () => {
 
 test("a PR runs affected checks and explicitly requests duplicate heavy qualification", () => {
   for (const path of [
-    "crates/vize_canon/src/lib.rs",
-    "crates/vize_patina/src/linter/engine/rule_sets.rs",
-    "davinci/vize_l2/src/lib.rs",
-    "upstream/forks/lightningcss/src/lib.rs",
-    "npm/linter/oxlint/src/index.ts",
-    "npm/native/index.d.ts",
+    "typechecker/typechecker/src/lib.rs",
+    "linter/linter/src/linter/engine/rule_sets.rs",
+    "next/l2/src/lib.rs",
+    ".x/upstream/forks/lightningcss/src/lib.rs",
+    "linter/adapters/oxlint/src/index.ts",
+    "ffi/node/index.d.ts",
     "playground/src/app.vue",
     "Cargo.lock",
     "pnpm-lock.yaml",
     ".github/workflows/pr-js-checks.yml",
     ".github/actions/setup-rust-sticky-cache/action.yml",
-    "tools/support/compat/github/canonical-corpus-selection.mjs",
+    ".x/support/compat/github/canonical-corpus-selection.mjs",
     "tests/davinci_test_support/src/corpus.rs",
     "tests/_fixtures/differential/lint/n8n-cli-config/cases.json",
   ]) {
@@ -44,13 +44,13 @@ test("other PRs and hotfixes select the fast heavy-work tier", () => {
     "docs/content/guide/index.md",
     "AGENTS.md",
     "tests/tooling/select-pr-tier.test.ts",
-    "tools/support/ci/actions-cost-report.ts",
-    "npm/ui/src/button.vue",
-    "editors/vscode/package.json",
+    ".x/support/ci/actions-cost-report.ts",
+    "ui/ui/src/button.vue",
+    "language_tools/editors/vscode/package.json",
   ])
     assert.equal(pr([path]), "fast", path);
-  assert.equal(pr(["crates/vize_atelier_sfc/src/lib.rs"], ["hotfix"]), "fast");
-  assert.equal(pr(["crates/vize_atelier_sfc/src/lib.rs"], ["hotfix", "full-ci"]), "heavy");
+  assert.equal(pr(["compiler/sfc/src/lib.rs"], ["hotfix"]), "fast");
+  assert.equal(pr(["compiler/sfc/src/lib.rs"], ["hotfix", "full-ci"]), "heavy");
 });
 
 type Job = { if?: string; with?: Record<string, string>; outputs?: Record<string, string> };
@@ -66,7 +66,7 @@ test("the three heavy lanes follow the tier and the report still checks every la
   const tier = plan.steps?.find((step) => step.id === "plan");
   assert.equal(
     tier?.run,
-    'node tools/support/compat/github/plan-pr-checks.ts "$BASE_SHA" "$GITHUB_SHA" "$GITHUB_EVENT_NAME"',
+    'node .x/support/compat/github/plan-pr-checks.ts "$BASE_SHA" "$GITHUB_SHA" "$GITHUB_EVENT_NAME"',
   );
   assert.equal(tier?.env?.PR_LABELS, "${{ toJSON(github.event.pull_request.labels.*.name) }}");
   assert.equal(plan.outputs?.heavy, "${{ steps.plan.outputs.heavy }}");

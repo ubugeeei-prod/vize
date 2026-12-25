@@ -1,13 +1,13 @@
 use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
-use vize_l2::op::{IfOp, Op, Region};
+use vize_ir_l2::op::{IfOp, Op, Region};
 
 use super::{SlotPiece, capture_child, emit_template_pieces, is_slot_template};
 use crate::targets::dom::artifact::create_slots_walk::{advance_after_op, first_slot_template};
 use crate::targets::dom::artifact::{EmitCx, EmitError, UnsupportedReason as Reason};
-use vize_l2::analysis::slot_facts::{SlotAnalysis, SlotCarrier, SlotParams};
-use vize_l2::walk::PageWalk;
+use vize_ir_l2::analysis::slot_facts::{SlotAnalysis, SlotCarrier, SlotParams};
+use vize_ir_l2::walk::PageWalk;
 
 pub(super) fn collect_pieces<L: DomLinks>(
     cx: &mut EmitCx<'_, L>,

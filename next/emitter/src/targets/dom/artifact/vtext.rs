@@ -1,7 +1,7 @@
 //! `vue.text` realization as the shipped `textContent` prop.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l2::op::VueTextOp;
+use vize_ir_l2::op::VueTextOp;
 
 use super::UnsupportedReason as Reason;
 use super::js::{RawJs, expr_source};

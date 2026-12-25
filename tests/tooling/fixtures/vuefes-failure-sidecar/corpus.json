@@ -14,7 +14,7 @@
       "bytes": 555,
       "sha256": "f15c919ccffd5873bc57314a55117d2a3f224dfff5efafa3a6da4e9c1fe771d6"
     },
-    "tools/commands/ci/github/app-e2e-plan.rs": {
+    ".x/commands/ci/github/app-e2e-plan.rs": {
       "bytes": 11525,
       "sha256": "6c9bc1bf91bba11efbcede503acf15f8a56082d7f7aea4b970394975c0a0198a"
     },

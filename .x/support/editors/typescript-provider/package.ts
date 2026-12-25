@@ -17,19 +17,19 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.
 const [target, artifactInput, outputInput, ...extra] = process.argv.slice(2);
 assert(
   target && artifactInput && outputInput && extra.length === 0,
-  "Usage: node tools/support/editors/typescript-provider/package.ts <rustTarget> <artifactDir> <outVsix>",
+  "Usage: node .x/support/editors/typescript-provider/package.ts <rustTarget> <artifactDir> <outVsix>",
 );
 assert(Object.hasOwn(targets, target), `Unknown Rust target: ${target}`);
 const artifactDir = path.resolve(artifactInput),
   output = path.resolve(outputInput);
-const extension = path.join(root, "editors/vscode");
+const extension = path.join(root, "language_tools/editors/vscode");
 assertPackageOutput(root, output);
 const staging = path.join(extension, "native/typescript-projection");
 assert(
   !fs.existsSync(staging),
   "Native provider staging already exists; preserve it and resolve the prior operation first",
 );
-const lock = path.join(root, "editors/.typescript-provider-package.lock");
+const lock = path.join(root, "language_tools/editors/.typescript-provider-package.lock");
 const descriptor = fs.openSync(lock, "wx");
 const run = (command: string, args: string[]) =>
   execFileSync(command, args, { cwd: extension, stdio: "inherit" });
@@ -39,11 +39,11 @@ try {
   const receipt = stageProvider(root, artifactDir, staging, head, target, pinned);
   fs.mkdirSync(path.dirname(output), { recursive: true });
   run(process.execPath, [
-    path.join(root, "tools/commands/editors/vscode/sync-typescript-plugin.ts"),
+    path.join(root, ".x/commands/editors/vscode/sync-typescript-plugin.ts"),
     "stage",
   ]);
   run(process.execPath, [
-    path.join(root, "tools/commands/editors/vscode/run-package-bin.ts"),
+    path.join(root, ".x/commands/editors/vscode/run-package-bin.ts"),
     "@vscode/vsce",
     "vsce",
     "package",
@@ -54,7 +54,7 @@ try {
     output,
   ]);
   run(process.execPath, [
-    path.join(root, "tools/commands/editors/vscode/sync-typescript-plugin.ts"),
+    path.join(root, ".x/commands/editors/vscode/sync-typescript-plugin.ts"),
     "inject",
     output,
   ]);

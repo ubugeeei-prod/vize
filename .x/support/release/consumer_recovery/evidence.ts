@@ -321,8 +321,8 @@ export async function collectLegacyOriginal(
   const blobs = {
     releaseWorkflowSha256: gitBlob(expected.head, ".github/workflows/release.yml"),
     workflowSha256: gitBlob(expected.head, ".github/workflows/release-jsr.yml"),
-    consumerSha256: gitBlob(expected.head, "tools/support/release/jsr/consumer.ts"),
-    denoConfigSha256: gitBlob(policySha, "tools/support/release/jsr/consumer-deno.json"),
+    consumerSha256: gitBlob(expected.head, ".x/support/release/jsr/consumer.ts"),
+    denoConfigSha256: gitBlob(policySha, ".x/support/release/jsr/consumer-deno.json"),
   };
   const artifacts = await pages(`actions/runs/${expected.run}/artifacts`, "artifacts");
   for (const artifact of artifacts) {

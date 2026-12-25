@@ -1,4 +1,4 @@
-use vize_patina::LintPreset;
+use vize_linter::LintPreset;
 use wasm_bindgen::JsValue;
 
 enum WasmPresetSelection {
@@ -29,7 +29,7 @@ fn parse_lint_preset(options: &JsValue) -> WasmPresetSelection {
         .unwrap_or(WasmPresetSelection::Builtin(LintPreset::default()))
 }
 
-fn parse_enabled_rules(options: &JsValue) -> Option<Vec<vize_l0::CompactString>> {
+fn parse_enabled_rules(options: &JsValue) -> Option<Vec<vize_shared_lib::CompactString>> {
     js_sys::Reflect::get(options, &JsValue::from_str("enabledRules"))
         .ok()
         .and_then(|v| {
@@ -39,48 +39,48 @@ fn parse_enabled_rules(options: &JsValue) -> Option<Vec<vize_l0::CompactString>>
             js_sys::Array::from(&v)
                 .iter()
                 .map(|item| item.as_string().map(Into::into))
-                .collect::<Option<Vec<vize_l0::CompactString>>>()
+                .collect::<Option<Vec<vize_shared_lib::CompactString>>>()
         })
 }
 
 fn parse_component_name_in_template_casing(
     options: &JsValue,
-) -> Option<vize_patina::rules::ComponentCasing> {
+) -> Option<vize_linter::rules::ComponentCasing> {
     match js_sys::Reflect::get(options, &JsValue::from_str("componentNameInTemplateCasing"))
         .ok()
         .and_then(|v| v.as_string())
         .as_deref()
     {
-        Some("PascalCase") => Some(vize_patina::rules::ComponentCasing::PascalCase),
-        Some("kebab-case") => Some(vize_patina::rules::ComponentCasing::KebabCase),
+        Some("PascalCase") => Some(vize_linter::rules::ComponentCasing::PascalCase),
+        Some("kebab-case") => Some(vize_linter::rules::ComponentCasing::KebabCase),
         _ => None,
     }
 }
 
 fn parse_custom_event_name_casing(
     options: &JsValue,
-) -> Option<vize_patina::rules::script::EventNameCasing> {
+) -> Option<vize_linter::rules::script::EventNameCasing> {
     match js_sys::Reflect::get(options, &JsValue::from_str("customEventNameCasing"))
         .ok()
         .and_then(|v| v.as_string())
         .as_deref()
     {
-        Some("lowercase") => Some(vize_patina::rules::script::EventNameCasing::Lowercase),
-        Some("camelCase") => Some(vize_patina::rules::script::EventNameCasing::CamelCase),
-        Some("kebab-case") => Some(vize_patina::rules::script::EventNameCasing::KebabCase),
+        Some("lowercase") => Some(vize_linter::rules::script::EventNameCasing::Lowercase),
+        Some("camelCase") => Some(vize_linter::rules::script::EventNameCasing::CamelCase),
+        Some("kebab-case") => Some(vize_linter::rules::script::EventNameCasing::KebabCase),
         _ => None,
     }
 }
 
 fn parse_no_mutating_props(
     options: &JsValue,
-) -> Option<vize_patina::rules::NoMutatingPropsOptions> {
+) -> Option<vize_linter::rules::NoMutatingPropsOptions> {
     let value = js_sys::Reflect::get(options, &JsValue::from_str("noMutatingProps")).ok()?;
     if value.is_undefined() || value.is_null() {
         return None;
     }
 
-    Some(vize_patina::rules::NoMutatingPropsOptions {
+    Some(vize_linter::rules::NoMutatingPropsOptions {
         shallow_only: js_sys::Reflect::get(&value, &JsValue::from_str("shallowOnly"))
             .ok()
             .and_then(|value| value.as_bool())
@@ -90,7 +90,7 @@ fn parse_no_mutating_props(
 
 fn parse_sfc_element_order(
     options: &JsValue,
-) -> Option<vize_patina::rules::SfcElementOrderOptions> {
+) -> Option<vize_linter::rules::SfcElementOrderOptions> {
     let value = js_sys::Reflect::get(options, &JsValue::from_str("sfcElementOrder")).ok()?;
     if value.is_undefined() || value.is_null() {
         return None;
@@ -98,10 +98,10 @@ fn parse_sfc_element_order(
 
     let order = js_sys::Reflect::get(&value, &JsValue::from_str("order")).ok()?;
     if order.is_undefined() || order.is_null() || !js_sys::Array::is_array(&order) {
-        return Some(vize_patina::rules::SfcElementOrderOptions::default());
+        return Some(vize_linter::rules::SfcElementOrderOptions::default());
     }
 
-    Some(vize_patina::rules::SfcElementOrderOptions {
+    Some(vize_linter::rules::SfcElementOrderOptions {
         order: js_sys::Array::from(&order)
             .iter()
             .filter_map(sfc_element_order_group)
@@ -109,9 +109,9 @@ fn parse_sfc_element_order(
     })
 }
 
-fn sfc_element_order_group(value: JsValue) -> Option<vize_patina::rules::SfcElementOrderGroup> {
+fn sfc_element_order_group(value: JsValue) -> Option<vize_linter::rules::SfcElementOrderGroup> {
     if let Some(selector) = value.as_string() {
-        return Some(vize_patina::rules::SfcElementOrderGroup::new(vec![
+        return Some(vize_linter::rules::SfcElementOrderGroup::new(vec![
             selector.into(),
         ]));
     }
@@ -123,18 +123,18 @@ fn sfc_element_order_group(value: JsValue) -> Option<vize_patina::rules::SfcElem
         .iter()
         .filter_map(|value| value.as_string().map(Into::into))
         .collect::<Vec<_>>();
-    (!selectors.is_empty()).then(|| vize_patina::rules::SfcElementOrderGroup::new(selectors))
+    (!selectors.is_empty()).then(|| vize_linter::rules::SfcElementOrderGroup::new(selectors))
 }
 
 fn parse_html_self_closing(
     options: &JsValue,
-) -> Option<vize_patina::rules::HtmlSelfClosingOptions> {
+) -> Option<vize_linter::rules::HtmlSelfClosingOptions> {
     let value = js_sys::Reflect::get(options, &JsValue::from_str("htmlSelfClosing")).ok()?;
     if value.is_undefined() || value.is_null() {
         return None;
     }
 
-    let mut resolved = vize_patina::rules::HtmlSelfClosingOptions::default();
+    let mut resolved = vize_linter::rules::HtmlSelfClosingOptions::default();
     if let Ok(html) = js_sys::Reflect::get(&value, &JsValue::from_str("html"))
         && !html.is_undefined()
         && !html.is_null()
@@ -161,46 +161,46 @@ fn parse_html_self_closing(
 fn html_self_closing_style(
     value: &JsValue,
     key: &str,
-) -> Option<vize_patina::rules::HtmlSelfClosingStyle> {
+) -> Option<vize_linter::rules::HtmlSelfClosingStyle> {
     match js_sys::Reflect::get(value, &JsValue::from_str(key))
         .ok()
         .and_then(|v| v.as_string())
         .as_deref()
     {
-        Some("always") => Some(vize_patina::rules::HtmlSelfClosingStyle::Always),
-        Some("never") => Some(vize_patina::rules::HtmlSelfClosingStyle::Never),
-        Some("any") => Some(vize_patina::rules::HtmlSelfClosingStyle::Any),
+        Some("always") => Some(vize_linter::rules::HtmlSelfClosingStyle::Always),
+        Some("never") => Some(vize_linter::rules::HtmlSelfClosingStyle::Never),
+        Some("any") => Some(vize_linter::rules::HtmlSelfClosingStyle::Any),
         _ => None,
     }
 }
 
 fn parse_v_on_event_hyphenation(
     options: &JsValue,
-) -> Option<vize_patina::rules::VOnEventHyphenationStyle> {
+) -> Option<vize_linter::rules::VOnEventHyphenationStyle> {
     match js_sys::Reflect::get(options, &JsValue::from_str("vOnEventHyphenation"))
         .ok()
         .and_then(|v| v.as_string())
         .as_deref()
     {
-        Some("always") => Some(vize_patina::rules::VOnEventHyphenationStyle::Always),
-        Some("never") => Some(vize_patina::rules::VOnEventHyphenationStyle::Never),
+        Some("always") => Some(vize_linter::rules::VOnEventHyphenationStyle::Always),
+        Some("never") => Some(vize_linter::rules::VOnEventHyphenationStyle::Never),
         _ => None,
     }
 }
 
-fn parse_attribute_hyphenation(options: &JsValue) -> Option<vize_patina::rules::HyphenationStyle> {
+fn parse_attribute_hyphenation(options: &JsValue) -> Option<vize_linter::rules::HyphenationStyle> {
     match js_sys::Reflect::get(options, &JsValue::from_str("attributeHyphenation"))
         .ok()
         .and_then(|v| v.as_string())
         .as_deref()
     {
-        Some("always") => Some(vize_patina::rules::HyphenationStyle::Always),
-        Some("never") => Some(vize_patina::rules::HyphenationStyle::Never),
+        Some("always") => Some(vize_linter::rules::HyphenationStyle::Always),
+        Some("never") => Some(vize_linter::rules::HyphenationStyle::Never),
         _ => None,
     }
 }
 
-pub(super) fn create_linter(locale: vize_patina::Locale, options: &JsValue) -> vize_patina::Linter {
+pub(super) fn create_linter(locale: vize_linter::Locale, options: &JsValue) -> vize_linter::Linter {
     let enabled_rules = parse_enabled_rules(options);
     let preset = if enabled_rules.is_some() {
         WasmPresetSelection::Builtin(LintPreset::Opinionated)
@@ -209,8 +209,8 @@ pub(super) fn create_linter(locale: vize_patina::Locale, options: &JsValue) -> v
     };
 
     let mut linter = match preset {
-        WasmPresetSelection::Builtin(preset) => vize_patina::Linter::with_preset(preset),
-        WasmPresetSelection::Ecosystem => vize_patina::Linter::with_ecosystem(),
+        WasmPresetSelection::Builtin(preset) => vize_linter::Linter::with_preset(preset),
+        WasmPresetSelection::Ecosystem => vize_linter::Linter::with_ecosystem(),
     }
     .with_locale(locale)
     .with_enabled_rules(enabled_rules);

@@ -4,7 +4,7 @@ interpreter = "bash"
 
 commands {
   #"""
-  rust-script tools/commands/fixtures/typecheck-divergence-report.rs \
+  rust-script .x/commands/fixtures/typecheck-divergence-report.rs \
     --report-dir "$FIXTURE_REPORT_DIR" \
     --shard-index "$FIXTURE_SHARD_INDEX" \
     --shard-count "$FIXTURE_SHARD_COUNT" \

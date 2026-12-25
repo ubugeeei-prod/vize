@@ -12,8 +12,8 @@ use vize_atelier_core::{
     AttributeNode, CompilerError, DirectiveNode, ElementNode, ElementType, ExpressionNode,
     PropNode, TemplateChildNode,
 };
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_l0::{Allocator, String};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_shared_lib::{Allocator, String};
 
 use super::values::{Values, scoped_names};
 
@@ -75,7 +75,7 @@ pub(crate) fn nuxt_template_findings(source: &str, server_tags: &[&str]) -> Vec<
     };
     // Vue reuses the SFC's own template AST only for inline HTML templates.
     if template.src.is_some()
-        || !vize_l1::container::lang::is_html_template(template.lang.as_deref())
+        || !vize_ir_l1::container::lang::is_html_template(template.lang.as_deref())
     {
         return Vec::new();
     }
@@ -102,7 +102,7 @@ pub(crate) fn nuxt_template_findings(source: &str, server_tags: &[&str]) -> Vec<
 fn parser_options() -> ParserOptions {
     ParserOptions {
         is_pre_tag: |tag| tag == "pre",
-        is_native_tag: Some(vize_l0::is_platform_tag),
+        is_native_tag: Some(vize_shared_lib::is_platform_tag),
         ..ParserOptions::default()
     }
 }

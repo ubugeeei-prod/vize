@@ -1,9 +1,9 @@
-use vize_carton::{Allocator, Box as VizeBox};
-use vize_croquis::{Analyzer, AnalyzerOptions};
-use vize_relief::{
+use vize_ast::{
     DirectiveNode, ElementNode, ExpressionNode, PropNode, SimpleExpressionNode, SourceLocation,
     TemplateChildNode,
 };
+use vize_carton::{Allocator, Box as VizeBox};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 use super::{
     FallthroughComponentScope, fallthrough_props_type_ref, possible_raw_if_chain_tags,
@@ -30,7 +30,7 @@ fn fallthrough_type_with_checks(
     check_unknown_fallthrough_props: bool,
 ) -> Option<vize_carton::String> {
     let allocator = Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
@@ -51,7 +51,7 @@ fn fallthrough_type_with_checks(
 
 fn only_native_targets(script: &str, template: &str) -> bool {
     let allocator = Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
@@ -88,7 +88,7 @@ fn native_listener_marker_excludes_component_and_open_roots() {
 #[test]
 fn component_roots_stay_open_without_fallthrough_attributes() {
     let allocator = Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, "<Basic>{{ title }}</Basic>");
+    let (root, _) = vize_parser::parse(&allocator, "<Basic>{{ title }}</Basic>");
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer
         .analyze_script_setup("import Basic from './basic.vue'\ndefineProps<{ title: string }>()");
@@ -130,7 +130,7 @@ fn strict_component_attrs_resolves_single_root_surfaces_without_fallthrough_opt_
         ),
     ] {
         let allocator = Allocator::new();
-        let (root, _) = vize_armature::parse(&allocator, template);
+        let (root, _) = vize_parser::parse(&allocator, template);
         let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
         analyzer.analyze_script_setup(script);
         analyzer.analyze_template(&root);
@@ -148,7 +148,7 @@ fn strict_component_attrs_resolves_single_root_surfaces_without_fallthrough_opt_
     }
 
     let allocator = Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, "<div /> <span />");
+    let (root, _) = vize_parser::parse(&allocator, "<div /> <span />");
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();
@@ -168,7 +168,7 @@ fn explicit_false_fallthrough_keeps_strict_attrs_off_the_native_root() {
         ..Default::default()
     };
     let allocator = Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, "<button />");
+    let (root, _) = vize_parser::parse(&allocator, "<button />");
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();

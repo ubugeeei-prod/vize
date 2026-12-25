@@ -30,7 +30,7 @@ jobs {
       new Dynamic {
         name = "List every feature row"
         id = "plan"
-        run = "node tools/ci/commands/rust-feature-tests.ts matrix"
+        run = "node .x/ci/commands/rust-feature-tests.ts matrix"
       }
     }
   }

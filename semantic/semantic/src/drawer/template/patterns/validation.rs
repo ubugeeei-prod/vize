@@ -1,8 +1,8 @@
 use crate::drawer::Drawer;
 use crate::patterns::PatternDiagnostic;
 use crate::scope::ScopeKind;
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, PropNode, SimpleExpressionNode};
 use vize_carton::{CompactString, cstr};
-use vize_relief::{DirectiveNode, ElementNode, ExpressionNode, PropNode, SimpleExpressionNode};
 
 pub(super) fn directive<'a, 's>(
     el: &'a ElementNode<'s>,

@@ -1,6 +1,6 @@
 use super::DiagnosticBatch;
 use crate::diagnostic::{LintDiagnostic, Severity};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 fn diagnostic(message: &str, at: u32) -> LintDiagnostic {
     LintDiagnostic::error("parser/jsx", message, at, at)

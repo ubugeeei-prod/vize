@@ -3,10 +3,10 @@ use super::{ProjectFacts, RenderTree, RenderTreeReader};
 use crate::{CrossFileAnalyzer, CrossFileOptions};
 use std::path::Path;
 use vize_carton::{CompactString, smallvec};
-use vize_croquis::{AnalyzerOptions, ScopeId, analysis::ComponentUsage};
+use vize_semantic::{AnalyzerOptions, ScopeId, analysis::ComponentUsage};
 
-fn analysis(source: &str, tag: Option<&str>) -> vize_croquis::Croquis {
-    let mut drawer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+fn analysis(source: &str, tag: Option<&str>) -> vize_semantic::Croquis {
+    let mut drawer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     drawer.analyze_script_setup(source);
     let mut result = drawer.finish();
     if let Some(tag) = tag {

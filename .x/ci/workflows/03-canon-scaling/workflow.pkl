@@ -114,7 +114,7 @@ jobs {
           CASE = "${{ matrix.case }}"
           FILES = "${{ matrix.files }}"
         }
-        run = "node tools/benchmarks/scripts/davinci-canon-scaling-receipt.ts methodology"
+        run = "node .x/benchmarks/scripts/davinci-canon-scaling-receipt.ts methodology"
       }
       new Dynamic {
         name = "Build the measured production server"
@@ -125,12 +125,12 @@ jobs {
         name = "Measure the identical bounded distinct-host protocol"
         `if` = "${{ github.event_name == 'workflow_dispatch' && env.ORIGINAL_CUT_REQUESTED != 'true' }}"
         env { FILES = "${{ matrix.files }}" }
-        run = #"timeout --signal=TERM --kill-after=30s 15m vp exec node tools/support/compat/davinci/lsp-resources.ts --server target/ci-opt/vize --files "$FILES" --warm-providers "$FILES" --runs 1 --idle-seconds 10 --out "$RUNNER_TEMP/lsp-resource.json""#
+        run = #"timeout --signal=TERM --kill-after=30s 15m vp exec node .x/support/compat/next/lsp-resources.ts --server target/ci-opt/vize --files "$FILES" --warm-providers "$FILES" --runs 1 --idle-seconds 10 --out "$RUNNER_TEMP/lsp-resource.json""#
       }
       new Dynamic {
         name = "Save binary identity and exact command with every result"
         `if` = "${{ always() && github.event_name == 'workflow_dispatch' && env.ORIGINAL_CUT_REQUESTED != 'true' }}"
-        run = "node tools/benchmarks/scripts/davinci-canon-scaling-receipt.ts attach"
+        run = "node .x/benchmarks/scripts/davinci-canon-scaling-receipt.ts attach"
       }
       new Dynamic {
         name = "Bind the original warm-request pair to its actual source baseline"

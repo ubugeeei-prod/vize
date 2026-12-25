@@ -58,7 +58,7 @@ export const r = ITEMS.map(({ code, name }) => `${code}:${name}`)
 
     let mut tsconfig_input_cache = super::TsconfigInputCache::default();
     let mut canonical_paths = super::CanonicalPathCache::default();
-    let mut package_routes = vize_canon::PackageRouteResolver::default();
+    let mut package_routes = vize_typechecker::PackageRouteResolver::default();
     let collected = super::collect_default_run_files(
         super::DefaultRunFileContext {
             project_root: &project_root,
@@ -131,7 +131,7 @@ fn default_tsconfig_run_registers_hidden_ambient_declarations_for_type_resolutio
 
     let mut tsconfig_input_cache = super::TsconfigInputCache::default();
     let mut canonical_paths = super::CanonicalPathCache::default();
-    let mut package_routes = vize_canon::PackageRouteResolver::default();
+    let mut package_routes = vize_typechecker::PackageRouteResolver::default();
     let collected = super::collect_default_run_files(
         super::DefaultRunFileContext {
             project_root: &project_root,
@@ -208,7 +208,7 @@ export {};
     let mut files = vec![canonicalize_non_verbatim(&entry)];
     let mut tsconfig_input_cache = super::TsconfigInputCache::default();
     let mut canonical_paths = super::CanonicalPathCache::default();
-    let mut package_routes = vize_canon::PackageRouteResolver::default();
+    let mut package_routes = vize_typechecker::PackageRouteResolver::default();
 
     let discovered_package_routes = super::register_explicit_ambient_imports(
         &mut files,
@@ -280,7 +280,7 @@ declare module "vue" {
     let mut files = vec![canonicalize_non_verbatim(&entry)];
     let mut tsconfig_input_cache = super::TsconfigInputCache::default();
     let mut canonical_paths = super::CanonicalPathCache::default();
-    let mut package_routes = vize_canon::PackageRouteResolver::default();
+    let mut package_routes = vize_typechecker::PackageRouteResolver::default();
 
     let discovered_package_routes = super::register_explicit_ambient_imports(
         &mut files,
@@ -409,7 +409,7 @@ declare const ambientPayload: AmbientPayload;
         let mut files = vec![canonicalize_non_verbatim(&entry)];
         let mut tsconfig_input_cache = super::super::TsconfigInputCache::default();
         let mut canonical_paths = super::super::CanonicalPathCache::default();
-        let mut package_routes = vize_canon::PackageRouteResolver::default();
+        let mut package_routes = vize_typechecker::PackageRouteResolver::default();
 
         super::super::register_explicit_ambient_imports(
             &mut files,
@@ -457,7 +457,7 @@ mod relative {
         );
         let mut files = vec![canonicalize_non_verbatim(&main)];
         let mut canonical_paths = super::super::CanonicalPathCache::default();
-        let mut resolver = vize_canon::PackageRouteResolver::default();
+        let mut resolver = vize_typechecker::PackageRouteResolver::default();
         let mut session = super::super::LocalImportSession::new(&mut resolver);
         super::super::register_transitive_local_imports_with_session(
             &mut files,

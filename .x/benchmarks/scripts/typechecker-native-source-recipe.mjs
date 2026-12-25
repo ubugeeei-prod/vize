@@ -17,9 +17,9 @@ export const STEP =
   "Qualify declared template emits and config-scoped Vue helpers in the source CLI and editor";
 export const sourceFiles = {
   driver:
-    "tools/ci/workflows/04-typechecker-native-phases/scripts/qualify-declared-template-emits-and-config-scoped-vue-helpers-in-the-sou.sh",
-  recipe: "tools/ci/workflows/04-typechecker-native-phases/scripts/run-native-qualification.sh",
-  resolver: "tools/ci/workflows/04-typechecker-native-phases/scripts/resolve-native-binary.ts",
+    ".x/ci/workflows/04-typechecker-native-phases/scripts/qualify-declared-template-emits-and-config-scoped-vue-helpers-in-the-sou.sh",
+  recipe: ".x/ci/workflows/04-typechecker-native-phases/scripts/run-native-qualification.sh",
+  resolver: ".x/ci/workflows/04-typechecker-native-phases/scripts/resolve-native-binary.ts",
 };
 const fileStep =
   '. "${{ env.VIZE_CI_FILES }}/qualify-declared-template-emits-and-config-scoped-vue-helpers-in-the-sou.sh"';
@@ -27,6 +27,8 @@ const fileStep =
 const driverDigests = new Set([
   "3dc91f244812e1333c5f44686f9794f203c515520001b2cb49c1f53b7a8a2af7",
   "173217cf137de3a8131ce2710708643323c4535843112a536e0fcd10e665c708",
+  // The same dispatcher after the tools moved into `.x`.
+  "0f1e64bba9ce42faf6c6064c69bfa847030203b14f5337ead07a2f74c402b4e4",
 ]);
 const REPO = "ubugeeei-prod/vize";
 const INLINE_BEGIN = "  # VIZE_NATIVE_SOURCE_INLINE_BEGIN\n";
@@ -219,7 +221,7 @@ export async function sourcePreparationModule(root, workflow) {
   const bytes = object(
     root,
     sha(workflow),
-    "tools/benchmarks/scripts/typechecker-native-source-preparation.mjs",
+    ".x/benchmarks/scripts/typechecker-native-source-preparation.mjs",
   );
   return import(`data:text/javascript;base64,${Buffer.from(bytes).toString("base64")}`);
 }
@@ -315,10 +317,10 @@ export function selectSourceRecipe({ root, env, event, permission, pin, parse })
 async function main() {
   const env = process.env,
     root = realpathSync(env.NATIVE_PHASE_SOURCE_ROOT);
-  const require = createRequire(join(root, "tools/package.json"));
+  const require = createRequire(join(root, ".x/package.json"));
   const parse = require("yaml").parse;
-  const helperPath = "tools/benchmarks/scripts/typechecker-native-source-recipe.mjs";
-  const metadataPath = "tools/benchmarks/scripts/typechecker-native-release-metadata.mjs";
+  const helperPath = ".x/benchmarks/scripts/typechecker-native-source-recipe.mjs";
+  const metadataPath = ".x/benchmarks/scripts/typechecker-native-release-metadata.mjs";
   const workflow = sha(env.GITHUB_WORKFLOW_SHA);
   assert.equal(
     readFileSync(fileURLToPath(import.meta.url), "utf8"),
@@ -330,7 +332,7 @@ async function main() {
   );
   assert.equal(
     readFileSync(new URL("../../support/ci/generated-header.ts", import.meta.url), "utf8"),
-    object(root, workflow, "tools/support/ci/generated-header.ts"),
+    object(root, workflow, ".x/support/ci/generated-header.ts"),
   );
   const event = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, "utf8"));
   let selected;

@@ -1,8 +1,8 @@
 use super::programs::TestPrograms;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot, String};
-use vize_l1::embed::authored_program::AuthoredProgram;
-use vize_l2::framework::vue_router::{Module, ModuleSyntax, OwnerError, Programs, RouteFacts};
+use vize_ir_l1::embed::authored_program::AuthoredProgram;
+use vize_ir_l2::framework::vue_router::{Module, ModuleSyntax, OwnerError, Programs, RouteFacts};
+use vize_shared_lib::{Allocator, SourceRoot, String};
 
 struct ForeignPrograms<'a> {
     module: Option<Module<'a>>,

@@ -1,6 +1,6 @@
 // Per-file symbol index for the consuming crates: stripped text with `use`
 // declarations masked out of the counting surface, plus the alias tables that
-// map local names to `vize_croquis` items. `pub use` re-export chains are
+// map local names to `vize_semantic` items. `pub use` re-export chains are
 // followed to a fixpoint (name-level approximation, stated in the artifact).
 
 import { readFileSync } from "node:fs";
@@ -80,12 +80,12 @@ export function buildFileIndex(
     parsed.set(crate.name, files);
   }
 
-  // Fixpoint resolution of use entries to vize_croquis items across
+  // Fixpoint resolution of use entries to vize_semantic items across
   // `pub use` re-export chains (name-level approximation).
   /** crate -> Map(exportedName -> itemName) */
   const crateExports = new Map(crates.map((c) => [c.name, new Map<string, string>()]));
   // Per file: itemAliases (localName -> { item, via }), moduleAliases
-  // (localName -> module path under vize_croquis), pubUseSites (itemName[]).
+  // (localName -> module path under vize_semantic), pubUseSites (itemName[]).
   let changed = true;
   let rounds = 0;
   while (changed && rounds < MAX_ROUNDS) {
@@ -108,10 +108,10 @@ export function buildFileIndex(
             }
             const last = entry.segments[entry.segments.length - 1];
             if (entry.self) {
-              // `use vize_croquis::foo::{self}` binds module `foo`.
+              // `use vize_semantic::foo::{self}` binds module `foo`.
               modulePath = entry.segments.slice(1).join("::");
             } else if (entry.segments.length === 1) {
-              // `use vize_croquis;` / `use vize_croquis as vc;`
+              // `use vize_semantic;` / `use vize_semantic as vc;`
               modulePath = "";
             } else {
               itemName = last;

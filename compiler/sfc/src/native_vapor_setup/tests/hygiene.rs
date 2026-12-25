@@ -157,7 +157,7 @@ fn existing_generated_binding_refusals_are_not_widened_by_model_hygiene() {
         };
         assert_eq!(
             error.kind,
-            vize_l4::targets::vapor::VaporErrorKind::GeneratedBindingCollision
+            vize_compiler_emitter::targets::vapor::VaporErrorKind::GeneratedBindingCollision
         );
     }
 }

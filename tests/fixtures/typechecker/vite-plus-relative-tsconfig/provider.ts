@@ -23,14 +23,14 @@ function captureProvider() {
     identity,
   );
   // Resolve through the same dependency context as the genuine plugin loader.
-  const require = createRequire(path.join(repoRoot, "npm/builder/vite/src/config.ts"));
+  const require = createRequire(path.join(repoRoot, "builders/vite/src/config.ts"));
   const vpPackage = require.resolve("vite-plus/package.json");
   const vp = path.join(
     path.dirname(vpPackage),
     JSON.parse(fs.readFileSync(vpPackage, "utf8")).bin.vp,
   );
   const argv = [vp, "pack"];
-  const cwd = path.join(repoRoot, "npm/cli");
+  const cwd = path.join(repoRoot, "cli/npm/vize");
   const result = spawnSync(process.execPath, argv, {
     cwd,
     env: process.env,
@@ -63,7 +63,7 @@ function captureProvider() {
   assert.equal(processRow.status, 0, processRow.stderr || processRow.stdout);
   const configPath = fs.realpathSync(require.resolve("vize/config"));
   assert.equal(configPath, fs.realpathSync(path.join(cwd, "dist/config.mjs")));
-  const nativeRoot = path.join(repoRoot, "npm/native");
+  const nativeRoot = path.join(repoRoot, "ffi/node");
   const bindings = fs
     .readdirSync(nativeRoot)
     .filter((name) => /^vize-vitrine\..+\.node$/.test(name));

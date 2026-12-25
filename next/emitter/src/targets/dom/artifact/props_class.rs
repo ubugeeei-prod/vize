@@ -1,8 +1,8 @@
 //! Class prop value emission for static + dynamic class pairs.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l2::expr::JsExpr;
-use vize_l2::op::{BindOp, DynamicName};
+use vize_ir_l2::expr::JsExpr;
+use vize_ir_l2::op::{BindOp, DynamicName};
 
 use super::js::{escape_js_string, js_expr_source};
 use super::props_object::Piece;
@@ -79,7 +79,7 @@ fn emit_authored_js<L: DomLinks>(
     Ok(())
 }
 
-fn static_class_piece<'a>(pieces: &'a [Piece<'a>]) -> Option<&'a vize_l2::op::Attribute<'a>> {
+fn static_class_piece<'a>(pieces: &'a [Piece<'a>]) -> Option<&'a vize_ir_l2::op::Attribute<'a>> {
     pieces.iter().find_map(|piece| match piece {
         Piece::Attr(attr) if attr.name == "class" => Some(*attr),
         _ => None,

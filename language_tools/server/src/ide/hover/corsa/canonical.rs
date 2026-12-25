@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 use tower_lsp::lsp_types::{Hover, Range};
-use vize_canon::{CorsaBridge, CorsaVueHoverDocument, LspHover, LspHoverContents, LspRange};
+use vize_typechecker::{CorsaBridge, CorsaVueHoverDocument, LspHover, LspHoverContents, LspRange};
 
 use super::{HoverService, range::authored_hover_token_range};
 use crate::ide::{IdeContext, corsa_support};
@@ -106,7 +106,7 @@ pub(super) async fn hover(
         tracing::info!(uri = %ctx.uri, "typed hover skipped: no initialized Corsa bridge");
         return None;
     };
-    let profiler = vize_l0::profiler::global_profiler();
+    let profiler = vize_shared_lib::profiler::global_profiler();
     let started = profiler.is_enabled().then(std::time::Instant::now);
     let opened = if ctx.has_initial_canonical_document(bridge) {
         corsa_support::open_canonical_virtual_document_strict(ctx, bridge)
@@ -131,7 +131,7 @@ pub(super) async fn hover(
             return None;
         }
     };
-    let Some((line, character)) = vize_l0::profile!(
+    let Some((line, character)) = vize_shared_lib::profile!(
         "maestro.hover.canonical.map_to_generated",
         document.source_offset_to_position(ctx.offset)
     ) else {
@@ -182,7 +182,7 @@ pub(super) async fn hover(
         )
         .await;
     }
-    vize_l0::profile!("maestro.hover.canonical.present", {
+    vize_shared_lib::profile!("maestro.hover.canonical.present", {
         super::instance_return::present(&mut hover, &ctx.content, || {
             let code = match &document {
                 HoverDocument::Owned(document) => document.virtual_result.code.as_str(),
@@ -273,7 +273,7 @@ mod tests {
 
     use oxc_span::SourceType;
     use tower_lsp::lsp_types::{Position, Url};
-    use vize_canon::{
+    use vize_typechecker::{
         CorsaSourceCatalog, CorsaVueVirtualDocument, LspMarkupContent, LspPosition,
         virtual_ts::ProjectionMapping,
     };

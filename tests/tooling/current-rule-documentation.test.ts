@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { asArray, asRecord, asString } from "../../tools/support/json-value.ts";
+import { asArray, asRecord, asString } from "../../.x/support/json-value.ts";
 import { wholeJson } from "./lint-default-correctness-reference.mjs";
 import { withoutHelp } from "./support/lint-help-policy.ts";
 import {
@@ -159,8 +159,8 @@ void test("complete stored CSS, listbox and runtime-prop packets keep every non-
     } else if (value && typeof value === "object") Object.values(value).forEach(visit);
   };
   for (const path of [
-    "crates/vize_patina/tests/fixtures/issue-7976-compound/cases.json",
-    "crates/vize_patina/tests/fixtures/issue-7976-universal/cases.json",
+    "linter/linter/tests/fixtures/issue-7976-compound/cases.json",
+    "linter/linter/tests/fixtures/issue-7976-universal/cases.json",
     "tests/_fixtures/differential/linter/a11y-listbox-focus-10925/cases.json",
     "tests/_fixtures/differential/lint/runtime-prop-defaults-8564/scoped-route-contract.json",
     "tests/_fixtures/differential/lint/runtime-prop-defaults-8564/default-route-controls.json",

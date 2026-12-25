@@ -45,9 +45,7 @@ use crate::rule::{Rule, RuleCategory, RuleMeta};
 use oxc_ast::ast::{Expression, ObjectProperty, ObjectPropertyKind, PropertyKey};
 use oxc_span::GetSpan;
 use regex::Regex;
-use vize_relief::{
-    DirectiveNode, ElementNode, ExpressionNode, SimpleExpressionNode, SourceLocation,
-};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, SimpleExpressionNode, SourceLocation};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-v-html",

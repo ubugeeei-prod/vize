@@ -80,7 +80,7 @@ impl GenericParameters {
     /// The plan of `<script setup generic="...">`, anchored at its value.
     pub fn from_setup(
         source: &str,
-        descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+        descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
     ) -> Option<Self> {
         let raw = descriptor.script_setup.as_ref()?.attrs.get("generic")?;
         if raw.trim().is_empty() {
@@ -441,7 +441,7 @@ pub(crate) fn attribute_value(source: &str, tag: Range<usize>, name: &str) -> Op
 /// setup TypeScript outside the block body, mapped onto the setup signature.
 pub fn authored_generic_range(
     source: &str,
-    descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
 ) -> Option<Range<usize>> {
     let block = descriptor.script_setup.as_ref()?;
     attribute_value(source, block.loc.tag_start..block.loc.start, "generic")

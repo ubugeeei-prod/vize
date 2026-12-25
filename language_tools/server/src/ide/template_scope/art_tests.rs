@@ -13,7 +13,7 @@ fn art_scopes_select_nearest_loop_and_slot_in_the_requested_variant() {
             } else {
                 ""
             };
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<script setup>const item = 'outer'; const slotValue = 'outer'; const rows = [];</script>\n{ordinary}<art title=\"Scope\" component=\"./Child.vue\">\n<variant name=\"First\" default>\n<div v-for=\"(item, firstOnly) in rows\">{{{{ item }}}}<Child v-slot=\"{{ slotValue }}\">{{{{ slotValue }}}}</Child></div>\n</variant>\n<variant name=\"Second\">\n<section v-for=\"(item, secondOnly) in rows\">🧭{{{{ item }}}}<span v-for=\"item in rows\">{{{{ item }}}}</span><Child v-slot=\"{{ slotValue }}\">{{{{ slotValue }}}}</Child></section>\n</variant>\n</art>\n"
             ).replace('\n', newline);
             let state = ServerState::new();
@@ -22,7 +22,7 @@ fn art_scopes_select_nearest_loop_and_slot_in_the_requested_variant() {
             } else {
                 "Scope.art.vue"
             };
-            let uri = Url::parse(&vize_l0::cstr!("file:///tmp/{filename}")).unwrap();
+            let uri = Url::parse(&vize_shared_lib::cstr!("file:///tmp/{filename}")).unwrap();
             state
                 .documents
                 .open(uri.clone(), source.clone(), 1, "vue".into());
@@ -74,7 +74,7 @@ fn art_scopes_select_nearest_loop_and_slot_in_the_requested_variant() {
                     .filter(|(_, _, kind)| {
                         matches!(
                             kind,
-                            vize_croquis::ScopeKind::VFor | vize_croquis::ScopeKind::VSlot
+                            vize_semantic::ScopeKind::VFor | vize_semantic::ScopeKind::VSlot
                         )
                     })
                     .map(|(name, _, _)| name)
@@ -96,7 +96,7 @@ fn art_scopes_select_nearest_loop_and_slot_in_the_requested_variant() {
                 .filter(|(_, _, kind)| {
                     matches!(
                         kind,
-                        vize_croquis::ScopeKind::VFor | vize_croquis::ScopeKind::VSlot
+                        vize_semantic::ScopeKind::VFor | vize_semantic::ScopeKind::VSlot
                     )
                 })
                 .map(|(name, _, _)| name)

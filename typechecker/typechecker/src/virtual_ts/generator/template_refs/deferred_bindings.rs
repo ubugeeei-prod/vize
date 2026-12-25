@@ -37,9 +37,9 @@ use oxc_parser::ParserReturn;
 use oxc_span::SourceType;
 use std::ops::Range;
 
-use vize_croquis::script_parser::{ScriptParses, with_shared_parse};
-use vize_croquis::{BindingType, Croquis};
-use vize_l0::{FxHashMap, FxHashSet, String, append};
+use vize_semantic::script_parser::{ScriptParses, with_shared_parse};
+use vize_semantic::{BindingType, Croquis};
+use vize_shared_lib::{FxHashMap, FxHashSet, String, append};
 
 use crate::virtual_ts::{VizeSemanticLink, VizeSemanticLinkKind};
 

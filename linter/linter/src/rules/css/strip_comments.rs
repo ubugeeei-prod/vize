@@ -1,4 +1,4 @@
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// Strip vize disable comments from CSS source for compilation
 pub fn strip_vize_comments(source: &str) -> String {

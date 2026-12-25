@@ -177,8 +177,8 @@ const { name, id } = inject('user') as { name: string; id: number }
 
 #[test]
 fn test_vif_guard_in_template() {
-    use vize_armature::parse;
     use vize_carton::Allocator;
+    use vize_parser::parse;
 
     let allocator = Allocator::new();
     let template = r#"<div>

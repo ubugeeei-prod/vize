@@ -323,7 +323,7 @@ fn repository_config_fixtures_decline_or_match_node() {
     }
     if static_runtime() {
         for fixture in [
-            "crates/vize/tests/fixtures/config-init/vite.config.mjs",
+            "cli/vize/tests/fixtures/config-init/vite.config.mjs",
             "tests/_fixtures/_projects/options-api/vite.config.mjs",
         ] {
             assert!(

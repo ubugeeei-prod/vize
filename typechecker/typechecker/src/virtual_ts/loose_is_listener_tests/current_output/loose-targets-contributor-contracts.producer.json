@@ -8,12 +8,12 @@
     "test": "virtual_ts::loose_is_listener_tests::loose_is_listener_projection_keeps_all_untyped_targets"
   },
   "before": {
-    "path": "crates/vize_canon/src/virtual_ts/loose_is_listener_tests/current_output/loose-targets-lazy-return.ts.txt",
+    "path": "typechecker/typechecker/src/virtual_ts/loose_is_listener_tests/current_output/loose-targets-lazy-return.ts.txt",
     "bytes": 73776,
     "sha256": "8c76e7e212caa042b1614b9d4c781fe58f09e8a2861d5e328bc43ec5dc954f24"
   },
   "after": {
-    "path": "crates/vize_canon/src/virtual_ts/loose_is_listener_tests/current_output/loose-targets-contributor-contracts.ts.txt",
+    "path": "typechecker/typechecker/src/virtual_ts/loose_is_listener_tests/current_output/loose-targets-contributor-contracts.ts.txt",
     "bytes": 73835,
     "sha256": "2116ebb243e77b69658c1a1d2ea8d2c0a7b8247184fcb644756bce86a7ea13e9"
   },
@@ -31,7 +31,7 @@
       "test": "virtual_ts::loose_is_listener_tests::loose_is_listener_projection_keeps_all_untyped_targets"
     },
     "after": {
-      "path": "crates/vize_canon/src/virtual_ts/loose_is_listener_tests/current_output/loose-targets-contributor-contracts.ts.txt",
+      "path": "typechecker/typechecker/src/virtual_ts/loose_is_listener_tests/current_output/loose-targets-contributor-contracts.ts.txt",
       "bytes": 73934,
       "sha256": "a8e7bcb119ec7673ab859de2239783e9eb2b6c200e6a2603be7d2cf030d5a19d"
     }

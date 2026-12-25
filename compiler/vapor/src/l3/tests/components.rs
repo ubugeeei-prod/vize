@@ -3,7 +3,7 @@ use crate::l3::{
     LegacyReason, VaporL3BridgeStatus, admit, lower_source_for_vapor, retained::Retained,
 };
 use vize_carton::Allocator;
-use vize_l3::operand::OperandRole;
+use vize_ir_l3::operand::OperandRole;
 
 /// `<component :is>` is created dynamically with its props and slots, byte
 /// for byte as the retained lane creates it at the template root.

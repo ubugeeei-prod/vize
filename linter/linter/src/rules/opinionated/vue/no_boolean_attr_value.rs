@@ -32,8 +32,8 @@ use crate::markup::{
 };
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::rules::html::helpers::BOOLEAN_ATTRIBUTES;
-use vize_l0::is_platform_tag;
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
+use vize_shared_lib::is_platform_tag;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-boolean-attr-value",

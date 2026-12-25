@@ -9,10 +9,11 @@ mod read;
 #[cfg(feature = "glyph")]
 pub(super) use formatting::FormatterSnapshot;
 
-use std::path::Path;
-use std::sync::atomic::Ordering;
+use std::{path::Path, sync::atomic::Ordering};
 
-use vize_l0::config::{GlobalTypesConfig, LinterConfig, TypeCheckerConfig};
+use vize_shared_lib::config::{GlobalTypesConfig, LinterConfig, TypeCheckerConfig};
+#[cfg(feature = "native")]
+use vize_typechecker::ConfigurationObservations;
 
 use super::ServerState;
 use super::features::LspConfigSection;
@@ -64,12 +65,12 @@ impl ServerState {
 
     /// Build the shared virtual TypeScript options from workspace config.
     #[cfg(feature = "native")]
-    pub(crate) fn virtual_ts_options(&self) -> vize_canon::virtual_ts::VirtualTsOptions {
-        let mut options = vize_canon::virtual_ts::VirtualTsOptions::default();
+    pub(crate) fn virtual_ts_options(&self) -> vize_typechecker::virtual_ts::VirtualTsOptions {
+        let mut options = vize_typechecker::virtual_ts::VirtualTsOptions::default();
         options
             .template_globals
             .extend(self.global_types.read().iter().map(|(name, declaration)| {
-                vize_canon::virtual_ts::TemplateGlobal {
+                vize_typechecker::virtual_ts::TemplateGlobal {
                     name: name.clone(),
                     type_annotation: declaration.type_annotation.clone(),
                     default_value: declaration.template_default_value(),
@@ -86,23 +87,23 @@ impl ServerState {
 
     /// Get a clone of the current per-rule lint options.
     #[inline]
-    pub fn get_linter_rule_options(&self) -> vize_l0::config::ConfigLintRuleOptions {
+    pub fn get_linter_rule_options(&self) -> vize_shared_lib::config::ConfigLintRuleOptions {
         self.linter_rule_options.read().clone()
     }
 
     /// Get the configured Vue dialect override, if any.
     #[inline]
-    pub fn get_dialect_config(&self) -> Option<vize_l0::dialect::VueDialect> {
+    pub fn get_dialect_config(&self) -> Option<vize_shared_lib::dialect::VueDialect> {
         *self.dialect_config.read()
     }
 
     /// Set the Vue dialect override (`None` re-enables structural detection).
     #[inline]
-    pub fn set_dialect_config(&self, dialect: Option<vize_l0::dialect::VueDialect>) {
+    pub fn set_dialect_config(&self, dialect: Option<vize_shared_lib::dialect::VueDialect>) {
         self.update_names_configuration(|| self.set_dialect_config_locked(dialect));
     }
 
-    fn set_dialect_config_locked(&self, dialect: Option<vize_l0::dialect::VueDialect>) {
+    fn set_dialect_config_locked(&self, dialect: Option<vize_shared_lib::dialect::VueDialect>) {
         *self.dialect_config.write() = dialect;
     }
 
@@ -161,7 +162,7 @@ impl ServerState {
         tracing::info!("Loaded global types config from {}", source);
     }
 
-    fn apply_config_features(&self, features: vize_l0::config::ConfigFeatureFlags) {
+    fn apply_config_features(&self, features: vize_shared_lib::config::ConfigFeatureFlags) {
         #[cfg(feature = "native")]
         let _change = self.corsa_environment_change();
         self.apply_linter_features(features);
@@ -197,8 +198,8 @@ impl ServerState {
     /// [`LspConfigSection`] rather than being applied afterwards so the
     /// `editor` bundle switch still loses to an explicit per-feature toggle.
     fn lsp_config_section_from_file(
-        config: vize_l0::config::LanguageServerConfig,
-        unstable: vize_l0::config::LanguageServerUnstableFlags,
+        config: vize_shared_lib::config::LanguageServerConfig,
+        unstable: vize_shared_lib::config::LanguageServerUnstableFlags,
     ) -> LspConfigSection {
         LspConfigSection::from(config).with_signature_help(unstable.signature_help)
     }
@@ -242,9 +243,9 @@ impl ServerState {
 
     fn apply_names_configuration(
         &self,
-        features: vize_l0::config::ConfigFeatureFlags,
+        features: vize_shared_lib::config::ConfigFeatureFlags,
         lsp: LspConfigSection,
-        dialect: Option<vize_l0::dialect::VueDialect>,
+        dialect: Option<vize_shared_lib::dialect::VueDialect>,
         source: &str,
     ) {
         let features = self.update_names_configuration(|| {
@@ -304,7 +305,7 @@ impl ServerState {
         dir: &Path,
         loaded: LoadedLspConfig,
         refresh_tsconfig: bool,
-        #[cfg(feature = "native")] observed: Option<(vize_canon::ConfigurationObservations, bool)>,
+        #[cfg(feature = "native")] observed: Option<(ConfigurationObservations, bool)>,
     ) -> bool {
         #[cfg(feature = "native")]
         let authored = loaded.clone();
@@ -489,7 +490,7 @@ impl ServerState {
 
     fn apply_project_formatting_default(&self, _source: Option<&Path>) {
         self.apply_lsp_config(
-            LspConfigSection::from(vize_l0::config::LanguageServerConfig {
+            LspConfigSection::from(vize_shared_lib::config::LanguageServerConfig {
                 formatting: Some(true),
                 ..Default::default()
             }),

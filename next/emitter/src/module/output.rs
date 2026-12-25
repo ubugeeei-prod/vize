@@ -1,4 +1,4 @@
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// Structural module sections before they are flattened into emitted code.
 ///
@@ -45,7 +45,7 @@ impl OutputModule {
 
 #[cfg(test)]
 mod tests {
-    use vize_l0::ToCompactString;
+    use vize_shared_lib::ToCompactString;
 
     use super::OutputModule;
 

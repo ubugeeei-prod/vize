@@ -11,8 +11,8 @@
 use crate::support;
 
 use support::with_transformed;
-use vize_l0::Allocator;
-use vize_l4::targets::dom::artifact::emit_dom;
+use vize_compiler_emitter::targets::dom::artifact::emit_dom;
+use vize_shared_lib::Allocator;
 
 fn assembled(source: &str) -> String {
     with_transformed(source, |lowered, _folio, facts, _budget| {
@@ -25,12 +25,12 @@ fn assembled(source: &str) -> String {
 
 fn assembled_pug(source: &str) -> (String, String) {
     let allocator = Allocator::new();
-    let (tree, errors) = vize_l1::markup::pug::parse_pug(&allocator, source);
-    let mut pug = vize_l1_to_l2::lower::pug::lower_pug(&allocator, &tree, &errors);
+    let (tree, errors) = vize_ir_l1::markup::pug::parse_pug(&allocator, source);
+    let mut pug = vize_ir_l1_to_l2::lower::pug::lower_pug(&allocator, &tree, &errors);
     assert!(!pug.template.has_errors(), "{source:?}: pug surface errors");
     assert!(pug.lowered.diagnostics.is_empty(), "{source:?}: L2 errors");
-    let mut budget = vize_l0::pass::BudgetObserver::new();
-    let facts = vize_l1_to_l2::pass::run_transform(&mut pug.lowered, &mut budget);
+    let mut budget = vize_shared_lib::pass::BudgetObserver::new();
+    let facts = vize_ir_l1_to_l2::pass::run_transform(&mut pug.lowered, &mut budget);
     let emitted = emit_dom(&pug.lowered, &facts)
         .unwrap_or_else(|error| panic!("emit refused {source:?}: {error:?}"))
         .assembled()
@@ -44,10 +44,10 @@ fn pin(visual: &str) -> String {
 
 fn shipped(source: &str) -> String {
     let allocator = Allocator::new();
-    let (_, errors, old) = vize_atelier_dom::compile_template_legacy_with_options(
+    let (_, errors, old) = vize_compiler_vdom::compile_template_legacy_with_options(
         &allocator,
         source,
-        vize_atelier_dom::DomCompilerOptions::default(),
+        vize_compiler_vdom::DomCompilerOptions::default(),
     );
     let blocking: Vec<_> = errors
         .iter()

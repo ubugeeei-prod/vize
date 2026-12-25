@@ -5,14 +5,14 @@ use super::support::Module;
 use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, Span};
-use vize_l1::embed::regions::ModuleRegions;
-use vize_l1_to_l2::framework::vue::jsx::{ModuleOptions, VIZE, lower_module_def};
-use vize_l2::{
+use vize_compiler_emitter::targets::ts::{project_jsx_module, project_module};
+use vize_ir_l1::embed::regions::ModuleRegions;
+use vize_ir_l1_to_l2::framework::vue::jsx::{ModuleOptions, VIZE, lower_module_def};
+use vize_ir_l2::{
     component::Exec,
     module::{ModuleDef, ModuleError, ModulePart},
 };
-use vize_l4::targets::ts::{project_jsx_module, project_module};
+use vize_shared_lib::{Allocator, Span};
 
 pub(super) fn compare(arena: &Allocator, source: &str, old: &Module<'_>) {
     let parsed = Parser::new(arena.as_oxc(), source, old.program.source_type).parse_observed();
@@ -134,10 +134,12 @@ fn keeps_prologue_issues_and_stops_a_visitor_on_its_first_refusal() {
     .unwrap();
     assert!(matches!(
         lowered.issues.as_slice(),
-        [vize_l1_to_l2::framework::vue::jsx::PrologueIssue::Unknown {
-            directive: "use vue:unknown",
-            ..
-        }]
+        [
+            vize_ir_l1_to_l2::framework::vue::jsx::PrologueIssue::Unknown {
+                directive: "use vue:unknown",
+                ..
+            }
+        ]
     ));
     let mut count = 0;
     let out = lowered.module.visit(|_| {

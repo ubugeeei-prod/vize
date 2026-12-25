@@ -12,7 +12,7 @@
 //! alongside the plain one because the original report arrived through a
 //! symlinked `node_modules`.
 
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use crate::support::corsa_requirement;
 

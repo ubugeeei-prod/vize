@@ -2,7 +2,7 @@ use super::{
     VirtualTsCheckOptions, VirtualTsGenerationOptions, VirtualTsOptions,
     generate_virtual_ts_with_offsets_and_checks,
 };
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 #[test]
 fn listener_key_helper_is_declared_only_for_checked_event_names() {
@@ -14,7 +14,7 @@ fn listener_key_helper_is_declared_only_for_checked_event_names() {
     ] {
         let script = "import Child from './Child.vue'; const name = 'click';";
         let allocator = vize_carton::Allocator::new();
-        let (root, errors) = vize_armature::parse(&allocator, template);
+        let (root, errors) = vize_parser::parse(&allocator, template);
         assert!(errors.is_empty());
         let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
         analyzer.analyze_script_setup(script);
@@ -51,7 +51,7 @@ fn listener_key_helper_is_declared_only_for_checked_event_names() {
 
 fn generate_unchecked_emit_handler(script: &str, template: &str) -> vize_carton::String {
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);

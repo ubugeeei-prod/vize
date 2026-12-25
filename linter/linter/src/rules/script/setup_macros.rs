@@ -8,7 +8,7 @@
 //! another expression and a cast (`defineModel() as Ref`) are ordinary calls.
 
 use oxc_ast::ast::{Argument, BindingPattern, CallExpression, Expression, Program, Statement};
-use vize_l0::{CompactString, ToCompactString};
+use vize_shared_lib::{CompactString, ToCompactString};
 
 /// One top-level macro call.
 pub(crate) struct SetupMacro<'b, 'a> {

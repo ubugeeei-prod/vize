@@ -1,6 +1,6 @@
 //! Block and cursor-position resolution for SFC and art (`*.art.vue`) files.
 
-use vize_atelier_sfc::SfcDescriptor;
+use vize_compiler_sfc::SfcDescriptor;
 
 use super::VirtualLanguage;
 use super::inline_art::{find_tag_end, inline_art_variants};
@@ -68,7 +68,7 @@ pub(crate) fn find_block_at_completion_offset(
 }
 
 fn is_script_position(
-    script: &vize_atelier_sfc::SfcScriptBlock,
+    script: &vize_compiler_sfc::SfcScriptBlock,
     offset: usize,
     completion: bool,
 ) -> bool {
@@ -82,7 +82,7 @@ fn is_script_position(
 fn is_script_setup_position(descriptor: &SfcDescriptor, offset: usize, completion: bool) -> bool {
     descriptor.script_setup.as_ref().is_some_and(|setup| {
         is_script_position(setup, offset, completion)
-            || vize_canon::virtual_ts::authored_generic_range(&descriptor.source, descriptor)
+            || vize_typechecker::virtual_ts::authored_generic_range(&descriptor.source, descriptor)
                 .is_some_and(|value| {
                     value.start <= offset
                         && (offset < value.end || (completion && offset == value.end))
@@ -143,12 +143,15 @@ fn find_block_at_position(
     None
 }
 
-fn inline_art_variant_count(_source: &str, custom: &vize_atelier_sfc::SfcCustomBlock<'_>) -> usize {
+fn inline_art_variant_count(
+    _source: &str,
+    custom: &vize_compiler_sfc::SfcCustomBlock<'_>,
+) -> usize {
     inline_art_variants(custom.content.as_ref(), custom.loc.start).len()
 }
 
 fn find_inline_art_block_at_offset(
-    custom: &vize_atelier_sfc::SfcCustomBlock<'_>,
+    custom: &vize_compiler_sfc::SfcCustomBlock<'_>,
     offset: usize,
     variant_base: usize,
 ) -> Option<BlockType> {
@@ -198,7 +201,7 @@ fn find_inline_art_block_at_offset(
 
 /// Find which block contains the given offset in an art file (*.art.vue).
 ///
-/// Uses `vize_musea::parse_art()` to determine cursor position within art variant templates.
+/// Uses `vize_gallery::parse_art()` to determine cursor position within art variant templates.
 pub fn find_art_block_at_offset(source: &str, offset: usize) -> Option<BlockType> {
     find_art_block_at_position(source, offset, false)
 }
@@ -236,9 +239,9 @@ fn find_art_block_at_position(source: &str, offset: usize, completion: bool) -> 
     }
 
     // Parse as art file to determine variant position
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let Ok(art_desc) =
-        vize_musea::parse_art(&allocator, source, vize_musea::ArtParseOptions::default())
+        vize_gallery::parse_art(&allocator, source, vize_gallery::ArtParseOptions::default())
     else {
         return None;
     };

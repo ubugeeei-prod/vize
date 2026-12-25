@@ -2,7 +2,7 @@
 
 use std::{fs, path::Path, path::PathBuf};
 
-use vize_l0::{FxHashMap, cstr};
+use vize_shared_lib::{FxHashMap, cstr};
 
 use super::VirtualProject;
 
@@ -345,7 +345,7 @@ fn invalid_reached_sources_do_not_abort_valid_sibling_registration() {
     let incomplete = "<script setup lang=\"ts\">const value = 1;";
     write(&malformed, incomplete);
     fs::write(&unreadable, [0xff, 0xfe]).unwrap();
-    assert!(vize_atelier_sfc::parse_sfc(incomplete, Default::default()).is_err());
+    assert!(vize_compiler_sfc::parse_sfc(incomplete, Default::default()).is_err());
     assert!(fs::read_to_string(&unreadable).is_err());
     let shared = reached_project(&root, &host, &Default::default());
     let stable = individually_registered(&root, &host, &[&valid], &Default::default());
@@ -429,7 +429,7 @@ fn warmed_reachable_type_facts_do_not_expand_the_512_module_root_limit() {
     // The first two roots together warm every dependency before Wide is
     // reached. That shared store must not turn all 514 modules (root + 513
     // dependencies) into admitted facts in Wide's independent type world.
-    let world = vize_atelier_sfc::script::ScriptCompileContext::new(&wide_script)
+    let world = vize_compiler_sfc::script::ScriptCompileContext::new(&wide_script)
         .resolve_type_world(wide.to_str().unwrap(), None);
     assert_eq!(world.modules.len(), 514);
     assert_eq!(
@@ -460,8 +460,8 @@ fn warmed_reachable_type_facts_do_not_expand_the_512_module_root_limit() {
     assert_whole_project(&shared, &stable);
 }
 
-fn admission_script(start: usize, end: usize, prop: &str) -> vize_l0::String {
-    let mut script = vize_l0::String::default();
+fn admission_script(start: usize, end: usize, prop: &str) -> vize_shared_lib::String {
+    let mut script = vize_shared_lib::String::default();
     for index in start..end {
         script.push_str(&cstr!(
             "import type {{ Shared{index} }} from './api{index}';\n"

@@ -1,5 +1,5 @@
 use vize_carton::config::VueVersion;
-use vize_croquis::{Croquis, ScopeKind};
+use vize_semantic::{Croquis, ScopeKind};
 
 use crate::virtual_ts::{
     import_meta::emit_import_meta_augmentation,

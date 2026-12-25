@@ -133,48 +133,48 @@ pub struct ConversionCrate {
 /// L0: the source, arena, compact-storage, and span foundation.
 pub const L0: LayerCrate = LayerCrate {
     id: "l0",
-    crate_alias: "vize_l0",
-    package: "vize_l0",
+    crate_alias: "vize_shared_lib",
+    package: "vize_shared_lib",
     role: "source model and compiler storage foundation",
 };
 
 /// L1: the lossless Vue-template surface tree.
 pub const L1: LayerCrate = LayerCrate {
     id: "l1",
-    crate_alias: "vize_l1",
-    package: "vize_l1",
+    crate_alias: "vize_ir_l1",
+    package: "vize_ir_l1",
     role: "lossless Vue-template surface tree",
 };
 
 /// L2: the semantic IR.
 pub const L2: LayerCrate = LayerCrate {
     id: "l2",
-    crate_alias: "vize_l2",
-    package: "vize_l2",
+    crate_alias: "vize_ir_l2",
+    package: "vize_ir_l2",
     role: "semantic UI IR",
 };
 
 /// L3: reactivity and backend scheduling IR.
 pub const L3: LayerCrate = LayerCrate {
     id: "l3",
-    crate_alias: "vize_l3",
-    package: "vize_l3",
+    crate_alias: "vize_ir_l3",
+    package: "vize_ir_l3",
     role: "reactivity and backend scheduling IR",
 };
 
 /// L4: output emission and source-map writing.
 pub const L4: LayerCrate = LayerCrate {
     id: "l4",
-    crate_alias: "vize_l4",
-    package: "vize_l4",
+    crate_alias: "vize_compiler_emitter",
+    package: "vize_compiler_emitter",
     role: "output emission and source-map writing",
 };
 
 /// L1→L2: Vue lowering from the lossless surface tree into the semantic IR.
 pub const L1_TO_L2: ConversionCrate = ConversionCrate {
     id: "l1_to_l2",
-    crate_alias: "vize_l1_to_l2",
-    package: "vize_l1_to_l2",
+    crate_alias: "vize_ir_l1_to_l2",
+    package: "vize_ir_l1_to_l2",
     from: L1.id,
     to: L2.id,
     role: "Vue surface-to-semantic lowering",
@@ -183,8 +183,8 @@ pub const L1_TO_L2: ConversionCrate = ConversionCrate {
 /// L2→L3: lowering from semantic UI IR into backend scheduling IR.
 pub const L2_TO_L3: ConversionCrate = ConversionCrate {
     id: "l2_to_l3",
-    crate_alias: "vize_l2_to_l3",
-    package: "vize_l2_to_l3",
+    crate_alias: "vize_ir_l2_to_l3",
+    package: "vize_ir_l2_to_l3",
     from: L2.id,
     to: L3.id,
     role: "semantic-to-backend scheduling lowering",
@@ -249,21 +249,21 @@ mod tests {
 
     #[test]
     fn stage_aliases_are_the_preferred_implementation_names() {
-        assert_eq!(L0.crate_alias, "vize_l0");
-        assert_eq!(L1.crate_alias, "vize_l1");
-        assert_eq!(L2.crate_alias, "vize_l2");
-        assert_eq!(L3.crate_alias, "vize_l3");
-        assert_eq!(L1_TO_L2.crate_alias, "vize_l1_to_l2");
+        assert_eq!(L0.crate_alias, "vize_shared_lib");
+        assert_eq!(L1.crate_alias, "vize_ir_l1");
+        assert_eq!(L2.crate_alias, "vize_ir_l2");
+        assert_eq!(L3.crate_alias, "vize_ir_l3");
+        assert_eq!(L1_TO_L2.crate_alias, "vize_ir_l1_to_l2");
         assert_eq!(L1_TO_L2.id, "l1_to_l2");
     }
 
     #[test]
     fn package_ids_match_the_current_workspace_spelling() {
-        assert_eq!(L0.package, "vize_l0");
-        assert_eq!(L1.package, "vize_l1");
-        assert_eq!(L2.package, "vize_l2");
-        assert_eq!(L3.package, "vize_l3");
-        assert_eq!(L1_TO_L2.package, "vize_l1_to_l2");
+        assert_eq!(L0.package, "vize_shared_lib");
+        assert_eq!(L1.package, "vize_ir_l1");
+        assert_eq!(L2.package, "vize_ir_l2");
+        assert_eq!(L3.package, "vize_ir_l3");
+        assert_eq!(L1_TO_L2.package, "vize_ir_l1_to_l2");
     }
 
     #[test]
@@ -295,7 +295,7 @@ mod tests {
                 Some(conversion.to),
             );
             assert_eq!(
-                conversion.package.strip_prefix("vize_"),
+                conversion.package.strip_prefix("vize_ir_"),
                 Some(conversion.id)
             );
             assert_eq!(conversion.crate_alias, conversion.package);

@@ -11,8 +11,8 @@ mod props;
 pub(super) use props::{compact_props_object, push_attr_pair, push_empty_attr_pair, unique_attrs};
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::{String, ensure_sufficient_stack};
-use vize_l2::op::{ElementOp, Op};
+use vize_ir_l2::op::{ElementOp, Op};
+use vize_shared_lib::{String, ensure_sufficient_stack};
 
 use super::buf::Buf;
 use super::{EmitCx, EmitError, UnsupportedReason as Reason};

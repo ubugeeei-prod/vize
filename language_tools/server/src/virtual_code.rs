@@ -55,7 +55,7 @@ pub use style_code::{StyleCodeGenerator, StyleMetadata};
 pub use template_code::{ExpressionKind, TemplateExpression, extract_expressions};
 /// Every virtual document maps back to its SFC through the one projection
 /// mapping model (P4-5a).
-pub use vize_canon::virtual_ts::{
+pub use vize_typechecker::virtual_ts::{
     ProjectionFeatures, ProjectionMapping, ProjectionMeta, ProjectionRow, ProjectionSpanKind,
     VizeMapping,
 };
@@ -144,7 +144,7 @@ impl VirtualDocument {
         source_map: ProjectionMapping,
     ) -> Self {
         let content =
-            vize_canon::virtual_ts::virtual_ts_document(content.into(), source_map.spans())
+            vize_typechecker::virtual_ts::virtual_ts_document(content.into(), source_map.spans())
                 .into_string();
         Self {
             uri,
@@ -256,8 +256,8 @@ impl SourceRange {
     }
 }
 
-impl From<vize_relief::SourceLocation> for SourceRange {
-    fn from(loc: vize_relief::SourceLocation) -> Self {
+impl From<vize_ast::SourceLocation> for SourceRange {
+    fn from(loc: vize_ast::SourceLocation) -> Self {
         Self {
             start: loc.span.start,
             end: loc.span.end,
@@ -265,8 +265,8 @@ impl From<vize_relief::SourceLocation> for SourceRange {
     }
 }
 
-impl From<&vize_relief::SourceLocation> for SourceRange {
-    fn from(loc: &vize_relief::SourceLocation) -> Self {
+impl From<&vize_ast::SourceLocation> for SourceRange {
+    fn from(loc: &vize_ast::SourceLocation) -> Self {
         Self {
             start: loc.span.start,
             end: loc.span.end,

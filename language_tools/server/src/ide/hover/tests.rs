@@ -3,7 +3,7 @@ use std::fs;
 use super::{HoverBuilder, HoverService};
 use crate::{ide::IdeContext, server::ServerState};
 use tower_lsp::lsp_types::{HoverContents, Url};
-use vize_relief::BindingType;
+use vize_ast::BindingType;
 
 #[test]
 fn test_get_word_at_offset() {
@@ -139,8 +139,10 @@ fn test_hover_builder() {
 #[cfg(feature = "native")]
 #[test]
 fn test_corsa_hover_is_decorated_for_editor_clients() {
-    let hover = HoverService::convert_lsp_hover(vize_canon::LspHover {
-        contents: vize_canon::LspHoverContents::String("(property) count: number".to_string()),
+    let hover = HoverService::convert_lsp_hover(vize_typechecker::LspHover {
+        contents: vize_typechecker::LspHoverContents::String(
+            "(property) count: number".to_string(),
+        ),
         range: None,
     });
     let value = hover_markdown(hover);

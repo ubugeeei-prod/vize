@@ -204,7 +204,7 @@ export function assertP2_17P2_20ExitBlockers(
     "P2 exit gate",
   );
   const exitRecord = fs.readFileSync(
-    new URL("../../../docs/davinci/plan/phase-2-records/p2-20.md", import.meta.url),
+    new URL("../../../docs/next/plan/phase-2-records/p2-20.md", import.meta.url),
     "utf8",
   );
 
@@ -265,7 +265,7 @@ export function assertP2_17P2_20ExitBlockers(
 
 function assertP2_17MechanicalWitnesses(): void {
   const signoffRecord = fs.readFileSync(
-    new URL("../../../docs/davinci/plan/phase-2-records/p2-17.md", import.meta.url),
+    new URL("../../../docs/next/plan/phase-2-records/p2-17.md", import.meta.url),
     "utf8",
   );
   assert.match(signoffRecord, /No redundant encodings/);
@@ -276,7 +276,7 @@ function assertP2_17MechanicalWitnesses(): void {
   assert.match(signoffRecord, /Provenance survives failure/);
 
   const spanWitness = fs.readFileSync(
-    new URL("../../../davinci/vize_l1_to_l2/tests/ir_contract_spans.rs", import.meta.url),
+    new URL("../../../next/l1_to_l2/tests/ir_contract_spans.rs", import.meta.url),
     "utf8",
   );
   assert.match(spanWitness, /P2-17 mechanical span gate/);
@@ -284,7 +284,7 @@ function assertP2_17MechanicalWitnesses(): void {
   assert.match(spanWitness, /assert_folio_spans_resolve/);
 
   const schemaWitness = fs.readFileSync(
-    new URL("../../../crates/vize_curator/tests/stage_feed.rs", import.meta.url),
+    new URL("../../../inspector/inspector/tests/stage_feed.rs", import.meta.url),
     "utf8",
   );
   assert.match(schemaWitness, /consumers_negotiate_schema_version_before_reading_pages/);
@@ -292,14 +292,14 @@ function assertP2_17MechanicalWitnesses(): void {
   assert.match(schemaWitness, /SchemaGateError::VersionMismatch/);
 
   const profileWitness = fs.readFileSync(
-    new URL("../../../davinci/vize_l0/tests/dump_collector.rs", import.meta.url),
+    new URL("../../../shared/shared_lib/tests/dump_collector.rs", import.meta.url),
     "utf8",
   );
   assert.match(profileWitness, /timing_json_satisfies_the_p0_11_schema/);
   assert.match(profileWitness, /json\["schema_version"\]/);
 
   const inspectorWitness = fs.readFileSync(
-    new URL("../../../crates/vize_curator/tests/stage_feed_payload.rs", import.meta.url),
+    new URL("../../../inspector/inspector/tests/stage_feed_payload.rs", import.meta.url),
     "utf8",
   );
   assert.match(inspectorWitness, /schema_version/);

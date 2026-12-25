@@ -9,7 +9,7 @@ import {
   nativeHistoryDirectory,
   nativeHistoryReceipt,
   validateNativeHistoryBuild,
-} from "../../../../npm/native/scripts/formatter-history-build.mts";
+} from "../../../../ffi/node/scripts/formatter-history-build.mts";
 import {
   asArray,
   asNumber,
@@ -135,7 +135,7 @@ export function prepareNuxtSourceBinding(
     "VIZE_NUXT_NATIVE_CUSTODY",
   ])
     assert.ok(!process.env[key], `ambient ${key} cannot qualify the source binding`);
-  const nativeDir = path.join(root, "npm/native");
+  const nativeDir = path.join(root, "ffi/node");
   const receipt = asRecord(readJson(nativeHistoryReceipt(nativeDir)), "native history receipt");
   validateNativeHistoryBuild(nativeDir, receipt);
   const source = asRecord(receipt.source, "receipt.source");
@@ -156,7 +156,7 @@ export function prepareNuxtSourceBinding(
   ])
     fs.copyFileSync(path.join(nativeHistoryDirectory(nativeDir), name), path.join(directory, name));
   const fixtureDirectory =
-    options.fixtureDirectory ?? "tools/support/compat/nuxt/fixtures/nuxt3-module-build";
+    options.fixtureDirectory ?? ".x/support/compat/nuxt/fixtures/nuxt3-module-build";
   const fixtures = execFileSync("git", ["ls-files", "-z", "--", fixtureDirectory], { cwd: root })
     .toString()
     .split("\0")

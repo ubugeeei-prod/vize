@@ -43,7 +43,7 @@ function fixture() {
     path.join(sourceRoot, BUILD_INFO_SOURCE.path),
     fs.readFileSync(path.join(ROOT, BUILD_INFO_SOURCE.path)),
   );
-  const modules = path.join(root, "driver", "tools", "benchmarks", "scripts", "node_modules");
+  const modules = path.join(root, "driver", ".x", "benchmarks", "scripts", "node_modules");
   fs.mkdirSync(path.join(modules, "@vue"), { recursive: true });
   const selectedVuePackageDir = path.join(modules, "vue");
   const vue = path.join(root, "external", "vue");
@@ -139,10 +139,8 @@ await test("captured original and duplicate filenames reproduce exact source-der
     }));
     assert.equal(buildInfoTopologyFingerprint(links), expected);
   }
-  assert(INFRASTRUCTURE_PATHS.has("tools/benchmarks/scripts/typechecker-native-build-info.mjs"));
-  assert(
-    INFRASTRUCTURE_PATHS.has("tools/benchmarks/scripts/typechecker-native-build-info.test.mjs"),
-  );
+  assert(INFRASTRUCTURE_PATHS.has(".x/benchmarks/scripts/typechecker-native-build-info.mjs"));
+  assert(INFRASTRUCTURE_PATHS.has(".x/benchmarks/scripts/typechecker-native-build-info.test.mjs"));
 });
 
 await test("only a proven owner-dependent value moves, with literal external targets", () => {

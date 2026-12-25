@@ -3,7 +3,7 @@
 use serde::de::{Error, MapAccess, SeqAccess, Visitor};
 use serde::{Deserialize, Deserializer};
 use serde_json::{Map, Number, Value};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 struct UniqueValue(Value);
 

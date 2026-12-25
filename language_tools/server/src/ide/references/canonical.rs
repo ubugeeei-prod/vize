@@ -1,11 +1,11 @@
 use oxc_ast::ast::{BindingPattern, Statement, VariableDeclarationKind};
 use oxc_span::SourceType;
 use tower_lsp::lsp_types::Location;
-use vize_canon::CorsaBridge;
-use vize_croquis::{Drawer, DrawerOptions};
-use vize_l0::{Allocator, FxHashSet};
+use vize_semantic::{Drawer, DrawerOptions};
+use vize_shared_lib::{Allocator, FxHashSet};
+use vize_typechecker::CorsaBridge;
 
-use vize_relief::BindingType;
+use vize_ast::BindingType;
 
 use super::ReferencesService;
 use crate::ide::{IdeContext, corsa_support};
@@ -18,7 +18,7 @@ mod private_tests;
 /// which the structural selector must prove belongs to this cursor's symbol.
 pub(super) fn private_setup_rename_declaration(
     ctx: &IdeContext<'_>,
-) -> Option<(vize_l0::String, (usize, usize))> {
+) -> Option<(vize_shared_lib::String, (usize, usize))> {
     if corsa_support::is_component_attribute_query(ctx)
         || ctx.uri.path().ends_with(".art.vue")
         || ctx.state.legacy_vue2_enabled()
@@ -46,7 +46,7 @@ pub(super) fn private_setup_rename_declaration(
         || setup.src.is_some()
         || setup.attrs.contains_key("generic")
         || template.src.is_some()
-        || !vize_l1::container::lang::is_html_template(template.lang.as_deref())
+        || !vize_ir_l1::container::lang::is_html_template(template.lang.as_deref())
         || ctx.content.get(setup.loc.start..setup.loc.end)? != setup.content.as_ref()
     {
         return None;
@@ -61,7 +61,7 @@ pub(super) fn private_setup_rename_declaration(
         return None;
     }
     let allocator = Allocator::default();
-    let parsed = vize_croquis::script_parser::parse_program_for_analysis(
+    let parsed = vize_semantic::script_parser::parse_program_for_analysis(
         &allocator,
         &setup.content,
         source_type,
@@ -176,7 +176,7 @@ fn setup_local_binding_type(ctx: &IdeContext<'_>) -> Option<BindingType> {
     let script_setup = descriptor.script_setup.as_ref()?;
     // Reuse the original analysis parse for the pattern decision and Croquis.
     let allocator = Allocator::default();
-    let parsed = vize_croquis::script_parser::parse_program_for_analysis(
+    let parsed = vize_semantic::script_parser::parse_program_for_analysis(
         &allocator,
         &script_setup.content,
         SourceType::from_path("script.ts").unwrap_or_default(),
@@ -315,7 +315,7 @@ async fn component_prop_references(
     line: u32,
     character: u32,
     include_declaration: bool,
-) -> (Vec<vize_canon::LspLocation>, bool) {
+) -> (Vec<vize_typechecker::LspLocation>, bool) {
     let mut matches = corsa_support::matching_component_prop_navigation_positions(
         ctx,
         bridge,
@@ -417,7 +417,7 @@ fn collect_style_locations(
     uri: &tower_lsp::lsp_types::Url,
     source: &str,
     offset: usize,
-    seeds: &mut FxHashSet<(tower_lsp::lsp_types::Url, vize_l0::String)>,
+    seeds: &mut FxHashSet<(tower_lsp::lsp_types::Url, vize_shared_lib::String)>,
     locations: &mut Vec<Location>,
 ) {
     let Some(word) = crate::ide::token_at_offset(source, offset, |byte| {
@@ -438,7 +438,7 @@ fn collect_style_locations(
 fn linked_positions(
     ctx: &IdeContext<'_>,
     document: &corsa_support::CanonicalVirtualDocument,
-    locations: &[vize_canon::LspLocation],
+    locations: &[vize_typechecker::LspLocation],
 ) -> FxHashSet<corsa_support::CanonicalSemanticPosition> {
     let index = corsa_support::CanonicalUriIndex::new(ctx.state, document);
     locations

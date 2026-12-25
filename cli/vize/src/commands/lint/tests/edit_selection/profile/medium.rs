@@ -1,5 +1,5 @@
 use super::{fixture, profile};
-use vize_patina::TextEdit;
+use vize_linter::TextEdit;
 
 #[test]
 #[ignore = "paired optimized comparison across inline edit storage spill boundaries"]
@@ -13,7 +13,11 @@ fn paired_fix_batches_medium_source() {
             let edits = (0..count)
                 .map(|index| TextEdit::replace(index * stride, index * stride + 1, "x"))
                 .collect();
-            profile(&vize_l0::cstr!("{label} {count}"), source, fixture(edits));
+            profile(
+                &vize_shared_lib::cstr!("{label} {count}"),
+                source,
+                fixture(edits),
+            );
         }
     }
 }

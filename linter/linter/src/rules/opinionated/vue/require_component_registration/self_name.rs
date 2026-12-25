@@ -10,8 +10,8 @@ use oxc_ast::ast::{
     Expression, ObjectExpression, ObjectPropertyKind, Program, PropertyKey, Statement,
     VariableDeclaration,
 };
-use vize_croquis::Croquis;
-use vize_croquis::macros::MacroKind;
+use vize_semantic::Croquis;
+use vize_semantic::macros::MacroKind;
 
 /// The file name without directories or its last extension
 /// (`"src/tree-item.vue"` -> `"tree-item"`). Vue's template compiler drops

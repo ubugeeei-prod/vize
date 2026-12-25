@@ -25,10 +25,10 @@ use oxc_ast::ast as js;
 use oxc_ast_visit::Visit;
 use oxc_ast_visit::walk::{walk_arrow_function_expression, walk_function};
 use oxc_syntax::scope::ScopeFlags;
-use vize_l0::String;
-use vize_l2::analysis::constant_expression::is_self_bound_constant;
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{Attribute, BindingOp, DynamicName};
+use vize_ir_l2::analysis::constant_expression::is_self_bound_constant;
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{Attribute, BindingOp, DynamicName};
+use vize_shared_lib::String;
 
 use super::super::EmitError;
 use super::super::error::UnsupportedReason as Reason;

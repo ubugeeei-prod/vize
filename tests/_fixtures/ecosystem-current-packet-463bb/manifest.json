@@ -138,21 +138,21 @@
   ],
   "causes": [
     {
-      "originalPath": "crates/vize_canon/src/batch/virtual_project/identity.rs",
+      "originalPath": "typechecker/typechecker/src/batch/virtual_project/identity.rs",
       "frozenPath": "tests/_fixtures/byte-custody/crates/vize_canon/src/batch/virtual_project/identity.rs",
       "bytes": 18310,
       "sha256": "f0766582d115c5eb9178b3074c2553d6ab5d128987190537cd758bbbdfdc5d02",
       "gitBlob": "bdd14b369dfabc56c920b26fcf0f113c2cf5844e"
     },
     {
-      "originalPath": "crates/vize_canon/src/batch/virtual_project/project.rs",
+      "originalPath": "typechecker/typechecker/src/batch/virtual_project/project.rs",
       "frozenPath": "tests/_fixtures/byte-custody/crates/vize_canon/src/batch/virtual_project/project.rs",
       "bytes": 22494,
       "sha256": "f1570c875a8d6ba48109420c2fb8326ddb7ecabda84b853d1d2bb8784077f1c8",
       "gitBlob": "b5058364c903ac8e07421a6f30f5ff7ec7229226"
     },
     {
-      "originalPath": "crates/vize_canon/src/batch/virtual_project/build.rs",
+      "originalPath": "typechecker/typechecker/src/batch/virtual_project/build.rs",
       "frozenPath": "tests/_fixtures/byte-custody/crates/vize_canon/src/batch/virtual_project/build.rs",
       "bytes": 19414,
       "sha256": "2988d17f4cfe364693b5e6590a48f6569d5769956df1e97ee128f4a683421a11",

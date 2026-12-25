@@ -103,7 +103,7 @@ impl TsconfigOwnershipSnapshot {
     /// Selection reads no configuration and does not validate capture freshness.
     pub fn select(&self, source: &Path, kind: TsconfigSourceKind) -> PathBuf {
         self.select_with(
-            || vize_l0::typescript_ownership::source_spellings(source),
+            || vize_shared_lib::typescript_ownership::source_spellings(source),
             kind,
         )
     }

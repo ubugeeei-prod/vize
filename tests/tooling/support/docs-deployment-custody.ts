@@ -4,8 +4,8 @@ import {
   sha256,
   stableJson,
   type Deployment,
-} from "../../../tools/support/compat/github/docs-deployment-api.ts";
-import { artifactIdentity } from "../../../tools/support/compat/github/docs-deployment-policy.ts";
+} from "../../../.x/support/compat/github/docs-deployment-api.ts";
+import { artifactIdentity } from "../../../.x/support/compat/github/docs-deployment-policy.ts";
 import { publisherFixture, run, sourceArtifacts } from "./docs-deployment.ts";
 
 export function custodyFixture(publisherId = 38013719817) {

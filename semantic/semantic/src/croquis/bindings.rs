@@ -25,7 +25,7 @@ pub const COMPILER_MACRO_NAMES: &[&str] = &[
     DEFINE_ART,
     DEFINE_ART_META,
 ];
-use vize_relief::BindingType;
+use vize_ast::BindingType;
 
 /// Binding metadata extracted from script analysis.
 ///

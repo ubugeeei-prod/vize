@@ -8,8 +8,8 @@
 
 use poc_support::Error;
 use poc_support::vue::{Binding, Bindings};
-use vize_l0::{Span, String, append, cstr};
-use vize_l2::expr::{ExprDialect, ExprRef};
+use vize_ir_l2::expr::{ExprDialect, ExprRef};
+use vize_shared_lib::{Span, String, append, cstr};
 
 /// The `coffee` expression capability the levels bind once per file.
 #[derive(Debug, Default)]

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { beforeNativeSmokeReleasePayloads } from "../../../tools/support/compat/github/native-smoke-release-payload-successor.ts";
+import { beforeNativeSmokeReleasePayloads } from "../../../.x/support/compat/github/native-smoke-release-payload-successor.ts";
 import { createHash } from "node:crypto";
 import { packedSmokeTimingSuccessor } from "./native-smoke-timing-successor.ts";
 import { restoreNativeSmokeStaging } from "./native-staging-inverse.ts";

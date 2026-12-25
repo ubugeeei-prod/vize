@@ -5,7 +5,7 @@ use crate::{
     utils::{offset_to_position, position_to_offset},
 };
 use tower_lsp::lsp_types::{GotoDefinitionResponse, Location, Position, Range};
-use vize_atelier_sfc::scss::{ScssProducts, ScssRefusal};
+use vize_compiler_sfc::scss::{ScssProducts, ScssRefusal};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ScssDefinitionError {

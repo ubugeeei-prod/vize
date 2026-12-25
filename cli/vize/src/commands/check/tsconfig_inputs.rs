@@ -11,7 +11,7 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 mod ambient;
 mod chain;
@@ -183,7 +183,7 @@ pub(crate) fn declares_vue_template_ref_global(files: &[PathBuf]) -> bool {
     collect_declaration_reference_graph(files)
         .iter()
         .filter_map(|path| std::fs::read_to_string(path).ok())
-        .any(|source| vize_canon::batch::declares_vue_template_ref_global(&source))
+        .any(|source| vize_typechecker::batch::declares_vue_template_ref_global(&source))
 }
 
 /// Whether the program's `#imports` alias resolves to a module that

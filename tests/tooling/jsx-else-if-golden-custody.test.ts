@@ -33,7 +33,7 @@ test("hydration fixes retain all immutable JSX child-value captures and one exac
     after.toString(),
     "only the else-if branch shape changes; every other source/output/metadata byte stays exact",
   );
-  const rust = read("crates/vize_atelier_jsx/tests/vapor_ssr.rs").toString();
+  const rust = read("compiler/jsx/tests/vapor_ssr.rs").toString();
   assert.ok(
     rust.includes(
       '"client_codegen_matrix_when_ssr_is_off_child_values_6890_else_if_hydration_14274"',

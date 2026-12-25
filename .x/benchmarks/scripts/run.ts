@@ -5,7 +5,7 @@
  *
  * Usage:
  *   1. Generate test files: node generate.mjs [count]
- *   2. Build native bindings: vp run --filter './npm/native' build
+ *   2. Build native bindings: vp run --filter './ffi/node' build
  *   3. Run benchmark: node run.ts
  */
 
@@ -52,7 +52,7 @@ interface TestFile {
 
 // Load Native (NAPI) bindings
 let native: NativeBindings | null = null;
-const nativePath = join(repoRoot, "npm", "native");
+const nativePath = join(repoRoot, "ffi", "node");
 const compilerSfcPath = require.resolve("@vue/compiler-sfc");
 if (existsSync(nativePath)) {
   try {

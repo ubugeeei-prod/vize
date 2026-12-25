@@ -4,7 +4,7 @@ use super::{ProjectFacts, RenderTree, RenderTreeReader, component_usage_targets}
 use crate::{CrossFileAnalyzer, CrossFileDiagnosticKind, CrossFileOptions};
 use std::path::Path;
 use vize_carton::{Allocator, CompactString, String};
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 #[derive(Debug, PartialEq, Eq)]
 struct Edge {
@@ -14,9 +14,9 @@ struct Edge {
     sites: Vec<(u32, u32)>,
 }
 
-fn analysis(script: &str, template: &str) -> vize_croquis::Croquis {
+fn analysis(script: &str, template: &str) -> vize_semantic::Croquis {
     let allocator = Allocator::default();
-    let (root, errors) = vize_armature::Parser::new(&allocator, template).parse();
+    let (root, errors) = vize_parser::Parser::new(&allocator, template).parse();
     assert!(errors.is_empty(), "{template}: {errors:?}");
     let mut drawer = Analyzer::with_options(AnalyzerOptions::full());
     drawer.analyze_script_setup(script);
@@ -90,7 +90,7 @@ fn template_shadowed_async_and_static_sites_do_not_revive_name_fallbacks() {
                     .registry()
                     .get(crate::FileId::new(1))
                     .expect("parent");
-                let usages = vize_croquis::facts::component_usage_list(&entry.analysis);
+                let usages = vize_semantic::facts::component_usage_list(&entry.analysis);
                 assert_eq!(
                     usages.len(),
                     1,
@@ -119,7 +119,7 @@ fn template_shadowed_async_and_static_sites_do_not_revive_name_fallbacks() {
             .registry()
             .get(crate::FileId::new(1))
             .expect("parent");
-        let usages = vize_croquis::facts::component_usage_list(&entry.analysis);
+        let usages = vize_semantic::facts::component_usage_list(&entry.analysis);
         assert_eq!(usages.len(), 1, "the hyphenated site must be captured");
         assert!(super::template_usage_is_shadowed(
             &entry.analysis,
@@ -268,7 +268,7 @@ fn missing_template_site_scope_cannot_create_root_ancestry() {
         let mut parent = analysis(script, "<Lazy/>");
         assert_eq!(parent.component_usages.len(), 1);
         if invalid_scope {
-            parent.component_usages[0].scope_id = vize_croquis::ScopeId::new(u32::MAX);
+            parent.component_usages[0].scope_id = vize_semantic::ScopeId::new(u32::MAX);
         }
         let mut project =
             CrossFileAnalyzer::new(CrossFileOptions::default().with_provide_inject(true));

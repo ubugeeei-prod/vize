@@ -105,8 +105,8 @@ fn test_vue_template_context_with_globals() {
     assert_virtual_ts_snapshot("virtual_ts_vue_template_context_with_globals", ctx.as_str());
 }
 
-fn analyze_options_api_script(script: &str) -> vize_croquis::Croquis {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+fn analyze_options_api_script(script: &str) -> vize_semantic::Croquis {
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full()).with_options_api();
     analyzer.analyze_script_plain(script);
@@ -218,9 +218,9 @@ export default class Counter extends Vue {
 }
 "#;
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, "<div>{{ count }}{{ doubled }}</div>");
-    let mut analyzer = vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full())
-        .with_options_api();
+    let (root, _) = vize_parser::parse(&allocator, "<div>{{ count }}{{ doubled }}</div>");
+    let options = vize_semantic::AnalyzerOptions::full();
+    let mut analyzer = vize_semantic::Analyzer::with_options(options).with_options_api();
     analyzer.analyze_script_plain(script);
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();
@@ -271,7 +271,7 @@ export default class Counter extends Vue {
 
 #[test]
 fn test_script_setup_output_does_not_emit_options_api_bridge() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"import { ref } from 'vue'
 const count = ref(0)
@@ -301,7 +301,7 @@ fn test_script_setup_virtual_ts_byte_identical_with_options_api_default_on() {
     // resolution is default-on, the `_options_api` generator must produce output
     // byte-identical to the plain generator for a `<script setup>` component (the
     // bridge only runs for non-`<script setup>` components).
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"import { ref, computed } from 'vue'
 const count = ref(0)
@@ -338,7 +338,7 @@ fn test_script_setup_with_define_props_type_ref_byte_identical_with_options_api_
     // template-binding filter and produced spurious `$OptionsBinding`
     // declarations on a `<script setup>` SFC, breaking the byte-identical
     // guarantee.
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"interface Props {
   title: string;
@@ -373,7 +373,7 @@ console.log(title.toUpperCase(), count.toFixed(0), tags.join(","));
 }
 
 fn generate_script_setup_virtual_ts(script: &str) -> String {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -396,7 +396,7 @@ fn test_define_props_local_interface_fields_resolved_via_ast() {
     //      comment instead of the real declaration.
     //   2. A field whose type is a generic with a comma (`Map<string, number>`).
     //   3. A nested object type and a trailing line comment containing a `}`.
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"
 // A real interface Props { decoy: never } lives further down.
@@ -415,7 +415,7 @@ defineProps<Props>();
     let template = r#"<div>{{ title }}{{ meta }}{{ lookup }}{{ count }}</div>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -455,7 +455,7 @@ fn test_define_props_local_intersection_alias_emits_keyed_bindings() {
     // back to keyed `satisfies keyof typeof __vize_keyed_template_context` bindings rather than field-by-field
     // extraction. This path previously relied on the definitions map being
     // empty; registering local types from the AST drives it correctly.
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"
 interface Base { id: string }
@@ -467,7 +467,7 @@ defineProps<Props>();
     let template = r#"<div>{{ id }}{{ label }}</div>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -538,7 +538,7 @@ const run = async () => {
 
 #[test]
 fn test_const_auto_import_stubs_skip_imported_names() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"import { currentUser } from './users'
 const count = 1
@@ -566,13 +566,13 @@ const count = 1
 
 #[test]
 fn test_external_template_bindings_do_not_shadow_auto_imported_components() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = "const count = 'oops'\n";
     let template = r#"<auto-card :count="count" />"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -605,11 +605,11 @@ fn test_external_template_bindings_do_not_shadow_auto_imported_components() {
 
 #[test]
 fn test_unknown_pascal_component_props_use_the_ambient_fallback() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
     let script = "const count = 'unknown'\n";
     let template = r#"<AutoCard :count="count" />"#;
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -638,12 +638,12 @@ fn test_unknown_pascal_component_props_use_the_ambient_fallback() {
 
 #[test]
 fn test_template_instance_globals_delegate_to_component_public_instance() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let template = r#"<button :title="$t('hello')">{{ missing }}</button>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_template(&root);
@@ -700,7 +700,7 @@ fn test_template_instance_globals_delegate_to_component_public_instance() {
 
 #[test]
 fn test_template_instance_globals_skip_setup_bindings() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"function functionCall(): any {}
 const $q = functionCall()
@@ -708,7 +708,7 @@ const $q = functionCall()
     let template = r#"<div v-if="$q">None</div>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -734,7 +734,7 @@ const $q = functionCall()
 
 #[test]
 fn test_define_expose_is_part_of_component_instance() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"defineExpose({
   hide: () => {
@@ -765,7 +765,7 @@ fn test_define_expose_is_part_of_component_instance() {
 
 #[test]
 fn test_kebab_case_component_names_are_sanitized_in_type_helpers() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"const value = 'hello'
 function handleUpdate(value: string) {
@@ -775,7 +775,7 @@ function handleUpdate(value: string) {
     let template = r#"<my-widget :label="value" @update:model-value="handleUpdate" />"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -798,7 +798,7 @@ function handleUpdate(value: string) {
 }
 #[test]
 fn test_check_props_option_disables_component_prop_checks() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"import Child from './Child.vue'
 const wrong = 'not a number'
@@ -806,7 +806,7 @@ const wrong = 'not a number'
     let template = r#"<Child :count="wrong" />"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -894,7 +894,7 @@ fn test_dom_event_type_mapping() {
 
 #[test]
 fn test_vfor_destructuring_scope() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"import { ref } from 'vue'
 const items = ref([{ id: 1, name: 'Hello' }])
@@ -906,7 +906,7 @@ const items = ref([{ id: 1, name: 'Hello' }])
 </ul>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -924,7 +924,7 @@ fn test_vfor_source_nested_in_vif_is_wrapped_for_narrowing() {
     // narrowed by an *enclosing* v-if must have its whole
     // `__vForList(source).forEach(...)` loop emitted INSIDE the `if (guard) {}`
     // block, so TypeScript narrows identifiers used in the source expression.
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"const elems = { a: [1], b: ["a"] } as const;
 const key = "a" as "a" | "b";"#;
@@ -933,7 +933,7 @@ const key = "a" as "a" | "b";"#;
 </div>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -953,7 +953,7 @@ fn test_vfor_with_nested_vif_in_body_is_not_wrapped() {
     // loop to be wrapped — only an *enclosing* v-if narrows the source. Here the
     // loop source `items` has no enclosing guard, so `__vForList(items)` must be
     // emitted at the scope's own indentation, not inside any `if (...)`.
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"const items = [1, 2, 3];
 const show = true;"#;
@@ -964,7 +964,7 @@ const show = true;"#;
 </ul>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -980,7 +980,7 @@ const show = true;"#;
 
 #[test]
 fn test_nested_vif_velse_chain() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"import { ref } from 'vue'
 const status = ref('loading')
@@ -993,7 +993,7 @@ const message = ref('')
 </div>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -1007,7 +1007,7 @@ const message = ref('')
 
 #[test]
 fn test_v_else_if_chain_uses_linear_control_flow() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"type Log =
   | { type: 't0'; info: { value0: string } }
@@ -1023,7 +1023,7 @@ defineProps<{ log: Log }>()
 </div>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -1057,7 +1057,7 @@ defineProps<{ log: Log }>()
 
 #[test]
 fn test_scoped_slot_expressions() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"import MyList from './MyList.vue'
 const items = ['a', 'b']
@@ -1069,7 +1069,7 @@ const items = ['a', 'b']
 </MyList>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -1083,7 +1083,7 @@ const items = ['a', 'b']
 
 #[test]
 fn test_repeated_default_slots_use_unique_helper_names() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"import Child from './Child.vue'
 "#;
@@ -1101,7 +1101,7 @@ fn test_repeated_default_slots_use_unique_helper_names() {
 </div>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -1147,7 +1147,7 @@ fn test_v_if_narrows_nullable_binding() {
     // closure that opens an `if (user) { … }` block so TypeScript narrows
     // `user` from `User | null` to `User` for the inner expression. See
     // #693. The snapshot captures the generated narrowing structure.
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"interface User { name: string }
 const user: User | null = null as any
@@ -1157,7 +1157,7 @@ const user: User | null = null as any
 </div>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -1177,7 +1177,7 @@ const user: User | null = null as any
 
 #[test]
 fn test_reserved_prop_and_hyphenated_slot_names() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"import TrendChart from './TrendChart.vue'
 defineProps<{
@@ -1191,7 +1191,7 @@ defineProps<{
 </TrendChart>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -1215,7 +1215,7 @@ defineProps<{
 
 #[test]
 fn test_multiple_event_handlers() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"import { ref } from 'vue'
 const count = ref(0)
@@ -1227,7 +1227,7 @@ function handleHover() {}
 </div>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -1241,7 +1241,7 @@ function handleHover() {}
 
 #[test]
 fn test_v_if_guard_wraps_same_element_event_handler() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"type UnionType = { type: "a" } | { type: "b", bSpecific: () => void }
 const val = 0 as unknown as UnionType;
@@ -1249,7 +1249,7 @@ const val = 0 as unknown as UnionType;
     let template = r#"<div v-if="val.type === 'b'" @click="val.bSpecific"></div>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -1269,12 +1269,12 @@ const val = 0 as unknown as UnionType;
 
 #[test]
 fn test_inline_arrow_event_handler_is_called_with_event() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let template = r#"<button @click="(payload) => console.log(payload)">Click</button>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_template(&root);
@@ -1300,7 +1300,7 @@ fn test_inline_arrow_event_handler_is_called_with_event() {
 
 #[test]
 fn test_inline_arrow_event_handler_preserves_a_free_dollar_event_reference() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     // A root callback owns its declared parameters. A free `$event` belongs
     // to the authored lexical scope, so native TypeScript must diagnose it
@@ -1310,7 +1310,7 @@ fn test_inline_arrow_event_handler_preserves_a_free_dollar_event_reference() {
     let template = r#"<input @input="(e) => handleInput($event, e)" />"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -1330,14 +1330,14 @@ fn test_inline_arrow_event_handler_preserves_a_free_dollar_event_reference() {
 
 #[test]
 fn test_native_inline_arrow_parameter_is_contextually_typed() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = "const readonly = true as boolean\n";
     let template =
         r#"<select @mousedown="(e) => readonly && e.preventDefault()"><option /></select>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -1366,7 +1366,7 @@ fn test_native_inline_arrow_parameter_is_contextually_typed() {
 
 #[test]
 fn test_computed_member_event_handler_reference_is_called_with_event() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"const handlers = { x: 42 } as const
 const arr = [(event: PointerEvent) => event.preventDefault()]
@@ -1375,7 +1375,7 @@ const arr = [(event: PointerEvent) => event.preventDefault()]
         r#"<button @click="handlers['x']">Bad</button><button @click="arr[0]">Good</button>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -1409,7 +1409,7 @@ const arr = [(event: PointerEvent) => event.preventDefault()]
 
 #[test]
 fn test_component_event_fallback_uses_any_when_args_stay_unknown() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"import Child from './Child.vue'
 function eventHandler(event: Event) {
@@ -1419,7 +1419,7 @@ function eventHandler(event: Event) {
     let template = r#"<Child @keydown="eventHandler" />"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -1463,7 +1463,7 @@ function eventHandler(event: Event) {
 
 #[test]
 fn test_multiline_statement_event_handler_uses_handler_scope() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"const keys = ['a']
 function selectWord(key: string) {}
@@ -1478,7 +1478,7 @@ function editWord() {}
 >edit</button>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -1507,7 +1507,7 @@ function editWord() {}
 
 #[test]
 fn test_object_form_v_on_is_preserved_as_expression() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"const props = defineProps<{
   handlers?: {
@@ -1518,7 +1518,7 @@ fn test_object_form_v_on_is_preserved_as_expression() {
     let template = r#"<button v-on="{ 'update:modelValue': props.handlers?.['update:modelValue'] }">Click</button>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -1543,7 +1543,7 @@ fn test_object_form_v_on_is_preserved_as_expression() {
 
 #[test]
 fn test_source_mappings_generated() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"import { ref } from 'vue'
 const msg = ref('Hello')
@@ -1551,7 +1551,7 @@ const msg = ref('Hello')
     let template = r#"<div>{{ msg }}</div>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -1580,7 +1580,7 @@ const msg = ref('Hello')
 
 #[test]
 fn test_source_mappings_target_expression_text() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"import { useTemplateRef } from 'vue'
 const inputRef = useTemplateRef<HTMLInputElement>('input')
@@ -1588,7 +1588,7 @@ const inputRef = useTemplateRef<HTMLInputElement>('input')
     let template = r#"<div :data-active="inputRef && inputRef.focus()"></div>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -1611,7 +1611,7 @@ const inputRef = useTemplateRef<HTMLInputElement>('input')
 
 #[test]
 fn test_template_shadow_bindings_only_unwrap_vue_refs() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"import { ref, useTemplateRef } from 'vue'
 const users = ref([{ id: 1 }])
@@ -1620,7 +1620,7 @@ const inputRef = useTemplateRef<HTMLInputElement>('input')
     let template = r#"<div>{{ users.length }} {{ inputRef && inputRef.focus() }}</div>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -1634,7 +1634,7 @@ const inputRef = useTemplateRef<HTMLInputElement>('input')
 
 #[test]
 fn test_virtual_ts_generation_survives_unicode_script_comments() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"const reasgnSubMenuOpen = debounce(() => {
   console.log(1222222222222222222222222222222);
@@ -1647,7 +1647,7 @@ const heightLimit = "65vh";
     let template = r#"<div>{{ heightLimit }}</div>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -1663,7 +1663,7 @@ const heightLimit = "65vh";
 fn test_script_setup_type_reexport_lifted_to_module_scope() {
     // `export type { X }` re-exports must be emitted at module top level,
     // not inside `__setup()` where `export` is a syntax error (TS1233).
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"import { type FilterType } from './ReExportType'
 
@@ -1699,7 +1699,7 @@ defineProps<{ kind?: FilterType }>()
 #[test]
 fn test_vfor_component_props_in_scope() {
     // Component inside v-for should have prop checks inside the forEach closure
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"import { ref } from 'vue'
 import TodoItem from './TodoItem.vue'
@@ -1711,7 +1711,7 @@ const todos = ref([{ id: 1, text: 'Hello' }])
 </div>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -1732,7 +1732,7 @@ fn test_vfor_component_props_source_nested_in_vif_is_wrapped_for_narrowing() {
     // That loop must receive the same enclosing v-if wrapper as template
     // expression checks so the v-for source (`elems[key]`) is evaluated under
     // the narrowed `key === 'b'` type.
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"import Test from "./test.vue";
 const elems = { a: [1], b: ["a"] } as const;
@@ -1744,7 +1744,7 @@ const key = "a" as "a" | "b";"#;
 </div>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -1761,7 +1761,7 @@ const key = "a" as "a" | "b";"#;
 
 #[test]
 fn test_component_prop_checks_respect_same_element_vif_guard() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"import { ref } from 'vue'
 import LinkComp from './LinkComp.vue'
@@ -1771,7 +1771,7 @@ const item = ref<{ name: string } | undefined>()
     let template = r#"<LinkComp v-if="item" :to="item.name" />"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -1788,7 +1788,7 @@ const item = ref<{ name: string } | undefined>()
 
 #[test]
 fn test_plain_options_object_default_export_is_wrapped_with_define_component() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"export default {
   data() {
@@ -1831,7 +1831,7 @@ fn test_plain_options_object_default_export_is_wrapped_with_define_component() {
 
 #[test]
 fn test_single_line_options_object_default_export_wrap_keeps_trailing_text() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = "export default { name: 'Foo' };\n";
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
@@ -1852,7 +1852,7 @@ fn test_single_line_options_object_default_export_wrap_keeps_trailing_text() {
 
 #[test]
 fn test_define_component_default_export_is_not_double_wrapped() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"import { defineComponent } from 'vue'
 
@@ -1885,7 +1885,7 @@ export default defineComponent({
 
 #[test]
 fn test_non_object_default_export_is_not_wrapped() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"const component = { name: 'Foo' }
 export default component
@@ -1911,7 +1911,7 @@ export default component
 
 #[test]
 fn test_component_event_listener_uses_full_emit_arg_tuple() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     // A child component emit declared as a multi-element tuple must type its
     // parent `@event` listeners against the FULL argument tuple, not just the
@@ -1928,7 +1928,7 @@ function handleTest(value1: string, value2: number) {
     let template = r#"<Test @test="handleTest" /><Test @test="(value1, value2) => handleTest(value1, value2)" />"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -2005,7 +2005,7 @@ function handleTest(value1: string, value2: number) {
 
 #[test]
 fn test_native_event_handler_keeps_single_event_parameter() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     // Native DOM events must keep the single `$event` parameter typed by the DOM
     // event type; the emit-tuple expansion only applies to component `@event`
@@ -2017,7 +2017,7 @@ fn test_native_event_handler_keeps_single_event_parameter() {
     let template = r#"<button @click="handleClick">Click</button>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);

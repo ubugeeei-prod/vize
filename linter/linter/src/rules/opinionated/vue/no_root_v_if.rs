@@ -36,7 +36,7 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::ir::ByteRange;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::{ElementNode, PropNode, RootNode, TemplateChildNode};
+use vize_ast::{ElementNode, PropNode, RootNode, TemplateChildNode};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-root-v-if",
@@ -65,7 +65,7 @@ impl NoRootVIf {
     }
 
     /// Return the `v-if` directive location on this element, if present.
-    fn v_if_location<'e>(element: &'e ElementNode<'_>) -> Option<&'e vize_relief::SourceLocation> {
+    fn v_if_location<'e>(element: &'e ElementNode<'_>) -> Option<&'e vize_ast::SourceLocation> {
         for prop in &element.props {
             if let PropNode::Directive(dir) = prop
                 && dir.name == "if"
@@ -115,12 +115,12 @@ impl Rule for NoRootVIf {
             return;
         };
         if template.src.is_some()
-            || !vize_l1::container::lang::is_html_template(template.lang.as_deref())
+            || !vize_ir_l1::container::lang::is_html_template(template.lang.as_deref())
         {
             return;
         }
-        let allocator = vize_l0::Allocator::default();
-        let (root, _) = vize_armature::Parser::new(&allocator, template.content.as_ref()).parse();
+        let allocator = vize_shared_lib::Allocator::default();
+        let (root, _) = vize_parser::Parser::new(&allocator, template.content.as_ref()).parse();
         if Self::has_single_conditional_root(&root) {
             self.report(
                 ctx,

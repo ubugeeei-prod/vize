@@ -5,13 +5,13 @@
 
 use serde_json::Value;
 use std::{fs, path::Path, process::Command};
-use vize_l0::path::canonicalize_non_verbatim;
+use vize_shared_lib::path::canonicalize_non_verbatim;
 
 const APP: &str = "<template>\n  <div v-for=\"item in items\">{{ item }}</div>\n</template>\n";
 
 fn sdk() -> String {
     Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../npm/plugin-sdk/v2.js")
+        .join("../../linter/plugin-sdk/v2.js")
         .canonicalize()
         .unwrap()
         .to_string_lossy()
@@ -22,7 +22,7 @@ fn project(plugins: &str, setup: &str) -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
     fs::write(
         dir.path().join("vite.config.mjs"),
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "import {{ pathToFileURL }} from \"node:url\";\n\
              const {{ defineVizePlugin }} = await import(pathToFileURL(process.env.VIZE_TEST_PLUGIN_SDK).href);\n\
              const plugin = (name, setup) => defineVizePlugin({{ apiVersion: 2, stability: \"experimental\", name, version: \"1.0.0\", setup }});\n\
@@ -52,7 +52,7 @@ fn assert_refusal(output: &std::process::Output, root: &Path, prefix: &str, mess
     let config = canonicalize_non_verbatim(root).join("vite.config.mjs");
     assert_eq!(
         String::from_utf8_lossy(&output.stderr),
-        vize_l0::cstr!("{prefix}{}: {message}\n", config.display()).as_str()
+        vize_shared_lib::cstr!("{prefix}{}: {message}\n", config.display()).as_str()
     );
 }
 

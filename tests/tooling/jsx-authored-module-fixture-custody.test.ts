@@ -33,7 +33,7 @@ const nested = new URL(
 );
 const falsy = new URL("../_fixtures/differential/jsx/", import.meta.url);
 const adversarial = new URL("authored-native-modules-10700/adversarial/", falsy);
-const snapshots = new URL("../../crates/vize_atelier_jsx/tests/snapshots/", import.meta.url);
+const snapshots = new URL("../../compiler/jsx/tests/snapshots/", import.meta.url);
 const read = (base: URL, path: string) => readFileSync(new URL(path, base));
 const parse = <T>(base: URL, path: string): T => JSON.parse(read(base, path).toString("utf8")) as T;
 const manifest = parse<RefusalManifest>(nested, "authored-module-refusal-10701-successor.json");
@@ -216,7 +216,7 @@ void test("adversarial successors retain whole structural observations and froze
   assert.equal(hash(read(stability, "component-stability.json")), stabilityAuthority.goldenSha256);
   assert.equal(
     hash(read(adversarial, "custody.json")),
-    "e5f10f8def638e6b95557ec4dbf55c423e7db8eb0b68e9f697c43ffc78a699e0",
+    "b2116f02449ac8854df2882721077329663b3b2a5027f70bac372360e8427f2b",
   );
   const authority = parse<AdversarialAuthority>(adversarial, "custody.json");
   assert.equal(authority.schema, 1);

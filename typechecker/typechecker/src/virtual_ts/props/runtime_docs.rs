@@ -5,7 +5,7 @@
 //! a `props.x` read show it. Comments are trivia: types, diagnostics and check
 //! cost are unchanged.
 
-use vize_croquis::macros::{MacroKind, MacroTracker};
+use vize_semantic::macros::{MacroKind, MacroTracker};
 
 /// `(key, JSDoc block)` for every top-level key directly preceded by `/** */`.
 pub(super) fn runtime_prop_docs(object: &str) -> Vec<(&str, &str)> {
@@ -157,7 +157,7 @@ fn is_identifier_part(byte: u8) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{model_doc, runtime_prop_docs};
-    use vize_croquis::script_parser::parse_script_setup;
+    use vize_semantic::script_parser::parse_script_setup;
 
     #[test]
     fn runtime_keys_name_their_camelized_props() {

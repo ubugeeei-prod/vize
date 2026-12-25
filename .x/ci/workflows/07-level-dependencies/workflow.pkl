@@ -12,7 +12,7 @@ jobs {
     `runs-on` = ci.linuxSmall
     `timeout-minutes` = 5
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/07-level-dependencies/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/07-level-dependencies/scripts"
     }
     steps = new Listing {
       new Dynamic {
@@ -46,7 +46,7 @@ jobs {
       }
       new Dynamic {
         name = "Report and ratchet normal level dependencies"
-        run = #"node tools/support/compat/davinci/level-dependencies.ts --base "$DEPENDENCY_BASE""#
+        run = #"node .x/support/compat/next/level-dependencies.ts --base "$DEPENDENCY_BASE""#
       }
     }
   }

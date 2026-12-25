@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { TextEditor } from "vscode";
 import type { LanguageClient } from "vscode-languageclient/node.js";
-import { waitForAutoInsertIdle } from "../../editors/vscode/src/auto-insert-test-state.ts";
+import { waitForAutoInsertIdle } from "../../language_tools/editors/vscode/src/auto-insert-test-state.ts";
 import {
   scenario,
   deferred,

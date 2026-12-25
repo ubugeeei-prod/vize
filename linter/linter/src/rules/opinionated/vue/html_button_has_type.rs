@@ -34,7 +34,7 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::markup::{MarkupBindingKind, MarkupContext, MarkupElement, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::{ElementNode, ExpressionNode, PropNode};
+use vize_ast::{ElementNode, ExpressionNode, PropNode};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/html-button-has-type",
@@ -268,7 +268,7 @@ mod tests {
     use super::{HtmlButtonHasType, HtmlButtonHasTypeOptions};
     use crate::linter::Linter;
     use crate::rule::RuleRegistry;
-    use vize_atelier_jsx::JsxLang;
+    use vize_compiler_jsx::JsxLang;
 
     fn create_linter() -> Linter {
         let mut registry = RuleRegistry::new();

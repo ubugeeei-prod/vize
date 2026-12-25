@@ -4,17 +4,17 @@ use crate::lang::js::{NativeTemplateL2Ir, NativeTemplateOwner};
 use crate::op::Op;
 use crate::scope::{ScopeAnalysis, ScopeBinding, ScopeOrigin, ScopeTag};
 use crate::walk::{NodeEvent, NodeRef};
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     embed::{
         EmbedSource,
         syntax::{ProgramOptions, parse_program_once},
     },
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
+};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
 };
 
 fn native<'a>(arena: &'a Allocator, source: &'a str) -> NativeTemplateL2Ir<'a> {
@@ -71,7 +71,7 @@ fn actual_original_for_tree_revalidates_with_file_owned_scope_custody() {
             bindings: alloc::vec![ScopeBinding {
                 name: "item".into(),
                 origin: ScopeOrigin::Authored {
-                    span: vize_l0::Span::new(start, start + 4)
+                    span: vize_shared_lib::Span::new(start, start + 4)
                 },
             }],
         }
@@ -150,21 +150,21 @@ fn nested_original_for_tags_are_dense_canonical_sites_not_file_scope_ids() {
     assert_eq!(
         value_binding.origin,
         ScopeOrigin::Authored {
-            span: vize_l0::Span::new(start, start + "café".len() as u32)
+            span: vize_shared_lib::Span::new(start, start + "café".len() as u32)
         }
     );
     let key = source.find("key) in").unwrap() as u32;
     assert_eq!(
         key_binding.origin,
         ScopeOrigin::Authored {
-            span: vize_l0::Span::new(key, key + 3)
+            span: vize_shared_lib::Span::new(key, key + 3)
         }
     );
     let inner_start = source.find("item in café").unwrap() as u32;
     assert_eq!(
         inner_binding.origin,
         ScopeOrigin::Authored {
-            span: vize_l0::Span::new(inner_start, inner_start + 4)
+            span: vize_shared_lib::Span::new(inner_start, inner_start + 4)
         }
     );
     assert_eq!(
@@ -177,7 +177,7 @@ fn nested_original_for_tags_are_dense_canonical_sites_not_file_scope_ids() {
 fn composed_template_facts_use_the_original_file_loop_id() {
     use crate::analysis::{static_facts, template, template_complexity};
     use crate::provenance::NoProvenance;
-    use vize_l0::pass::NoRemarks;
+    use vize_shared_lib::pass::NoRemarks;
     let arena = Allocator::default();
     let source = "<script setup>const items=2;</script><template><div v-for='item in items'>body</div></template>";
     let output = native(&arena, source);

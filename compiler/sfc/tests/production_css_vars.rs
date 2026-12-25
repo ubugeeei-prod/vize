@@ -1,4 +1,4 @@
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
 
 #[test]
 fn production_css_vars_are_independent_of_checkout_path() {

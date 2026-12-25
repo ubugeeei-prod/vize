@@ -1,7 +1,9 @@
 //! The Astro file container: a `---` fenced frontmatter script, then markup.
 
-use vize_l0::{Allocator, Span, Vec};
-use vize_l1::container::{Block, Container, ContainerError, ContainerErrorCode, ContainerFormat};
+use vize_ir_l1::container::{
+    Block, Container, ContainerError, ContainerErrorCode, ContainerFormat,
+};
+use vize_shared_lib::{Allocator, Span, Vec};
 
 pub(crate) struct Astro;
 
@@ -52,8 +54,8 @@ impl ContainerFormat for Astro {
 #[cfg(test)]
 mod tests {
     use super::Astro;
-    use vize_l0::Allocator;
-    use vize_l1::container::ContainerFormat;
+    use vize_ir_l1::container::ContainerFormat;
+    use vize_shared_lib::Allocator;
 
     #[test]
     fn the_frontmatter_is_one_block_and_the_split_is_lossless() {

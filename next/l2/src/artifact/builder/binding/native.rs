@@ -3,7 +3,7 @@
 use super::super::{Builder, L2TemplateError, check};
 use crate::op::{BindingOp, DynamicName, HandlerId, OnHandlerRef, OnOp};
 use crate::resolution::HandlerResolution;
-use vize_l0::{Box, Span, id::NodeId};
+use vize_shared_lib::{Box, Span, id::NodeId};
 
 impl<'a> Builder<'a> {
     pub(in crate::artifact::builder) fn native_on(
@@ -50,7 +50,7 @@ impl<'a> Builder<'a> {
         let on = Box::new_in(
             OnOp {
                 name: Some(DynamicName::Static(name)),
-                modifiers: vize_l0::Vec::new_in(&self.allocator),
+                modifiers: vize_shared_lib::Vec::new_in(&self.allocator),
                 handler: Some(OnHandlerRef::Body(HandlerId(id))),
                 span,
             },

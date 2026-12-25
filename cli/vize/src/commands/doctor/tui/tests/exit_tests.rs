@@ -1,4 +1,4 @@
-use vize_fresco::{Backend, Event, Key, KeyEvent, KeyModifiers, terminal::TerminalOptions};
+use vize_tui::{Backend, Event, Key, KeyEvent, KeyModifiers, terminal::TerminalOptions};
 
 use super::{capabilities, report, sources};
 use crate::commands::doctor::tui::{model::DoctorTuiModel, run_loop};

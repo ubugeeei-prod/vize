@@ -3,7 +3,7 @@ use davinci_harness::{alloc, paired::assert_calibrated_paired_time};
 use std::{fmt::Write, hint::black_box};
 
 fn observe_native<'a>(arena: &'a Allocator, source: &'a str) -> NativeSfcObservation<'a> {
-    vize_l1_to_l2::native_file::lower_sfc_native(
+    vize_ir_l1_to_l2::native_file::lower_sfc_native(
         arena,
         source,
         DescriptorOptions {

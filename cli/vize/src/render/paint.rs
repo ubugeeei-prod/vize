@@ -8,8 +8,8 @@
 //! renderings are the same bytes once escapes are stripped — a property the
 //! TS-53 test asserts for every snapshot.
 
-use vize_l0::String;
-use vize_l0::diag::Severity;
+use vize_shared_lib::String;
+use vize_shared_lib::diag::Severity;
 
 /// How a run of output is styled.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

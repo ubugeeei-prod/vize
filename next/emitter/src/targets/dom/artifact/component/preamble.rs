@@ -3,10 +3,10 @@
 use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
-use vize_l2::op::{ComponentOp, Region};
+use vize_ir_l2::op::{ComponentOp, Region};
 
 use super::{Buf, EmitCx, builtin};
-use vize_l2::op::vue::asset_identifier;
+use vize_ir_l2::op::vue::asset_identifier;
 
 /// Record `component` as a `resolveComponent` asset, in `generate_assets`
 /// order: first occurrence wins, reserved and dynamic tags never resolve.
@@ -112,6 +112,6 @@ fn is_self_reference(component: &str, own: &str) -> bool {
     if component == own {
         return true;
     }
-    vize_l0::capitalize(&vize_l0::camelize(component))
-        == vize_l0::capitalize(&vize_l0::camelize(own))
+    vize_shared_lib::capitalize(&vize_shared_lib::camelize(component))
+        == vize_shared_lib::capitalize(&vize_shared_lib::camelize(own))
 }

@@ -1,7 +1,7 @@
 use std::ops::Range;
 
+use vize_ast::{ExpressionNode, PropNode};
 use vize_carton::String;
-use vize_relief::{ExpressionNode, PropNode};
 
 pub(super) struct StaticSlotDirective {
     pub(super) name: String,

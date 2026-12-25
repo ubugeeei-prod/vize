@@ -1,11 +1,11 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/05-checker-consumers/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/05-checker-consumers/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Public checker consumers
 on:
   pull_request:
     paths:
       - .github/workflows/05-checker-consumers.yml
-      - tools/ci/workflows/05-checker-consumers/**
+      - .x/ci/workflows/05-checker-consumers/**
   workflow_dispatch:
     inputs:
       version:
@@ -41,7 +41,7 @@ jobs:
       - name: Check typed reports, project repair, editor overlays and UI sources
         env:
           VIZE_CONSUMER_VERSION: ${{ inputs.version || '0.921.0' }}
-        run: node tools/ci/workflows/05-checker-consumers/scripts/compare.ts
+        run: node .x/ci/workflows/05-checker-consumers/scripts/compare.ts
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:

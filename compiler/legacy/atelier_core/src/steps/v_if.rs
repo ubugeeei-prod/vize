@@ -66,7 +66,7 @@ mod tests {
     use super::{has_v_else, has_v_else_if, has_v_if};
     use crate::TemplateChildNode;
     use crate::parser::parse;
-    use vize_l0::Allocator;
+    use vize_shared_lib::Allocator;
 
     #[test]
     fn test_has_v_if() {

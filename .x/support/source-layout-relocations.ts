@@ -18,7 +18,10 @@ const reverse = new Map([...forward].map(([before, after]) => [after, before]));
 assert.equal(reverse.size, forward.size, "source relocation must be unambiguous");
 for (const [before, after] of forward) {
   for (const value of [before, after]) {
-    assert.match(value, /^(?:crates|davinci|editors|tests|tools|vendor|upstream\/forks)\//);
+    assert.match(
+      value,
+      /^(?:crates|davinci|editors|tests|tools|vendor|upstream|\.x|cli|compiler|ffi|formatter|gallery|inspector|integrations|language_server|linter|shared|tui|typechecker|ui)\//,
+    );
     assert(!value.split("/").some((part) => part === ".." || part === "."));
     assert(!value.includes("\0"));
   }

@@ -1,8 +1,8 @@
 use super::support::{
     LOCALES, NeverLookup, complete, expected, parity, registered, selected, span, warning,
 };
-use vize_l0::{Allocator, cstr};
-use vize_patina::native::{NativeLintRefusal, NativeSyntaxLint};
+use vize_linter::native::{NativeLintRefusal, NativeSyntaxLint};
+use vize_shared_lib::{Allocator, cstr};
 
 #[test]
 fn all_original_product_spellings_keep_complete_registered_output() {

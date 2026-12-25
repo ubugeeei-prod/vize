@@ -15,13 +15,16 @@ function readJson(relativePath: string): unknown {
 }
 
 test("VSIX package policy keeps the production CJS host entrypoint shippable", () => {
-  const manifest = readJson("editors/vscode/package.json") as { main?: string; type?: string };
-  const tsconfig = readJson("editors/vscode/tsconfig.json") as {
+  const manifest = readJson("language_tools/editors/vscode/package.json") as {
+    main?: string;
+    type?: string;
+  };
+  const tsconfig = readJson("language_tools/editors/vscode/tsconfig.json") as {
     compilerOptions?: { types?: string[] };
   };
-  const packConfig = readText("editors/vscode/vite.config.ts");
-  const ignore = readText("editors/vscode/.vscodeignore");
-  const smoke = readText("tools/commands/editors/vscode/assert-vsix-package.rs");
+  const packConfig = readText("language_tools/editors/vscode/vite.config.ts");
+  const ignore = readText("language_tools/editors/vscode/.vscodeignore");
+  const smoke = readText(".x/commands/editors/vscode/assert-vsix-package.rs");
 
   assert.equal(manifest.type, "module");
   assert.equal(manifest.main, "./dist/extension.cjs");
@@ -43,9 +46,9 @@ test("VSIX package policy keeps the production CJS host entrypoint shippable", (
 });
 
 test("VSIX TypeScript plugin staging follows the runtime require closure", () => {
-  const pluginDir = "npm/typescript-plugin";
-  const sync = readText("tools/commands/editors/vscode/sync-typescript-plugin.ts");
-  const smoke = readText("tools/commands/editors/vscode/assert-vsix-package.rs");
+  const pluginDir = "typechecker/adapters/typescript-plugin";
+  const sync = readText(".x/commands/editors/vscode/sync-typescript-plugin.ts");
+  const smoke = readText(".x/commands/editors/vscode/assert-vsix-package.rs");
   const runtimeFiles = new Set(["package.json", "README.md", "index.d.cts"]);
   const pending = ["index.cjs"];
 
@@ -89,8 +92,8 @@ test("VSIX TypeScript plugin staging follows the runtime require closure", () =>
 });
 
 test("VSIX package policy excludes source-only extension host inputs", () => {
-  const ignore = readText("editors/vscode/.vscodeignore");
-  const smoke = readText("tools/commands/editors/vscode/assert-vsix-package.rs");
+  const ignore = readText("language_tools/editors/vscode/.vscodeignore");
+  const smoke = readText(".x/commands/editors/vscode/assert-vsix-package.rs");
 
   for (const pattern of [
     "src/",
@@ -116,20 +119,20 @@ test("VSIX package policy excludes source-only extension host inputs", () => {
 });
 
 test("VSIX package policy excludes workspace manifests from shipped files", () => {
-  assert.match(readText("editors/vscode/.vscodeignore"), /^pnpm-workspace\.yaml$/m);
+  assert.match(readText("language_tools/editors/vscode/.vscodeignore"), /^pnpm-workspace\.yaml$/m);
   assert.match(
-    readText("tools/commands/editors/vscode/assert-vsix-package.rs"),
+    readText(".x/commands/editors/vscode/assert-vsix-package.rs"),
     /name == "extension\/pnpm-lock\.yaml"[\s\S]*name == "extension\/pnpm-workspace\.yaml"/,
   );
 });
 
 test("VSIX package policy keeps hidden host-smoke commands out of the manifest", () => {
-  const manifest = readJson("editors/vscode/package.json") as {
+  const manifest = readJson("language_tools/editors/vscode/package.json") as {
     activationEvents?: string[];
     contributes?: { commands?: Array<{ command?: string }> };
   };
-  const hostTestCore = readText("editors/vscode/src/host-test-core.ts");
-  const smoke = readText("tools/commands/editors/vscode/assert-vsix-package.rs");
+  const hostTestCore = readText("language_tools/editors/vscode/src/host-test-core.ts");
+  const smoke = readText(".x/commands/editors/vscode/assert-vsix-package.rs");
   const hiddenCommands = [
     ...hostTestCore.matchAll(/export const HOST_TEST_[A-Z_]+_COMMAND = "(vize\.test\.[^"]+)";/g),
   ].map((match) => match[1]);
@@ -153,8 +156,8 @@ test("VSIX package policy keeps hidden host-smoke commands out of the manifest",
 });
 
 test("VSIX archive reader escapes unzip member globs", () => {
-  const reader = readText("tools/support/editors/archive.rs");
-  const smoke = readText("tools/commands/editors/vscode/assert-vsix-package.rs");
+  const reader = readText(".x/support/editors/archive.rs");
+  const smoke = readText(".x/commands/editors/vscode/assert-vsix-package.rs");
 
   assert.match(reader, /\.arg\(unzip_member_pattern\(name\)\)/);
   assert.match(reader, /matches!\(character, '\[' \| '\]' \| '\*' \| '\?' \| '\\\\'\)/);

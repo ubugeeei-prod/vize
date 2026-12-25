@@ -23,8 +23,8 @@ test("shipped native formatter types accept the same line endings as generated c
   fs.writeFileSync(
     path.join(directory, "consumer.mts"),
     [
-      `import { formatSfc, type FormatOptionsNapi } from ${JSON.stringify(path.join(root, "npm/native/index.js"))};`,
-      `import type { FormatterConfig } from ${JSON.stringify(path.join(root, "npm/cli/src/types/generated.js"))};`,
+      `import { formatSfc, type FormatOptionsNapi } from ${JSON.stringify(path.join(root, "ffi/node/index.js"))};`,
+      `import type { FormatterConfig } from ${JSON.stringify(path.join(root, "cli/npm/vize/src/types/generated.js"))};`,
       'for (const endOfLine of ["lf", "crlf", "cr", "auto"] as const) {',
       "  const config: FormatterConfig = { endOfLine };",
       "  const native: FormatOptionsNapi = { endOfLine: config.endOfLine };",
@@ -70,7 +70,7 @@ test("shipped native formatter types accept the same line endings as generated c
 
 test("config schema and shipped Node types share the Prettier normalizer booleans", (t) => {
   const schema = JSON.parse(
-    fs.readFileSync(path.join(root, "npm/cli/schemas/vize.config.schema.json"), "utf8"),
+    fs.readFileSync(path.join(root, "cli/npm/vize/schemas/vize.config.schema.json"), "utf8"),
   );
   for (const name of normalizationOptions) {
     assert.equal(schema.definitions.FormatterConfig.properties[name].type, "boolean");
@@ -81,8 +81,8 @@ test("config schema and shipped Node types share the Prettier normalizer boolean
   fs.writeFileSync(
     path.join(directory, "consumer.mts"),
     [
-      `import { formatSfc, type FormatOptionsNapi } from ${JSON.stringify(path.join(root, "npm/native/index.js"))};`,
-      `import type { FormatterConfig } from ${JSON.stringify(path.join(root, "npm/cli/src/types/generated.js"))};`,
+      `import { formatSfc, type FormatOptionsNapi } from ${JSON.stringify(path.join(root, "ffi/node/index.js"))};`,
+      `import type { FormatterConfig } from ${JSON.stringify(path.join(root, "cli/npm/vize/src/types/generated.js"))};`,
       "const config: FormatterConfig = {",
       ...normalizationOptions.map((name) => `  ${name}: true,`),
       "};",
@@ -123,7 +123,7 @@ test("config schema and shipped Node types share the Prettier normalizer boolean
 
 test("config schema and shipped Node types share SFC layout booleans", (t) => {
   const schema = JSON.parse(
-    fs.readFileSync(path.join(root, "npm/cli/schemas/vize.config.schema.json"), "utf8"),
+    fs.readFileSync(path.join(root, "cli/npm/vize/schemas/vize.config.schema.json"), "utf8"),
   );
   assert.equal(
     schema.definitions.FormatterConfig.properties.vueIndentScriptAndStyle.type,
@@ -136,8 +136,8 @@ test("config schema and shipped Node types share SFC layout booleans", (t) => {
   fs.writeFileSync(
     path.join(directory, "consumer.mts"),
     [
-      `import { formatSfc, type FormatOptionsNapi } from ${JSON.stringify(path.join(root, "npm/native/index.js"))};`,
-      `import type { FormatterConfig } from ${JSON.stringify(path.join(root, "npm/cli/src/types/generated.js"))};`,
+      `import { formatSfc, type FormatOptionsNapi } from ${JSON.stringify(path.join(root, "ffi/node/index.js"))};`,
+      `import type { FormatterConfig } from ${JSON.stringify(path.join(root, "cli/npm/vize/src/types/generated.js"))};`,
       "const config: FormatterConfig = { vueIndentScriptAndStyle: true, sortBlocks: false };",
       "const native: FormatOptionsNapi = {",
       "  vueIndentScriptAndStyle: config.vueIndentScriptAndStyle,",
@@ -177,7 +177,7 @@ test("config schema and shipped Node types share SFC layout booleans", (t) => {
 
 test("config schema and shipped Node types share attribute order modes and groups", (t) => {
   const schema = JSON.parse(
-    fs.readFileSync(path.join(root, "npm/cli/schemas/vize.config.schema.json"), "utf8"),
+    fs.readFileSync(path.join(root, "cli/npm/vize/schemas/vize.config.schema.json"), "utf8"),
   );
   assert.deepEqual(schema.definitions.FormatterConfig.properties.attributeSortOrder.enum, [
     "alphabetical",
@@ -194,8 +194,8 @@ test("config schema and shipped Node types share attribute order modes and group
   fs.writeFileSync(
     path.join(directory, "consumer.mts"),
     [
-      `import { formatSfc, type FormatOptionsNapi } from ${JSON.stringify(path.join(root, "npm/native/index.js"))};`,
-      `import type { FormatterConfig } from ${JSON.stringify(path.join(root, "npm/cli/src/types/generated.js"))};`,
+      `import { formatSfc, type FormatOptionsNapi } from ${JSON.stringify(path.join(root, "ffi/node/index.js"))};`,
+      `import type { FormatterConfig } from ${JSON.stringify(path.join(root, "cli/npm/vize/src/types/generated.js"))};`,
       'for (const attributeSortOrder of ["alphabetical", "as-written"] as const) {',
       "  const config: FormatterConfig = { attributeSortOrder };",
       "  const native: FormatOptionsNapi = { attributeSortOrder: config.attributeSortOrder };",
@@ -242,7 +242,7 @@ test("config schema and shipped Node types share attribute order modes and group
 
 test("config schema and shipped Node types share script quote policies", (t) => {
   const schema = JSON.parse(
-    fs.readFileSync(path.join(root, "npm/cli/schemas/vize.config.schema.json"), "utf8"),
+    fs.readFileSync(path.join(root, "cli/npm/vize/schemas/vize.config.schema.json"), "utf8"),
   );
   assert.equal(schema.definitions.FormatterConfig.properties.jsxSingleQuote.type, "boolean");
   assert.deepEqual(schema.definitions.FormatterConfig.properties.quoteProps.enum, [
@@ -256,8 +256,8 @@ test("config schema and shipped Node types share script quote policies", (t) => 
   fs.writeFileSync(
     path.join(directory, "consumer.mts"),
     [
-      `import { formatSfc, type FormatOptionsNapi } from ${JSON.stringify(path.join(root, "npm/native/index.js"))};`,
-      `import type { FormatterConfig } from ${JSON.stringify(path.join(root, "npm/cli/src/types/generated.js"))};`,
+      `import { formatSfc, type FormatOptionsNapi } from ${JSON.stringify(path.join(root, "ffi/node/index.js"))};`,
+      `import type { FormatterConfig } from ${JSON.stringify(path.join(root, "cli/npm/vize/src/types/generated.js"))};`,
       'for (const quoteProps of ["as-needed", "consistent", "preserve"] as const) {',
       "  const config: FormatterConfig = { jsxSingleQuote: true, quoteProps };",
       "  const native: FormatOptionsNapi = {",
@@ -299,7 +299,7 @@ test("config schema and shipped Node types share script quote policies", (t) => 
 
 test("config schema and shipped Node types share trailing comma modes", (t) => {
   const schema = JSON.parse(
-    fs.readFileSync(path.join(root, "npm/cli/schemas/vize.config.schema.json"), "utf8"),
+    fs.readFileSync(path.join(root, "cli/npm/vize/schemas/vize.config.schema.json"), "utf8"),
   );
   assert.deepEqual(schema.definitions.FormatterConfig.properties.trailingComma.enum, [
     "all",
@@ -312,8 +312,8 @@ test("config schema and shipped Node types share trailing comma modes", (t) => {
   fs.writeFileSync(
     path.join(directory, "consumer.mts"),
     [
-      `import { formatSfc, type FormatOptionsNapi } from ${JSON.stringify(path.join(root, "npm/native/index.js"))};`,
-      `import type { FormatterConfig } from ${JSON.stringify(path.join(root, "npm/cli/src/types/generated.js"))};`,
+      `import { formatSfc, type FormatOptionsNapi } from ${JSON.stringify(path.join(root, "ffi/node/index.js"))};`,
+      `import type { FormatterConfig } from ${JSON.stringify(path.join(root, "cli/npm/vize/src/types/generated.js"))};`,
       'for (const trailingComma of ["all", "es5", "none"] as const) {',
       "  const config: FormatterConfig = { trailingComma };",
       "  const native: FormatOptionsNapi = { trailingComma: config.trailingComma };",
@@ -352,7 +352,7 @@ test("config schema and shipped Node types share trailing comma modes", (t) => {
 
 test("config schema and shipped Node types share arrow parentheses modes", (t) => {
   const schema = JSON.parse(
-    fs.readFileSync(path.join(root, "npm/cli/schemas/vize.config.schema.json"), "utf8"),
+    fs.readFileSync(path.join(root, "cli/npm/vize/schemas/vize.config.schema.json"), "utf8"),
   );
   assert.deepEqual(schema.definitions.FormatterConfig.properties.arrowParens.enum, [
     "always",
@@ -364,8 +364,8 @@ test("config schema and shipped Node types share arrow parentheses modes", (t) =
   fs.writeFileSync(
     path.join(directory, "consumer.mts"),
     [
-      `import { formatSfc, type FormatOptionsNapi } from ${JSON.stringify(path.join(root, "npm/native/index.js"))};`,
-      `import type { FormatterConfig } from ${JSON.stringify(path.join(root, "npm/cli/src/types/generated.js"))};`,
+      `import { formatSfc, type FormatOptionsNapi } from ${JSON.stringify(path.join(root, "ffi/node/index.js"))};`,
+      `import type { FormatterConfig } from ${JSON.stringify(path.join(root, "cli/npm/vize/src/types/generated.js"))};`,
       'for (const arrowParens of ["always", "avoid"] as const) {',
       "  const config: FormatterConfig = { arrowParens };",
       "  const native: FormatOptionsNapi = { arrowParens: config.arrowParens };",
@@ -404,7 +404,7 @@ test("config schema and shipped Node types share arrow parentheses modes", (t) =
 
 test("config schema and shipped Node types share bracket layout booleans", (t) => {
   const schema = JSON.parse(
-    fs.readFileSync(path.join(root, "npm/cli/schemas/vize.config.schema.json"), "utf8"),
+    fs.readFileSync(path.join(root, "cli/npm/vize/schemas/vize.config.schema.json"), "utf8"),
   );
   assert.equal(schema.definitions.FormatterConfig.properties.bracketSpacing.type, "boolean");
   assert.equal(schema.definitions.FormatterConfig.properties.bracketSameLine.type, "boolean");
@@ -414,8 +414,8 @@ test("config schema and shipped Node types share bracket layout booleans", (t) =
   fs.writeFileSync(
     path.join(directory, "consumer.mts"),
     [
-      `import { formatSfc, type FormatOptionsNapi } from ${JSON.stringify(path.join(root, "npm/native/index.js"))};`,
-      `import type { FormatterConfig } from ${JSON.stringify(path.join(root, "npm/cli/src/types/generated.js"))};`,
+      `import { formatSfc, type FormatOptionsNapi } from ${JSON.stringify(path.join(root, "ffi/node/index.js"))};`,
+      `import type { FormatterConfig } from ${JSON.stringify(path.join(root, "cli/npm/vize/src/types/generated.js"))};`,
       "const config: FormatterConfig = { bracketSpacing: false, bracketSameLine: true };",
       "const native: FormatOptionsNapi = {",
       "  bracketSpacing: config.bracketSpacing,",

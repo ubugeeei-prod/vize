@@ -1,6 +1,6 @@
-use vize_l0::{Span, String, cstr};
-use vize_l2::file::L2Ir;
-use vize_l3::jsx::{JsxAnalysis, JsxDecisionKind};
+use vize_ir_l2::file::L2Ir;
+use vize_ir_l3::jsx::{JsxAnalysis, JsxDecisionKind};
+use vize_shared_lib::{Span, String, cstr};
 
 use super::{JsxEmitError, JsxEmitErrorKind};
 use crate::runtime::{Helper, Runtime, vocabulary};

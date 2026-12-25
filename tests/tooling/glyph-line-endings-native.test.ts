@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { formatSfc, type FormatOptionsNapi } from "../../npm/native/index.js";
+import { formatSfc, type FormatOptionsNapi } from "../../ffi/node/index.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const corpus = path.join(root, "tests/_fixtures/differential/formatter/sfc-mixed-raw-line-endings");

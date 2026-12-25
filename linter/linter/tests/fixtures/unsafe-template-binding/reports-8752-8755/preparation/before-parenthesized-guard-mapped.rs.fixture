@@ -3,8 +3,8 @@
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
-use vize_canon::virtual_ts::{ProjectionFeatures, ProjectionMeta, ProjectionSpanKind, VizeMapping};
-use vize_l0::{String, cstr};
+use vize_typechecker::virtual_ts::{ProjectionFeatures, ProjectionMeta, ProjectionSpanKind, VizeMapping};
+use vize_shared_lib::{String, cstr};
 
 use super::TypeAwareDocument;
 

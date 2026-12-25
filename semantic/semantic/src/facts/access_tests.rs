@@ -65,7 +65,7 @@ fn grouped_names(croquis: &Croquis) -> Vec<CompactString> {
 
 fn draw(script: &str, template: &str) -> Croquis {
     let allocator = Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut drawer = Drawer::with_options(DrawerOptions::full());
     drawer.draw_script_setup(script);
     drawer.draw_template(&root);

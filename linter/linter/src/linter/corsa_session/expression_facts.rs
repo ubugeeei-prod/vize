@@ -33,7 +33,7 @@ use corsa::fast::ToCompactString as _;
 use corsa::runtime::block_on;
 use details::{DetailCache, type_detail};
 use serde_json::Value;
-use vize_l0::{FxHashMap, String as CompactString};
+use vize_shared_lib::{FxHashMap, String as CompactString};
 
 /// One half-open generated range and the facts the enabled rules read there.
 ///
@@ -259,12 +259,12 @@ impl DocumentQuery<'_> {
         let file = self.virtual_file_wire.as_str();
         block_on(async {
             let memo = CheckerMemo::new(self.session, self.answers);
-            let (facts, located) = vize_l0::profile!(
+            let (facts, located) = vize_shared_lib::profile!(
                 "patina.type_aware.expression.facts",
                 load(&memo, file, source, &ranges, queries, &extra).await
             )?;
             let reply = match (request, located) {
-                (Some(request), Some((spans, handles, types))) => Some(vize_l0::profile!(
+                (Some(request), Some((spans, handles, types))) => Some(vize_shared_lib::profile!(
                     "patina.type_aware.expression.relations",
                     relations::answer(&memo, request, &translate, spans, handles, types).await
                 )),
@@ -274,7 +274,7 @@ impl DocumentQuery<'_> {
             Ok::<_, corsa::CorsaError>((facts, reply))
         })
         .map_err(|error| {
-            vize_l0::cstr!(
+            vize_shared_lib::cstr!(
                 "Failed to query expression types: {}",
                 error.to_compact_string()
             )
@@ -311,7 +311,7 @@ async fn load(
         types: responses,
         handles,
         source_file_kind,
-    } = vize_l0::profile!(
+    } = vize_shared_lib::profile!(
         "patina.type_aware.expression.types",
         type_responses(memo, file, source, &spans, &widen).await
     )?;

@@ -1,4 +1,4 @@
-use vize_atelier_sfc::parse_sfc;
+use vize_compiler_sfc::parse_sfc;
 
 #[test]
 fn top_level_html_void_elements_are_not_custom_blocks() {

@@ -48,7 +48,7 @@ steps = new Listing {
   new Dynamic {
     name = "Check content mapper helper ABI"
     `if` = "${{ needs.iteration-plan.outputs.engines == 'true' }}"
-    run = "node npm/cli/scripts/content-mapper-helper-abi.ts --check"
+    run = "node cli/npm/vize/scripts/content-mapper-helper-abi.ts --check"
   }
   new Dynamic {
     name = "Report unchanged inputs"

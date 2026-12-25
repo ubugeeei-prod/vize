@@ -107,7 +107,7 @@ shipping query-latency estimates or a general tail bound.
 
 Install the Vize extension for Zed with `vize ide zed --install`. A released `vize` downloads the
 extension that matches its version; a `vize` built in a clone of the Vize repository copies that
-clone's `editors/zed` instead. Then select the server in your Zed `settings.json`:
+clone's `language_tools/editors/zed` instead. Then select the server in your Zed `settings.json`:
 
 ```json
 {
@@ -130,7 +130,7 @@ clone's `editors/zed` instead. Then select the server in your Zed `settings.json
 
 ## Neovim
 
-Neovim 0.11 or newer. Add `editors/nvim` from the Vize repository with your plugin manager, then:
+Neovim 0.11 or newer. Add `language_tools/editors/nvim` from the Vize repository with your plugin manager, then:
 
 ```lua
 require("vize").setup({ profile = "recommended" })
@@ -151,7 +151,7 @@ Vim needs [vim-lsp](https://github.com/prabirshrestha/vim-lsp):
 
 ```vim
 Plug 'prabirshrestha/vim-lsp'
-Plug 'ubugeeei-prod/vize', { 'rtp': 'editors/vim' }
+Plug 'ubugeeei-prod/vize', { 'rtp': 'language_tools/editors/vim' }
 
 call vize#setup({'profile': 'recommended'})
 ```
@@ -159,7 +159,7 @@ call vize#setup({'profile': 'recommended'})
 ## Helix
 
 Merge this into `~/.config/helix/languages.toml`. The complete file, including the `art-vue`
-language, is `editors/helix/languages.toml` in the repository.
+language, is `language_tools/editors/helix/languages.toml` in the repository.
 
 ```toml
 [language-server.vize]

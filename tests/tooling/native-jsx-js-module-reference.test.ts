@@ -6,7 +6,7 @@ import {
   executeRegistered,
   readPack,
   reference,
-} from "../../tools/support/compat/davinci/jsx-js-module-reference.ts";
+} from "../../.x/support/compat/next/jsx-js-module-reference.ts";
 
 const pack = readPack();
 

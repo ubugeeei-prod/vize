@@ -4,7 +4,7 @@
 //! authenticates only its three newly supported setup-value cases.
 
 use serde_json::{Value, json};
-use vize_patina::{LintResult, Linter};
+use vize_linter::{LintResult, Linter};
 
 fn complete(result: &LintResult) -> Value {
     json!({

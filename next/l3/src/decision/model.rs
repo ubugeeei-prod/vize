@@ -1,7 +1,6 @@
 //! Shared original-Model identity; target access policies remain separate.
 
-use vize_l0::id::NodeId;
-use vize_l2::{
+use vize_ir_l2::{
     expr::ExprRef,
     file::{
         DeclarationKind, InitializerKind, L2Ir, L2IrResolution, Namespace, NativeL2IrModelKind,
@@ -10,6 +9,7 @@ use vize_l2::{
     op::{BindingOp, ElementOp, ModelOp},
     resolution::Usage,
 };
+use vize_shared_lib::id::NodeId;
 
 /// Authenticate the normally completed original factory, not numeric IDs alone.
 /// Callers separately establish their canonical root/target event and exposure.
@@ -26,7 +26,7 @@ pub(super) fn checked<'owner, 'arena>(
     };
     if model.argument.is_some()
         || element.tag != "input"
-        || element.namespace != vize_l2::op::Namespace::Html
+        || element.namespace != vize_ir_l2::op::Namespace::Html
         || !element.children.ops.is_empty()
         || !core::ptr::eq(actual_binding, binding)
     {

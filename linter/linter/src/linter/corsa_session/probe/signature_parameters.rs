@@ -6,7 +6,7 @@ use corsa::{
     CorsaError,
     api::{SignatureResponse, SymbolHandle, SymbolResponse, TypeResponse},
 };
-use vize_l0::profile;
+use vize_shared_lib::profile;
 
 pub(in crate::linter::corsa_session) async fn load(
     session: &CheckerMemo<'_>,

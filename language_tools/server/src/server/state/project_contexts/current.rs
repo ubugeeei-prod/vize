@@ -11,7 +11,7 @@ pub(crate) struct InitialConfigurationContinuation {
     key: ProjectContextKey,
     routing: u64,
     source: super::super::CorsaRequestStamp,
-    compiler: Arc<vize_canon::CompilerConfigurationSnapshot>,
+    compiler: Arc<vize_typechecker::CompilerConfigurationSnapshot>,
     records: Vec<(
         ProjectContextKey,
         super::freshness::ConfigurationObservation,
@@ -84,8 +84,8 @@ impl InitialConfigurationContinuation {
             ProjectContextKey,
             super::freshness::ConfigurationObservation,
         )],
-    ) -> vize_canon::ConfigurationObservations {
-        let mut expected = vize_canon::ConfigurationObservations::default();
+    ) -> vize_typechecker::ConfigurationObservations {
+        let mut expected = vize_typechecker::ConfigurationObservations::default();
         for (_, record) in records {
             // Extend retains every expected revision and source/filesystem role.
             expected.extend(record.input_observations());

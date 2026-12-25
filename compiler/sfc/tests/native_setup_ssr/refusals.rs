@@ -1,20 +1,20 @@
-use vize_atelier_sfc::{
+use vize_compiler_emitter::{
+    module::{AssemblyError, setup::SetupEmitErrorKind},
+    targets::ssr::SsrErrorKind,
+};
+use vize_compiler_sfc::{
     NativeSetupSsrSfcCompileError as Error, NativeSsrSfcCompileOptions,
     compile_native_setup_ssr_sfc,
 };
-use vize_l0::{Allocator, config::VueVersion};
-use vize_l1::container::vue::ScriptRole;
-use vize_l1_to_l2::native_file::NativeSelectedSfcIssueKind as Lower;
-use vize_l2::{
+use vize_ir_l1::container::vue::ScriptRole;
+use vize_ir_l1_to_l2::native_file::NativeSelectedSfcIssueKind as Lower;
+use vize_ir_l2::{
     file::{L2IrIssueKind, RejectedL2IrHandler},
     lang::js::{NativeSetupIssueKind, NativeTemplateIssueKind as Template},
     op::Op,
 };
-use vize_l3::decision::ssr::SsrUnsupported;
-use vize_l4::{
-    module::{AssemblyError, setup::SetupEmitErrorKind},
-    targets::ssr::SsrErrorKind,
-};
+use vize_ir_l3::decision::ssr::SsrUnsupported;
+use vize_shared_lib::{Allocator, config::VueVersion};
 
 enum Expected {
     Lower(Lower),
@@ -235,7 +235,7 @@ pub fn capture() -> Vec<serde_json::Value> {
                     ("handler-unresolved", [RejectedL2IrHandler::Resolution { input, error }]) => {
                         assert_eq!(
                             error.kind,
-                            vize_l2::resolution::ResolutionErrorKind::MissingBinding
+                            vize_ir_l2::resolution::ResolutionErrorKind::MissingBinding
                         );
                         assert_eq!(input.operand().raw_value(), "missing");
                         assert!(core::ptr::eq(
@@ -248,12 +248,12 @@ pub fn capture() -> Vec<serde_json::Value> {
                     ("handler-safety", [RejectedL2IrHandler::Syntax(input)]) => {
                         assert_eq!(
                             input.kind,
-                            vize_l2::lang::js::HandlerInputErrorKind::IncompleteSyntax
+                            vize_ir_l2::lang::js::HandlerInputErrorKind::IncompleteSyntax
                         );
                         let syntax = input.operand().syntax();
                         assert_eq!(
                             syntax.hole(),
-                            Some(vize_l1::embed::syntax::EmbedHole::SafetyAdmission)
+                            Some(vize_ir_l1::embed::syntax::EmbedHole::SafetyAdmission)
                         );
                         assert_eq!(input.operand().raw_value(), "return (");
                         assert!(core::ptr::eq(syntax.source().authored_root(), source));

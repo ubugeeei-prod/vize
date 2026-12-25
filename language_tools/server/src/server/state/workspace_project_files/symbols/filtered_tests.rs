@@ -2,7 +2,7 @@
 use std::sync::Arc;
 
 use super::{SymbolCacheSnapshot, Url, collect_sources_filtered};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 #[test]
 fn filter_precedes_ranking_limit_and_imports_only_sources_with_matches() {

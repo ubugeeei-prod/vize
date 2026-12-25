@@ -5,9 +5,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { preparePublishManifest } from "../../../tools/support/release/smoke_release_install/prepare.ts";
+import { preparePublishManifest } from "../../../../.x/support/release/smoke_release_install/prepare.ts";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 const output = path.join(process.env.VIZE_VOLAR_EVIDENCE_DIR, "packed-consumer");
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "vize-volar-packed-"));
 const hash = (file) => createHash("sha256").update(fs.readFileSync(file)).digest("hex");
@@ -69,8 +69,8 @@ function pack(directory) {
 
 assert.equal(process.platform, "linux");
 assert.equal(process.arch, "x64");
-const native = stage("npm/native");
-const volar = stage("npm/volar");
+const native = stage("ffi/node");
+const volar = stage("typechecker/adapters/volar");
 const nativeManifest = JSON.parse(fs.readFileSync(path.join(native, "package.json"), "utf8"));
 const platform = path.join(temporary, "platform");
 fs.mkdirSync(platform);
@@ -139,14 +139,17 @@ fs.writeFileSync(process.env.VIZE_VOLAR_PACKED_RECEIPT, JSON.stringify({identity
 fs.writeFileSync(path.join(consumer, "probe.js"), probe);
 childEnvironment.VIZE_VOLAR_PACKED_IMAGE_SHA = hash(process.env.NAPI_RS_NATIVE_LIBRARY_PATH);
 childEnvironment.VIZE_VOLAR_PACKED_HELPER_SHA = hash(
-  path.join(root, "npm/native/language-projection.js"),
+  path.join(root, "ffi/node/language-projection.js"),
 );
 childEnvironment.VIZE_VOLAR_PACKED_RECEIPT = path.join(output, "loaded-image.json");
 run(process.execPath, ["probe.js"], consumer);
 const tests = path.join(consumer, "test");
 fs.mkdirSync(tests);
 for (const file of ["service.test.js", "service-harness.js"]) {
-  const sourceTest = fs.readFileSync(path.join(root, "npm/volar/test", file), "utf8");
+  const sourceTest = fs.readFileSync(
+    path.join(root, "typechecker/adapters/volar/test", file),
+    "utf8",
+  );
   assert(sourceTest.includes('from "../src/index.js"'));
   fs.writeFileSync(
     path.join(tests, file),
@@ -163,7 +166,7 @@ for (const file of [
   "reference-fixtures",
   "listener-wrapper-reference.provenance.json",
 ])
-  fs.cpSync(path.join(root, "npm/volar/test", file), path.join(tests, file), {
+  fs.cpSync(path.join(root, "typechecker/adapters/volar/test", file), path.join(tests, file), {
     recursive: true,
   });
 run(process.execPath, ["--test", "test/service.test.js"], consumer);

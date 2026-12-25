@@ -1,12 +1,12 @@
-import { requiredEnv } from "../../../../tools/ci/lib/scripts/files.ts";
+import { requiredEnv } from "../../../../.x/ci/lib/scripts/files.ts";
 import { pathToFileURL } from "node:url";
 import { resolve as resolveWorkflowInput } from "node:path";
 import { appendFileSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 const { generateCorpus } = (await import(
-  pathToFileURL(resolveWorkflowInput("./tools/benchmarks/scripts/generate.mjs")).href
-)) as typeof import("../../../../tools/benchmarks/scripts/generate.mjs");
+  pathToFileURL(resolveWorkflowInput("./.x/benchmarks/scripts/generate.mjs")).href
+)) as typeof import("../../../../.x/benchmarks/scripts/generate.mjs");
 const require = createRequire(resolve("tests/package.json"));
 const vue = dirname(realpathSync(require.resolve("vue/package.json")));
 const corsa = realpathSync("node_modules/@typescript/typescript-linux-x64/lib/tsc");

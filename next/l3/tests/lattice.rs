@@ -1,10 +1,10 @@
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::{Allocator, Span};
-use vize_l3::lattice::dump::Page as ReactivityPage;
-use vize_l3::lattice::{
+use vize_ir_l3::lattice::dump::Page as ReactivityPage;
+use vize_ir_l3::lattice::{
     BindingId, BindingInput, BindingOrigin, EffectKind, EffectSet, EscapeKind, ReactivityClass,
     Verdict, evaluate, evaluate_binding,
 };
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::{Allocator, Span};
 
 const CANONICAL: &str = "\
 [s3-reactivity-folio]
@@ -37,7 +37,7 @@ fn class_join_moves_only_toward_less_stable_values() {
 }
 
 /// The derived order is the chain the Creusot value-axis laws state through
-/// `join` (`davinci/vize_l3/src/lattice/creusot.rs`): `a <= b` exactly when
+/// `join` (`next/l3/src/lattice/creusot.rs`): `a <= b` exactly when
 /// joining `a` into `b` leaves `b`. The derive is outside the proof crate,
 /// so this oracle covers it for every pair.
 #[test]
@@ -246,7 +246,7 @@ fn every_folio_spelling_roundtrips() {
 }
 
 /// Every binding summary there is: 4 origins, 256 effect sets, 4 escapes and
-/// 3 verdicts. The Creusot proofs in `davinci/vize_l3/src/lattice/creusot.rs`
+/// 3 verdicts. The Creusot proofs in `next/l3/src/lattice/creusot.rs`
 /// verify the value axis; these are the laws that also read the verdict axis.
 #[test]
 fn the_verdict_never_changes_the_class_and_only_proven_facts_fire() {

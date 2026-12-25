@@ -69,7 +69,7 @@ impl EffectGraphScript<'_> {
     /// Pair the authored block and declared language with its actual stock parser result.
     pub fn with_original<'p, 'a>(
         self,
-        syntax: &'p vize_l1::embed::authored_program::AuthoredProgram<'a>,
+        syntax: &'p vize_ir_l1::embed::authored_program::AuthoredProgram<'a>,
     ) -> Result<super::observed::ObservedEffectScript<'p, 'a>, super::observed::ObservedEffectError>
     {
         use super::observed::{ObservedEffectError, ObservedEffectScript};
@@ -79,7 +79,7 @@ impl EffectGraphScript<'_> {
         if syntax.source_type() != SourceType::from_path(self.virtual_path()).unwrap_or_default() {
             return Err(ObservedEffectError::Grammar);
         }
-        vize_l2::query::script::ScriptDeclarations::new(syntax)
+        vize_ir_l2::query::script::ScriptDeclarations::new(syntax)
             .map(ObservedEffectScript::new)
             .map_err(ObservedEffectError::Syntax)
     }

@@ -3,7 +3,7 @@
 //! byte-identical; admitted cases must actually be emitted from the plan.
 
 use vize_atelier_core::lane::ScriptTables;
-use vize_l0::{Allocator, String};
+use vize_shared_lib::{Allocator, String};
 
 use super::{SsrLane, compile_root_on_lane};
 use crate::{JsxLang, JsxOutputMode, lower_source};
@@ -213,11 +213,11 @@ fn plan_owns(source: &str, lang: JsxLang) -> bool {
     !lowered.roots.is_empty()
         && lowered.roots.iter().all(|root| {
             root.l2.as_ref().is_ok_and(|l2| {
-                vize_atelier_ssr::compile_l2_to_ssr(
+                vize_compiler_ssr::compile_l2_to_ssr(
                     &allocator,
                     l2.source,
                     &l2.root,
-                    &vize_atelier_ssr::SsrCompilerOptions::default(),
+                    &vize_compiler_ssr::SsrCompilerOptions::default(),
                 )
                 .is_some()
             })

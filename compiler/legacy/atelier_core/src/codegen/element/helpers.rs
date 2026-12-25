@@ -6,7 +6,7 @@
 use crate::{
     DirectiveNode, ElementNode, ElementType, ExpressionNode, Namespace, PropNode, TemplateChildNode,
 };
-use vize_l0::{ensure_sufficient_stack, is_builtin_directive};
+use vize_shared_lib::{ensure_sufficient_stack, is_builtin_directive};
 
 use super::super::{
     context::CodegenContext, node::generate_node, props::is_supported_directive,
@@ -122,7 +122,7 @@ pub(crate) fn is_is_prop(p: &PropNode<'_>) -> bool {
 /// Check if an element should compile through resolveDynamicComponent().
 pub(crate) fn is_dynamic_component(el: &ElementNode<'_>, source: &str) -> bool {
     (el.tag == "component" || (el.tag == "Component" && el.props.iter().any(is_is_prop)))
-        && (vize_l0::general::is_authored_tag(source, el.loc.span, el.tag)
+        && (vize_shared_lib::general::is_authored_tag(source, el.loc.span, el.tag)
             || el.props.iter().any(|prop| {
                 // JSX value tags retain the original name span for bind:is.
                 // A cast's real attributes begin after that opening name.

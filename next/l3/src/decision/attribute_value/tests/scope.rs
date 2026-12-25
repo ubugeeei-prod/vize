@@ -1,11 +1,11 @@
 use super::*;
-use vize_l2::op::BindingOp;
+use vize_ir_l2::op::BindingOp;
 
 #[test]
 fn genuine_js_ts_setup_for_alias_and_original_handler_scopes_survive_value_consumption() -> Test {
     for lang in ["", " lang='ts'"] {
         let arena = Allocator::default();
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<script setup{lang}>let items=2</script><template><div title='&amp;lt;' v-for='item in items' @click='$event.count++'>x</div></template>"
         );
         let mut original = owner(&arena, &source)?;

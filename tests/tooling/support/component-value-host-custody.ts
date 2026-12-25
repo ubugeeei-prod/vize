@@ -17,7 +17,7 @@ const capsuleFile =
   "tests/_fixtures/differential/linter/component-import-value-host-before/host-composition.json";
 const clauses: string[] = [
   'import {\n  qualifyComponentValueHost,\n  componentValueRetainedGuardPairs,\n  qualifyComponentValueRetainedGuards,\n} from "./warm-type-backed-component-value-host.ts";\n',
-  '  const componentValueHost =\n    enabled &&\n    digest("before", "tests/performance/support/warm-type-backed-component-value-host.ts") ===\n      null &&\n    digest("after", "tests/performance/support/warm-type-backed-component-value-host.ts") ===\n      "7343a8824a10c7fa0b1ae1745ba3b5ee934cb2be60458eb9ff003e7144bafe62" &&\n    digest("before", "tests/performance/support/warm-type-backed-component-value-manifest.json") ===\n      null &&\n    digest("after", "tests/performance/support/warm-type-backed-component-value-manifest.json") ===\n      "e4d108456190fa9050da3c33c48c4823d7d3e06a4096e477c106c85d900ff4c1" &&\n    qualifyComponentValueRetainedGuards(\n      componentValueRetainedGuardPairs.map(([file]) => file),\n      digest,\n    )\n      ? qualifyComponentValueHost(production, alreadyQualified, digest)\n      : null;\n',
+  '  const componentValueHost =\n    enabled &&\n    digest("before", "tests/performance/support/warm-type-backed-component-value-host.ts") ===\n      null &&\n    digest("after", "tests/performance/support/warm-type-backed-component-value-host.ts") ===\n      "e78bf9b5a7c762cc02f3f6afb97287d874bd59b1114c013f8b3dab3bfcaa894c" &&\n    digest("before", "tests/performance/support/warm-type-backed-component-value-manifest.json") ===\n      null &&\n    digest("after", "tests/performance/support/warm-type-backed-component-value-manifest.json") ===\n      "a76bf9baf030993755a797fa0a78bcb133590cbd40c5853d15ecb2b2bf1ad158" &&\n    qualifyComponentValueRetainedGuards(\n      componentValueRetainedGuardPairs.map(([file]) => file),\n      digest,\n    )\n      ? qualifyComponentValueHost(production, alreadyQualified, digest)\n      : null;\n',
   "    ...(componentValueHost ? { componentValueHost } : {}),\n",
 ];
 const sha = (body: Buffer | string) => createHash("sha256").update(body).digest("hex");
@@ -163,11 +163,11 @@ export function retainedHostBeforeComponentValues(
   assert.ok(actualHelper && actualManifest);
   assert.equal(
     sha(actualHelper),
-    "7343a8824a10c7fa0b1ae1745ba3b5ee934cb2be60458eb9ff003e7144bafe62",
+    "e78bf9b5a7c762cc02f3f6afb97287d874bd59b1114c013f8b3dab3bfcaa894c",
   );
   assert.equal(
     sha(actualManifest),
-    "e4d108456190fa9050da3c33c48c4823d7d3e06a4096e477c106c85d900ff4c1",
+    "a76bf9baf030993755a797fa0a78bcb133590cbd40c5853d15ecb2b2bf1ad158",
   );
   selectedComponentValueBodies(read);
   selectedComponentValueRetainedGuards((file) => {

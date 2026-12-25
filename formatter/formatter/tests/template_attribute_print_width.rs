@@ -2,8 +2,8 @@
 
 use serde::Deserialize;
 use std::{error::Error, fs, path::Path};
-use vize_glyph::{FormatOptions, format_sfc, format_template};
-use vize_l0::String;
+use vize_formatter::{FormatOptions, format_sfc, format_template};
+use vize_shared_lib::String;
 
 use davinci_test_support::formatter_continuation_reference as current_reference;
 

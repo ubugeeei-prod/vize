@@ -18,7 +18,7 @@ use serde_json::{Map, Value, json};
     reason = "serde_json objects are keyed by std strings"
 )]
 type JsonMap = Map<std::string::String, Value>;
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 // TypeScript 7 TypeFlags, from microsoft/typescript-go internal/checker/types.go.
 const ANY: u32 = 1;
@@ -63,7 +63,7 @@ const CALL_SIGNATURE: i32 = 0;
 #[derive(Clone, Default)]
 pub(in crate::linter) struct ShapeRequest {
     /// Property name read off this expression (`expr.name`).
-    pub member: Option<vize_l0::String>,
+    pub member: Option<vize_shared_lib::String>,
     /// The expression is a callee; record whether each union part's call
     /// signatures can return a nullable value.
     pub call: bool,

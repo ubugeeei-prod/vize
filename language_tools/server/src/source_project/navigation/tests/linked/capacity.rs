@@ -7,7 +7,10 @@ fn names_selected_and_program_families_share_one_actual_live_limit_with_retryabl
     let mut owners = Vec::new();
     let mut uris = Vec::new();
     for index in 0..5 {
-        let target = Url::parse(&vize_l0::cstr!("file:///names-capacity-{index}.vue")).unwrap();
+        let target = Url::parse(&vize_shared_lib::cstr!(
+            "file:///names-capacity-{index}.vue"
+        ))
+        .unwrap();
         state
             .documents
             .open(target.clone(), SOURCE.into(), 1, "vue".into());

@@ -1,17 +1,17 @@
 extern crate std;
 
 use super::{NativeSelectedSfcIssueKind as Kind, lower_selected_sfc_native};
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::vue::{DescriptorOptions, ScriptRole},
     markup::SurfaceParseOptions,
 };
-use vize_l2::{
+use vize_ir_l2::{
     file::RejectedL2IrHandler,
     op::{BindingOp, OnOp, Op, Region},
+};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
 };
 
 fn options() -> DescriptorOptions {
@@ -112,7 +112,8 @@ fn whole_original_descriptor_and_handler_file_survive_movement_with_full_source(
 #[test]
 fn equal_text_foreign_descriptor_or_file_cannot_join_after_internal_mispairing() {
     let arena = Allocator::default();
-    let first = vize_l0::String::from("<template><button @click='var unused=$event;'/></template>");
+    let first =
+        vize_shared_lib::String::from("<template><button @click='var unused=$event;'/></template>");
     let second = first.clone();
     let mut left = lower_selected_sfc_native(&arena, &first, options());
     let mut right = lower_selected_sfc_native(&arena, &second, options());

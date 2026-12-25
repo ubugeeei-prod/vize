@@ -204,7 +204,7 @@ fn pinned_bytes(reference: &Value) -> Vec<u8> {
 fn digest(bytes: &[u8]) -> String {
     Sha256::digest(bytes)
         .iter()
-        .map(|byte| vize_l0::cstr!("{byte:02x}"))
+        .map(|byte| vize_shared_lib::cstr!("{byte:02x}"))
         .collect::<Vec<_>>()
         .concat()
 }

@@ -1,11 +1,11 @@
 //! Model macros are repeatable, but their Vue public prop names are unique.
 //! The original inputs and name/callee boundaries are measured with Vue 3.5.45.
 
-use vize_atelier_sfc::{
+use vize_carton::cstr;
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcError, SfcParseOptions, TemplateCompileOptions, compile_sfc, parse_sfc,
     script_setup_has_semantic_validator_candidates, validate_script_setup_semantics_located,
 };
-use vize_carton::cstr;
 
 fn assert_error(source: &str, error: &SfcError, name: &str, duplicate: &str) {
     assert_eq!(
@@ -272,7 +272,7 @@ fn prepared_script_and_standalone_diagnostics_keep_authored_model_spans() {
         );
         reject(&source, "count", "defineModel('count')");
         let descriptor = parse_sfc(&source, Default::default()).expect("parse standalone fixture");
-        let error = vize_atelier_sfc::compile_script::compile_script(
+        let error = vize_compiler_sfc::compile_script::compile_script(
             &descriptor,
             &Default::default(),
             "Widget",
@@ -287,7 +287,7 @@ fn prepared_script_and_standalone_diagnostics_keep_authored_model_spans() {
             .as_ref()
             .expect("inline setup")
             .content;
-        let error = vize_atelier_sfc::compile_script::compile_script_setup_inline(
+        let error = vize_compiler_sfc::compile_script::compile_script_setup_inline(
             content,
             "Widget",
             false,

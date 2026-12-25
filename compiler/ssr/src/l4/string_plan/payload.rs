@@ -1,4 +1,4 @@
-use vize_l2::op as l2;
+use vize_ir_l2::op as l2;
 
 /// Borrowed SSR payload carried by an L4 string-plan segment.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

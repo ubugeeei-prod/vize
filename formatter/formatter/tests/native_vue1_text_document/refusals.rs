@@ -1,13 +1,13 @@
 //! Existing historical boundaries and complete consumer failures stay typed.
 
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     ExpressionRefusal, LineEnding, PrintOptions, Vue1TextDocumentRefusal, Vue1TextPrintRefusal,
     vue1_text_document,
 };
-use vize_l0::{Allocator, Span, cstr};
-use vize_l1::embed::syntax::EmbedHole;
-use vize_l1::framework::vue::version::v1::{surface, text::TextBoundaryKind};
-use vize_l1::markup::SurfaceChild;
+use vize_ir_l1::embed::syntax::EmbedHole;
+use vize_ir_l1::framework::vue::version::v1::{surface, text::TextBoundaryKind};
+use vize_ir_l1::markup::SurfaceChild;
+use vize_shared_lib::{Allocator, Span, cstr};
 
 #[test]
 fn original_raw_once_all_pipe_separator_and_empty_boundaries_never_supply_docs() {

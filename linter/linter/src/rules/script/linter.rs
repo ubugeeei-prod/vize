@@ -10,7 +10,7 @@ use super::{
 use memchr::memmem;
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
-use vize_l0::profile;
+use vize_shared_lib::profile;
 
 impl ScriptLinter {
     /// Create a new script linter with default rules (all disabled by default)

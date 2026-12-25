@@ -1,6 +1,6 @@
 use super::super::{NativeInterpolationInput, selected};
 use super::{Allocator, Kind, State, Test, check, owner, same};
-use vize_l1::markup::InterpolationError;
+use vize_ir_l1::markup::InterpolationError;
 
 #[test]
 fn the_static_root_child_entry_still_requires_the_separate_whole_interpolation_input() -> Test {

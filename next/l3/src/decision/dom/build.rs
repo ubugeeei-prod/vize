@@ -7,13 +7,13 @@ use super::{
     PropertyRole, ValueKind,
 };
 use alloc::vec::Vec;
-use vize_l0::{Span, id::NodeId, side_table::SideTable};
-use vize_l2::{
+use vize_ir_l2::{
     expr::ExprRef,
     file::L2Ir,
     op::{Namespace, Op},
     walk::NodeRef,
 };
+use vize_shared_lib::{Span, id::NodeId, side_table::SideTable};
 
 mod binding;
 mod control;

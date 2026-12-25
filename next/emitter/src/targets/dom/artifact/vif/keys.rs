@@ -6,11 +6,11 @@
 use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::id::NodeId;
-use vize_l0::{String, ToCompactString};
-use vize_l2::analysis::if_facts::{BranchKey, BranchKeyKind, IfAnalysis};
-use vize_l2::expr::{ExprRef, JsExpr};
-use vize_l2::op::{BindingOp, IfBranch, IfOp, Op};
+use vize_ir_l2::analysis::if_facts::{BranchKey, BranchKeyKind, IfAnalysis};
+use vize_ir_l2::expr::{ExprRef, JsExpr};
+use vize_ir_l2::op::{BindingOp, IfBranch, IfOp, Op};
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::{String, ToCompactString};
 
 use crate::targets::dom::artifact::create_slots_walk::is_slot_if;
 use crate::targets::dom::artifact::js::{RawJs, escape_js_string};

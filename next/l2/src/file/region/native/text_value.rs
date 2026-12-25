@@ -4,8 +4,8 @@ use super::{NativeVisibility, RootRegion};
 use crate::file::NativeTextValuePolicyError as Policy;
 use crate::file::{NativeL2IrTextValue, NativeL2IrTextValueState as State};
 use crate::lang::js::NativeTemplateIssueKind as Kind;
-use vize_l0::id::NodeId;
-use vize_l1::markup::{ChildView, SelectedTemplateComponent, TokenStatus};
+use vize_ir_l1::markup::{ChildView, SelectedTemplateComponent, TokenStatus};
+use vize_shared_lib::id::NodeId;
 
 #[cfg(test)]
 mod interruption;

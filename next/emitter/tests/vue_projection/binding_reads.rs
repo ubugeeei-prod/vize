@@ -1,7 +1,7 @@
 //! Read-only template values do not acquire cross-expression control flow.
 
 use super::*;
-use vize_l2::resolution::Usage;
+use vize_ir_l2::resolution::Usage;
 
 #[test]
 fn genuine_template_binding_write_rows_are_refused_without_mutating_original_resolution() {

@@ -5,11 +5,11 @@
 //! offsets and Vize's [`SourceLocation`] is a byte span too (Davinci P1-4
 //! retired the eager line/column fields), so the conversion is a direct
 //! offset carry-over; consumers that render line/column derive them from the
-//! offsets at their edge via `vize_l0::line_index`. This module is the
+//! offsets at their edge via `vize_shared_lib::line_index`. This module is the
 //! single home for that conversion.
 
 use oxc_span::Span;
-use vize_relief::SourceLocation;
+use vize_ast::SourceLocation;
 
 /// Converts OXC byte spans into Vize source locations against one source text.
 pub struct SpanMapper<'s> {

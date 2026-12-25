@@ -3,7 +3,7 @@
     clippy::disallowed_macros,
     reason = "regressions construct complete independent expected bytes"
 )]
-use vize_glyph::{EndOfLine, FormatOptions, VueVersion, format_sfc_with_vue_version};
+use vize_formatter::{EndOfLine, FormatOptions, VueVersion, format_sfc_with_vue_version};
 
 #[test]
 fn mixed_raw_line_ending_corpus_preserves_every_byte_and_reaches_a_fixed_point() {

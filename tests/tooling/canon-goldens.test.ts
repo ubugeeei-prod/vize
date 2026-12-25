@@ -4,8 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { compiledSourceHunks, refreshAll } from "../../tools/commands/fixtures/canon-goldens.ts";
-import { embeddedHunk, lineHunks, replayHunks } from "../../tools/support/fixtures/hunks.ts";
+import { compiledSourceHunks, refreshAll } from "../../.x/commands/fixtures/canon-goldens.ts";
+import { embeddedHunk, lineHunks, replayHunks } from "../../.x/support/fixtures/hunks.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 
@@ -16,7 +16,7 @@ test("every committed golden, receipt and digest is what the generator derives",
 test("a moved projection record moves its receipt and the receipt's digest constant", async (t) => {
   const capture = fs.mkdtempSync(path.join(os.tmpdir(), "canon-goldens-"));
   t.after(() => fs.rmSync(capture, { recursive: true, force: true }));
-  const evidence = "crates/vize_maestro/tests/davinci_ts40_projection_support/evidence";
+  const evidence = "language_tools/server/tests/davinci_ts40_projection_support/evidence";
   const owner = fs.readFileSync(path.join(root, `${evidence}.rs`), "utf8");
   const layer = /record\.as_str\(\),\s*(\w+)::slots\(/u.exec(owner)![1]!;
   const module = fs.readFileSync(path.join(root, evidence, `${layer}.rs`), "utf8");
@@ -49,7 +49,7 @@ test("line hunks are unique on both sides and replay exactly", () => {
 });
 
 test("a shared resolver capture reverses its exported source exactly once", () => {
-  const prefix = "crates/vize_canon/src/virtual_ts/helpers/declarations/";
+  const prefix = "typechecker/typechecker/src/virtual_ts/helpers/declarations/";
   const shared = {
     before: "export type Resolver<T> = T;\n",
     after: "export type Resolver<T> = T | undefined;\n",

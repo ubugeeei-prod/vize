@@ -16,7 +16,7 @@ assert.ok(
 );
 const root = fs.realpathSync(privateRoot ?? path.resolve(here, "../.."));
 const patchHash = "507db4cd05afc3ee9f45acce0e15a195181d015379bff1e09a919a67b62bc41c";
-const patchPath = "patches/vscode-languageclient@9.0.1.patch";
+const patchPath = ".x/upstream/patches/vscode-languageclient@9.0.1.patch";
 const baselineHash = "624155729411c8abfa3651f9b97102228654c7513e575d096c7885dc79d405ed";
 const clientSRI =
   "sha512-JZiimVdvimEuHh5olxhxkht09m3JzUGwggb5eRUkzzJhZ2KjCN0nh55VfiED9oez9DyF8/fz1g1iBV3h+0Z2EA==";

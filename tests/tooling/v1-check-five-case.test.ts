@@ -1,24 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkProduct } from "../../tools/support/compat/v1/check-five-case-receipts.ts";
-import { mapperHostReceipts } from "../../tools/support/compat/v1/native-product-host.ts";
-import { buildV1SupportMatrix } from "../../tools/support/compat/v1/support-matrix.ts";
-import { mapperProduct } from "../../tools/support/compat/v1/mapper-five-case-receipts.ts";
-import {
-  mapperProjects,
-  type MapperProject,
-} from "../../tools/support/compat/v1/mapper-five-case.ts";
+import { checkProduct } from "../../.x/support/compat/v1/check-five-case-receipts.ts";
+import { mapperHostReceipts } from "../../.x/support/compat/v1/native-product-host.ts";
+import { buildV1SupportMatrix } from "../../.x/support/compat/v1/support-matrix.ts";
+import { mapperProduct } from "../../.x/support/compat/v1/mapper-five-case-receipts.ts";
+import { mapperProjects, type MapperProject } from "../../.x/support/compat/v1/mapper-five-case.ts";
 import {
   projectBundles,
   type ProjectCapture,
   type ProjectProduct,
-} from "../../tools/support/compat/v1/project-five-case-receipts.ts";
+} from "../../.x/support/compat/v1/project-five-case-receipts.ts";
 import {
   CHECK_VUE_MODES,
   applyCheckEdit,
   checkProjects,
   type CheckProject,
-} from "../../tools/support/compat/v1/check-five-case.ts";
+} from "../../.x/support/compat/v1/check-five-case.ts";
 
 const context = {
   platform: "linux",

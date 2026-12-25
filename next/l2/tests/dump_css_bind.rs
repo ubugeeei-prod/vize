@@ -2,14 +2,14 @@
 //! binding. Split from `dump_laws.rs` so the Vue 3 family pin stays
 //! inside the source budget.
 
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::{Allocator, Box, Span, String, Vec as ArenaVec};
-use vize_l2::dump::{
+use vize_ir_l2::dump::{
     Binding as DumpBinding, Element as DumpElement, Expr as DumpExpr, Op as DumpOp, Page as L2Page,
     VueCssBind as DumpVueCssBind,
 };
-use vize_l2::expr::{ExprRef, JsExpr, OpaqueExpr, OpaqueReason};
-use vize_l2::op::{BindingOp, ElementOp, Namespace, Op, Region, VueCssBindOp};
+use vize_ir_l2::expr::{ExprRef, JsExpr, OpaqueExpr, OpaqueReason};
+use vize_ir_l2::op::{BindingOp, ElementOp, Namespace, Op, Region, VueCssBindOp};
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::{Allocator, Box, Span, String, Vec as ArenaVec};
 
 const CANONICAL: &str = "\
 [l2-dump-v2]

@@ -3,6 +3,6 @@ const requireFromWorkspace = require("node:module").createRequire(
 );
 console.log(
   "@vue/compiler-sfc " +
-    requireFromWorkspace("./tools/benchmarks/scripts/node_modules/@vue/compiler-sfc/package.json")
+    requireFromWorkspace("./.x/benchmarks/scripts/node_modules/@vue/compiler-sfc/package.json")
       .version,
 );

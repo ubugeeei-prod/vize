@@ -1,6 +1,6 @@
 use super::*;
 use crate::write::SpanLink;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 #[test]
 fn every_byte_and_checkpoint_agrees_with_the_original_position_convention() {

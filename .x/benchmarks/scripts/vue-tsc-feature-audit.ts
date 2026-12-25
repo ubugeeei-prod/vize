@@ -17,7 +17,7 @@ import { normalizeTypecheckResult, runTypecheckCommand } from "./typecheck-comma
 
 const root = resolve(import.meta.dirname, "../../..");
 const fixtures = join(root, "tests/_fixtures/type-checking-beyond-vue-tsc");
-const provider = join(root, "tools/benchmarks/vue-tsc-current/node_modules");
+const provider = join(root, ".x/benchmarks/vue-tsc-current/node_modules");
 const version = (name: string) =>
   JSON.parse(readFileSync(join(provider, name, "package.json"), "utf8")).version;
 const backend = resolveBackend();

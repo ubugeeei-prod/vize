@@ -10,11 +10,11 @@ element, but it must not consume the surrounding authored ancestor's close.
 
 The durable witnesses are:
 
-- [`nested_interactive_recovery.rs`](../../../../../crates/vize_armature/tests/nested_interactive_recovery.rs)
+- [`nested_interactive_recovery.rs`](../../../../../compiler/parser/tests/nested_interactive_recovery.rs)
   - asserts same-named ancestors remain open until their authored end tag.
-- [`surface_fidelity.rs`](../../../../../davinci/vize_l1/tests/surface_fidelity.rs)
+- [`surface_fidelity.rs`](../../../../../next/l1/tests/surface_fidelity.rs)
   - pins the S1 close identity surface.
-- [`emit_nested_interactive.rs`](../../../../../davinci/vize_l1_to_l2/tests/emit_nested_interactive.rs)
+- [`emit_nested_interactive.rs`](../../../../../next/l1_to_l2/tests/emit_nested_interactive.rs)
   - compares same-named ancestor nested anchor/button cases against the shipped
     DOM lane.
 

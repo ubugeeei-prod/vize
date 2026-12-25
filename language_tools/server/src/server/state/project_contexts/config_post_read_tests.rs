@@ -2,7 +2,7 @@
 use super::config_reload::ConfigurationPostRead;
 use super::freshness::ConfigurationObservation;
 use super::{LoadedLspConfig, ProjectContextKey, ServerState};
-use vize_canon::ConfigurationObservations;
+use vize_typechecker::ConfigurationObservations;
 
 fn fixture() -> std::io::Result<(tempfile::TempDir, LoadedLspConfig)> {
     let fixture = tempfile::tempdir()?;
@@ -132,11 +132,11 @@ fn shared_vite_baseline_preserves_full_key_compiler_graphs_and_failed_repair() {
     );
     assert_eq!(
         base_snapshot.compiler.vue_target().unwrap(),
-        Some(vize_l0::config::VueVersion::V2_7)
+        Some(vize_shared_lib::config::VueVersion::V2_7)
     );
     assert_eq!(
         leaf_snapshot.compiler.vue_target().unwrap(),
-        Some(vize_l0::config::VueVersion::V3)
+        Some(vize_shared_lib::config::VueVersion::V3)
     );
     assert!(base_snapshot.compiler.dependencies().contains(&base));
     assert!(!base_snapshot.compiler.dependencies().contains(&leaf_base));
@@ -201,7 +201,7 @@ fn common_repair_baseline_never_overwrites_a_later_canon_consumed_revision() {
     let next = next.unwrap();
     assert_eq!(
         next.compiler.vue_target().unwrap(),
-        Some(vize_l0::config::VueVersion::V2_7)
+        Some(vize_shared_lib::config::VueVersion::V2_7)
     );
     assert_eq!(next.observation.changes(), vec![base]);
     assert!(next.observation.needs_confirmation());

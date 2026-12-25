@@ -1,6 +1,8 @@
 //! #7868: typed last-argument arrows retain the same call grouping as untyped arrows.
 use oxc_span::{FileExtension, SourceType};
-use vize_glyph::{Allocator, EndOfLine, FormatOptions, format_script_with_source_type, format_sfc};
+use vize_formatter::{
+    Allocator, EndOfLine, FormatOptions, format_script_with_source_type, format_sfc,
+};
 
 const ORIGINAL: &str = include_str!(
     "../../../tests/_fixtures/differential/formatter/typed-arrow-last-argument/a.ts.txt"
@@ -27,7 +29,7 @@ fn script_fixed_point(
     options: &FormatOptions,
     extension: FileExtension,
 ) {
-    let mut current = vize_l0::String::from(source);
+    let mut current = vize_shared_lib::String::from(source);
     for _ in 0..3 {
         let allocator = Allocator::default();
         current = format_script_with_source_type(

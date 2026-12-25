@@ -4,13 +4,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { wasmBindgenVersion } from "../../tools/support/tasks/build-vitrine-wasm.ts";
+import { wasmBindgenVersion } from "../../.x/support/tasks/build-vitrine-wasm.ts";
 import { runToolCommand } from "./_helpers/tool-commands.ts";
 import { writeFakeCommand } from "./support/fake-command.ts";
 
 for (const [script, args, status] of [
-  ["tools/support/tasks/build-vize-wasm-package.ts", [], 1],
-  ["tools/support/tasks/build-vitrine-wasm.ts", ["web", "out"], 17],
+  [".x/support/tasks/build-vize-wasm-package.ts", [], 1],
+  [".x/support/tasks/build-vitrine-wasm.ts", ["web", "out"], 17],
 ] as const) {
   test(`${script} keeps browser WASM on abort while native releases unwind`, () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-wasm-panic-"));

@@ -6,8 +6,8 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 
-import { validateTypecheckerOutput } from "../../tools/support/compat/fixtures/tool-matrix-typechecker.ts";
-import { compareTypecheckDiagnostics } from "../../tools/support/compat/fixtures/typecheck-divergence.ts";
+import { validateTypecheckerOutput } from "../../.x/support/compat/fixtures/tool-matrix-typechecker.ts";
+import { compareTypecheckDiagnostics } from "../../.x/support/compat/fixtures/typecheck-divergence.ts";
 
 const evidence = new URL("./fixtures/typechecker-native-hints/", import.meta.url);
 const receipts = JSON.parse(readFileSync(new URL("receipts.json", evidence), "utf8"));
@@ -133,7 +133,7 @@ test("malformed native hint severity, location, code and message remain fatal", 
 
 test("the remaining Rust divergence validator executes the native hint contract", () => {
   const tool = new URL(
-    "../../tools/commands/fixtures/typecheck-divergence-report.rs",
+    "../../.x/commands/fixtures/typecheck-divergence-report.rs",
     import.meta.url,
   );
   const result = spawnSync("rust-script", ["--test", fileURLToPath(tool)], {

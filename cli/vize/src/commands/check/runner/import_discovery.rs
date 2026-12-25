@@ -6,7 +6,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use vize_l0::{FxHashMap, FxHashSet};
+use vize_shared_lib::{FxHashMap, FxHashSet};
 
 use super::{
     default_imports::{LocalImportContext, register_transitive_local_imports_with_session},
@@ -25,7 +25,7 @@ use crate::commands::check::{
 pub(super) struct PreparationCaches<'a> {
     pub(super) inputs: &'a mut TsconfigInputCache,
     pub(super) canonical_paths: &'a mut CanonicalPathCache,
-    pub(super) package_routes: &'a mut vize_canon::PackageRouteResolver,
+    pub(super) package_routes: &'a mut vize_typechecker::PackageRouteResolver,
     pub(super) imports: &'a mut LocalImportSession,
 }
 
@@ -35,7 +35,7 @@ pub(super) struct DiscoveredImports {
     /// The program's files, followed by the imports that join them.
     pub(super) files: Vec<PathBuf>,
     pub(super) authored: Vec<PathBuf>,
-    pub(super) package_routes: Vec<vize_canon::PackageRouteBinding>,
+    pub(super) package_routes: Vec<vize_typechecker::PackageRouteBinding>,
     pub(super) time: Duration,
 }
 

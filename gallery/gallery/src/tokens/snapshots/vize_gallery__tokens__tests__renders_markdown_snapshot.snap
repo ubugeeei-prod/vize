@@ -1,5 +1,5 @@
 ---
-source: crates/vize_musea/src/tokens/tests.rs
+source: gallery/gallery/src/tokens/tests.rs
 expression: "generate_tokens_markdown(&categories, Some(\"2026-05-17T00:00:00.000Z\"))"
 ---
 # Design Tokens

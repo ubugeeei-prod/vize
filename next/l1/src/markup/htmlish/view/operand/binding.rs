@@ -3,7 +3,7 @@
 use super::{AttributeHead, AttributeView, Origin, SelectedTemplateComponent};
 use crate::embed::syntax::RetainedExpression;
 use oxc_parser::AdmittedExpression;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 mod head;
 pub use head::StaticBindingHead;
@@ -13,14 +13,14 @@ pub use head::StaticBindingHead;
 /// This grants no File, target, quote policy or whole formatter authority.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::AttributeBindingExpression;
+/// use vize_ir_l1::markup::AttributeBindingExpression;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<AttributeBindingExpression<'static>>();
 /// ```
 ///
 /// ```compile_fail
-/// use vize_l0::Span;
-/// use vize_l1::markup::AttributeBindingExpression;
+/// use vize_shared_lib::Span;
+/// use vize_ir_l1::markup::AttributeBindingExpression;
 /// fn replace_argument(mut owner: AttributeBindingExpression<'_>) {
 ///     owner.argument = Span::new(0, 0);
 /// }
@@ -80,7 +80,7 @@ impl<'a> AttributeBindingExpression<'a> {
 /// Short readonly join borrowed from the same private original binding owner.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::{AttributeView, AttributeBindingExpression,
+/// use vize_ir_l1::markup::{AttributeView, AttributeBindingExpression,
 ///     AttributeBindingExpressionView, SelectedTemplateComponent};
 /// fn forge<'s, 'a>(owner: &'s AttributeBindingExpression<'a>,
 ///     selected: &'s SelectedTemplateComponent<'a>, attribute: AttributeView<'s, 'a>
@@ -90,7 +90,7 @@ impl<'a> AttributeBindingExpression<'a> {
 /// ```
 ///
 /// ```compile_fail
-/// use vize_l1::markup::{AttributeView, AttributeBindingExpression,
+/// use vize_ir_l1::markup::{AttributeView, AttributeBindingExpression,
 ///     AttributeBindingExpressionView, SelectedTemplateComponent};
 /// fn escape<'s, 'a>(owner: AttributeBindingExpression<'a>,
 ///     selected: &'s SelectedTemplateComponent<'a>, attribute: AttributeView<'s, 'a>

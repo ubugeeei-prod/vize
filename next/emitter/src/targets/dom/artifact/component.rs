@@ -11,8 +11,8 @@ use crate::targets::dom::artifact::buf::DomLinks;
 use call_props::{has_rendered_attrs, has_rendered_binds, rendered_hoist_attrs};
 use checks::admit;
 
-use vize_l0::id::NodeId;
-use vize_l2::op::ComponentOp;
+use vize_ir_l2::op::ComponentOp;
+use vize_shared_lib::id::NodeId;
 
 use super::EmitCx;
 use super::EmitError;
@@ -29,7 +29,7 @@ use super::props_dynamic::emit_dynamic_props;
 use super::props_static;
 use super::props_static::PropHoistPosition as Position;
 use super::slots;
-use vize_l2::op::vue::asset_identifier;
+use vize_ir_l2::op::vue::asset_identifier;
 
 pub(super) use entry::{
     emit_for_item, emit_fragment_root, emit_if_branch, emit_nested, emit_once, emit_root,

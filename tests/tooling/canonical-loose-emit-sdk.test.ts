@@ -1,20 +1,21 @@
+import { beforeRoleNames } from "../../.x/support/role-move-source.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { emitInferenceExports } from "../../npm/cli/scripts/emit-inference-exports.ts";
+import { emitInferenceExports } from "../../cli/npm/vize/scripts/emit-inference-exports.ts";
 import { beforeGenericEventSpecialization } from "./support/generic-event-specialization-source.ts";
 import { beforeSharedListenerRelationSource } from "./support/listener-relation-source-transition.ts";
 import { beforeCanonLeftoversSource } from "./support/canon-leftovers-output-transition.ts";
 import {
   recordedSource,
   reviewedSource,
-} from "../../tools/support/compat/content-mapper/reviewed-source.ts";
+} from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const files = ["ts", "mts", "cts"].map((extension) => `npm/cli/virtual-ts.d.${extension}`);
-const leaf = "npm/cli/virtual-ts-emits.d.ts";
+const files = ["ts", "mts", "cts"].map((extension) => `cli/npm/vize/virtual-ts.d.${extension}`);
+const leaf = "cli/npm/vize/virtual-ts-emits.d.ts";
 const read = (file: string) => fs.readFileSync(recordedSource(file), "utf8");
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 
@@ -75,7 +76,7 @@ void test("unknown, partial, duplicate, foreign, and newly exported families are
     assert.equal(read(leaf), originalLeaf);
   }
   const shared =
-    "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-emit-inference.d.ts.txt";
+    "typechecker/typechecker/src/virtual_ts/helpers/declarations/shared-emit-inference.d.ts.txt";
   const changed = read(shared).replace(
     "readonly __vizeLooseListener: []",
     "readonly __vizeLooseListener: unknown[]",
@@ -118,7 +119,7 @@ void test("the private module repair exactly restores the authenticated SDK sync
   assert.equal(record.newAssets.length, 1);
   const identity = (text: string) => ({ bytes: Buffer.byteLength(text), sha256: hash(text) });
   const beforeOverloadSuccessor = (file: string, text: string) => {
-    if (files.includes(file)) {
+    if (files.some((name) => beforeRoleNames(name) === file)) {
       const addition =
         'import type {} from "./virtual-ts-emit-overloads.js" with { "resolution-mode": "import" };\n';
       assert.equal(text.split(addition).length, 2);

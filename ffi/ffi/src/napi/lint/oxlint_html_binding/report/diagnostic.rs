@@ -4,8 +4,8 @@ use std::fmt;
 use std::path::Path;
 
 use oxlint_html_renderer186::{Diagnostic, LabeledSpan, Severity, SourceCode};
-use vize_l0::cstr;
-use vize_patina::LintDiagnostic;
+use vize_linter::LintDiagnostic;
+use vize_shared_lib::cstr;
 
 #[derive(Debug)]
 pub(super) struct Original<'a> {
@@ -84,8 +84,8 @@ impl Diagnostic for Borrowed<'_> {
     }
     fn severity(&self) -> Option<Severity> {
         Some(match self.finding.severity {
-            vize_patina::Severity::Error => Severity::Error,
-            vize_patina::Severity::Warning => Severity::Warning,
+            vize_linter::Severity::Error => Severity::Error,
+            vize_linter::Severity::Warning => Severity::Warning,
         })
     }
     fn source_code(&self) -> Option<&dyn SourceCode> {

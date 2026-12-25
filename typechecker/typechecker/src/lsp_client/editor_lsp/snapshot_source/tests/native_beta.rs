@@ -61,7 +61,7 @@ fn actual_sdk_semantic_error_repair_navigation_and_two_file_scope_are_complete()
     assert!(version.status.success());
     assert_eq!(
         version.stdout,
-        vize_l0::cstr!("Version {expected_version}\n").as_bytes()
+        vize_shared_lib::cstr!("Version {expected_version}\n").as_bytes()
     );
     assert!(version.stderr.is_empty());
     let before = std::env::var("VIZE_NATIVE_DTO_ROLE").unwrap() == "before";
@@ -183,7 +183,7 @@ fn actual_sdk_semantic_error_repair_navigation_and_two_file_scope_are_complete()
         .unwrap()
         .unwrap();
         std::fs::write(
-            capture.join(vize_l0::cstr!("{phase}.source-file.bin").as_str()),
+            capture.join(vize_shared_lib::cstr!("{phase}.source-file.bin").as_str()),
             encoded.as_bytes(),
         )
         .unwrap();
@@ -235,7 +235,7 @@ fn actual_sdk_semantic_error_repair_navigation_and_two_file_scope_are_complete()
     drop(client);
     drop(editor);
     let mut record = json!({"source":expected_source,"role":std::env::var("VIZE_NATIVE_DTO_ROLE").unwrap(),
-        "observerSha256":hash(include_bytes!("native_beta.rs")),"observerDependencies":[{"path":"crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta/storage_authority.rs","sha256":hash(include_bytes!("native_beta/storage_authority.rs"))}],"testExecutable":test_exe,"testExecutableSha256":hash(&std::fs::read(&test_exe).unwrap()),
+        "observerSha256":hash(include_bytes!("native_beta.rs")),"observerDependencies":[{"path":"typechecker/typechecker/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta/storage_authority.rs","sha256":hash(include_bytes!("native_beta/storage_authority.rs"))}],"testExecutable":test_exe,"testExecutableSha256":hash(&std::fs::read(&test_exe).unwrap()),
         "sdkVersion":expected_version,"sdkExecutable":executable,"sdkSha256":expected_hash,"dialect":dialect,
         "scope":"API-owned explicit disk/FileChanges snapshots; attached overlay view is independently tested below",
         "root":root,"config":std::str::from_utf8(config_text).unwrap(),"neighbor":NEIGHBOR,"rows":rows});
@@ -265,7 +265,7 @@ fn attached_overlay_packets(
     capture: &Path,
     before_beta: bool,
 ) -> serde_json::Value {
-    use vize_l0::FxHashMap;
+    use vize_shared_lib::FxHashMap;
     let (input, input_dependencies) = storage_authority::input(capture);
     let main = input["main"].as_str().unwrap();
     let original_support = input["support"].as_str().unwrap();

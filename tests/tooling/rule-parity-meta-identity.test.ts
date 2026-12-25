@@ -3,11 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 
-import { RULES_DIR } from "../../tools/support/compat/davinci/lib/rule-parity-paths.ts";
+import { RULES_DIR } from "../../.x/support/compat/next/lib/rule-parity-paths.ts";
 import {
   parseRuleFile,
   parseRuleSource,
-} from "../../tools/support/compat/davinci/lib/rule-parity-rules.ts";
+} from "../../.x/support/compat/next/lib/rule-parity-rules.ts";
 
 const model = {
   templateHooks: ["enter_element", "check_directive"],
@@ -19,7 +19,7 @@ const parse = (source: string) => parseRuleSource(source, "sample.rs", model);
 
 void test("literal and file-local const names retain every rule signal and hook", () => {
   const body = `
-    use vize_croquis::Croquis as Analysis;
+    use vize_semantic::Croquis as Analysis;
     impl Rule for Sample {
       fn enter_element(&self) { Analysis::new(); }
       fn as_markup_rule(&self) { Some(self) }

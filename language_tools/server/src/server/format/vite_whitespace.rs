@@ -6,7 +6,7 @@ const SOURCE: &str = "<script setup>\nconst message=\"hello\"\n</script>\n<templ
 
 #[test]
 fn preserve_range_keeps_template_text_and_default_retains_full_edit() {
-    let options = vize_glyph::FormatOptions::default();
+    let options = vize_formatter::FormatOptions::default();
     let range = Range::new(Position::new(4, 0), Position::new(5, 0));
     let actual = |preserve| {
         format_range_with_template_whitespace(
@@ -14,7 +14,7 @@ fn preserve_range_keeps_template_text_and_default_retains_full_edit() {
             "App.vue",
             range,
             &options,
-            vize_glyph::VueVersion::V3,
+            vize_formatter::VueVersion::V3,
             preserve,
         )
     };
@@ -30,14 +30,14 @@ fn preserve_range_keeps_template_text_and_default_retains_full_edit() {
 
 #[test]
 fn preserve_on_type_keeps_authored_template_indent_and_default_changes_only_indent() {
-    let options = vize_glyph::FormatOptions::default();
+    let options = vize_formatter::FormatOptions::default();
     let actual = |preserve| {
         format_on_type_with_template_whitespace(
             SOURCE,
             "App.vue",
             Position::new(4, 4),
             &options,
-            vize_glyph::VueVersion::V3,
+            vize_formatter::VueVersion::V3,
             preserve,
         )
     };

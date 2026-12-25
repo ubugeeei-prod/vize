@@ -1,5 +1,5 @@
-// DO NOT EDIT. Generated from tools/config/pkl/package-tasks/npm/builder/unplugin/example/tasks.pkl.
-// Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+// DO NOT EDIT. Generated from .x/config/pkl/package-tasks/builders/unplugin/example/tasks.pkl.
+// Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 //#region \0rolldown/runtime.js
 var __create = Object.create;
@@ -29,7 +29,7 @@ node_fs = __toESM(node_fs, 1);
 let node_os = require("node:os");
 let node_path = require("node:path");
 node_path = __toESM(node_path, 1);
-//#region tools/support/command-invocation.ts
+//#region .x/support/command-invocation.ts
 function windowsInvocation(command, args) {
 	if (process.platform !== "win32") return {
 		command,
@@ -89,7 +89,7 @@ function escapeWindowsArgument(value, twice) {
 	return twice ? escaped.replace(WINDOWS_META, "^$1") : escaped;
 }
 //#endregion
-//#region tools/support/tasks/package-task.ts
+//#region .x/support/tasks/package-task.ts
 function argumentValues(command, cwd) {
 	return (command.arguments ?? []).flatMap((argument) => {
 		if (command.absolutePaths?.includes(argument)) return [node_path.default.resolve(cwd, argument)];

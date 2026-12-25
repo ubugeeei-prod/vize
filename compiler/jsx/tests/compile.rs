@@ -7,11 +7,11 @@
 )]
 
 use std::fmt::Write as _;
-use vize_atelier_jsx::{
+use vize_compiler_jsx::{
     JsxCompileConfig, JsxCompileOutput, JsxComponent, JsxLang, JsxOutputMode, compile_jsx,
     resolve_mode,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 fn compile(src: &str, config: &JsxCompileConfig) -> JsxCompileOutput {
     let bump = Allocator::new();

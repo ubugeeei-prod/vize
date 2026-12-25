@@ -5,8 +5,8 @@ use crate::markup::surface_source::{
 };
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{CompactString, FxHashSet};
-use vize_l1::markup::{SurfaceChild, SurfaceTree};
+use vize_ir_l1::markup::{SurfaceChild, SurfaceTree};
+use vize_shared_lib::{CompactString, FxHashSet};
 
 pub(super) fn template_writes(sfc: SfcScriptContext<'_>) -> FxHashSet<CompactString> {
     let mut writes = FxHashSet::default();

@@ -35,12 +35,12 @@ Vize 是一个 Vue 工具链，但它具有与编译器相同的故障模式：�
 
 | 更改班级                    | 所需证据                                                                                     | 常用命令                                                                                                                                                   |
 | --------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 解析器或 AST                | 最小的解析器固定装置、预期的 AST 或错误输出，并且没有广泛的快照刷新。                        | `cargo test -p vize_armature`、`cargo test -p vize_test_runner`、`node tests/tooling/support/generate-expected.ts <fixture>`                               |
-| 编译器和代码生成器          | 最小源装置、DOM/Vapor/SSR 预期输出以及发出的运行时形状发生变化时的真实世界奇偶校验。         | `cargo test -p vize_atelier_dom`、`cargo test -p vize_atelier_vapor`、`vp run --filter './tests' test:build`                                               |
-| 语义分析、lint 和跨文件分析 | 规则或分析器装置、JSON 或代理输出快照以及更改诊断的文档。                                    | `cargo test -p vize_patina`、`vp run --filter './tests' test:lint`、`node --test tests/tooling/snapshot-baselines.test.ts`                                 |
-| 虚拟 TypeScript 和类型检查  | 最小的 SFC 夹具、映射的诊断快照、生成的虚拟 TS 审查以及官方 Vue 或 TypeScript 奇偶校验说明。 | `vp run --filter './tests' test:check:fixtures`、`cargo test -p vize_canon`、`vize check --show-virtual-ts <file>`                                         |
-| 格式化程序和 LSP            | 黄金格式输出或协议烟雾覆盖，加上用户可见行为时的集中编辑器集成检查。                         | `cargo test -p vize_glyph`、`cargo test -p vize_maestro`、`node --test tests/tooling/lsp-smoke.test.ts`                                                    |
-| 运行时打包、发布或文档      | 生产状况发生变化时进行治理测试、烟雾安装或工作流程覆盖以及发布/准备文档。                    | `node --test tests/tooling/*.test.ts tests/tooling/release/*.test.ts`、`rust-script tools/commands/release/npm/smoke-release-install.rs --prepare-manifests --runtime-checks`、`vp run --workspace-root check:ci` |
+| 解析器或 AST                | 最小的解析器固定装置、预期的 AST 或错误输出，并且没有广泛的快照刷新。                        | `cargo test -p vize_parser`、`cargo test -p vize_test_runner`、`node tests/tooling/support/generate-expected.ts <fixture>`                               |
+| 编译器和代码生成器          | 最小源装置、DOM/Vapor/SSR 预期输出以及发出的运行时形状发生变化时的真实世界奇偶校验。         | `cargo test -p vize_compiler_vdom`、`cargo test -p vize_compiler_vapor`、`vp run --filter './tests' test:build`                                               |
+| 语义分析、lint 和跨文件分析 | 规则或分析器装置、JSON 或代理输出快照以及更改诊断的文档。                                    | `cargo test -p vize_linter`、`vp run --filter './tests' test:lint`、`node --test tests/tooling/snapshot-baselines.test.ts`                                 |
+| 虚拟 TypeScript 和类型检查  | 最小的 SFC 夹具、映射的诊断快照、生成的虚拟 TS 审查以及官方 Vue 或 TypeScript 奇偶校验说明。 | `vp run --filter './tests' test:check:fixtures`、`cargo test -p vize_typechecker`、`vize check --show-virtual-ts <file>`                                         |
+| 格式化程序和 LSP            | 黄金格式输出或协议烟雾覆盖，加上用户可见行为时的集中编辑器集成检查。                         | `cargo test -p vize_formatter`、`cargo test -p vize_language_server`、`node --test tests/tooling/lsp-smoke.test.ts`                                                    |
+| 运行时打包、发布或文档      | 生产状况发生变化时进行治理测试、烟雾安装或工作流程覆盖以及发布/准备文档。                    | `node --test tests/tooling/*.test.ts tests/tooling/release/*.test.ts`、`rust-script .x/commands/release/npm/smoke-release-install.rs --prepare-manifests --runtime-checks`、`vp run --workspace-root check:ci` |
 
 ## 保障通道
 
@@ -51,8 +51,8 @@ Vize 是一个 Vue 工具链，但它具有与编译器相同的故障模式：�
 | 车道     | 当变化触及                                                                               | 时使用记录证据                                                                                                                                                                                                                                |
 | -------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 安全     | URL 处理、HTML 或 SSR 输出、文件系统/配置加载、本机加载、包发布、CI 或凭据。             | `security-audit`（`.github/workflows/check.yml`、`vp exec pnpm audit --prod --audit-level moderate`、`cargo audit --deny warnings`）、烟雾安装运行时检查、固定 GitHub Actions 检查以及涵盖风险输入或边界的任何集中回归。                      |
-| 性能     | 解析器、编译器、linter、格式化程序、类型检查器、缓存、项目图遍历、生成的输出或 CLI I/O。 | 回归需要时输出 `.github/workflows/03-source-comparison.yml`、`tools/benchmarks/scripts/compare-pr.ts`、`tools/benchmarks/scripts/enforce-pr-budget.ts`、`pr-benchmark-budget` 状态、本地 `bench:*` 任务以及 `vize lint --profile`、`vize check --profile` 或 `vize fmt --profile` 输出归因。 |
-| 模糊测试 | 面向字节的解析、语法恢复、CSS 解析、JS/TS 表达式解析、模板词法分析或代码生成恢复。       | `.github/workflows/11-fuzz.yml`、`tests/fuzz/Cargo.toml`、`tools/ci/commands/fuzz/seed-corpus.ts`、`cargo +nightly fuzz run <target>`、上传的 `fuzz-reproducers-*` 工件以及崩溃、超时或 OOM 后的最小化确定性回归已被了解。                                  |
+| 性能     | 解析器、编译器、linter、格式化程序、类型检查器、缓存、项目图遍历、生成的输出或 CLI I/O。 | 回归需要时输出 `.github/workflows/03-source-comparison.yml`、`.x/benchmarks/scripts/compare-pr.ts`、`.x/benchmarks/scripts/enforce-pr-budget.ts`、`pr-benchmark-budget` 状态、本地 `bench:*` 任务以及 `vize lint --profile`、`vize check --profile` 或 `vize fmt --profile` 输出归因。 |
+| 模糊测试 | 面向字节的解析、语法恢复、CSS 解析、JS/TS 表达式解析、模板词法分析或代码生成恢复。       | `.github/workflows/11-fuzz.yml`、`tests/fuzz/Cargo.toml`、`.x/ci/commands/fuzz/seed-corpus.ts`、`cargo +nightly fuzz run <target>`、上传的 `fuzz-reproducers-*` 工件以及崩溃、超时或 OOM 后的最小化确定性回归已被了解。                                  |
 
 ## 基线政策
 
@@ -92,7 +92,7 @@ Vize 使这些实践保持可执行，而不是依赖于内存：
 
 - `CONTRIBUTING.md` 为贡献者命名变更类规则。
 - `.github/PULL_REQUEST_TEMPLATE.md` 要求提供行为参考、风险和验证证据。
-- `tools/benchmarks/scripts/test-inventory.ts` 报告 PR CI 中当前的测试资产库存。
+- `.x/benchmarks/scripts/test-inventory.ts` 报告 PR CI 中当前的测试资产库存。
 - `.github/workflows/03-source-comparison.yml` 比较基础和头部 CLI 性能并执行 PR 预算。
 - `.github/workflows/check.yml` 为生产 npm 和 Rust 运行 `security-audit` 作业
   依赖性咨询。

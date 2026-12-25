@@ -1,7 +1,7 @@
 //! Vue 3 removal checks that every built-in bundle enables by default.
 
 use crate::{HelpLevel, LintPreset, Linter};
-use vize_l0::config::VueVersion;
+use vize_shared_lib::config::VueVersion;
 
 const TEMPLATE_RULES: [&str; 4] = [
     "vue/no-deprecated-filter",

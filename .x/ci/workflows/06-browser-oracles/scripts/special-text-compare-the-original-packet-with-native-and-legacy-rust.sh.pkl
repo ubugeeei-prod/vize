@@ -5,7 +5,7 @@ interpreter = "bash"
 commands {
   module.requireCheckout("HEAD_SHA")
   #"""
-  cargo test --locked --profile ci -p vize_l1 \
+  cargo test --locked --profile ci -p vize_ir_l1 \
     --test html_body_elements \
     --test html_body_elements_legacy_oracle \
     --test html_disclosure_elements \

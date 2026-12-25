@@ -13,7 +13,7 @@ export const vscodeExtensionPackageBin = (
   binName: string,
   ...args: string[]
 ) =>
-  ["node", "../../tools/commands/editors/vscode/run-package-bin.ts", packageName, binName, ...args]
+  ["node", "../../../.x/commands/editors/vscode/run-package-bin.ts", packageName, binName, ...args]
     .map(shellQuote)
     .join(" ");
 
@@ -33,10 +33,13 @@ export const runPackageScriptDirectly = (
   packages.map((directory) => ({ program: "pnpm", arguments: ["run", taskName], directory }));
 
 export const installVscodeExtensionDependencies =
-  "node tools/commands/editors/vscode/ensure-dependencies.ts";
+  "node .x/commands/editors/vscode/ensure-dependencies.ts";
 
 export const runInVscodeExtension = (...commands: TaskCommand[]): PackageCommand[] =>
-  steps(installVscodeExtensionDependencies, runInDirectory("editors/vscode", ...commands));
+  steps(
+    installVscodeExtensionDependencies,
+    runInDirectory("language_tools/editors/vscode", ...commands),
+  );
 
 /**
  * Builds a filtered `vp run` command for package groups.
@@ -62,26 +65,26 @@ export const runTask = (taskName: string) => `vp run --workspace-root ${taskName
 export const runTasks = (...taskNames: string[]) => steps(...taskNames.map(runTask));
 
 export const rustTool = (command: string, ...args: string[]) =>
-  rustScript(`tools/commands/${command}.rs`, args);
+  rustScript(`.x/commands/${command}.rs`, args);
 
 export const rustToolFromVscodeExtension = (command: string, ...args: string[]) =>
-  rustScript(`../../tools/commands/${command}.rs`, args);
+  rustScript(`../../../.x/commands/${command}.rs`, args);
 
 /** Runs a TypeScript command from the isolated VS Code extension package. */
 export const nodeCommandFromVscodeExtension = (command: string, ...args: string[]) =>
-  ["node", `../../tools/commands/${command}.ts`, ...args].map(shellQuote).join(" ");
+  ["node", `../../../.x/commands/${command}.ts`, ...args].map(shellQuote).join(" ");
 
-/** Runs a TypeScript command under `tools/commands` with stable type stripping. */
+/** Runs a TypeScript command under `.x/commands` with stable type stripping. */
 export const nodeCommand = (command: string, ...args: string[]) =>
-  ["node", `tools/commands/${command}.ts`, ...args].map(shellQuote).join(" ");
+  ["node", `.x/commands/${command}.ts`, ...args].map(shellQuote).join(" ");
 
-/** Runs a TypeScript CI command under `tools/ci/commands`. */
+/** Runs a TypeScript CI command under `.x/ci/commands`. */
 export const ciCommand = (command: string, ...args: string[]) =>
-  ["node", `tools/ci/commands/${command}.ts`, ...args].map(shellQuote).join(" ");
+  ["node", `.x/ci/commands/${command}.ts`, ...args].map(shellQuote).join(" ");
 
-/** Runs a TypeScript command under `tools/support` with Node's type stripping. */
+/** Runs a TypeScript command under `.x/support` with Node's type stripping. */
 export const nodeTool = (command: string, ...args: string[]) =>
-  ["node", `tools/support/${command}.ts`, ...args].map(shellQuote).join(" ");
+  ["node", `.x/support/${command}.ts`, ...args].map(shellQuote).join(" ");
 
 export const devApp = (target?: string) =>
   target == null ? nodeTool("tasks/dev-app") : nodeTool("tasks/dev-app", target);

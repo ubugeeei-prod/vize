@@ -1,7 +1,7 @@
 //! Patch-flag comment emission (`8 /* PROPS */`, `16 /* FULL_PROPS */`, …).
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::{PatchFlags, ToCompactString};
+use vize_shared_lib::{PatchFlags, ToCompactString};
 
 use super::EmitCx;
 
@@ -71,8 +71,8 @@ mod tests {
     use super::{PATCH_NAMES, write_patch_flag};
 
     /// The spelling the emitter has always produced, one piece at a time.
-    fn reference(flag: i32) -> vize_l0::String {
-        let mut out = vize_l0::cstr!(", {flag} /* ");
+    fn reference(flag: i32) -> vize_shared_lib::String {
+        let mut out = vize_shared_lib::cstr!(", {flag} /* ");
         let mut first = true;
         for (bit, continuation) in PATCH_NAMES {
             if flag & bit != 0 {
@@ -93,7 +93,7 @@ mod tests {
     #[test]
     fn every_flag_keeps_its_spelling() {
         for flag in (-2..4096).chain([i32::MAX]) {
-            let mut out = vize_l0::String::default();
+            let mut out = vize_shared_lib::String::default();
             write_patch_flag(flag, |text| out.push_str(text));
             assert_eq!(out, reference(flag), "{flag}");
         }

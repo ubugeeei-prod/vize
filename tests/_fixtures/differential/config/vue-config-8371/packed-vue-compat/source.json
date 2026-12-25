@@ -18,19 +18,19 @@
       "sha256": "99c64b88788e549527bb3e06f9fcb7bad364e12b4a974593df6cc82a650e0f57"
     },
     {
-      "path": "npm/builder/vite/src/plugin/compat.ts",
+      "path": "builders/vite/src/plugin/compat.ts",
       "archive": "02-before.fixture",
       "bytes": 7325,
       "sha256": "deba26785887a406c1484ccd73b974ff57784a700f7d7e95cb77837748ec966f"
     },
     {
-      "path": "npm/builder/vite/src/plugin/plugin-vue-options.ts",
+      "path": "builders/vite/src/plugin/plugin-vue-options.ts",
       "archive": "03-before.fixture",
       "bytes": 2599,
       "sha256": "c9fc47f3c2308a5384f6f38a456a5743268f783564514eb9b5b6509c13674dd9"
     },
     {
-      "path": "npm/builder/vite/src/plugin/index.ts",
+      "path": "builders/vite/src/plugin/index.ts",
       "archive": "04-before.fixture",
       "bytes": 11402,
       "sha256": "84264e4eea318879b1f0e409f949b64ab14f6fd78e61b036711edf298b78ba26"

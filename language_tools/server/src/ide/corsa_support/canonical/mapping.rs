@@ -1,7 +1,7 @@
 //! Bidirectional authored/generated coordinate mapping for Canon documents.
 
 use tower_lsp::lsp_types::Range;
-use vize_l0::line_index::LineBreaks;
+use vize_shared_lib::line_index::LineBreaks;
 
 use super::CanonicalMaterializedSource;
 use super::CanonicalVirtualDocument;
@@ -174,9 +174,9 @@ pub(super) fn source_range_to_virtual_positions(
         let (line, character) = LineBreaks::Lsp.offset_to_position(&result.code, start as usize);
         let (end_line, end_character) =
             LineBreaks::Lsp.offset_to_position(&result.code, end as usize);
-        let range = vize_canon::LspRange {
-            start: vize_canon::LspPosition { line, character },
-            end: vize_canon::LspPosition {
+        let range = vize_typechecker::LspRange {
+            start: vize_typechecker::LspPosition { line, character },
+            end: vize_typechecker::LspPosition {
                 line: end_line,
                 character: end_character,
             },
@@ -197,14 +197,14 @@ pub(super) fn materialized_source_offset_to_generated_offset(
     source_offset: usize,
 ) -> Option<usize> {
     match source.mapping_kind {
-        vize_canon::CorsaMaterializedMappingKind::Generated => {
+        vize_typechecker::CorsaMaterializedMappingKind::Generated => {
             source_offset_to_virtual_generated_offset(&source.virtual_result, source_offset)
         }
-        vize_canon::CorsaMaterializedMappingKind::AuthoredIdentity => (source_offset
+        vize_typechecker::CorsaMaterializedMappingKind::AuthoredIdentity => (source_offset
             <= source.source.len()
             && source_offset <= source.virtual_result.code.len())
         .then_some(source_offset),
-        vize_canon::CorsaMaterializedMappingKind::Synthetic => None,
+        vize_typechecker::CorsaMaterializedMappingKind::Synthetic => None,
     }
 }
 
@@ -212,9 +212,9 @@ pub(super) fn materialized_source_offset_to_generated_offset(
 mod component_tag_tests;
 
 fn mapping_for_source_offset(
-    mappings: &[vize_canon::virtual_ts::VizeMapping],
+    mappings: &[vize_typechecker::virtual_ts::VizeMapping],
     offset: usize,
-) -> Option<&vize_canon::virtual_ts::VizeMapping> {
+) -> Option<&vize_typechecker::virtual_ts::VizeMapping> {
     mappings
         .iter()
         .filter(|mapping| {
@@ -236,7 +236,7 @@ fn mapping_for_source_offset(
 }
 
 fn map_source_offset_to_generated(
-    mapping: &vize_canon::virtual_ts::VizeMapping,
+    mapping: &vize_typechecker::virtual_ts::VizeMapping,
     source_offset: usize,
 ) -> usize {
     if let Some(span) = mapping
@@ -264,7 +264,7 @@ fn map_source_offset_to_generated(
 pub(crate) fn map_canonical_lsp_range(
     ctx: &IdeContext<'_>,
     doc: &CanonicalVirtualDocument,
-    range: &vize_canon::LspRange,
+    range: &vize_typechecker::LspRange,
 ) -> Option<Range> {
     map_lsp_range_to_source(&ctx.content, doc, range)
 }
@@ -272,7 +272,7 @@ pub(crate) fn map_canonical_lsp_range(
 pub(crate) fn map_lsp_range_to_source(
     source: &str,
     doc: &CanonicalVirtualDocument,
-    range: &vize_canon::LspRange,
+    range: &vize_typechecker::LspRange,
 ) -> Option<Range> {
     map_virtual_result_lsp_range_to_source(source, &doc.virtual_result, range)
 }
@@ -280,7 +280,7 @@ pub(crate) fn map_lsp_range_to_source(
 pub(crate) fn map_virtual_result_lsp_range_to_source(
     source: &str,
     virtual_result: &VirtualTsResult,
-    range: &vize_canon::LspRange,
+    range: &vize_typechecker::LspRange,
 ) -> Option<Range> {
     let generated_start_post = LineBreaks::Lsp.position_to_offset(
         &virtual_result.code,
@@ -327,9 +327,9 @@ fn source_range(source: &str, start: usize, end: usize) -> Option<Range> {
 }
 
 fn mapping_for_generated_offset(
-    mappings: &[vize_canon::virtual_ts::VizeMapping],
+    mappings: &[vize_typechecker::virtual_ts::VizeMapping],
     offset: usize,
-) -> Option<&vize_canon::virtual_ts::VizeMapping> {
+) -> Option<&vize_typechecker::virtual_ts::VizeMapping> {
     mappings
         .iter()
         .filter(|mapping| offset >= mapping.gen_range.start && offset <= mapping.gen_range.end)
@@ -342,24 +342,27 @@ fn mapping_for_generated_offset(
 }
 
 fn map_generated_offset_to_source(
-    mapping: &vize_canon::virtual_ts::VizeMapping,
+    mapping: &vize_typechecker::virtual_ts::VizeMapping,
     generated_offset: usize,
     prefer_end: bool,
 ) -> usize {
     if prefer_end {
-        vize_canon::virtual_ts::mapping::map_generated_end_offset_to_source(
+        vize_typechecker::virtual_ts::mapping::map_generated_end_offset_to_source(
             mapping,
             generated_offset,
         )
     } else {
-        vize_canon::virtual_ts::mapping::map_generated_offset_to_source(mapping, generated_offset)
+        vize_typechecker::virtual_ts::mapping::map_generated_offset_to_source(
+            mapping,
+            generated_offset,
+        )
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::{map_source_offset_to_generated, mapping_for_source_offset};
-    use vize_canon::virtual_ts::{VizeMapping, VizeSubSpan};
+    use vize_typechecker::virtual_ts::{VizeMapping, VizeSubSpan};
 
     #[test]
     fn source_mapping_selects_a_value_sub_span_outside_the_parent_source_range() {

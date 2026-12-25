@@ -4,11 +4,11 @@ use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_atelier_sfc::{
+use vize_carton::{String, cstr};
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode, TemplateCompileOptions, compile_sfc,
     compile_sfc_for_adapter, parse_sfc,
 };
-use vize_carton::{String, cstr};
 
 #[test]
 fn destructuring_assignment_targets_emit_javascript_in_every_lane() {

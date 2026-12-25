@@ -24,7 +24,7 @@ use futures::SinkExt;
 use futures::channel::{mpsc, oneshot};
 use futures::io::{AsyncRead, AsyncWrite};
 use futures::stream::StreamExt;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 const IO_CHANNEL_BOUND: usize = 16;
 

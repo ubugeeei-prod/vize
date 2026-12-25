@@ -22,8 +22,8 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_parser::ParserReturn;
 use oxc_semantic::{Semantic, SemanticBuilder};
 use oxc_syntax::symbol::SymbolId;
-use vize_l0::{String, cstr};
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_shared_lib::{String, cstr};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-shadow-native-events",

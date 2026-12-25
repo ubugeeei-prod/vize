@@ -164,7 +164,7 @@ assert.equal(
   sha(originalBytes),
   "db7bdd1947ad38a891d84f32859b35511613eada2edac865902dea84f9b9a40a",
 );
-assert.equal(sha(beforeBytes), "6894a8bf4507dc8b4463f4f3fa861204d98526d0d0e4ec7d4fdbba92785d140e");
+assert.equal(sha(beforeBytes), "63a4c4597807c86cfe28be95ab4edaec2e41c8dcfc009155069c8605e4a64540");
 const original = JSON.parse(originalBytes.toString()) as Custody;
 const frozen = JSON.parse(beforeBytes.toString()) as Frozen;
 assert.equal(Object.keys(original.files).length, 7);

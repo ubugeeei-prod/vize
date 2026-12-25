@@ -58,7 +58,7 @@ mod tests {
         SsrCompilerOptions, compile_ssr, compile_ssr_with_options, compile_ssr_with_template_syntax,
     };
     use vize_atelier_core::TemplateSyntaxMode;
-    use vize_l0::Allocator;
+    use vize_shared_lib::Allocator;
 
     #[test]
     fn test_compile_simple_element() {

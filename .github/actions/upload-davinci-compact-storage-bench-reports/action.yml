@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/actions/upload-davinci-compact-storage-bench-reports.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/actions/upload-davinci-compact-storage-bench-reports.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Upload Davinci allocation bench reports
 description: Uploads allocation bench JSON reports for Davinci wall-budget baselines.
 runs:
@@ -9,6 +9,6 @@ runs:
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
       with:
         name: davinci-allocation-bench-reports
-        path: tools/benchmarks/results/davinci/*.json
+        path: .x/benchmarks/results/next/*.json
         if-no-files-found: error
         retention-days: 14

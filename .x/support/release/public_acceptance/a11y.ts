@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import type { ArchiveEvidence } from "../consumer_recovery/archive.ts";
 
-// Reviewed pnpm-lock.yaml: npm/builder/vite-musea's optional A11y peer.
+// Reviewed pnpm-lock.yaml: gallery/adapters/vite-plugin's optional A11y peer.
 export const axePolicy = {
   name: "axe-core",
   version: "4.13.0",

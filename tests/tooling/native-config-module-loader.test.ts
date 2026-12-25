@@ -23,8 +23,8 @@ import { toolingProgram } from "./support/program-path.ts";
 import {
   importConfigModule,
   importConfigModuleWithDependencies,
-} from "../../crates/vize_carton/src/config/loader/module-runtime.mjs";
-import { resolveViteConfigExport } from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
+} from "../../shared/carton/src/config/loader/module-runtime.mjs";
+import { resolveViteConfigExport } from "../../shared/carton/src/config/loader/vite-runtime.mjs";
 import { nativeLoaderPath } from "./support/native-config-script.ts";
 
 const require = createRequire(join(process.cwd(), "package.json"));
@@ -33,7 +33,7 @@ const vitePlusPackage = dirname(require.resolve("vite-plus/package.json"));
 const execute = promisify(execFile);
 const selectedConfigProgram = [
   toolingProgram("runtime/read-selected-vite-config.js"),
-  new URL("../../crates/vize_carton/src/config/loader/module-runtime.mjs", import.meta.url).href,
+  new URL("../../shared/carton/src/config/loader/module-runtime.mjs", import.meta.url).href,
 ];
 
 async function project(

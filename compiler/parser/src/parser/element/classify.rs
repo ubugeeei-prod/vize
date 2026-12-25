@@ -1,7 +1,7 @@
 //! Element-type classification, component detection, and namespace resolution.
 
-use vize_l1::markup::Namespace;
-use vize_relief::{ElementNode, ElementType, PropNode};
+use vize_ast::{ElementNode, ElementType, PropNode};
+use vize_ir_l1::markup::Namespace;
 
 use super::super::Parser;
 
@@ -13,11 +13,11 @@ impl<'a> Parser<'a> {
     ) -> bool {
         element.ns == Namespace::Html
             && element.tag_type == ElementType::Element
-            && (!self.options.custom_renderer || vize_l0::is_html_tag(element.tag))
+            && (!self.options.custom_renderer || vize_shared_lib::is_html_tag(element.tag))
             && !(self.options.is_void_tag)(element.tag)
             && !(frozen
                 && self.literal_v_pre_tags()
-                && !vize_l0::is_platform_tag(element.tag)
+                && !vize_shared_lib::is_platform_tag(element.tag)
                 && self.is_component(element))
     }
 
@@ -126,10 +126,10 @@ impl<'a> Parser<'a> {
     /// handling in the DOM compiler's `get_namespace` so namespace-unaware
     /// callbacks still classify foreign elements correctly.
     pub(super) fn foreign_namespace_for(&self, tag: &str) -> Option<Namespace> {
-        if vize_l0::is_svg_tag(tag) {
+        if vize_shared_lib::is_svg_tag(tag) {
             return Some(Namespace::Svg);
         }
-        if vize_l0::is_math_ml_tag(tag) {
+        if vize_shared_lib::is_math_ml_tag(tag) {
             return Some(Namespace::MathMl);
         }
 
@@ -170,6 +170,6 @@ impl<'a> Parser<'a> {
 
         tag.chars().next().is_some_and(|c| c.is_lowercase())
             && !tag.contains('-')
-            && !vize_l0::is_html_tag(tag)
+            && !vize_shared_lib::is_html_tag(tag)
     }
 }

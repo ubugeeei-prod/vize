@@ -138,9 +138,9 @@ fn lexical_dollar_slots_preserve_complete_native_diagnostics_and_repairs() {
     assert_eq!(observations.len(), expected.as_array().unwrap().len());
 }
 
-fn digest(bytes: &[u8]) -> vize_l0::String {
+fn digest(bytes: &[u8]) -> vize_shared_lib::String {
     Sha256::digest(bytes)
         .iter()
-        .map(|byte| vize_l0::cstr!("{byte:02x}"))
+        .map(|byte| vize_shared_lib::cstr!("{byte:02x}"))
         .collect()
 }

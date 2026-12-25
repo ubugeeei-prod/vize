@@ -7,7 +7,7 @@
 //! Vapor, and `_resolveComponent("Icon")` for `{ icon: Icon }` everywhere.
 //! `VIZE_BLESS_PROPS_COMPONENT_TAGS=1` rewrites the pinned SSR module.
 
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, TemplateCompileOptions, compile_sfc, parse_sfc,
 };
 

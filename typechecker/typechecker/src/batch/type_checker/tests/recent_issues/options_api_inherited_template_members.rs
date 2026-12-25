@@ -7,7 +7,7 @@
 use super::super::{BatchTypeChecker, relative_path, resolve_test_tsgo_binary};
 use super::real_vue::create_project_case;
 use crate::batch::{BatchTypeCheckerOptions, TypeChecker};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 mod receiver_controls;
 
@@ -220,7 +220,7 @@ fn retain_complete_result(
         // Later source-capture errors cannot erase the raw result above.
         let (materialized, config) = checker.native_project_paths_for_test();
         let workspace = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../tests/node_modules/vue/package.json");
+            .join("../node_modules/vue/package.json");
         let generated = checker
             .project
             .virtual_files_sorted()

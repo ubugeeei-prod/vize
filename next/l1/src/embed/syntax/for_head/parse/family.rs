@@ -2,7 +2,7 @@
 
 use oxc_ast::ast::{BindingPattern, Expression};
 use oxc_parser::{AdmittedExpression, AdmittedParameters, ParseOptions};
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::{ForHead, ForRefusal, same_text};
 use crate::embed::syntax::ProgramOptions;

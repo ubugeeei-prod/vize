@@ -1,5 +1,5 @@
 use super::*;
-use vize_l2::lang::js::SetupPrimitiveType;
+use vize_ir_l2::lang::js::SetupPrimitiveType;
 
 #[test]
 fn original_keyword_annotations_keep_same_file_program_colon_spans_and_order() -> Result<(), String>

@@ -92,7 +92,7 @@ jobs {
       }
       new Dynamic {
         name = "Reject source, lock, corpus, workflow and baseline drift before installation"
-        run = #"node tools/benchmarks/scripts/typechecker-native-source-custody.mjs "$RUNNER_TEMP/typechecker-native-source-custody.json""#
+        run = #"node .x/benchmarks/scripts/typechecker-native-source-custody.mjs "$RUNNER_TEMP/typechecker-native-source-custody.json""#
       }
       new Dynamic {
         name = "Install pinned native runtime and shared Vue dependencies"

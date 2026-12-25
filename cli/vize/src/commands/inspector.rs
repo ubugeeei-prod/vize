@@ -11,13 +11,13 @@ use std::{
     time::Instant,
 };
 use vize_atelier_core::TemplateSyntaxMode;
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileOptions, SfcParseOptions, StyleCompileOptions,
     TemplateCompileOptions, compile_sfc_with_template_syntax as compile_vize_sfc,
     parse_sfc as parse_vize_sfc,
 };
-use vize_curator::inspector as curator_inspector;
-use vize_l0::{String, ToCompactString};
+use vize_inspector::inspector as curator_inspector;
+use vize_shared_lib::{String, ToCompactString};
 
 mod compare;
 mod compare_error;
@@ -279,7 +279,7 @@ fn compile_vize_for_compare(
     }
 }
 
-fn descriptor_uses_type_script(descriptor: &vize_atelier_sfc::SfcDescriptor) -> bool {
+fn descriptor_uses_type_script(descriptor: &vize_compiler_sfc::SfcDescriptor) -> bool {
     descriptor
         .script
         .as_ref()
@@ -296,7 +296,7 @@ fn is_type_script_lang(lang: &str) -> bool {
     matches!(lang, "ts" | "tsx")
 }
 
-fn format_sfc_errors(errors: Vec<vize_atelier_sfc::SfcError>) -> Option<String> {
+fn format_sfc_errors(errors: Vec<vize_compiler_sfc::SfcError>) -> Option<String> {
     if errors.is_empty() {
         return None;
     }

@@ -12,8 +12,8 @@
 //! `plan/phase-1.md` P1-9.
 
 use oxc_span::SourceType;
-use vize_l0::String;
-use vize_relief::JsExpression;
+use vize_ast::JsExpression;
+use vize_shared_lib::String;
 
 use crate::SourceLocation;
 use crate::errors::ErrorCode;

@@ -14,7 +14,7 @@
 
 use core::fmt::Write as _;
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use crate::artifact::{BlockArtifacts, StageConfig, compute_file_artifacts};
 use crate::db::{ResidentDatabase, SourceFile};

@@ -1,6 +1,6 @@
 //! The immutable numbered tree surface; enter/leave share one id derivation.
 
-use vize_l0::{Span, ensure_sufficient_stack, id::NodeId};
+use vize_shared_lib::{Span, ensure_sufficient_stack, id::NodeId};
 
 use super::PageWalk;
 use crate::op::{BindingOp, Op};

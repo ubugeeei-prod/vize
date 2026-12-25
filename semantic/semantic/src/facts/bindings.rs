@@ -8,12 +8,12 @@
 //! some of the fields keeps `None` in the others: the group is the exact
 //! union, nothing is inferred.
 
+use vize_ast::BindingType;
 use vize_carton::CompactString;
-use vize_l0::analysis::{
+use vize_shared_lib::analysis::{
     Analysis, AnalysisProducer, AnalysisTable, AnalysisTableBuilder, AnalysisView, Demand, ids,
 };
-use vize_l0::pass::AnalysisId;
-use vize_relief::BindingType;
+use vize_shared_lib::pass::AnalysisId;
 
 use crate::Croquis;
 
@@ -151,8 +151,8 @@ mod tests {
     use super::{BindingFact, BindingKey, Bindings, BindingsTable};
     use crate::Croquis;
     use crate::facts::{Analysis, AnalysisConsumer, CroquisFacts, Demand};
+    use vize_ast::BindingType;
     use vize_carton::CompactString;
-    use vize_relief::BindingType;
 
     struct Reader;
     impl AnalysisConsumer for Reader {

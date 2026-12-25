@@ -16,8 +16,8 @@
 
 use alloc::vec::Vec;
 
-use vize_l0::cstr;
-use vize_l0::dump::Error as DumpError;
+use vize_shared_lib::cstr;
+use vize_shared_lib::dump::Error as DumpError;
 
 use crate::dump::Page;
 use crate::dump::codec::Grammar;
@@ -36,12 +36,12 @@ use line::{Item, err};
 pub(super) fn take_quoted_value(
     rest: &str,
     line: usize,
-) -> Result<(vize_l0::String, &str), DumpError> {
+) -> Result<(vize_shared_lib::String, &str), DumpError> {
     line::take_quoted(rest, line)
 }
 
 /// The page's ` @start:end` line tail, for sibling pages.
-pub(super) fn tail_span_value(rest: &str, line: usize) -> Result<vize_l0::Span, DumpError> {
+pub(super) fn tail_span_value(rest: &str, line: usize) -> Result<vize_shared_lib::Span, DumpError> {
     line::tail_span(rest, line)
 }
 

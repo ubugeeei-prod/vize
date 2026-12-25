@@ -9,13 +9,13 @@
 
 use super::{VirtualTsOptions, generate_virtual_ts_with_offsets};
 use vize_carton::String;
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 mod current_capture;
 
 fn generate(script: &str, template: &str) -> String {
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, template);
+    let (root, errors) = vize_parser::parse(&allocator, template);
     assert!(errors.is_empty(), "template errors: {errors:?}");
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);

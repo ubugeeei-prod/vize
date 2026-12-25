@@ -1,5 +1,5 @@
 // Prints where a workflow's runner time goes, from its latest successful runs:
-//   node tools/ci/commands/ci-cost.ts [--workflow check.yml] [--events pull_request,merge_group] [--runs 30]
+//   node .x/ci/commands/ci-cost.ts [--workflow check.yml] [--events pull_request,merge_group] [--runs 30]
 // Reads GITHUB_REPOSITORY and GH_TOKEN. Measure with it before and after changing a job.
 import { parseArgs } from "node:util";
 

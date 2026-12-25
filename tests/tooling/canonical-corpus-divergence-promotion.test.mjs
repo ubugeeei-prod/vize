@@ -8,7 +8,7 @@ import { test } from "node:test";
 import {
   createPromotionPlan,
   publishPromotion,
-} from "../../tools/support/compat/github/canonical-corpus-divergence-promotion.mjs";
+} from "../../.x/support/compat/github/canonical-corpus-divergence-promotion.mjs";
 
 const sourceCommit = "a".repeat(40);
 const context = { sourceCommit };

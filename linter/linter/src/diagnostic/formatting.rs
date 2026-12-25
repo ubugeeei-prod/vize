@@ -3,8 +3,8 @@
 //! Provides functions for rendering markdown help text into different
 //! output formats: ANSI terminal codes, plain text, or raw markdown passthrough.
 
-use vize_l0::String;
-use vize_l0::ToCompactString;
+use vize_shared_lib::String;
+use vize_shared_lib::ToCompactString;
 
 // ANSI escape codes
 const ANSI_BOLD: &str = "\x1b[1m";
@@ -247,11 +247,11 @@ fn remove_into(source: &str, marker: &str, out: &mut String) {
 #[cfg(test)]
 mod strip_markdown_tests {
     use super::strip_markdown;
-    use vize_l0::ToCompactString;
+    use vize_shared_lib::ToCompactString;
 
     /// The pass-by-pass `replace` chain `strip_markdown` used to allocate.
-    fn by_replace(text: &str) -> vize_l0::String {
-        let mut result = vize_l0::String::default();
+    fn by_replace(text: &str) -> vize_shared_lib::String {
+        let mut result = vize_shared_lib::String::default();
         let mut in_code_block = false;
         for line in text.lines() {
             let trimmed = line.trim();

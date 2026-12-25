@@ -2,11 +2,9 @@ use super::{Test, check, inputs};
 use davinci_test_support::evidence_renames::spell_back;
 use serde_json::{Value, json};
 
-const V1: &str =
-    "crates/vize_atelier_sfc/tests/fixtures/native_attribute_values_7502/reviewed_output.json";
-const V2: &str =
-    "crates/vize_atelier_sfc/tests/fixtures/native_attribute_values_7502/reviewed_output_v2.json";
-use vize_l0::ToCompactString;
+const V1: &str = "compiler/sfc/tests/fixtures/native_attribute_values_7502/reviewed_output.json";
+const V2: &str = "compiler/sfc/tests/fixtures/native_attribute_values_7502/reviewed_output_v2.json";
+use vize_shared_lib::ToCompactString;
 
 pub fn transition() -> Value {
     json!({

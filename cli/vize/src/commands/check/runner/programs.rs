@@ -5,7 +5,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 use super::default_imports::canonical_file_set;
 use super::resolve::{find_nearest_tsconfig_path, find_nearest_tsconfig_path_within};
@@ -21,7 +21,7 @@ pub(super) struct ProgramCandidate {
     pub(super) files: Vec<PathBuf>,
     pub(super) inputs: Vec<PathBuf>,
     pub(super) reported: FxHashSet<PathBuf>,
-    pub(super) package_routes: Vec<vize_canon::PackageRouteBinding>,
+    pub(super) package_routes: Vec<vize_typechecker::PackageRouteBinding>,
     pub(super) tsconfig_path: Option<PathBuf>,
     pub(super) rebuild_supporting_files: bool,
 }
@@ -30,7 +30,7 @@ pub(super) struct CollectedRoots {
     pub(super) files: Vec<PathBuf>,
     pub(super) inputs: Vec<PathBuf>,
     pub(super) reported: FxHashSet<PathBuf>,
-    pub(super) package_routes: Vec<vize_canon::PackageRouteBinding>,
+    pub(super) package_routes: Vec<vize_typechecker::PackageRouteBinding>,
 }
 
 pub(super) fn split_program_candidates(

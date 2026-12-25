@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 use crate::{DoctorFinding, DoctorReport, SourceLocation};
 

@@ -75,20 +75,20 @@ const intentionalDivergenceOverrides = new Map([
 
 function loadUpstream(): { ruleIds: string[]; version: string } {
   const requireFromBench = createRequire(
-    path.join(repoRoot, "tools", "benchmarks", "scripts", "package.json"),
+    path.join(repoRoot, ".x", "benchmarks", "scripts", "package.json"),
   );
   const plugin: unknown = requireFromBench(scorecardPackage);
   const version = field(requireFromBench(`${scorecardPackage}/package.json`), "version");
   const rules = field(plugin, "rules");
   assert.ok(typeof version === "string" && rules != null && typeof rules === "object");
   const benchManifest: unknown = JSON.parse(
-    fs.readFileSync(path.join(repoRoot, "tools", "benchmarks", "scripts", "package.json"), "utf8"),
+    fs.readFileSync(path.join(repoRoot, ".x", "benchmarks", "scripts", "package.json"), "utf8"),
   );
 
   assert.equal(
     field(field(benchManifest, "devDependencies"), scorecardPackage),
     `npm:${upstreamPackage}@${version}`,
-    `${scorecardPackage} must stay exactly pinned in tools/benchmarks/scripts/package.json`,
+    `${scorecardPackage} must stay exactly pinned in .x/benchmarks/scripts/package.json`,
   );
 
   return {
@@ -112,7 +112,7 @@ function loadUpstream(): { ruleIds: string[]; version: string } {
 async function loadPatinaRules(): Promise<Map<string, PatinaRuleMeta>> {
   const nativeEntry = process.env.VIZE_PATINA_NATIVE_MODULE
     ? path.resolve(process.env.VIZE_PATINA_NATIVE_MODULE)
-    : path.join(repoRoot, "npm", "native", "index.js");
+    : path.join(repoRoot, "ffi", "node", "index.js");
   const nativeModule: unknown = await import(pathToFileURL(nativeEntry).href);
   const binding = field(nativeModule, "default") ?? nativeModule;
   const getPatinaRules = field(binding, "getPatinaRules");
@@ -252,7 +252,7 @@ export function validateRuleMap(ruleMap: RuleMap = readRuleMap()): RuleMap {
       ]);
       // Shape only. The recorded values are enforced against the live registry
       // by `eslint_vue_rule_map_matches_registered_patina_rules` in
-      // `crates/vize_patina/src/preset/tests.rs`, which needs no native binding and so
+      // `linter/linter/src/preset/tests.rs`, which needs no native binding and so
       // can run on every PR.
       assert.match(entry.patinaSeverity, /^(?:error|warning)$/u, `${ruleId} needs a severity`);
       assert.ok(
@@ -305,7 +305,7 @@ async function main(): Promise<void> {
     validateRuleMap();
     return;
   }
-  throw new Error("Usage: node tools/support/compat/fixtures/patina-rule-map.ts [--check|--write]");
+  throw new Error("Usage: node .x/support/compat/fixtures/patina-rule-map.ts [--check|--write]");
 }
 
 await main();

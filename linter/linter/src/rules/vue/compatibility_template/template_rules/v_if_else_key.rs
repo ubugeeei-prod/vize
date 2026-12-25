@@ -9,8 +9,8 @@ use super::shared::has_key;
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::{FxHashMap, cstr, ensure_sufficient_stack};
-use vize_relief::{ElementNode, PropNode, RootNode, TemplateChildNode};
+use vize_ast::{ElementNode, PropNode, RootNode, TemplateChildNode};
+use vize_shared_lib::{FxHashMap, cstr, ensure_sufficient_stack};
 
 use crate::rules::vue::require_v_for_key::relief_element_is_custom_component;
 

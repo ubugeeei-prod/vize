@@ -10,11 +10,11 @@
 use std::sync::Arc;
 
 use url::Url;
-use vize_canon::{CorsaBridge, CorsaBridgeConfig};
-use vize_l0::cstr;
-use vize_maestro::ide::IdeContext;
-use vize_maestro::ide::jsx::JsxService;
-use vize_maestro::server::ServerState;
+use vize_language_server::ide::IdeContext;
+use vize_language_server::ide::jsx::JsxService;
+use vize_language_server::server::ServerState;
+use vize_shared_lib::cstr;
+use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
 
 const SOURCE: &str = "/** @param {string} name */
 export const greet = (name) => <p>{name.missing}</p>;
@@ -57,7 +57,7 @@ fn hover_reads_jsdoc_types_and_diagnostics_follow_the_options() {
         })
         .expect("the editor modes require an installed Corsa runtime");
 
-    vize_maestro::runtime::block_on(async {
+    vize_language_server::runtime::block_on(async {
         for &(options, pragma, checked) in MODES {
             let mode = cstr!("{options} {pragma}");
             let temporary = tempfile::tempdir().expect("workspace");

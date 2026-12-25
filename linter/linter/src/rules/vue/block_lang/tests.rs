@@ -2,7 +2,7 @@ use super::BlockLang;
 use crate::linter::Linter;
 use crate::preset::LintPreset;
 use crate::rule::RuleRegistry;
-use vize_l0::config::ConfigLintRuleOptions;
+use vize_shared_lib::config::ConfigLintRuleOptions;
 
 fn configured(source: &str) -> Vec<String> {
     let options: ConfigLintRuleOptions = serde_json::from_value(serde_json::json!({

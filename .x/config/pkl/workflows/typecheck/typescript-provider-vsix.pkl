@@ -6,16 +6,16 @@ on {
     paths = new Listing {
       ".github/workflows/typescript-provider-vsix.yml"
       ".github/scripts/workflows/typescript-provider-vsix/**"
-      "npm/typescript-plugin/**"
-      "npm/native/language-projection.*"
-      "tools/support/editors/typescript-provider/**"
-      "tools/commands/editors/vscode/sync-typescript-plugin.rs"
-      "editors/vscode/test/run-typescript-provider-host.mjs"
-      "editors/vscode/test/suite/typescript-provider-host.cjs"
+      "typechecker/adapters/typescript-plugin/**"
+      "ffi/node/language-projection.*"
+      ".x/support/editors/typescript-provider/**"
+      ".x/commands/editors/vscode/sync-typescript-plugin.rs"
+      "language_tools/editors/vscode/test/run-typescript-provider-host.mjs"
+      "language_tools/editors/vscode/test/suite/typescript-provider-host.cjs"
       "tests/typescript-plugin/provider-packaging.test.ts"
       "tests/typescript-plugin/classification-*"
       "tests/_fixtures/tooling/typescript-classification-runtime-11664/**"
-      "editors/vscode/test/suite/classification-provider.cjs"
+      "language_tools/editors/vscode/test/suite/classification-provider.cjs"
     }
   }
   workflow_dispatch = null  // Not a required check, so a queue run gated nothing while it competed with
@@ -114,7 +114,7 @@ jobs {
       }
       new Dynamic {
         name = "Install locked native build dependencies"
-        run = "vp install --frozen-lockfile --prefer-offline --filter './npm/native...'"
+        run = "vp install --frozen-lockfile --prefer-offline --filter './ffi/node...'"
       }
       new Dynamic {
         name = "Match the existing Windows native release profile"
@@ -128,7 +128,7 @@ jobs {
           VIZE_RELEASE_VERSION = "${{ steps.source.outputs.version }}"
           VIZE_NATIVE_BUILD_RECEIPT = "${{ runner.temp }}/native/build-receipt.${{ matrix.target }}.json"
         }
-        run = "vp node tools/support/github/build-napi-package.ts npm/native ../../crates/vize_vitrine/Cargo.toml vize_vitrine ${{ matrix.target }}"
+        run = "vp node .x/support/github/build-napi-package.ts ffi/node ../../ffi/ffi/Cargo.toml vize_ffi ${{ matrix.target }}"
       }
       new Dynamic {
         name = "Collect only this image"
@@ -243,7 +243,7 @@ jobs {
         uses = ci.downloadArtifact
         with {
           name = "typescript-provider-vsix-${{ github.event.pull_request.head.sha || github.sha }}"
-          path = "editors/vscode/dist"
+          path = "language_tools/editors/vscode/dist"
         }
       }
       new Dynamic {
@@ -255,7 +255,7 @@ jobs {
       new Dynamic {
         name = "Run the actual installed platform extension"
         env {
-          VIZE_TYPESCRIPT_PROVIDER_VSIX = "editors/vscode/dist/vize-${{ matrix.platform }}.vsix"
+          VIZE_TYPESCRIPT_PROVIDER_VSIX = "language_tools/editors/vscode/dist/vize-${{ matrix.platform }}.vsix"
           VIZE_TYPESCRIPT_PROVIDER_CAPTURE = "${{ runner.temp }}/typescript-provider-host"
         }
         shell = "bash"

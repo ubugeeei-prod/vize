@@ -6,7 +6,7 @@ use crate::framework::vue::surface::sink::VueSink;
 use crate::markup::entity::DecodedEntity;
 use crate::markup::token::{LexErrorCode, LexMode, QuoteType, Sink};
 use alloc::vec::Vec;
-use vize_l0::{Allocator, SourceBlock, Span};
+use vize_shared_lib::{Allocator, SourceBlock, Span};
 
 pub(in crate::framework::vue::version::v1) struct TextSink<'a, 'v> {
     pub allocator: &'a Allocator,

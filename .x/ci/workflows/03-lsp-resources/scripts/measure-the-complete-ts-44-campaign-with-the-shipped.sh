@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/ci/workflows/03-lsp-resources/scripts/measure-the-complete-ts-44-campaign-with-the-shipped.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-rust-script tools/commands/davinci/resource-budgets.rs \
+# DO NOT EDIT. Generated from .x/ci/workflows/03-lsp-resources/scripts/measure-the-complete-ts-44-campaign-with-the-shipped.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
+rust-script .x/commands/next/resource-budgets.rs \
   --measure \
   --preset linux-x64-ci \
   --runs 3 \

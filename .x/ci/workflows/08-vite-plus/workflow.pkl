@@ -6,12 +6,12 @@ on {
   workflow_dispatch = null
   pull_request {
     paths = new Listing {
-      "crates/vize_carton/src/config/**"
-      "davinci/vize_l0/src/config/**"
-      "crates/vize/src/commands/fmt/**"
-      "crates/vize/src/commands/fmt.rs"
-      "npm/cli/pkl/**"
-      "npm/cli/schemas/vize.config.schema.json"
+      "shared/carton/src/config/**"
+      "shared/shared_lib/src/config/**"
+      "cli/vize/src/commands/fmt/**"
+      "cli/vize/src/commands/fmt.rs"
+      "cli/npm/vize/pkl/**"
+      "cli/npm/vize/schemas/vize.config.schema.json"
       "tests/tooling/viteplus-formatter-*.test.*"
       "tests/tooling/support/lsp/launch.ts"
       "tests/differential/build-receipt.ts"
@@ -19,17 +19,17 @@ on {
       ".github/scripts/workflows/full-source-cli/**"
       ".github/actions/restore-source-cli/**"
       ".github/workflows/08-vite-plus.yml"
-      "tools/ci/workflows/08-vite-plus/scripts/**"
-      "crates/vize/src/commands/lint/**"
-      "crates/vize/src/commands/lint.rs"
+      ".x/ci/workflows/08-vite-plus/scripts/**"
+      "cli/vize/src/commands/lint/**"
+      "cli/vize/src/commands/lint.rs"
       "tests/tooling/viteplus-lint-*.test.*"
-      "npm/builder/vite/src/**"
-      "npm/cli/src/config/**"
-      "crates/vize_carton/src/config/loader/**"
-      "npm/builder/vite/scripts/check-task-cache.ts"
-      "npm/builder/vite/scripts/task-cache-read-config.cjs"
-      "npm/builder/vite/scripts/task-cache-compare.cjs"
-      "npm/builder/vite/scripts/task-cache-fixture.ts"
+      "builders/vite/src/**"
+      "cli/npm/vize/src/config/**"
+      "shared/carton/src/config/loader/**"
+      "builders/vite/scripts/check-task-cache.ts"
+      "builders/vite/scripts/task-cache-read-config.cjs"
+      "builders/vite/scripts/task-cache-compare.cjs"
+      "builders/vite/scripts/task-cache-fixture.ts"
     }
   }
 }
@@ -154,7 +154,7 @@ jobs {
     `runs-on` = ci.linuxLight
     `timeout-minutes` = 12
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/08-vite-plus/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/08-vite-plus/scripts"
       VIZE_SOURCE_CLI_RECEIPT_SHA256 = "${{ needs.cli.outputs.receipt-sha256 }}"
       VIZE_TASK_CACHE_SOURCE_CLI = "${{ github.workspace }}/target/ci/vize"
       VIZE_TASK_CACHE_SOURCE_RECEIPT = "${{ github.workspace }}/target/ci/vize.differential-build.json"
@@ -185,7 +185,7 @@ jobs {
       }
       new Dynamic {
         name = "Bind the task-cache executable to the authenticated source producer"
-        run = "node npm/builder/vite/scripts/prepare-task-cache-source-cli.ts"
+        run = "node builders/vite/scripts/prepare-task-cache-source-cli.ts"
       }
       new Dynamic {
         name = "Check real installed tasks and cache invalidation"

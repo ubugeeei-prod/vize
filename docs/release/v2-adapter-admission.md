@@ -9,17 +9,17 @@ and package metadata continue to own release maturity.
 
 The matrices below execute on Linux with the listed consumer versions.
 
-| Adapter                | Semantic owner                                             | Public maturity                                                       | Executable host matrix                                                                                                                                                            |
-| ---------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `prettier-plugin-vize` | [formatter/vize_glyph](../../crates/vize_glyph)            | Experimental, separate from the v1 Glyph formatter                    | [Prettier consumer](../../.github/workflows/09-prettier-plugin.yml): Prettier 3.9.10 on Node 22.0.0 and 24.14.0                                                                   |
-| `eslint-plugin-vize`   | [linter/vize_patina](../../crates/vize_patina)             | Experimental                                                          | [ESLint consumer](../../.github/workflows/09-eslint-plugin.yml): ESLint 10.13.0 on Node 22.13.0 and 24.14.0, each with TypeScript 4.8.4, 5.9.3 and 6.0.3                          |
-| `@vizejs/babel-plugin` | [compiler/vize_atelier_jsx](../../crates/vize_atelier_jsx) | Compatibility preview; Vapor modes retain their experimental contract | [Babel host contracts](../../.github/workflows/08-babel.yml): Babel 7.29.7 and 8.0.9, ESM and CommonJS consumers on Node 24.14.0; the application-module row uses Vue 3.5.44 VDOM |
+| Adapter                | Semantic owner                                        | Public maturity                                                       | Executable host matrix                                                                                                                                                            |
+| ---------------------- | ----------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `prettier-plugin-vize` | [formatter/vize_formatter](../../formatter/formatter) | Experimental, separate from the v1 Glyph formatter                    | [Prettier consumer](../../.github/workflows/09-prettier-plugin.yml): Prettier 3.9.10 on Node 22.0.0 and 24.14.0                                                                   |
+| `eslint-plugin-vize`   | [linter/vize_linter](../../linter/linter)             | Experimental                                                          | [ESLint consumer](../../.github/workflows/09-eslint-plugin.yml): ESLint 10.13.0 on Node 22.13.0 and 24.14.0, each with TypeScript 4.8.4, 5.9.3 and 6.0.3                          |
+| `@vizejs/babel-plugin` | [compiler/vize_compiler_jsx](../../compiler/jsx)      | Compatibility preview; Vapor modes retain their experimental contract | [Babel host contracts](../../.github/workflows/08-babel.yml): Babel 7.29.7 and 8.0.9, ESM and CommonJS consumers on Node 24.14.0; the application-module row uses Vue 3.5.44 VDOM |
 
 ## Fresh consumers and application sources
 
 Prettier and ESLint qualify source-built tarballs through their public exports.
 They remain experimental workspace-only packages and are excluded from the normal
-[release package inventory](../../tools/config/pkl/workflows/release/release.pkl).
+[release package inventory](../../.x/config/pkl/workflows/release/release.pkl).
 Shipping these repository changes does not publish or promote either adapter.
 
 The Prettier matrix installs the packed source tarball in an isolated consumer and

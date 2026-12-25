@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/tests/report_history.rs
+source: linter/linter/tests/report_history.rs
 expression: bytes
 ---
 Case {

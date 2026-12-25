@@ -1,8 +1,8 @@
 //! The L2 walk that consumes partition facts in page order.
 
-use vize_l0::{Allocator, Span, Vec};
-use vize_l2::op as l2;
-use vize_l2_to_l3::{PartitionAnalysis, PartitionKind};
+use vize_ir_l2::op as l2;
+use vize_ir_l2_to_l3::{PartitionAnalysis, PartitionKind};
+use vize_shared_lib::{Allocator, Span, Vec};
 
 use super::binding::{binding_kind, binding_payload, binding_span};
 use super::payload::slot_name_payload;

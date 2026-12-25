@@ -79,7 +79,7 @@ fn streaming_releases_each_closed_source_before_reading_the_next_and_ranks_once(
     let sources = (0..120)
         .map(|index| {
             (
-                Url::parse(&vize_l0::cstr!("file:///workspace/{index:03}.ts")).unwrap(),
+                Url::parse(&vize_shared_lib::cstr!("file:///workspace/{index:03}.ts")).unwrap(),
                 "export const probe = 1;".to_string(),
             )
         })

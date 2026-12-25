@@ -10,7 +10,7 @@ import { gzipSync } from "node:zlib";
 import { toolingProgram, readToolingProgram } from "./support/program-path.ts";
 import { automationShellPath, readAutomationPrograms } from "./support/automation-source.ts";
 import { parse } from "yaml";
-import { withoutGeneratedHeader } from "../../tools/support/ci/generated-header.ts";
+import { withoutGeneratedHeader } from "../../.x/support/ci/generated-header.ts";
 
 const actionPath = path.resolve(".github/actions/setup-rust-script");
 const primary =
@@ -80,7 +80,7 @@ function installScript(original: boolean | undefined) {
         '            "' + primary + '"',
       ].join("\n"),
     );
-    assert.equal(digest(body), "f07c60eb9030ac17e58f5a325935433cabdde0d949b3314a6ffd8b0c21d06ec1");
+    assert.equal(digest(body), "3517d0481c2732ab445b04db22ee19b97e86d50c43ecd33cf16f55f470c65df3");
   }
   const step = (parse(body) as { runs: { steps: ActionStep[] } }).runs.steps.find(
     (s) => s.name === "Install rust-script",

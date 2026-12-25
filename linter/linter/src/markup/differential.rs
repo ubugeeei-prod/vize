@@ -30,8 +30,8 @@ mod probe;
 use crate::context::LintContext;
 use crate::ir::TemplateSyntax;
 use crate::markup::{L2Markup, LintL2Template, MarkupContext, MarkupDocument};
-use vize_atelier_jsx::JsxLang;
-use vize_l0::{Allocator, String};
+use vize_compiler_jsx::JsxLang;
+use vize_shared_lib::{Allocator, String};
 
 /// The first line at which two projections' traces disagree.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -104,11 +104,11 @@ pub enum TemplateComparison {
 /// read text only for significance, which condensing never changes.
 pub fn compare_template(source: &str) -> Result<TemplateComparison, Divergence> {
     let allocator = Allocator::with_capacity(source.len() * 4 + 1024);
-    let options = vize_relief::ParserOptions {
+    let options = vize_ast::ParserOptions {
         is_pre_tag: |tag| tag == "pre",
-        ..vize_relief::ParserOptions::default()
+        ..vize_ast::ParserOptions::default()
     };
-    let (root, _errors) = vize_armature::Parser::with_options(&allocator, source, options).parse();
+    let (root, _errors) = vize_parser::Parser::with_options(&allocator, source, options).parse();
     let lowered = LintL2Template::lower(&allocator, source);
     if nesting::is_restructured(&root, lowered.surface()) {
         return Ok(TemplateComparison::Restructured);
@@ -126,7 +126,7 @@ pub fn compare_template(source: &str) -> Result<TemplateComparison, Divergence> 
 /// root and through that root's P2-16 L2 projection, and compare.
 pub fn compare_jsx(source: &str, lang: JsxLang) -> Result<JsxComparison, Divergence> {
     let allocator = Allocator::with_capacity(source.len() * 4 + 1024);
-    let lowered = vize_atelier_jsx::lower_source(&allocator, allocator.as_oxc(), source, lang);
+    let lowered = vize_compiler_jsx::lower_source(&allocator, allocator.as_oxc(), source, lang);
     let mut comparison = JsxComparison {
         roots: lowered.roots.len(),
         ..JsxComparison::default()

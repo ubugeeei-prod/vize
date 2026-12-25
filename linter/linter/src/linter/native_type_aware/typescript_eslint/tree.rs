@@ -305,7 +305,7 @@ fn function_naming(node: &mut LintNode, parent: &Value) {
         let private = key.and_then(|key| key.get("type")).and_then(Value::as_str)
             == Some("PrivateIdentifier");
         if let Some(name) = name.and_then(Value::as_str) {
-            let mut text = vize_l0::String::from(if private { "#" } else { "" });
+            let mut text = vize_shared_lib::String::from(if private { "#" } else { "" });
             text.push_str(name);
             node.fields
                 .insert("__functionName".into(), json!(text.as_str()));

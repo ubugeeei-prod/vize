@@ -2,7 +2,7 @@ use super::CrossFileAnalyzer;
 use crate::graph::ModuleNode;
 use crate::registry::FileId;
 use std::path::Path;
-use vize_croquis::{
+use vize_semantic::{
     Croquis, EffectGraphScript, EffectGraphSummary, build_effect_graph_from_sfc_scripts,
     note_mounted_resources,
 };
@@ -108,7 +108,7 @@ impl CrossFileAnalyzer {
     /// referenced by `./Child.vue`; the first pass cannot resolve that target.
     pub fn rebuild_import_edges(&mut self) {
         self.nuxt_scope_once = false;
-        let profiler = vize_l0::profiler::global_profiler();
+        let profiler = vize_shared_lib::profiler::global_profiler();
         let _phase = profiler.global_span("croquis_cf.dependencies.finalize");
         profiler.record_counter("croquis_cf.dependencies.finalize.calls", 1);
         let file_ids: Vec<_> = self.registry.iter().map(|entry| entry.id).collect();

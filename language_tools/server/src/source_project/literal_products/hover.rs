@@ -1,9 +1,9 @@
 //! The typed editor signature for a binding with a single local identity.
 use crate::ide::{hover::HoverService, markup};
 use tower_lsp::lsp_types::{Hover, HoverContents, Range};
-use vize_canon::literal_assignments::BindingType;
-use vize_l0::{Span, cstr};
-use vize_l1::container::vue::ScriptRole;
+use vize_ir_l1::container::vue::ScriptRole;
+use vize_shared_lib::{Span, cstr};
+use vize_typechecker::literal_assignments::BindingType;
 
 pub(crate) fn typed_binding_hover(
     source: &str,

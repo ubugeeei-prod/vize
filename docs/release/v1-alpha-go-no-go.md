@@ -44,9 +44,9 @@ vp run --workspace-root build:packages
 - [ ] Package-specific smoke checks pass when relevant: ([PT-7 evidence](./davinci-v1-evidence.md#pre-tag-gate))
 
 ```bash
-vp run --filter './npm/builder/vite-musea' test
-vp run --filter './npm/builder/vite-musea' build
-vp run --filter './npm/native' build:debug
+vp run --filter './gallery/adapters/vite-plugin' test
+vp run --filter './gallery/adapters/vite-plugin' build
+vp run --filter './ffi/node' build:debug
 ```
 
 ## Release Candidate and Tag Gate
@@ -95,11 +95,11 @@ npm view @vizejs/wasm dist-tags --json
 ```
 
 - [ ] Rust owner verifies the exact version of every crate in `publishedCrates` in
-      `tools/support/release/publish_crates/main.ts`, including Canon and Patina. For example: ([PU-4 evidence](./davinci-v1-evidence.md#publish-gate))
+      `.x/support/release/publish_crates/main.ts`, including Canon and Patina. For example: ([PU-4 evidence](./davinci-v1-evidence.md#publish-gate))
 
 ```bash
-curl --fail-with-body https://crates.io/api/v1/crates/vize_canon/VERSION
-curl --fail-with-body https://crates.io/api/v1/crates/vize_patina/VERSION
+curl --fail-with-body https://crates.io/api/v1/crates/vize_typechecker/VERSION
+curl --fail-with-body https://crates.io/api/v1/crates/vize_linter/VERSION
 ```
 
 - [ ] Editor owner verifies the VS Code marketplace page shows the new pre-release. ([PU-5 evidence](./davinci-v1-evidence.md#publish-gate))

@@ -3,7 +3,7 @@
 use super::{LintResult, Linter, merge_script_result};
 use crate::rules::script::{ScriptLintResult, ScriptRule};
 use oxc_parser::ParserReturn;
-use vize_l0::profile;
+use vize_shared_lib::profile;
 
 pub(super) fn active<'a>(
     linter: &'a Linter,

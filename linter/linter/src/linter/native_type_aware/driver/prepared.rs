@@ -12,7 +12,7 @@ use super::super::{
 };
 use super::probes::{self, ProbeBatch};
 use crate::linter::PendingLintResult;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub(super) struct SfcQueryPlan {
     pub content: String,

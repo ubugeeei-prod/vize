@@ -4,7 +4,7 @@ const path = require("node:path");
 const root = path.join(process.env.RUNNER_TEMP, "mq-content-mapper-host");
 const proof = path.join(process.env.RUNNER_TEMP, "mq-content-mapper-host-proof");
 assert.deepEqual(process.argv.slice(2), [
-  "tools/support/release/type-admission-mapper-host.ts",
+  ".x/support/release/type-admission-mapper-host.ts",
   root,
   proof,
 ]);

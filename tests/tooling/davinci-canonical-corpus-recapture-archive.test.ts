@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { validateObserverArtifact } from "../../tools/support/compat/github/canonical-corpus-observer.mjs";
-import { cycleOwner } from "../../tools/support/compat/github/canonical-corpus-logical-walk.ts";
+import { validateObserverArtifact } from "../../.x/support/compat/github/canonical-corpus-observer.mjs";
+import { cycleOwner } from "../../.x/support/compat/github/canonical-corpus-logical-walk.ts";
 import { test } from "node:test";
 import {
   validateRecordRecapture,
   type SnapshotIdentity,
-} from "../../tools/support/compat/github/canonical-corpus-recapture-archive.ts";
+} from "../../.x/support/compat/github/canonical-corpus-recapture-archive.ts";
 
 await test("record relation cannot replace strict source/run/head/phase custody", () => {
   // These controls must refuse before any archive I/O. A relation is an

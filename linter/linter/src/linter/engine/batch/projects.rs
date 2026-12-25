@@ -2,7 +2,7 @@ use super::{LintResult, Linter, PreparedLint, TypeAwareFailure};
 use crate::linter::{corsa_session, corsa_session_pool::CorsaSessionKey, native_type_aware};
 use rayon::prelude::*;
 use std::path::PathBuf;
-use vize_l0::{FxHashMap, ToCompactString, profile};
+use vize_shared_lib::{FxHashMap, ToCompactString, profile};
 
 #[derive(Eq, PartialEq, Hash)]
 struct ProjectKey {

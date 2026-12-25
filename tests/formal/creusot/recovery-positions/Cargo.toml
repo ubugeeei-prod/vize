@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 
 [lib]
-path = "../../../../crates/vize_incremental/providers/graph/src/recovery/positions/creusot.rs"
+path = "../../../../shared/incremental/providers/graph/src/recovery/positions/creusot.rs"
 
 [dependencies]
 creusot-std = { workspace = true }

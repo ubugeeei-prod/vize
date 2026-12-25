@@ -34,8 +34,8 @@ use crate::ir::TemplateSyntax;
 use crate::markup::{MarkupContext, MarkupDocument, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleHooks, RuleMeta};
 use regex::Regex;
-use vize_l0::{FxHashSet, String, cstr};
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_shared_lib::{FxHashSet, String, cstr};
 
 pub(super) static META: RuleMeta = RuleMeta {
     name: "ecosystem/tailwind-no-unknown-classes",

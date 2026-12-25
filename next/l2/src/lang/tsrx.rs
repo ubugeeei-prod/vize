@@ -41,8 +41,8 @@
 use alloc::vec::Vec;
 use oxc_ast::ast::Expression;
 use oxc_span::GetSpan;
-use vize_l0::{Allocator, Span};
-use vize_l1::markup::tsrx::{RegionSite, TsrxModule};
+use vize_ir_l1::markup::tsrx::{RegionSite, TsrxModule};
+use vize_shared_lib::{Allocator, Span};
 
 use crate::artifact::{Builder, L2Template, L2TemplateError};
 use crate::expr::JsExpr;

@@ -1,13 +1,13 @@
 //! Annotations remain in L2 for analysis and are omitted only from rendered children.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l2::op::Op;
+use vize_ir_l2::op::Op;
 
 pub(super) fn is_annotation(op: &Op<'_>) -> bool {
     let Op::Comment(comment) = op else {
         return false;
     };
-    vize_l0::directive::parse_vize_directive(comment.content, 1, 0).is_some()
+    vize_shared_lib::directive::parse_vize_directive(comment.content, 1, 0).is_some()
         || matches!(
             comment
                 .content

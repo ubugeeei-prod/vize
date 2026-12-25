@@ -4,9 +4,9 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { captureCurrentSdkDeclarations } from "../../tools/support/compat/content-mapper/current-sdk-declarations.ts";
+import { captureCurrentSdkDeclarations } from "../../.x/support/compat/content-mapper/current-sdk-declarations.ts";
 
-const source = fileURLToPath(new URL("../../npm/cli", import.meta.url));
+const source = fileURLToPath(new URL("../../cli/npm/vize", import.meta.url));
 
 void test("the current manifest and actual declaration graph cover mapper and checker consumers", () => {
   const closure = captureCurrentSdkDeclarations(source);

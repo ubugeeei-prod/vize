@@ -7,39 +7,39 @@ import { fileURLToPath } from "node:url";
 import {
   planAffectedRust,
   readCargoMetadata,
-} from "../../tools/support/compat/github/plan-affected-rust.ts";
+} from "../../.x/support/compat/github/plan-affected-rust.ts";
 import {
   planAffectedJs,
   readJsWorkspace,
-} from "../../tools/support/compat/github/plan-affected-js.ts";
-import { planPrChecks, prCheckOutputs } from "../../tools/support/compat/github/plan-pr-checks.ts";
+} from "../../.x/support/compat/github/plan-affected-js.ts";
+import { planPrChecks, prCheckOutputs } from "../../.x/support/compat/github/plan-pr-checks.ts";
 import {
   isToolingOnlyInput,
   planSourceChecks,
-} from "../../tools/support/compat/github/plan-source-checks.ts";
+} from "../../.x/support/compat/github/plan-source-checks.ts";
 import {
   localImportInputs,
   planToolingTests,
-} from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+} from "../../.x/support/compat/github/plan-tooling-tests.mjs";
 import {
   inJavascriptRoots,
   inRustRoots,
   productRoots,
-} from "../../tools/support/repository-layout.ts";
+} from "../../.x/support/repository-layout.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const cargoMetadata = readCargoMetadata(root);
 const workspace = readJsWorkspace(root);
 const inputs = [
-  "tools/ci/commands/ci-cost.ts",
-  "tools/ci/commands/workflow-health.ts",
-  "tools/ci/commands/development-inventory.ts",
-  "tools/ci/commands/branch-age.ts",
-  "tools/support/security/development-inventory.ts",
+  ".x/ci/commands/ci-cost.ts",
+  ".x/ci/commands/workflow-health.ts",
+  ".x/ci/commands/development-inventory.ts",
+  ".x/ci/commands/branch-age.ts",
+  ".x/support/security/development-inventory.ts",
   ".github/workflows/11-workflow-health.yml",
-  "tools/ci/workflows/11-workflow-health/workflow.pkl",
+  ".x/ci/workflows/11-workflow-health/workflow.pkl",
   ".github/workflows/11-development-inventory.yml",
-  "tools/ci/workflows/11-development-inventory/workflow.pkl",
+  ".x/ci/workflows/11-development-inventory/workflow.pkl",
 ];
 
 test("exact reporting inputs retain tooling without selecting product dependency closures", () => {
@@ -70,7 +70,7 @@ test("reporting PRs retain the actual compiler baseline and required source cont
     assert.equal(selected.native.run, false);
     assert.deepEqual(
       selected.rust.packages,
-      eventName === "pull_request" ? ["vize_relief"] : planAffectedRust(cargoMetadata, []).packages,
+      eventName === "pull_request" ? ["vize_ast"] : planAffectedRust(cargoMetadata, []).packages,
     );
     assert.equal(selected.rust.featureTests, false);
   }
@@ -79,11 +79,11 @@ test("reporting PRs retain the actual compiler baseline and required source cont
 test("nearby release gates, unknown helpers and shared source inputs remain conservative", () => {
   const all = planAffectedRust(cargoMetadata, []);
   for (const path of [
-    "tools/ci/commands/source-coverage.ts",
-    "tools/ci/commands/npm-audit.ts",
-    "tools/ci/commands/ci-cost-extra.ts",
-    "tools/support/security/npm-audit-findings.ts",
-    "tools/ci/workflows/11-development-inventory/scripts/new-helper.ts",
+    ".x/ci/commands/source-coverage.ts",
+    ".x/ci/commands/npm-audit.ts",
+    ".x/ci/commands/ci-cost-extra.ts",
+    ".x/support/security/npm-audit-findings.ts",
+    ".x/ci/workflows/11-development-inventory/scripts/new-helper.ts",
     ".github/workflows/11-dependency-audit.yml",
     ".github/workflows/11-development-inventory-extra.yml",
     ".github/workflows/check.yml",
@@ -106,9 +106,9 @@ test("nearby release gates, unknown helpers and shared source inputs remain cons
 
 test("mixed source changes retain every actual Rust, package and native consumer", () => {
   for (const path of [
-    "crates/vize_patina/src/lib.rs",
-    "davinci/vize_l1/src/lib.rs",
-    "npm/native/index.js",
+    "linter/linter/src/lib.rs",
+    "next/l1/src/lib.rs",
+    "ffi/node/index.js",
     "tests/_fixtures/runtime.vue",
   ]) {
     assert.deepEqual(
@@ -131,13 +131,13 @@ test("mixed source changes retain every actual Rust, package and native consumer
       cargoMetadata,
     });
     assert.deepEqual(mixed.rust, before.rust, path);
-    // The reporting command belongs to the tools workspace. It adds no product
+    // The reporting command belongs to the .x workspace. It adds no product
     // package consumer or JS execution group to the actual product change.
     assert.deepEqual(
       mixed.js,
       {
         ...before.js,
-        packages: [...new Set([...before.js.packages, "tools"])].sort(),
+        packages: [...new Set([...before.js.packages, ".x"])].sort(),
       },
       path,
     );
@@ -146,11 +146,11 @@ test("mixed source changes retain every actual Rust, package and native consumer
 });
 
 test("report entrypoints retain a complete Node-only import closure", () => {
-  for (const path of inputs.filter((input) => input.startsWith("tools/ci/commands/"))) {
+  for (const path of inputs.filter((input) => input.startsWith(".x/ci/commands/"))) {
     const closure = localImportInputs(path);
     assert.equal(closure.complete, true, path);
     for (const file of closure.files) {
-      assert.ok(inputs.includes(file) || file.startsWith("tools/support/ci/"), file);
+      assert.ok(inputs.includes(file) || file.startsWith(".x/support/ci/"), file);
       assert.doesNotMatch(
         readFileSync(join(root, file), "utf8"),
         /\b(?:from\s*|import\s*(?:\(\s*)?|require\s*\(\s*)["'](?!(?:node:|\.))[^"']+["']/u,
@@ -163,7 +163,16 @@ test("report entrypoints retain a complete Node-only import closure", () => {
 test("tracked product sources do not consume the scoped reports", () => {
   const paths = execFileSync(
     "git",
-    ["ls-files", "-z", "--", ...productRoots, "playground", "editors", "examples", "docs/theme"],
+    [
+      "ls-files",
+      "-z",
+      "--",
+      ...productRoots,
+      "playground",
+      "language_tools/editors",
+      "examples",
+      "docs/theme",
+    ],
     { cwd: root, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 },
   )
     .split("\0")

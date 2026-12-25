@@ -13,7 +13,8 @@ import {
   WORKFLOW,
   STEP,
 } from "./typechecker-native-source-recipe.mjs";
-import { rewriteVersionMetadata } from "./typechecker-native-release-metadata.mjs";
+import { packageRoots, rewriteVersionMetadata } from "./typechecker-native-release-metadata.mjs";
+import { javascriptRoots } from "../../support/repository-layout.ts";
 
 import {
   parse,
@@ -109,7 +110,13 @@ await test("ordinary source retains the complete authored thirteen-target succes
     assert.ok(dispatcher.includes('bash --noprofile --norc -e -o pipefail "$recipe"'));
     assert.ok(dispatcher.includes("GITHUB_WORKFLOW_SHA"));
     assert.equal([...inline.matchAll(/ check_tsconfig_types_extends_cli:: /gu)].length, 1);
-    for (const line of sourceRun.split("\n").slice(4).filter(Boolean))
+    // The original run names its crates and scripts as they were called then.
+    const presentRun = sourceRun
+      .replaceAll("vize_maestro", "vize_language_server")
+      .replaceAll("vize_canon", "vize_typechecker")
+      .replaceAll("vize_patina", "vize_linter")
+      .replaceAll("tools/benchmarks/", ".x/benchmarks/");
+    for (const line of presentRun.split("\n").slice(4).filter(Boolean))
       assert.ok(
         inline.includes(line) ||
           (line.startsWith("export VIZE_TEST_TSGO_PATH=") &&
@@ -153,9 +160,9 @@ await test("scheduled main selects current source only after exact event and wor
 await test("outside-checkout helper bytes must match immutable workflow SHA before current inline selection", () => {
   fixture((f) => {
     const helperNames = [
-      "tools/benchmarks/scripts/typechecker-native-source-recipe.mjs",
-      "tools/benchmarks/scripts/typechecker-native-release-metadata.mjs",
-      "tools/support/ci/generated-header.ts",
+      ".x/benchmarks/scripts/typechecker-native-source-recipe.mjs",
+      ".x/benchmarks/scripts/typechecker-native-release-metadata.mjs",
+      ".x/support/ci/generated-header.ts",
     ];
     for (const name of helperNames)
       put(f.root, name, readFileSync(new URL(`../../../${name}`, import.meta.url), "utf8"));
@@ -163,7 +170,7 @@ await test("outside-checkout helper bytes must match immutable workflow SHA befo
     put(f.root, ".gitignore", "node_modules/\n");
     const source = commit(f.root);
     symlinkSync(
-      fileURLToPath(new URL("../../../tools/node_modules", import.meta.url)),
+      fileURLToPath(new URL("../../../.x/node_modules", import.meta.url)),
       join(f.root, "node_modules"),
     );
     const temp = mkdtempSync(join(os.tmpdir(), "source-recipe-bootstrap-"));
@@ -301,7 +308,7 @@ await test("partial version, production, dependencies, flags, target deletion an
     for (const [path, change] of [
       ["npm/cli/package.json", (bytes) => bytes.replace("0.436.0", "0.435.1")],
       ["pnpm-lock.yaml", (bytes) => bytes + "\n# foreign dependency mutation\n"],
-      ["crates/vize/src/recipe-control.rs", (bytes) => bytes + "// foreign product\n"],
+      ["cli/vize/src/recipe-control.rs", (bytes) => bytes + "// foreign product\n"],
       [WORKFLOW, (bytes) => bytes.replace("--locked", "--offline")],
       [WORKFLOW, (bytes) => bytes.replace(" --test tsconfig_diamond", "")],
     ]) {
@@ -314,6 +321,10 @@ await test("partial version, production, dependencies, flags, target deletion an
     chmodSync(join(f.root, "Cargo.toml"), 0o755);
     assert.throws(() => verifyVersionCut(f.root, f.cut, commit(f.root), "0.435.1", "0.436.0"));
   });
+});
+
+await test("the rewrite covers every folder of published packages, present and past", () => {
+  assert.deepEqual(packageRoots, [...javascriptRoots, "npm"]);
 });
 
 await test("exact rewrite preserves benchmark, foreign dependency and non-version bytes", () => {

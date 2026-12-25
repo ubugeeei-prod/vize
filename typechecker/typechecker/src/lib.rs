@@ -1,4 +1,4 @@
-//! # vize_canon
+//! # vize_typechecker
 //!
 //! Canon - The standard of correctness for Vize.
 //! TypeScript type checker for Vue.js Single File Components.
@@ -7,7 +7,7 @@
 //!
 //! **Canon** (/ˈkænən/) in art refers to a set of ideal proportions or standards
 //! that define perfection. Just as classical sculptors followed canons to
-//! achieve harmonious proportions, `vize_canon` enforces type correctness
+//! achieve harmonious proportions, `vize_typechecker` enforces type correctness
 //! as the standard for Vue SFC code.
 //!
 //! ## Architecture

@@ -25,8 +25,8 @@ pub use visit_element::{dynamic_component_alias, is_dynamic_component_alias};
 mod tests;
 
 use super::Drawer;
+use vize_ast::{ExpressionNode, RootNode, TemplateChildNode};
 use vize_carton::{CompactString, profile};
-use vize_relief::{ExpressionNode, RootNode, TemplateChildNode};
 
 impl Drawer {
     /// Draw template AST facts into the croquis.

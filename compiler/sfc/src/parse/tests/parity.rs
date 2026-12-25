@@ -19,7 +19,7 @@ fn native_descriptor_projection_preserves_all_four_product_profiles_and_maps() {
             ..Default::default()
         };
         let actual = parse_sfc(source, parse.clone());
-        let retained = vize_croquis::sfc::parse_sfc(source, parse.clone());
+        let retained = vize_semantic::sfc::parse_sfc(source, parse.clone());
         let (Ok(actual), Ok(retained)) = (&actual, &retained) else {
             assert_eq!(
                 serde_json::to_value(actual).unwrap(),

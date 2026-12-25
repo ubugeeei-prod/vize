@@ -7,7 +7,10 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const source = fs.readFileSync(path.join(root, "editors/vscode/src/client-options.ts"), "utf8");
+const source = fs.readFileSync(
+  path.join(root, "language_tools/editors/vscode/src/client-options.ts"),
+  "utf8",
+);
 
 interface Watcher {
   glob: string;

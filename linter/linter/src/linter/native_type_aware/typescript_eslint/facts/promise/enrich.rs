@@ -2,7 +2,7 @@
 use super::stamp_heritage;
 use corsa::lint::LintNode;
 use serde_json::{Value, json};
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 
 /// Syntax facts the promise rules need beyond the checker: the error-handling
 /// context of each `return` and the reject calls of Promise executors.

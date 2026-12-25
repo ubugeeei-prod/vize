@@ -2,8 +2,8 @@
 
 use oxc_ast::ast::LogicalExpression;
 use oxc_span::{GetSpan, Span};
-use vize_l0::cstr;
-use vize_relief::{ForNode, ForParseResult, IfBranchNode, IfNode, TemplateChildNode};
+use vize_ast::{ForNode, ForParseResult, IfBranchNode, IfNode, TemplateChildNode};
+use vize_shared_lib::cstr;
 
 use super::Lowerer;
 

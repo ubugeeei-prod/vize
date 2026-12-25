@@ -29,7 +29,7 @@
 use crate::context::LintContext;
 use crate::diagnostic::{Fix, LintDiagnostic, Severity, TextEdit};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::InterpolationNode;
+use vize_ast::InterpolationNode;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/mustache-interpolation-spacing",

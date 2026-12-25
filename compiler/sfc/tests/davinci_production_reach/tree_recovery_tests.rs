@@ -33,7 +33,7 @@ fn nested_interactive_recoveries_keep_production_dom_parity() {
             .collect();
         assert_eq!(warnings, Vec::<&str>::new(), "{shape:?}: {source}");
 
-        let legacy = vize_atelier_dom::differential::with_legacy_lane(|| {
+        let legacy = vize_compiler_vdom::differential::with_legacy_lane(|| {
             compile(&descriptor, "NestedAnchor.vue", shape)
         });
         assert_eq!(divergence(&selected, &legacy), None, "{shape:?}: {source}");

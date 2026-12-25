@@ -7,8 +7,8 @@
 
 use crate::scope::{ScopeOrigin, ScopeTag};
 use alloc::vec::Vec as StdVec;
-use vize_l0::String;
-use vize_l0::id::NodeId;
+use vize_shared_lib::String;
+use vize_shared_lib::id::NodeId;
 
 /// One group's canonical name.
 #[derive(Debug, Clone, PartialEq, Eq)]

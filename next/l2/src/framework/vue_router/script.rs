@@ -10,8 +10,8 @@ use oxc_ast::{
 };
 use oxc_semantic::{Semantic, SemanticBuilder, SymbolId};
 
-use vize_l0::Span;
-use vize_l1::embed::authored_program::AuthoredProgram;
+use vize_ir_l1::embed::authored_program::AuthoredProgram;
+use vize_shared_lib::Span;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Imported<'a> {

@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { join, posix } from "node:path";
-import { resolveLogical } from "../../../tools/support/compat/github/canonical-corpus-logical-walk.ts";
+import { resolveLogical } from "../../../.x/support/compat/github/canonical-corpus-logical-walk.ts";
 import type {
   CorpusNodes,
   CorpusChildren,
   MetadataEntry,
-} from "../../../tools/support/compat/github/canonical-corpus-types.ts";
+} from "../../../.x/support/compat/github/canonical-corpus-types.ts";
 
 // A separate authored syscall model. It is never derived by deleting failures
 // from a real capture and supplies no native-kernel or corpus-acceptance credit.

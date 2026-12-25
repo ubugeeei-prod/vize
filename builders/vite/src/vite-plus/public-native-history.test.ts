@@ -3,9 +3,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { formatSfc, type FormatOptionsNapi } from "@vizejs/native";
-import { runPublicNativeFormatter } from "../../../../../tests/differential/formatter-native.mjs";
+import { runPublicNativeFormatter } from "../../../../tests/differential/formatter-native.mjs";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../..");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 void test(
   "public NAPI sorting retains whole independent results/errors and actual build custody",
   {

@@ -14,11 +14,11 @@ export const repoRoot = path.resolve(
   "..",
   "..",
 );
-export const CROQUIS_CRATE_NAME = "vize_croquis";
-export const CROQUIS_RS = path.join(repoRoot, "crates/vize_croquis/src/croquis.rs");
-export const LIB_RS = path.join(repoRoot, "crates/vize_croquis/src/lib.rs");
-export const ARTIFACT_REL = "docs/davinci/plan/croquis-consumption.md";
+export const CROQUIS_CRATE_NAME = "vize_semantic";
+export const CROQUIS_RS = path.join(repoRoot, "semantic/semantic/src/croquis.rs");
+export const LIB_RS = path.join(repoRoot, "semantic/semantic/src/lib.rs");
+export const ARTIFACT_REL = "docs/next/plan/croquis-consumption.md";
 export const ARTIFACT = path.join(repoRoot, ARTIFACT_REL);
 // One shard per consuming crate; the generator owns this directory outright.
-export const SHARD_DIR_REL = "docs/davinci/plan/croquis-consumption";
-export const REGEN_COMMAND = "node tools/support/compat/davinci/croquis-consumers.ts --write";
+export const SHARD_DIR_REL = "docs/next/plan/croquis-consumption";
+export const REGEN_COMMAND = "node .x/support/compat/next/croquis-consumers.ts --write";

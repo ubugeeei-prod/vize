@@ -45,7 +45,7 @@ pub(super) fn measure(
     // projection's shared parses. Give the original collectors that same
     // opportunity.
     let shared_arena = oxc_allocator::Allocator::default();
-    let shared = vize_croquis::script_parser::ScriptParses::new(&shared_arena);
+    let shared = vize_semantic::script_parser::ScriptParses::new(&shared_arena);
     let run = |joined| {
         let plan = if joined && cold {
             let fresh = Allocator::new();

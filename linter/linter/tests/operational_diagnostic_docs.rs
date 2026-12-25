@@ -2,12 +2,12 @@
 
 use serde_json::{Value, json};
 use std::path::Path;
-use vize_atelier_jsx::JsxLang;
-use vize_l0::String;
-use vize_patina::{
+use vize_compiler_jsx::JsxLang;
+use vize_linter::{
     LintDiagnostic, LintPreset, LintResult, Linter, OutputFormat, RuleRegistry, format_results,
     rule_docs_path,
 };
+use vize_shared_lib::String;
 
 fn page(slug: &str) -> std::string::String {
     std::fs::read_to_string(
@@ -283,7 +283,7 @@ fn documented_project_configuration_failure_precedes_runtime_and_is_reported_onc
         example(&page, "## Good\n"),
     )
     .unwrap();
-    let mut repaired = vize_canon::VirtualProject::new(&root).unwrap();
+    let mut repaired = vize_typechecker::VirtualProject::new(&root).unwrap();
     repaired.set_tsconfig_path(Some(tsconfig));
     repaired.checked_config_chain_paths().unwrap();
     assert!(repaired.unresolved_tsconfig_extends().is_empty());

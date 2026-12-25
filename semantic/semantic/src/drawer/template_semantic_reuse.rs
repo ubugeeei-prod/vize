@@ -8,14 +8,14 @@
 
 use oxc_ast::ast::{Expression, FunctionBody, ObjectPropertyKind, PropertyKey, Statement};
 use oxc_span::Span;
-use vize_armature::parser::{TemplateSyntax, TemplateSyntaxFacts};
+use vize_ast::{DirectiveNode, ExpressionNode, JsExpression, RootNode};
 use vize_carton::CompactString;
-use vize_l0::Span as NativeSpan;
-use vize_l2::{
+use vize_ir_l2::{
     dialect::petite::{PetiteDirectiveKind, PetiteDocument},
     expr::ExprRef,
 };
-use vize_relief::{DirectiveNode, ExpressionNode, JsExpression, RootNode};
+use vize_parser::parser::{TemplateSyntax, TemplateSyntaxFacts};
+use vize_shared_lib::Span as NativeSpan;
 
 use super::{
     Drawer,
@@ -227,7 +227,7 @@ pub fn collect_petite_semantic_reuse(
 ///
 /// Non-object expressions remain unavailable so the historical extractor can
 /// preserve its recovery behavior for inputs parsed as a different AST shape.
-fn petite_scope_bindings(js: &vize_l2::expr::JsExpr<'_>) -> Option<Vec<(CompactString, u32)>> {
+fn petite_scope_bindings(js: &vize_ir_l2::expr::JsExpr<'_>) -> Option<Vec<(CompactString, u32)>> {
     let mut expression = js.ast;
     while let Expression::ParenthesizedExpression(parenthesized) = expression {
         expression = &parenthesized.expression;

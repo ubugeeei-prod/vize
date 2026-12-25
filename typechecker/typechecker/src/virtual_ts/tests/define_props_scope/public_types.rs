@@ -3,7 +3,7 @@
 //! the setup return instead (misskey `WidgetComponentEmits<WidgetProps>`).
 
 use super::super::generate_virtual_ts_with_offsets;
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 pub(super) fn generate(script: &str, generic: Option<&str>) -> vize_carton::String {
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());

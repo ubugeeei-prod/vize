@@ -8,16 +8,16 @@
 use serde::Deserialize;
 use std::{fs, path::Path};
 use tower_lsp::lsp_types::{DocumentChanges, OneOf, TextDocumentIdentifier, Url, WorkspaceEdit};
-use vize_l0::{
-    SourceRoot, Span,
-    line_index::{LineBreaks, utf16_len, utf16_offset},
-};
-use vize_l1::edit::{EditError, VersionedSource};
-use vize_maestro::{
+use vize_ir_l1::edit::{EditError, VersionedSource};
+use vize_language_server::{
     document::DocumentStore,
     source_project::{SnapshotRefusal, SourceEditRefusal, SourceSnapshotCache},
 };
-use vize_patina::{JsxLang, LintPreset, LintResult, Linter};
+use vize_linter::{JsxLang, LintPreset, LintResult, Linter};
+use vize_shared_lib::{
+    SourceRoot, Span,
+    line_index::{LineBreaks, utf16_len, utf16_offset},
+};
 
 mod profile;
 mod terminators;
@@ -107,7 +107,7 @@ fn compare(source: &str, diagnostics: &LintResult, profile_id: Option<usize>) ->
     };
     if let Some(index) = profile_id {
         profile::paired(
-            &vize_l0::cstr!("original={index}"),
+            &vize_shared_lib::cstr!("original={index}"),
             &store,
             &snapshot,
             &selected,
@@ -143,11 +143,13 @@ fn original_cli_and_binding_fix_history_publishes_identical_editor_packets_and_b
     for (rule, fixture) in [
         (
             "vue/no-boolean-attr-value",
-            include_str!("../../../vize_patina/tests/fixtures/issue-7905/cases.json"),
+            include_str!("../../../../linter/linter/tests/fixtures/issue-7905/cases.json"),
         ),
         (
             "vue/v-slot-style",
-            include_str!("../../../vize_patina/tests/fixtures/issue-7905-slot-style/cases.json"),
+            include_str!(
+                "../../../../linter/linter/tests/fixtures/issue-7905-slot-style/cases.json"
+            ),
         ),
     ] {
         let linter = Linter::with_preset(LintPreset::Incremental)

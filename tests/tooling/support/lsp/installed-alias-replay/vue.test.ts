@@ -13,7 +13,7 @@ const source = {
   files: {
     "pnpm-lock.yaml": "6c311bea2e8c89e938f1fe4f4c3c87e08d5776022a316070538178e61ef2ea86",
     "playground/package.json": "67a5b2a66ab71004c6440696ae5c1a3824705c6a629433afd5ad462d44abda6e",
-    "crates/vize/tests/support/lsp_vue_project.rs":
+    "cli/vize/tests/support/lsp_vue_project.rs":
       "352aa0542cbfa01407eded744e207957484fd5ab0c0a4a9736f71c8dd869f168",
   },
 };
@@ -63,7 +63,7 @@ test("stable Vue or an ambient manifest cannot replace the original Playground b
   rejected(wrong);
 });
 test("all original lock and helper files must be authenticated", () => {
-  for (const key of ["pnpm-lock.yaml", "crates/vize/tests/support/lsp_vue_project.rs"] as const) {
+  for (const key of ["pnpm-lock.yaml", "cli/vize/tests/support/lsp_vue_project.rs"] as const) {
     const wrong = receipt();
     wrong.source.files[key] = "4".repeat(64);
     rejected(wrong);

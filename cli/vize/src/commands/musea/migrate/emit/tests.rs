@@ -1,7 +1,7 @@
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::super::csf::extract_csf;
 use super::emit_art;

@@ -2,7 +2,7 @@
 use super::{ScriptParseDiagnostic, diagnostic_span, script_source_type};
 use oxc_span::{FileExtension, SourceType};
 use vize_carton::ToCompactString;
-use vize_l1::embed::authored_program::AuthoredProgram;
+use vize_ir_l1::embed::authored_program::AuthoredProgram;
 
 /// The checker grammar for one authored SFC script. For example, a plain JS
 /// editor buffer and a JS block inspected by Canon can request different grammars.

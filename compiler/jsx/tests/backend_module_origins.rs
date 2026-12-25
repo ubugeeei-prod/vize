@@ -12,16 +12,16 @@ use vize_atelier_core::{
     lane::{ScriptTables, transform_with_source_text},
     options::TransformOptions,
 };
-use vize_atelier_jsx::{JsxLang, lower_source};
-use vize_atelier_ssr::{
+use vize_compiler_jsx::{JsxLang, lower_source};
+use vize_compiler_ssr::{
     SsrCompilerExperimentalOptions, SsrCompilerOptions, compile_l2_to_ssr,
     compile_l2_to_ssr_with_experimental_options,
 };
-use vize_atelier_vapor::{
+use vize_compiler_vapor::{
     VaporGenerateExperimentalOptions, VaporGenerateOptions, generate_vapor_from_transformed_root,
     generate_vapor_with_options, transform_to_ir,
 };
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn caller_built_jsx_roots_keep_real_vapor_and_ssr_origins() {

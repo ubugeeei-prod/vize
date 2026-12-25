@@ -195,7 +195,7 @@ function crossDetail(root: string, rule: CrossRuleMetadata, ja: boolean) {
     "",
     `## ${label("Related", "関連ページ")}`,
     "",
-    `[${label("Public explanation", "公開の説明")}](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/src/commands/explain/snapshots/${ja ? "ja" : "en"}.txt)`,
+    `[${label("Public explanation", "公開の説明")}](https://github.com/ubugeeei-prod/vize/blob/main/cli/vize/src/commands/explain/snapshots/${ja ? "ja" : "en"}.txt)`,
     "",
   );
   for (const row of producer)

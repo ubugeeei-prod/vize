@@ -207,7 +207,7 @@ mod tests {
             );
         }
         let preamble = super::super::integrated_source::repaired_preamble_before(
-            vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
+            vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS,
         );
         let layer = super::super::jsx_exact_keys::preamble_edits_before(preamble);
         assert_eq!(

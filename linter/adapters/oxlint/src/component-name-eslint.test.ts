@@ -9,8 +9,8 @@ import {
   nativeHistoryDirectory,
   nativeHistoryReceipt,
   validateNativeHistoryBuild,
-} from "../../../native/scripts/formatter-history-build.mts";
-import { asRecord, asString, parseJson } from "../../../../tools/support/json-value.ts";
+} from "../../../../ffi/node/scripts/formatter-history-build.mts";
+import { asRecord, asString, parseJson } from "../../../../.x/support/json-value.ts";
 import { componentNameSource } from "./component-name-source.ts";
 
 interface Host {
@@ -23,10 +23,10 @@ const rule = "vue/component-name-in-template-casing",
   publicRule = "vize/" + rule;
 const hash = (value: string | Buffer) => createHash("sha256").update(value).digest("hex");
 const pins = {
-  "crates/vize/tests/lint_rule_options_casing_cli.rs":
+  "cli/vize/tests/lint_rule_options_casing_cli.rs":
     "531c092139d0f1a2a44cc1e2838acb9e7a7cf5b3139284110cfe0282277b2792",
   "tests/tooling/support/n8n-lint-parity.ts":
-    "a7b7222d1de601a9bd084f2771b6f0680f0f003d16f04dfd296ad009aaf563bd",
+    "88ac3b636da8309b500d539e3f0ec7b6ff4c90fe11b82ad9a47d4b202cbc1d12",
   "tests/_fixtures/n8n-adoption.json":
     "b54df7b9100ce00e815a734589476649a0a41bb47ac6e286c89b89c03fa98b4f",
 };
@@ -47,7 +47,7 @@ assert(end > start);
 const original = rust.slice(start + prefix.length, end);
 assert(original.startsWith("<template>\n") && original.endsWith("</script>\n"));
 const template = original.slice(0, original.indexOf("\n\n<script")) + "\n";
-const directory = join(root, "npm/native");
+const directory = join(root, "ffi/node");
 const receiptBytes = readFileSync(nativeHistoryReceipt(directory));
 const receipt = asRecord(parseJson(receiptBytes.toString()));
 validateNativeHistoryBuild(directory, receipt);
@@ -296,7 +296,7 @@ try {
   record("baseline", {
     kind: "actual-host-baseline-metadata-only-counterfactual",
     source: "ec8474e0ea9ed05062542c57c857f36b9467ac15",
-    sourcePath: "npm/linter/oxlint/src/plugin.ts",
+    sourcePath: "linter/adapters/oxlint/src/plugin.ts",
     sourceBlob: "87d07c3ff2c68352bfb8de16095deeafa8c82a42",
     sourceSha256: "5f5ed0762a9c9e8fc8c35a4bd5b7e7811111bcd35b6f8496bb83571f300fbf6e",
     schema: oldSchema,

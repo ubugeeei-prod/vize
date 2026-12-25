@@ -148,7 +148,7 @@ test("ecosystem cache key preserves the exact schema NUL and Unix root bytes", (
 test("ecosystem old/current whole packets and complete profile are independently pinned", () => {
   assert.equal(
     sha256(manifestBytes),
-    "f4d0de04a177bc28064dc555c99f65e4fda5de62c64e260b907bf1c060c712ec",
+    "ae176a86d6c56aaf14932ad0f36496660c3594926f6d53dd46bd64b8f8cb7e98",
   );
   assert.equal(
     sha256(fs.readFileSync(path.join(repo, manifest.previous.path))),

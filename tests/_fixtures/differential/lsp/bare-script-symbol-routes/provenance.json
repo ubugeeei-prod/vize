@@ -21,7 +21,7 @@
       "sha256": "24356e674a61b86f5296a552fc132fe7e95fcbee35a5c1b4e31a0f0a812a2051"
     }
   ],
-  "oracle": "crates/vize/tests/lsp_bare_script_symbols_cli.rs",
+  "oracle": "cli/vize/tests/lsp_bare_script_symbols_cli.rs",
   "acceptedContract": "Exact read-only definitions and whole references. Bare prepareRename and rename remain wholly null; original disks and runtime library stay unchanged. Enabled JSX/TSX reads and disabled gates remain distinct. Native TS2322 is proven by stock NativeGuard.ts and the admitted Vize NativeGuard.vue route.",
   "historicalPositiveRename": "H/unsupported-rename.expected.json: complete independent expectations remain unsupported and are not acceptance goldens."
 }

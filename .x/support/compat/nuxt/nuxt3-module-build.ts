@@ -12,7 +12,7 @@ import type { Browser } from "./host-types.ts";
 import { prepareNuxtSourceBinding } from "./source-binding.ts";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
-const fixture = path.join(root, "tools/support/compat/nuxt/fixtures/nuxt3-module-build");
+const fixture = path.join(root, ".x/support/compat/nuxt/fixtures/nuxt3-module-build");
 const artifacts = path.resolve(process.argv[2] ?? path.join(os.tmpdir(), "vize-nuxt3-build"));
 fs.mkdirSync(artifacts, { recursive: true });
 const sourceBinding = prepareNuxtSourceBinding(root, artifacts);
@@ -29,8 +29,8 @@ for (const [name, version] of [
 
 const swapped = (
   [
-    ["nuxt", path.join(root, "npm/framework/nuxt/dist")],
-    ["vite-plugin", path.join(root, "npm/builder/vite/dist")],
+    ["nuxt", path.join(root, "builders/nuxt/dist")],
+    ["vite-plugin", path.join(root, "builders/vite/dist")],
   ] as const
 ).map(([name, candidate]) => ({
   name,

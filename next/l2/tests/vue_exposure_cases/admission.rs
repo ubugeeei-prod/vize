@@ -1,7 +1,7 @@
 use super::*;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 #[test]
 fn actual_setup_descriptor_program_and_direct_unit_admit_without_parser_replay() {
@@ -148,7 +148,7 @@ fn neutral_no_observer_macro_call_completion_cannot_bypass_the_vue_view() {
     assert!(file.is_complete());
     assert!(file.references().iter().all(|reference| matches!(
         reference.target,
-        vize_l2::file::ReferenceTarget::Resolved(_)
+        vize_ir_l2::file::ReferenceTarget::Resolved(_)
     )));
     assert_eq!(
         kind(observed.view(&file).unwrap()).unwrap(),

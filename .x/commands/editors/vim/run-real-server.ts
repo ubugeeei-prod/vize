@@ -30,7 +30,7 @@ function main(): number {
   const verbosePath = path.join(scenario.root, "vim-verbose.log");
   const serverPath = resolveRealServerPath();
   try {
-    const pluginRoot = path.join(repositoryRoot, "editors", "vim");
+    const pluginRoot = path.join(repositoryRoot, "language_tools", "editors", "vim");
     const result = spawnSync(
       process.env.VIZE_TEST_VIM_PATH ?? "vim",
       [
@@ -72,7 +72,7 @@ function main(): number {
 
   const configuration = spawnSync(
     process.execPath,
-    [path.join(repositoryRoot, "tools", "support", "compat", "vim-vize", "run-config-server.ts")],
+    [path.join(repositoryRoot, ".x", "support", "compat", "vim-vize", "run-config-server.ts")],
     {
       cwd: repositoryRoot,
       env: { ...process.env, VIZE_SERVER_PATH: serverPath },

@@ -6,7 +6,7 @@
 use crate::{ElementNode, ElementType, RuntimeHelper};
 
 use super::super::context::CodegenContext;
-use vize_l0::ToCompactString;
+use vize_shared_lib::ToCompactString;
 
 /// Generate v-once element with cache wrapper
 pub fn generate_v_once_element(ctx: &mut CodegenContext, el: &ElementNode<'_>) {

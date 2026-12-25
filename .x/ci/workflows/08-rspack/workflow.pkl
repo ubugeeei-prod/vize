@@ -7,14 +7,14 @@ on {
   pull_request {
     paths = new Listing {
       ".github/workflows/08-rspack.yml"
-      "tools/ci/workflows/08-rspack/scripts/**"
-      "npm/builder/rspack/**"
-      "npm/builder/shared/**"
-      "npm/native/**"
-      "crates/vize_atelier_sfc/**"
-      "crates/vize_vitrine/src/napi/sfc/**"
-      "crates/vize_croquis/src/sfc/**"
-      "tools/ci/workflows/08-rspack/jobs/**"
+      ".x/ci/workflows/08-rspack/scripts/**"
+      "builders/rspack/**"
+      "builders/shared/**"
+      "ffi/node/**"
+      "compiler/sfc/**"
+      "ffi/ffi/src/napi/sfc/**"
+      "semantic/semantic/src/sfc/**"
+      ".x/ci/workflows/08-rspack/jobs/**"
     }
   }
 }
@@ -31,7 +31,7 @@ jobs {
     `runs-on` = ci.linuxValidation
     `timeout-minutes` = 30
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/08-rspack/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/08-rspack/scripts"
     }
     steps = new Listing {
       new Dynamic {
@@ -56,11 +56,11 @@ jobs {
       ci.command("Build the source native image", "vp run --filter @vizejs/native build:ci")
       new Dynamic {
         name = "Check CSS module HMR identity without a browser"
-        run = "node --test npm/builder/rspack/src/shared/output.test.ts npm/builder/rspack/src/shared/hotReload.test.ts"
+        run = "node --test builders/rspack/src/shared/output.test.ts builders/rspack/src/shared/hotReload.test.ts"
       }
       new Dynamic {
         name = "Install the isolated Rspack 2 runtime from the HMR docs"
-        `working-directory` = "npm/builder/rspack"
+        `working-directory` = "builders/rspack"
         run = ci.workflowScript("install-the-isolated-rspack-2-runtime-from-the-hmr-docs.sh")
       }
       new Dynamic {

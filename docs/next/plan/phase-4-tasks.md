@@ -62,7 +62,7 @@
 
 - [x] `trait AlphaExport: Analysis { const ALPHA_SCHEMA: u16; type Alpha: Folio; fn export(..) -> Self::Alpha; fn import(Self::Alpha) -> AnalysisTable<Self>; }` in `davinci/vize_davinci/src/fact/alpha.rs`
 - [x] α values are owned and `'static`-asserted (the P1-11 arena/cache contract); each α page prints `schema_version` (the P2-17 rule)
-- [x] `docs/davinci/plan/fact-alpha-schemas.md` documents every α group's key, value and version; a Rust test reads it via `include_str!` and fails on an undocumented group
+- [x] `docs/next/plan/fact-alpha-schemas.md` documents every α group's key, value and version; a Rust test reads it via `include_str!` and fails on an undocumented group
 
 **Acceptance:** `cargo test -p vize_davinci --test fact_alpha` — `import(export(t)) == t` exactly for every group registered at merge time, TS-16 `Full`-mode byte round trip per α page, the schema-doc test proven to fail on an injected undocumented group; TS-24; TS-1, TS-13.
 
@@ -78,14 +78,14 @@
 
 **Lane:** B
 
-**Deliverable:** `Croquis.bindings`, `binding_spans` and `undefined_refs` become the fact groups `Bindings` and `UndefinedRefs` in `crates/vize_croquis/src/facts/`, with the existing tracker code as their population pass (semantic-engine.md #1) and every non-projection reader on a declared demand. Measured readers today: `Croquis.bindings` 77 sites (canon 45, atelier_sfc 16, maestro 8, atelier_core 2, croquis_cf 2, vitrine 2, atelier_jsx 1, patina 1), `undefined_refs` 8 (canon 7, patina 1).
+**Deliverable:** `Croquis.bindings`, `binding_spans` and `undefined_refs` become the fact groups `Bindings` and `UndefinedRefs` in `semantic/semantic/src/facts/`, with the existing tracker code as their population pass (semantic-engine.md #1) and every non-projection reader on a declared demand. Measured readers today: `Croquis.bindings` 77 sites (canon 45, atelier_sfc 16, maestro 8, atelier_core 2, croquis_cf 2, vitrine 2, atelier_jsx 1, patina 1), `undefined_refs` 8 (canon 7, patina 1).
 
 **Steps:**
 
-- [x] `vize_croquis` gains a `vize_davinci` dependency; groups implement `Analysis`, keyed as written in the P4-2 schema doc (binding name / `SymbolId`; L2 `NodeId` re-keying waits for L2 to carry script scope)
-- [x] Declarative spec + naive evaluator in `crates/vize_croquis/src/facts/spec/` (the Polonius discipline); TS-34 compares it with production over the P2-15 matrix plane and a corpus shard (`VIZE_DAVINCI_FACT_CORPUS`, the two test-scripts submodules, skips counted)
-- [ ] Switch readers to `get::<Bindings>()` / `get::<UndefinedRefs>()` **except** `crates/vize_canon/src/virtual_ts/**` and `crates/vize_maestro/src/virtual_code/**` (lane C deletes those readers in P4-5c) **and the legacy compile lane** (`vize_atelier_core/src/lane/`, `vize_atelier_jsx`, the `vize_atelier_sfc` compiler), which reads the analysis it builds in the same pipeline as a fused attribute (semantic-engine.md #2): a demand there costs a table build per compile — measured 0.02–1.02 % of an SFC compile on the P0-2 ladder, a regression charter #22 refuses — and the lane retires with the legacy transform lane (charter #26); the struct fields stay as producer storage until then _(scope amended 2026-09-22, see the record)_. The DOM reader `vize_atelier_dom/src/compile/croquis_facts.rs` demands `Bindings` (`dom/croquis-projection`). The legacy compile lane stays fused.
-- [x] Regenerate [croquis-consumption.md](./croquis-consumption.md) (`node tools/support/compat/davinci/croquis-consumers.ts --write`)
+- [x] `vize_semantic` gains a `vize_davinci` dependency; groups implement `Analysis`, keyed as written in the P4-2 schema doc (binding name / `SymbolId`; L2 `NodeId` re-keying waits for L2 to carry script scope)
+- [x] Declarative spec + naive evaluator in `semantic/semantic/src/facts/spec/` (the Polonius discipline); TS-34 compares it with production over the P2-15 matrix plane and a corpus shard (`VIZE_DAVINCI_FACT_CORPUS`, the two test-scripts submodules, skips counted)
+- [ ] Switch readers to `get::<Bindings>()` / `get::<UndefinedRefs>()` **except** `typechecker/typechecker/src/virtual_ts/**` and `language_tools/server/src/virtual_code/**` (lane C deletes those readers in P4-5c) **and the legacy compile lane** (`vize_atelier_core/src/lane/`, `vize_compiler_jsx`, the `vize_compiler_sfc` compiler), which reads the analysis it builds in the same pipeline as a fused attribute (semantic-engine.md #2): a demand there costs a table build per compile — measured 0.02–1.02 % of an SFC compile on the P0-2 ladder, a regression charter #22 refuses — and the lane retires with the legacy transform lane (charter #26); the struct fields stay as producer storage until then _(scope amended 2026-09-22, see the record)_. The DOM reader `vize_compiler_vdom/src/compile/croquis_facts.rs` demands `Bindings` (`dom/croquis-projection`). The legacy compile lane stays fused.
+- [x] Regenerate [croquis-consumption.md](./croquis-consumption.md) (`node .x/support/compat/next/croquis-consumers.ts --write`)
 
 **Acceptance:** TS-34 exact agreement with scope proof (a zero-comparison run fails); TS-35 zero undeclared accesses in `cargo test --workspace` (debug); the regenerated matrix shows the two fields read only from lane-C paths, the legacy compile lane and producer-side writes, each remaining file classified in the record (amended with the step above); TS-9 lint/check fixtures, TS-40 digests and TS-11 compile/check/lint surfaces unchanged; TS-12 green.
 
@@ -101,11 +101,11 @@
 
 **Lane:** B
 
-**Deliverable:** `component_usages` (61 resolved read sites), `used_components` (40), `component_registrations`, `template_info`, `element_ids` and the `render_tree.rs` edge model become `ComponentUsages` and `RenderTree` groups keyed by **(caller file, resolved component identity)** through the module graph (`crates/vize_croquis_cf/src/facts/`), never by local import name — the semantic-engine contract P4-9b and P4-11b build on.
+**Deliverable:** `component_usages` (61 resolved read sites), `used_components` (40), `component_registrations`, `template_info`, `element_ids` and the `render_tree.rs` edge model become `ComponentUsages` and `RenderTree` groups keyed by **(caller file, resolved component identity)** through the module graph (`semantic/project/src/facts/`), never by local import name — the semantic-engine contract P4-9b and P4-11b build on.
 
 **Steps:**
 
-- [x] Per-file group in `crates/vize_croquis/src/facts/components.rs`; project group in `crates/vize_croquis_cf/src/facts/render_tree.rs` resolving identities with the existing `rules/component_resolution.rs` logic moved behind the group
+- [x] Per-file group in `semantic/semantic/src/facts/components.rs`; project group in `semantic/project/src/facts/render_tree.rs` resolving identities with the existing `rules/component_resolution.rs` logic moved behind the group
 - [x] Edges are registration-order independent and **stale edges are removed on re-resolution**
 - [x] TS-34 spec + naive evaluator; readers outside lane C switched; matrix regenerated
 
@@ -127,10 +127,10 @@
 
 **Steps:**
 
-- [x] Group + TS-34 spec; the rule lives in lane B's own directory `crates/vize_patina/src/rules/facts/` and is registered through the opt-in fact rule registry. Descriptor demand plumbing supplies the authoritative relation.
+- [x] Group + TS-34 spec; the rule lives in lane B's own directory `linter/linter/src/rules/facts/` and is registered through the opt-in fact rule registry. Descriptor demand plumbing supplies the authoritative relation.
 - [x] Revisit the `__davinci_seeded_unused` seed name per the ledger caveat: `davinciSeededUnused` exercises the rule while underscore prefixes retain their convention.
 
-**Acceptance:** `rust-script tools/commands/davinci/seed-defects.rs --assert` reports class (b) recall 130/130 on the shard, 90/90 on the matrix stubs and 4/4 on the miniature set; `tests/_fixtures/davinci-fpfn/expected/assert-report.json` updated in the same PR; [ledger-fn.md](./ledger-fn.md) FN-2 flipped to `fixed`; TS-38 no new FP candidate on the shard; TS-35.
+**Acceptance:** `rust-script .x/commands/next/seed-defects.rs --assert` reports class (b) recall 130/130 on the shard, 90/90 on the matrix stubs and 4/4 on the miniature set; `tests/_fixtures/davinci-fpfn/expected/assert-report.json` updated in the same PR; [ledger-fn.md](./ledger-fn.md) FN-2 flipped to `fixed`; TS-38 no new FP candidate on the shard; TS-35.
 
 **Deps:** P4-1a, P4-3a, P4-6a.
 
@@ -151,7 +151,7 @@ TS-38 adds no suppression candidate. See the [P4-3c record](./phase-4-records/p4
 
 **Steps:**
 
-- [x] `crates/vize_croquis/src/facts/reactivity.rs` maps `ReactiveKind` sources onto the lattice's value axis; the only `vize_impeto` edit is one new constructor file (P3-6/P3-15 own the rest of that crate)
+- [x] `semantic/semantic/src/facts/reactivity.rs` maps `ReactiveKind` sources onto the lattice's value axis; the only `vize_impeto` edit is one new constructor file (P3-6/P3-15 own the rest of that crate)
 - [x] Readers of `Croquis.reactivity` / `ReactiveKind` outside lane C switched to the group
 - [x] TS-34 spec over the lattice's join laws
 
@@ -169,11 +169,11 @@ TS-38 adds no suppression candidate. See the [P4-3c record](./phase-4-records/p4
 
 **Lane:** B
 
-**Deliverable:** `build_effect_graph_from_*` (`effect_graph.rs` + `effect_graph/`) becomes the `EffectGraph` group demanded by Vapor's L3 effect grouping, Doctor (`crates/vize/src/commands/doctor/analysis.rs`) and croquis_cf complexity.
+**Deliverable:** `build_effect_graph_from_*` (`effect_graph.rs` + `effect_graph/`) becomes the `EffectGraph` group demanded by Vapor's L3 effect grouping, Doctor (`cli/vize/src/commands/doctor/analysis.rs`) and croquis_cf complexity.
 
 **Steps:**
 
-- [ ] Group + TS-34 spec in `crates/vize_croquis/src/facts/effect_graph.rs`
+- [ ] Group + TS-34 spec in `semantic/semantic/src/facts/effect_graph.rs`
 - [ ] Doctor and croquis_cf read it through declared demands; Vapor's demand is added in P3-6's crate only by one declaration line
 
 **Acceptance:** TS-34; TS-35; Doctor snapshots unchanged; TS-33 unchanged; TS-12.
@@ -188,7 +188,7 @@ TS-38 adds no suppression candidate. See the [P4-3c record](./phase-4-records/p4
 
 **Lane:** B
 
-**Deliverable:** `Croquis.provide_inject` (croquis_cf 26 sites, vitrine 2) and `race_conditions` become `ProvideInject` and `RaceConditions` groups; cross-file pairing resolves through P4-3b identities; `crates/vize_croquis_cf/src/rules/{provide_inject,race_conditions}.rs` read demands.
+**Deliverable:** `Croquis.provide_inject` (croquis_cf 26 sites, vitrine 2) and `race_conditions` become `ProvideInject` and `RaceConditions` groups; cross-file pairing resolves through P4-3b identities; `semantic/project/src/rules/{provide_inject,race_conditions}.rs` read demands.
 
 **Steps:**
 
@@ -251,11 +251,11 @@ TS-38 adds no suppression candidate. See the [P4-3c record](./phase-4-records/p4
 
 **Steps:**
 
-- [x] `crates/vize_canon/src/virtual_ts/mapping.rs` owns `ProjectionMapping`; Maestro and Canon source-map types become thin views, then are deleted
-- [x] `assemble_diagnostics(finished, &ProjectionMapping)` is the single assembly point; both the CLI batch path and `crates/vize_maestro/src/ide/diagnostics/corsa*` call it
+- [x] `typechecker/typechecker/src/virtual_ts/mapping.rs` owns `ProjectionMapping`; Maestro and Canon source-map types become thin views, then are deleted
+- [x] `assemble_diagnostics(finished, &ProjectionMapping)` is the single assembly point; both the CLI batch path and `language_tools/server/src/ide/diagnostics/corsa*` call it
 - [x] A regression fixture drives one SFC through both entry points and asserts identical diagnostics
 
-**Landed 2026-09-22:** `ProjectionMapping` with per-row `ProjectionMeta` (Canon's `source_map` module and Maestro's virtual-code source map deleted, `SfcSourceMap` a thin view, TS-40 byte-identical) and `vize_canon::projection::assemble_diagnostics`, the one post-pass both `vize check` and the Maestro session call per authored file, pinned by a real-Corsa fixture that drives one SFC through both entry points; every rule that ran on one surface only now runs on both — see the [P4-5a record](./phase-4-records/p4-5a.md) for the convergence ledger and the fourth mapping model P4-5c deletes.
+**Landed 2026-09-22:** `ProjectionMapping` with per-row `ProjectionMeta` (Canon's `source_map` module and Maestro's virtual-code source map deleted, `SfcSourceMap` a thin view, TS-40 byte-identical) and `vize_typechecker::projection::assemble_diagnostics`, the one post-pass both `vize check` and the Maestro session call per authored file, pinned by a real-Corsa fixture that drives one SFC through both entry points; every rule that ran on one surface only now runs on both — see the [P4-5a record](./phase-4-records/p4-5a.md) for the convergence ledger and the fourth mapping model P4-5c deletes.
 
 **Acceptance:** TS-40 digests byte-identical (`node --test tests/tooling/davinci-ts40-projection.test.ts tests/tooling/lsp-davinci-ts40-projection-diagnostics.test.ts`); `grep -rn "virtual_code::source_map::SourceMap" crates` empty; TS-7 LSP smoke; TS-9 check fixtures unchanged; TS-1, TS-13.
 
@@ -269,12 +269,12 @@ TS-38 adds no suppression candidate. See the [P4-3c record](./phase-4-records/p4
 
 **Lane:** C
 
-**Deliverable:** the virtual-language projection generated from L2 (template) plus the retained oxc program (script) as an L4 target emitting `ProjectionMapping` rows, in `crates/vize_canon/src/projection/`, with the TS-25 differential lane comparing it against the current generators.
+**Deliverable:** the virtual-language projection generated from L2 (template) plus the retained oxc program (script) as an L4 target emitting `ProjectionMapping` rows, in `typechecker/typechecker/src/projection/`, with the TS-25 differential lane comparing it against the current generators.
 
 **Steps:**
 
 - [ ] Expressions project through P2-5b's `ExprDialect` capability; `ExprRef::Opaque` follows its pessimal laws and is counted per class
-- [ ] Differential comparator `crates/vize_canon/tests/davinci_projection_differential/main.rs` behind `davinci-differential`: `vize check` diagnostic sets and authored-anchor resolution compared exactly; generated text is free
+- [ ] Differential comparator `typechecker/typechecker/tests/davinci_projection_differential/main.rs` behind `davinci-differential`: `vize check` diagnostic sets and authored-anchor resolution compared exactly; generated text is free
 - [ ] Corpus-runnable entry with its command recorded; plain-suite coverage witness pins the comparison count
 
 **Acceptance:** TS-25 zero divergence over the TS-40 matrix and the `vize check` corpus with scope proof; TS-24 unaffected; TS-1, TS-13.
@@ -291,7 +291,7 @@ TS-38 adds no suppression candidate. See the [P4-3c record](./phase-4-records/p4
 
 **Lane:** C
 
-**Deliverable:** Canon's CLI and editor paths, the content-mapper protocol, Maestro and Patina's type-aware lane consume the P4-5b projection, and all three generators are deleted: `crates/vize_canon/src/virtual_ts/` (generator half), `crates/vize_maestro/src/virtual_code/` and `crates/vize_croquis/src/virtual_ts/`.
+**Deliverable:** Canon's CLI and editor paths, the content-mapper protocol, Maestro and Patina's type-aware lane consume the P4-5b projection, and all three generators are deleted: `typechecker/typechecker/src/virtual_ts/` (generator half), `language_tools/server/src/virtual_code/` and `semantic/semantic/src/virtual_ts/`.
 
 **Steps:**
 

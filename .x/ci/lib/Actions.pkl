@@ -98,9 +98,9 @@ function workspaceVp(): Dynamic = new {
 function stageWorkflowScripts(workflow: String): Listing<Dynamic> =
   stagePrograms("/.github/scripts/workflows/\(workflow)/")
 
-/// The programs of a workflow that lives in tools/ci/workflows/<workflow>/.
+/// The programs of a workflow that lives in .x/ci/workflows/<workflow>/.
 function stageWorkflow(workflow: String): Listing<Dynamic> =
-  stagePrograms("/tools/ci/workflows/\(workflow)/scripts/")
+  stagePrograms("/.x/ci/workflows/\(workflow)/scripts/")
 
 local function stagePrograms(programs: String): Listing<Dynamic> = new {
   new Dynamic {
@@ -111,7 +111,7 @@ local function stagePrograms(programs: String): Listing<Dynamic> = new {
       path = ".vize-workflow-tools"
       `persist-credentials` = false
       `sparse-checkout-cone-mode` = false
-      `sparse-checkout` = "/.github/actions/stage-workflow-scripts/\n/tools/ci/lib/scripts/\n\(programs)"
+      `sparse-checkout` = "/.github/actions/stage-workflow-scripts/\n/.x/ci/lib/scripts/\n\(programs)"
     }
   }
   new Dynamic {

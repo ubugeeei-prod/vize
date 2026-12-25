@@ -1,6 +1,6 @@
 use lightningcss::rules::{font_face::FontFaceRule, style::StyleRule};
 use lightningcss::stylesheet::{ParserOptions, StyleSheet};
-use vize_patina::style::{ParsedStyleSheet, StyleDocument};
+use vize_linter::style::{ParsedStyleSheet, StyleDocument};
 
 fn main() {
     let source = "a{color:red}@font-face{font-family:Demo;src:url(demo.woff2)}";

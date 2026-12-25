@@ -53,7 +53,7 @@ impl CssRule for NoDisplayNone {
 pub(crate) struct NoDisplayNoneForTemplate(TemplateTargets);
 
 impl NoDisplayNoneForTemplate {
-    pub(crate) fn new(surface: &vize_l1::markup::SurfaceTree<'_>) -> Self {
+    pub(crate) fn new(surface: &vize_ir_l1::markup::SurfaceTree<'_>) -> Self {
         Self(TemplateTargets::from_surface(surface))
     }
 }

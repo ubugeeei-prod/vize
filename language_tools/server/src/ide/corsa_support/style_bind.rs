@@ -13,7 +13,7 @@
 use std::ops::Range;
 
 use tower_lsp::lsp_types::{Location, Position};
-use vize_canon::{CorsaBridge, LspLocation, LspPosition, LspRange};
+use vize_typechecker::{CorsaBridge, LspLocation, LspPosition, LspRange};
 
 use super::{CanonicalVirtualDocument, map_canonical_corsa_location};
 use crate::ide::{IdeContext, offset_to_position, position_to_offset};
@@ -27,7 +27,7 @@ mod tests;
 
 pub(crate) struct StyleBindProjection {
     pub(crate) document: CanonicalVirtualDocument,
-    pub(crate) request_uri: vize_l0::String,
+    pub(crate) request_uri: vize_shared_lib::String,
     text: String,
     /// Byte offset of the inserted statement in `text`.
     inserted_at: usize,
@@ -53,7 +53,7 @@ impl StyleBindProjection {
         }
         let inserted_at = scope + TEMPLATE_SCOPE.len();
         let expression = ctx.content.get(authored.clone())?;
-        let statement = vize_l0::cstr!("void ({expression});\n");
+        let statement = vize_shared_lib::cstr!("void ({expression});\n");
         let start = inserted_at + "void (".len();
         let generated = start..start + expression.len();
         let mut text = String::with_capacity(code.len() + statement.len());
@@ -61,7 +61,7 @@ impl StyleBindProjection {
         text.push_str(&statement);
         text.push_str(code.get(inserted_at..)?);
         let path = super::virtual_document_path(&document.request_uri)?;
-        let path = vize_l0::cstr!("{path}.__vize_style__.ts");
+        let path = vize_shared_lib::cstr!("{path}.__vize_style__.ts");
         let request_uri = bridge
             .open_or_update_virtual_document(&path, &text)
             .await

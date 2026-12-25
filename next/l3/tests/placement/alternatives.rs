@@ -1,9 +1,9 @@
 //! Exact rejections for alternatives the canonical graph does not permit.
 
-use vize_l0::Allocator;
-use vize_l3::op::OpKind;
-use vize_l3::operand::{OperandRole, ValueKind};
-use vize_l3::placement::Placement::{Cache, Group, Hoist, Inline};
+use vize_ir_l3::op::OpKind;
+use vize_ir_l3::operand::{OperandRole, ValueKind};
+use vize_ir_l3::placement::Placement::{Cache, Group, Hoist, Inline};
+use vize_shared_lib::Allocator;
 
 use super::fixture::{Build, JS, LIT, fixture, messages};
 
@@ -208,7 +208,7 @@ fn component_content_never_groups() {
     build.region(1, 0, 0, (10, 30));
     build.text(1, 1, (10, 20), (JS, "item"), true);
     build.text(2, 1, (20, 30), (JS, "item"), true);
-    vize_l3::placement::annotate(&mut build.l3ir);
+    vize_ir_l3::placement::annotate(&mut build.l3ir);
     assert_eq!(build.l3ir.placements.as_slice(), []);
 
     build.record(2, &[Inline, Group], Some(1));

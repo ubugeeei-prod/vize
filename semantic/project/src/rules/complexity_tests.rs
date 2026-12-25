@@ -7,8 +7,8 @@ use super::{
 use crate::analyzer::CrossFileResult;
 use crate::registry::ModuleRegistry;
 use vize_carton::{CompactString, FxHashSet, smallvec};
-use vize_croquis::croquis::{ComponentUsage, EventListener, PassedProp, SlotUsage};
-use vize_croquis::{Croquis, EffectGraphSummary, ScopeId};
+use vize_semantic::croquis::{ComponentUsage, EventListener, PassedProp, SlotUsage};
+use vize_semantic::{Croquis, EffectGraphSummary, ScopeId};
 
 pub(crate) mod helpers;
 use helpers::template_facts;
@@ -107,7 +107,7 @@ fn summarizes_complexity_from_registry_and_result() {
     });
     analysis.reactivity.register(
         CompactString::new("state"),
-        vize_croquis::reactivity::ReactiveKind::Ref,
+        vize_semantic::reactivity::ReactiveKind::Ref,
         0,
     );
     let mut registry = ModuleRegistry::new();

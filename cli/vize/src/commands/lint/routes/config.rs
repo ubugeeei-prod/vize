@@ -1,8 +1,8 @@
 //! Apply the already-resolved host policy while appending project diagnostics.
 
 use std::path::{Path, PathBuf};
-use vize_l0::{FxHashMap, String, config::LintRuleSeverity, cstr};
-use vize_patina::{LintDiagnostic, Severity};
+use vize_linter::{LintDiagnostic, Severity};
+use vize_shared_lib::{FxHashMap, String, config::LintRuleSeverity, cstr};
 
 use super::super::entry_rules::ResolvedLinterRuleGroups;
 

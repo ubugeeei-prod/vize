@@ -32,7 +32,7 @@ pub(crate) fn cached_component_metadata(
         legacy_vue2,
     ))
     .ok()?;
-    let configuration_hash = vize_l0::hash::hash_str(&configuration);
+    let configuration_hash = vize_shared_lib::hash::hash_str(&configuration);
     let open = open_component(ctx, resolved);
     let (content, len, modified, version, hash) = if let Some((content, len, version, hash)) = open
     {
@@ -120,7 +120,7 @@ fn open_component(ctx: &IdeContext<'_>, resolved: &Path) -> Option<(Arc<String>,
 
 fn open_stamp(document: &crate::document::Document) -> (Arc<String>, u64, i32, u64) {
     let content = document.text_snapshot();
-    let hash = vize_l0::hash::hash_str(&content);
+    let hash = vize_shared_lib::hash::hash_str(&content);
     (content, document.byte_len() as u64, document.version, hash)
 }
 

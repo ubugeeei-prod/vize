@@ -6,10 +6,10 @@
 //! All source, spelling, projection and length checks precede writer mutation.
 
 use alloc::vec::Vec;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
-use vize_l2::resolution::Occurrence;
-pub use vize_l2::resolution::ResolutionTable;
+use vize_ir_l2::resolution::Occurrence;
+pub use vize_ir_l2::resolution::ResolutionTable;
 
 use crate::runtime::Helper;
 use crate::write::{LinkSink, Writer};

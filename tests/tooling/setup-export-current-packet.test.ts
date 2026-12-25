@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { asRecord } from "../../tools/support/json-value.ts";
+import { asRecord } from "../../.x/support/json-value.ts";
 import { currentRuleDocumentationPacket } from "./support/current-rule-documentation.ts";
 import type { LintResult } from "./support/lint-help-policy.ts";
 import { withoutHelp } from "./support/lint-help-policy.ts";

@@ -48,7 +48,7 @@ export function assertFixturesPristine(allowMaterialized: boolean, root: string 
   }
   lines.push(
     "  a sweep over contaminated fixtures measures a different tree than the",
-    "  baseline did - see docs/davinci/plan/corpus-baseline-notes.md, Re-record 2",
+    "  baseline did - see docs/next/plan/corpus-baseline-notes.md, Re-record 2",
     "  (pass --allow-dirty-fixtures to sweep anyway; the hashes are then not",
     "  comparable to the committed baseline)",
   );

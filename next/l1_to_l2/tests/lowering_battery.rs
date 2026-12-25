@@ -3,7 +3,7 @@
 //! every prefix and suffix truncation — adversarial committed inputs,
 //! no fuzzer required, same soundness oracle everywhere.
 //!
-//! The battery is `vize_l1`'s own committed fixture set, imported
+//! The battery is `vize_ir_l1`'s own committed fixture set, imported
 //! from the shared Davinci test-support crate. The aggregate counts below are
 //! the cfg-regression witness the corpus lane re-pins: a change to the
 //! lowering's decision surface moves a pinned number loudly in both lanes.
@@ -14,13 +14,13 @@ use crate::support;
 
 use davinci_test_support::surface_fixture as battery;
 use support::{assert_authored_artifact, assert_sound, with_lowered};
-use vize_l0::diag::{Diagnostic, Stage};
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1::markup::parse;
-use vize_l1_to_l2::exemptions;
-use vize_l2::dump::Page as L2Page;
-use vize_l2::verify::{Rigor, Violation, verify};
+use vize_ir_l1::markup::parse;
+use vize_ir_l1_to_l2::exemptions;
+use vize_ir_l2::dump::Page as L2Page;
+use vize_ir_l2::verify::{Rigor, Violation, verify};
+use vize_shared_lib::diag::{Diagnostic, Stage};
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 #[test]
 fn the_battery_scope_is_pinned() {
@@ -82,7 +82,7 @@ fn a_source_block_lowering_keeps_file_absolute_spans() {
 
     let allocator = Allocator::new();
     let (tree, errors) = parse(&allocator, template);
-    let lowered = vize_l1_to_l2::lower_source_block(&allocator, &tree, &errors, block);
+    let lowered = vize_ir_l1_to_l2::lower_source_block(&allocator, &tree, &errors, block);
     let folio = L2Page::of(&lowered.artifact.root.ops);
 
     assert_authored_artifact(source, &lowered);
@@ -129,7 +129,7 @@ fn source_block_tokenizer_errors_are_file_absolute() {
     assert_eq!(errors[0].offset, 4);
     assert_eq!(errors[0].code.message(), "Unexpected solidus in tag.");
 
-    let lowered = vize_l1_to_l2::lower_source_block(&allocator, &tree, &errors, block);
+    let lowered = vize_ir_l1_to_l2::lower_source_block(&allocator, &tree, &errors, block);
     let folio = L2Page::of(&lowered.artifact.root.ops);
 
     assert_authored_artifact(source, &lowered);
@@ -164,7 +164,7 @@ fn tokenizer_error_diagnostics_snap_to_utf8_boundary() {
         "the committed reproducer must keep covering a tokenizer error inside a UTF-8 scalar"
     );
 
-    let lowered = vize_l1_to_l2::lower(&allocator, &tree, &errors);
+    let lowered = vize_ir_l1_to_l2::lower(&allocator, &tree, &errors);
     assert_authored_artifact(source, &lowered);
     assert!(
         lowered

@@ -47,7 +47,7 @@ use oxc_ast_visit::{
 };
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::scope::ScopeFlags;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 use crate::diagnostic::{LintDiagnostic, Severity};

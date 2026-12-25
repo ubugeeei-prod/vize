@@ -3,7 +3,7 @@
 use oxc_ast::ast::{Class, ClassElement, Expression, ObjectPropertyKind, PropertyKey};
 use oxc_span::GetSpan;
 use tower_lsp::lsp_types::{DocumentSymbol, SymbolKind};
-use vize_l0::line_index::LineIndex;
+use vize_shared_lib::line_index::LineIndex;
 
 pub(super) fn unwrapped<'a>(value: &'a Expression<'a>) -> &'a Expression<'a> {
     match value {

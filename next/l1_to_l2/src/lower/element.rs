@@ -10,13 +10,13 @@
 //! namespace algorithm the way the shipped compiler-dom logic does.
 
 use alloc::vec::Vec as StdVec;
-use vize_l2::artifact::OpFamily;
+use vize_ir_l2::artifact::OpFamily;
 
-use vize_l0::{Box, String, Vec, cstr, is_platform_tag};
-use vize_l1::markup::Element;
+use vize_ir_l1::markup::Element;
+use vize_shared_lib::{Box, String, Vec, cstr, is_platform_tag};
 
-use vize_l2::op::{Attribute, BindingOp, ComponentOp, ElementOp, Namespace, Op, Region};
-use vize_l2::provenance::ProvenanceSink;
+use vize_ir_l2::op::{Attribute, BindingOp, ComponentOp, ElementOp, Namespace, Op, Region};
+use vize_ir_l2::provenance::ProvenanceSink;
 
 pub(super) mod identity;
 mod v_pre;
@@ -138,7 +138,7 @@ impl Structure {
     pub fn branch_attr<'t, 'a>(
         &self,
         element: &'t Element<'a>,
-    ) -> Option<(&'t vize_l1::markup::Attribute<'a>, BranchKind)> {
+    ) -> Option<(&'t vize_ir_l1::markup::Attribute<'a>, BranchKind)> {
         let (index, kind) = self.branch?;
         Some((element.open.attrs.get(index)?, kind))
     }
@@ -225,7 +225,7 @@ impl<'a> Analyzed<'a> {
     pub(crate) fn branch_attr<'t>(
         &self,
         element: &'t Element<'a>,
-    ) -> Option<(&'t vize_l1::markup::Attribute<'a>, BranchKind)> {
+    ) -> Option<(&'t vize_ir_l1::markup::Attribute<'a>, BranchKind)> {
         let (index, kind) = self.branch?;
         Some((element.open.attrs.get(index)?, kind))
     }
@@ -265,7 +265,7 @@ pub(crate) fn attr_value_text<'a>(element: &Element<'a>, index: usize) -> Option
 }
 
 /// [`attr_value_text`] for an attribute already in hand.
-pub(crate) fn attr_text<'a>(attr: &vize_l1::markup::Attribute<'a>) -> Option<&'a str> {
+pub(crate) fn attr_text<'a>(attr: &vize_ir_l1::markup::Attribute<'a>) -> Option<&'a str> {
     attr.value.as_ref().map(|value| value.content.text)
 }
 

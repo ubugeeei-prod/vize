@@ -1,5 +1,5 @@
 use super::Walk;
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn host_empty_nodes_keep_page_ids_without_inheriting_item_aliases() {
@@ -8,8 +8,8 @@ fn host_empty_nodes_keep_page_ids_without_inheriting_item_aliases() {
         "/../../tests/_fixtures/tsrx/mount/empty-consumers.tsrx"
     ));
     let allocator = Allocator::new();
-    let module = vize_l1::markup::tsrx::parse(&allocator, source);
-    let lowered = vize_l2::lang::tsrx::lower(&allocator, &module).unwrap();
+    let module = vize_ir_l1::markup::tsrx::parse(&allocator, source);
+    let lowered = vize_ir_l2::lang::tsrx::lower(&allocator, &module).unwrap();
     let artifact = lowered.regions()[0].artifact();
     let mut walk = Walk::default();
     walk.region(artifact.root(), None);

@@ -6,7 +6,7 @@
 //! / Suspense stay `createBlock` even when nested.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l2::op::{BindingOp, ComponentOp, DynamicName, Namespace, Op, Region};
+use vize_ir_l2::op::{BindingOp, ComponentOp, DynamicName, Namespace, Op, Region};
 
 use super::EmitCx;
 use super::EmitError;
@@ -49,7 +49,7 @@ pub(super) fn is_dynamic_component(component: &ComponentOp<'_>, source: &str) ->
 }
 
 fn has_dynamic_tag_source(component: &ComponentOp<'_>, source: &str) -> bool {
-    vize_l0::general::is_authored_tag(source, component.span, component.name)
+    vize_shared_lib::general::is_authored_tag(source, component.span, component.name)
         || component.bindings.iter().any(|binding| {
             // JSX keeps its value-tag name span on the synthesized is binding.
             matches!(binding, BindingOp::Bind(bind)

@@ -9,7 +9,7 @@ runs {
       name = "Check Davinci source inventories"
       shell = "bash"
       // The independent lanes run together; see source-inventories.ts.
-      run = "node tools/support/compat/davinci/source-inventories.ts"
+      run = "node .x/support/compat/next/source-inventories.ts"
     }
     new Dynamic {
       name = "Upload generated Davinci ledgers"

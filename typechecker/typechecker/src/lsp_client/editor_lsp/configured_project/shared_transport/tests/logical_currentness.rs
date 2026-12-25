@@ -7,7 +7,7 @@ use corsa::{
 };
 use davinci_test_support::original_diagnosing_process as control;
 use std::fs;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 fn held_type(
     api: &ApiClient,

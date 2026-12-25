@@ -422,7 +422,7 @@ export function runInstalledContentMapperChecks(installDir: string): void {
   if (tsgo === "") return;
   assertInstalledMapperContract(installDir);
   const projectDir = path.join(installDir, "content mapper project with spaces");
-  copyDir(path.join(repoRoot(), "crates/vize/tests/fixtures/content_mapper_project"), projectDir);
+  copyDir(path.join(repoRoot(), "cli/vize/tests/fixtures/content_mapper_project"), projectDir);
   const common = ["--runExternalCode", "--pretty", "false"];
   runCommand(tsgo, [...common, "--noEmit", "-p", "tsconfig.json"], projectDir);
   const broken = runCommandAllowFailure(

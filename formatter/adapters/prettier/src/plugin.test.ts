@@ -136,7 +136,7 @@ void test("shared complete packets retain goldens, semantics and fixed points", 
   for (const fixtureFile of ["directives.json", "text.json"]) {
     const fixtures = JSON.parse(
       fs.readFileSync(
-        path.join(root, "crates/vize_glyph/tests/fixtures/preset-layout-10609", fixtureFile),
+        path.join(root, "formatter/formatter/tests/fixtures/preset-layout-10609", fixtureFile),
         "utf8",
       ),
     ) as { id: string; input: string; expected?: string; printWidth: number }[];

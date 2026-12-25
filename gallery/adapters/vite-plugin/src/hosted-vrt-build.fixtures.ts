@@ -4,7 +4,7 @@ import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promi
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
-import vize from "../../vite/src/index.ts";
+import vize from "../../../../builders/vite/src/index.ts";
 import { musea } from "./plugin/index.ts";
 
 export const repository = fileURLToPath(new URL("../../../../", import.meta.url));
@@ -13,7 +13,7 @@ export const sha256 = (bytes: string | Uint8Array) =>
 
 /** No native/compiler/preview substitution: use the same authored corpus in the actual build. */
 export async function buildServiceGallery(root: string, output: string, changed = false) {
-  await stat(path.join(repository, "npm/builder/vite-musea/dist/gallery/index.html"));
+  await stat(path.join(repository, "gallery/adapters/vite-plugin/dist/gallery/index.html"));
   await mkdir(path.join(root, "src"), { recursive: true });
   const sourceArtPath = path.join(root, "src/Button.art.vue");
   const artPath = "src/Button.art.vue";

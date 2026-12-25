@@ -12,9 +12,9 @@
 //! [`ScopeAnalysis`], and destructuring or escape-classified positions are
 //! pessimistic [`ForName::Pending`] rather than synthesized names.
 //!
-//! [`ScopeAnalysis`]: vize_l2::scope::ScopeAnalysis
+//! [`ScopeAnalysis`]: vize_ir_l2::scope::ScopeAnalysis
 
-pub use vize_l2::analysis::for_facts::{ForName, ForParts as ForFacts};
+pub use vize_ir_l2::analysis::for_facts::{ForName, ForParts as ForFacts};
 
 /// The pass name kept for existing folio/report strings.
 pub const NAME: &str = "v-for";

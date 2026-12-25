@@ -5,7 +5,7 @@
     reason = "tower-lsp lsp_types take std String/HashMap values, built with to_string/format!"
 )]
 
-use vize_croquis::facts::{
+use vize_semantic::facts::{
     Analysis, AnalysisConsumer, Bindings, BindingsTable, CroquisFacts, Demand,
 };
 
@@ -21,7 +21,7 @@ impl AnalysisConsumer for AutoImportBindingCheck {
 /// binding analysis. Used by the auto-import code action to skip names the
 /// user already imported / declared.
 pub(super) fn sfc_script_declares(
-    descriptor: &vize_atelier_sfc::SfcDescriptor,
+    descriptor: &vize_compiler_sfc::SfcDescriptor,
     name: &str,
 ) -> bool {
     let script_content = descriptor
@@ -32,7 +32,7 @@ pub(super) fn sfc_script_declares(
     let Some(script_content) = script_content else {
         return false;
     };
-    let mut analyzer = vize_croquis::Drawer::with_options(vize_croquis::DrawerOptions {
+    let mut analyzer = vize_semantic::Drawer::with_options(vize_semantic::DrawerOptions {
         analyze_script: true,
         ..Default::default()
     });

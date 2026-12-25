@@ -7,9 +7,9 @@
 //! of its markup roots into a [`TsDocument`]. No product route calls it yet.
 
 use crate::write::{EmitDocument, LinkSink, NoLinks, Recorded, Writer};
-use vize_l0::Span;
-use vize_l2::file::{L2Ir, ScriptUnit};
-use vize_l2::lang::js::JsxL2Ir;
+use vize_ir_l2::file::{L2Ir, ScriptUnit};
+use vize_ir_l2::lang::js::JsxL2Ir;
+use vize_shared_lib::Span;
 
 #[cfg(feature = "component-projection")]
 mod component;
@@ -64,16 +64,16 @@ pub enum ProjectionError {
 ///
 /// A detached document cannot construct a projection:
 /// ```compile_fail
-/// use vize_l2::file::L2Ir;
-/// use vize_l4::{targets::ts::ProgramProjection, write::EmitDocument};
+/// use vize_ir_l2::file::L2Ir;
+/// use vize_compiler_emitter::{targets::ts::ProgramProjection, write::EmitDocument};
 /// fn forge(l2ir: &L2Ir<'_>, document: EmitDocument) {
 ///     let _ = ProgramProjection { l2ir, document };
 /// }
 /// ```
 /// The actual File cannot be dropped while the projection is live:
 /// ```compile_fail
-/// use vize_l2::file::L2Ir;
-/// use vize_l4::targets::ts::project_program;
+/// use vize_ir_l2::file::L2Ir;
+/// use vize_compiler_emitter::targets::ts::project_program;
 /// fn discard(l2ir: L2Ir<'_>) {
 ///     let projection = project_program(&l2ir).unwrap();
 ///     drop(l2ir);
@@ -128,14 +128,14 @@ pub fn project_program_no_links<'file, 'arena>(
 ///
 /// A separately supplied File cannot establish JSX ownership:
 /// ```compile_fail
-/// use vize_l2::file::L2Ir;
-/// use vize_l4::targets::ts::project_jsx_program;
+/// use vize_ir_l2::file::L2Ir;
+/// use vize_compiler_emitter::targets::ts::project_jsx_program;
 /// fn forge(l2ir: &L2Ir<'_>) { let _ = project_jsx_program(l2ir); }
 /// ```
 /// The original owning body cannot be dropped while its projection is live:
 /// ```compile_fail
-/// use vize_l2::lang::js::JsxL2Ir;
-/// use vize_l4::targets::ts::project_jsx_program;
+/// use vize_ir_l2::lang::js::JsxL2Ir;
+/// use vize_compiler_emitter::targets::ts::project_jsx_program;
 /// fn discard(owner: JsxL2Ir<'_>) {
 ///     let projection = project_jsx_program(&owner).unwrap();
 ///     drop(owner);

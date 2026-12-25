@@ -32,7 +32,7 @@ export function productionFeatures(target: string) {
   for (const [crate, library, required] of [
     ["napi", "napi", ["napi8", "serde-json"]],
     ["napi-sys", "napi_sys", ["napi8"]],
-    ["vize_vitrine", "vize_vitrine", ["napi", "legacy"]],
+    ["vize_ffi", "vize_ffi", ["napi", "legacy"]],
   ] as const) {
     const files: string[] = [];
     const legacy = path.join(profile, ".fingerprint");

@@ -429,7 +429,7 @@ fn package_boundaries_precedence_and_sibling_settings_reach_the_formatter() {
         r#"{"formatter":{"singleQuote":false}}"#,
     );
     let rejected = run(&a, &["fmt", "Quotes.vue"]);
-    let expected = vize_l0::cstr!(
+    let expected = vize_shared_lib::cstr!(
         "Invalid formatter configuration: {}\n",
         support::LEGACY_CONFIG_ERROR
     );
@@ -446,7 +446,7 @@ fn package_boundaries_precedence_and_sibling_settings_reach_the_formatter() {
         &a,
         &["fmt", "Quotes.vue", "--config", "../vize.config.json"],
     );
-    let expected = vize_l0::cstr!(
+    let expected = vize_shared_lib::cstr!(
         "Invalid formatter configuration: failed to parse ../vize.config.json: {}\n",
         support::LEGACY_CONFIG_ERROR
     );

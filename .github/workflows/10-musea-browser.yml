@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/10-musea-browser/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/10-musea-browser/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Musea accessibility and capture
 on:
   # Off the PR tier: main runs it per commit and nightly.
@@ -38,8 +38,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/10-musea-browser/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/10-musea-browser/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -49,8 +49,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /package.json
-            /tools/support/compat/github/plan-product-integrations.ts
-            /tools/support/repository-layout.ts
+            /.x/support/compat/github/plan-product-integrations.ts
+            /.x/support/repository-layout.ts
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with: { node-version-file: package.json, package-manager-cache: false }
       - name: Select changed product inputs
@@ -66,7 +66,7 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 25
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/10-musea-browser/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/10-musea-browser/scripts"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       - uses: ./.github/actions/cache-vp-bootstrap
@@ -84,23 +84,23 @@ jobs:
           cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
       - uses: ./.github/actions/setup-rust-script
       - name: Install source-native browser dependencies
-        run: vp install --filter './npm/native...' --filter './npm/builder/vite...' --filter './npm/builder/vite-musea...' --frozen-lockfile --prefer-offline
+        run: vp install --filter './ffi/node...' --filter './builders/vite...' --filter './gallery/adapters/vite-plugin...' --frozen-lockfile --prefer-offline
       - uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ hashFiles('**/pnpm-lock.yaml') }}
       - uses: ./.github/actions/setup-ubuntu-archive
       - name: Install Chromium and its system dependencies
-        run: vize-ci-apt-retry vp exec --filter './npm/builder/vite-musea' -- playwright install --with-deps chromium
+        run: vize-ci-apt-retry vp exec --filter './gallery/adapters/vite-plugin' -- playwright install --with-deps chromium
       - name: Build the exact source native binding and gallery
         run: . "${{ env.VIZE_CI_FILES }}/build-the-exact-source-native-binding-and-gallery.sh"
       - name: Verify actual native inline component rendering and globals
-        working-directory: npm/builder/vite-musea
+        working-directory: gallery/adapters/vite-plugin
         env:
           VIZE_MUSEA_NATIVE_BROWSER_TESTS: "1"
         run: . "${{ env.VIZE_CI_FILES }}/verify-actual-native-inline-component-rendering-and-globals.sh"
       - name: Verify hosted CLI capture and snapshot identities with the exact source packages
-        working-directory: npm/builder/vite-musea
+        working-directory: gallery/adapters/vite-plugin
         env:
           VIZE_MUSEA_BROWSER_TESTS: "1"
         run: . "${{ env.VIZE_CI_FILES }}/verify-hosted-cli-capture-and-snapshot-identities-with-the-exact-source.sh"
@@ -148,7 +148,7 @@ jobs:
     runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 5
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/10-musea-browser/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/10-musea-browser/scripts"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       - uses: ./.github/actions/cache-vp-bootstrap
@@ -159,7 +159,7 @@ jobs:
           cache: true
           run-install: false
       - name: Install Musea test dependencies
-        run: vp install --filter './npm/builder/vite-musea...' --frozen-lockfile --prefer-offline
+        run: vp install --filter './gallery/adapters/vite-plugin...' --frozen-lockfile --prefer-offline
       - uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
         with:
           path: ~/.cache/ms-playwright
@@ -168,7 +168,7 @@ jobs:
       - name: Install Chromium and its system dependencies
         run: . "${{ env.VIZE_CI_FILES }}/install-chromium-and-its-system-dependencies.sh"
       - name: Verify real accessibility and deterministic screenshots
-        working-directory: npm/builder/vite-musea
+        working-directory: gallery/adapters/vite-plugin
         env:
           VIZE_MUSEA_BROWSER_TESTS: "1"
         run: . "${{ env.VIZE_CI_FILES }}/verify-real-accessibility-and-deterministic-screenshots.sh"

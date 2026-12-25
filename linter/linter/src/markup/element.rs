@@ -6,7 +6,7 @@ use super::node::MarkupNode;
 use super::{MarkupElementKind, relief_scopes};
 use crate::ir::ByteRange;
 use std::marker::PhantomData;
-use vize_relief::{ElementNode, ElementType};
+use vize_ast::{ElementNode, ElementType};
 
 mod opening;
 pub(super) mod queries;
@@ -20,16 +20,16 @@ pub(super) enum MarkupElementInner<'a> {
     /// Source-shaped L1 view used by authored-tree consumers. This is not an
     /// unwrapped L2 template carrier: its kind follows the actual tag/attrs.
     Authored {
-        element: &'a vize_l1::markup::Element<'a>,
+        element: &'a vize_ir_l1::markup::Element<'a>,
         doc: &'a L2Markup<'a>,
         frozen: bool,
         opens_v_pre: bool,
-        ns: vize_relief::Namespace,
+        ns: vize_ast::Namespace,
     },
     L2 {
         op: L2ElementOp<'a>,
         doc: &'a L2Markup<'a>,
-        surface: Option<&'a vize_l1::markup::Element<'a>>,
+        surface: Option<&'a vize_ir_l1::markup::Element<'a>>,
         frozen: bool,
         /// The opening tag, matched once for every rule (`None` for a frozen
         /// element or a document without an arena).
@@ -39,10 +39,10 @@ pub(super) enum MarkupElementInner<'a> {
     /// `ui.for` region: its surface comes from L1, its children from the
     /// region it was unwrapped into.
     L2Carrier {
-        element: &'a vize_l1::markup::Element<'a>,
+        element: &'a vize_ir_l1::markup::Element<'a>,
         doc: &'a L2Markup<'a>,
-        region: &'a [vize_l2::op::Op<'a>],
-        span: vize_l0::Span,
+        region: &'a [vize_ir_l2::op::Op<'a>],
+        span: vize_shared_lib::Span,
     },
 }
 
@@ -107,10 +107,10 @@ impl<'a> MarkupElement<'a> {
     }
 
     pub(super) const fn from_l2_carrier(
-        element: &'a vize_l1::markup::Element<'a>,
+        element: &'a vize_ir_l1::markup::Element<'a>,
         doc: &'a L2Markup<'a>,
-        region: &'a [vize_l2::op::Op<'a>],
-        span: vize_l0::Span,
+        region: &'a [vize_ir_l2::op::Op<'a>],
+        span: vize_shared_lib::Span,
     ) -> Self {
         Self::from_inner(MarkupElementInner::L2Carrier {
             element,
@@ -247,7 +247,7 @@ impl<'a> MarkupElement<'a> {
 
 fn l2_kind<'a>(
     op: L2ElementOp<'a>,
-    surface: Option<&'a vize_l1::markup::Element<'a>>,
+    surface: Option<&'a vize_ir_l1::markup::Element<'a>>,
     doc: &'a L2Markup<'a>,
     frozen: bool,
 ) -> MarkupElementKind {

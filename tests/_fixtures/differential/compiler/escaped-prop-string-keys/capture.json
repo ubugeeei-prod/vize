@@ -2,8 +2,8 @@
   "schema": "vize.escaped-prop-string-keys.capture",
   "version": 1,
   "productionRevision": "d7ecab996c13b1bea9eafb76545fed1f3a2d46c1",
-  "observerSource": "crates/vize_atelier_sfc/tests/escaped_prop_fixture.rs",
-  "observerSha256": "214735964f3287c8099634f7264f7de045282ee423423cee06a6041edb9f9aae",
+  "observerSource": "compiler/sfc/tests/escaped_prop_fixture.rs",
+  "observerSha256": "40ad9f2aab2095df51f16cd62c8c0118830743e8b21652c0407d9f04a97758ad",
   "inputSha256": "c15a37b4d99ea2facc684b464a8f4bd3fac84e8df9af8519199e8260cc388848",
   "toolchain": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: aarch64-apple-darwin\nrelease: 1.100.0\nLLVM version: 23.1.5\n",
   "command": [

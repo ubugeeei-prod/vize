@@ -4,7 +4,7 @@ mod init;
 
 use std::fs;
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::fixture::{Item, Project, ui_v1, ui_v2, write_registry_as};
 use super::{ID_TS, lockfile};
@@ -241,7 +241,7 @@ fn pulls_from_npm_and_https_namespaces_with_verified_hashes() {
     let npm = fake_tool(
         &project,
         "fake-npm.sh",
-        &vize_l0::cstr!(
+        &vize_shared_lib::cstr!(
             include_str!("../../../../tests/programs/pack-registry-npm.sh.in"),
             project.registry("packed").display()
         ),
@@ -251,7 +251,7 @@ fn pulls_from_npm_and_https_namespaces_with_verified_hashes() {
     let curl = fake_tool(
         &project,
         "fake-curl.sh",
-        &vize_l0::cstr!(
+        &vize_shared_lib::cstr!(
             include_str!("../../../../tests/programs/serve-registry-curl.sh.in"),
             served.display()
         ),

@@ -1,5 +1,5 @@
 use super::{Allocator, Kind, check, equal, kind, owner, selected};
-use vize_l2::{
+use vize_ir_l2::{
     op::Op,
     walk::{NodeEvent, PageWalk, visit_events},
 };

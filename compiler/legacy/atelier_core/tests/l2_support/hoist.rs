@@ -48,10 +48,10 @@
 #![expect(clippy::panic, reason = "tests assert by panicking")]
 
 use vize_atelier_core::TemplateChildNode;
-use vize_l0::id::NodeId;
-use vize_l0::side_table::SideTable;
-use vize_l1_to_l2::pass::{StaticAnalysis, StaticLevel};
-use vize_l2::dump::Op as DumpOp;
+use vize_ir_l1_to_l2::pass::{StaticAnalysis, StaticLevel};
+use vize_ir_l2::dump::Op as DumpOp;
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::side_table::SideTable;
 
 use super::hoist_old::Decision;
 use super::hoist_walk::{structural, walk_level};
@@ -239,7 +239,7 @@ pub fn check(
 /// The L2 tree's shape projection — the pairing contract's L2 half
 /// (byte-compared against [`super::hoist_old::shape_of`] before any
 /// walk; a mismatch is `tree_templates`).
-pub fn shape_of_l2(ops: &[DumpOp], out: &mut vize_l0::String) {
+pub fn shape_of_l2(ops: &[DumpOp], out: &mut vize_shared_lib::String) {
     for op in ops {
         match op {
             DumpOp::Element(element) => {

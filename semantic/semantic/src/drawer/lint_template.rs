@@ -5,17 +5,17 @@
 //! structure and authored coordinates come from L1, while namespace and
 //! retained JavaScript expressions come from L2.
 
-use vize_l0::{Allocator, Box, Span, Vec};
-use vize_l1::framework::vue::directive::{
-    ArgSyntax, DirectivePrefix, DirectiveSyntax, VueDirectives,
-};
-use vize_l1::markup::{Attribute, Element, SurfaceChild, SurfaceTree};
-use vize_l2::{expr::ExprRef, op::Region};
-use vize_relief::{
+use vize_ast::{
     AttributeNode, CommentNode, DirectiveNode, ElementNode, ElementType, ExpressionNode,
     InterpolationNode, Namespace, PropNode, RootNode, SimpleExpressionNode, SourceLocation,
     TemplateChildNode, TextNode,
 };
+use vize_ir_l1::framework::vue::directive::{
+    ArgSyntax, DirectivePrefix, DirectiveSyntax, VueDirectives,
+};
+use vize_ir_l1::markup::{Attribute, Element, SurfaceChild, SurfaceTree};
+use vize_ir_l2::{expr::ExprRef, op::Region};
+use vize_shared_lib::{Allocator, Box, Span, Vec};
 
 use super::Drawer;
 
@@ -181,7 +181,7 @@ impl<'a> CompatibilityRoot<'_, 'a> {
                         continue;
                     }
                     TemplateChildNode::Element(Box::new_in(
-                        vize_l0::ensure_sufficient_stack(|| {
+                        vize_shared_lib::ensure_sufficient_stack(|| {
                             self.element(element, inherited_frozen, parent_namespace, parent_tag)
                         }),
                         &self.allocator,
@@ -273,9 +273,9 @@ impl<'a> CompatibilityRoot<'_, 'a> {
                 .any(|attribute| is_v_pre_head(attribute.name.text));
         element.tag_type = element_type(surface, frozen, element.ns);
         element.is_self_closing = surface.open.slash.is_some()
-            && !(element.ns == vize_relief::Namespace::Html
+            && !(element.ns == vize_ast::Namespace::Html
                 && element.tag_type == ElementType::Element
-                && !vize_l0::is_void_tag(authored_tag));
+                && !vize_shared_lib::is_void_tag(authored_tag));
         for attribute in &surface.open.attrs {
             if let Some(prop) = self.prop(attribute, frozen) {
                 element.props.push(prop);
@@ -336,7 +336,7 @@ impl<'a> CompatibilityRoot<'_, 'a> {
     fn directive(
         &self,
         attribute: &Attribute<'a>,
-        decomposition: vize_l1::framework::vue::directive::DirectiveName,
+        decomposition: vize_ir_l1::framework::vue::directive::DirectiveName,
     ) -> Option<DirectiveNode<'a>> {
         let name = match decomposition.prefix {
             DirectivePrefix::Full => decomposition.name.slice(self.surface.source),
@@ -389,7 +389,7 @@ impl<'a> CompatibilityRoot<'_, 'a> {
             if name == "slot"
                 && let ExpressionNode::Simple(expression) = &mut expression
             {
-                expression.js_ast = Some(vize_armature::retain_slot_parameters_in(
+                expression.js_ast = Some(vize_parser::retain_slot_parameters_in(
                     self.allocator,
                     expression.content,
                 ));
@@ -401,7 +401,7 @@ impl<'a> CompatibilityRoot<'_, 'a> {
         {
             let content = self
                 .allocator
-                .alloc_str(vize_l0::camelize(argument.content).as_str());
+                .alloc_str(vize_shared_lib::camelize(argument.content).as_str());
             node.exp = Some(self.expression(content, argument.loc.span, false));
             node.shorthand = true;
         }

@@ -6,7 +6,7 @@ import path from "node:path";
 import {
   currentDefaultNativeType,
   previousDefaultNativeType,
-} from "../../../../tools/support/compat/content-mapper/with-defaults-undefined-transition.ts";
+} from "../../../../.x/support/compat/content-mapper/with-defaults-undefined-transition.ts";
 
 type GoldenEntry = { file: string; sha256: string };
 type Identity = { file: string; sha256: string; bytes: number };

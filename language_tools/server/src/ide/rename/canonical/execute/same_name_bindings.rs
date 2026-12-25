@@ -9,8 +9,8 @@ use oxc_span::SourceType;
 use tower_lsp::lsp_types::{
     DocumentChangeOperation, DocumentChanges, Location, OneOf, TextEdit, Url, WorkspaceEdit,
 };
-use vize_l0::{FxHashMap, String, cstr};
-use vize_relief::{ExpressionNode, PropNode, TemplateChildNode};
+use vize_ast::{ExpressionNode, PropNode, TemplateChildNode};
+use vize_shared_lib::{FxHashMap, String, cstr};
 
 use crate::ide::{IdeContext, corsa_support::CanonicalVirtualDocument};
 
@@ -201,8 +201,8 @@ fn collect(ctx: &IdeContext<'_>) -> Option<Vec<Shorthand>> {
     let Some(template) = descriptor.template.as_ref() else {
         return Some(Vec::new());
     };
-    let allocator = vize_l0::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, &template.content);
+    let allocator = vize_shared_lib::Allocator::new();
+    let (root, errors) = vize_parser::parse(&allocator, &template.content);
     if errors.iter().any(|error| !error.is_recoverable()) {
         return None;
     }

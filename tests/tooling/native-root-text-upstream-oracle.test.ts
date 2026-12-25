@@ -26,10 +26,7 @@ type Fixture = {
 };
 const pack = JSON.parse(
   readFileSync(
-    new URL(
-      "../../davinci/vize_l1/tests/fixtures/native-root-text-vue-3.5.35.json",
-      import.meta.url,
-    ),
+    new URL("../../next/l1/tests/fixtures/native-root-text-vue-3.5.35.json", import.meta.url),
     "utf8",
   ),
 ) as {

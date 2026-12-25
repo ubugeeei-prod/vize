@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { planSourceChecks } from "../../tools/support/compat/github/plan-source-checks.ts";
+import { planSourceChecks } from "../../.x/support/compat/github/plan-source-checks.ts";
 import { readRepoFile } from "./support/github-workflows.ts";
 
 type Job = {
@@ -26,11 +26,11 @@ const dependencyWorkflow = parse(
 
 test("docs-only dependency policy changes still run a mandatory metadata gate", () => {
   for (const policy of [
-    "docs/davinci/plan/level-dependency-allowlist.json",
-    "docs/davinci/plan/product-dependency-allowlists/vize_canon.json",
-    "docs/davinci/plan/product-dependency-allowlists/vize_glyph.json",
-    "docs/davinci/plan/product-dependency-allowlists/vize_maestro.json",
-    "docs/davinci/plan/product-dependency-allowlists/vize_patina.json",
+    "docs/next/plan/level-dependency-allowlist.json",
+    "docs/next/plan/product-dependency-allowlists/vize_typechecker.json",
+    "docs/next/plan/product-dependency-allowlists/vize_formatter.json",
+    "docs/next/plan/product-dependency-allowlists/vize_language_server.json",
+    "docs/next/plan/product-dependency-allowlists/vize_linter.json",
   ])
     assert.deepEqual(planSourceChecks([policy]), {
       rust: true,
@@ -55,7 +55,7 @@ test("docs-only dependency policy changes still run a mandatory metadata gate", 
   );
   assert.match(
     implementation.steps?.map((step) => step.run ?? "").join("\n") ?? "",
-    /node tools\/support\/compat\/davinci\/level-dependencies\.ts --base/,
+    /node \.x\/support\/compat\/next\/level-dependencies\.ts --base/,
   );
   assert.ok(workflow.jobs?.["test-report"]?.needs?.includes("level-dependency-direction"));
 });
@@ -74,7 +74,7 @@ test("dependency checks start without a package-manager bootstrap inside their f
   assert.ok(steps.every((step) => !step.uses?.includes("setup-vp@")));
   for (const command of [
     "node --test tests/tooling/davinci-level-dependencies.test.mjs tests/tooling/davinci-directory-dependencies.test.ts",
-    'node tools/support/compat/davinci/level-dependencies.ts --base "$DEPENDENCY_BASE"',
+    'node .x/support/compat/next/level-dependencies.ts --base "$DEPENDENCY_BASE"',
   ]) {
     assert.ok(steps.findIndex((step) => step.run === command) > setupIndex);
   }

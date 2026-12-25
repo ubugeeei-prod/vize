@@ -5,7 +5,7 @@ use super::imports::{IdentifierUsage, ValueImportNames, collect_setup_binding_an
 use crate::virtual_ts::types::VirtualTsOptions;
 use std::ops::Range;
 use vize_carton::{CompactString, FxHashSet, String, append, profile};
-use vize_croquis::{BindingType, Croquis};
+use vize_semantic::{BindingType, Croquis};
 
 /// Header comment for the anchor list; the wording differs when unused-local
 /// diagnostics are preserved because the list is then narrowed to
@@ -263,8 +263,8 @@ mod tests {
     use oxc_allocator::Allocator;
     use oxc_parser::Parser;
     use oxc_span::SourceType;
-    use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
+    use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 
     use crate::batch::{ImportRewriter, generate_vue_document_virtual_ts};
     use crate::virtual_ts::VirtualTsOptions;

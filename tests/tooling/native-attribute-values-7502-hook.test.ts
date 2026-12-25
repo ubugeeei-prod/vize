@@ -4,54 +4,54 @@ import { readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { nativeAttributeValues7502CaptureRequired } from "../../tools/support/compat/github/native-attribute-values-7502-capture.mjs";
+import { nativeAttributeValues7502CaptureRequired } from "../../.x/support/compat/github/native-attribute-values-7502-capture.mjs";
 import { validateScriptlessHistory7502 } from "./support/native-attribute-values-7502-scriptless-history.ts";
 import { validateVaporHistory7502 } from "./support/native-attribute-values-7502-vapor-history.ts";
 import { baseline7502, hash7502 } from "./support/native-attribute-values-7502-inputs.ts";
-import { toolingShardMatrix } from "../../tools/support/compat/github/tooling-test-shards.ts";
+import { toolingShardMatrix } from "../../.x/support/compat/github/tooling-test-shards.ts";
 
 test("genuine value producers, consumers, writers and capture dependencies qualify", () => {
   for (const file of [
-    "davinci/vize_l0/src/span.rs",
-    "davinci/vize_l0_derive/src/lib.rs",
-    "davinci/vize_l1/src/markup/htmlish/view/operand/value/frame.rs",
-    "davinci/vize_l1/src/markup/htmlish/view/operand.rs",
-    "davinci/vize_l1/src/markup/htmlish/view/selected.rs",
-    "davinci/vize_l1/src/markup/htmlish/parse.rs",
-    "davinci/vize_l1/src/markup/entity/decoder/decode.rs",
-    "davinci/vize_l1/src/embed/source/map.rs",
-    "davinci/vize_l1/src/container/vue/descriptor/policy.rs",
-    "davinci/vize_l1_to_l2/src/dialect/vue2/native/element.rs",
-    "davinci/vize_l1_to_l2/src/dialect/vue3/native/element.rs",
-    "davinci/vize_l1_to_l2/src/dialect/vue3/native_file/selected_scoped.rs",
-    "davinci/vize_l1_to_l2/src/native_file/selected/walk.rs",
-    "davinci/vize_l1_to_l2/src/native_file/observe.rs",
-    "davinci/vize_l2/src/file/attribute_value.rs",
-    "davinci/vize_l2/src/file/region/native/attribute_value/interruption.rs",
-    "davinci/vize_l2/src/lang/js/file/native.rs",
-    "davinci/vize_l2/src/artifact/builder/region.rs",
-    "davinci/vize_l3/src/decision/attribute_value.rs",
-    "davinci/vize_l3/src/decision/build/walk.rs",
-    "davinci/vize_l3/src/decision/template.rs",
-    "davinci/vize_l3/src/decision/dom/build/file/refusal.rs",
-    "davinci/vize_l3/src/decision/ssr/build/read.rs",
-    "davinci/vize_l3/src/decision/vapor/build.rs",
-    "davinci/vize_l4/src/targets/dom/write.rs",
-    "davinci/vize_l4/src/targets/ssr/write.rs",
-    "davinci/vize_l4/src/targets/vapor/literal.rs",
-    "davinci/vize_l4/src/write/source_map/vlq.rs",
-    "davinci/vize_l4/src/module.rs",
-    "davinci/vize_l4/src/runtime.rs",
-    "crates/vize_atelier_sfc/src/native_selected.rs",
-    "crates/vize_atelier_sfc/src/native_ssr.rs",
-    "crates/vize_atelier_sfc/src/native_vapor.rs",
-    "crates/vize_atelier_sfc/tests/native_attribute_values_7502.rs",
-    "crates/vize_atelier_sfc/tests/native_attribute_values_7502/custody.rs",
-    "crates/vize_atelier_sfc/tests/fixtures/native_attribute_values_7502/original_inputs.json",
-    "crates/vize_atelier_sfc/tests/fixtures/native_attribute_values_7502/reviewed_output.json",
-    "crates/vize_atelier_sfc/tests/fixtures/native_attribute_values_7502/reviewed_output_v2.json",
-    "crates/vize_atelier_sfc/tests/fixtures/native_attribute_values_7502/reviewed_output_v3.json",
-    "docs/davinci/plan/evidence-renames.json",
+    "shared/shared_lib/src/span.rs",
+    "shared/shared_lib_derive/src/lib.rs",
+    "next/l1/src/markup/htmlish/view/operand/value/frame.rs",
+    "next/l1/src/markup/htmlish/view/operand.rs",
+    "next/l1/src/markup/htmlish/view/selected.rs",
+    "next/l1/src/markup/htmlish/parse.rs",
+    "next/l1/src/markup/entity/decoder/decode.rs",
+    "next/l1/src/embed/source/map.rs",
+    "next/l1/src/container/vue/descriptor/policy.rs",
+    "next/l1_to_l2/src/dialect/vue2/native/element.rs",
+    "next/l1_to_l2/src/dialect/vue3/native/element.rs",
+    "next/l1_to_l2/src/dialect/vue3/native_file/selected_scoped.rs",
+    "next/l1_to_l2/src/native_file/selected/walk.rs",
+    "next/l1_to_l2/src/native_file/observe.rs",
+    "next/l2/src/file/attribute_value.rs",
+    "next/l2/src/file/region/native/attribute_value/interruption.rs",
+    "next/l2/src/lang/js/file/native.rs",
+    "next/l2/src/artifact/builder/region.rs",
+    "next/l3/src/decision/attribute_value.rs",
+    "next/l3/src/decision/build/walk.rs",
+    "next/l3/src/decision/template.rs",
+    "next/l3/src/decision/dom/build/file/refusal.rs",
+    "next/l3/src/decision/ssr/build/read.rs",
+    "next/l3/src/decision/vapor/build.rs",
+    "next/emitter/src/targets/dom/write.rs",
+    "next/emitter/src/targets/ssr/write.rs",
+    "next/emitter/src/targets/vapor/literal.rs",
+    "next/emitter/src/write/source_map/vlq.rs",
+    "next/emitter/src/module.rs",
+    "next/emitter/src/runtime.rs",
+    "compiler/sfc/src/native_selected.rs",
+    "compiler/sfc/src/native_ssr.rs",
+    "compiler/sfc/src/native_vapor.rs",
+    "compiler/sfc/tests/native_attribute_values_7502.rs",
+    "compiler/sfc/tests/native_attribute_values_7502/custody.rs",
+    "compiler/sfc/tests/fixtures/native_attribute_values_7502/original_inputs.json",
+    "compiler/sfc/tests/fixtures/native_attribute_values_7502/reviewed_output.json",
+    "compiler/sfc/tests/fixtures/native_attribute_values_7502/reviewed_output_v2.json",
+    "compiler/sfc/tests/fixtures/native_attribute_values_7502/reviewed_output_v3.json",
+    "docs/next/plan/evidence-renames.json",
     "tests/davinci_test_support/src/evidence_renames.rs",
     "tests/tooling/support/evidence-renames.ts",
     "tests/tooling/native-attribute-values-7502-reference.test.ts",
@@ -64,17 +64,17 @@ test("genuine value producers, consumers, writers and capture dependencies quali
     "tests/tooling/support/native-attribute-values-7502-history-protocol.ts",
     "tests/tooling/support/native-attribute-values-7502-scriptless-history.ts",
     "tests/tooling/support/native-attribute-values-7502-vapor-history.ts",
-    "npm/ui/package.json",
-    "npm/plugin-sdk/sandbox.js",
+    "ui/ui/package.json",
+    "linter/plugin-sdk/sandbox.js",
     "pnpm-lock.yaml",
     "pnpm-workspace.yaml",
     "Cargo.lock",
-    "davinci/vize_l3/Cargo.toml",
+    "next/l3/Cargo.toml",
     ".cargo/config.toml",
     "rust-toolchain.toml",
-    "tools/support/compat/davinci/plugin-sandbox-image.ts",
-    "tools/support/compat/github/native-attribute-values-7502-capture.mjs",
-    "tools/support/compat/github/plan-tooling-tests.mjs",
+    ".x/support/compat/next/plugin-sandbox-image.ts",
+    ".x/support/compat/github/native-attribute-values-7502-capture.mjs",
+    ".x/support/compat/github/plan-tooling-tests.mjs",
     ".github/actions/test-native-attribute-values-7502/action.yml",
     ".github/workflows/pr-source-checks.yml",
     ".github/workflows/check.yml",
@@ -97,27 +97,27 @@ test("genuine value producers, consumers, writers and capture dependencies quali
 test("prose, other fixtures and extension near misses do not admit native capture", () => {
   for (const file of [
     "README.md",
-    "docs/davinci/decisions/2026-09-27-level-restructure.md",
-    "docs/davinci/plan/native-attribute-values-7502.md",
-    "davinci/vize_l1/src/markup/htmlish/view/operand/value/README.md",
-    "davinci/vize_l2/src/file/attribute_value.rs.bak",
-    "davinci/vize_l3/src/decision/attribute_values.rs.txt",
-    "davinci/vize_l4/src/targets/vapor/literal.md",
-    "davinci/vize_l4/src/targets/vapors/literal.rs",
-    "davinci/vize_l4/src/targets/ts/mapping.rs",
-    "davinci/vize_l2/tests/file_attribute_value.rs",
-    "crates/vize_atelier_sfc/tests/native_attribute_values_75020.rs",
-    "crates/vize_atelier_sfc/tests/fixtures/native_attribute_values_7502/README.md",
-    "crates/vize_atelier_sfc/tests/fixtures/native_attribute_values_75020/original_inputs.json",
+    "docs/next/decisions/2026-09-27-level-restructure.md",
+    "docs/next/plan/native-attribute-values-7502.md",
+    "next/l1/src/markup/htmlish/view/operand/value/README.md",
+    "next/l2/src/file/attribute_value.rs.bak",
+    "next/l3/src/decision/attribute_values.rs.txt",
+    "next/emitter/src/targets/vapor/literal.md",
+    "next/emitter/src/targets/vapors/literal.rs",
+    "next/emitter/src/targets/ts/mapping.rs",
+    "next/l2/tests/file_attribute_value.rs",
+    "compiler/sfc/tests/native_attribute_values_75020.rs",
+    "compiler/sfc/tests/fixtures/native_attribute_values_7502/README.md",
+    "compiler/sfc/tests/fixtures/native_attribute_values_75020/original_inputs.json",
     "tests/tooling/native-attribute-values-75020-reference.test.ts",
     "tests/tooling/support/native-attribute-values-7502-runtime.ts.md",
     "tests/tooling/support/native-vapor-sfc-oracle.mjs",
     "tests/differential/observer-build.ts",
     "tests/differential/harness.mjs",
     ".github/actions/test-native-attribute-values-75020/action.yml",
-    "tools/support/compat/github/native-attribute-values-7502-capture.mjs.bak",
-    "npm/ui/src/index.ts",
-    "crates/vize_canon/src/native.rs",
+    ".x/support/compat/github/native-attribute-values-7502-capture.mjs.bak",
+    "ui/ui/src/index.ts",
+    "typechecker/typechecker/src/native.rs",
   ])
     assert.equal(nativeAttributeValues7502CaptureRequired([file]), false, file);
 });
@@ -127,10 +127,7 @@ test("the dedicated action preserves both failing processes and all evidence", (
     new URL("../../.github/actions/test-native-attribute-values-7502/action.yml", import.meta.url),
     "utf8",
   );
-  assert.match(
-    action,
-    /run: vp exec node tools\/support\/compat\/davinci\/plugin-sandbox-image\.ts/,
-  );
+  assert.match(action, /run: vp exec node \.x\/support\/compat\/next\/plugin-sandbox-image\.ts/);
   for (const [key, suffix] of [
     ["CAPTURE", "/first.capture.json"],
     ["BUILD_RECEIPT", "/build-receipt.json"],
@@ -181,7 +178,7 @@ test("the dedicated action preserves both failing processes and all evidence", (
 // or missing-source fallback turns absence into a passing integration result.
 export function assertNativeAttributeValues7502SharedHooks(root: string) {
   const read = (file: string) => readFileSync(path.join(root, file), "utf8");
-  const planner = read("tools/support/compat/github/plan-tooling-tests.mjs");
+  const planner = read(".x/support/compat/github/plan-tooling-tests.mjs");
   assert.match(
     planner,
     /import \{ nativeAttributeValues7502CaptureRequired \} from "\.\/native-attribute-values-7502-capture\.mjs"/,
@@ -225,7 +222,7 @@ test("the pinned whole scriptless archive rejects dropping its original class re
   try {
     const bytes = readFileSync(
       new URL(
-        "../../crates/vize_atelier_sfc/tests/fixtures/native-scriptless-ssr-output.json",
+        "../../compiler/sfc/tests/fixtures/native-scriptless-ssr-output.json",
         import.meta.url,
       ),
     );
@@ -274,7 +271,7 @@ test("the historical Vapor receipt rejects changed source, complete code, maps a
   try {
     const bytes = readFileSync(
       new URL(
-        "../../davinci/vize_l4/tests/fixtures/native-vapor-vue-3.6.0-rc.9.json",
+        "../../next/emitter/tests/fixtures/native-vapor-vue-3.6.0-rc.9.json",
         import.meta.url,
       ),
     );

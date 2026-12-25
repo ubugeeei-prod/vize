@@ -10,7 +10,7 @@ use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
 use oxc_syntax::scope::ScopeFlags;
 use vize_carton::{String, append};
-use vize_croquis::{
+use vize_semantic::{
     Scope, ScopeData, TemplateExpression, VForScopeData, drawer::extract_identifiers_oxc,
 };
 
@@ -35,7 +35,7 @@ pub(crate) fn append_ignored_vif_guard_open(
 fn guard_on_ignored_line(guard: &str) -> Cow<'_, str> {
     if !guard.contains(['\n', '\r', '\u{2028}', '\u{2029}'])
         || guard.contains('/')
-        || !vize_l0::expression_guard::expression_is_safe_to_parse(guard)
+        || !vize_shared_lib::expression_guard::expression_is_safe_to_parse(guard)
     {
         return Cow::Borrowed(guard);
     }

@@ -1,15 +1,15 @@
-use vize_l0::{
-    Allocator, String,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-use vize_l1_to_l2::native_file::lower_selected_setup_sfc_native;
-use vize_l2::{
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1_to_l2::native_file::lower_selected_setup_sfc_native;
+use vize_ir_l2::{
     file::{DeclarationKind, L2IrResolution, NativeL2IrModelState},
     resolution::Usage,
 };
-use vize_l3::decision::ssr::{
+use vize_ir_l3::decision::ssr::{
     SsrPart, SsrSetupExpression, SsrSetupRead, build_selected_setup_ssr_decisions,
+};
+use vize_shared_lib::{
+    Allocator, String,
+    config::{VueDialect, VueVersion},
 };
 
 fn descriptor() -> DescriptorOptions {
@@ -23,8 +23,9 @@ fn descriptor() -> DescriptorOptions {
 #[test]
 fn seven_original_models_retain_write_identity_without_becoming_generic_reads() {
     let pack: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../crates/vize_atelier_sfc/tests/fixtures/native_original_input_model_inputs_vue_3_5_35.json"
-    )).expect("original input fixtures");
+        "../../../compiler/sfc/tests/fixtures/native_original_input_model_inputs_vue_3_5_35.json"
+    ))
+    .expect("original input fixtures");
     let fixtures = pack["fixtures"].as_array().expect("original fixtures");
     assert_eq!(fixtures.len(), 7);
     for fixture in fixtures {

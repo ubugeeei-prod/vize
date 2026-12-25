@@ -9,5 +9,5 @@ export const setupAndDevTasks = defineTasks({
   "dev:npmx": noCacheTask(devApp("npmx")),
   "dev:elk": noCacheTask(devApp("elk")),
   "dev:vuefes": noCacheTask(devApp("vuefes")),
-  example: noCacheTask(runInPackages("dev", ["./npm/builder/vite/example"])),
+  example: noCacheTask(runInPackages("dev", ["./builders/vite/example"])),
 });

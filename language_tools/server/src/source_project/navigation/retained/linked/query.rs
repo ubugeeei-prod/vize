@@ -1,9 +1,9 @@
 //! Readonly request-time CST traversal: no source scanner or resident node index.
 use super::super::super::{NavigationRefusal, SourceSnapshot, coordinates};
 use tower_lsp::lsp_types::{LinkedEditingRanges, Position};
-use vize_l0::Span;
-use vize_l1::container::vue::TemplateFrameNames;
-use vize_l1::markup::{ElementClosingName, SelectedTemplateComponent};
+use vize_ir_l1::container::vue::TemplateFrameNames;
+use vize_ir_l1::markup::{ElementClosingName, SelectedTemplateComponent};
+use vize_shared_lib::Span;
 
 pub(super) struct TemplateNames<'o, 'a> {
     pub(super) snapshot: &'o SourceSnapshot,
@@ -101,13 +101,13 @@ mod tests {
     use crate::source_project::{SnapshotRefusal, SourceSnapshotCache};
     use core::cell::Cell;
     use tower_lsp::lsp_types::Url;
-    use vize_l0::{
-        Allocator,
-        config::{VueDialect, VueVersion},
-    };
-    use vize_l1::{
+    use vize_ir_l1::{
         container::{Vue, vue::DescriptorOptions},
         markup::SurfaceParseOptions,
+    };
+    use vize_shared_lib::{
+        Allocator,
+        config::{VueDialect, VueVersion},
     };
 
     #[test]
@@ -137,7 +137,7 @@ mod tests {
             let selected = SelectedTemplateComponent::parse_in(&arena, admitted)
                 .unwrap()
                 .unwrap();
-            let lines = vize_l0::line_index::LineBreaks::Lsp
+            let lines = vize_shared_lib::line_index::LineBreaks::Lsp
                 .line_starts(snapshot.source())
                 .collect::<Vec<_>>();
             let query = TemplateNames {
@@ -194,7 +194,7 @@ mod tests {
         let selected = SelectedTemplateComponent::parse_in(&arena, admitted)
             .unwrap()
             .unwrap();
-        let lines = vize_l0::line_index::LineBreaks::Lsp
+        let lines = vize_shared_lib::line_index::LineBreaks::Lsp
             .line_starts(snapshot.source())
             .collect::<Vec<_>>();
         let query = TemplateNames {

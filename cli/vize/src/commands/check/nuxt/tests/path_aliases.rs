@@ -1,4 +1,4 @@
-use vize_canon::virtual_ts::VirtualTsOptions;
+use vize_typechecker::virtual_ts::VirtualTsOptions;
 
 use super::super::detect_nuxt_auto_imports;
 use super::unique_case_dir;

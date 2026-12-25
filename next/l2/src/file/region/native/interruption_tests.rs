@@ -1,11 +1,11 @@
 extern crate std;
 
 use super::*;
-use vize_l0::config::{VueDialect, VueVersion};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::SurfaceParseOptions,
 };
+use vize_shared_lib::config::{VueDialect, VueVersion};
 
 std::thread_local! {
     static FAULT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
@@ -21,7 +21,7 @@ pub(super) fn after_park() {
 
 #[test]
 fn caught_header_unwind_keeps_first_original_handler_and_cannot_revive_completion() {
-    let arena = vize_l0::Allocator::default();
+    let arena = vize_shared_lib::Allocator::default();
     let source = "<template><button @click='/*original*/ return $event'/></template>";
     let descriptor = Vue.observe_descriptor(
         &arena,

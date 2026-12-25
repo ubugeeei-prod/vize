@@ -86,7 +86,7 @@ fn save(script: &str, template: &str, code: &str) -> io::Result<()> {
             "compiledHead": option_env!("GITHUB_SHA"),
             "runId": run,
             "runAttempt": attempt,
-            "unitPath": "crates/vize_canon/src/virtual_ts/loose_is_listener_tests.rs",
+            "unitPath": "typechecker/typechecker/src/virtual_ts/loose_is_listener_tests.rs",
             "unitSha256": digest(compiled_unit),
             "captureSha256": digest(compiled_capture),
         },

@@ -6,12 +6,12 @@ import { test } from "node:test";
 import { withoutHostRuntimeReferences } from "./support/davinci-host-imports.ts";
 
 const hostFiles = [
-  "crates/vize/src/config.rs",
-  "crates/vize_maestro/src/server/state/config.rs",
-  "crates/vize_maestro/src/server/state/workspace_folders.rs",
-  "crates/vize_maestro/src/server/state/batch_cache.rs",
-  "crates/vize_maestro/src/server/state/corsa.rs",
-  "crates/vize/src/lint_plan/matcher.rs",
+  "cli/vize/src/config.rs",
+  "language_tools/server/src/server/state/config.rs",
+  "language_tools/server/src/server/state/workspace_folders.rs",
+  "language_tools/server/src/server/state/batch_cache.rs",
+  "language_tools/server/src/server/state/corsa.rs",
+  "cli/vize/src/lint_plan/matcher.rs",
 ];
 const forbiddenCartonStorage = /\bvize_carton::|use vize_carton\b/u;
 const source = (path: string) =>
@@ -26,10 +26,10 @@ test("all Rust callers retire the old L0 matcher path", () => {
     .split("\0")
     .filter(Boolean);
   for (const file of files) {
-    assert.doesNotMatch(source(file), /\bvize_l0\s*::\s*config\s*::\s*matcher\b/u, file);
+    assert.doesNotMatch(source(file), /\bvize_shared_lib\s*::\s*config\s*::\s*matcher\b/u, file);
   }
   assert.match(
-    source("crates/vize/src/commands/lint/collect.rs"),
+    source("cli/vize/src/commands/lint/collect.rs"),
     /crate::lint_plan::matcher::absolute_path\(config_dir, &cwd\)/u,
   );
 });
@@ -63,7 +63,7 @@ test("the config facade is allowed only at the existing CLI compatibility facade
   const facade = "pub use vize_carton::config::*;";
   assert.match(withoutHostRuntimeReferences(facade, hostFiles[1]), forbiddenCartonStorage);
   assert.match(
-    withoutHostRuntimeReferences(facade, "davinci/vize_l1/src/framework/vue/quirks.rs"),
+    withoutHostRuntimeReferences(facade, "next/l1/src/framework/vue/quirks.rs"),
     forbiddenCartonStorage,
   );
 });
@@ -90,7 +90,7 @@ test("project selection is allowed only at the two existing host callers", () =>
     assert.match(withoutHostRuntimeReferences(call, file), forbiddenCartonStorage);
   }
   assert.match(
-    withoutHostRuntimeReferences(call, "davinci/vize_l1/src/config.rs"),
+    withoutHostRuntimeReferences(call, "next/l1/src/config.rs"),
     forbiddenCartonStorage,
   );
   for (const file of hostFiles.slice(3, 5)) {
@@ -124,14 +124,14 @@ test("matcher imports allow only the existing scoped host symbols", () => {
   assert.match(
     withoutHostRuntimeReferences(
       "pub(crate) use vize_carton::config::matcher::GlobSequence;",
-      "davinci/vize_l1/src/config.rs",
+      "next/l1/src/config.rs",
     ),
     forbiddenCartonStorage,
   );
 });
 
 test("workspace ignore policy admits one exact successor at the same matcher host", () => {
-  const file = "crates/vize_maestro/src/server/state/workspace_folders.rs";
+  const file = "language_tools/server/src/server/state/workspace_folders.rs";
   const historical = "use vize_carton::config::matcher::LintPlanScope;";
   const current = "use vize_carton::config::matcher::{LintPlanScope, ProjectIgnoreSet};";
   assert.deepEqual(
@@ -160,13 +160,13 @@ test("workspace ignore policy admits one exact successor at the same matcher hos
     assert.match(withoutHostRuntimeReferences(current, path), forbiddenCartonStorage);
   }
   assert.match(
-    withoutHostRuntimeReferences(current, "davinci/vize_l1/src/config.rs"),
+    withoutHostRuntimeReferences(current, "next/l1/src/config.rs"),
     forbiddenCartonStorage,
   );
 });
 
 test("applied module context retains only its exact reviewed host ProjectModel import", () => {
-  const file = "crates/vize_maestro/src/server/state/module_links.rs";
+  const file = "language_tools/server/src/server/state/module_links.rs";
   const declaration = "use vize_carton::config::ProjectModel;";
   for (const path of [file, file.replaceAll("/", "\\")]) {
     assert.doesNotMatch(withoutHostRuntimeReferences(source(file), path), forbiddenCartonStorage);
@@ -184,13 +184,13 @@ test("applied module context retains only its exact reviewed host ProjectModel i
       );
     }
   }
-  for (const foreign of [...hostFiles, "davinci/vize_l2/src/config.rs", `${file}.other`]) {
+  for (const foreign of [...hostFiles, "next/l2/src/config.rs", `${file}.other`]) {
     assert.match(withoutHostRuntimeReferences(declaration, foreign), forbiddenCartonStorage);
   }
 });
 
 test("one private snapshot facade exposes only the seven reviewed Carton host APIs", () => {
-  const file = "crates/vize_maestro/src/server/state/config/host.rs";
+  const file = "language_tools/server/src/server/state/config/host.rs";
   const symbols = [
     "ConfigEvaluationSession",
     "ConfigLoadFailureIdentity",
@@ -225,12 +225,12 @@ test("one private snapshot facade exposes only the seven reviewed Carton host AP
   }
   const consumers = [
     ...hostFiles,
-    "crates/vize_maestro/src/server/state/config/project.rs",
-    "crates/vize_maestro/src/server/state/project_contexts.rs",
-    "crates/vize_maestro/src/server/state/project_contexts/registry.rs",
-    "crates/vize_maestro/src/server/state/project_contexts/references.rs",
-    "davinci/vize_l0/src/config.rs",
-    "davinci/vize_l1/src/config.rs",
+    "language_tools/server/src/server/state/config/project.rs",
+    "language_tools/server/src/server/state/project_contexts.rs",
+    "language_tools/server/src/server/state/project_contexts/registry.rs",
+    "language_tools/server/src/server/state/project_contexts/references.rs",
+    "shared/shared_lib/src/config.rs",
+    "next/l1/src/config.rs",
     `${file}.other`,
   ];
   for (const consumer of consumers) {

@@ -8,12 +8,12 @@ import {
   prebuildTargets,
   processArguments,
   shardedObservers,
-} from "../../tools/support/compat/github/canonical-corpus-shard-plan.ts";
+} from "../../.x/support/compat/github/canonical-corpus-shard-plan.ts";
 import {
   parseShardVector,
   validateShardedObserver,
-} from "../../tools/support/compat/github/canonical-corpus-shard-evidence.ts";
-import { validateObserverLog } from "../../tools/support/compat/github/canonical-corpus-observer.mjs";
+} from "../../.x/support/compat/github/canonical-corpus-shard-evidence.ts";
+import { validateObserverLog } from "../../.x/support/compat/github/canonical-corpus-observer.mjs";
 import { shardedObserverEvidence } from "./support/canonical-corpus-shard-logs.ts";
 import type { ShardedEvidence } from "./support/canonical-corpus-shard-logs.ts";
 
@@ -77,13 +77,13 @@ await test("one build and one binary per suite: a base process plus disjoint swe
       ]),
     ),
     {
-      dom: ["test -p vize_l1_to_l2 --features legacy-differential --test davinci_dom_corpus"],
+      dom: ["test -p vize_ir_l1_to_l2 --features legacy-differential --test davinci_dom_corpus"],
       "ssr-pug": [
-        "test -p vize_atelier_ssr --features legacy-differential --test davinci_ssr_corpus",
-        "test -p vize_l1_to_l2 --features legacy-differential --test davinci_pug_corpus",
+        "test -p vize_compiler_ssr --features legacy-differential --test davinci_ssr_corpus",
+        "test -p vize_ir_l1_to_l2 --features legacy-differential --test davinci_pug_corpus",
       ],
       reach: [
-        "test -p vize_atelier_sfc --features legacy-dom-differential --test davinci_production_reach",
+        "test -p vize_compiler_sfc --features legacy-dom-differential --test davinci_production_reach",
       ],
     },
   );
@@ -240,7 +240,7 @@ await test("the observer workflow builds in the background and runs each sharded
   const position = (name: string) => names.indexOf(name);
   assert.equal(
     step("Start observer test build").run,
-    'nohup node tools/support/compat/github/canonical-corpus-shards.ts prebuild "$OBSERVER" > "$RUNNER_TEMP/canonical-prebuild.log" 2>&1 &',
+    'nohup node .x/support/compat/github/canonical-corpus-shards.ts prebuild "$OBSERVER" > "$RUNNER_TEMP/canonical-prebuild.log" 2>&1 &',
   );
   assert(position("Setup Node") < position("Start observer test build"));
   assert(
@@ -252,11 +252,11 @@ await test("the observer workflow builds in the background and runs each sharded
   );
   assert.equal(
     step("Run L4 SSR and pug L1 differential corpora").run,
-    "node tools/support/compat/github/canonical-corpus-shards.ts run ssr-pug ssr-pug.log",
+    "node .x/support/compat/github/canonical-corpus-shards.ts run ssr-pug ssr-pug.log",
   );
   assert.equal(
     step("Measure Davinci production reach on the hydrated corpus").run,
-    "node tools/support/compat/github/canonical-corpus-shards.ts run reach reach.log",
+    "node .x/support/compat/github/canonical-corpus-shards.ts run reach reach.log",
   );
   for (const name of [
     "Restore immutable fixture objects",
@@ -285,7 +285,7 @@ await test("only trusted main seeds the fixture objects that PR and queue observ
       ".gitmodules",
       "tests/_fixtures/_git/**",
       ".github/workflows/07-canonical-corpus-objects.yml",
-      "tools/ci/workflows/07-canonical-corpus-objects/scripts/**",
+      ".x/ci/workflows/07-canonical-corpus-objects/scripts/**",
     ],
   });
   assert.equal(workflow.on.pull_request, undefined);
@@ -301,7 +301,7 @@ await test("only trusted main seeds the fixture objects that PR and queue observ
   });
   assert.equal(
     step("Plan canonical corpus identity").run,
-    "node tools/support/compat/github/canonical-corpus-observer.mjs plan",
+    "node .x/support/compat/github/canonical-corpus-observer.mjs plan",
   );
   assert.equal(
     step("Require a trusted cache writer").if,

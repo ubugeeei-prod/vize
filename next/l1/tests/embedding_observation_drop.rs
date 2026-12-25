@@ -3,7 +3,7 @@
 use davinci_harness::alloc::{CountingAllocator, mark_installed, stats};
 use oxc_parser::{EmbeddingGoal, EmbeddingInput};
 use oxc_span::SourceType;
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 #[global_allocator]
 static GLOBAL: CountingAllocator<std::alloc::System> = CountingAllocator::system();
@@ -119,11 +119,11 @@ fn original_embedding_diagnostics_drop_before_their_arena() -> Result<(), &'stat
 fn original_vue2_descriptor_diagnostics_drop_before_arena_and_on_unwind() -> Result<(), &'static str>
 {
     use std::panic::{AssertUnwindSafe, catch_unwind};
-    use vize_l0::config::{VueDialect, VueVersion};
-    use vize_l1::{
+    use vize_ir_l1::{
         container::{Vue, vue::DescriptorOptions},
         markup::SurfaceParseOptions,
     };
+    use vize_shared_lib::config::{VueDialect, VueVersion};
     mark_installed();
     // Warm only the standard unwind machinery before the isolated heap window.
     drop(catch_unwind(|| {

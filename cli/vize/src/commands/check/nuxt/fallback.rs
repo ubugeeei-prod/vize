@@ -13,7 +13,7 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::{ArrayExpressionElement, Expression};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{FxHashSet, String, ToCompactString};
+use vize_shared_lib::{FxHashSet, String, ToCompactString};
 
 use crate::commands::project_nuxt::unwrap_expression;
 

@@ -13,7 +13,9 @@ fn parser_suffix_preserves_param_modifiers_and_custom_names() {
         ("[id].vue", "id", false, false),
     ];
     for (file, name, optional, repeatable) in cases {
-        let uri = file_uri(&vize_l0::cstr!("file:///repo/src/pages/users/{file}"));
+        let uri = file_uri(&vize_shared_lib::cstr!(
+            "file:///repo/src/pages/users/{file}"
+        ));
         let params = route_params_for_file(&uri);
         let observed = params
             .iter()

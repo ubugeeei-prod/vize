@@ -133,13 +133,13 @@ impl Document {
     }
 
     /// Whether the document structurally uses petite-vue (see
-    /// [`vize_l0::dialect::detect_petite_vue_document`]).
+    /// [`vize_shared_lib::dialect::detect_petite_vue_document`]).
     ///
     /// Computed at most once per document version; edits invalidate the cache.
     pub fn petite_vue_detected(&self) -> bool {
         *self
             .petite_vue_detected
-            .get_or_init(|| vize_l0::dialect::detect_petite_vue_document(self.flat_text()))
+            .get_or_init(|| vize_shared_lib::dialect::detect_petite_vue_document(self.flat_text()))
     }
 
     /// Get the document content as a string.
@@ -432,13 +432,13 @@ impl DocumentStore {
     /// mutations remain invisible until their complete delta is published, so
     /// stale `Arc`s stay valid without exposing rename remove/insert windows.
     pub fn uris(&self) -> Arc<[Url]> {
-        vize_l0::micro_count!("lsp.document_store.uris.calls", 1);
-        let snapshot = vize_l0::micro_span!(
+        vize_shared_lib::micro_count!("lsp.document_store.uris.calls", 1);
+        let snapshot = vize_shared_lib::micro_span!(
             "lsp.document_store.uris.clone_snapshot",
             self.uri_snapshots.snapshot()
         );
-        vize_l0::micro_count!("lsp.document_store.uris.returned_items", snapshot.len());
-        vize_l0::micro_count!(
+        vize_shared_lib::micro_count!("lsp.document_store.uris.returned_items", snapshot.len());
+        vize_shared_lib::micro_count!(
             "lsp.document_store.uris.returned_uri_utf8_bytes",
             snapshot
                 .iter()

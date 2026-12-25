@@ -10,7 +10,7 @@ title: WASM绑定
 
 `@vizejs/wasm` 提供 WebAssembly 绑定，用于直接在浏览器中运行 Vue 编译器。这使得无需服务器的实时SFC编译、打印和格式化成为可能——非常适合游乐场、文档和教育工具。
 
-WASM 绑定基于与 CLI 和 NAPI 绑定（`vize_vitrine`）相同的 Rust 代码库编译，确保所有平台的编译输出一致。
+WASM 绑定基于与 CLI 和 NAPI 绑定（`vize_ffi`）相同的 Rust 代码库编译，确保所有平台的编译输出一致。
 
 ## 安装
 
@@ -163,15 +163,16 @@ for (const el of examples) {
 cargo install wasm-bindgen-cli
 
 # Build WASM
-cargo build --release -p vize_vitrine \
+cargo build --release -p vize_ffi \
   --no-default-features \
   --features wasm \
   --target wasm32-unknown-unknown
 
 # Generate JS bindings
 wasm-bindgen \
-  target/wasm32-unknown-unknown/release/vize_vitrine.wasm \
-  --out-dir npm/wasm \
+  target/wasm32-unknown-unknown/release/vize_ffi.wasm \
+  --out-dir ffi/wasm \
+  --out-name vize_vitrine \
   --target web
 ```
 

@@ -5,9 +5,9 @@
 //! never runs. These buffers belong to actual direct root usages; they do not
 //! authorize moving a branch, loop, slot or an EXPECT inference packet.
 
+use vize_ast::TemplateChildNode;
 use vize_carton::{FxHashMap, FxHashSet, profile};
-use vize_croquis::{BindingType, ScopeKind, TemplateExpression, croquis::ComponentUsage};
-use vize_relief::TemplateChildNode;
+use vize_semantic::{BindingType, ScopeKind, TemplateExpression, croquis::ComponentUsage};
 
 use super::{
     component_prop_checker::contains_inline_function_prop_value,
@@ -70,7 +70,7 @@ impl RootCallbackOwners {
                 let TemplateChildNode::Element(element) = child else {
                     return None;
                 };
-                if element.tag_type != vize_relief::ElementType::Component {
+                if element.tag_type != vize_ast::ElementType::Component {
                     return None;
                 }
                 let facts = super::root_owner_packets::callback_input_facts(element);

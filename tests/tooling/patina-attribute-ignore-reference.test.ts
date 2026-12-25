@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { test } from "node:test";
-import { baselineConfig } from "../../tools/support/compat/fixtures/lint-divergence-baseline.mjs";
+import { baselineConfig } from "../../.x/support/compat/fixtures/lint-divergence-baseline.mjs";
 import {
   applyExpectedEdits,
   corpus,
@@ -16,7 +16,7 @@ import {
   type ReferenceResult,
 } from "./support/patina-attribute-ignore-contract.ts";
 
-const require = createRequire(path.join(root, "tools/benchmarks/scripts/package.json"));
+const require = createRequire(path.join(root, ".x/benchmarks/scripts/package.json"));
 const runtime = {
   ESLint: require("eslint").ESLint,
   plugin: require("eslint-plugin-vue"),

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/tests/self_closing.rs
+source: compiler/sfc/tests/self_closing.rs
 expression: result.code
 ---
 import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"

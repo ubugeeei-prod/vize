@@ -16,7 +16,7 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/ubugeeei-prod/vize",
-    "directory": "npm/entry/lint"
+    "directory": "cli/npm/entries/lint"
   },
   "bin": {
     "vzlint": "bin/vzlint"

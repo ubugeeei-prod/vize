@@ -9,11 +9,11 @@ use crate::decision::{
 };
 use crate::placement::Placement;
 use alloc::vec::Vec;
-use vize_l0::{Span, id::NodeId};
-use vize_l2::{
+use vize_ir_l2::{
     op::{BindingOp, Op},
     walk::{NodeEvent, NodeRef},
 };
+use vize_shared_lib::{Span, id::NodeId};
 
 impl<'owner, 'arena, F: DomExpressionAnalysis, R: FileReads<'owner, 'arena>>
     Builder<'_, 'owner, 'arena, F, R>
@@ -81,7 +81,7 @@ impl<'owner, 'arena, F: DomExpressionAnalysis, R: FileReads<'owner, 'arena>>
             op,
             self.frames
                 .last()
-                .map_or(vize_l2::op::Namespace::Html, |parent| {
+                .map_or(vize_ir_l2::op::Namespace::Html, |parent| {
                     parent.static_owner.children_namespace
                 }),
         );

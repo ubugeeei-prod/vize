@@ -336,7 +336,7 @@ export function renderReport(
   return [
     reportMarker,
     `<!-- workflow-health-state ${JSON.stringify(chronic)} -->`,
-    `Generated ${context.generatedAt}${source} from \`tools/ci/commands/workflow-health.ts\`. This body is rewritten daily; a comment is added only when a schedule becomes chronic or recovers.`,
+    `Generated ${context.generatedAt}${source} from \`.x/ci/commands/workflow-health.ts\`. This body is rewritten daily; a comment is added only when a schedule becomes chronic or recovers.`,
     "",
     ...(context.sourceWarnings?.length
       ? [

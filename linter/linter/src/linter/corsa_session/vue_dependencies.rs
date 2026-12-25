@@ -7,8 +7,8 @@ use oxc_parser::Parser;
 use oxc_span::SourceType;
 use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
-use vize_canon::{ImportSourceMap, batch::OffsetAdjustment};
-use vize_l0::{FxHashMap, FxHashSet, String};
+use vize_shared_lib::{FxHashMap, FxHashSet, String};
+use vize_typechecker::{ImportSourceMap, batch::OffsetAdjustment};
 
 use super::{errors::io_error_message, escape_specifier, paths::virtual_file_path};
 use crate::linter::native_type_aware::document::project_component;
@@ -218,7 +218,7 @@ fn dependency_target(session_root: &Path, project_root: &Path, source: &Path) ->
         source.hash(&mut hash);
         let parent = session_root
             .join("external-components")
-            .join(&*vize_l0::cstr!("{}", hash.finish()));
+            .join(&*vize_shared_lib::cstr!("{}", hash.finish()));
         virtual_file_path(
             &parent,
             source.parent().unwrap_or(source),
@@ -232,13 +232,13 @@ fn dependency_target(session_root: &Path, project_root: &Path, source: &Path) ->
 }
 
 fn generate(path: &Path, source: &str) -> Option<CachedDocument> {
-    let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).ok()?;
+    let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).ok()?;
     let tsx = descriptor
         .script
         .iter()
         .chain(descriptor.script_setup.iter())
         .any(|block| matches!(block.lang.as_deref(), Some("tsx" | "jsx")));
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let template = if let Some(template) = &descriptor.template {
         let l2 = crate::markup::LintInput::lower(&allocator, &template.content);
         if crate::Linter::has_fatal_l1_template_parse_errors(&l2) {

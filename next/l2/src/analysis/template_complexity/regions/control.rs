@@ -60,7 +60,7 @@ use super::{ComplexityAnalysis, DecisionKind, NodeId, score};
 #[cfg(any(test, feature = "composed-template-analysis"))]
 #[inline(always)]
 pub(in crate::analysis) fn score_structure(
-    span: vize_l0::Span,
+    span: vize_shared_lib::Span,
     kind: DecisionKind,
     id: Option<NodeId>,
     depth: u32,

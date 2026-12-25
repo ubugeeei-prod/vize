@@ -6,11 +6,11 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::id::NodeId;
-use vize_l0::{String, cstr};
-use vize_l2::op::{DynamicName, SlotContentOp};
-use vize_l2::provenance::{ProvenanceRecord, ProvenanceSink};
-use vize_l2::scope::{ScopeBinding, ScopeOrigin};
+use vize_ir_l2::op::{DynamicName, SlotContentOp};
+use vize_ir_l2::provenance::{ProvenanceRecord, ProvenanceSink};
+use vize_ir_l2::scope::{ScopeBinding, ScopeOrigin};
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::{String, cstr};
 
 use super::consume::{Channels, SlotSpelling};
 use super::{RULE_DEFAULT_NAME, SlotBound, SlotName, SlotParams};

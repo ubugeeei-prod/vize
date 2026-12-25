@@ -1,5 +1,5 @@
 use std::process::Command;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 pub fn run() {
     println!("{}", collect().join("\n"));

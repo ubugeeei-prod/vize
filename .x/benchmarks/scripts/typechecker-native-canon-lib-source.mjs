@@ -152,7 +152,7 @@ export function registrations(source, roots, features) {
   const visit = (file, prefix, defaultDirectory, pathDirectory, ancestors) => {
     assert.ok(!ancestors.includes(file), "cyclic Rust module");
     assert.ok(
-      file.startsWith("crates/vize_canon/") && file.endsWith(".rs"),
+      file.startsWith("typechecker/typechecker/") && file.endsWith(".rs"),
       "external registration module",
     );
     const text = source.read(file);

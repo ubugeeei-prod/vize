@@ -8,7 +8,7 @@ import { writeBuildReceipt } from "../differential/build-receipt.ts";
 import {
   packSourceCli,
   restoreSourceCli,
-} from "../../tools/support/compat/github/source-cli-artifact.ts";
+} from "../../.x/support/compat/github/source-cli-artifact.ts";
 import {
   CLI_MEMBERS,
   CONSUMER_USE_MEMBER,
@@ -20,7 +20,7 @@ import {
   sourceCliProducerOutputs,
   sharedOracleAuthority,
   verifySourceCliConsumerUse,
-} from "../../tools/support/compat/github/source-cli-identity.ts";
+} from "../../.x/support/compat/github/source-cli-identity.ts";
 
 function commandResult(stdout: string, error?: NodeJS.ErrnoException): SpawnSyncReturns<string> {
   return {

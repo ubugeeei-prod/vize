@@ -11,7 +11,7 @@ use emission::AliasReference;
 
 use vize_carton::config::VueVersion;
 use vize_carton::{String, append, cstr};
-use vize_l0::ts;
+use vize_shared_lib::ts;
 
 use super::component_export::GenericComponentContract;
 use super::legacy_vue2::{
@@ -79,7 +79,7 @@ pub(super) fn emit_component_constructors<'a>(
     legacy_vue2: bool,
     dialect: VueVersion,
 ) -> Option<GenericComponentContract<'a>> {
-    let _profile = vize_l0::profiler::global_profiler()
+    let _profile = vize_shared_lib::profiler::global_profiler()
         .global_span("canon.virtual_ts.emit_component_constructors");
     let legacy_component = needs_legacy_vue2_helpers(legacy_vue2, dialect);
     let declared = crate::virtual_ts::generated_names::declared;
@@ -355,7 +355,7 @@ pub(super) fn emit_component_constructors<'a>(
     })
 }
 
-pub(super) fn has_authored_slots(summary: &vize_croquis::Croquis) -> bool {
+pub(super) fn has_authored_slots(summary: &vize_semantic::Croquis) -> bool {
     summary
         .macros
         .define_slots()

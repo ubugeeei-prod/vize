@@ -8,7 +8,7 @@ use vize_atelier_core::{
     ElementNode, ExpressionNode, PropNode, TemplateChildNode, get_slot_name, get_slot_props_string,
     has_v_slot, is_dynamic_slot,
 };
-use vize_l0::{String, is_platform_tag};
+use vize_shared_lib::{String, is_platform_tag};
 
 use super::slots::{PGroup, PName, POutlet, PUnit};
 

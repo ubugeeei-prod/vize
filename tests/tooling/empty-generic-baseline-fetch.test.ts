@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { fetchEmptyGenericBaseline } from "../../tools/support/compat/content-mapper/fetch-empty-generic-baseline.ts";
+import { fetchEmptyGenericBaseline } from "../../.x/support/compat/content-mapper/fetch-empty-generic-baseline.ts";
 
 // Git transport controls, with no language-coverage credit.
 function fixture() {

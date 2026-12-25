@@ -1,5 +1,5 @@
 use crate::write::{LinkSink, Writer};
-use vize_l0::{Span, ToCompactString};
+use vize_shared_lib::{Span, ToCompactString};
 
 pub(super) fn quoted<L: LinkSink>(writer: &mut Writer<L>, value: &str, span: Span) {
     let quoted = serde_json::Value::from(value).to_compact_string();

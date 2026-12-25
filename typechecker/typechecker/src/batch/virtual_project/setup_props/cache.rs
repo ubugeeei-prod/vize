@@ -6,9 +6,9 @@
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
-use vize_atelier_sfc::script::{SfcTypeProject, TypeSourceSnapshot};
 use vize_carton::{CompactString, FxHashMap, FxHashSet};
-use vize_croquis::macros::PropDefinition;
+use vize_semantic::macros::PropDefinition;
+use vize_compiler_sfc::script::{SfcTypeProject, TypeSourceSnapshot};
 
 use super::super::passthrough::PassthroughProbes;
 use super::syntax::runtime_prop_shape_member_type;

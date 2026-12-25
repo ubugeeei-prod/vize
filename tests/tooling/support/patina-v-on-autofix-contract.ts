@@ -10,7 +10,7 @@ import {
   asRecord,
   asString,
   parseJson,
-} from "../../../tools/support/json-value.ts";
+} from "../../../.x/support/json-value.ts";
 
 export const root = fileURLToPath(new URL("../../../", import.meta.url));
 export const directory = join(root, "tests/_fixtures/differential/linter/v-on-event-autofix-6097");
@@ -95,7 +95,7 @@ interface ReferenceLinter {
   verifyAndFix(source: string, config: unknown[], options: { filename: string }): unknown;
 }
 export function provider() {
-  const require = createRequire(join(root, "tools/benchmarks/scripts/package.json"));
+  const require = createRequire(join(root, ".x/benchmarks/scripts/package.json"));
   const versions = {
     eslint: "10.4.1",
     "eslint-plugin-vue": "10.9.2",

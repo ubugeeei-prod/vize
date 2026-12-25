@@ -3,8 +3,8 @@
   "source": "public npm metadata and existing public main lock entries; independent functional provider",
   "mainSource": "869a446d2f07f636a7df7190caeefd3cb463b471",
   "publicMainLocks": [
-    "tools/benchmarks/typecheck-hosts/package-lock.json",
-    "tools/benchmarks/typecheck-corpora/package-lock.json"
+    ".x/benchmarks/typecheck-hosts/package-lock.json",
+    ".x/benchmarks/typecheck-corpora/package-lock.json"
   ],
   "pins": {
     "typescript": "7.1.0-beta",

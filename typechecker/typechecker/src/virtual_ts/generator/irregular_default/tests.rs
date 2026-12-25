@@ -92,7 +92,7 @@ fn full_options_generator_maps_assertion_only_lines_before_the_default_export() 
             "const props = {{ label: String }}; const after: number = 'bad';{newline}export /* gap */ default {{ props }};"
         );
         let mut analyzer =
-            vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full())
+            vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full())
                 .with_options_api();
         analyzer.analyze_script_plain(&script);
         let summary = analyzer.finish();

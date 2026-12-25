@@ -7,8 +7,8 @@ use super::{
 };
 use serde_json::{Value, json};
 use std::{hint::black_box, time::Instant};
-use vize_atelier_sfc::{SfcCompileResult, SfcError, SfcParseOptions, parse_sfc};
-use vize_l0::{
+use vize_compiler_sfc::{SfcCompileResult, SfcError, SfcParseOptions, parse_sfc};
+use vize_shared_lib::{
     String, cstr,
     profiler::{CounterSummary, global_profiler},
 };
@@ -25,12 +25,12 @@ pub(super) fn compile_source(input: &Input, shape: Shape) -> Result<SfcCompileRe
 }
 
 pub(super) fn retained<R>(shape: Shape, f: impl FnOnce() -> R) -> R {
-    let vapor = || vize_atelier_vapor::compile::benchmark::with_retained_lane(f);
+    let vapor = || vize_compiler_vapor::compile::benchmark::with_retained_lane(f);
     match shape {
         Shape::DomInline | Shape::DomModule => {
-            vize_atelier_dom::differential::with_legacy_lane(vapor)
+            vize_compiler_vdom::differential::with_legacy_lane(vapor)
         }
-        Shape::Ssr => vize_atelier_ssr::differential::with_legacy_lane(vapor),
+        Shape::Ssr => vize_compiler_ssr::differential::with_legacy_lane(vapor),
         Shape::Vapor => vapor(),
     }
 }

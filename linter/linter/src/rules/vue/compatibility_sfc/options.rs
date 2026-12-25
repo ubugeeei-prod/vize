@@ -10,7 +10,7 @@ use oxc_ast::ast::{
     Expression, ImportDeclarationSpecifier, ObjectPropertyKind, Program, Statement,
 };
 use oxc_ast_visit::{Visit, walk};
-use vize_l0::{FxHashSet, String, cstr};
+use vize_shared_lib::{FxHashSet, String, cstr};
 
 use crate::rules::script::props_emits::type_prop_names::same_sfc_type_prop_names;
 

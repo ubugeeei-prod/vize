@@ -1,6 +1,6 @@
 //! Executable output contracts for the typed formatter profiles (#6098).
 
-use vize_glyph::{FormatOptions, FormatPreset, format_sfc};
+use vize_formatter::{FormatOptions, FormatPreset, format_sfc};
 
 const AUTHORED_ORDER: &str = r#"<template>
   <div v-bind:id="id" class="a">{{ id }}</div>

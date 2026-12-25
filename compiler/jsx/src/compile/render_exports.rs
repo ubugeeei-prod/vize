@@ -1,4 +1,4 @@
-use vize_l0::{FxHashSet, String, ToCompactString};
+use vize_shared_lib::{FxHashSet, String, ToCompactString};
 
 use super::JsxComponent;
 

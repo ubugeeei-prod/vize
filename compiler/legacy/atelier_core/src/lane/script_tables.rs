@@ -3,10 +3,10 @@
 //! register a component.
 
 use crate::options::BindingMetadata;
-use vize_croquis::reactivity::ReactiveKind;
-use vize_croquis::{BindingType, Croquis};
-use vize_l0::CompactString;
-pub use vize_l2::framework::vue::ReactiveSource;
+pub use vize_ir_l2::framework::vue::ReactiveSource;
+use vize_semantic::reactivity::ReactiveKind;
+use vize_semantic::{BindingType, Croquis};
+use vize_shared_lib::CompactString;
 
 /// Reactive sources and component registrations of a `<script setup>`, by
 /// name.
@@ -96,7 +96,7 @@ impl ScriptTables {
             .iter()
             .filter(|(_, kind)| *kind == BindingType::SetupConst)
             .map(|(name, _)| name);
-        let drawn = vize_croquis::facts::used_component_name_list(croquis);
+        let drawn = vize_semantic::facts::used_component_name_list(croquis);
         let components = drawn.iter().map(CompactString::as_str).chain(consts);
         Self::new(reactive, components)
     }
@@ -119,8 +119,8 @@ fn reactive_source(kind: ReactiveKind) -> ReactiveSource {
 #[cfg(test)]
 mod tests {
     use super::{ReactiveSource, ScriptTables};
-    use vize_croquis::reactivity::ReactiveKind;
-    use vize_croquis::{BindingType, Croquis};
+    use vize_semantic::reactivity::ReactiveKind;
+    use vize_semantic::{BindingType, Croquis};
 
     #[test]
     fn a_later_source_replaces_an_earlier_one() {
@@ -166,7 +166,7 @@ mod tests {
         for (offset, kind) in (0..).zip(kinds) {
             croquis
                 .reactivity
-                .register(vize_l0::cstr!("k{offset}"), kind, offset);
+                .register(vize_shared_lib::cstr!("k{offset}"), kind, offset);
         }
         croquis
             .reactivity

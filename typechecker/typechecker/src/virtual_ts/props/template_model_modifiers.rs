@@ -1,5 +1,5 @@
 use vize_carton::{String, cstr};
-use vize_croquis::{Croquis, macros::ModelDefinition};
+use vize_semantic::{Croquis, macros::ModelDefinition};
 
 pub(super) fn model_modifier_type<'a>(summary: &'a Croquis, model: &ModelDefinition) -> &'a str {
     summary

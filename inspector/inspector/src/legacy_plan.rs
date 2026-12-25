@@ -9,14 +9,14 @@
 //! backend owners. These plans retain the historical two-barrier baseline and
 //! do not attribute native per-pass execution. Vapor generation walks Vapor
 //! IR and Croquis walks the script AST, so both remain outside this template
-//! traversal baseline. See `docs/davinci/plan/walk-baseline.md`.
+//! traversal baseline. See `docs/next/plan/walk-baseline.md`.
 
-use vize_l0::pass::{Fusability, PassDesc, PassKind, Pipeline, Preserved};
+use vize_shared_lib::pass::{Fusability, PassDesc, PassKind, Pipeline, Preserved};
 
 /// The template stage every plan here runs over.
 ///
 /// Named for what it is today rather than for L2: these passes read and mutate
-/// the `vize_relief` template AST, and calling that `s2` would make the folio
+/// the `vize_ast` template AST, and calling that `s2` would make the folio
 /// pages and profile attributions lie about which IR was walked.
 pub const TEMPLATE_STAGE: &str = "template";
 
@@ -43,7 +43,7 @@ pub const CODEGEN: PassDesc = PassDesc::new(
     Preserved::NONE,
 );
 
-/// SSR code generation (`vize_atelier_ssr::codegen`).
+/// SSR code generation (`vize_compiler_ssr::codegen`).
 pub const SSR_CODEGEN: PassDesc = PassDesc::new(
     "ssr-codegen",
     PassKind::MandatoryLowering,
@@ -51,7 +51,7 @@ pub const SSR_CODEGEN: PassDesc = PassDesc::new(
     Preserved::NONE,
 );
 
-/// Vapor IR lowering (`vize_atelier_vapor::lower`).
+/// Vapor IR lowering (`vize_compiler_vapor::lower`).
 ///
 /// Vapor *generate* is not here: it walks Vapor IR, not the template tree.
 pub const VAPOR_LOWER: PassDesc = PassDesc::new(

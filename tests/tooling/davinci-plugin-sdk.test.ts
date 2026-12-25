@@ -16,10 +16,10 @@ import { corpus, measure } from "./fixtures/davinci-plugin-sdk/bench.mjs";
 import { definePlugin, runProxy } from "./fixtures/davinci-plugin-sdk/sdk.mjs";
 import team from "./fixtures/davinci-plugin-sdk/team-conventions.mjs";
 import { TODO_LIST } from "./fixtures/davinci-plugin-sdk/sources.mjs";
-import { applyFixes } from "../../npm/plugin-sdk/fixes.js";
+import { applyFixes } from "../../linter/plugin-sdk/fixes.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const native = createRequire(import.meta.url)(path.join(root, "npm/native/index.js"));
+const native = createRequire(import.meta.url)(path.join(root, "ffi/node/index.js"));
 const lint = (source: string, plugins: unknown[], options = {}) =>
   native.lintWithPlugins(source, plugins, { filename: "TodoList.vue", ...options });
 
@@ -122,7 +122,7 @@ test("plugin results persist across Node processes under the manifest key", () =
   const child = [
     toolingProgram("plugins/compile-with-team-conventions.js"),
     JSON.stringify({
-      nativeLibrary: path.join(root, "npm/native/index.js"),
+      nativeLibrary: path.join(root, "ffi/node/index.js"),
       pluginModule: pathToFileURL(
         path.join(root, "tests/tooling/fixtures/davinci-plugin-sdk/team-conventions.mjs"),
       ).href,
@@ -155,7 +155,7 @@ test("captured plugin configuration invalidates a persisted result across proces
   const child = [
     toolingProgram("plugins/compile-with-plugin-configuration.js"),
     JSON.stringify({
-      nativeLibrary: path.join(root, "npm/native/index.js"),
+      nativeLibrary: path.join(root, "ffi/node/index.js"),
       sdkModule: pathToFileURL(path.join(root, "tests/tooling/fixtures/davinci-plugin-sdk/sdk.mjs"))
         .href,
       source: TODO_LIST,

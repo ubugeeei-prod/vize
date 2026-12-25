@@ -118,7 +118,7 @@ fn the_same_key_wording_never_drifts_from_relief() {
     // dependency (ricalco must not depend on the legacy AST crate);
     // this pin is what keeps the two channels from drifting.
     assert_eq!(
-        vize_l1_to_l2::pass::vif::SAME_KEY_MESSAGE,
+        vize_ir_l1_to_l2::pass::vif::SAME_KEY_MESSAGE,
         vize_atelier_core::ErrorCode::VIfSameKey.message()
     );
 }
@@ -129,7 +129,7 @@ fn the_v_slot_wording_never_drifts_from_relief() {
     // relief's text rather than the dependency; these pins own the
     // relief edge.
     use vize_atelier_core::ErrorCode;
-    use vize_l1_to_l2::pass::vslot;
+    use vize_ir_l1_to_l2::pass::vslot;
     assert_eq!(
         vslot::MISPLACED_MESSAGE,
         ErrorCode::VSlotMisplaced.message()
@@ -158,7 +158,7 @@ fn both_lanes_flag_the_duplicate_slot_name() {
         .find(|(name, _)| *name == "duplicate-slot-names")
         .expect("the battery carries the duplicate template");
 
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let (mut root, parse_errors) = vize_atelier_core::parser::parse(&allocator, source);
     assert!(parse_errors.is_empty(), "{parse_errors:?}");
     let transform_errors = vize_atelier_core::transform(
@@ -174,16 +174,17 @@ fn both_lanes_flag_the_duplicate_slot_name() {
         "the legacy lane must flag the duplicate: {transform_errors:?}"
     );
 
-    let l2_allocator = vize_l0::Allocator::new();
-    let (tree, surface_errors) = vize_l1::markup::parse(&l2_allocator, source);
-    let mut lowered = vize_l1_to_l2::lower(&l2_allocator, &tree, &surface_errors);
-    let _facts = vize_l1_to_l2::pass::run_transform(&mut lowered, &mut vize_l0::pass::NoObserver);
+    let l2_allocator = vize_shared_lib::Allocator::new();
+    let (tree, surface_errors) = vize_ir_l1::markup::parse(&l2_allocator, source);
+    let mut lowered = vize_ir_l1_to_l2::lower(&l2_allocator, &tree, &surface_errors);
+    let _facts =
+        vize_ir_l1_to_l2::pass::run_transform(&mut lowered, &mut vize_shared_lib::pass::NoObserver);
     assert!(
         lowered
             .diagnostics
             .iter()
             .any(|diagnostic| diagnostic.message.as_str()
-                == vize_l1_to_l2::pass::vslot::DUPLICATE_MESSAGE),
+                == vize_ir_l1_to_l2::pass::vslot::DUPLICATE_MESSAGE),
         "the L2 pass must flag the duplicate: {:?}",
         lowered.diagnostics
     );
@@ -195,7 +196,7 @@ fn the_v_model_wording_never_drifts_from_relief() {
     // relief's text rather than the dependency; these pins own the
     // relief edge.
     use vize_atelier_core::ErrorCode;
-    use vize_l1_to_l2::pass::vmodel;
+    use vize_ir_l1_to_l2::pass::vmodel;
     assert_eq!(vmodel::ON_SCOPE_MESSAGE, ErrorCode::VModelOnScope.message());
     assert_eq!(
         vmodel::ARG_ON_ELEMENT_MESSAGE,
@@ -213,7 +214,7 @@ fn both_lanes_flag_the_scoped_model() {
         .find(|(name, _)| *name == "model-invalid-scope")
         .expect("the battery carries the invalid-scope template");
 
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let (mut root, parse_errors) = vize_atelier_core::parser::parse(&allocator, source);
     assert!(parse_errors.is_empty(), "{parse_errors:?}");
     let transform_errors = vize_atelier_core::transform(
@@ -229,16 +230,17 @@ fn both_lanes_flag_the_scoped_model() {
         "the legacy lane must flag the scoped model: {transform_errors:?}"
     );
 
-    let l2_allocator = vize_l0::Allocator::new();
-    let (tree, surface_errors) = vize_l1::markup::parse(&l2_allocator, source);
-    let mut lowered = vize_l1_to_l2::lower(&l2_allocator, &tree, &surface_errors);
-    let _facts = vize_l1_to_l2::pass::run_transform(&mut lowered, &mut vize_l0::pass::NoObserver);
+    let l2_allocator = vize_shared_lib::Allocator::new();
+    let (tree, surface_errors) = vize_ir_l1::markup::parse(&l2_allocator, source);
+    let mut lowered = vize_ir_l1_to_l2::lower(&l2_allocator, &tree, &surface_errors);
+    let _facts =
+        vize_ir_l1_to_l2::pass::run_transform(&mut lowered, &mut vize_shared_lib::pass::NoObserver);
     assert!(
         lowered
             .diagnostics
             .iter()
             .any(|diagnostic| diagnostic.message.as_str()
-                == vize_l1_to_l2::pass::vmodel::ON_SCOPE_MESSAGE),
+                == vize_ir_l1_to_l2::pass::vmodel::ON_SCOPE_MESSAGE),
         "the L2 pass must flag the scoped model: {:?}",
         lowered.diagnostics
     );
@@ -254,7 +256,7 @@ fn both_lanes_flag_the_duplicate_key() {
         .find(|(name, _)| *name == "duplicate-keys")
         .expect("the battery carries the collision template");
 
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let (mut root, parse_errors) = vize_atelier_core::parser::parse(&allocator, source);
     assert!(parse_errors.is_empty(), "{parse_errors:?}");
     let transform_errors = vize_atelier_core::transform(
@@ -270,16 +272,17 @@ fn both_lanes_flag_the_duplicate_key() {
         "the legacy lane must flag the collision: {transform_errors:?}"
     );
 
-    let l2_allocator = vize_l0::Allocator::new();
-    let (tree, surface_errors) = vize_l1::markup::parse(&l2_allocator, source);
-    let mut lowered = vize_l1_to_l2::lower(&l2_allocator, &tree, &surface_errors);
-    let _facts = vize_l1_to_l2::pass::run_transform(&mut lowered, &mut vize_l0::pass::NoObserver);
+    let l2_allocator = vize_shared_lib::Allocator::new();
+    let (tree, surface_errors) = vize_ir_l1::markup::parse(&l2_allocator, source);
+    let mut lowered = vize_ir_l1_to_l2::lower(&l2_allocator, &tree, &surface_errors);
+    let _facts =
+        vize_ir_l1_to_l2::pass::run_transform(&mut lowered, &mut vize_shared_lib::pass::NoObserver);
     assert!(
         lowered
             .diagnostics
             .iter()
             .any(|diagnostic| diagnostic.message.as_str()
-                == vize_l1_to_l2::pass::vif::SAME_KEY_MESSAGE),
+                == vize_ir_l1_to_l2::pass::vif::SAME_KEY_MESSAGE),
         "the L2 lowering must flag the collision: {:?}",
         lowered.diagnostics
     );

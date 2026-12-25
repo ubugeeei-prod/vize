@@ -15,7 +15,7 @@ const recordSha256 = "cb1d226754a14ba1a153134c22bbe0f688a7ebf1871202569abe22c2e3
 
 const closedEmitListenerFiles = new Set([
   "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-listener-args.d.ts.txt",
-  "npm/cli/virtual-ts-listeners.d.ts",
+  "cli/npm/vize/virtual-ts-listeners.d.ts",
 ]);
 
 type Identity = { bytes: number; sha256: string };

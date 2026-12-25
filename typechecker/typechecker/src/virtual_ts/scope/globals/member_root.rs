@@ -1,4 +1,4 @@
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 pub(super) fn is_member_root_occurrence(summary: &Croquis, offset: u32, name: &str) -> bool {
     occurrence_tail(summary, offset, name).is_some_and(|tail| {

@@ -67,7 +67,7 @@ fn genuine_but_unadmitted_hidden_header_cannot_substitute_for_closed_owner_proof
         ComponentTagAnalysis::parse_in(&allocator, SourceRoot::new(source).unwrap().whole_block())
             .unwrap();
     let original = root.children().next().unwrap().into_element().unwrap();
-    let view = NativeTemplateElement::new(original, vize_l0::SmallVec::new());
+    let view = NativeTemplateElement::new(original, vize_shared_lib::SmallVec::new());
     let linter = Linter::new();
     let mut context = NativeTemplateLintContext::new(&linter, &root, "Select.vue");
     context.current_owner_profile = NativeTemplateOwnerProfile::ClosedSelect;

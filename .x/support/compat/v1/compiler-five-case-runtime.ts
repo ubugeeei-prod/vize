@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-import type { SfcCompileResultNapi } from "../../../../npm/native/index.js";
+import type { SfcCompileResultNapi } from "../../../../ffi/node/index.js";
 import type { V1Case } from "./support-matrix.ts";
 import type { CompilerBackend } from "./compiler-five-case-plan.ts";
 

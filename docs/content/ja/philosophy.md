@@ -79,7 +79,7 @@ Vize の製品と従来のコンパイラのクレートには、絵画、彫刻
 | **Musea** | museum の複数形 | コンポーネントギャラリー — 作品を展示する |
 | **Fresco** | 壁画の技法 | TUI フレームワーク — ターミナルに描く |
 
-名前からクレートの役割を把握できることにも意味があります。`vize_atelier_dom` は VDOM 出力を作る工房、`vize_patina` はコードを磨くためのツール、と捉えられます。
+名前からクレートの役割を把握できることにも意味があります。`vize_compiler_vdom` は VDOM 出力を作る工房、`vize_linter` はコードを磨くためのツール、と捉えられます。
 
 <span id="彫刻のアナロジー"></span>
 
@@ -87,12 +87,12 @@ Vize の製品と従来のコンパイラのクレートには、絵画、彫刻
 
 コンパイルの各工程は、彫刻を作る工程にたとえられます。
 
-1. **Armature:** 彫刻家は、全体の形を決める骨組みから作り始めます。パーサー (`vize_armature`) は、ソーステキストから構造の基盤となる AST を組み立てます。
-2. **Relief:** 骨組みの上に面を作り、平面から浮き出るレリーフを形にします。AST (`vize_relief`) は、もともと文字の列だったコードに構造を与えます。
-3. **Croquis:** 完成品に着手する前のスケッチで、対象の特徴を捉えます。意味解析 (`vize_croquis`) は、どの変数が束縛され、どの式が有効かを、コンパイル先に依存せず把握します。
-4. **Atelier:** 工房では、同じ題材から異なる作品を作ることがあります。コンパイルのバックエンド (`vize_atelier_dom`、`vize_atelier_vapor`、`vize_atelier_ssr`) は、解析済みの同じ AST から VDOM、Vapor、SSR の出力を作ります。
-5. **Vitrine:** 完成品をガラスの展示ケースに置き、他の人から見えるようにします。バインディング (`vize_vitrine`) は、JavaScript 側からコンパイル結果を利用するための窓口です。
-6. **Musea:** 作品を美術館に展示し、鑑賞や研究につなげます。コンポーネントギャラリー (`vize_musea`) は、コンポーネントを展示し、調べ、文書化する場所です。
+1. **Armature:** 彫刻家は、全体の形を決める骨組みから作り始めます。パーサー (`vize_parser`) は、ソーステキストから構造の基盤となる AST を組み立てます。
+2. **Relief:** 骨組みの上に面を作り、平面から浮き出るレリーフを形にします。AST (`vize_ast`) は、もともと文字の列だったコードに構造を与えます。
+3. **Croquis:** 完成品に着手する前のスケッチで、対象の特徴を捉えます。意味解析 (`vize_semantic`) は、どの変数が束縛され、どの式が有効かを、コンパイル先に依存せず把握します。
+4. **Atelier:** 工房では、同じ題材から異なる作品を作ることがあります。コンパイルのバックエンド (`vize_compiler_vdom`、`vize_compiler_vapor`、`vize_compiler_ssr`) は、解析済みの同じ AST から VDOM、Vapor、SSR の出力を作ります。
+5. **Vitrine:** 完成品をガラスの展示ケースに置き、他の人から見えるようにします。バインディング (`vize_ffi`) は、JavaScript 側からコンパイル結果を利用するための窓口です。
+6. **Musea:** 作品を美術館に展示し、鑑賞や研究につなげます。コンポーネントギャラリー (`vize_gallery`) は、コンポーネントを展示し、調べ、文書化する場所です。
 
 <span id="高品質の工芸品のたとえ"></span>
 
@@ -100,10 +100,10 @@ Vize の製品と従来のコンパイラのクレートには、絵画、彫刻
 
 ほかのクレートも、作品を仕上げる作業になぞらえています。
 
-- **Canon (型チェッカー):** 古典彫刻では、canon は理想的な人体の比率を定める基準でした。ポリュクレイトスの『Kanon』が数学的な比率を示すように、`vize_canon` は型、props、emits の整合性を確かめます。
-- **Patina (リンター):** patina は、年月や手入れによって素材の表面に生まれる風合いです。`vize_patina` はコードを調べ、品質に影響する問題を見つけます。
-- **Glyph (フォーマッタ):** glyph は、彫られた記号や文字の形を指します。`vize_glyph` は、文字や空白を一貫した形式に整えます。
-- **Maestro (LSP):** maestro は、演奏をまとめる指揮者です。`vize_maestro` は、補完、診断、整形、コードの移動などを、エディタで一つの開発体験として提供します。
+- **Canon (型チェッカー):** 古典彫刻では、canon は理想的な人体の比率を定める基準でした。ポリュクレイトスの『Kanon』が数学的な比率を示すように、`vize_typechecker` は型、props、emits の整合性を確かめます。
+- **Patina (リンター):** patina は、年月や手入れによって素材の表面に生まれる風合いです。`vize_linter` はコードを調べ、品質に影響する問題を見つけます。
+- **Glyph (フォーマッタ):** glyph は、彫られた記号や文字の形を指します。`vize_formatter` は、文字や空白を一貫した形式に整えます。
+- **Maestro (LSP):** maestro は、演奏をまとめる指揮者です。`vize_language_server` は、補完、診断、整形、コードの移動などを、エディタで一つの開発体験として提供します。
 - **Fresco (TUI):** fresco は、湿った漆喰に顔料を塗り、壁と一体にする壁画の技法です。TUI フレームワークは、ターミナルにインターフェースを描きます。
 
 <span id="5-蒸気ファーストの考え方"></span>
@@ -112,7 +112,7 @@ Vize の製品と従来のコンパイラのクレートには、絵画、彫刻
 
 Vue 3.6 の Vapor モードは、仮想 DOM を使わず、細かい単位で更新するリアクティブなコードを生成するコンパイル方式です。Vize は、最初から Vapor を主要なコンパイル先の一つとして設計しています。
 
-`@vue/compiler-sfc` では段階的に Vapor 対応が追加されてきました。Vize では、`vize_atelier_vapor` と `vize_atelier_dom` を並行して作り、共有基盤 (`vize_atelier_core`) が両方の出力形式を扱えるようにしています。
+`@vue/compiler-sfc` では段階的に Vapor 対応が追加されてきました。Vize では、`vize_compiler_vapor` と `vize_compiler_vdom` を並行して作り、共有基盤 (`vize_atelier_core`) が両方の出力形式を扱えるようにしています。
 
 ### 6. 開発者の主権
 
@@ -131,10 +131,10 @@ Vize は独立したツールチェーンです。Vue.js コアチームが管�
 
 JavaScript のツールをシステムプログラミング言語で実装し直す動きは、コミュニティで oxidation と呼ばれます。Vize もその一部として、既存の基盤と連携します。
 
-- **OXC:** JavaScript と TypeScript のパースに [Oxidation Compiler](https://oxc.rs/) (oxc) を使います。`vize_croquis` の意味解析と `vize_atelier_core` のコード生成に必要な JS/TS の AST を、OXC のパーサーから得ます。
-- **oxlint:** Vue 固有のテンプレート lint は `vize_patina` が担い、一般的な JavaScript の lint には [oxlint](https://oxc.rs/docs/guide/usage/linter) の Rust ネイティブなルールエンジンを使う設計です。両者の役割は相互に補完します。
-- **Corsa:** [`corsa-bind`](https://github.com/ubugeeei/corsa-bind) を基盤にするネイティブの TypeScript 実行層です。`vize_canon` は、この基盤で診断を取得しながら、Vue 固有のテンプレートの型解析も提供します。JavaScript 上のコンパイラにすべての処理を委ねない方針です。
-- **LightningCSS:** `vize_atelier_sfc` の CSS のパースと変換に [LightningCSS](https://lightningcss.dev/) を使い、スコープ付きスタイルの処理にも利用します。
+- **OXC:** JavaScript と TypeScript のパースに [Oxidation Compiler](https://oxc.rs/) (oxc) を使います。`vize_semantic` の意味解析と `vize_atelier_core` のコード生成に必要な JS/TS の AST を、OXC のパーサーから得ます。
+- **oxlint:** Vue 固有のテンプレート lint は `vize_linter` が担い、一般的な JavaScript の lint には [oxlint](https://oxc.rs/docs/guide/usage/linter) の Rust ネイティブなルールエンジンを使う設計です。両者の役割は相互に補完します。
+- **Corsa:** [`corsa-bind`](https://github.com/ubugeeei/corsa-bind) を基盤にするネイティブの TypeScript 実行層です。`vize_typechecker` は、この基盤で診断を取得しながら、Vue 固有のテンプレートの型解析も提供します。JavaScript 上のコンパイラにすべての処理を委ねない方針です。
+- **LightningCSS:** `vize_compiler_sfc` の CSS のパースと変換に [LightningCSS](https://lightningcss.dev/) を使い、スコープ付きスタイルの処理にも利用します。
 
 ツール間で AST を共有する方法、言語をまたぐインクリメンタル解析、エディタ連携の一貫性には、未解決の課題が残っています。Vize は Vue.js の開発を通じて、こうした課題の解決方法を試していきます。
 

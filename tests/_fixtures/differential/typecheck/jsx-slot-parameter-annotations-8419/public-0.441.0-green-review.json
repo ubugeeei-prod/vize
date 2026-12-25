@@ -27,7 +27,7 @@
     },
     "greenManifest": {
       "path": "public-0.441.0-green-manifest.json",
-      "sha256": "9d3e81e709103699f0118d388412083de0bee740d55c30c2338e5a69cd58e425",
+      "sha256": "a2a9a8678af687b8646746b7c9d3ba17dfecdb1f2681193e548e85b75dbc1634",
       "bytes": 76523,
       "originalSha256": "06d89b6f5112d403663075d0be9b5cdc4dc27ee75f7a4307bb6ebd05dde78b6e",
       "originalBytes": 32282
@@ -1889,20 +1889,20 @@
     },
     {
       "path": "runner-source/tests/tooling/support/lsp/installed-alias-replay/vue.ts",
-      "originalBytes": 10108,
-      "originalSha256": "e4d06d2f92aa554feb69132a6c059e4a5fecbc2fb6b45be2380da94b4403d406",
-      "bytes": 10108,
-      "sha256": "e4d06d2f92aa554feb69132a6c059e4a5fecbc2fb6b45be2380da94b4403d406",
+      "originalBytes": 10105,
+      "originalSha256": "9aec55b13af050c27fc0221f194720956a805207445fa96e0a674d0f05f68094",
+      "bytes": 10105,
+      "sha256": "9aec55b13af050c27fc0221f194720956a805207445fa96e0a674d0f05f68094",
       "rootSubstitutions": [],
       "wholeByteInverseCorrespondence": true,
       "changed": false
     },
     {
       "path": "runner-source/tests/tooling/support/lsp/installed-event-slot-replay/bound.ts",
-      "originalBytes": 14821,
-      "originalSha256": "1a4abe9cc7b1becc31adb1cdd435af3ca822a957b00d68f4417b39cd2ad4e225",
-      "bytes": 14821,
-      "sha256": "1a4abe9cc7b1becc31adb1cdd435af3ca822a957b00d68f4417b39cd2ad4e225",
+      "originalBytes": 14816,
+      "originalSha256": "ac58772849787a1b7db723b556e28aea9d1c499f4ea77d6b5b197f90e8e6b784",
+      "bytes": 14816,
+      "sha256": "ac58772849787a1b7db723b556e28aea9d1c499f4ea77d6b5b197f90e8e6b784",
       "rootSubstitutions": [],
       "wholeByteInverseCorrespondence": true,
       "changed": false

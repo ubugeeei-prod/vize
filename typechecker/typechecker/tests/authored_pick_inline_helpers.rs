@@ -1,8 +1,8 @@
 //! An authored `Pick` is legal TypeScript. Inline virtual-TS helpers must not
 //! resolve their lib `Pick<T, K>` instantiations to that alias (#11851).
 
-use vize_canon::{SfcTypeCheckOptions, type_check_sfc};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
+use vize_typechecker::{SfcTypeCheckOptions, type_check_sfc};
 
 const AUTHORED_PICK: &str = r#"<script setup lang="ts">
 import { ref } from "vue"

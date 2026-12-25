@@ -10,7 +10,7 @@ use std::{
     time::{Duration, SystemTime},
 };
 
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 const CONFIG: &str = r#"import { appendFileSync, existsSync } from "node:fs";
 import { semi } from "./settings.mjs";

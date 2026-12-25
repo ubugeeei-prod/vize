@@ -1,6 +1,6 @@
 /**
  * Guards the `@nuxt/eslint` differential oracle used by
- * `npm/framework/nuxt-lint-config/src/oracle.test.ts`.
+ * `linter/adapters/nuxt-lint-config/src/oracle.test.ts`.
  *
  * That suite reads a *recorded* copy of `@nuxt/eslint`'s output so the package
  * tests run offline. The recording is only trustworthy if something re-derives
@@ -23,8 +23,8 @@ import { fileURLToPath } from "node:url";
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const compatDir = join(
   repoRoot,
-  "npm",
-  "framework",
+  "linter",
+  "adapters",
   "nuxt-lint-config",
   "test",
   "nuxt-eslint-compat",

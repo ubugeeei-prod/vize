@@ -3,7 +3,7 @@
 use crate::markup::{MarkupBindingKind, MarkupElement};
 use crate::rules::a11y::helpers::{is_aria_hidden_true, string_literal_value};
 use crate::rules::a11y::markup_helpers;
-use vize_relief::{ElementNode, ExpressionNode, PropNode};
+use vize_ast::{ElementNode, ExpressionNode, PropNode};
 
 pub(super) fn expression_has_content(value: &str) -> bool {
     let value = value.trim();

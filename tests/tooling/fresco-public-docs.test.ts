@@ -14,7 +14,7 @@ void test("Fresco migration guides use only supported public entrypoints", () =>
     assert.doesNotMatch(source, /@vizejs\/fresco\/src\//u);
     assert.match(source, /\.\/compatibility\.md/u);
   }
-  assert.match(vueTermUi, /npm\/fresco\/examples\/sfc-app/u);
+  assert.match(vueTermUi, /tui\/fresco\/examples\/sfc-app/u);
 });
 
 void test("Fresco publishes explicit pre-1.0 and extension compatibility rules", () => {
@@ -49,7 +49,7 @@ for (const guide of ["testing.md", "markdown.md"]) {
     for (const [, info, displayed] of fences) {
       const filename = /^\w+ filename="([\w.-]+)"$/u.exec(info ?? "")?.[1];
       assert.ok(filename, `every displayed module must name its file: ${info}`);
-      assert.equal(displayed, read(`npm/fresco/examples/guides/${filename}`), filename);
+      assert.equal(displayed, read(`tui/fresco/examples/guides/${filename}`), filename);
     }
   });
 }

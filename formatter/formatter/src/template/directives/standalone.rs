@@ -2,7 +2,7 @@
 
 use super::format_directive_value;
 use crate::options::FormatOptions;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// A value authored across lines that prints on one line overflowing its
 /// attribute line moves under the attribute, where the next pass reads it as

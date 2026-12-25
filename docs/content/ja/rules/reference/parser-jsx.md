@@ -53,5 +53,5 @@ export default () => (
 
 - [JSX と TSX](../../guide/jsx.md)
 - [ネイティブの lint 実行設定](../../guide/lint-execution.md)
-- [診断変換のソースコード](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/linter/engine/jsx.rs)
-- [JSX lint の振り分け処理](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/linter/engine.rs)
+- [診断変換のソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/linter/engine/jsx.rs)
+- [JSX lint の振り分け処理](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/linter/engine.rs)

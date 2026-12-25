@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import * as metadata from "../../tools/support/compat/github/docs-deployment-api.ts";
+import * as metadata from "../../.x/support/compat/github/docs-deployment-api.ts";
 import { publisherFixture, repositoryId } from "./support/docs-deployment.ts";
 
 const stepName = "Validate completed build and actual Pages publication floor";

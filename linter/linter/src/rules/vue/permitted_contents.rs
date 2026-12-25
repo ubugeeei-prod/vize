@@ -50,8 +50,8 @@ use crate::html_content_model::{
 };
 use crate::markup::{MarkupContext, MarkupDocument, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::{CompactString, cstr};
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_shared_lib::{CompactString, cstr};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/permitted-contents",
@@ -359,7 +359,7 @@ mod tests {
             ),
             (r#"const view = <p><div>block</div></p>"#, 1),
         ] {
-            let result = linter.lint_jsx(source, "test.tsx", vize_atelier_jsx::JsxLang::Tsx);
+            let result = linter.lint_jsx(source, "test.tsx", vize_compiler_jsx::JsxLang::Tsx);
             assert_eq!(result.error_count, expected, "{source}");
         }
     }

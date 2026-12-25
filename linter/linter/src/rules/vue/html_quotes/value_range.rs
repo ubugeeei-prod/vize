@@ -10,7 +10,7 @@
 //! expression for a directive, neither of which addresses the delimiters, so the
 //! span is recovered here by scanning the attribute's own source range.
 
-use vize_relief::SourceLocation;
+use vize_ast::SourceLocation;
 
 /// An attribute value as authored, addressed in the linted source.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -84,7 +84,7 @@ pub(super) fn value_range(source: &str, loc: &SourceLocation) -> Option<ValueRan
 #[expect(clippy::string_slice, reason = "tests assert by panicking")]
 mod tests {
     use super::{ValueRange, value_range};
-    use vize_relief::SourceLocation;
+    use vize_ast::SourceLocation;
 
     fn whole(source: &str) -> SourceLocation {
         let end = u32::try_from(source.len()).expect("probe source fits in u32");

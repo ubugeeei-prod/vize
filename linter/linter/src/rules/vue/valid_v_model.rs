@@ -30,8 +30,8 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::Expression as OxcExpression;
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
-use vize_l0::is_platform_tag;
-use vize_relief::{DirectiveNode, ElementNode, ElementType, ExpressionNode, PropNode};
+use vize_ast::{DirectiveNode, ElementNode, ElementType, ExpressionNode, PropNode};
+use vize_shared_lib::is_platform_tag;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/valid-v-model",
@@ -180,7 +180,7 @@ fn is_empty_expression(exp: &ExpressionNode) -> bool {
 
 fn model_expression_error<'a>(
     exp: &'a Option<ExpressionNode<'a>>,
-) -> Option<(&'static str, &'a vize_relief::SourceLocation)> {
+) -> Option<(&'static str, &'a vize_ast::SourceLocation)> {
     let Some(ExpressionNode::Simple(simple)) = exp else {
         return None;
     };

@@ -2,7 +2,7 @@
 
 use clap::Args;
 use std::path::{Path, PathBuf};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 use crate::cli::{LanguageServer, ServeResult};
 

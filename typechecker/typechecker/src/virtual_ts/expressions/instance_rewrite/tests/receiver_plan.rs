@@ -3,11 +3,11 @@
 use crate::virtual_ts::{
     ProjectionFeatures, VirtualTsOptions, VirtualTsOutput, generate_virtual_ts_with_offsets,
 };
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 fn output(template: &str, script: Option<&str>, options: &VirtualTsOptions) -> VirtualTsOutput {
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, template);
+    let (root, errors) = vize_parser::parse(&allocator, template);
     assert!(errors.is_empty(), "{errors:?}");
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     if let Some(script) = script {

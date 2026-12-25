@@ -14,10 +14,10 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::id::NodeId;
-use vize_l0::{Span, String, cstr};
-use vize_l2::provenance::{ProvenanceRecord, ProvenanceSink};
-use vize_l2::scope::ScopeOrigin;
+use vize_ir_l2::provenance::{ProvenanceRecord, ProvenanceSink};
+use vize_ir_l2::scope::ScopeOrigin;
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::{Span, String, cstr};
 
 use super::consume::{Channels, ChildKind, ChildView, SlotSpelling};
 use super::{

@@ -78,7 +78,7 @@ pub(crate) struct PhysicalTargets {
     root: Vec<Handle>,
     chains: Vec<Vec<Handle>>,
     source: Url,
-    candidates: Vec<vize_l0::String>,
+    candidates: Vec<vize_shared_lib::String>,
     uris: Vec<Url>,
 }
 impl PhysicalTargets {

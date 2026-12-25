@@ -2,7 +2,7 @@ import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { testAndBenchmarkTasks } from "../../tools/config/vite-plus/tasks/test-benchmark.ts";
+import { testAndBenchmarkTasks } from "../../.x/config/vite-plus/tasks/test-benchmark.ts";
 import { readRepoFile } from "./support/github-workflows.ts";
 
 function taskCommand(name: string): string {
@@ -12,7 +12,7 @@ function taskCommand(name: string): string {
 test("the Zed real-server scenario has a task that runs its Rust Script launcher", () => {
   assert.equal(
     taskCommand("test:zed-extension:real-server"),
-    "'rust-script' 'tools/commands/editors/zed/run-real-server.rs'",
+    "'rust-script' '.x/commands/editors/zed/run-real-server.rs'",
   );
 });
 
@@ -34,7 +34,7 @@ test("CI validates Zed with the pinned official extension CLI before the real-se
   assert.match(install, /x86_64-unknown-linux-gnu\/zed-extension/);
 
   const validate = action.slice(validateAt, scenarioAt);
-  assert.match(validate, /working-directory: editors\/zed/);
+  assert.match(validate, /working-directory: language_tools\/editors\/zed/);
   assert.match(validate, /--source-dir \./);
   assert.match(validate, /--scratch-dir "\$\{RUNNER_TEMP\}\/zed-extension-scratch"/);
   assert.match(validate, /--output-dir "\$\{RUNNER_TEMP\}\/zed-extension-output"/);
@@ -45,8 +45,8 @@ test("CI validates Zed with the pinned official extension CLI before the real-se
 });
 
 test("the Zed real-server scenario pins complete extension-contract responses", () => {
-  const scenario = readRepoFile("tools", "commands", "editors", "zed", "run-real-server.rs");
-  const contract = readRepoFile("tools", "support", "editors", "lsp_smoke.rs");
+  const scenario = readRepoFile(".x", "commands", "editors", "zed", "run-real-server.rs");
+  const contract = readRepoFile(".x", "support", "editors", "lsp_smoke.rs");
 
   for (const method of [
     "textDocument/completion",

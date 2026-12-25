@@ -1,5 +1,5 @@
 ---
-source: crates/vize_canon/src/batch/error.rs
+source: typechecker/typechecker/src/batch/error.rs
 expression: msg.as_str()
 ---
 error: native TypeScript runtime not found

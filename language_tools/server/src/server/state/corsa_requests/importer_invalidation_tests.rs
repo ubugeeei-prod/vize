@@ -34,7 +34,11 @@ fn fixture_with_declaration(declaration_name: &str) -> Fixture {
         r#"export default { vue: {"languageServer":{"lint":false,"typecheck":false}} };"#,
     );
     for package in ["vendor", "left", "right", "idle"] {
-        file(root.path(), &vize_l0::cstr!("{package}/package.json"), "{}");
+        file(
+            root.path(),
+            &vize_shared_lib::cstr!("{package}/package.json"),
+            "{}",
+        );
     }
     let declaration = file(root.path(), declaration_name, "export interface Kind {}\n");
     let (service, _socket) = LspService::new(MaestroServer::new);
@@ -47,7 +51,7 @@ fn fixture_with_declaration(declaration_name: &str) -> Fixture {
             "lint":false,"typecheck":false,"ecosystem":false
         })));
     let mut importers = Vec::new();
-    let direct_source = vize_l0::cstr!(
+    let direct_source = vize_shared_lib::cstr!(
         "<script setup lang=\"ts\">import type {{ Kind }} from './{declaration_name}'; let item: Kind</script><template />"
     )
     .to_string();

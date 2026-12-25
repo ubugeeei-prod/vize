@@ -1,6 +1,6 @@
-use vize_l0::{Allocator, Span, id::NodeId};
-use vize_l2::artifact::L2TemplateError;
-use vize_l2::file::L2IrBuilder;
+use vize_ir_l2::artifact::L2TemplateError;
+use vize_ir_l2::file::L2IrBuilder;
+use vize_shared_lib::{Allocator, Span, id::NodeId};
 
 #[test]
 fn file_owner_seals_the_actual_checked_canonical_tree() {

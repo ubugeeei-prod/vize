@@ -12,7 +12,7 @@ use oxc_span::{GetSpan, SourceType};
 use vize_atelier_core::{
     CodegenMode, CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher,
 };
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode,
     TemplateCompileOptions, compile_sfc_for_adapter, parse_sfc,
 };
@@ -21,7 +21,7 @@ const REDUCED: &str = include_str!("fixtures/inline-constant-style-14742.input.t
 
 struct Styles<'s> {
     source: &'s str,
-    values: Vec<vize_l0::String>,
+    values: Vec<vize_shared_lib::String>,
 }
 
 impl<'a> Visit<'a> for Styles<'_> {
@@ -35,8 +35,8 @@ impl<'a> Visit<'a> for Styles<'_> {
 }
 
 // Compare every complete emitted style expression, with no substring oracle.
-fn styles(code: &str) -> Vec<vize_l0::String> {
-    let allocator = vize_l0::Allocator::default();
+fn styles(code: &str) -> Vec<vize_shared_lib::String> {
+    let allocator = vize_shared_lib::Allocator::default();
     let parsed = Parser::new(&allocator, code, SourceType::default().with_module(true))
         .with_options(ParseOptions {
             allow_return_outside_function: true,
@@ -52,7 +52,7 @@ fn styles(code: &str) -> Vec<vize_l0::String> {
     visitor.values
 }
 
-fn compile(source: &str, inline: bool, hoist: bool) -> vize_l0::String {
+fn compile(source: &str, inline: bool, hoist: bool) -> vize_shared_lib::String {
     let descriptor = parse_sfc(source, SfcParseOptions::default()).expect("parse style witness");
     let result = compile_sfc_for_adapter(
         &descriptor,
@@ -61,7 +61,7 @@ fn compile(source: &str, inline: bool, hoist: bool) -> vize_l0::String {
             // The adapter output enum below independently selects setup inlining.
             script: ScriptCompileOptions::default(),
             template: TemplateCompileOptions {
-                compiler_options: Some(vize_atelier_dom::DomCompilerOptions {
+                compiler_options: Some(vize_compiler_vdom::DomCompilerOptions {
                     mode: CodegenMode::Module,
                     prefix_identifiers: true,
                     hoist_static: hoist,
@@ -128,7 +128,7 @@ fn original_reduced_automa_witness_normalizes_both_styles_in_each_adapter() {
             #[cfg(feature = "legacy-dom-differential")]
             assert_eq!(
                 code,
-                vize_atelier_dom::differential::with_legacy_lane(|| compile(
+                vize_compiler_vdom::differential::with_legacy_lane(|| compile(
                     REDUCED, inline, hoist
                 )),
                 "compare complete production modules against the explicitly forced retained lane",
@@ -178,7 +178,7 @@ fn constant_style_merges_normalize_in_both_orders_and_nested_elements() {
                 #[cfg(feature = "legacy-dom-differential")]
                 assert_eq!(
                     code,
-                    vize_atelier_dom::differential::with_legacy_lane(|| compile(
+                    vize_compiler_vdom::differential::with_legacy_lane(|| compile(
                         &source, inline, hoist
                     ))
                 );

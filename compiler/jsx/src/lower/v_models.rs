@@ -44,8 +44,8 @@
 
 use oxc_ast::ast::{ArrayExpression, Expression, JSXAttribute, JSXAttributeName};
 use oxc_span::{GetSpan, Span};
-use vize_l0::Vec;
-use vize_relief::PropNode;
+use vize_ast::PropNode;
+use vize_shared_lib::Vec;
 
 use super::Lowerer;
 use super::v_model::{ModelArrayLowering, is_assignable_target};

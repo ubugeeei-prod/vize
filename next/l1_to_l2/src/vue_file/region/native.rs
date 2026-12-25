@@ -2,12 +2,12 @@
 
 use super::Visibility;
 use crate::native::{ConstructionBody, ConstructionFactory};
-use vize_l0::{Span, id::NodeId};
-use vize_l2::artifact::{ComponentFactory, L2TemplateError};
-use vize_l2::expr::JsExpr;
-use vize_l2::file::{TemplateBody, TemplateChildRegion, TemplateWalkRegion};
-use vize_l2::op::{Attribute, Namespace};
-use vize_l2::provenance::ProvenanceRecord;
+use vize_ir_l2::artifact::{ComponentFactory, L2TemplateError};
+use vize_ir_l2::expr::JsExpr;
+use vize_ir_l2::file::{TemplateBody, TemplateChildRegion, TemplateWalkRegion};
+use vize_ir_l2::op::{Attribute, Namespace};
+use vize_ir_l2::provenance::ProvenanceRecord;
+use vize_shared_lib::{Span, id::NodeId};
 
 pub(super) struct VueNative<'r, 'g, 'f, 'a> {
     region: &'r mut TemplateWalkRegion<'g, 'f, 'a, Visibility>,
@@ -47,7 +47,7 @@ impl<'a> ConstructionFactory<'a> for VueNative<'_, '_, '_, 'a> {
         &mut self,
         tag: &'a str,
         namespace: Namespace,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {
@@ -57,7 +57,7 @@ impl<'a> ConstructionFactory<'a> for VueNative<'_, '_, '_, 'a> {
     fn component<B: ConstructionBody<'a>>(
         &mut self,
         name: &'a str,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {
@@ -68,7 +68,7 @@ impl<'a> ConstructionFactory<'a> for VueNative<'_, '_, '_, 'a> {
     fn event_reference(
         &mut self,
         name: Span,
-        modifiers: vize_l0::Vec<'a, &'a str>,
+        modifiers: vize_shared_lib::Vec<'a, &'a str>,
         handler: Option<&'a JsExpr<'a>>,
         span: Span,
     ) -> Result<NodeId, L2TemplateError> {
@@ -112,7 +112,7 @@ impl<'a> ConstructionFactory<'a> for NativeChild<'_, '_, '_, 'a> {
         &mut self,
         tag: &'a str,
         namespace: Namespace,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {
@@ -122,7 +122,7 @@ impl<'a> ConstructionFactory<'a> for NativeChild<'_, '_, '_, 'a> {
     fn component<B: ConstructionBody<'a>>(
         &mut self,
         name: &'a str,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {
@@ -133,7 +133,7 @@ impl<'a> ConstructionFactory<'a> for NativeChild<'_, '_, '_, 'a> {
     fn event_reference(
         &mut self,
         name: Span,
-        modifiers: vize_l0::Vec<'a, &'a str>,
+        modifiers: vize_shared_lib::Vec<'a, &'a str>,
         handler: Option<&'a JsExpr<'a>>,
         span: Span,
     ) -> Result<NodeId, L2TemplateError> {

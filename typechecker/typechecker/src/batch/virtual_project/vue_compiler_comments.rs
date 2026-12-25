@@ -1,9 +1,9 @@
 //! Per-file Vue compiler options belong only to top-level SFC comments.
 
 use crate::virtual_ts::{ResolveStyleClassNames, VirtualTsCheckOptions};
+use vize_ast::TemplateChildNode;
 use vize_atelier_core::{ParseMode, ParserOptions, parser::parse_with_options};
 use vize_carton::Allocator;
-use vize_relief::TemplateChildNode;
 
 /// Comment options, each read only when its `@name` occurs in the source.
 const COMMENT_OPTIONS: [&str; 19] = [
@@ -66,7 +66,7 @@ pub(super) fn apply(source: &str, mut options: VirtualTsCheckOptions) -> Virtual
         if let TemplateChildNode::Element(block) = child
             && matches!(block.tag, "script" | "template")
             && block.props.iter().any(|prop| {
-                matches!(prop, vize_relief::PropNode::Attribute(attribute) if attribute.name == "vapor")
+                matches!(prop, vize_ast::PropNode::Attribute(attribute) if attribute.name == "vapor")
             })
         {
             options.vapor = true;

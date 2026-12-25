@@ -7,7 +7,7 @@
 //! `Display` path, whose length is not known up front.
 //!
 //! ```
-//! use vize_l0::{String, emit_ts, ts};
+//! use vize_shared_lib::{String, emit_ts, ts};
 //! let mut ts = String::default();
 //! let name = "Slots";
 //! emit_ts!(&mut ts, "type ${name} = {{}};\n");

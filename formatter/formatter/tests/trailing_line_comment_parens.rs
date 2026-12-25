@@ -1,5 +1,5 @@
 //! #7929: unary comment grouping supplies one pair of parentheses.
-use vize_glyph::{EndOfLine, FormatOptions, format_script, format_sfc};
+use vize_formatter::{EndOfLine, FormatOptions, format_script, format_sfc};
 
 const A: &str = include_str!(
     "../../../tests/_fixtures/differential/formatter/script-trailing-line-comment-parens/a.ts.txt"

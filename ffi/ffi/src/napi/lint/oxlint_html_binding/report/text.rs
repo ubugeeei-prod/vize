@@ -5,8 +5,8 @@ use super::super::dto::OxlintHtmlOptions;
 use super::diagnostic::Borrowed;
 use oxlint_html_renderer186::source_impls::SpanScanner;
 use std::fmt::Write;
-use vize_l0::cstr;
-use vize_patina::Severity;
+use vize_linter::Severity;
+use vize_shared_lib::cstr;
 
 pub(super) fn file(
     file: &FileResult,

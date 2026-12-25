@@ -7,7 +7,7 @@ use crate::native::template::{
     NativeTemplateLintRefusal as Refusal, NativeTemplateOptionValue, NativeTemplateOwnerProfile,
     NativeTemplateRule,
 };
-use vize_l1::markup::ComponentTagAnalysis;
+use vize_ir_l1::markup::ComponentTagAnalysis;
 
 impl NativeTemplateRule for PlaceholderLabelOption {
     fn owner_profile(&self) -> NativeTemplateOwnerProfile {

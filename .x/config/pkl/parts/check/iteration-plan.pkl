@@ -18,11 +18,11 @@ steps = new Listing {
       `sparse-checkout-cone-mode` = false
       `sparse-checkout` = """
       /package.json
-      /tools/support/compat/github/plan-check-inputs.ts
-      /tools/support/compat/github/comparison-base.ts
-      /tools/support/compat/github/full-qualification-channel.ts
-      /tools/support/github/opinionated-source-inputs.ts
-      /tools/support/repository-layout.ts
+      /.x/support/compat/github/plan-check-inputs.ts
+      /.x/support/compat/github/comparison-base.ts
+      /.x/support/compat/github/full-qualification-channel.ts
+      /.x/support/github/opinionated-source-inputs.ts
+      /.x/support/repository-layout.ts
 
       """
     }
@@ -48,6 +48,6 @@ steps = new Listing {
       PR_HEAD_SHA = "${{ github.event.pull_request.head.sha }}"
       RELEASE_QUALIFICATION = "${{ inputs.release-qualification == true }}"
     }
-    run = "node tools/support/compat/github/plan-check-inputs.ts"
+    run = "node .x/support/compat/github/plan-check-inputs.ts"
   }
 }

@@ -1,6 +1,6 @@
 use super::*;
 use core::ptr;
-use vize_l0::SourceRoot;
+use vize_shared_lib::SourceRoot;
 
 fn assert_same_style(language: StyleLanguage, block: SourceBlock<'_>) {
     let observed = StyleObservation::read(language, block);
@@ -65,7 +65,7 @@ fn shared_classes_and_structure_keep_each_dialects_source_and_recovery() {
         (Sass, "@if $enabled\n  .possible\n    color: red\n"),
         (Css, ""),
     ] {
-        let doc = vize_l0::cstr!("前\n<style>{text}</style>後");
+        let doc = vize_shared_lib::cstr!("前\n<style>{text}</style>後");
         let start = "前\n<style>".len();
         let slice = &doc[start..start + text.len()];
         let block = SourceRoot::new(&doc)

@@ -1,5 +1,4 @@
-use vize_l0::{Allocator, Box, Span, Vec, id::NodeId};
-use vize_l2::{
+use vize_ir_l2::{
     artifact::{L2Template, L2TemplateParts},
     expr::{ExprRef, OpaqueExpr, OpaqueReason},
     op::{
@@ -10,6 +9,7 @@ use vize_l2::{
     },
     scope::{ScopeAnalysis, ScopeTag},
 };
+use vize_shared_lib::{Allocator, Box, Span, Vec, id::NodeId};
 
 pub const SPAN: Span = Span::new(0, 1);
 

@@ -5,12 +5,12 @@ use crate::native::{
 };
 use crate::vue_file::{VueL2IrIssue, VueL2IrProducer};
 use alloc::{boxed::Box, vec::Vec};
-use vize_l0::{Allocator, SourceBlock, diag::Diagnostic};
-use vize_l1::{
+use vize_ir_l1::{
     container::vue::TemplateView,
     embed::{Lang, syntax::EmbedSyntax},
     markup::ComponentSourceError,
 };
+use vize_shared_lib::{Allocator, SourceBlock, diag::Diagnostic};
 
 #[derive(Debug)]
 pub enum NativeTemplateOutcome<'a> {
@@ -30,14 +30,14 @@ pub enum NativeTemplateOutcome<'a> {
 /// Actual selected template and the whole original parse/construction outcome.
 ///
 /// ```compile_fail
-/// use vize_l1_to_l2::native_file::NativeTemplateObservation;
+/// use vize_ir_l1_to_l2::native_file::NativeTemplateObservation;
 /// fn discard(owner: &mut NativeTemplateObservation<'_>) {
 ///     let _ = owner.pending.take();
 /// }
 /// ```
 ///
 /// ```compile_fail
-/// use vize_l1_to_l2::native_file::NativeTemplateObservation;
+/// use vize_ir_l1_to_l2::native_file::NativeTemplateObservation;
 /// fn rewrite(owner: &NativeTemplateObservation<'_>) {
 ///     if let Some(original) = owner.produced() {
 ///         original.embeds.clear();

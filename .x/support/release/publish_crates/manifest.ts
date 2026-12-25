@@ -18,7 +18,7 @@ export function crateManifestPath(crateName: string): string {
     ? UPSTREAM_FORK_DIRECTORIES[crateName]
     : "";
   if (upstreamDirectory !== "") {
-    return joinPath(joinPath("upstream/forks", upstreamDirectory), "Cargo.toml");
+    return joinPath(joinPath(".x/upstream/forks", upstreamDirectory), "Cargo.toml");
   }
   const directory = rustPackageDirectory(".", crateName);
   if (directory === undefined) throw new Error(`no Rust package is named ${crateName}`);

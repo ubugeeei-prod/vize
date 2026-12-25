@@ -16,7 +16,7 @@ export const repositoryRoot = path.resolve(
   "..",
   "..",
 );
-export const vscodeExtensionPath = path.join(repositoryRoot, "editors", "vscode");
+export const vscodeExtensionPath = path.join(repositoryRoot, "language_tools", "editors", "vscode");
 export const realVueFixturePath = path.join(
   vscodeExtensionPath,
   "test-fixtures",

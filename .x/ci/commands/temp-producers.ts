@@ -2,8 +2,8 @@
 // resolves storage under the system temp directory must be listed, with its
 // purpose and cleanup owner, in `temp-producers.tsv`.
 //
-//   node tools/ci/commands/temp-producers.ts --check    fail on unlisted or changed sites
-//   node tools/ci/commands/temp-producers.ts --list     print the sites found per file
+//   node .x/ci/commands/temp-producers.ts --check    fail on unlisted or changed sites
+//   node .x/ci/commands/temp-producers.ts --list     print the sites found per file
 //
 // A site is a non-comment line of product code that names a temp-dir API:
 // `std::env::temp_dir`, the `tempfile` crate, `os.tmpdir()` or `mkdtemp`.
@@ -19,7 +19,7 @@ import { isEntrypoint } from "../../support/command-runtime.ts";
 import { gitTrackedFiles } from "../../support/git-tracked-files.ts";
 import { inProductRoots } from "../../support/repository-layout.ts";
 
-export const inventoryPath = "tools/ci/commands/temp-producers.tsv";
+export const inventoryPath = ".x/ci/commands/temp-producers.tsv";
 
 export const inventoryColumns = [
   "path",

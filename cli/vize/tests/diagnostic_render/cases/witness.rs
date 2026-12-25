@@ -4,8 +4,8 @@
 //! footer per link, in proof order, ahead of help.
 
 use super::{Case, help, primary, secondary, span, tr};
-use vize_l0::analysis::ids;
-use vize_l0::diag::{Diagnostic, Stage, WitnessChain, WitnessKey, WitnessLink};
+use vize_shared_lib::analysis::ids;
+use vize_shared_lib::diag::{Diagnostic, Stage, WitnessChain, WitnessKey, WitnessLink};
 
 const UNUSED_SOURCE: &str = r#"<script setup lang="ts">
 const total = ref(0)

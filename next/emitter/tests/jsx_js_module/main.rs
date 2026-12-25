@@ -1,10 +1,10 @@
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot};
-use vize_l2::lang::js::{JsxL2Ir, JsxL2IrProducer};
-use vize_l3::jsx::{JsxAnalysis, build_jsx_decisions};
-use vize_l4::jsx::{JsxEmitErrorKind as Error, emit_js_module};
-use vize_l4::write::{NoLinks, Recorded};
+use vize_compiler_emitter::jsx::{JsxEmitErrorKind as Error, emit_js_module};
+use vize_compiler_emitter::write::{NoLinks, Recorded};
+use vize_ir_l2::lang::js::{JsxL2Ir, JsxL2IrProducer};
+use vize_ir_l3::jsx::{JsxAnalysis, build_jsx_decisions};
+use vize_shared_lib::{Allocator, SourceRoot};
 
 mod window;
 
@@ -80,7 +80,7 @@ fn genuine_js_modules_keep_original_comments_scalar_roles_and_complete_maps()
         assert_eq!(plain.helpers, recorded.helpers);
         let expected_helpers = if analysis
             .decisions()
-            .any(|decision| matches!(decision.kind(), vize_l3::jsx::JsxDecisionKind::Text(_)))
+            .any(|decision| matches!(decision.kind(), vize_ir_l3::jsx::JsxDecisionKind::Text(_)))
         {
             2
         } else {

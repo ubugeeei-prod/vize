@@ -2,7 +2,7 @@
 use super::config_reload::{ProjectConfigChanges, reload_error, worker_unavailable_error};
 use super::watched::ConfigEventScope;
 use super::{Arc, Path, PathBuf, ProjectContextKey, ServerState, Url, registry};
-use vize_canon::ConfigurationObservations;
+use vize_typechecker::ConfigurationObservations;
 
 impl ServerState {
     pub(super) async fn refresh_configuration_topology_async(

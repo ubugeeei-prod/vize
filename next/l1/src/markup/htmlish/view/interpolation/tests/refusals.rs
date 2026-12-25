@@ -25,7 +25,7 @@ fn sibling_independent_equal_source_and_copied_source_cannot_join_the_origin() {
         owner.observe_interpolation_expression(other.children().next().unwrap()),
         Err(error) if error.kind() == InterpolationError::ForeignComponent
     ));
-    let copied = vize_l0::String::from(source);
+    let copied = vize_shared_lib::String::from(source);
     let foreign = selected(&arena, copied.as_str()).unwrap();
     assert!(
         operand

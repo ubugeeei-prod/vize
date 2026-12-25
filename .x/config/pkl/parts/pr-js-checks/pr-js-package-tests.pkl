@@ -4,7 +4,7 @@ name = "PR JS package tests (${{ matrix.group }})"
 strategy {
   `fail-fast` = false
   // Groups partition `testedPackages`; see
-  // tools/config/vite-plus/tested-package-groups.ts.
+  // .x/config/vite-plus/tested-package-groups.ts.
   matrix = "${{ fromJSON(inputs.js-plan).matrix }}"
 }
 `runs-on` = ci.linuxValidation
@@ -67,13 +67,13 @@ steps = new Listing {
     name = "Install JS dependencies"
     `if` = "${{ (inputs.run-js && matrix.group != 'none') }}"
     env { VIZE_JS_PACKAGE_GROUP = "${{ matrix.group }}" }
-    run = #"node tools/support/compat/github/install-js-checks.ts "$VIZE_JS_PACKAGE_GROUP""#
+    run = #"node .x/support/compat/github/install-js-checks.ts "$VIZE_JS_PACKAGE_GROUP""#
   }
   new Dynamic {
     name = "Install source library test browser"
     `if` = "${{ inputs.run-js && matrix.group == 'ui' }}"
     uses = "./.github/actions/install-playwright-browsers"
-    with { workspace = "./npm/lib/button" }
+    with { workspace = "./ui/lib/button" }
   }
   new Dynamic {
     name = "Test JS package group"
@@ -99,13 +99,13 @@ steps = new Listing {
   }
   new Dynamic {
     name = "Test the oldest and newest pinned Bun hosts"
-    `if` = "${{ !cancelled() && inputs.run-js && matrix.group == 'builders' && hashFiles('npm/native/*.node') != '' }}"
+    `if` = "${{ !cancelled() && inputs.run-js && matrix.group == 'builders' && hashFiles('ffi/node/*.node') != '' }}"
     uses = "./.github/actions/test-bun-host"
   }
   new Dynamic {
     name = "Test Vite+ rule catalog custody on Bun"
     `if` = "${{ inputs.run-js && matrix.group == 'builders' }}"
-    run = "bun test npm/builder/vite/src/vite-plus/runtime.test.ts"
+    run = "bun test builders/vite/src/vite-plus/runtime.test.ts"
   }
   for (label, command in Map(
     "Install the pinned Vue Router fixture", "npm ci --ignore-scripts --no-audit --no-fund",
@@ -121,7 +121,7 @@ steps = new Listing {
   new Dynamic {
     name = "Test content mapper capability launch on Bun"
     `if` = "${{ inputs.run-js && matrix.group == 'builders' }}"
-    run = "bun test npm/cli/tests/content-mapper-bun.test.ts"
+    run = "bun test cli/npm/vize/tests/content-mapper-bun.test.ts"
   }
   new Dynamic {
     name = "Test the plugin plan and lint host on Bun"
@@ -152,7 +152,7 @@ steps = new Listing {
     uses = ci.uploadArtifact
     with {
       name = "public-native-formatter-${{ github.sha }}-${{ github.run_attempt }}-${{ github.job }}-${{ matrix.group }}"
-      path = "npm/native/.artifacts/native/formatter-history/**"
+      path = "ffi/node/.artifacts/native/formatter-history/**"
       `if-no-files-found` = "warn"
       `retention-days` = 14
     }

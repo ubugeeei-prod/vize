@@ -248,11 +248,11 @@ let success = false;
 let tracing = false;
 try {
   for (const relative of [
-    "npm/builder/parcel/src",
-    "npm/builder/parcel/package.json",
-    "npm/builder/parcel/vite.config.ts",
-    "npm/builder/parcel/README.md",
-    "tools/support/compat/parcel",
+    "builders/parcel/src",
+    "builders/parcel/package.json",
+    "builders/parcel/vite.config.ts",
+    "builders/parcel/README.md",
+    ".x/support/compat/parcel",
     ".github/workflows/parcel-transformer.yml",
   ]) {
     const destination = path.join(proof, "source", relative);
@@ -261,18 +261,18 @@ try {
   }
   for (const name of ["NAPI_RS_NATIVE_LIBRARY_PATH", "NAPI_RS_FORCE_WASI"])
     assert.ok(!process.env[name], `${name} would bypass the packaged image`);
-  const nativeDirectory = preflightProvider ?? path.join(repository, "npm/native");
+  const nativeDirectory = preflightProvider ?? path.join(repository, "ffi/node");
   const nativeManifest = JSON.parse(
     await fs.readFile(path.join(nativeDirectory, "package.json"), "utf8"),
   );
   const native = await stagePackage(nativeDirectory, path.join(proof, "native-package"));
   const plugin = await stagePackage(
-    path.join(repository, "npm/builder/parcel"),
+    path.join(repository, "builders/parcel"),
     path.join(proof, "plugin-package"),
     nativeManifest.version,
   );
   const consumer = path.join(proof, "consumer 😺 space");
-  await fs.cp(path.join(repository, "tools/support/compat/parcel/fixtures/host"), consumer, {
+  await fs.cp(path.join(repository, ".x/support/compat/parcel/fixtures/host"), consumer, {
     recursive: true,
   });
   run("npm", ["ci", "--ignore-scripts", "--no-audit", "--no-fund"], consumer);
@@ -312,7 +312,7 @@ const badVapor: VizeParcelOptions = { compiler: { vapor: true, runtimeModuleName
 void [transformer, styles, standard, vapor, badMap, badVapor];
 `,
     );
-    const packageRequire = createRequire(path.join(repository, "npm/builder/parcel/package.json"));
+    const packageRequire = createRequire(path.join(repository, "builders/parcel/package.json"));
     run(
       process.execPath,
       [

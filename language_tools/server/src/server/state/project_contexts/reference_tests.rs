@@ -1,7 +1,7 @@
 //! Same-directory TypeScript references retain independent editor dialects.
 use super::*;
 use tower_lsp::lsp_types::{FileChangeType, FileEvent, TextDocumentContentChangeEvent};
-use vize_l0::{config::VueVersion, cstr};
+use vize_shared_lib::{config::VueVersion, cstr};
 
 struct ReferenceFixture {
     _directory: tempfile::TempDir,
@@ -150,11 +150,11 @@ fn source_outside_a_single_tsconfig_uses_an_inferred_project() {
         .read()
         .clone()
         .unwrap();
-    let defaults = vize_canon::CompilerConfigurationSnapshot::capture_inferred_attempt(&root)
+    let defaults = vize_typechecker::CompilerConfigurationSnapshot::capture_inferred_attempt(&root)
         .outcome
         .unwrap();
     let configured =
-        vize_canon::CompilerConfigurationSnapshot::capture(&root, Some(&tsconfig)).unwrap();
+        vize_typechecker::CompilerConfigurationSnapshot::capture(&root, Some(&tsconfig)).unwrap();
     assert!(actual.same_authority(&defaults));
     assert!(!actual.same_authority(&configured));
 

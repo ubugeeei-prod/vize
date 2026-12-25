@@ -9,8 +9,8 @@
 use crate::linter::{LintResult, Linter};
 use crate::rule::{Rule, RuleRegistry};
 use crate::rules::a11y::ImgAlt;
-use vize_atelier_jsx::JsxLang;
-use vize_l0::CompactString;
+use vize_compiler_jsx::JsxLang;
+use vize_shared_lib::CompactString;
 
 fn linter_with(rule: Box<dyn Rule>) -> Linter {
     let mut registry = RuleRegistry::new();

@@ -4,18 +4,21 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import {
   CRITERION_SUITES,
   resolveSuiteSelection,
-} from "../../tools/benchmarks/scripts/criterion-ab.ts";
+} from "../../.x/benchmarks/scripts/criterion-ab.ts";
 import {
   changedPathsBetween,
   parseNameStatusZ,
   selectCriterionSuites,
-} from "../../tools/benchmarks/scripts/criterion-impact.ts";
+} from "../../.x/benchmarks/scripts/criterion-impact.ts";
+import { rustPackageDirectory } from "../../.x/support/repository-layout.ts";
 
 const repoDir = "/repo";
+const checkout = fileURLToPath(new URL("../../", import.meta.url));
 const suiteNames = CRITERION_SUITES.map((suite) => suite.package);
 
 function git(cwd: string, args: string[]): string {
@@ -37,8 +40,8 @@ function metadata(dependencies: Record<string, string[]> = {}) {
     name,
     manifest_path:
       name === "vize_benchmarks"
-        ? `${repoDir}/tools/benchmarks/crates/vize/Cargo.toml`
-        : `${repoDir}/crates/${name}/Cargo.toml`,
+        ? `${repoDir}/.x/benchmarks/crates/vize/Cargo.toml`
+        : `${repoDir}/${rustPackageDirectory(checkout, name)}/Cargo.toml`,
   }));
   const effectiveDependencies: Record<string, string[]> = {
     vize_benchmarks: ["vize"],
@@ -59,39 +62,39 @@ function metadata(dependencies: Record<string, string[]> = {}) {
 test("Criterion impact parser preserves both sides of renamed Rust paths", () => {
   assert.deepEqual(
     parseNameStatusZ(
-      "M\0crates/vize/src/main.rs\0R100\0crates/old/src/lib.rs\0crates/new/src/lib.rs\0",
+      "M\0cli/vize/src/main.rs\0R100\0compiler/old/src/lib.rs\0compiler/new/src/lib.rs\0",
     ),
-    ["crates/vize/src/main.rs", "crates/old/src/lib.rs", "crates/new/src/lib.rs"],
+    ["cli/vize/src/main.rs", "compiler/old/src/lib.rs", "compiler/new/src/lib.rs"],
   );
 });
 
 test("Criterion impact diff excludes base-only changes after the feature fork", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-criterion-impact-"));
-  fs.mkdirSync(path.join(root, "crates", "vize"), { recursive: true });
+  fs.mkdirSync(path.join(root, "cli", "vize"), { recursive: true });
   git(root, ["init", "-q", "--initial-branch=main"]);
   fs.writeFileSync(path.join(root, "README.md"), "base\n");
   commit(root, "base");
 
   git(root, ["switch", "-qc", "feature"]);
-  fs.writeFileSync(path.join(root, "crates", "vize", "feature.rs"), "feature\n");
+  fs.writeFileSync(path.join(root, "cli", "vize", "feature.rs"), "feature\n");
   const headSha = commit(root, "feature");
 
   git(root, ["switch", "-q", "main"]);
   fs.writeFileSync(path.join(root, "Cargo.lock"), "base advanced\n");
   const baseSha = commit(root, "advance base");
 
-  assert.deepEqual(changedPathsBetween(root, baseSha, headSha), ["crates/vize/feature.rs"]);
+  assert.deepEqual(changedPathsBetween(root, baseSha, headSha), ["cli/vize/feature.rs"]);
 });
 
 test("direct Criterion package changes select only their suite", () => {
   const result = selectCriterionSuites({
-    changedPaths: ["crates/vize_glyph/src/lib.rs"],
+    changedPaths: ["formatter/formatter/src/lib.rs"],
     metadata: metadata(),
     repoDir,
   });
 
   assert.equal(result.mode, "scoped");
-  assert.deepEqual(result.selected, ["vize_glyph"]);
+  assert.deepEqual(result.selected, ["vize_formatter"]);
 });
 
 test("Doctor reporter benchmarks are enrolled in scoped Criterion A/B runs", () => {
@@ -103,7 +106,7 @@ test("Doctor reporter benchmarks are enrolled in scoped Criterion A/B runs", () 
   });
 
   const result = selectCriterionSuites({
-    changedPaths: ["crates/vize_doctor/src/reporter/json.rs"],
+    changedPaths: ["inspector/doctor/src/reporter/json.rs"],
     metadata: metadata(),
     repoDir,
   });
@@ -114,29 +117,29 @@ test("Doctor reporter benchmarks are enrolled in scoped Criterion A/B runs", () 
 
 test("Vapor source changes select the paired Davinci compile benchmark", () => {
   const suite = CRITERION_SUITES.find(
-    ({ package: packageName }) => packageName === "vize_atelier_vapor",
+    ({ package: packageName }) => packageName === "vize_compiler_vapor",
   );
   assert.deepEqual(suite, {
-    package: "vize_atelier_vapor",
+    package: "vize_compiler_vapor",
     benches: ["davinci"],
     filter: "vapor_native_pair",
     label: "Davinci Vapor native/retained pairs",
   });
   const result = selectCriterionSuites({
-    changedPaths: ["crates/vize_atelier_vapor/src/l3.rs"],
+    changedPaths: ["compiler/vapor/src/l3.rs"],
     metadata: metadata(),
     repoDir,
   });
-  assert.deepEqual(result.selected, ["vize_atelier_vapor"]);
+  assert.deepEqual(result.selected, ["vize_compiler_vapor"]);
 });
 
 test("Vapor comparison fixture changes select the paired suite", () => {
   const result = selectCriterionSuites({
-    changedPaths: ["tools/benchmarks/scripts/vapor-compiler-fixtures.json"],
+    changedPaths: [".x/benchmarks/scripts/vapor-compiler-fixtures.json"],
     metadata: metadata(),
     repoDir,
   });
-  assert.deepEqual(result.selected, ["vize_atelier_vapor"]);
+  assert.deepEqual(result.selected, ["vize_compiler_vapor"]);
 });
 
 test("Doctor TUI benchmarks carry explicit reference-runner latency budgets", () => {
@@ -155,14 +158,14 @@ test("Doctor TUI benchmarks carry explicit reference-runner latency budgets", ()
   });
 
   const direct = selectCriterionSuites({
-    changedPaths: ["tools/benchmarks/crates/vize/doctor_tui.rs"],
+    changedPaths: [".x/benchmarks/crates/vize/doctor_tui.rs"],
     metadata: metadata(),
     repoDir,
   });
   assert.deepEqual(direct.selected, ["vize_benchmarks"]);
 
   const dependency = selectCriterionSuites({
-    changedPaths: ["crates/vize/src/commands/doctor/tui.rs"],
+    changedPaths: ["cli/vize/src/commands/doctor/tui.rs"],
     metadata: metadata(),
     repoDir,
   });
@@ -172,7 +175,7 @@ test("Doctor TUI benchmarks carry explicit reference-runner latency budgets", ()
 test("reverse dependency impact selects every suite that consumes a changed package", () => {
   const dependencies = Object.fromEntries(suiteNames.map((name) => [name, ["vize_atelier_core"]]));
   const result = selectCriterionSuites({
-    changedPaths: ["crates/vize_atelier_core/src/lib.rs"],
+    changedPaths: ["compiler/legacy/atelier_core/src/lib.rs"],
     metadata: metadata(dependencies),
     repoDir,
   });
@@ -183,13 +186,13 @@ test("reverse dependency impact selects every suite that consumes a changed pack
 
 function levelMetadata() {
   const result = metadata({
-    vize_atelier_sfc: ["vize_l4"],
-    vize_atelier_vapor: ["vize_l4"],
+    vize_compiler_sfc: ["vize_compiler_emitter"],
+    vize_compiler_vapor: ["vize_compiler_emitter"],
   });
   const level = {
-    id: "vize_l4@0.1.0",
-    name: "vize_l4",
-    manifest_path: `${repoDir}/davinci/vize_l4/Cargo.toml`,
+    id: "vize_compiler_emitter@0.1.0",
+    name: "vize_compiler_emitter",
+    manifest_path: `${repoDir}/next/emitter/Cargo.toml`,
   };
   result.packages.push(level);
   result.workspace_members.push(level.id);
@@ -199,19 +202,19 @@ function levelMetadata() {
 
 test("relocated level changes select every dependent compiler suite", () => {
   const result = selectCriterionSuites({
-    changedPaths: ["davinci/vize_l4/src/targets/dom/artifact/buf/preamble.rs"],
+    changedPaths: ["next/emitter/src/targets/dom/artifact/buf/preamble.rs"],
     metadata: levelMetadata(),
     repoDir,
   });
   assert.equal(result.mode, "scoped");
-  assert.deepEqual(result.selected, ["vize_atelier_sfc", "vize_atelier_vapor"]);
-  assert.match(result.reason, /vize_l4/);
+  assert.deepEqual(result.selected, ["vize_compiler_sfc", "vize_compiler_vapor"]);
+  assert.match(result.reason, /vize_compiler_emitter/);
 });
 
 test("hosted infrastructure fallback retains full coverage for level benchmark subjects", () => {
   for (const subject of ["Cargo.toml", "build.rs", "src/lib.rs", "benches/storage.rs"]) {
     const result = selectCriterionSuites({
-      changedPaths: ["tools/benchmarks/scripts/criterion-impact.ts", `davinci/vize_l4/${subject}`],
+      changedPaths: [".x/benchmarks/scripts/criterion-impact.ts", `next/emitter/${subject}`],
       metadata: levelMetadata(),
       repoDir,
       hostedFallback: true,
@@ -223,7 +226,7 @@ test("hosted infrastructure fallback retains full coverage for level benchmark s
 
 test("unowned level paths fail safe to the full inventory", () => {
   const result = selectCriterionSuites({
-    changedPaths: ["davinci/new_level/src/lib.rs"],
+    changedPaths: ["next/new_level/src/lib.rs"],
     metadata: levelMetadata(),
     repoDir,
   });
@@ -248,9 +251,9 @@ test("non-Rust CLI fixture changes skip unrelated Criterion suites", () => {
 test("lockfiles and shared benchmark infrastructure select the full inventory", () => {
   for (const changedPath of [
     "Cargo.lock",
-    "tools/benchmarks/scripts/criterion-ab.ts",
-    "tools/benchmarks/scripts/criterion-baselines.ts",
-    "tools/benchmarks/scripts/criterion-summary.ts",
+    ".x/benchmarks/scripts/criterion-ab.ts",
+    ".x/benchmarks/scripts/criterion-baselines.ts",
+    ".x/benchmarks/scripts/criterion-summary.ts",
   ]) {
     const result = selectCriterionSuites({
       changedPaths: [changedPath],
@@ -267,8 +270,8 @@ test("hosted fallback smoke-runs Criterion infrastructure-only changes", () => {
     changedPaths: [
       ".github/workflows/check.yml",
       ".github/workflows/03-criterion.yml",
-      "tools/benchmarks/scripts/criterion-ab.ts",
-      "crates/vize_canon/tests/tier_l_incremental/main.rs",
+      ".x/benchmarks/scripts/criterion-ab.ts",
+      "typechecker/typechecker/tests/tier_l_incremental/main.rs",
       "tests/tooling/criterion-baselines.test.ts",
     ],
     metadata: metadata(),
@@ -277,10 +280,10 @@ test("hosted fallback smoke-runs Criterion infrastructure-only changes", () => {
   });
 
   assert.equal(result.mode, "hosted-smoke");
-  assert.deepEqual(result.selected, ["vize_glyph"]);
+  assert.deepEqual(result.selected, ["vize_formatter"]);
   assert.deepEqual(
     result.skipped,
-    suiteNames.filter((suite) => suite !== "vize_glyph"),
+    suiteNames.filter((suite) => suite !== "vize_formatter"),
   );
   assert.match(result.reason, /Criterion infrastructure changed without Rust benchmark subjects/);
 });
@@ -288,8 +291,8 @@ test("hosted fallback smoke-runs Criterion infrastructure-only changes", () => {
 test("hosted fallback ignores nested src folders of test fixtures", () => {
   const result = selectCriterionSuites({
     changedPaths: [
-      "tools/benchmarks/scripts/criterion-ab.ts",
-      "crates/vize/tests/fixtures/component_api_hover/src/types.ts",
+      ".x/benchmarks/scripts/criterion-ab.ts",
+      "cli/vize/tests/fixtures/component_api_hover/src/types.ts",
     ],
     metadata: metadata(),
     repoDir,
@@ -297,12 +300,12 @@ test("hosted fallback ignores nested src folders of test fixtures", () => {
   });
 
   assert.equal(result.mode, "hosted-smoke");
-  assert.deepEqual(result.selected, ["vize_glyph"]);
+  assert.deepEqual(result.selected, ["vize_formatter"]);
 });
 
 test("hosted fallback preserves full Criterion coverage for Rust benchmark subjects", () => {
   const result = selectCriterionSuites({
-    changedPaths: ["Cargo.lock", "tools/benchmarks/scripts/criterion-ab.ts"],
+    changedPaths: ["Cargo.lock", ".x/benchmarks/scripts/criterion-ab.ts"],
     metadata: metadata(),
     repoDir,
     hostedFallback: true,
@@ -314,7 +317,7 @@ test("hosted fallback preserves full Criterion coverage for Rust benchmark subje
 
 test("unowned foundational Rust paths fail safe to the full inventory", () => {
   const result = selectCriterionSuites({
-    changedPaths: ["crates/foundation/config.rs"],
+    changedPaths: ["compiler/foundation/config.rs"],
     metadata: metadata(),
     repoDir,
   });
@@ -326,13 +329,13 @@ test("unowned foundational Rust paths fail safe to the full inventory", () => {
 
 test("incomplete workspace metadata fails closed", () => {
   const incomplete = metadata();
-  incomplete.packages = incomplete.packages.filter((pkg) => pkg.name !== "vize_glyph");
+  incomplete.packages = incomplete.packages.filter((pkg) => pkg.name !== "vize_formatter");
   incomplete.workspace_members = incomplete.packages.map((pkg) => pkg.id);
 
   assert.throws(
     () =>
       selectCriterionSuites({
-        changedPaths: ["crates/vize/src/main.rs"],
+        changedPaths: ["cli/vize/src/main.rs"],
         metadata: incomplete,
         repoDir,
       }),
@@ -342,10 +345,10 @@ test("incomplete workspace metadata fails closed", () => {
 
 test("Criterion driver validates scoped suite manifests", () => {
   const selection = resolveSuiteSelection({
-    selected: ["vize_glyph", "vize_atelier_sfc"],
+    selected: ["vize_formatter", "vize_compiler_sfc"],
     reason: "fixture",
   });
-  assert.deepEqual(selection.selected, ["vize_atelier_sfc", "vize_glyph"]);
+  assert.deepEqual(selection.selected, ["vize_compiler_sfc", "vize_formatter"]);
   assert.throws(
     () => resolveSuiteSelection({ selected: ["unknown"], reason: "fixture" }),
     /unknown suites/,

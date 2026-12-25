@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 
-const stable = createRequire(new URL("../../npm/devtools/package.json", import.meta.url));
+const stable = createRequire(new URL("../../inspector/devtools/package.json", import.meta.url));
 const fromVue = createRequire(stable.resolve("vue/package.json"));
 const compiler = stable("@vue/compiler-sfc") as typeof import("@vue/compiler-sfc");
 const vue = stable("vue") as typeof import("vue");

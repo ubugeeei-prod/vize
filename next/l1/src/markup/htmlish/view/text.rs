@@ -2,7 +2,7 @@
 
 use super::{ChildView, SelectedTemplateComponent, TemplateGrammar};
 use crate::markup::SurfaceChild;
-use vize_l0::{SourceBlock, Span, StringBuilder};
+use vize_shared_lib::{SourceBlock, Span, StringBuilder};
 
 /// The sole policy this bounded source provider can establish.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -26,12 +26,12 @@ pub enum RootTextError {
 /// Omitted source events remain present here and in the original tree.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::RootText;
+/// use vize_ir_l1::markup::RootText;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<RootText<'static>>();
 /// ```
 /// ```compile_fail
-/// use vize_l1::markup::RootText;
+/// use vize_ir_l1::markup::RootText;
 /// fn forge() { let _ = RootText { content: Some("invented") }; }
 /// ```
 #[derive(Debug)]

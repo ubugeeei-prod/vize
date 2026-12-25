@@ -1,4 +1,4 @@
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// The pinned JSX transform drops normalized-empty text, including its helper.
 pub(super) fn has_text(value: &str) -> bool {

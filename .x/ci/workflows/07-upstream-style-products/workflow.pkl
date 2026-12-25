@@ -5,19 +5,19 @@ on {
   pull_request {
     paths = new Listing {
       ".github/workflows/07-upstream-style-products.yml"
-      "tools/ci/workflows/07-upstream-style-products/**"
-      "crates/vize/Cargo.toml"
-      "crates/vize/src/lib.rs"
-      "crates/vize/src/upstream_style.rs"
-      "crates/vize/src/upstream_style/**"
-      "crates/vize/examples/upstream_style_capture.rs"
-      "crates/vize/tests/fixtures/upstream_style/**"
-      "davinci/vize_l1/src/container/vue/descriptor.rs"
-      "davinci/vize_l1_to_l2/src/style.rs"
-      "davinci/vize_l1_to_l2/src/style/**"
+      ".x/ci/workflows/07-upstream-style-products/**"
+      "cli/vize/Cargo.toml"
+      "cli/vize/src/lib.rs"
+      "cli/vize/src/upstream_style.rs"
+      "cli/vize/src/upstream_style/**"
+      "cli/vize/examples/upstream_style_capture.rs"
+      "cli/vize/tests/fixtures/upstream_style/**"
+      "next/l1/src/container/vue/descriptor.rs"
+      "next/l1_to_l2/src/style.rs"
+      "next/l1_to_l2/src/style/**"
       "Cargo.lock"
-      "crates/vize_incremental/providers/graph/Cargo.lock"
-      "editors/zed/Cargo.lock"
+      "shared/incremental/providers/graph/Cargo.lock"
+      "language_tools/editors/zed/Cargo.lock"
       "tests/formal/creusot/Cargo.lock"
     }
   }
@@ -51,7 +51,7 @@ jobs {
           path = ".vize-workflow-tools"
           `persist-credentials` = false
           `sparse-checkout-cone-mode` = false
-          `sparse-checkout` = "/.github/actions/stage-workflow-scripts/\n/tools/ci/lib/scripts/\n/tools/ci/workflows/07-upstream-style-products/scripts/"
+          `sparse-checkout` = "/.github/actions/stage-workflow-scripts/\n/.x/ci/lib/scripts/\n/.x/ci/workflows/07-upstream-style-products/scripts/"
         }
       }
       new Dynamic {

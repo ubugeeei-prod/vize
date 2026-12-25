@@ -13,8 +13,8 @@
 
 use std::ops::Range;
 
-use vize_atelier_sfc::{SfcDescriptor, SfcScriptBlock};
-use vize_l0::String as CompactString;
+use vize_compiler_sfc::{SfcDescriptor, SfcScriptBlock};
+use vize_shared_lib::String as CompactString;
 
 use super::publish::TYPESCRIPT_NOCHECK_DIRECTIVE;
 use super::{

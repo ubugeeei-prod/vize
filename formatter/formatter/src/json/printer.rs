@@ -2,7 +2,7 @@
 
 use super::ast::{Comment, Node};
 use unicode_width::UnicodeWidthStr;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub(super) struct Printer<'a> {
     pub(super) indent: &'a str,
@@ -70,7 +70,7 @@ impl Printer<'_> {
                             out.push_str(": ");
                             let comma = usize::from(index + 1 < members.len());
                             let suffix_width = comma + p.trailing_width(&member.trailing);
-                            vize_l0::ensure_sufficient_stack(|| {
+                            vize_shared_lib::ensure_sufficient_stack(|| {
                                 p.write_value(out, &member.value, depth + 1, suffix_width);
                             });
                             if comma != 0 {
@@ -115,7 +115,7 @@ impl Printer<'_> {
                                 p.write_indent(out, depth + 1);
                             }
                             let suffix_width = comma + p.trailing_width(&element.trailing);
-                            vize_l0::ensure_sufficient_stack(|| {
+                            vize_shared_lib::ensure_sufficient_stack(|| {
                                 p.write_value(out, &element.value, depth + 1, suffix_width);
                             });
                             if comma != 0 {
@@ -164,7 +164,9 @@ impl Printer<'_> {
                     width += usize::from(index > 0) * 2
                         + member.key.as_str().width()
                         + 2
-                        + vize_l0::ensure_sufficient_stack(|| self.flat_width(&member.value))?;
+                        + vize_shared_lib::ensure_sufficient_stack(|| {
+                            self.flat_width(&member.value)
+                        })?;
                 }
                 Some(width)
             }
@@ -181,7 +183,9 @@ impl Printer<'_> {
                         return None;
                     }
                     width += usize::from(index > 0) * 2
-                        + vize_l0::ensure_sufficient_stack(|| self.flat_width(&element.value))?;
+                        + vize_shared_lib::ensure_sufficient_stack(|| {
+                            self.flat_width(&element.value)
+                        })?;
                 }
                 Some(width)
             }
@@ -202,7 +206,9 @@ impl Printer<'_> {
                     }
                     output.push_str(&member.key);
                     output.push_str(": ");
-                    vize_l0::ensure_sufficient_stack(|| self.write_flat(output, &member.value));
+                    vize_shared_lib::ensure_sufficient_stack(|| {
+                        self.write_flat(output, &member.value)
+                    });
                 }
                 if self.bracket_spacing && !members.is_empty() {
                     output.push(' ');
@@ -215,7 +221,9 @@ impl Printer<'_> {
                     if index > 0 {
                         output.push_str(", ");
                     }
-                    vize_l0::ensure_sufficient_stack(|| self.write_flat(output, &element.value));
+                    vize_shared_lib::ensure_sufficient_stack(|| {
+                        self.write_flat(output, &element.value)
+                    });
                 }
                 output.push(']');
             }

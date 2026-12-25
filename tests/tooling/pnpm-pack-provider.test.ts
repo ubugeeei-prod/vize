@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import {
   packWithPnpm,
   resolvePnpmPackProvider,
-} from "../../tools/support/compat/package-managers/pnpm-pack-provider.ts";
+} from "../../.x/support/compat/package-managers/pnpm-pack-provider.ts";
 
 function fixture() {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "vize-pnpm-provider-")));

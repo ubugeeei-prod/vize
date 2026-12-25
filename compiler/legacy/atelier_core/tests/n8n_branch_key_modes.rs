@@ -11,13 +11,13 @@ use serde_json::{Value, json};
 use vize_atelier_core::{
     CodegenMode, CodegenOptions, TransformOptions, generate, lane::transform, parse,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 const OFFICIAL: &str = include_str!(
-    "../../../tests/_fixtures/differential/compiler/n8n-if-key-regression/retained-controls.json"
+    "../../../../tests/_fixtures/differential/compiler/n8n-if-key-regression/retained-controls.json"
 );
 const PARSE_NOTICES: &str = include_str!(
-    "../../../tests/_fixtures/differential/compiler/n8n-if-key-regression/retained-parse-notices.json"
+    "../../../../tests/_fixtures/differential/compiler/n8n-if-key-regression/retained-parse-notices.json"
 );
 const CASE_NAMES: [&str; 12] = [
     "simple-global",
@@ -95,7 +95,7 @@ fn branch_key_shape_and_scope_match_pinned_official_modes() {
         }
     }
     assert_eq!(packets.len(), 24);
-    let target = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target");
+    let target = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../target");
     let directory = match std::env::var("NEXTEST_PROFILE") {
         Ok(profile) => target
             .join("nextest")

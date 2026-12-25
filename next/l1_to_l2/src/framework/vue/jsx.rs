@@ -33,15 +33,15 @@ pub use syntax::JsxSyntaxFacts;
 
 use oxc_ast::ast::{JSXElement, JSXFragment};
 use oxc_semantic::Scoping;
-use vize_l0::dialect::JsxSemantics;
-use vize_l0::id::NodeId;
-use vize_l0::side_table::SideTable;
-use vize_l0::{Allocator, Span};
-use vize_l2::artifact::{L2TemplateParts, LoweringFeatures, OpFamily};
-use vize_l2::component::{ComponentDef, Exec, RenderScope};
-use vize_l2::expr::ExprRef;
-use vize_l2::op::Region;
-use vize_l2::scope::{ScopeAnalysis, ScopeTag};
+use vize_ir_l2::artifact::{L2TemplateParts, LoweringFeatures, OpFamily};
+use vize_ir_l2::component::{ComponentDef, Exec, RenderScope};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::Region;
+use vize_ir_l2::scope::{ScopeAnalysis, ScopeTag};
+use vize_shared_lib::dialect::JsxSemantics;
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::side_table::SideTable;
+use vize_shared_lib::{Allocator, Span};
 
 /// How deeply a dialect interprets JavaScript around JSX.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -264,12 +264,12 @@ fn lower_component_with_sink<'a, S: syntax::SyntaxSink>(
     };
     let (ops, root_span) = match root {
         JsxRoot::Element(element) => {
-            let mut ops = vize_l0::Vec::new_in(&allocator);
+            let mut ops = vize_shared_lib::Vec::new_in(&allocator);
             ops.push(children::element(&mut cx, element)?);
             (ops, element.span)
         }
         JsxRoot::Fragment(fragment) => {
-            let mut ops = vize_l0::Vec::new_in(&allocator);
+            let mut ops = vize_shared_lib::Vec::new_in(&allocator);
             children::push_children(&mut cx, &fragment.children, &mut ops)?;
             (ops, fragment.span)
         }

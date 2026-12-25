@@ -1,8 +1,8 @@
 use super::build_cross_file_lint_output_with_report;
 use super::sfc::analyze_sfc_for_cross_file;
 use std::path::Path;
-use vize_croquis::EffectGraphSummary;
-use vize_patina::HelpLevel;
+use vize_linter::HelpLevel;
+use vize_semantic::EffectGraphSummary;
 
 const APP: &str = r#"<script setup lang="ts">
 import Child from './Child.vue'

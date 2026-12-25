@@ -1,4 +1,6 @@
-use vize_croquis_cf::{ComplexityHotspot, ComplexityReport, ComponentComplexity, CrossFileResult};
+use vize_semantic_project::{
+    ComplexityHotspot, ComplexityReport, ComponentComplexity, CrossFileResult,
+};
 
 /// Add the complexity report, the hotspots and the per-component template
 /// complexity (own and rendered, with contributors) to a result object.
@@ -36,7 +38,7 @@ pub(crate) fn template_complexity_json(components: &[ComponentComplexity]) -> se
 mod tests {
     use super::*;
     use serde_json::json;
-    use vize_croquis_cf::{
+    use vize_semantic_project::{
         ComplexityDimension, ComplexityDimensionBreakdown, ComplexityDimensionScores,
         ComplexityInput, FileId,
     };
@@ -126,10 +128,11 @@ watch(count, () => {})
 "#;
 
         let mut drawer =
-            vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+            vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full());
         drawer.analyze_script_setup(SOURCE);
-        let mut analyzer =
-            vize_croquis_cf::CrossFileAnalyzer::new(vize_croquis_cf::CrossFileOptions::minimal());
+        let mut analyzer = vize_semantic_project::CrossFileAnalyzer::new(
+            vize_semantic_project::CrossFileOptions::minimal(),
+        );
         analyzer.add_file_with_analysis("Reactive.vue", SOURCE, drawer.finish());
         let result = analyzer.analyze();
 

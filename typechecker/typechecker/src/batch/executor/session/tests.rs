@@ -177,7 +177,7 @@ fn batch_waits_for_owned_shutdown_and_keeps_primary_diagnostic_failure() {
     use crate::{batch::error::CorsaError, corsa_client::CorsaProjectClient};
     use serde_json::{Value, json};
     use std::{fs, os::unix::fs::PermissionsExt};
-    use vize_l0::cstr;
+    use vize_shared_lib::cstr;
 
     for diagnostic_mode in ["clean", "semantic", "error"] {
         for shutdown_mode in ["ok", "error"] {

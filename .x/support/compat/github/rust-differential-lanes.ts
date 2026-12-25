@@ -17,18 +17,26 @@ const test = (pkg: string, args: string[], env?: Record<string, string>): Step =
   env,
 });
 const feature = (name: string, filter: string, allTargets = false): Step[] => [
-  test("vize_maestro", ["--features", name, "--lib", filter, "--", "--nocapture"]),
+  test("vize_language_server", ["--features", name, "--lib", filter, "--", "--nocapture"]),
   {
-    package: "vize_maestro",
-    args: ["check", "--locked", "-p", "vize_maestro", "--no-default-features", "--features", name],
+    package: "vize_language_server",
+    args: [
+      "check",
+      "--locked",
+      "-p",
+      "vize_language_server",
+      "--no-default-features",
+      "--features",
+      name,
+    ],
   },
   {
-    package: "vize_maestro",
+    package: "vize_language_server",
     args: [
       "clippy",
       "--locked",
       "-p",
-      "vize_maestro",
+      "vize_language_server",
       "--features",
       name,
       ...(allTargets ? ["--all-targets"] : ["--lib", "--tests"]),
@@ -55,7 +63,7 @@ export const rustDifferentialLanes: readonly Lane[] = [
     elementPlus: true,
     steps: [
       ...feature("experimental-source-folding", "source_folding::tests::"),
-      test("vize_maestro", ["--lib", "source_project::", "--", "--nocapture"]),
+      test("vize_language_server", ["--lib", "source_project::", "--", "--nocapture"]),
       ...feature("experimental-source-project", "source_project::", true),
     ],
   },
@@ -72,18 +80,18 @@ export const rustDifferentialLanes: readonly Lane[] = [
     ],
   },
   { name: "navigation", steps: [], navigation: true, elementPlus: true },
-  { name: "surface", steps: [corpus("vize_l1", ["surface_corpus"])] },
+  { name: "surface", steps: [corpus("vize_ir_l1", ["surface_corpus"])] },
   {
     name: "lowering",
     steps: [
-      corpus("vize_l1_to_l2", [
+      corpus("vize_ir_l1_to_l2", [
         "davinci_lowering_corpus",
         "davinci_dom_corpus",
         "davinci_remarks_corpus",
         "davinci_pug_corpus",
       ]),
       {
-        ...test("vize_l3", [
+        ...test("vize_ir_l3", [
           "--features",
           "static-hoist-decisions,client-server-decisions",
           "--test",
@@ -94,12 +102,12 @@ export const rustDifferentialLanes: readonly Lane[] = [
         workspaceCorpus: true,
       },
       {
-        package: "vize_l3",
+        package: "vize_ir_l3",
         args: [
           "clippy",
           "--locked",
           "-p",
-          "vize_l3",
+          "vize_ir_l3",
           "--features",
           "static-hoist-decisions,client-server-decisions",
           "--lib",
@@ -114,10 +122,10 @@ export const rustDifferentialLanes: readonly Lane[] = [
   {
     name: "sfc",
     steps: [
-      corpus("vize_atelier_sfc", ["davinci_production_reach"], "legacy-dom-differential"),
-      corpus("vize_atelier_sfc", ["recorded_template_maps"], "legacy-dom-differential"),
-      corpus("vize_atelier_sfc", ["inline_constant_style"], "legacy-dom-differential"),
-      test("vize_atelier_sfc", [
+      corpus("vize_compiler_sfc", ["davinci_production_reach"], "legacy-dom-differential"),
+      corpus("vize_compiler_sfc", ["recorded_template_maps"], "legacy-dom-differential"),
+      corpus("vize_compiler_sfc", ["inline_constant_style"], "legacy-dom-differential"),
+      test("vize_compiler_sfc", [
         "--features",
         "legacy-dom-differential",
         "--lib",
@@ -125,7 +133,7 @@ export const rustDifferentialLanes: readonly Lane[] = [
         "--",
         "--nocapture",
       ]),
-      test("vize_atelier_sfc", ["--test", "vapor_runtime_contracts"], {
+      test("vize_compiler_sfc", ["--test", "vapor_runtime_contracts"], {
         VIZE_VUE_RUNTIME_PRODUCTION: "1",
       }),
     ],
@@ -134,26 +142,26 @@ export const rustDifferentialLanes: readonly Lane[] = [
     name: "ssr",
     steps: [
       {
-        ...corpus("vize_atelier_ssr", ["davinci_ssr_corpus"]),
+        ...corpus("vize_compiler_ssr", ["davinci_ssr_corpus"]),
         workspaceCorpus: true,
       },
-      corpus("vize_atelier_ssr", [
+      corpus("vize_compiler_ssr", [
         "davinci_ssr_production_cases",
         "slot_element_text_children",
         "slot_scope_id",
         "textarea_value",
       ]),
       {
-        ...corpus("vize_atelier_ssr", ["vue_ssr_render"]),
+        ...corpus("vize_compiler_ssr", ["vue_ssr_render"]),
         env: { VIZE_VUE_RUNTIME_PRODUCTION: "1" },
       },
-      test("vize_atelier_ssr", ["--features", "legacy", "--lib", "ssr_codegen_tests"]),
+      test("vize_compiler_ssr", ["--features", "legacy", "--lib", "ssr_codegen_tests"]),
     ],
   },
   {
     name: "compiler",
     steps: [
-      test("vize_atelier_jsx", [
+      test("vize_compiler_jsx", [
         "--features",
         "legacy-differential",
         "--lib",
@@ -162,7 +170,7 @@ export const rustDifferentialLanes: readonly Lane[] = [
         "--exact",
       ]),
       corpus("vize_atelier_core", ["davinci_l2_transform_vue2"], "legacy"),
-      corpus("vize_atelier_dom", [
+      corpus("vize_compiler_vdom", [
         "v_pre_freezes_its_subtree",
         "component_v_once",
         "element_v_once",
@@ -184,15 +192,15 @@ export const rustDifferentialLanes: readonly Lane[] = [
       ]),
     ],
   },
-  { name: "wasm", steps: [test("vize_vitrine", ["--no-default-features", "--features", "wasm"])] },
+  { name: "wasm", steps: [test("vize_ffi", ["--no-default-features", "--features", "wasm"])] },
   {
     name: "formatter",
-    steps: [{ ...corpus("vize_patina", ["davinci_markup_differential"]), workspaceCorpus: true }],
+    steps: [{ ...corpus("vize_linter", ["davinci_markup_differential"]), workspaceCorpus: true }],
   },
   {
     name: "vapor",
     steps: [
-      test("vize_atelier_vapor", ["--test", "davinci_vapor_upstream_parity"], {
+      test("vize_compiler_vapor", ["--test", "davinci_vapor_upstream_parity"], {
         VIZE_VUE_RUNTIME_PRODUCTION: "1",
       }),
     ],
@@ -239,7 +247,7 @@ export interface DifferentialMatrix {
 export function differentialMatrix(packages: readonly string[]): DifferentialMatrix {
   const lanes = rustDifferentialLanes.filter((lane) =>
     lane.navigation
-      ? packages.includes("vize_maestro")
+      ? packages.includes("vize_language_server")
       : lane.steps.some((step) => packages.includes(step.package)),
   );
   if (lanes.length === 0) return { include: [{ lane: "none", elementPlus: false }] };

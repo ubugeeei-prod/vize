@@ -28,7 +28,7 @@ export function typecheckerSourceIdentity(repoRoot: string): SourceIdentity {
 // ASCII names are read; failures, skips and duplicate identities are rejected.
 export function passedFixtureTests(xml: string, workspaceControls = false) {
   const auxiliary: readonly string[] = workspaceControls
-    ? TYPECHECKER_WORKSPACE_AUXILIARY_TESTS["vize_canon::fix_history_diagnostics"]
+    ? TYPECHECKER_WORKSPACE_AUXILIARY_TESTS["vize_typechecker::fix_history_diagnostics"]
     : [];
   assert(!/<!DOCTYPE|<!ENTITY/.test(xml), "external XML declarations are unsupported");
   const names = new Set<string>();
@@ -36,7 +36,7 @@ export function passedFixtureTests(xml: string, workspaceControls = false) {
     const attributes = new Map(
       [...match[1].matchAll(/\b([a-zA-Z]+)="([^"]*)"/g)].map((item) => [item[1], item[2]]),
     );
-    if (attributes.get("classname") !== "vize_canon::fix_history_diagnostics") continue;
+    if (attributes.get("classname") !== "vize_typechecker::fix_history_diagnostics") continue;
     const name = attributes.get("name");
     assert(
       name &&

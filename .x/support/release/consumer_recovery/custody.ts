@@ -4,6 +4,7 @@ import { lstatSync, mkdtempSync, readFileSync, readdirSync, realpathSync } from 
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { beforeRoleFolders } from "../../repository-layout.ts";
 import { captureCommand, strictUtf8, verifyOriginalLogDirectory } from "./runtime.ts";
 import {
   custodyProbe,
@@ -55,8 +56,12 @@ export function command(executable: string, args: string[], cwd = root): Buffer 
     stdio: ["ignore", "pipe", "pipe"],
   });
 }
-export const gitBlob = (sha: string, file: string) =>
-  command("git", ["--no-replace-objects", "show", `${sha}:${file}`]).toString();
+export function gitBlob(sha: string, file: string): string {
+  const show = ["--no-replace-objects", "show"];
+  // Commits from before the role folders keep `.x` under `tools`.
+  const past = command("git", ["ls-tree", "--name-only", sha, "tools"]).length > 0;
+  return command("git", [...show, `${sha}:${past ? beforeRoleFolders(file) : file}`]).toString();
+}
 export const api = (endpoint: string): Json =>
   object(JSON.parse(command("gh", ["api", `repos/${repository}/${endpoint}`]).toString()));
 export async function pages(endpoint: string, key: string): Promise<Json[]> {
@@ -172,8 +177,8 @@ async function collectOriginalSnapshot(
   const blobs = {
     releaseWorkflowSha256: gitBlob(expected.head, ".github/workflows/release.yml"),
     workflowSha256: gitBlob(expected.head, ".github/workflows/release-jsr.yml"),
-    consumerSha256: gitBlob(expected.head, "tools/support/release/jsr/consumer.ts"),
-    denoConfigSha256: gitBlob(policySha, "tools/support/release/jsr/consumer-deno.json"),
+    consumerSha256: gitBlob(expected.head, ".x/support/release/jsr/consumer.ts"),
+    denoConfigSha256: gitBlob(policySha, ".x/support/release/jsr/consumer-deno.json"),
   };
   const artifacts = await pages(`actions/runs/${expected.run}/artifacts`, "artifacts");
   for (const artifact of artifacts) {

@@ -20,7 +20,7 @@ use vize_carton::append;
 use vize_carton::cstr;
 use vize_carton::profile;
 use vize_carton::{FxHashMap, FxHashSet};
-use vize_croquis::{
+use vize_semantic::{
     ScopeChain,
     croquis::{ComponentUsage, PassedProp},
 };

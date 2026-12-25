@@ -1,13 +1,13 @@
 //! Complete native layout and preservation for Full heads without arguments.
 
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     LineEnding, PrintOptions, TemplateRefusal, UnsupportedSyntax, print, template_document,
 };
-use vize_l0::{Allocator, String};
-use vize_l1::{
+use vize_ir_l1::{
     framework::vue::version::v3::surface::parse_component,
     markup::{SurfaceChild, check_fidelity},
 };
+use vize_shared_lib::{Allocator, String};
 
 fn format(source: &str, options: PrintOptions) -> String {
     let allocator = Allocator::default();

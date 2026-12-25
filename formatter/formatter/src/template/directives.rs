@@ -4,8 +4,7 @@
 //! `v-slot:` -> `#`) and JS expression formatting in directive values.
 
 use crate::{options::FormatOptions, script};
-use vize_l0::{Allocator, Span, String, ToCompactString, is_simple_identifier};
-use vize_l1::{
+use vize_ir_l1::{
     embed::{
         Embed, EmbedSource, Grammar, Lang, Shape,
         syntax::{ForKeyword, parse_vue_for_head_once},
@@ -13,6 +12,7 @@ use vize_l1::{
     framework::vue::version::v3::DirectiveKind,
     markup::{ArgSyntax, DirectiveName, DirectiveSyntax, VueDirectives},
 };
+use vize_shared_lib::{Allocator, Span, String, ToCompactString, is_simple_identifier};
 
 use super::literal_lines::{Representation, encode_reference_data};
 use super::literal_spans::ValueLines;
@@ -75,7 +75,7 @@ pub(crate) fn static_directive_argument<'a>(
     }
 }
 
-fn span_text(source: &str, span: vize_l0::Span) -> Option<&str> {
+fn span_text(source: &str, span: vize_shared_lib::Span) -> Option<&str> {
     source.get(span.start as usize..span.end as usize)
 }
 

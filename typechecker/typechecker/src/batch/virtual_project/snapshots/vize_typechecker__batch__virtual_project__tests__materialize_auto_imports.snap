@@ -1,5 +1,5 @@
 ---
-source: crates/vize_canon/src/batch/virtual_project/tests.rs
+source: typechecker/typechecker/src/batch/virtual_project/tests.rs
 expression: "fs::read_to_string(&auto_imports_path).unwrap().as_str()"
 ---
 // @ts-nocheck

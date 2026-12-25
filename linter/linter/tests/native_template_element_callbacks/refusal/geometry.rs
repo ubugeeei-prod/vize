@@ -1,5 +1,5 @@
 use super::*;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 #[test]
 fn clean_closed_dynamic_suffix_prefix_and_multiple_argument_overwrites_are_refused_before_element_dispatch()

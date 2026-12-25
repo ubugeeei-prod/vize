@@ -29,7 +29,7 @@ interface SlotStyleManifest {
 export const RULE = "vue/v-slot-style";
 export const sha256 = (bytes: string | Uint8Array) =>
   createHash("sha256").update(bytes).digest("hex");
-export const fixturePath = "crates/vize_patina/tests/fixtures/issue-7905-slot-style";
+export const fixturePath = "linter/linter/tests/fixtures/issue-7905-slot-style";
 
 export function loadCases(root: string) {
   const directory = path.join(root, fixturePath);

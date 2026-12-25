@@ -192,7 +192,7 @@ export function normalizeDependencySections(
 }
 
 const USAGE =
-  "Usage: node tools/support/release/prepare_npm_publish_manifest/main.ts <dir-or-package-json> [--print]\n";
+  "Usage: node .x/support/release/prepare_npm_publish_manifest/main.ts <dir-or-package-json> [--print]\n";
 
 /**
  * Main entry point for standalone publish manifest preparation.

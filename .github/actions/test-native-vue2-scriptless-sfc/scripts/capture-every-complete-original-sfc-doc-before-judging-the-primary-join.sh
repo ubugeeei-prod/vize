@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/.github/actions/test-native-vue2-scriptless-sfc/scripts/capture-every-complete-original-sfc-doc-before-judging-the-primary-join.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.github/actions/test-native-vue2-scriptless-sfc/scripts/capture-every-complete-original-sfc-doc-before-judging-the-primary-join.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 rust_log="$RUNNER_TEMP/native-vue2-scriptless-sfc-rust.log"
 oracle_log="$RUNNER_TEMP/native-vue2-scriptless-sfc-oracle.log"
 status_path="$RUNNER_TEMP/native-vue2-scriptless-sfc-status.json"
 rm -f "$VIZE_GLYPH_VUE2_SFC_CAPTURE" "$rust_log" "$oracle_log" "$status_path" "$VIZE_GLYPH_VUE2_SFC_RUNTIME_CAPTURE"
 set +e
-cargo test --locked --profile ci -p vize_glyph --test native_vue2_scriptless_sfc capture::whole_original_sfc_attempts_are_captured_before_complete_goldens_and_fixed_points -- --exact > "$rust_log" 2>&1
+cargo test --locked --profile ci -p vize_formatter --test native_vue2_scriptless_sfc capture::whole_original_sfc_attempts_are_captured_before_complete_goldens_and_fixed_points -- --exact > "$rust_log" 2>&1
 rust_status=$?
 cat "$rust_log"
 capture_present=false

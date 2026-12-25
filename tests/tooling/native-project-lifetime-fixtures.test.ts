@@ -3,7 +3,7 @@ import test from "node:test";
 import {
   newDerivedSnapshotCases,
   newNativeProjectLifetimeCases,
-} from "../../tools/support/compat/github/native-project-lifetime-fixtures.ts";
+} from "../../.x/support/compat/github/native-project-lifetime-fixtures.ts";
 
 const noRead = () => {
   throw new Error("an unregistered closure must never read sources");

@@ -4,13 +4,13 @@
 //! turns each into one remark named after the placement (`hoist`, `cache`,
 //! `group`): `applied` when committed, `missed` otherwise, with the args
 //! `reason`, `emitted-size`, `reactive-edges`, `update-path`, `budget-left`.
-//! The vocabulary is registered in `docs/davinci/plan/remarks-format.md`.
+//! The vocabulary is registered in `docs/next/plan/remarks-format.md`.
 
 use alloc::vec::Vec;
 use core::fmt;
 
-use vize_l0::Span;
-use vize_l0::pass::{Remark, RemarkArg, RemarkSink};
+use vize_shared_lib::Span;
+use vize_shared_lib::pass::{Remark, RemarkArg, RemarkSink};
 
 use super::measure::{Metric, Metrics};
 use super::tier::OptTier;

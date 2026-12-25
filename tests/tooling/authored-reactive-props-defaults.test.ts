@@ -7,11 +7,11 @@ import { fileURLToPath } from "node:url";
 import { compileFunction } from "node:vm";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const fromDevtools = createRequire(path.join(root, "npm/devtools/package.json"));
+const fromDevtools = createRequire(path.join(root, "inspector/devtools/package.json"));
 const vue = fromDevtools("vue");
 const compiler = fromDevtools("@vue/compiler-sfc");
 const ts = fromDevtools("typescript");
-const gallery = "npm/builder/vite-musea/gallery/components/";
+const gallery = "gallery/adapters/vite-plugin/gallery/components/";
 type Values = Record<string, any>;
 
 // Execute the authored setup only: child UI, icons and the two non-Vue helpers
@@ -285,7 +285,7 @@ test("authored TokenCategorySection keeps fresh maps and reactive category, leve
 });
 
 test("authored DevtoolsTracePanel retains its empty label and reacts to snapshot replacement", async () => {
-  const component = setupComponent("npm/devtools/src/panel/DevtoolsTracePanel.vue");
+  const component = setupComponent("inspector/devtools/src/panel/DevtoolsTracePanel.vue");
   const snapshot = {
     events: [],
     renderTree: [],

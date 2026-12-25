@@ -3,7 +3,7 @@ use super::{L2IrRegion, ScopedResolution, TemplateChildRegion, TemplatePolicy, T
 use crate::artifact::{L2TemplateError, RegionBuilder};
 use crate::expr::JsExpr;
 use core::ops::DerefMut;
-use vize_l0::{Span, id::NodeId};
+use vize_shared_lib::{Span, id::NodeId};
 
 impl<'a: 'b, 'b, R, P> L2IrRegion<'_, 'b, 'a, R, P>
 where
@@ -13,7 +13,7 @@ where
     fn event_reference(
         &mut self,
         name: Span,
-        modifiers: vize_l0::Vec<'a, &'a str>,
+        modifiers: vize_shared_lib::Vec<'a, &'a str>,
         handler: Option<&'a JsExpr<'a>>,
         span: Span,
     ) -> Result<NodeId, L2TemplateError> {
@@ -43,7 +43,7 @@ impl<'a, P: TemplatePolicy> TemplateRegion<'_, 'a, P> {
     pub fn event_reference(
         &mut self,
         name: Span,
-        modifiers: vize_l0::Vec<'a, &'a str>,
+        modifiers: vize_shared_lib::Vec<'a, &'a str>,
         handler: Option<&'a JsExpr<'a>>,
         span: Span,
     ) -> Result<NodeId, L2TemplateError> {
@@ -56,7 +56,7 @@ impl<'a: 'b, 'b, P: TemplatePolicy> TemplateChildRegion<'_, 'b, 'a, P> {
     pub fn event_reference(
         &mut self,
         name: Span,
-        modifiers: vize_l0::Vec<'a, &'a str>,
+        modifiers: vize_shared_lib::Vec<'a, &'a str>,
         handler: Option<&'a JsExpr<'a>>,
         span: Span,
     ) -> Result<NodeId, L2TemplateError> {

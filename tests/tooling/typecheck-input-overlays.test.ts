@@ -12,7 +12,7 @@ import {
   typecheckInputOverlays,
   typecheckPreparationIdentity,
   verifyTypecheckInputOverlays,
-} from "../../tools/support/compat/fixtures/typecheck-input-overlays.ts";
+} from "../../.x/support/compat/fixtures/typecheck-input-overlays.ts";
 
 function fixture(t: TestContext) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-typecheck-inputs-"));

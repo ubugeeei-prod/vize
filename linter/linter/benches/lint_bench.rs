@@ -1,12 +1,12 @@
-//! Benchmark for vize_patina linter.
+//! Benchmark for vize_linter linter.
 
 use std::hint::black_box;
 
 use criterion::{Criterion, Throughput, criterion_group, criterion_main};
-use vize_l0::{String, append, cstr};
-use vize_patina::Linter;
-use vize_patina::rules::musea::MuseaLinter;
-use vize_patina::rules::script::{NoInternalImports, PreferImportFromVue, ScriptLinter};
+use vize_linter::Linter;
+use vize_linter::rules::musea::MuseaLinter;
+use vize_linter::rules::script::{NoInternalImports, PreferImportFromVue, ScriptLinter};
+use vize_shared_lib::{String, append, cstr};
 
 fn bench_lint_template(c: &mut Criterion) {
     let template = r#"

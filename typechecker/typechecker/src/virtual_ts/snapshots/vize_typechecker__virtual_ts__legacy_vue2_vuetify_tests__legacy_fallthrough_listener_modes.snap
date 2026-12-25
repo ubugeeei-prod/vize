@@ -1,5 +1,5 @@
 ---
-source: crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs
+source: typechecker/typechecker/src/virtual_ts/legacy_vue2_vuetify_tests.rs
 expression: "format!(\"=== omitted ===\\n{omitted}\\n=== explicit false ===\\n{explicit_false}\\n=== explicit true ===\\n{explicit_true}\")"
 ---
 === omitted ===

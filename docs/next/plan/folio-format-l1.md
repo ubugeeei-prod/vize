@@ -1,6 +1,6 @@
 # L1 Folio Format (`s1-page@1`)
 
-The L1 page is the lossless surface tree (`vize_l1::SurfaceTree`) as a folio
+The L1 page is the lossless surface tree (`vize_ir_l1::SurfaceTree`) as a folio
 page: `vize_extension_host::SurfacePage`, hand-written under the
 [folio contract](./folio-format.md) and carried by the input-dialect WIT world
 (`davinci/vize_guest/wit/input-dialect.wit`, P6-1a) as `lowered-block.surface` with
@@ -35,7 +35,7 @@ with a trailing ` missing` for a typed hole (zero-width, `text == end`).
 | `interpolation`                                              | `open`, `content`, `close`                                                                                                                                              |
 | `text` / `comment` / `cdata` / `pi` / `unexpected` + a token | none (leaf nodes)                                                                                                                                                       |
 
-The close variants and hole tokens are `vize_l1`'s hole policy one to one:
+The close variants and hole tokens are `vize_ir_l1`'s hole policy one to one:
 `close missing` is `ElementClose::Missing`, `unexpected` is
 `SurfaceChild::Unexpected`, a `missing` token is `TokenStatus::Missing`.
 

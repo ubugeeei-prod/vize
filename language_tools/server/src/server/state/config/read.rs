@@ -44,14 +44,14 @@ impl ServerState {
         feature = "glyph",
         feature = "experimental-source-navigation"
     ))]
-    pub(crate) fn type_checker_vue_version(&self) -> vize_l0::config::VueVersion {
+    pub(crate) fn type_checker_vue_version(&self) -> vize_shared_lib::config::VueVersion {
         *self.type_checker_vue_version.read()
     }
 
     pub(super) fn install_type_checker_snapshot(
         &self,
         root: &std::path::Path,
-        config: vize_l0::config::TypeCheckerConfig,
+        config: vize_shared_lib::config::TypeCheckerConfig,
         timeout_ms: u64,
         source: Option<&std::path::Path>,
     ) {
@@ -71,21 +71,28 @@ impl ServerState {
     #[cfg(feature = "native")]
     pub(in crate::server::state) fn native_checker_settings(
         &self,
-    ) -> (vize_l0::config::TypeCheckerConfig, u64, ProjectModel) {
+    ) -> (
+        vize_shared_lib::config::TypeCheckerConfig,
+        u64,
+        ProjectModel,
+    ) {
         let settings = self.type_checker_config.read();
         (settings.0.clone(), settings.1, settings.2.clone())
     }
 
-    pub(super) fn apply_linter_features(&self, features: vize_l0::config::ConfigFeatureFlags) {
+    pub(super) fn apply_linter_features(
+        &self,
+        features: vize_shared_lib::config::ConfigFeatureFlags,
+    ) {
         self.linter_config.write().1 =
-            vize_l0::config::LinterFeatureFlags::from_config_features(features, None, None);
+            vize_shared_lib::config::LinterFeatureFlags::from_config_features(features, None, None);
     }
 
     pub(crate) fn get_linter_config_and_features(
         &self,
     ) -> (
-        vize_l0::config::LinterConfig,
-        vize_l0::config::LinterFeatureFlags,
+        vize_shared_lib::config::LinterConfig,
+        vize_shared_lib::config::LinterFeatureFlags,
     ) {
         let snapshot = self.linter_config.read();
         (snapshot.0.clone(), snapshot.1)

@@ -64,8 +64,8 @@ mod tests {
         authenticate(&previous, GLOBALS_BEFORE);
         assert_eq!(source_before(GLOBALS_PATH, previous.clone()), previous);
         for current in [
-            vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
-            vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
+            vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS,
+            vize_typechecker::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
         ] {
             // This layer left the compiled preambles alone; only newer layers move them.
             let previous = preamble_before(current);

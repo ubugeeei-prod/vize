@@ -2,9 +2,9 @@ use super::CrossFileAnalyzer;
 use crate::graph::DependencyGraph;
 use crate::registry::{FileId, ModuleRegistry};
 use std::path::Path;
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 #[cfg(test)]
-use vize_croquis::EffectGraphSummary;
+use vize_semantic::EffectGraphSummary;
 
 #[cfg(test)]
 mod clear_tests;

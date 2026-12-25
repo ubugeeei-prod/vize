@@ -13,9 +13,9 @@ const vueGlobs = [
 ] as const;
 
 const folioGlobs = [
-  "crates/vize_croquis/tests/fixtures/**/*.folio",
-  "davinci/vize_l0/tests/fixtures/**/*.folio",
-  "davinci/vize_l2/tests/fixtures/**/*.folio",
+  "semantic/semantic/tests/fixtures/**/*.folio",
+  "shared/shared_lib/tests/fixtures/**/*.folio",
+  "next/l2/tests/fixtures/**/*.folio",
 ] as const;
 
 export const corpusTargets = [
@@ -100,7 +100,7 @@ export function extractTemplateBlock(source: string): string | undefined {
 export function seedFuzzCorpus(arguments_: readonly string[]): number {
   if (arguments_.length > 0) {
     throw new Error(
-      `Usage: node tools/ci/commands/fuzz/seed-corpus.ts; unexpected argument ${arguments_[0]}`,
+      `Usage: node .x/ci/commands/fuzz/seed-corpus.ts; unexpected argument ${arguments_[0]}`,
     );
   }
   const root = repositoryRoot();
@@ -138,7 +138,7 @@ export function seedFuzzCorpus(arguments_: readonly string[]): number {
     programCount += 1;
   }
   let styleCount = 0;
-  for (const file of globFiles(root, ["crates/vize_atelier_sfc/tests/fixtures/css-engine/*.css"])) {
+  for (const file of globFiles(root, ["compiler/sfc/tests/fixtures/css-engine/*.css"])) {
     writeSeed(directories.css_parse, fs.readFileSync(file));
     styleCount += 1;
   }

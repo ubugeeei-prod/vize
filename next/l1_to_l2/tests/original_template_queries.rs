@@ -8,21 +8,21 @@ mod original_template_queries {
 static ALLOCATOR: davinci_harness::alloc::CountingAllocator<std::alloc::System> =
     davinci_harness::alloc::CountingAllocator::system();
 
-use vize_l0::{
-    Allocator, Span,
-    config::{VueDialect, VueVersion},
-    pass::{NoObserver, RemarkCollector},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{
         Vue,
         vue::{CheckedTemplateBlock, DescriptorOptions},
     },
     markup::{SurfaceError, SurfaceParseOptions, parse_with_options, render},
 };
-use vize_l1_to_l2::{
+use vize_ir_l1_to_l2::{
     lower_source_block,
     pass::{cfg, hoist, template::OriginalTemplate},
+};
+use vize_shared_lib::{
+    Allocator, Span,
+    config::{VueDialect, VueVersion},
+    pass::{NoObserver, RemarkCollector},
 };
 
 fn options() -> DescriptorOptions {
@@ -33,7 +33,7 @@ fn options() -> DescriptorOptions {
     }
 }
 
-fn render_source(tree: &vize_l1::markup::SurfaceTree<'_>) -> String {
+fn render_source(tree: &vize_ir_l1::markup::SurfaceTree<'_>) -> String {
     let mut text = String::new();
     render(tree, &mut |part| text.push_str(part));
     text
@@ -60,8 +60,8 @@ fn compare(arena: &Allocator, selected: CheckedTemplateBlock<'_, '_>) -> (usize,
     let mut reference = lower_source_block(arena, &original, &parse_errors, block);
     let mut reference_observer = RemarkCollector::default();
     let (mut statics, mut complexity) = (None, None);
-    vize_l0::pass::run_pipeline_remarked(
-        &vize_l1_to_l2::pass::template::PLAN,
+    vize_shared_lib::pass::run_pipeline_remarked(
+        &vize_ir_l1_to_l2::pass::template::PLAN,
         &mut reference_observer,
         |event, remarks| {
             match event.desc().name {
@@ -165,7 +165,7 @@ fn absence_refusal_and_recovered_content_have_separate_results() {
 
 #[test]
 fn a_rejected_sibling_cannot_override_the_original_parser_profile() {
-    use vize_l0::TemplateSyntaxMode;
+    use vize_shared_lib::TemplateSyntaxMode;
     let source = "<script src='external'></script><template><p>a<div>雪</div></p></template>";
     let arena = Allocator::default();
     for html_tree_construction in [false, true] {

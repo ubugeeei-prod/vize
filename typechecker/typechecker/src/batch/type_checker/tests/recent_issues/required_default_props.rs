@@ -9,7 +9,7 @@ use super::super::{
     BatchTypeChecker, create_project_case, relative_path, resolve_test_tsgo_binary,
 };
 use crate::batch::{BatchTypeCheckerOptions, TypeChecker};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 const OPTIONS_CHILD: &str = r#"<template>
   <span :title="title">{{ label.toUpperCase() }} {{ flag }}</span>

@@ -5,7 +5,7 @@
 //! those here so a file with several compatibility rules never reparses them.
 
 use oxc_ast::ast::{Expression, FormalParameters, Program};
-use vize_l0::{Allocator, FxHashMap, Span};
+use vize_shared_lib::{Allocator, FxHashMap, Span};
 
 type ParseKey = (u32, u32);
 
@@ -33,7 +33,7 @@ impl<'a> CompatibilityParses<'a> {
     ) -> Option<&'a Expression<'a>> {
         *self.expressions.entry(key(span)).or_insert_with(|| {
             let source = allocator.alloc_str(source);
-            vize_l2::expr::JsExpr::parse_ast_in(allocator, source)
+            vize_ir_l2::expr::JsExpr::parse_ast_in(allocator, source)
                 .ok()
                 .map(|expression| &*allocator.as_oxc().alloc(expression))
         })
@@ -47,7 +47,7 @@ impl<'a> CompatibilityParses<'a> {
     ) -> Option<&'a Program<'a>> {
         *self.handlers.entry(key(span)).or_insert_with(|| {
             let source = allocator.alloc_str(source);
-            vize_l2::expr::JsExpr::parse_handler_program_in(allocator, source)
+            vize_ir_l2::expr::JsExpr::parse_handler_program_in(allocator, source)
                 .ok()
                 .map(|program| &*allocator.as_oxc().alloc(program))
         })
@@ -62,11 +62,11 @@ impl<'a> CompatibilityParses<'a> {
         *self.v_for.entry(key(span)).or_insert_with(|| {
             let source = allocator.alloc_str(source);
             let (parameters, iterable) =
-                vize_croquis::drawer::retain_v_for_binding_parameters_with_source(
+                vize_semantic::drawer::retain_v_for_binding_parameters_with_source(
                     allocator, source,
                 )?;
             let source_expression =
-                vize_l2::expr::JsExpr::parse_ast_in(allocator, iterable).ok()?;
+                vize_ir_l2::expr::JsExpr::parse_ast_in(allocator, iterable).ok()?;
             let source_expression = &*allocator.as_oxc().alloc(source_expression);
             Some(RetainedVFor {
                 parameters: &*allocator.as_oxc().alloc(parameters.parameters),

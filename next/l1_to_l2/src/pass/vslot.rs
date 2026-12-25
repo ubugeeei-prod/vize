@@ -1,5 +1,5 @@
 //! The `v-slot` pass: the P2-9 port of
-//! `crates/vize_atelier_core/src/steps/v_slot.rs` (with its
+//! `compiler/legacy/atelier_core/src/steps/v_slot.rs` (with its
 //! `params.rs` and `validate.rs` halves), re-expressed over the
 //! `ui.slot-content` binding surface the lowering now keeps.
 //!
@@ -26,7 +26,7 @@
 //!   `params.rs`, and `validate.rs` establish — the **canonical slot
 //!   grouping** published as [`SlotAnalysis`] per `ui.component`, the
 //!   default-name and implicit-default-slot **synthesis** (the series'
-//!   first [`ScopeOrigin::Synthesized`](vize_l2::scope::ScopeOrigin::Synthesized) producer), the slot-props
+//!   first [`ScopeOrigin::Synthesized`](vize_ir_l2::scope::ScopeOrigin::Synthesized) producer), the slot-props
 //!   scope **consumption** (the vfor pattern extended to slot
 //!   boundaries), and the four user diagnostics, wording pinned
 //!   byte-identical to relief's.
@@ -37,12 +37,12 @@
 //! convention: a bare `v-slot`'s canonical name (`default`, rule
 //! [`RULE_DEFAULT_NAME`]) and the implicit default group's name (rule
 //! [`RULE_IMPLICIT_DEFAULT`]) carry
-//! [`ScopeOrigin::Synthesized`](vize_l2::scope::ScopeOrigin::Synthesized)`{rule}`; an authored `v-slot:default`
+//! [`ScopeOrigin::Synthesized`](vize_ir_l2::scope::ScopeOrigin::Synthesized)`{rule}`; an authored `v-slot:default`
 //! spells the same text under `Authored` with its span. The two can
 //! therefore never be confused downstream — pinned both directions by
 //! the suite. The pass synthesizes no *binding* names: slot-prop names
 //! are authored or pattern-pending (#4365), and the P2-8 hygiene law
-//! (fresh [`ScopeTag`](vize_l2::scope::ScopeTag) per introduction site, identity `(name, tag)`)
+//! (fresh [`ScopeTag`](vize_ir_l2::scope::ScopeTag) per introduction site, identity `(name, tag)`)
 //! is what the consumption validates across every slot boundary.
 //!
 //! # Classification (the review point)
@@ -66,7 +66,7 @@
 //!   pins.
 //! - *Why barrier:* law 1 forces it, and slot gathering is literally
 //!   the kind taxonomy's own example of what fusion breaks
-//!   (`vize_l0::pass::Fusability` — "sibling `v-else` collection,
+//!   (`vize_shared_lib::pass::Fusability` — "sibling `v-else` collection,
 //!   slot gathering"): a component's groups read across its whole
 //!   child list, and tag freshness is a fact across the artifact.
 //! - `Preserved::ALL`: nothing in the tree moves.
@@ -86,9 +86,9 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::pass::{Fusability, PassDesc, PassKind, Preserved};
-use vize_l0::side_table::SideTable;
-use vize_l2::provenance::ProvenanceSink;
+use vize_ir_l2::provenance::ProvenanceSink;
+use vize_shared_lib::pass::{Fusability, PassDesc, PassKind, Preserved};
+use vize_shared_lib::side_table::SideTable;
 
 mod consume;
 mod group;
@@ -96,7 +96,7 @@ mod spell;
 
 use super::walk::{PageWalk, assert_accounting};
 use crate::lower::Lowered;
-use vize_l2::artifact::L2TemplateParts;
+use vize_ir_l2::artifact::L2TemplateParts;
 
 /// The pass name in pipeline strings and folio pages.
 pub const NAME: &str = "v-slot";
@@ -129,7 +129,7 @@ pub const RULE_DEFAULT_NAME: &str = "normalize.v-slot.default-name";
 /// The rule under which the implicit default group is invented.
 pub const RULE_IMPLICIT_DEFAULT: &str = "normalize.v-slot.implicit-default";
 
-pub use vize_l2::analysis::slot_facts::{
+pub use vize_ir_l2::analysis::slot_facts::{
     SlotAnalysis, SlotBound, SlotCarrier, SlotGroup, SlotName, SlotParams,
 };
 

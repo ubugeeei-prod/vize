@@ -1,9 +1,9 @@
 use super::sfc_comment_ranges;
 use tower_lsp::lsp_types::{FoldingRange, FoldingRangeKind};
-use vize_l0::Allocator;
-use vize_l0::config::{VueDialect, VueVersion};
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-use vize_l1_to_l2::native_file::lower_sfc_native;
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1_to_l2::native_file::lower_sfc_native;
+use vize_shared_lib::Allocator;
+use vize_shared_lib::config::{VueDialect, VueVersion};
 
 fn options() -> DescriptorOptions {
     DescriptorOptions {

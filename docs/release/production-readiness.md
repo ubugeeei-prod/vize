@@ -17,7 +17,7 @@ the current audit, delivery order, and acceptance criteria.
 | v1      | VDOM/Vapor compiler, Nuxt/Vite integrations, native linter and all owned rules, typechecker/Content Mapper, LSP and shipped editor extensions, Glyph formatter and Musea |
 | v2      | Additional languages, frameworks, dialects, environments and adapters, including ESLint, Prettier and Babel integrations, UI, Fresco and the complete Davinci migration  |
 
-The [product registry](../../tools/support/release/product-channels.ts) assigns each artifact
+The [product registry](../../.x/support/release/product-channels.ts) assigns each artifact
 to its channel. A regression in shared code that affects a v1 product still blocks that product.
 Current package support tiers stay in effect until qualification passes.
 
@@ -79,7 +79,7 @@ A production-ready claim for any supported surface requires current evidence for
 - `vp run --workspace-root coverage:source`
 - `vp run --workspace-root coverage:source:branch`
 - `vp run --filter './tests' test:check:fixtures`
-- `rust-script tools/commands/release/npm/smoke-release-install.rs --prepare-manifests --runtime-checks ...`
+- `rust-script .x/commands/release/npm/smoke-release-install.rs --prepare-manifests --runtime-checks ...`
 - `cargo fmt --all -- --check`
 - `cargo clippy --workspace -- -D warnings`
 - `cargo test --workspace`
@@ -140,9 +140,9 @@ qualification results:
 - `cargo llvm-cov --workspace --summary-only` reports Rust source coverage at
   `71.18%` lines, `76.39%` functions, and `71.92%` regions, above the `70%`
   release gate.
-- `cargo +nightly llvm-cov -p vize_carton -p vize_armature -p vize_atelier_core --branch`
+- `cargo +nightly llvm-cov -p vize_carton -p vize_parser -p vize_atelier_core --branch`
   reports core Rust branch coverage at `44.34%`, above the `40%` release gate.
-- `node tools/benchmarks/scripts/test-inventory.ts --json ...` reports `4,480` tracked cases across `607` files.
+- `node .x/benchmarks/scripts/test-inventory.ts --json ...` reports `4,480` tracked cases across `607` files.
 
 These historical results cannot establish a later candidate's production readiness. The formerly
 missing alpha checks were tracked by these fix requests and have

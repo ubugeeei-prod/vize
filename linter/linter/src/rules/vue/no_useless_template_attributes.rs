@@ -25,9 +25,9 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::ToCompactString;
-use vize_l0::cstr;
-use vize_relief::{ElementNode, PropNode};
+use vize_ast::{ElementNode, PropNode};
+use vize_shared_lib::ToCompactString;
+use vize_shared_lib::cstr;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-useless-template-attributes",
@@ -83,7 +83,7 @@ impl NoUselessTemplateAttributes {
                 }
                 // :key is allowed on v-for templates
                 if name == "bind"
-                    && let Some(vize_relief::ExpressionNode::Simple(arg)) = &dir.arg
+                    && let Some(vize_ast::ExpressionNode::Simple(arg)) = &dir.arg
                     && arg.is_static
                     && arg.content == "key"
                 {

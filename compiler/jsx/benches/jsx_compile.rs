@@ -1,11 +1,11 @@
 //! Native Rust benchmarks for JSX/TSX compilation performance.
 //!
-//! Mirrors `vize_atelier_sfc`'s `sfc_compile` bench: most cases measure the
+//! Mirrors `vize_compiler_sfc`'s `sfc_compile` bench: most cases measure the
 //! full parse + lower + compile lane (the whole call lives inside
 //! `b.iter`, with no parse hoisting), tagged with `Throughput::Bytes` so
 //! criterion reports MB/s.
 //!
-//! Together with `vize_patina`'s `markup_ir_bench` (`jsx_lint` group) these
+//! Together with `vize_linter`'s `markup_ir_bench` (`jsx_lint` group) these
 //! groups split the JSX cost surface into the four dimensions #1501 requires so
 //! a regression points at the right stage:
 //!
@@ -15,18 +15,18 @@
 //!   codegen so this group moves only when the analysis itself does.
 //! - `jsx_compile_vdom` / `jsx_compile_vapor` / `jsx_compile_mode_aware` —
 //!   VDOM / Vapor backend codegen.
-//! - (Patina rule traversal lives in `vize_patina`'s `jsx_lint` group.)
+//! - (Patina rule traversal lives in `vize_linter`'s `jsx_lint` group.)
 //!
-//! Run with: cargo bench -p vize_atelier_jsx --bench jsx_compile
+//! Run with: cargo bench -p vize_compiler_jsx --bench jsx_compile
 
 use std::hint::black_box;
 
 use criterion::{Criterion, Throughput, criterion_group, criterion_main};
-use vize_atelier_jsx::{
+use vize_compiler_jsx::{
     JsxCompileConfig, JsxLang, VaporCompileOptions, VdomCompileOptions, analyze_jsx_program,
     compile_jsx, compile_to_vapor, compile_to_vdom, lower_source, parse_module,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 /// A minimal single-element component.
 const SMALL_JSX: &str = r#"const App = () => <div class="hero">{title}</div>;"#;

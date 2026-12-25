@@ -5,8 +5,8 @@ use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
-use vize_atelier_sfc::SfcDescriptor;
-use vize_l0::{CompactString, cstr};
+use vize_compiler_sfc::SfcDescriptor;
+use vize_shared_lib::{CompactString, cstr};
 
 use super::art_use::{is_art_block, note_art_uses};
 use super::template_use::{TemplateUse, note_expression};

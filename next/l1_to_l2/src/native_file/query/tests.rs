@@ -3,15 +3,15 @@ extern crate std;
 use super::{NativePositionQueryError as Error, NativeSfc};
 use crate::native_file::{NativeSfcObservation, lower_sfc_native};
 use alloc::{vec, vec::Vec};
-use vize_l0::{
-    Allocator, Span,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-use vize_l2::{
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l2::{
     file::L2IrIssueKind,
     query::{Model, PositionQueryError},
     resolution::Usage,
+};
+use vize_shared_lib::{
+    Allocator, Span,
+    config::{VueDialect, VueVersion},
 };
 
 fn observe<'a>(arena: &'a Allocator, source: &'a str) -> NativeSfcObservation<'a> {

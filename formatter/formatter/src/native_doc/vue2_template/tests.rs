@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::native_doc::NativeVue2SfcOptions;
-use vize_l1::container::Vue;
+use vize_ir_l1::container::Vue;
 
 #[test]
 fn consumed_text_doc_refuses_foreign_same_bytes_and_different_original_occurrence() {

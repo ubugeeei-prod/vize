@@ -1,4 +1,4 @@
-// The focused entry packages under npm/entry each expose one slice of the
+// The focused entry packages under cli/npm/entries each expose one slice of the
 // `vize` release. Every command, value and type they name must exist in the
 // package they forward to, so a slice can never drift from its source.
 import assert from "node:assert/strict";
@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const entryRoot = path.join(root, "npm/entry");
+const entryRoot = path.join(root, "cli/npm/entries");
 
 type Manifest = {
   name: string;
@@ -86,12 +86,12 @@ const entries = fs
   .readdirSync(entryRoot)
   .filter((name) => fs.existsSync(path.join(entryRoot, name, "package.json")))
   .toSorted();
-const cli = manifest("npm/cli/package.json");
-const nativeTypes = read("npm/native/index.d.ts");
+const cli = manifest("cli/npm/vize/package.json");
+const nativeTypes = read("ffi/node/index.d.ts");
 
 /** `vize` subcommands, as clap names the `Commands` variants in kebab case. */
 const commands = new Set(
-  [...read("crates/vize/src/cli.rs").matchAll(/^ {4}([A-Z][A-Za-z]+)\(crate::commands::/gm)].map(
+  [...read("cli/vize/src/cli.rs").matchAll(/^ {4}([A-Z][A-Za-z]+)\(crate::commands::/gm)].map(
     ([, variant]) => variant.replace(/(?<!^)[A-Z]/g, (c) => `-${c}`).toLowerCase(),
   ),
 );
@@ -115,7 +115,7 @@ test("entry re-exports compare declarations rather than formatting", () => {
   ]);
 });
 
-test("every requested entry package exists once under npm/entry", () => {
+test("every requested entry package exists once under cli/npm/entries", () => {
   assert.deepEqual(entries, [
     "compile",
     "compile-jsx",
@@ -130,12 +130,12 @@ test("every requested entry package exists once under npm/entry", () => {
     "typecheck",
   ]);
   const workspace = read("pnpm-workspace.yaml");
-  assert.match(workspace, /^ {2}- "npm\/entry\/\*"$/m);
+  assert.match(workspace, /^ {2}- "cli\/npm\/entries\/\*"$/m);
 });
 
 test("entry manifests are public, versioned with the CLI and ship every listed file", () => {
   for (const entry of entries) {
-    const dir = `npm/entry/${entry}`;
+    const dir = `cli/npm/entries/${entry}`;
     const pkg = manifest(`${dir}/package.json`);
     assert.equal(pkg.name, `@vizejs/${entry}`);
     assert.equal(pkg.private, undefined, `${pkg.name} must publish`);
@@ -156,12 +156,12 @@ test("entry commands forward to an existing vize subcommand", () => {
     import: "./dist/content-mapper-cli.mjs",
     default: "./dist/content-mapper-cli.mjs",
   });
-  const pack = read("npm/cli/vite.config.ts");
+  const pack = read("cli/npm/vize/vite.config.ts");
   assert.match(pack, /"src\/cli\.ts"/);
   assert.match(pack, /"src\/content-mapper-cli\.ts"/);
 
   for (const entry of entries) {
-    const dir = `npm/entry/${entry}`;
+    const dir = `cli/npm/entries/${entry}`;
     const pkg = manifest(`${dir}/package.json`);
     for (const [bin, target] of Object.entries(pkg.bin ?? {})) {
       assert.equal(target, `bin/${bin}`);
@@ -183,7 +183,7 @@ test("entry commands forward to an existing vize subcommand", () => {
 
 test("entry Node APIs re-export native values and types that exist", () => {
   for (const entry of entries) {
-    const dir = `npm/entry/${entry}`;
+    const dir = `cli/npm/entries/${entry}`;
     if (entry === "tui" || !fs.existsSync(path.join(root, dir, "index.js"))) continue;
     const pkg = manifest(`${dir}/package.json`);
     assert.equal(pkg.dependencies?.["@vizejs/native"], "workspace:*");
@@ -221,7 +221,7 @@ test("entry Node APIs re-export native values and types that exist", () => {
 });
 
 test("the content-mapper entry declares the same mapper as vize", () => {
-  const pkg = manifest("npm/entry/content-mapper/package.json");
+  const pkg = manifest("cli/npm/entries/content-mapper/package.json");
   const { exec, ...declared } = pkg.typescript?.contentMapper ?? {};
   const { exec: cliExec, ...expected } = cli.typescript?.contentMapper ?? {};
   assert.deepEqual(declared, expected);
@@ -230,8 +230,8 @@ test("the content-mapper entry declares the same mapper as vize", () => {
 });
 
 test("@vizejs/tui mirrors every @vizejs/fresco entry point", () => {
-  const fresco = manifest("npm/fresco/package.json");
-  const tui = manifest("npm/entry/tui/package.json");
+  const fresco = manifest("tui/fresco/package.json");
+  const tui = manifest("cli/npm/entries/tui/package.json");
   assert.equal(tui.dependencies?.["@vizejs/fresco"], "workspace:*");
   const frescoPaths = Object.keys(fresco.exports ?? {});
   assert.deepEqual(
@@ -242,7 +242,7 @@ test("@vizejs/tui mirrors every @vizejs/fresco entry point", () => {
     const stem = subpath === "." ? "index" : subpath.slice(2);
     const target = subpath === "." ? "@vizejs/fresco" : `@vizejs/fresco/${stem}`;
     for (const extension of ["js", "d.ts"]) {
-      assert.deepEqual(starReexports(read(`npm/entry/tui/${stem}.${extension}`)), [target]);
+      assert.deepEqual(starReexports(read(`cli/npm/entries/tui/${stem}.${extension}`)), [target]);
     }
   }
 });

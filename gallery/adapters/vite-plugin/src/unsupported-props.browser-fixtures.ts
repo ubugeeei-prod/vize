@@ -4,7 +4,7 @@ import { createServer as createHttpServer, type Server } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
-import vize from "../../vite/src/index.ts";
+import vize from "../../../../builders/vite/src/index.ts";
 import { compactPropsArtSource, compactPropsFixture } from "./compact-props-fixtures.ts";
 import { musea } from "./plugin/index.ts";
 import type { StaticGalleryPayload } from "./static-data.ts";

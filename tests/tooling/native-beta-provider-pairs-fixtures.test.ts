@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { analyzeLegacyFix } from "../../tools/support/compat/github/report-legacy-fix-fixtures.ts";
+import { analyzeLegacyFix } from "../../.x/support/compat/github/report-legacy-fix-fixtures.ts";
 import { loadTypecheckerManifest } from "../differential/typechecker.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 const root = new URL("../../", import.meta.url);
 const source = "crates/vize_canon/src/lsp_client/editor_lsp/native_shutdown";
@@ -42,7 +43,7 @@ function analyze({
       if (side === "base") return null;
       if (Object.hasOwn(files, path)) return files[path] ?? null;
       try {
-        return readFileSync(new URL(path, root));
+        return readFileSync(recordedSource(path));
       } catch {
         return null;
       }

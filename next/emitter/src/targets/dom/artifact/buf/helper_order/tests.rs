@@ -111,7 +111,7 @@ fn one_scan_orders_generated_modules_as_per_alias_scans_do() {
                 0 => buf.prefer(helper),
                 1 => {
                     buf.use_helper(helper);
-                    let mut hoist = vize_l0::String::from(helper.alias());
+                    let mut hoist = vize_shared_lib::String::from(helper.alias());
                     hoist.push_str("(h)");
                     buf.push_hoist(hoist);
                 }

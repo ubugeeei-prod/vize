@@ -1,15 +1,15 @@
 use super::{lower, observe};
 use oxc_parser::{ParseOptions, Parser};
 use oxc_span::SourceType;
-use vize_l0::{
+use vize_ir_l1::container::{Vue, vue::DescriptorOptions};
+use vize_ir_l1::markup::SurfaceParseOptions;
+use vize_ir_l2::file::L2IrIssueKind;
+use vize_ir_l2::lang::js::{
+    L2IrProducer, ModuleSourceErrorKind, ProgramInput, ProgramScope, SetupIssueKind, VueSetup,
+};
+use vize_shared_lib::{
     Allocator, SourceRoot,
     config::{VueDialect, VueVersion},
-};
-use vize_l1::container::{Vue, vue::DescriptorOptions};
-use vize_l1::markup::SurfaceParseOptions;
-use vize_l2::file::L2IrIssueKind;
-use vize_l2::lang::js::{
-    L2IrProducer, ModuleSourceErrorKind, ProgramInput, ProgramScope, SetupIssueKind, VueSetup,
 };
 
 #[test]

@@ -1,4 +1,4 @@
-use vize_glyph::{FormatOptions, format_script};
+use vize_formatter::{FormatOptions, format_script};
 
 #[test]
 fn script_function_signature_return_type_is_idempotent() {

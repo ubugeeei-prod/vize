@@ -23,5 +23,5 @@ steps = new Listing {
   }
   // The fixture-coverage runner evaluates the SFC Pkl fixtures.
   ci.command("Install Pkl CLI", "npm install --global @pkl-community/pkl@0.27.2")
-  ci.command("Coverage report", "node tools/ci/commands/github/write-coverage-summary.ts")
+  ci.command("Coverage report", "node .x/ci/commands/github/write-coverage-summary.ts")
 }

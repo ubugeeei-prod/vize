@@ -1,7 +1,7 @@
 #![expect(clippy::string_slice, reason = "tests assert by panicking")]
 use crate::{JsxLang, lower_source, lower_source_for_typecheck};
-use vize_l0::{Allocator, cstr};
-use vize_relief::{ExpressionNode, PropNode, TemplateChildNode};
+use vize_ast::{ExpressionNode, PropNode, TemplateChildNode};
+use vize_shared_lib::{Allocator, cstr};
 
 #[test]
 fn typecheck_slot_parameters_retain_authored_types_and_utf8_spans() {

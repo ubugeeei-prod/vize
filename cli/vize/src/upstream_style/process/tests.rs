@@ -7,7 +7,7 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
-use vize_l0::ToCompactString;
+use vize_shared_lib::ToCompactString;
 
 fn node() -> OsString {
     let node = std::env::var_os("VIZE_UPSTREAM_NODE").unwrap_or_else(|| "node".into());
@@ -41,9 +41,9 @@ impl FixtureCleanup {
     fn new() -> Self {
         Self(tempfile::tempdir().unwrap())
     }
-    fn source(&self, body: &str) -> vize_l0::String {
+    fn source(&self, body: &str) -> vize_shared_lib::String {
         let path = serde_json::to_string(&self.0.path().join("group.pid")).unwrap();
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "import {{ writeFileSync as recordFixturePid }} from 'node:fs'; recordFixturePid({path}, String(process.pid)); {body}"
         )
     }
@@ -58,7 +58,7 @@ impl Drop for FixtureCleanup {
             // kill_group implementation is disabled by a negative mutation.
             let _ = Command::new("kill")
                 .args(["-KILL", "--"])
-                .arg(vize_l0::cstr!("-{pid}").as_str())
+                .arg(vize_shared_lib::cstr!("-{pid}").as_str())
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
                 .status();

@@ -6,7 +6,7 @@ use std::{
     fs,
     path::{Path, PathBuf},
 };
-use vize_l0::ToCompactString;
+use vize_shared_lib::ToCompactString;
 
 #[test]
 fn build_never_selects_git_metadata() {

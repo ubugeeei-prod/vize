@@ -2,8 +2,8 @@
 use super::*;
 use crate::source_project::style_format::composition::diagnostics;
 use std::path::Path;
-use vize_atelier_sfc::scss::ScssProducts;
-use vize_l1::{container::vue::Vue, css::lang::StyleLanguage};
+use vize_compiler_sfc::scss::ScssProducts;
+use vize_ir_l1::{container::vue::Vue, css::lang::StyleLanguage};
 
 #[derive(Default, Debug)]
 struct Counts {

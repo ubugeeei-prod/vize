@@ -1,5 +1,5 @@
 use super::*;
-use vize_l0::{SourceRoot, String};
+use vize_shared_lib::{SourceRoot, String};
 
 fn snapshot(text: &str) -> VersionedSource<'_, (&str, u64)> {
     VersionedSource::new(("doc", 4), 3, SourceRoot::new(text).unwrap())

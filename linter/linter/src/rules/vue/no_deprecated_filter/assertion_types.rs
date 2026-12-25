@@ -5,8 +5,8 @@ use oxc_ast::ast::TSUnionType;
 use oxc_ast_visit::{Visit, walk::walk_ts_union_type};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
-use vize_l0::String;
-use vize_l0::expression_guard::expression_is_safe_to_parse;
+use vize_shared_lib::String;
+use vize_shared_lib::expression_guard::expression_is_safe_to_parse;
 
 pub(super) fn extend_union_spans(source: &str, spans: &mut Vec<(usize, usize)>) {
     let has_assertion = source

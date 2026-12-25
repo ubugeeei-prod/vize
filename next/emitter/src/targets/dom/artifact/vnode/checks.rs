@@ -1,6 +1,6 @@
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::id::NodeId;
-use vize_l2::op::{BindingOp, ElementOp, Op};
+use vize_ir_l2::op::{BindingOp, ElementOp, Op};
+use vize_shared_lib::id::NodeId;
 
 use super::super::EmitCx;
 

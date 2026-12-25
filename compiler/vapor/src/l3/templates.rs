@@ -5,8 +5,8 @@
 //! stay legacy.
 
 use vize_carton::{Allocator, Span};
-use vize_l2::analysis::fragment_facts::FragmentKey;
-use vize_l3::op::{L3Ir, OpId, OpKind};
+use vize_ir_l2::analysis::fragment_facts::FragmentKey;
+use vize_ir_l3::op::{L3Ir, OpId, OpKind};
 
 use super::{LegacyReason, native::validate::reference, retained::Retained};
 
@@ -16,7 +16,7 @@ pub(super) type TemplateLoop<'a> = (OpId, Option<(&'a str, Span)>);
 pub(super) fn collect<'a>(
     allocator: &'a Allocator,
     source: &str,
-    s2: &vize_l1_to_l2::Lowered<'_>,
+    s2: &vize_ir_l1_to_l2::Lowered<'_>,
     l3ir: &L3Ir<'a>,
     retained: &mut Retained<'_, 'a>,
 ) -> Result<std::vec::Vec<TemplateLoop<'a>>, LegacyReason> {

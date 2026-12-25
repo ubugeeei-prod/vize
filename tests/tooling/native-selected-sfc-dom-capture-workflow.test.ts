@@ -2,29 +2,29 @@ import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { nativeSetupCaptureRequired } from "../../tools/support/compat/github/native-setup-capture.mjs";
-import { planNativeRuntime } from "../../tools/support/compat/github/plan-native-runtime.ts";
+import { nativeSetupCaptureRequired } from "../../.x/support/compat/github/native-setup-capture.mjs";
+import { planNativeRuntime } from "../../.x/support/compat/github/plan-native-runtime.ts";
 import { assertNativeRuntimeHook } from "./support/native-runtime-workflow.ts";
 
 const read = (path: string) => fs.readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
 test("only actual selected SFC product and acceptance inputs add the source capture requirement", () => {
   for (const path of [
-    "crates/vize_atelier_sfc/src/native_selected.rs",
-    "crates/vize_atelier_sfc/src/native_selected/tests.rs",
-    "crates/vize_atelier_sfc/src/native_selected/tests/maps.rs",
-    "crates/vize_atelier_sfc/tests/fixtures/native_selected_sfc_click_vue_3_5_35.json",
+    "compiler/sfc/src/native_selected.rs",
+    "compiler/sfc/src/native_selected/tests.rs",
+    "compiler/sfc/src/native_selected/tests/maps.rs",
+    "compiler/sfc/tests/fixtures/native_selected_sfc_click_vue_3_5_35.json",
     "tests/tooling/native-selected-sfc-dom-reference.test.ts",
     "tests/tooling/native-selected-sfc-dom-capture-workflow.test.ts",
     "tests/tooling/support/native-selected-sfc-dom-runtime.ts",
     ".github/actions/test-native-selected-sfc-dom/action.yml",
-    "davinci/vize_l4/src/targets.rs",
-    "davinci/vize_l4/src/targets/static_class.rs",
-    "davinci/vize_l4/tests/native_dom_static_class.rs",
-    "davinci/vize_l4/tests/fixtures/native-dom-static-class-vue-3.5.35.json",
+    "next/emitter/src/targets.rs",
+    "next/emitter/src/targets/static_class.rs",
+    "next/emitter/tests/native_dom_static_class.rs",
+    "next/emitter/tests/fixtures/native-dom-static-class-vue-3.5.35.json",
     "tests/tooling/native-dom-static-class-reference.test.ts",
-    "crates/vize_atelier_sfc/tests/native_selected_static_class.rs",
-    "crates/vize_atelier_sfc/tests/fixtures/native-selected-static-class-vue-3.5.35.json",
+    "compiler/sfc/tests/native_selected_static_class.rs",
+    "compiler/sfc/tests/fixtures/native-selected-static-class-vue-3.5.35.json",
     "tests/tooling/native-selected-static-class-reference.test.ts",
     "tests/tooling/support/native-static-class-primary.ts",
   ]) {
@@ -32,9 +32,9 @@ test("only actual selected SFC product and acceptance inputs add the source capt
     assert(planNativeRuntime([path]).matrix.lane.includes("setup"), path);
   }
   for (const path of [
-    "docs/davinci/decisions/2026-10-04-native-selected-sfc-dom.md",
-    "crates/vize_atelier_sfc/src/native_selected_unrelated.rs",
-    "crates/vize_atelier_sfc/tests/fixtures/other_selected_sfc.json",
+    "docs/next/decisions/2026-10-04-native-selected-sfc-dom.md",
+    "compiler/sfc/src/native_selected_unrelated.rs",
+    "compiler/sfc/tests/fixtures/other_selected_sfc.json",
     "tests/tooling/native-selected-unrelated.test.ts",
     "tests/tooling/support/native-selected-unrelated.ts",
     ".github/actions/other-native-selected/action.yml",
@@ -62,7 +62,7 @@ test("selected SFC hosted acceptance requires actual whole Rust capture and reta
   assert.match(action, /VIZE_NATIVE_SELECTED_SFC_DOM_RUNTIME_CAPTURE: \$\{\{ runner\.temp \}\}/);
   assert.match(
     action,
-    /cargo test --locked --profile ci -p vize_atelier_sfc native_selected::tests::five_whole_original_click_components_and_maps_are_captured -- --exact/,
+    /cargo test --locked --profile ci -p vize_compiler_sfc native_selected::tests::five_whole_original_click_components_and_maps_are_captured -- --exact/,
   );
   assert.match(
     action,

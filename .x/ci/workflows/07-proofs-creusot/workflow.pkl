@@ -2,7 +2,7 @@ import "../../lib/Actions.pkl" as ci
 
 name = "Davinci Creusot"
 
-// Deductive proofs of the Davinci laws (docs/davinci/decisions/2026-11-17-creusot.md).
+// Deductive proofs of the Davinci laws (docs/next/decisions/2026-11-17-creusot.md).
 // Creusot compiles the tests/formal/creusot workspace, whose library roots sit
 // next to the shipped kernels, and why3find replays the committed proofs. Any goal without a valid
 // proof fails the job. The toolchain comes from its own flake, so the product
@@ -12,58 +12,58 @@ on {
   pull_request {
     paths = new Listing {
       ".github/workflows/07-proofs-creusot.yml"
-      "tools/nix/creusot/**"
-      "tools/ci/commands/editor-projection-mutants.ts"
-      "tools/ci/commands/creusot-toolchain-custody.ts"
-      "tools/ci/commands/creusot-metadata-capture.ts"
-      "tools/ci/commands/creusot-toolchain-transport.ts"
+      ".x/nix/creusot/**"
+      ".x/ci/commands/editor-projection-mutants.ts"
+      ".x/ci/commands/creusot-toolchain-custody.ts"
+      ".x/ci/commands/creusot-metadata-capture.ts"
+      ".x/ci/commands/creusot-toolchain-transport.ts"
       "tests/tooling/creusot-toolchain-custody.test.ts"
       "tests/tooling/creusot-toolchain-transport.test.ts"
       "tests/tooling/creusot-metadata-capture.test.ts"
       "tests/tooling/creusot-toolchain-workflow.test.ts"
       "tests/_fixtures/tooling/creusot/workflow-before-toolchain.json"
-      "tools/ci/workflows/07-proofs-creusot/workflow.pkl"
+      ".x/ci/workflows/07-proofs-creusot/workflow.pkl"
       "tests/formal/creusot/**"
-      "crates/vize_atelier_core/src/codegen/helpers/creusot.rs"
-      "crates/vize_atelier_core/src/codegen/helpers/escape_gate.rs"
-      "crates/vize_croquis/src/scope/chain/creusot.rs"
-      "crates/vize_croquis/src/scope/chain/rows.rs"
-      "crates/vize_incremental/providers/graph/src/recovery/positions/creusot.rs"
-      "crates/vize_incremental/providers/graph/src/recovery/positions/window.rs"
-      "crates/vize_incremental/src/template/creusot.rs"
-      "crates/vize_incremental/src/template/projection.rs"
-      "crates/vize_maestro/src/source_project/style_format/creusot.rs"
-      "crates/vize_maestro/src/source_project/style_format/header.rs"
-      "crates/vize_glyph/src/template/formatter/suppression/creusot.rs"
-      "crates/vize_glyph/src/template/formatter/suppression/gap.rs"
-      "crates/vize_patina/src/html_content_model/creusot.rs"
-      "crates/vize_patina/src/rules/facts/max_template_complexity/original/creusot.rs"
-      "crates/vize_patina/src/rules/facts/max_template_complexity/original/window.rs"
-      "crates/vize_patina/src/html_content_model/tri.rs"
-      "crates/vize_patina/src/html_content_model/walk.rs"
-      "davinci/vize_l0/src/source_io/creusot.rs"
-      "davinci/vize_l0/src/source_io/utf8.rs"
-      "davinci/vize_l0/src/line_index/code_units.rs"
-      "davinci/vize_l0/src/line_index/creusot.rs"
-      "davinci/vize_l0/src/line_index/line_table.rs"
-      "davinci/vize_l0/src/creusot.rs"
-      "davinci/vize_l0/src/source_range.rs"
-      "davinci/vize_l0/src/span.rs"
-      "davinci/vize_l2/src/query/script/assignments/creusot.rs"
-      "davinci/vize_l0/src/pass/fusion/grouped/creusot.rs"
-      "davinci/vize_l0/src/pass/fusion/grouped/prefix.rs"
-      "davinci/vize_l2/src/query/script/assignments/prefix/frame.rs"
-      "davinci/vize_l2/src/query/script/assignments/prefix/creusot.rs"
-      "davinci/vize_l2/src/query/script/assignments/relation.rs"
-      "davinci/vize_l3/src/lattice/axis.rs"
-      "davinci/vize_l3/src/lattice/class.rs"
-      "davinci/vize_l3/src/lattice/creusot.rs"
-      "davinci/vize_l3/src/lattice/effect.rs"
-      "davinci/vize_l3/src/query/check/creusot.rs"
-      "davinci/vize_l3/src/query/check/rule.rs"
-      "davinci/vize_l4/src/write/creusot.rs"
-      "davinci/vize_l4/src/write/line_endings.rs"
-      "davinci/vize_l4/src/write/source_positions.rs"
+      "compiler/legacy/atelier_core/src/codegen/helpers/creusot.rs"
+      "compiler/legacy/atelier_core/src/codegen/helpers/escape_gate.rs"
+      "semantic/semantic/src/scope/chain/creusot.rs"
+      "semantic/semantic/src/scope/chain/rows.rs"
+      "shared/incremental/providers/graph/src/recovery/positions/creusot.rs"
+      "shared/incremental/providers/graph/src/recovery/positions/window.rs"
+      "shared/incremental/src/template/creusot.rs"
+      "shared/incremental/src/template/projection.rs"
+      "language_tools/server/src/source_project/style_format/creusot.rs"
+      "language_tools/server/src/source_project/style_format/header.rs"
+      "formatter/formatter/src/template/formatter/suppression/creusot.rs"
+      "formatter/formatter/src/template/formatter/suppression/gap.rs"
+      "linter/linter/src/html_content_model/creusot.rs"
+      "linter/linter/src/rules/facts/max_template_complexity/original/creusot.rs"
+      "linter/linter/src/rules/facts/max_template_complexity/original/window.rs"
+      "linter/linter/src/html_content_model/tri.rs"
+      "linter/linter/src/html_content_model/walk.rs"
+      "shared/shared_lib/src/source_io/creusot.rs"
+      "shared/shared_lib/src/source_io/utf8.rs"
+      "shared/shared_lib/src/line_index/code_units.rs"
+      "shared/shared_lib/src/line_index/creusot.rs"
+      "shared/shared_lib/src/line_index/line_table.rs"
+      "shared/shared_lib/src/creusot.rs"
+      "shared/shared_lib/src/source_range.rs"
+      "shared/shared_lib/src/span.rs"
+      "next/l2/src/query/script/assignments/creusot.rs"
+      "shared/shared_lib/src/pass/fusion/grouped/creusot.rs"
+      "shared/shared_lib/src/pass/fusion/grouped/prefix.rs"
+      "next/l2/src/query/script/assignments/prefix/frame.rs"
+      "next/l2/src/query/script/assignments/prefix/creusot.rs"
+      "next/l2/src/query/script/assignments/relation.rs"
+      "next/l3/src/lattice/axis.rs"
+      "next/l3/src/lattice/class.rs"
+      "next/l3/src/lattice/creusot.rs"
+      "next/l3/src/lattice/effect.rs"
+      "next/l3/src/query/check/creusot.rs"
+      "next/l3/src/query/check/rule.rs"
+      "next/emitter/src/write/creusot.rs"
+      "next/emitter/src/write/line_endings.rs"
+      "next/emitter/src/write/source_positions.rs"
       "tests/davinci_test_support/src/l3_reference/checker.rs"
       "tests/davinci_test_support/src/l3_reference/creusot.rs"
       "tests/davinci_test_support/src/l3_reference/program.rs"
@@ -76,58 +76,58 @@ on {
     branches = List("main")
     paths = new Listing {
       ".github/workflows/07-proofs-creusot.yml"
-      "tools/nix/creusot/**"
-      "tools/ci/commands/editor-projection-mutants.ts"
-      "tools/ci/commands/creusot-toolchain-custody.ts"
-      "tools/ci/commands/creusot-metadata-capture.ts"
-      "tools/ci/commands/creusot-toolchain-transport.ts"
+      ".x/nix/creusot/**"
+      ".x/ci/commands/editor-projection-mutants.ts"
+      ".x/ci/commands/creusot-toolchain-custody.ts"
+      ".x/ci/commands/creusot-metadata-capture.ts"
+      ".x/ci/commands/creusot-toolchain-transport.ts"
       "tests/tooling/creusot-toolchain-custody.test.ts"
       "tests/tooling/creusot-toolchain-transport.test.ts"
       "tests/tooling/creusot-metadata-capture.test.ts"
       "tests/tooling/creusot-toolchain-workflow.test.ts"
       "tests/_fixtures/tooling/creusot/workflow-before-toolchain.json"
-      "tools/ci/workflows/07-proofs-creusot/workflow.pkl"
+      ".x/ci/workflows/07-proofs-creusot/workflow.pkl"
       "tests/formal/creusot/**"
-      "crates/vize_atelier_core/src/codegen/helpers/creusot.rs"
-      "crates/vize_atelier_core/src/codegen/helpers/escape_gate.rs"
-      "crates/vize_croquis/src/scope/chain/creusot.rs"
-      "crates/vize_croquis/src/scope/chain/rows.rs"
-      "crates/vize_incremental/providers/graph/src/recovery/positions/creusot.rs"
-      "crates/vize_incremental/providers/graph/src/recovery/positions/window.rs"
-      "crates/vize_incremental/src/template/creusot.rs"
-      "crates/vize_incremental/src/template/projection.rs"
-      "crates/vize_maestro/src/source_project/style_format/creusot.rs"
-      "crates/vize_maestro/src/source_project/style_format/header.rs"
-      "crates/vize_glyph/src/template/formatter/suppression/creusot.rs"
-      "crates/vize_glyph/src/template/formatter/suppression/gap.rs"
-      "crates/vize_patina/src/html_content_model/creusot.rs"
-      "crates/vize_patina/src/rules/facts/max_template_complexity/original/creusot.rs"
-      "crates/vize_patina/src/rules/facts/max_template_complexity/original/window.rs"
-      "crates/vize_patina/src/html_content_model/tri.rs"
-      "crates/vize_patina/src/html_content_model/walk.rs"
-      "davinci/vize_l0/src/source_io/creusot.rs"
-      "davinci/vize_l0/src/source_io/utf8.rs"
-      "davinci/vize_l0/src/line_index/code_units.rs"
-      "davinci/vize_l0/src/line_index/creusot.rs"
-      "davinci/vize_l0/src/line_index/line_table.rs"
-      "davinci/vize_l0/src/creusot.rs"
-      "davinci/vize_l0/src/source_range.rs"
-      "davinci/vize_l0/src/span.rs"
-      "davinci/vize_l2/src/query/script/assignments/creusot.rs"
-      "davinci/vize_l0/src/pass/fusion/grouped/creusot.rs"
-      "davinci/vize_l0/src/pass/fusion/grouped/prefix.rs"
-      "davinci/vize_l2/src/query/script/assignments/prefix/frame.rs"
-      "davinci/vize_l2/src/query/script/assignments/prefix/creusot.rs"
-      "davinci/vize_l2/src/query/script/assignments/relation.rs"
-      "davinci/vize_l3/src/lattice/axis.rs"
-      "davinci/vize_l3/src/lattice/class.rs"
-      "davinci/vize_l3/src/lattice/creusot.rs"
-      "davinci/vize_l3/src/lattice/effect.rs"
-      "davinci/vize_l3/src/query/check/creusot.rs"
-      "davinci/vize_l3/src/query/check/rule.rs"
-      "davinci/vize_l4/src/write/creusot.rs"
-      "davinci/vize_l4/src/write/line_endings.rs"
-      "davinci/vize_l4/src/write/source_positions.rs"
+      "compiler/legacy/atelier_core/src/codegen/helpers/creusot.rs"
+      "compiler/legacy/atelier_core/src/codegen/helpers/escape_gate.rs"
+      "semantic/semantic/src/scope/chain/creusot.rs"
+      "semantic/semantic/src/scope/chain/rows.rs"
+      "shared/incremental/providers/graph/src/recovery/positions/creusot.rs"
+      "shared/incremental/providers/graph/src/recovery/positions/window.rs"
+      "shared/incremental/src/template/creusot.rs"
+      "shared/incremental/src/template/projection.rs"
+      "language_tools/server/src/source_project/style_format/creusot.rs"
+      "language_tools/server/src/source_project/style_format/header.rs"
+      "formatter/formatter/src/template/formatter/suppression/creusot.rs"
+      "formatter/formatter/src/template/formatter/suppression/gap.rs"
+      "linter/linter/src/html_content_model/creusot.rs"
+      "linter/linter/src/rules/facts/max_template_complexity/original/creusot.rs"
+      "linter/linter/src/rules/facts/max_template_complexity/original/window.rs"
+      "linter/linter/src/html_content_model/tri.rs"
+      "linter/linter/src/html_content_model/walk.rs"
+      "shared/shared_lib/src/source_io/creusot.rs"
+      "shared/shared_lib/src/source_io/utf8.rs"
+      "shared/shared_lib/src/line_index/code_units.rs"
+      "shared/shared_lib/src/line_index/creusot.rs"
+      "shared/shared_lib/src/line_index/line_table.rs"
+      "shared/shared_lib/src/creusot.rs"
+      "shared/shared_lib/src/source_range.rs"
+      "shared/shared_lib/src/span.rs"
+      "next/l2/src/query/script/assignments/creusot.rs"
+      "shared/shared_lib/src/pass/fusion/grouped/creusot.rs"
+      "shared/shared_lib/src/pass/fusion/grouped/prefix.rs"
+      "next/l2/src/query/script/assignments/prefix/frame.rs"
+      "next/l2/src/query/script/assignments/prefix/creusot.rs"
+      "next/l2/src/query/script/assignments/relation.rs"
+      "next/l3/src/lattice/axis.rs"
+      "next/l3/src/lattice/class.rs"
+      "next/l3/src/lattice/creusot.rs"
+      "next/l3/src/lattice/effect.rs"
+      "next/l3/src/query/check/creusot.rs"
+      "next/l3/src/query/check/rule.rs"
+      "next/emitter/src/write/creusot.rs"
+      "next/emitter/src/write/line_endings.rs"
+      "next/emitter/src/write/source_positions.rs"
       "tests/davinci_test_support/src/l3_reference/checker.rs"
       "tests/davinci_test_support/src/l3_reference/creusot.rs"
       "tests/davinci_test_support/src/l3_reference/program.rs"
@@ -195,7 +195,7 @@ jobs {
         `continue-on-error` = true
         uses = "nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569"  // v7
         with {
-          `primary-key` = "creusot-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/nix/creusot/flake.nix', 'tools/nix/creusot/flake.lock') }}"
+          `primary-key` = "creusot-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.x/nix/creusot/flake.nix', '.x/nix/creusot/flake.lock') }}"
           `restore-prefixes-first-match` = "creusot-${{ runner.os }}-${{ runner.arch }}-"
           `gc-max-store-size-linux` = "8G"
         }
@@ -203,17 +203,17 @@ jobs {
       new Dynamic {
         name = "Validate the actual proof shell before building"
         env { TOOLCHAIN_OPERATION = "plan-shell" }
-        run = "node tools/ci/commands/creusot-toolchain-custody.ts"
+        run = "node .x/ci/commands/creusot-toolchain-custody.ts"
       }
       new Dynamic {
         name = "Build the pinned toolchain"
-        run = #"nix build 'path:./tools/nix/creusot' --out-link "$RUNNER_TEMP/creusot" --print-build-logs"#
+        run = #"nix build 'path:./.x/nix/creusot' --out-link "$RUNNER_TEMP/creusot" --print-build-logs"#
       }
       new Dynamic {
         name = "Seal the actual build-only toolchain closure"
         id = "toolchain"
         env { TOOLCHAIN_OPERATION = "create" }
-        run = "node tools/ci/commands/creusot-toolchain-custody.ts"
+        run = "node .x/ci/commands/creusot-toolchain-custody.ts"
       }
       new Dynamic {
         name = "Retain the same-run toolchain custody metadata"
@@ -252,7 +252,7 @@ jobs {
           TOOLCHAIN_RESULT = "${{ needs.prepare-toolchain.result }}"
           EXPECTED_TOOLCHAIN_MANIFEST_SHA256 = "${{ needs.prepare-toolchain.outputs.sha256 }}"
         }
-        run = "node tools/ci/commands/creusot-toolchain-custody.ts"
+        run = "node .x/ci/commands/creusot-toolchain-custody.ts"
       }
       new Dynamic {
         uses = "cachix/install-nix-action@8aa03977d8d733052d78f4e008a241fd1dbf36b3"  // v31
@@ -270,7 +270,7 @@ jobs {
         `continue-on-error` = true
         uses = "nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569"  // v7
         with {
-          `primary-key` = "creusot-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/nix/creusot/flake.nix', 'tools/nix/creusot/flake.lock') }}"
+          `primary-key` = "creusot-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.x/nix/creusot/flake.nix', '.x/nix/creusot/flake.lock') }}"
           `restore-prefixes-first-match` = "creusot-${{ runner.os }}-${{ runner.arch }}-"
           `gc-max-store-size-linux` = "8G"
         }
@@ -291,18 +291,18 @@ jobs {
           TOOLCHAIN_OPERATION = "verify"
           EXPECTED_TOOLCHAIN_MANIFEST_SHA256 = "${{ needs.prepare-toolchain.outputs.sha256 }}"
         }
-        run = "node tools/ci/commands/creusot-toolchain-custody.ts"
+        run = "node .x/ci/commands/creusot-toolchain-custody.ts"
       }
       new Dynamic {
         name = "Build the pinned toolchain"
-        run = #"nix build 'path:./tools/nix/creusot' --out-link "$RUNNER_TEMP/creusot" --print-build-logs"#
+        run = #"nix build 'path:./.x/nix/creusot' --out-link "$RUNNER_TEMP/creusot" --print-build-logs"#
       }
       new Dynamic {
         name = "Replay the proofs"
         // --replay checks the committed proof certificates and never searches
         // for new ones; why3find exits non-zero on any unproved goal.
         `working-directory` = "tests/formal/creusot"
-        run = "nix develop 'path:../../../tools/nix/creusot' --command cargo creusot --replay -- --locked"
+        run = "nix develop 'path:../../../.x/nix/creusot' --command cargo creusot --replay -- --locked"
       }
       new Dynamic {
         name = "Retain proof-shell custody diagnostics"
@@ -341,26 +341,26 @@ jobs {
         name = "Cache the Creusot toolchain"
         uses = "nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569"
         with {
-          `primary-key` = "creusot-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/nix/creusot/flake.nix', 'tools/nix/creusot/flake.lock') }}"
+          `primary-key` = "creusot-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.x/nix/creusot/flake.nix', '.x/nix/creusot/flake.lock') }}"
           `restore-prefixes-first-match` = "creusot-${{ runner.os }}-${{ runner.arch }}-"
           `gc-max-store-size-linux` = "8G"
         }
       }
       new Dynamic {
         name = "Build the pinned toolchain"
-        run = #"nix build 'path:./tools/nix/creusot' --out-link "$RUNNER_TEMP/creusot" --print-build-logs"#
+        run = #"nix build 'path:./.x/nix/creusot' --out-link "$RUNNER_TEMP/creusot" --print-build-logs"#
       }
       new Dynamic {
         name = "Search the actual editor projection goals"
         `if` = "${{ !inputs.repair_replay_journals }}"
         `working-directory` = "tests/formal/creusot"
-        run = "nix develop 'path:../../../tools/nix/creusot' --command cargo creusot -p vize_incremental_editor_projection_proofs -- --locked"
+        run = "nix develop 'path:../../../.x/nix/creusot' --command cargo creusot -p vize_incremental_editor_projection_proofs -- --locked"
       }
       new Dynamic {
         name = "Regenerate actual workspace replay journals"
         `if` = "${{ inputs.repair_replay_journals }}"
         `working-directory` = "tests/formal/creusot"
-        run = "nix develop 'path:../../../tools/nix/creusot' --command cargo creusot -- --locked"
+        run = "nix develop 'path:../../../.x/nix/creusot' --command cargo creusot -- --locked"
       }
       new Dynamic {
         uses = ci.uploadArtifact
@@ -402,23 +402,23 @@ jobs {
         name = "Cache the Creusot toolchain"
         uses = "nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569"
         with {
-          `primary-key` = "creusot-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/nix/creusot/flake.nix', 'tools/nix/creusot/flake.lock') }}"
+          `primary-key` = "creusot-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.x/nix/creusot/flake.nix', '.x/nix/creusot/flake.lock') }}"
           `restore-prefixes-first-match` = "creusot-${{ runner.os }}-${{ runner.arch }}-"
           `gc-max-store-size-linux` = "8G"
         }
       }
       new Dynamic {
         name = "Build the pinned toolchain"
-        run = #"nix build 'path:./tools/nix/creusot' --out-link "$RUNNER_TEMP/creusot" --print-build-logs"#
+        run = #"nix build 'path:./.x/nix/creusot' --out-link "$RUNNER_TEMP/creusot" --print-build-logs"#
       }
       new Dynamic {
         name = "Check fresh proofs and exact product mutants"
-        run = "nix develop 'path:./tools/nix/creusot' --command node tools/ci/commands/editor-projection-mutants.ts"
+        run = "nix develop 'path:./.x/nix/creusot' --command node .x/ci/commands/editor-projection-mutants.ts"
       }
       new Dynamic {
         name = "Restore the exact checked-out kernel and certificates"
         `if` = "always()"
-        run = "node tools/ci/commands/editor-projection-mutants.ts --restore"
+        run = "node .x/ci/commands/editor-projection-mutants.ts --restore"
       }
       new Dynamic {
         uses = ci.uploadArtifact

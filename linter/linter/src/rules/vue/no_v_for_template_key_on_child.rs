@@ -25,7 +25,7 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::{ElementNode, ExpressionNode, PropNode, TemplateChildNode};
+use vize_ast::{ElementNode, ExpressionNode, PropNode, TemplateChildNode};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-v-for-template-key-on-child",
@@ -124,7 +124,7 @@ mod tests {
     use super::NoVForTemplateKeyOnChild;
     use crate::linter::Linter;
     use crate::rule::RuleRegistry;
-    use vize_l0::config::VueVersion;
+    use vize_shared_lib::config::VueVersion;
 
     fn create_linter() -> Linter {
         let mut registry = RuleRegistry::new();

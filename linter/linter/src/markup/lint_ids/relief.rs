@@ -2,8 +2,8 @@
 
 use super::LintStaticId;
 use crate::ir::ByteRange;
-use vize_l0::ToCompactString;
-use vize_relief::{ElementNode, PropNode, TemplateChildNode};
+use vize_ast::{ElementNode, PropNode, TemplateChildNode};
+use vize_shared_lib::ToCompactString;
 
 pub(super) fn collect<'a>(
     children: &[TemplateChildNode<'a>],

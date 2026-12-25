@@ -5,7 +5,7 @@ use crate::lang::js::{NativeHandlerInput, RejectedNativeHandlerInput};
 use crate::op::{HandlerId, OnHandlerRef, OnOp};
 use crate::resolution::{HandlerResolution, ResolutionError};
 use alloc::boxed::Box;
-use vize_l1::markup::AttributeHandlerFailure;
+use vize_ir_l1::markup::AttributeHandlerFailure;
 
 pub(crate) struct HandlerRecord<'a> {
     pub original: core::ptr::NonNull<OnOp<'a>>,
@@ -17,7 +17,7 @@ pub(crate) struct PendingHandler<'a> {
     pub input: Option<NativeHandlerInput<'a>>,
     pub resolution: Option<HandlerResolution<'a>>,
     pub scope: ScopeId,
-    pub span: vize_l0::Span,
+    pub span: vize_shared_lib::Span,
 }
 
 /// Complete original observations remain readable after a header refusal.
@@ -33,8 +33,8 @@ pub enum RejectedL2IrHandler<'a> {
 
 /// A short query borrow retains the actual File; an equal node ID is insufficient.
 /// ```compile_fail
-/// use vize_l2::file::{L2Ir, L2IrHandler};
-/// use vize_l2::op::HandlerId;
+/// use vize_ir_l2::file::{L2Ir, L2IrHandler};
+/// use vize_ir_l2::op::HandlerId;
 /// fn forge<'f,'a>(l2ir: &'f L2Ir<'a>, id: HandlerId) {
 ///     let _ = L2IrHandler { l2ir, id };
 /// }

@@ -3,7 +3,7 @@
   "id": "lsp/regression/stylus-colors-10442",
   "provenance": {
     "fixCommit": "bec742b05bb6f7f5f238c43bdbd290d271d36302",
-    "witnessPath": "crates/vize_maestro/src/server/annotations/document_color/tests/indented.rs",
+    "witnessPath": "language_tools/server/src/server/annotations/document_color/tests/indented.rs",
     "witnessTest": "indented_styles_keep_complete_named_colour_vectors_and_authored_coordinates",
     "inputOrigin": "indented Stylus missing named colours reproduced on the public 0.555.0 server; pinned HTML/Pug/Jade equivalents",
     "contractOrigin": "authored declaration spans and CSS RGBA constants; Stylus 0.64.0 independently compiles the pinned style to the same five colours"

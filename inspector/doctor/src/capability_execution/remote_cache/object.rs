@@ -1,6 +1,6 @@
 //! Transport object shared by remote capability snapshot stores.
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use crate::CapabilityCacheKey;
 

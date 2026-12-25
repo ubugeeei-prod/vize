@@ -5,8 +5,8 @@
 //! in the same namespace stay plain VNodes.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::ensure_sufficient_stack;
-use vize_l2::op::{ElementOp, Namespace, Op, Region};
+use vize_ir_l2::op::{ElementOp, Namespace, Op, Region};
+use vize_shared_lib::ensure_sufficient_stack;
 
 use super::{EmitCx, EmitError};
 
@@ -125,7 +125,7 @@ fn child_namespace_crosses(element: &ElementOp<'_>) -> bool {
         })
 }
 
-fn authored_template_branch(source: &str, branch: &vize_l2::op::IfBranch<'_>) -> bool {
+fn authored_template_branch(source: &str, branch: &vize_ir_l2::op::IfBranch<'_>) -> bool {
     let Ok(start) = usize::try_from(branch.span.start) else {
         return false;
     };

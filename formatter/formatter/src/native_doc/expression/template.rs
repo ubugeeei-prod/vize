@@ -2,7 +2,7 @@
 
 use oxc_ast::ast::TemplateLiteral;
 use oxc_span::GetSpan;
-use vize_l0::{Span, Vec};
+use vize_shared_lib::{Span, Vec};
 
 use super::{
     Doc, ExpressionRefusal,

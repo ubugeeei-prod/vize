@@ -17,7 +17,7 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/ubugeeei-prod/vize",
-    "directory": "npm/formatter/prettier"
+    "directory": "formatter/adapters/prettier"
   },
   "files": [
     "dist",

@@ -7,10 +7,10 @@ use crate::file::{TemplateBody, TemplateChildRegion};
 use crate::lang::js::file::native::NativeTemplateIssueKind as Kind;
 use crate::op::Namespace;
 use core::ops::DerefMut;
-use vize_l0::{Span, ensure_sufficient_stack, id::NodeId};
-use vize_l1::markup::{
+use vize_ir_l1::markup::{
     ChildView, ElementClose, ElementView, SelectedTemplateComponent, SurfaceChild,
 };
+use vize_shared_lib::{Span, ensure_sufficient_stack, id::NodeId};
 
 mod conditional;
 pub(super) mod header;
@@ -92,7 +92,7 @@ pub(super) fn element_span(original: &ElementView<'_, '_>) -> Result<Span, Kind>
     let tag = surface.tag();
     // No caller tag, namespace, attribute list or body enters this route.
     // Special Vue owners and non-HTML modes need separate legalization.
-    if !vize_l0::is_html_tag(tag)
+    if !vize_shared_lib::is_html_tag(tag)
         || matches!(
             tag,
             "template" | "script" | "style" | "pre" | "textarea" | "title"

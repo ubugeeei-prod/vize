@@ -1,7 +1,7 @@
 # Patina native IR accessor compatibility
 
 The IR identifier rename in #13674 also removed four getters from the public
-`vize_patina` facade. Patina is a compatibility-preview crate, so the
+`vize_linter` facade. Patina is a compatibility-preview crate, so the
 [Rust support policy](./support-policy.md) requires a deprecated compatibility
 window even though the returned IR types belong to experimental crates.
 

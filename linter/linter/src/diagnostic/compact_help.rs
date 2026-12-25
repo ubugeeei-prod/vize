@@ -1,6 +1,6 @@
 //! Compact remediation text for terminal and CI output.
 
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 /// Return one actionable help sentence without markdown or inline examples.
 pub(super) fn compact_help_text(text: &str) -> String {

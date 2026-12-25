@@ -1,5 +1,5 @@
 #![expect(clippy::string_slice, reason = "tests assert by panicking")]
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 use crate::virtual_ts::{
     VirtualTsOptions, generate_virtual_ts, generate_virtual_ts_with_offsets_legacy_vue2,
@@ -426,8 +426,8 @@ fn analyze<'a>(
     script: &str,
     template: &'a str,
     legacy_vue2: bool,
-) -> (vize_relief::RootNode<'a>, vize_croquis::Croquis) {
-    let (root, _) = vize_armature::parse(allocator, template);
+) -> (vize_ast::RootNode<'a>, vize_semantic::Croquis) {
+    let (root, _) = vize_parser::parse(allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     if legacy_vue2 {
         analyzer = analyzer.with_legacy_vue2();

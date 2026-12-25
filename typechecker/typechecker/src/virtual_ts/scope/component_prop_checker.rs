@@ -1,5 +1,5 @@
 use vize_carton::{FxHashSet, String, append, cstr};
-use vize_croquis::croquis::{ComponentUsage, PassedProp};
+use vize_semantic::croquis::{ComponentUsage, PassedProp};
 
 use super::component_ref_props::{component_ref_callback_type, is_inline_ref_callback_prop};
 use super::inline_callback_classifier::is_direct_inline_function_prop_value;
@@ -102,7 +102,7 @@ pub(super) fn append_prop_checker_alias(
         // The shared checker already owns its props and tail. Only model
         // writeback and typed spread checks read a per-usage component alias.
         if needs_component_alias {
-            vize_l0::emit_ts!(
+            vize_shared_lib::emit_ts!(
                 ts,
                 "  type __{component_type_name}_Component_{idx} = __{component_type_name}_Component_{shared_idx};\n",
             );
@@ -110,13 +110,13 @@ pub(super) fn append_prop_checker_alias(
         // Per-prop aliases either reuse the canonical prop alias or read its
         // value-props contract directly. Intermediate aliases would be unused
         // whenever every prop was already shared (TS6196 under noUnusedLocals).
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "  type __{component_type_name}_Check_{idx} = __{component_type_name}_Check_{shared_idx};\n",
         );
         return;
     }
-    vize_l0::emit_ts!(
+    vize_shared_lib::emit_ts!(
         ts,
         "  type __{component_type_name}_Component_{idx} = typeof {component_ref};\n",
     );
@@ -152,35 +152,35 @@ pub(super) fn append_prop_checker_alias(
     // those requested bytes, so this deliberately duplicated branch is the
     // allocation-free fast path.
     if !hoist_shared_preamble {
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "  type __{component_type_name}_CheckProps_{idx} = {own_props} & $EmitListeners<__{component_type_name}_Component_{idx}> & ($FallthroughProps<__{component_type_name}_Component_{idx}> extends infer __F ? [__F extends unknown ? {{}} extends __F ? never : __F : never] extends [never] ? $RequiredFallthroughProps<__{component_type_name}_Component_{idx}, __F, never> : $RequiredFallthroughProps<__{component_type_name}_Component_{idx}, __F> : never);\n",
         );
         if loose_legacy_attrs {
-            vize_l0::emit_ts!(
+            vize_shared_lib::emit_ts!(
                 ts,
                 "  type __{component_type_name}_CheckTail_{idx} = {{ [__K in string]: unknown }};\n"
             );
         } else {
-            vize_l0::emit_ts!(
+            vize_shared_lib::emit_ts!(
                 ts,
                 "  type __{component_type_name}_CheckTail_{idx} = $ComponentCheckTail<__{component_type_name}_Component_{idx}>;\n",
             );
         }
         if force_value_props || usage_needs_per_prop_aliases(usage) {
             if record == "Record" {
-                vize_l0::emit_ts!(
+                vize_shared_lib::emit_ts!(
                     ts,
                     "  type __{component_type_name}_ValueProps_{idx} = $IsLibraryGenericExport<__{component_type_name}_Component_{idx}> extends true ? Record<string, any> : __{component_type_name}_Props_{idx} & $EmitListeners<__{component_type_name}_Component_{idx}> & $PublicComponentAttrs;\n",
                 );
             } else {
-                vize_l0::emit_ts!(
+                vize_shared_lib::emit_ts!(
                     ts,
                     "  type __{component_type_name}_ValueProps_{idx} = $IsLibraryGenericExport<__{component_type_name}_Component_{idx}> extends true ? {record}<string, any> : __{component_type_name}_Props_{idx} & $EmitListeners<__{component_type_name}_Component_{idx}> & $PublicComponentAttrs;\n",
                 );
             }
         }
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "  type __{component_type_name}_Check_{idx} = $PropChecker<__{component_type_name}_Component_{idx}, __{component_type_name}_CheckProps_{idx}, __{component_type_name}_CheckTail_{idx}>;\n",
         );
@@ -192,35 +192,35 @@ pub(super) fn append_prop_checker_alias(
     let required_fallthrough = shared_types::USAGE_REQUIRED_FALLTHROUGH.select(true);
     let is_library_generic = shared_types::IS_LIBRARY_GENERIC_EXPORT.select(hoist_shared_preamble);
     let prop_checker = shared_types::PROP_CHECKER.select(hoist_shared_preamble);
-    vize_l0::emit_ts!(
+    vize_shared_lib::emit_ts!(
         ts,
         "  type __{component_type_name}_CheckProps_{idx} = {own_props} & {emit_listeners}<__{component_type_name}_Component_{idx}> & {required_fallthrough}<__{component_type_name}_Component_{idx}>;\n",
     );
     if loose_legacy_attrs {
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "  type __{component_type_name}_CheckTail_{idx} = {{ [__K in string]: unknown }};\n"
         );
     } else {
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "  type __{component_type_name}_CheckTail_{idx} = $ComponentCheckTail<__{component_type_name}_Component_{idx}>;\n",
         );
     }
     if force_value_props || usage_needs_per_prop_aliases(usage) {
         if record == "Record" {
-            vize_l0::emit_ts!(
+            vize_shared_lib::emit_ts!(
                 ts,
                 "  type __{component_type_name}_ValueProps_{idx} = {is_library_generic}<__{component_type_name}_Component_{idx}> extends true ? Record<string, any> : __{component_type_name}_Props_{idx} & {emit_listeners}<__{component_type_name}_Component_{idx}> & $PublicComponentAttrs;\n",
             );
         } else {
-            vize_l0::emit_ts!(
+            vize_shared_lib::emit_ts!(
                 ts,
                 "  type __{component_type_name}_ValueProps_{idx} = {is_library_generic}<__{component_type_name}_Component_{idx}> extends true ? {record}<string, any> : __{component_type_name}_Props_{idx} & {emit_listeners}<__{component_type_name}_Component_{idx}> & $PublicComponentAttrs;\n",
             );
         }
     }
-    vize_l0::emit_ts!(
+    vize_shared_lib::emit_ts!(
         ts,
         "  type __{component_type_name}_Check_{idx} = {prop_checker}<__{component_type_name}_Component_{idx}, __{component_type_name}_CheckProps_{idx}, __{component_type_name}_CheckTail_{idx}>;\n",
     );
@@ -361,7 +361,7 @@ pub(super) fn append_per_prop_aliases(
                 first_emitted_prop_alias(canonical, safe_prop_name.as_str())
         {
             if same_prop_alias_shape(canonical_prop, prop) {
-                vize_l0::emit_ts!(
+                vize_shared_lib::emit_ts!(
                     ts,
                     "  type __{component_type_name}_{idx}_prop_{safe_prop_name} = __{component_type_name}_{shared_idx}_prop_{safe_prop_name};\n",
                 );
@@ -373,7 +373,7 @@ pub(super) fn append_per_prop_aliases(
                 && !is_inline_ref_callback_prop(prop)
             {
                 let callable = shared_types::CALLABLE_PROP.select(hoist_shared_preamble);
-                vize_l0::emit_ts!(
+                vize_shared_lib::emit_ts!(
                     ts,
                     "  type __{component_type_name}_{idx}_prop_{safe_prop_name} = {callable}<__{component_type_name}_{shared_idx}_prop_{safe_prop_name}>;\n",
                 );

@@ -1,7 +1,7 @@
 //! Structure-preserving layout for the markup regions in one TSRX module.
 
-use vize_l0::{Allocator, Span, String, ToCompactString};
-use vize_l1::markup::tsrx::{self, Attribute, AttributeValue, Child, Element, Fragment, Node};
+use vize_ir_l1::markup::tsrx::{self, Attribute, AttributeValue, Child, Element, Fragment, Node};
+use vize_shared_lib::{Allocator, Span, String, ToCompactString};
 
 use crate::{FormatError, FormatOptions};
 
@@ -72,7 +72,7 @@ impl MarkupFormatter<'_, '_> {
                 && line_width(depth, &opening, self.options) + body.len() + close.len() + 3
                     <= self.options.print_width as usize
             {
-                return Ok(vize_l0::cstr!("{opening}{body}</{close}>"));
+                return Ok(vize_shared_lib::cstr!("{opening}{body}</{close}>"));
             }
             let mut output = opening;
             self.newline(&mut output);
@@ -85,7 +85,7 @@ impl MarkupFormatter<'_, '_> {
             return Ok(output);
         }
         if let Some(children) = self.inline_children(&element.children, depth)? {
-            let candidate = vize_l0::cstr!("{opening}{children}</{close}>");
+            let candidate = vize_shared_lib::cstr!("{opening}{children}</{close}>");
             if !candidate.contains(['\n', '\r'])
                 && line_width(depth, candidate.as_str(), self.options)
                     <= self.options.print_width as usize
@@ -105,7 +105,7 @@ impl MarkupFormatter<'_, '_> {
 
     fn fragment(&self, fragment: &Fragment<'_>, depth: usize) -> Result<String, FormatError> {
         if let Some(children) = self.inline_children(&fragment.children, depth)? {
-            let candidate = vize_l0::cstr!("<>{children}</>");
+            let candidate = vize_shared_lib::cstr!("<>{children}</>");
             if line_width(depth, candidate.as_str(), self.options)
                 <= self.options.print_width as usize
             {
@@ -188,12 +188,14 @@ impl MarkupFormatter<'_, '_> {
                 }
                 Ok(output)
             }
-            Attribute::Shorthand { expression, .. } => {
-                Ok(vize_l0::cstr!("{{{}}}", self.expression(expression)?))
-            }
-            Attribute::Spread { expression, .. } => {
-                Ok(vize_l0::cstr!("{{...{}}}", self.expression(expression)?))
-            }
+            Attribute::Shorthand { expression, .. } => Ok(vize_shared_lib::cstr!(
+                "{{{}}}",
+                self.expression(expression)?
+            )),
+            Attribute::Spread { expression, .. } => Ok(vize_shared_lib::cstr!(
+                "{{...{}}}",
+                self.expression(expression)?
+            )),
         }
     }
 
@@ -272,7 +274,7 @@ impl MarkupFormatter<'_, '_> {
                             .trim()
                             .to_compact_string(),
                     };
-                    (vize_l0::cstr!("{{{value}}}"), false)
+                    (vize_shared_lib::cstr!("{{{value}}}"), false)
                 }
                 Child::Node(node) => (self.node(node, depth)?, true),
             };

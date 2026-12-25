@@ -46,7 +46,7 @@ interface CommaEvidence {
 }
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const fixture = path.join(root, "crates/vize_patina/tests/fixtures/issue-7963");
+const fixture = path.join(root, "linter/linter/tests/fixtures/issue-7963");
 const sha256 = (bytes: string | Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 const rule = "nuxt/nuxt-config-keys-order";
 

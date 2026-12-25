@@ -7,9 +7,9 @@
 
 use std::cell::RefCell;
 
+use vize_ast::RootNode;
 use vize_carton::{FxHashMap, String, cstr};
-use vize_croquis::analysis::ComponentUsage;
-use vize_relief::RootNode;
+use vize_semantic::analysis::ComponentUsage;
 
 struct State {
     /// Static component key → template-function declaration name.

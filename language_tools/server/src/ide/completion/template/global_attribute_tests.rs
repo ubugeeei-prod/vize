@@ -144,8 +144,8 @@ fn original_generic_prop_metadata_retains_complete_declared_hover() {
     for (name, ty, optional) in [("items", "T[]", false), ("title", "string", true)] {
         let ctx = IdeContext::new(&state, &uri, app.rfind(name).unwrap()).unwrap();
         let requirement = if optional { "Optional" } else { "Required" };
-        let signature = vize_l0::cstr!("{name}{}: {ty}", if optional { "?" } else { "" });
-        let expected = vize_l0::cstr!(
+        let signature = vize_shared_lib::cstr!("{name}{}: {ty}", if optional { "?" } else { "" });
+        let expected = vize_shared_lib::cstr!(
             "**{name}**\n\n_Component prop_\n\n```typescript\n{signature}\n```\n\n**Requirement**\n\n{requirement}\n\n**Example**\n\n```vue\n<List {name}=\"...\" />\n<List :{name}=\"value\" />\n```\n\n**Docs**\n\n[Vue Component Props](https://vuejs.org/guide/components/props.html)"
         );
         assert_eq!(

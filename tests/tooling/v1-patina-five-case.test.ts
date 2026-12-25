@@ -1,18 +1,18 @@
 import {
   PATINA_RULES,
   capturePatinaRegistry,
-} from "../../tools/support/compat/v1/patina-rule-registry.ts";
-import { patinaHostReceipts } from "../../tools/support/compat/v1/native-product-host.ts";
-import { buildV1SupportMatrix } from "../../tools/support/compat/v1/support-matrix.ts";
+} from "../../.x/support/compat/v1/patina-rule-registry.ts";
+import { patinaHostReceipts } from "../../.x/support/compat/v1/native-product-host.ts";
+import { buildV1SupportMatrix } from "../../.x/support/compat/v1/support-matrix.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   expectedPatinaRows,
   observePatina,
   patinaExamples,
-} from "../../tools/support/compat/v1/patina-five-case.ts";
-import { patinaBundles } from "../../tools/support/compat/v1/patina-five-case-receipts.ts";
-import type { PatinaCapture } from "../../tools/support/compat/v1/patina-five-case-worker.ts";
+} from "../../.x/support/compat/v1/patina-five-case.ts";
+import { patinaBundles } from "../../.x/support/compat/v1/patina-five-case-receipts.ts";
+import type { PatinaCapture } from "../../.x/support/compat/v1/patina-five-case-worker.ts";
 
 const context = {
   platform: "linux",

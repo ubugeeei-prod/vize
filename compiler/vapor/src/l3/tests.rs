@@ -12,7 +12,7 @@ mod suspense;
 mod transition;
 use vize_atelier_core::TemplateSyntaxMode;
 use vize_carton::Allocator;
-use vize_l3::{
+use vize_ir_l3::{
     op::OpId,
     operand::{OperandRole, ValueKind},
 };
@@ -124,18 +124,18 @@ fn accepted_payload_outlives_surface_storage_and_supplies_generation() {
     assert!(!code.contains("decoy"));
 }
 
-fn lowered<'a>(allocator: &'a Allocator) -> vize_l2_to_l3::Lowered<'a> {
+fn lowered<'a>(allocator: &'a Allocator) -> vize_ir_l2_to_l3::Lowered<'a> {
     lowered_source(allocator, SOURCE)
 }
 
 pub(super) fn lowered_source<'a>(
     allocator: &'a Allocator,
     source: &str,
-) -> vize_l2_to_l3::Lowered<'a> {
+) -> vize_ir_l2_to_l3::Lowered<'a> {
     let scratch = Allocator::new();
-    let (tree, errors) = vize_l1::markup::parse(&scratch, source);
-    let s2 = vize_l1_to_l2::lower(&scratch, &tree, &errors);
-    vize_l2_to_l3::lower(allocator, &s2.artifact.root)
+    let (tree, errors) = vize_ir_l1::markup::parse(&scratch, source);
+    let s2 = vize_ir_l1_to_l2::lower(&scratch, &tree, &errors);
+    vize_ir_l2_to_l3::lower(allocator, &s2.artifact.root)
 }
 
 #[test]
@@ -171,7 +171,7 @@ fn corrupt_graph_and_partition_are_rejected_instead_of_falling_back() {
             0 => s3.l3ir.operands[0].op = OpId::new(999),
             1 => s3.partition.ops[1].op = s3.partition.ops[0].op,
             2 => s3.partition.ops[0].span.end += 1,
-            _ => s3.partition.ops[0].kind = vize_l2_to_l3::PartitionKind::Dynamic,
+            _ => s3.partition.ops[0].kind = vize_ir_l2_to_l3::PartitionKind::Dynamic,
         }
         assert!(
             matches!(
@@ -230,7 +230,7 @@ fn generic_graph_verification_does_not_imply_backend_admission() {
                 s3.l3ir.edges[1] = s3.l3ir.edges[0];
             }
         }
-        assert!(vize_l3::verify::verify(&s3.l3ir).is_empty());
+        assert!(vize_ir_l3::verify::verify(&s3.l3ir).is_empty());
         let status = admit(s3, &Retained::new(&allocator));
         if matches!(mutation, 0 | 1 | 3 | 5) {
             assert!(
@@ -353,7 +353,7 @@ fn empty_static_text_cannot_shift_materialized_child_addresses() {
         })
         .unwrap();
     text.value.text = "";
-    assert!(vize_l3::verify::verify(&s3.l3ir).is_empty());
+    assert!(vize_ir_l3::verify::verify(&s3.l3ir).is_empty());
     // Empty HTML text produces no DOM node. Counting it as a child would make
     // the following dynamic span address the wrong browser node.
     assert!(matches!(

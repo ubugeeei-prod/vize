@@ -10,8 +10,8 @@ use std::{
 use serde::Deserialize;
 use serde_json::{Value, json};
 use vize_atelier_core::walk_probe::WalkCounts;
-use vize_atelier_vapor::{VaporCompilerOptions, compile_vapor};
 use vize_carton::Allocator;
+use vize_compiler_vapor::{VaporCompilerOptions, compile_vapor};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

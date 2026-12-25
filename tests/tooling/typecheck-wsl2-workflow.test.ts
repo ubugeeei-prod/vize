@@ -33,9 +33,9 @@ test("editor qualification keeps native TypeScript and tsrs fast as distinct lan
     workflowProgram("04-typecheck-wsl2", workflow, program),
     /typecheck-hosts\/package\.json"\)\.dependencies\.tsrs/,
   );
-  assert.match(workflow, /--vize "published-tsgo=\$tools\/node_modules\/\.bin\/vize"/);
+  assert.match(workflow, /--vize "published-tsgo=\$\.x\/node_modules\/\.bin\/vize"/);
   assert.match(workflow, /published-tsgo:CORSA_PATH=\$tsgo/);
-  assert.match(workflow, /--vize "published-tsrs-fast=\$tools\/node_modules\/\.bin\/vize"/);
+  assert.match(workflow, /--vize "published-tsrs-fast=\$\.x\/node_modules\/\.bin\/vize"/);
   assert.match(workflow, /published-tsrs-fast:CORSA_PATH=\$tsrs_fast/);
   assert.match(workflow, /export TSRS_FAST=1/);
   assert.match(workflow, /exec "%s" "\$@"/);

@@ -123,8 +123,8 @@ vp run lint
 
 ## 相关页面
 
-[公开说明](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/src/commands/explain/snapshots/en.txt)
+[公开说明](https://github.com/ubugeeei-prod/vize/blob/main/cli/vize/src/commands/explain/snapshots/en.txt)
 
-[诊断实现](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_croquis_cf/src/rules/provide_inject/keys.rs)
+[诊断实现](https://github.com/ubugeeei-prod/vize/blob/main/semantic/project/src/rules/provide_inject/keys.rs)
 
 [跨文件规则索引](../cross-file.md)

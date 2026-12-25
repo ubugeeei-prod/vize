@@ -124,7 +124,7 @@ test("Content Mapper conformance pins and runs the exact upstream project path",
   assert.match(job, /VIZE_TEST_CONTENT_MAPPER_TSGO: \$\{\{ runner\.temp \}\}\/tsgo/);
   assert.match(
     job,
-    /VIZE_TEST_CONTENT_MAPPER_JAVASCRIPT_TSC: \$\{\{ github\.workspace \}\}\/npm\/cli\/node_modules\/\.bin\/tsc/,
+    /VIZE_TEST_CONTENT_MAPPER_JAVASCRIPT_TSC: \$\{\{ github\.workspace \}\}\/cli\/npm\/vize\/node_modules\/\.bin\/tsc/,
   );
   assert.match(
     job,
@@ -150,13 +150,13 @@ test("Content Mapper conformance pins and runs the exact upstream project path",
     job,
     /cargo test -p vize --test integration -- content_mapper_tsgo_watch:: --nocapture/,
   );
-  assert.match(job, /vp run --filter '\.\/npm\/native' build:ci/);
-  assert.match(job, /\(cd npm\/cli && vp pack\)/);
-  assert.match(job, /node tools\/support\/github\/stage-built-native-packages\.ts npm\/native/);
+  assert.match(job, /vp run --filter '\.\/ffi\/node' build:ci/);
+  assert.match(job, /\(cd cli\/npm\/vize && vp pack\)/);
+  assert.match(job, /node \.x\/support\/github\/stage-built-native-packages\.ts ffi\/node/);
   assert.doesNotMatch(job, /napi pre-publish/);
   assert.match(
     job,
-    /VIZE_TEST_CONTENT_MAPPER_TSGO: \$\{\{ runner\.temp \}\}\/tsgo[\s\S]*smoke-release-install\.ts --prepare-manifests --content-mapper-checks[\s\S]*npm\/native npm\/native\/npm\/\*[\s\S]*npm\/cli/,
+    /VIZE_TEST_CONTENT_MAPPER_TSGO: \$\{\{ runner\.temp \}\}\/tsgo[\s\S]*smoke-release-install\.ts --prepare-manifests --content-mapper-checks[\s\S]*ffi\/node ffi\/node\/npm\/\*[\s\S]*cli\/npm\/vize/,
   );
   const packageRouteSteps = steps.flatMap((step, index) =>
     PACKAGE_ROUTE_COMMANDS.every((command) => step.run?.includes(command)) ? [index] : [],
@@ -172,7 +172,7 @@ test("Content Mapper conformance pins and runs the exact upstream project path",
     "cargo test -p vize --test integration -- content_mapper_lsp_shutdown:: --nocapture",
     "cargo test -p vize --test integration -- content_mapper_tsgo_declaration_lsp:: --nocapture",
     "cargo test -p vize --test integration -- content_mapper_tsgo_lsp_event_forms:: --nocapture",
-    "cargo test -p vize_canon --test lsp_import_resolution -- --nocapture",
+    "cargo test -p vize_typechecker --test lsp_import_resolution -- --nocapture",
   ];
   const editorSteps = steps.filter((step) =>
     editorCommands.every((command) => step.run?.includes(command)),
@@ -208,7 +208,7 @@ test("Content Mapper conformance pins and runs the exact upstream project path",
     /CORSA_PATH: binary,\s+TSGO_PATH: binary,\s+VIZE_TEST_TSGO_PATH: binary,\s+VIZE_TEST_REQUIRE_TSGO: "1"/,
   );
   assert.match(stressRun, /"--ignored", "--list", "--format", "terse"/);
-  assert.match(stressRun, /key: "doctest:vize_maestro", selector: \["--doc"\]/);
+  assert.match(stressRun, /key: "doctest:vize_language_server",\s+selector: \["--doc"\]/);
   assert.match(
     stressRun,
     /assert\.deepEqual\(\s*completed\.map\(identity\)\.sort\(\),\s*receipt\.inventory\.map\(identity\)\.sort\(\)/,

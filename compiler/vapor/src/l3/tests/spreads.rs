@@ -8,7 +8,7 @@ use crate::l3::{
     LegacyReason, VaporL3BridgeStatus, admit, lower_source_for_vapor, retained::Retained,
 };
 use vize_carton::Allocator;
-use vize_l3::operand::OperandRole;
+use vize_ir_l3::operand::OperandRole;
 
 fn compile(source: &str, davinci_retained_lane: bool) -> vize_carton::String {
     let allocator = Allocator::new();

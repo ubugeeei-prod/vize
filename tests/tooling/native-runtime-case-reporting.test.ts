@@ -8,10 +8,7 @@ import { test } from "node:test";
 import { toolingProgram } from "./support/program-path.ts";
 import { parse } from "yaml";
 
-import {
-  cargoTestPackages,
-  jobTestShell,
-} from "../../tools/support/compat/github/job-test-cases.ts";
+import { cargoTestPackages, jobTestShell } from "../../.x/support/compat/github/job-test-cases.ts";
 import { readRepoFile } from "./support/github-workflows.ts";
 
 type Step = {

@@ -7,15 +7,15 @@
 //! `bind:prop` is the two-way `ui.model` contract, anything else is `ui.bind`.
 
 use poc_support::{Error, span_in};
-use vize_l0::{Allocator, Box, Span, String, Vec, cstr};
-use vize_l1::markup::{
+use vize_ir_l1::markup::{
     Attribute as SurfaceAttribute, Element, ElementClose, SurfaceChild, SurfaceTree,
 };
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{
     Attribute, BindOp, BindingContract, BindingOp, DynamicName, ElementOp, ForBinding, ForOp,
     IfBranch, IfOp, InterpolationOp, ModelOp, Namespace, OnOp, Op, Region, TextOp,
 };
+use vize_shared_lib::{Allocator, Box, Span, String, Vec, cstr};
 
 /// A `{...}` tag: its trimmed body and its whole authored span.
 #[derive(Clone, Copy)]

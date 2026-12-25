@@ -12,9 +12,9 @@
 )]
 
 use vize_atelier_core::{ElementNode, ElementType, TemplateChildNode};
-use vize_l0::side_table::SideTable;
-use vize_l1_to_l2::pass::StaticAnalysis;
-use vize_l2::dump::{For, Op as DumpOp, OriginalFor};
+use vize_ir_l1_to_l2::pass::StaticAnalysis;
+use vize_ir_l2::dump::{For, Op as DumpOp, OriginalFor};
+use vize_shared_lib::side_table::SideTable;
 
 use super::hoist::{HoistCounters, Mode, replay_or_dormant, walk_for_body};
 use super::hoist_old::{Decision, decision_of};

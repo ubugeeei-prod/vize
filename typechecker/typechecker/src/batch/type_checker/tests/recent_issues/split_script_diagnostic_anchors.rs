@@ -5,7 +5,7 @@
 //! tags between them instead of treating that synthetic buffer as contiguous.
 
 use super::super::{create_project_case, resolve_test_tsgo_binary, snapshot_project_diagnostics};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// `vue-tsc 3.3.4` with TypeScript 6.0.3, on this byte-identical fixture:
 ///

@@ -8,8 +8,8 @@ use oxc_allocator::Allocator;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_parser::{ParseOptions, ParserReturn};
 use oxc_span::SourceType;
-use vize_atelier_sfc::SfcScriptBlock;
-use vize_l0::ToCompactString;
+use vize_compiler_sfc::SfcScriptBlock;
+use vize_shared_lib::ToCompactString;
 
 use crate::diagnostic::LintDiagnostic;
 use crate::linter::PendingLintResult;

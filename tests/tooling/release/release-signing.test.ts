@@ -17,10 +17,10 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { editorPlatformAssets } from "../../../tools/support/release/editor-platforms.ts";
+import { editorPlatformAssets } from "../../../.x/support/release/editor-platforms.ts";
 
 const command = fileURLToPath(
-  new URL("../../../tools/support/release/sign_release_artifacts.ts", import.meta.url),
+  new URL("../../../.x/support/release/sign_release_artifacts.ts", import.meta.url),
 );
 const tag = "v0.461.0";
 const assets = [
@@ -36,7 +36,7 @@ const assets = [
   ].map(
     (target) => `cli-artifacts/vize-${target}.${target.includes("windows") ? "zip" : "tar.gz"}`,
   ),
-  "editor-extension-artifacts/editors/vscode/dist/vize.vsix",
+  "editor-extension-artifacts/language_tools/editors/vscode/dist/vize.vsix",
   ...["emacs", "helix", "nvim", "vim", "zed"].map(
     (editor) => `editor-extension-artifacts/${editor}-vize-extension.tar.gz`,
   ),

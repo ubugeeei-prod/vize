@@ -8,8 +8,8 @@ use oxc_ast_visit::{
 };
 use oxc_semantic::Scoping;
 use vize_carton::{FxHashSet, String};
-use vize_croquis::ScopeKind;
-use vize_croquis::{ScopeChain, ScopeId};
+use vize_semantic::ScopeKind;
+use vize_semantic::{ScopeChain, ScopeId};
 
 pub(super) struct ReferenceCollector<'a> {
     pub(super) expression_len: usize,

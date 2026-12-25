@@ -16,7 +16,7 @@ execFileSync(
     uiRequire.resolve("vue-tsc/bin/vue-tsc.js"),
     "--noEmit",
     "--project",
-    path.resolve(docsRoot, "../npm/compose/core/examples/tsconfig.json"),
+    path.resolve(docsRoot, "../ui/compose/core/examples/tsconfig.json"),
   ],
   { stdio: "inherit" },
 );

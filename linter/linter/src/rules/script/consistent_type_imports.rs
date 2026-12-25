@@ -129,8 +129,8 @@ impl ConsistentTypeImports {
 
     /// The rule with `linter.ruleOptions["script/consistent-type-imports"]`.
     /// A key the configuration leaves out keeps its default.
-    pub fn from_options(options: &vize_l0::config::ConsistentTypeImportsOptions) -> Self {
-        use vize_l0::config::{TypeImportFixStyle, TypeImportPreference as Preference};
+    pub fn from_options(options: &vize_shared_lib::config::ConsistentTypeImportsOptions) -> Self {
+        use vize_shared_lib::config::{TypeImportFixStyle, TypeImportPreference as Preference};
         let default = ConsistentTypeImportsOptions::DEFAULT;
         Self::configured(ConsistentTypeImportsOptions {
             prefer: match options.prefer {

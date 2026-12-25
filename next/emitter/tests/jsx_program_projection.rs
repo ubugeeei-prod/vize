@@ -2,12 +2,12 @@
 
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceBlock, SourceRoot, Span, cstr};
-use vize_l2::lang::js::{JsxL2Ir, JsxL2IrError, JsxL2IrProducer};
-use vize_l4::targets::ts::{
+use vize_compiler_emitter::targets::ts::{
     MappingError, ProjectionError, SourceKind, project_jsx_program, project_jsx_program_no_links,
     project_program, project_program_no_links,
 };
+use vize_ir_l2::lang::js::{JsxL2Ir, JsxL2IrError, JsxL2IrProducer};
+use vize_shared_lib::{Allocator, SourceBlock, SourceRoot, Span, cstr};
 
 type LawResult = Result<(), &'static str>;
 

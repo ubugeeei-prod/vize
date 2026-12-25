@@ -5,8 +5,8 @@
 
 use std::path::Path;
 
-use vize_canon::{BatchTypeChecker, BatchTypeCheckerTrait};
 use vize_carton::String;
+use vize_typechecker::{BatchTypeChecker, BatchTypeCheckerTrait};
 
 const GLOBAL_USE: &str = r#"<script setup lang="ts">
 const value: ScopedGlobal = "x";

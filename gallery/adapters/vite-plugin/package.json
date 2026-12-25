@@ -19,7 +19,7 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/ubugeeei-prod/vize.git",
-    "directory": "npm/builder/vite-musea"
+    "directory": "gallery/adapters/vite-plugin"
   },
   "bin": {
     "musea-vrt": "./dist/cli/index.mjs"

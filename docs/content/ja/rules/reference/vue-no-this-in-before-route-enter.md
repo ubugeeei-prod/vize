@@ -65,4 +65,4 @@ export default defineConfig({}).withVue({
 
 - [Vue ルール](../vue.md)
 - [全ルール](../all.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/rules/script/no_this_in_before_route_enter.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/script/no_this_in_before_route_enter.rs)

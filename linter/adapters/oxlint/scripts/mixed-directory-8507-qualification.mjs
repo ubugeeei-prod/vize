@@ -278,7 +278,7 @@ async function qualifyOriginalSfcPublicBaseline({ packageDir, output, receipt, b
       sourceManifest.bin["oxlint-vize"],
       "dist/cli.mjs",
       "scripts/project-native-staging.ts",
-      "../../native/index.js",
+      "../../../ffi/node/index.js",
     ].map((file) => {
       const physical = fs.realpathSync(path.resolve(packageDir, file));
       return { path: physical, sha256: hash(fs.readFileSync(physical)) };
@@ -388,7 +388,7 @@ export function originalSfcSourceCommand({
   assert.equal(hash(fs.readFileSync(binary)), receipt.frozen.sha256);
   const env = plainHostEnvironment(environment);
   for (const key of PUBLIC_OVERRIDE_KEYS) delete env[key];
-  const wrapper = fs.realpathSync(path.resolve(packageDir, "../../native/index.js"));
+  const wrapper = fs.realpathSync(path.resolve(packageDir, "../../../ffi/node/index.js"));
   const configuration = path.join(output, "source-preload.json");
   fs.writeFileSync(
     configuration,

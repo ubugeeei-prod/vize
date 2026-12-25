@@ -1,8 +1,8 @@
 //! Actual Vue 3 directive patterns; no legacy capability or parser route.
 
 use super::{ConstructionFactory, Context, Directive, NativeHoleKind, Pattern};
-use vize_l1::embed::prepare_attribute_value;
-use vize_l1::framework::vue::directive::{ArgSyntax, DirectiveName, DirectivePrefix};
+use vize_ir_l1::embed::prepare_attribute_value;
+use vize_ir_l1::framework::vue::directive::{ArgSyntax, DirectiveName, DirectivePrefix};
 
 pub(super) struct Patterns<'a, R>(core::marker::PhantomData<(&'a (), R)>);
 

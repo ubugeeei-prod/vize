@@ -2,16 +2,16 @@
 
 use core::cell::Cell;
 
-use vize_l0::id::NodeId;
-use vize_l2::file::L2Ir;
-use vize_l2::{expr::ExprRef, resolution::Occurrence};
-use vize_l3::decision::{
+use vize_ir_l2::file::L2Ir;
+use vize_ir_l2::{expr::ExprRef, resolution::Occurrence};
+use vize_ir_l3::decision::{
     dom::{
         DomAnalysis,
         vue::{VueReadKind, VueRenderAnalysis, VueRenderExpression},
     },
     template::SelectedSetupDomAnalysis,
 };
+use vize_shared_lib::id::NodeId;
 
 use super::expression::ExpressionWriter;
 use super::{DomError, DomErrorKind, DomMode, encode, encode_with_mode};
@@ -33,8 +33,8 @@ mod for_head;
 /// refusing references, and a caller cannot supply an accessor policy here.
 ///
 /// ```compile_fail
-/// use vize_l3::decision::DomL2IrAnalysis;
-/// use vize_l4::{targets::dom::emit_vue, write::NoLinks};
+/// use vize_ir_l3::decision::DomL2IrAnalysis;
+/// use vize_compiler_emitter::{targets::dom::emit_vue, write::NoLinks};
 /// fn substitute(analysis: &DomL2IrAnalysis<'_, '_>) {
 ///     let _ = emit_vue::<NoLinks>(analysis);
 /// }
@@ -56,8 +56,8 @@ pub fn emit_vue<L: LinkSink>(
 /// Consume only genuine original setup/template read decisions.
 /// No neutral File analysis or caller accessor policy selects this entry.
 /// ```compile_fail
-/// use vize_l3::decision::DomL2IrAnalysis;
-/// use vize_l4::{targets::dom::emit_selected_setup_template, write::NoLinks};
+/// use vize_ir_l3::decision::DomL2IrAnalysis;
+/// use vize_compiler_emitter::{targets::dom::emit_selected_setup_template, write::NoLinks};
 /// fn promote(file: &DomL2IrAnalysis<'_, '_>) {
 ///     let _ = emit_selected_setup_template::<NoLinks>(file);
 /// }
@@ -119,7 +119,7 @@ impl ExpressionWriter for VueExpressions<'_, '_, '_, '_, '_, '_> {
         &self,
         writer: &mut Writer<L>,
         node: NodeId,
-        original: &vize_l2::op::OriginalForOp<'_>,
+        original: &vize_ir_l2::op::OriginalForOp<'_>,
     ) -> Result<(), DomError> {
         for_head::write(&self.analysis, writer, node, original)
     }
@@ -127,7 +127,7 @@ impl ExpressionWriter for VueExpressions<'_, '_, '_, '_, '_, '_> {
         &self,
         writer: &mut Writer<L>,
         node: NodeId,
-        on: &vize_l2::op::OnOp<'_>,
+        on: &vize_ir_l2::op::OnOp<'_>,
     ) -> Result<(), DomError> {
         super::handler::write(writer, self.analysis.l2ir(), self.analysis.dom(), node, on)
     }

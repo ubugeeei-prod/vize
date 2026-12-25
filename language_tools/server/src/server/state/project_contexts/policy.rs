@@ -1,7 +1,7 @@
 //! Bounded Vite policy discovery, independent of the retained TypeScript owner
 //! and of nested package manifests. The walk never leaves the opened workspace.
 use super::{ObservedLspConfig, Path, ServerState, paths::physical_path};
-use vize_canon::ConfigurationObservations;
+use vize_typechecker::ConfigurationObservations;
 const VITE: [&str; 6] = [
     "vite.config.ts",
     "vite.config.mts",

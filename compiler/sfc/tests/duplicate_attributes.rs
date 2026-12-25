@@ -1,5 +1,5 @@
 use vize_atelier_core::TemplateSyntaxMode;
-use vize_atelier_sfc::{SfcCompileOptions, compile_sfc_with_template_syntax, parse_sfc};
+use vize_compiler_sfc::{SfcCompileOptions, compile_sfc_with_template_syntax, parse_sfc};
 
 #[test]
 fn duplicate_attributes_and_directives_reject_standard_and_strict_sfc_compilation() {

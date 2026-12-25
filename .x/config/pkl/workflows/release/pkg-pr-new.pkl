@@ -43,7 +43,7 @@ jobs {
       }
       new Dynamic {
         name = "Install package build dependencies"
-        run = "node tools/support/github/vp-install.ts --filter 'vize-workspace' --filter './npm/cli...' --filter './npm/create-fresco...' --filter './npm/builder/vite...' --filter './npm/linter/oxlint...' --filter './npm/builder/unplugin...' --filter './npm/fresco...' --filter './npm/mcp-musea...' --filter './npm/builder/vite-musea...' --filter './npm/builder/rspack...' --filter './npm/framework/musea-nuxt...' --filter './npm/framework/nuxt-lint-config...' --filter './npm/framework/nuxt...' --filter './npm/ui...' --filter './npm/lib/*' --filter './tools...'"
+        run = "node .x/support/github/vp-install.ts --filter 'vize-workspace' --filter './cli/npm/vize...' --filter './tui/create...' --filter './builders/vite...' --filter './linter/adapters/oxlint...' --filter './builders/unplugin...' --filter './tui/fresco...' --filter './gallery/mcp...' --filter './gallery/adapters/vite-plugin...' --filter './builders/rspack...' --filter './gallery/adapters/nuxt...' --filter './linter/adapters/nuxt-lint-config...' --filter './builders/nuxt...' --filter './ui/ui...' --filter './ui/lib/*' --filter './tools...'"
       }
       ci.command("Build preview packages", "vp run --workspace-root build:packages")
       new Dynamic {

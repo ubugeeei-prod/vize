@@ -13,7 +13,7 @@ use corsa::{
     runtime::block_on,
 };
 use std::{path::PathBuf, sync::Arc};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 use crate::file_uri::path_to_file_uri;
 

@@ -1,9 +1,9 @@
 use super::{ForHeadInput, NativeForInput};
 use oxc_ast::ast::BindingPattern;
 use oxc_span::GetSpan;
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1::embed::syntax::{ForHead, ForInput as SourceForInput, ForRefusal};
-use vize_l1::embed::{Embed, EmbedSource, Grammar, Lang, Shape, SourceError};
+use vize_ir_l1::embed::syntax::{ForHead, ForInput as SourceForInput, ForRefusal};
+use vize_ir_l1::embed::{Embed, EmbedSource, Grammar, Lang, Shape, SourceError};
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 fn observe<'a>(arena: &'a Allocator, source: &'a str, lang: Lang) -> ForHead<'a> {
     SourceForInput::attribute_in(
@@ -120,7 +120,7 @@ fn unicode_alias_and_collection_namespaces_have_independent_exact_goldens() {
 fn neutral_dense_roots_do_not_establish_the_original_source_capability() {
     let arena = Allocator::default();
     let text = "item in items";
-    let syntax = vize_l1::embed::syntax::parse_vue_for_head_once(
+    let syntax = vize_ir_l1::embed::syntax::parse_vue_for_head_once(
         &arena,
         Embed {
             grammar: Grammar {

@@ -6,8 +6,8 @@ use std::{
     path::{Path, PathBuf},
     process::{Command, Output},
 };
-use vize_canon::VirtualProject;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
+use vize_typechecker::VirtualProject;
 
 const MATRIX: &str = "VIZE_TEST_CONTEXTUAL_PROP_NATIVE_TSGO";
 

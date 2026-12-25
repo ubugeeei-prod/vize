@@ -4,7 +4,7 @@ interpreter = "bash"
 
 commands {
   #"""
-  node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 4 --fixtures create-vue,element-plus,misskey,mobile-web-best-practice,nuxt-ui,pinia,reka-ui,vue-router,vue-element-admin,vue2-elm,vue-vben-admin,vitepress
+  node .x/support/compat/fixtures/fixture-fetch.ts fetch --jobs 4 --fixtures create-vue,element-plus,misskey,mobile-web-best-practice,nuxt-ui,pinia,reka-ui,vue-router,vue-element-admin,vue2-elm,vue-vben-admin,vitepress
   vp install --frozen-lockfile --prefer-offline
   """#
 }

@@ -40,7 +40,7 @@ use std::borrow::Cow;
 use std::str::FromStr;
 use std::sync::OnceLock;
 
-use vize_l0::diag::MessageLookup;
+use vize_shared_lib::diag::MessageLookup;
 
 mod catalog;
 #[cfg(not(target_arch = "wasm32"))]
@@ -156,7 +156,7 @@ impl Locale {
 /// Message domain for organizing translations
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Domain {
-    /// Lint rule messages (vize_patina)
+    /// Lint rule messages (vize_linter)
     Lint,
     /// Compiler messages (vize_atelier)
     Compiler,

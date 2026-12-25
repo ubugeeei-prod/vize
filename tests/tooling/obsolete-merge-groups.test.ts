@@ -4,7 +4,7 @@ import { parse } from "yaml";
 import {
   cancelObsoleteMergeGroup,
   cleanObsoleteMergeGroups,
-} from "../../tools/support/compat/github/cancel-obsolete-merge-groups.ts";
+} from "../../.x/support/compat/github/cancel-obsolete-merge-groups.ts";
 import { readRepoFile } from "./support/github-workflows.ts";
 
 const sha = "a".repeat(40);

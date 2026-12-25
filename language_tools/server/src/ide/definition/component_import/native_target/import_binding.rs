@@ -2,10 +2,10 @@
 
 use oxc_ast::ast::{ImportDeclarationSpecifier, Statement};
 use oxc_semantic::SemanticBuilder;
-use vize_atelier_sfc::croquis::SfcScriptParses;
-use vize_croquis::facts::components::{LocalComponentBinding, local_component_binding};
-use vize_croquis::{Drawer, DrawerOptions, ScopeKind};
-use vize_l0::{camelize, capitalize};
+use vize_compiler_sfc::croquis::SfcScriptParses;
+use vize_semantic::facts::components::{LocalComponentBinding, local_component_binding};
+use vize_semantic::{Drawer, DrawerOptions, ScopeKind};
+use vize_shared_lib::{camelize, capitalize};
 
 use crate::ide::{IdeContext, template_scope};
 
@@ -64,13 +64,13 @@ pub(super) fn default_import(
         }
     }
     let tag = usage.name.as_str();
-    if vize_croquis::builtins::is_runtime_builtin_component(tag)
+    if vize_semantic::builtins::is_runtime_builtin_component(tag)
         || matches!(tag, "Component" | "component")
     {
         return None;
     }
 
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let scripts = SfcScriptParses::new(
         &allocator,
         descriptor,

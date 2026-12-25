@@ -10,8 +10,8 @@ import type {
   JsxCompileResultNapi,
   SfcCompileOptionsNapi,
   SfcCompileResultNapi,
-} from "../../../../npm/native/index.js";
-import type { SourceMapV3 } from "../../../../npm/builder/shared/source-map.ts";
+} from "../../../../ffi/node/index.js";
+import type { SourceMapV3 } from "../../../../builders/shared/source-map.ts";
 import type { VdomSourceKind } from "./compiler-five-case-plan.ts";
 import { compilerDiagnostic } from "./compiler-five-case-runtime.ts";
 import {
@@ -74,7 +74,7 @@ export function emptyJsxConsumerPacket(): JsxConsumerPacket {
 export async function compilerJsxConsumer(
   root: string,
   nativeDirectory: string,
-  native: typeof import("../../../../npm/native/index.js"),
+  native: typeof import("../../../../ffi/node/index.js"),
   runtimeDirectory: string,
   stacks: string[],
   vapor: boolean,
@@ -177,16 +177,16 @@ export async function compilerJsxConsumer(
   const hook = pinCompilerImport(
     "@vizejs/native",
     path.join(nativeDirectory, "index.js"),
-    path.join(root, "npm/builder/vite/src"),
+    path.join(root, "builders/vite/src"),
   );
   const product = (await import(
-    pathToFileURL(path.join(root, "npm/builder/vite/src/plugin/sfc-jsx.ts")).href
+    pathToFileURL(path.join(root, "builders/vite/src/plugin/sfc-jsx.ts")).href
   )) as SfcJsxConsumer;
   const compiler = (await import(
-    pathToFileURL(path.join(root, "npm/builder/vite/src/compiler.ts")).href
+    pathToFileURL(path.join(root, "builders/vite/src/compiler.ts")).href
   )) as SfcCompiler;
   const assembler = (await import(
-    pathToFileURL(path.join(root, "npm/builder/vite/src/utils/index.ts")).href
+    pathToFileURL(path.join(root, "builders/vite/src/utils/index.ts")).href
   )) as SfcAssembler;
 
   function lowerNative(

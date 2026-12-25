@@ -3,7 +3,7 @@
 use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::{ToCompactString, string_builder::TextBuf};
+use vize_shared_lib::{ToCompactString, string_builder::TextBuf};
 
 use super::EmitCx;
 

@@ -9,9 +9,9 @@ use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use oxc_ast::ast::{Argument, CallExpression, Expression};
 use oxc_ast_visit::{Visit, walk as walk_ast};
-use vize_l0::config::RestrictedNames;
-use vize_l0::{String, cstr};
-use vize_relief::{ExpressionNode, PropNode, RootNode, SimpleExpressionNode, TemplateChildNode};
+use vize_ast::{ExpressionNode, PropNode, RootNode, SimpleExpressionNode, TemplateChildNode};
+use vize_shared_lib::config::RestrictedNames;
+use vize_shared_lib::{String, cstr};
 
 use super::template_walk::walk;
 use super::{hits, listed, report_template};

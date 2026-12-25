@@ -4,12 +4,12 @@ use std::path::{Path, PathBuf};
 
 use lsp_types::{DocumentDiagnosticReport, DocumentDiagnosticReportResult, Range};
 use sha2::{Digest, Sha256};
-use vize_l0::{Span, String, cstr, line_index::LineBreaks};
-use vize_l2::{file::L2Ir, lang::js::JsxL2Ir};
-use vize_l4::targets::ts::{
+use vize_compiler_emitter::targets::ts::{
     MappingError, ProgramProjection, ProjectionError, SourceKind, project_jsx_program,
     project_program,
 };
+use vize_ir_l2::{file::L2Ir, lang::js::JsxL2Ir};
+use vize_shared_lib::{Span, String, cstr, line_index::LineBreaks};
 
 use super::{CorsaBridge, CorsaBridgeError, DiagnosingConfiguration};
 
@@ -44,8 +44,8 @@ impl std::error::Error for OriginalProgramError {}
 /// The original owner cannot be dropped while its checker result is live:
 /// ```compile_fail
 /// use std::path::Path;
-/// use vize_canon::CorsaBridge;
-/// use vize_l2::{file::L2Ir, lang::js::JsxL2Ir};
+/// use vize_typechecker::CorsaBridge;
+/// use vize_ir_l2::{file::L2Ir, lang::js::JsxL2Ir};
 /// async fn discard(bridge: &CorsaBridge, l2ir: L2Ir<'_>, path: &Path) {
 ///     let result = bridge.check_original_program(&l2ir, path).await.unwrap();
 ///     drop(l2ir);
@@ -135,8 +135,8 @@ impl CorsaBridge {
     /// The result keeps the original owning observation and File alive:
     /// ```compile_fail
     /// use std::path::Path;
-    /// use vize_canon::CorsaBridge;
-    /// use vize_l2::lang::js::JsxL2Ir;
+    /// use vize_typechecker::CorsaBridge;
+    /// use vize_ir_l2::lang::js::JsxL2Ir;
     /// async fn discard(bridge: &CorsaBridge, owner: JsxL2Ir<'_>, path: &Path) {
     ///     let result = bridge.check_original_jsx(&owner, path).await.unwrap();
     ///     drop(owner);

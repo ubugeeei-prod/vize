@@ -1,12 +1,13 @@
 // JSX/TSX entry cases of the compiler corpus. Each case pins one `App.jsx`/`App.tsx`
 // source and the complete product facets (`code`, `errors`, `warnings`, `scopedStyles`)
-// of every registered target. `crates/vize_atelier_jsx/tests/compiler_corpus.rs` compiles
+// of every registered target. `compiler/jsx/tests/compiler_corpus.rs` compiles
 // the pinned entry with the source-built `compile_jsx` and compares the facets byte for byte.
+import { roleFolderPath } from "../../.x/support/role-move-source.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 
 export const JSX_ENTRY_ADAPTER = "compiler-jsx-entry-source-v1";
-export const JSX_ENTRY_RUNNER = "crates/vize_atelier_jsx/tests/compiler_corpus.rs";
+export const JSX_ENTRY_RUNNER = "compiler/jsx/tests/compiler_corpus.rs";
 /** Targets in canonical order: client VDOM, client Vapor, and their SSR output. */
 export const JSX_ENTRY_TARGETS = ["vdom", "vapor", "vdom-ssr", "vapor-ssr"] as const;
 export const JSX_ENTRY_COMPAT = ["native", "babel"] as const;
@@ -34,7 +35,7 @@ function pinned(read: Read, path: string, sha256: unknown, label: string): Buffe
 
 /** JSX compiler sources whose fixes a new JSX entry case registers. */
 export function jsxEntrySource(path: string): boolean {
-  return path.startsWith("crates/vize_atelier_jsx/src/");
+  return roleFolderPath(path).startsWith("compiler/jsx/src/");
 }
 
 /** Validates one case, its pinned entry and its complete per-target reference. */

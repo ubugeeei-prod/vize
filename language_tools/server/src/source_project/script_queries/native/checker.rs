@@ -4,9 +4,9 @@ use super::{
     SourceSnapshot, matching_script, script_frame,
 };
 use oxc_span::SourceType;
-use vize_canon::{ScriptDiagnosticProfile, SfcTypeDiagnostic};
-use vize_l0::{Allocator, SourceBlock, SourceRoot};
-use vize_l1::{container::vue::ScriptRole, embed::syntax::EmbedSyntax};
+use vize_ir_l1::{container::vue::ScriptRole, embed::syntax::EmbedSyntax};
+use vize_shared_lib::{Allocator, SourceBlock, SourceRoot};
+use vize_typechecker::{ScriptDiagnosticProfile, SfcTypeDiagnostic};
 
 impl SourceSnapshot {
     /// Read editor script products and Canon's syntax diagnostics after native
@@ -115,7 +115,7 @@ impl ScriptQueryProducts {
         &mut self,
         root: SourceRoot<'_>,
         name: &'static str,
-        block: &vize_atelier_sfc::SfcScriptBlock<'_>,
+        block: &vize_compiler_sfc::SfcScriptBlock<'_>,
         profile: SourceType,
         mut observe: impl FnMut(&AuthoredProgram<'_>) -> Result<(), ScriptQueryRefusal>,
     ) -> Result<(), ScriptQueryRefusal> {
@@ -135,7 +135,7 @@ impl ScriptQueryProducts {
 
 fn has_original_program_for_role(
     owner: &NativeSfcObservation<'_>,
-    block: &vize_atelier_sfc::SfcScriptBlock<'_>,
+    block: &vize_compiler_sfc::SfcScriptBlock<'_>,
 ) -> bool {
     let role = if block.setup {
         ScriptRole::Setup

@@ -8,7 +8,7 @@ use std::alloc::System;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 
-use vize_l0::profiler::{ProfilingAllocator, global_profiler};
+use vize_shared_lib::profiler::{ProfilingAllocator, global_profiler};
 
 #[global_allocator]
 static ALLOCATOR: ProfilingAllocator<System> = ProfilingAllocator::from_allocator(System);
@@ -47,11 +47,11 @@ fn worker(
     std::thread::yield_now();
     state.ready.fetch_or(bit, Ordering::Release);
     wait_flag(&state.start);
-    vize_l0::profile!(outer, {
+    vize_shared_lib::profile!(outer, {
         state.entered.fetch_or(bit, Ordering::Release);
         wait_mask(&state.entered, 3);
         let own = std::hint::black_box(Vec::<u8>::with_capacity(bytes));
-        let child = vize_l0::profile!(
+        let child = vize_shared_lib::profile!(
             inner,
             std::hint::black_box(Vec::<u8>::with_capacity(child_bytes))
         );
@@ -100,7 +100,7 @@ fn overlapping_threads_keep_allocations_and_nested_self_costs_separate() {
     profiler.enable();
     state.start.store(true, Ordering::Release);
     wait_mask(&state.allocated, 3);
-    vize_l0::profile!("profile.alloc.noise", {
+    vize_shared_lib::profile!("profile.alloc.noise", {
         drop(std::hint::black_box(Vec::<u8>::with_capacity(8192)));
     });
     state.release.store(true, Ordering::Release);
@@ -152,5 +152,5 @@ fn overlapping_threads_keep_allocations_and_nested_self_costs_separate() {
 #[test]
 fn normal_guard_preserves_its_send_contract() {
     fn require_send<T: Send>() {}
-    require_send::<vize_l0::profiler::ProfileGuard>();
+    require_send::<vize_shared_lib::profiler::ProfileGuard>();
 }

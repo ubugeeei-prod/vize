@@ -4,7 +4,7 @@ use super::LintPreset;
 use crate::Linter;
 use crate::rule::RuleRegistry;
 use std::collections::BTreeSet;
-use vize_atelier_jsx::JsxLang;
+use vize_compiler_jsx::JsxLang;
 
 mod policy_tests;
 

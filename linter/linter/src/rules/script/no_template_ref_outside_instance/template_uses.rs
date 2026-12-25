@@ -12,7 +12,7 @@
 
 use crate::markup::surface_source::{DecodedSource, directive, element_verbatim};
 use crate::rules::script::SfcScriptContext;
-use vize_l1::markup::{Element, SurfaceChild, SurfaceTree};
+use vize_ir_l1::markup::{Element, SurfaceChild, SurfaceTree};
 
 #[derive(Clone, Copy, Default)]
 pub(super) struct TemplateUse {

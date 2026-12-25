@@ -1,6 +1,6 @@
 use super::{HELP, RULE, configured, diagnostic, expected, packet};
 use serde_json::{Value, json};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 macro_rules! fixture {
     ($name:literal) => {
@@ -89,7 +89,7 @@ fn setup_arrows_keep_exact_plain_and_jsx_module_packets() {
                 expected(&plain, findings(script, operations, shallow, false))
             );
             assert_eq!(
-                packet(&linter.lint_jsx(script, &jsx, vize_atelier_jsx::JsxLang::Tsx)),
+                packet(&linter.lint_jsx(script, &jsx, vize_compiler_jsx::JsxLang::Tsx)),
                 expected(&jsx, findings(script, operations, shallow, false))
             );
         }

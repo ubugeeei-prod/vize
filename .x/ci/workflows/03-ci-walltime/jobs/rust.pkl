@@ -4,7 +4,7 @@ import "../../../lib/Actions.pkl" as ci
 `runs-on` = ci.linux
 `timeout-minutes` = 90
 env {
-  VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/03-ci-walltime/scripts"
+  VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/03-ci-walltime/scripts"
   CARGO_BUILD_JOBS = "12"
   VIZE_NUXT_CONFIG_ITERATIONS = "100"
   VIZE_TEST_REQUIRE_TSGO = "1"
@@ -44,12 +44,12 @@ steps = new Listing {
   }
   new Dynamic {
     name = "Serial full workspace including doctests"
-    run = "node tools/support/compat/github/run-rust-workspace-tests.ts --runner cargo --output target/ci-walltime/rust-cargo.json"
+    run = "node .x/support/compat/github/run-rust-workspace-tests.ts --runner cargo --output target/ci-walltime/rust-cargo.json"
   }
   new Dynamic {
     name = "Concurrent full workspace including doctests"
     `if` = "${{ !cancelled() }}"
-    run = "node tools/support/compat/github/run-rust-workspace-tests.ts --runner nextest --output target/ci-walltime/rust-nextest.json"
+    run = "node .x/support/compat/github/run-rust-workspace-tests.ts --runner nextest --output target/ci-walltime/rust-nextest.json"
   }
   new Dynamic {
     name = "Preserve both workspace timings and complete nextest results"

@@ -1,7 +1,7 @@
 //! Keystroke cost of the hover, completion and definition wave (P5-6a).
 //!
 //! ```text
-//! cargo run --release -p vize_maestro --example keystroke_wave -- <dir|file.vue>... [--keystrokes N]
+//! cargo run --release -p vize_language_server --example keystroke_wave -- <dir|file.vue>... [--keystrokes N]
 //! ```
 //!
 //! For every `.vue` file with a template interpolation: `N` keystrokes
@@ -24,8 +24,8 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use tower_lsp::lsp_types::Url;
-use vize_maestro::ide::{CompletionService, DefinitionService, HoverService, IdeContext};
-use vize_maestro::server::ServerState;
+use vize_language_server::ide::{CompletionService, DefinitionService, HoverService, IdeContext};
+use vize_language_server::server::ServerState;
 
 fn main() {
     let mut keystrokes = 20usize;

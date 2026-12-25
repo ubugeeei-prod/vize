@@ -22,7 +22,7 @@ O inspetor executa essas verificações no navegador:
 - Vize WASM para a saída Vize
 - Virtual TS suportado pela Canon para o arquivo selecionado
 - Croquis VIR para o arquivo selecionado
-- Grafo nativo `vize_curator` e metadados de diferença compartilhados com a CLI
+- Grafo nativo `vize_inspector` e metadados de diferença compartilhados com a CLI
 - Diagnósticos cruzados para arquivos de payload
 - Seleção de alvos DOM ou SSR
 - Controles opcionais de renderizador personalizado e modo de sintaxe de template
@@ -68,7 +68,7 @@ o espaço de trabalho Vize `node_modules`.
 vize inspector "src/**/*.vue" --format compare --output inspector-compare.json
 ```
 
-A carga útil e o relatório do agente são gerados por `vize_curator`, a mesma caixa Rust local usada
+A carga útil e o relatório do agente são gerados por `vize_inspector`, a mesma caixa Rust local usada
 pelas ligações WASM do playground para metadados de gráficos e diferenciais de linha. Isso mantém os relatórios de CLI em lote e a inspeção
 navegador alinhados, enquanto o compilador oficial do Vue roda dentro do navegador.
 

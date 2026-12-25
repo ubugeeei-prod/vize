@@ -10,18 +10,18 @@
 use vize_atelier_core::codegen::document::{self, EmitDocument, SpanLink};
 use vize_atelier_core::codegen::{CodegenResult, CodegenResultWithSections};
 use vize_atelier_core::options::TemplateSyntaxMode;
-use vize_l0::Allocator;
-use vize_l4::targets::dom::artifact::{
+use vize_compiler_emitter::targets::dom::artifact::{
     DomEmitOptions, EmitError, SurfacePreflight,
     emit_dom_source_recorded_with_options_slot_scope_environment_and_syntax,
 };
+use vize_shared_lib::Allocator;
 
 use super::stage_options::{
     SlotEmitPolicy, dom_compat_caps, l2_binding_table_for, l2_codegen_sections, l2_emit_options,
 };
 use crate::options::DomCompilerOptions;
 use vize_atelier_core::options::{CodegenOptions, CustomElementMatcher};
-use vize_l0::profile;
+use vize_shared_lib::profile;
 
 /// Emit one DOM render module through L2 with its template map, built from
 /// the links the emit recorded. A composing compile hands the links to its
@@ -30,7 +30,7 @@ use vize_l0::profile;
 pub(super) fn emit_l2_with_recorded_map(
     allocator: &Allocator,
     source: &str,
-    dialect: vize_l0::config::VueVersion,
+    dialect: vize_shared_lib::config::VueVersion,
     template_syntax: TemplateSyntaxMode,
     options: &DomEmitOptions<'_>,
     policy: SlotEmitPolicy,
@@ -53,7 +53,7 @@ pub(super) fn emit_l2_with_recorded_map(
             development,
             template_syntax,
             preflight,
-            vize_l0::profiler::active_profiler_is_enabled(),
+            vize_shared_lib::profiler::active_profiler_is_enabled(),
         ),
     )?;
     if let Some(budget) = recorded.budget {
@@ -184,14 +184,14 @@ fn compatibility_maps_forced() -> bool {
 pub(super) const RECORDED_MAP_COUNTER: &str = "atelier.dom.template.recorded_map";
 
 fn note_recorded_map() {
-    vize_l0::profiler::with_active_profiler(|profiler| {
+    vize_shared_lib::profiler::with_active_profiler(|profiler| {
         if profiler.is_enabled() {
             profiler.record_counter_enabled(RECORDED_MAP_COUNTER, 1);
         }
     });
 }
 
-fn core_link(link: vize_l4::write::SpanLink) -> SpanLink {
+fn core_link(link: vize_compiler_emitter::write::SpanLink) -> SpanLink {
     SpanLink {
         generated: link.generated,
         authored: link.authored,

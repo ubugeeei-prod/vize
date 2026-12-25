@@ -5,7 +5,7 @@ use crate::{
     op::{Attribute, Namespace},
     resolution::SyntaxKind as Syntax,
 };
-use vize_l0::Vec;
+use vize_shared_lib::Vec;
 
 pub(super) fn element<'a>(
     records: &[Record<'a>],
@@ -92,6 +92,6 @@ fn child<'a>(
 fn invalid() -> L2TemplateError {
     L2TemplateError::InvalidSpan {
         node: None,
-        span: vize_l0::Span::new(0, 0),
+        span: vize_shared_lib::Span::new(0, 0),
     }
 }

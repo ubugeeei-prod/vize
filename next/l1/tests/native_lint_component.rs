@@ -2,14 +2,14 @@
 
 #[cfg(test)]
 mod native_lint_component {
-    use vize_l0::{Allocator, ErrorCode, SourceRoot, Span, cstr};
-    use vize_l1::markup::{
+    use vize_ir_l1::markup::{
         ComponentTagAnalysis, ElementClose, OwnedComponent, SurfaceChild, TagAnalysisKind,
         TagAnalysisRefusal, check_fidelity, render,
     };
+    use vize_shared_lib::{Allocator, ErrorCode, SourceRoot, Span, cstr};
 
-    fn rendered(owner: &ComponentTagAnalysis<'_>) -> vize_l0::String {
-        let mut source = vize_l0::String::default();
+    fn rendered(owner: &ComponentTagAnalysis<'_>) -> vize_shared_lib::String {
+        let mut source = vize_shared_lib::String::default();
         render(&owner.component().carrier().tree, &mut |piece| {
             source.push_str(piece)
         });

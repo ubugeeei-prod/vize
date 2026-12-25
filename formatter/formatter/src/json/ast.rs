@@ -1,7 +1,7 @@
 //! The JSON / JSONC value tree and the comment-placement helper shared by the
 //! parser and printer.
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub(super) enum Node {
     /// A mapping, retaining the author's explicit newline after `{`.

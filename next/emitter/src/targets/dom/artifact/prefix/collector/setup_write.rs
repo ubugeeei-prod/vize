@@ -6,7 +6,7 @@ use oxc_ast::ast::{
     UpdateExpression,
 };
 use oxc_span::GetSpan;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 use super::IdentifierCollector;
 use crate::targets::dom::artifact::options::BindingKind;

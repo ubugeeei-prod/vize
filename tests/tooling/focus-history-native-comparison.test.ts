@@ -20,7 +20,7 @@ import {
   root,
   syntheticCurrentCapture,
 } from "./support/focus-history-current.ts";
-import { planToolingTests } from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+import { planToolingTests } from "../../.x/support/compat/github/plan-tooling-tests.mjs";
 
 void test("synthetic v3 validator fixture joins full bytes without rewriting historical v1/v2 authority", () => {
   const originalBytes = fs.readFileSync(path.join(root, FOCUS_CURRENT_CAPTURE_PATH));

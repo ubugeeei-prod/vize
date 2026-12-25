@@ -2,7 +2,7 @@ use super::*;
 
 fn uris() -> [Url; 4] {
     std::array::from_fn(|index| {
-        Url::parse(&vize_l0::cstr!("file:///workspace/Idle{index}.vue")).unwrap()
+        Url::parse(&vize_shared_lib::cstr!("file:///workspace/Idle{index}.vue")).unwrap()
     })
 }
 
@@ -129,8 +129,10 @@ fn concurrent_publications_preserve_reader_leases_and_bounded_registration() {
             let admitted = Arc::clone(&admitted);
             std::thread::spawn(move || {
                 let state = ServerState::new();
-                let uri =
-                    Url::parse(&vize_l0::cstr!("file:///workspace/Concurrent{index}.vue")).unwrap();
+                let uri = Url::parse(&vize_shared_lib::cstr!(
+                    "file:///workspace/Concurrent{index}.vue"
+                ))
+                .unwrap();
                 let ctx = IdeContext::testing(&state, &uri, 0, SOURCE.into());
                 let owner = local_owner(&ctx, Arc::clone(&budget));
                 let entry = publish(&owner, &ctx);

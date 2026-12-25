@@ -1,12 +1,12 @@
 use super::*;
 use crate::source_project::{SnapshotRefusal, SourceSnapshotCache};
 use tower_lsp::lsp_types::Url;
-use vize_l0::{
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1_to_l2::native_file::lower_sfc_native;
+use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},
 };
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-use vize_l1_to_l2::native_file::lower_sfc_native;
 
 fn options() -> DescriptorOptions {
     DescriptorOptions {
@@ -113,7 +113,7 @@ fn authored_literal_visits_match_the_original_rename_visitor_in_source_order() {
             "type T = import('./types').T; const p = import('./runtime');",
         ),
     ] {
-        let source = vize_l0::cstr!("π\r\n{body}");
+        let source = vize_shared_lib::cstr!("π\r\n{body}");
         let start = source.len() - body.len();
         let root = SourceRoot::new(&source).unwrap();
         let frame = root.block(&source[start..], start as u32).unwrap();

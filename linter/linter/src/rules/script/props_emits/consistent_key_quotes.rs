@@ -233,14 +233,14 @@ fn check_keys(
         result.add_diagnostic(
             LintDiagnostic::error(
                 META.name,
-                vize_l0::cstr!(
+                vize_shared_lib::cstr!(
                     "Quote every {declaration} key because this declaration contains a key that requires quotes."
                 ),
                 start,
                 end,
             )
             .with_label("quote this key for consistency", start, end)
-            .with_help(vize_l0::cstr!(
+            .with_help(vize_shared_lib::cstr!(
                 "Wrap this key in quotes so all {declaration} keys use the same quoted form."
             )),
         );

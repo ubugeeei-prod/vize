@@ -8,7 +8,7 @@ use crate::rules::vapor::NoInlineTemplate;
 use crate::rules::vue::ComponentFileNameCasing;
 use crate::rules::vue::configured::{NoRestrictedHtmlElements, NoRestrictedStaticAttribute};
 use crate::{HelpLevel, LintDiagnostic, LintResult, Linter, Locale, Severity};
-use vize_l0::{Allocator, config::ConfigLintRuleOptions};
+use vize_shared_lib::{Allocator, config::ConfigLintRuleOptions};
 
 mod order;
 

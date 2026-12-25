@@ -322,7 +322,7 @@ function parseArgs(argv) {
 function printHelpAndExit() {
   process.stdout.write(
     [
-      "Usage: rust-script tools/commands/fixtures/lint-divergence-report.rs [options]",
+      "Usage: rust-script .x/commands/fixtures/lint-divergence-report.rs [options]",
       "",
       "Classify vize lint against eslint-plugin-vue over the pinned real projects.",
       "",

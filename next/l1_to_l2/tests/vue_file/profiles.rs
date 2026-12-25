@@ -1,11 +1,11 @@
 use super::support::{block, script};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot};
-use vize_l1::embed::Lang;
-use vize_l1_to_l2::native::NativeComponent;
-use vize_l1_to_l2::vue_file::{VueL2IrIssueKind, VueL2IrProducer};
-use vize_l2::lang::js::ProgramInput;
+use vize_ir_l1::embed::Lang;
+use vize_ir_l1_to_l2::native::NativeComponent;
+use vize_ir_l1_to_l2::vue_file::{VueL2IrIssueKind, VueL2IrProducer};
+use vize_ir_l2::lang::js::ProgramInput;
+use vize_shared_lib::{Allocator, SourceRoot};
 
 #[test]
 fn no_script_uses_vue_js_and_retains_the_original_component_and_expression() {
@@ -232,8 +232,8 @@ fn ts_profile_reaches_actual_retained_typed_ast_without_claiming_typed_resolutio
     );
     assert_eq!(
         native.holes[0].kind,
-        vize_l1_to_l2::native::NativeHoleKind::Construction(
-            vize_l2::artifact::L2TemplateError::InvalidSpan {
+        vize_ir_l1_to_l2::native::NativeHoleKind::Construction(
+            vize_ir_l2::artifact::L2TemplateError::InvalidSpan {
                 node: None,
                 span: expression_span,
             }
@@ -256,7 +256,7 @@ fn ts_profile_reaches_actual_retained_typed_ast_without_claiming_typed_resolutio
     assert_eq!(file.template_issues()[0].span, expression_span);
     assert_eq!(
         file.template_issues()[0].kind,
-        vize_l2::file::L2IrIssueKind::UnsupportedSyntax
+        vize_ir_l2::file::L2IrIssueKind::UnsupportedSyntax
     );
     assert!(core::ptr::eq(
         native.component.block().root_source(),
@@ -282,7 +282,7 @@ fn intrinsic_entry_retains_foreign_equal_source_component_before_any_factory_min
     ));
     assert_eq!(
         rejected.error(),
-        vize_l1_to_l2::native::NativeVueConstructionError::ForeignSource
+        vize_ir_l1_to_l2::native::NativeVueConstructionError::ForeignSource
     );
     let vue = producer.finish().unwrap_err();
     let file = vue.file().unwrap();

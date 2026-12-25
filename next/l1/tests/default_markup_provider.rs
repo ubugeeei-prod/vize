@@ -1,11 +1,11 @@
 //! Consumer contracts for the ordinary library build, without `cfg(test)` or
-//! `native-markup-lex` on vize_l1 itself.
+//! `native-markup-lex` on vize_ir_l1 itself.
 
-use vize_l0::SmallVec;
-use vize_l1::markup::entity::{DecodedEntity, EntityContext, decode_one};
-use vize_l1::markup::{
+use vize_ir_l1::markup::entity::{DecodedEntity, EntityContext, decode_one};
+use vize_ir_l1::markup::{
     Component, Delimiters, Document, LexErrorCode, LexOptions, Lexer, Profile, QuoteType, Sink,
 };
+use vize_shared_lib::SmallVec;
 
 #[derive(Default)]
 struct Trace {

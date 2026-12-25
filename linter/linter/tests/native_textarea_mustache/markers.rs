@@ -1,8 +1,8 @@
 use super::support::{LOCALES, error, expected, parity, selected, span};
-use vize_l0::{Allocator, Span, cstr};
-use vize_patina::{
+use vize_linter::{
     Rule, RuleCategory, Severity, native::NativeSyntaxLint, rules::vue::NoTextareaMustache,
 };
+use vize_shared_lib::{Allocator, Span, cstr};
 
 #[test]
 fn exact_rule_metadata_and_default_error_are_preserved() {

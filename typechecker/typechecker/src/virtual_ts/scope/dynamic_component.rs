@@ -1,16 +1,16 @@
 //! `<component :is="expr">` whose `expr` is not a component identifier.
 //!
 //! Croquis records such a usage under a synthetic name (see
-//! `vize_croquis::drawer::dynamic_component_alias`); the template scope
+//! `vize_semantic::drawer::dynamic_component_alias`); the template scope
 //! declares that name as a `const` initialized with the authored expression,
 //! so the usage's props, listeners and slots are checked against
 //! `typeof <alias>` exactly like a named component's. A union of constructors
 //! (`cond ? Foo : Bar`) then types each prop from the members that declare it,
 //! which is how `vue-tsc` checks the same element.
 
+use vize_ast::{ElementNode, ExpressionNode, PropNode, RootNode, TemplateChildNode};
 use vize_carton::{FxHashMap, FxHashSet, String, append};
-use vize_croquis::{Croquis, ScopeId, ScopeKind, drawer::is_dynamic_component_alias};
-use vize_relief::{ElementNode, ExpressionNode, PropNode, RootNode, TemplateChildNode};
+use vize_semantic::{Croquis, ScopeId, ScopeKind, drawer::is_dynamic_component_alias};
 
 mod generic_index;
 mod guard;
@@ -20,14 +20,14 @@ mod homogeneous_index;
 /// Match the existing Croquis retained-AST authority without reparsing.
 pub(crate) fn is_owned_named_dynamic_component(
     template_ast: Option<&RootNode<'_>>,
-    usage: &vize_croquis::croquis::ComponentUsage,
+    usage: &vize_semantic::croquis::ComponentUsage,
 ) -> bool {
     owned_named_dynamic_component_ast(template_ast, usage).is_some()
 }
 
 pub(super) fn owned_named_dynamic_component_ast<'a>(
     template_ast: Option<&'a RootNode<'a>>,
-    usage: &vize_croquis::croquis::ComponentUsage,
+    usage: &vize_semantic::croquis::ComponentUsage,
 ) -> Option<&'a oxc_ast::ast::Expression<'a>> {
     let ExpressionNode::Simple(expression) = is_expression_node(template_ast?, usage.start)? else {
         return None;
@@ -35,7 +35,7 @@ pub(super) fn owned_named_dynamic_component_ast<'a>(
     let js = expression.js_ast?.as_expression()?;
     (js.raw == expression.content
         && (usage.name == expression.content.trim()
-            || usage.name == vize_croquis::drawer::dynamic_component_alias(usage.start))
+            || usage.name == vize_semantic::drawer::dynamic_component_alias(usage.start))
         && matches!(
             js.ast,
             oxc_ast::ast::Expression::Identifier(_)
@@ -48,10 +48,10 @@ pub(super) fn owned_named_dynamic_component_ast<'a>(
 /// Reserved-looking authored static tags must still receive registry checks.
 pub(crate) fn is_owned_dynamic_component_alias(
     template_ast: Option<&RootNode<'_>>,
-    usage: &vize_croquis::croquis::ComponentUsage,
+    usage: &vize_semantic::croquis::ComponentUsage,
 ) -> bool {
     is_dynamic_component_alias(usage.name.as_str())
-        && usage.name == vize_croquis::drawer::dynamic_component_alias(usage.start)
+        && usage.name == vize_semantic::drawer::dynamic_component_alias(usage.start)
         && template_ast.is_some_and(|root| {
             let Some(ExpressionNode::Simple(expression)) = is_expression_node(root, usage.start)
             else {
@@ -99,7 +99,7 @@ impl DynamicComponentAliases {
         let Some(root) = template_ast else {
             return aliases;
         };
-        for usage in vize_croquis::facts::component_usage_slice(summary) {
+        for usage in vize_semantic::facts::component_usage_slice(summary) {
             if !is_dynamic_component_alias(usage.name.as_str()) {
                 continue;
             }
@@ -198,7 +198,7 @@ impl DynamicComponentAliases {
     fn guard_reference(
         &mut self,
         summary: &Croquis,
-        usage: &vize_croquis::croquis::ComponentUsage,
+        usage: &vize_semantic::croquis::ComponentUsage,
         guard: &str,
     ) -> Option<String> {
         let origins = guard::term_origins(summary, usage, guard)?;

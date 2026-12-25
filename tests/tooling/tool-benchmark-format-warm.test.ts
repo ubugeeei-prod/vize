@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { measureFormat } from "../../tools/benchmarks/scripts/compare-tools-format.ts";
+import { measureFormat } from "../../.x/benchmarks/scripts/compare-tools-format.ts";
 
 void test("formatters keep one warm work dir and restore the unformatted input per run", async (t) => {
   const root = mkdtempSync(join(tmpdir(), "vize-fmt-warm-"));

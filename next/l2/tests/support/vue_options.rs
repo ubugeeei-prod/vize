@@ -1,17 +1,17 @@
 //! A normal `<script>` observed by `OptionsObserver`.
 
-use vize_l0::{
-    Allocator, String,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::container::{Vue, vue::DescriptorOptions};
-use vize_l1::embed::{
+use vize_ir_l1::container::{Vue, vue::DescriptorOptions};
+use vize_ir_l1::embed::{
     EmbedSource,
     syntax::{ProgramOptions, parse_program_once},
 };
-use vize_l1::markup::SurfaceParseOptions;
-use vize_l2::framework::vue::{OptionsAnalysis, OptionsAnalysisIncomplete, OptionsObserver};
-use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_ir_l1::markup::SurfaceParseOptions;
+use vize_ir_l2::framework::vue::{OptionsAnalysis, OptionsAnalysisIncomplete, OptionsObserver};
+use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_shared_lib::{
+    Allocator, String,
+    config::{VueDialect, VueVersion},
+};
 
 pub type Observed = (
     String,

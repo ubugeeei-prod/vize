@@ -5,8 +5,8 @@ use super::{
     Arc, DocumentStore, NativeNavigationProject, NavigationRefusal, Position, SourceQueryProject,
     block_on, cached, location, uri,
 };
-use vize_l0::Span;
-use vize_l2::file::L2IrIssueKind;
+use vize_ir_l2::file::L2IrIssueKind;
+use vize_shared_lib::Span;
 
 const SOURCE: &str = "import View from 'dep';\nimport UI from 'ui';\nconst value=1;\nconst props={};\nconst tree=<View prop={value} {...props}><UI.Button>{value}</UI.Button><div value='value'/></View>;\nvalue;";
 

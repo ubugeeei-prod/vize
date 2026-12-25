@@ -5,7 +5,7 @@ import {
   listRunJobs,
   repositoryFromEnvironment,
   type RunJob,
-} from "../../tools/support/ci/github-api.ts";
+} from "../../.x/support/ci/github-api.ts";
 
 test("report commands require a repository and token before making requests", () => {
   for (const env of [{}, { GITHUB_REPOSITORY: "owner/repo" }, { GH_TOKEN: "test-token" }]) {

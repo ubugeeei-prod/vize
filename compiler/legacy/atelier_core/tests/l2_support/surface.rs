@@ -50,7 +50,7 @@
 //!   names with its own scanner, L2 with the lowering's parameter-goal
 //!   walk (#4365), so the class is counted, never compared.
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// The comparator's surface accounting, part of [`super::Counters`].
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -97,7 +97,7 @@ pub struct SurfaceCounters {
     /// Templates skipped: the template authors a `<table>`. The legacy
     /// parser runs in-table tree construction (foster parenting of
     /// non-table content and text, implicit `tbody`/`tr` insertion,
-    /// sibling closing — `vize_armature/src/parser/element/table.rs`)
+    /// sibling closing — `vize_parser/src/parser/element/table.rs`)
     /// that L1 v1 deliberately does not, so the two trees can genuinely
     /// disagree on owner order and count inside table subtrees; counted
     /// per template, never averaged, owned by the future L1 tree-

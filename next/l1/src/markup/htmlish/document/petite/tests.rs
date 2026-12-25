@@ -1,5 +1,5 @@
 use super::*;
-use vize_l0::{Allocator, SourceRoot};
+use vize_shared_lib::{Allocator, SourceRoot};
 
 #[test]
 fn retains_original_scope_and_effect_frames() {

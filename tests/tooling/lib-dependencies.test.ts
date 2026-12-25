@@ -10,7 +10,7 @@ import {
   dependencyOwner,
   reverseCrossSpawnSecurityLeaves,
 } from "./support/cross-spawn-security-history.ts";
-import { sourceLibraryNames } from "../../tools/support/lib/packages.ts";
+import { sourceLibraryNames } from "../../.x/support/lib/packages.ts";
 
 const root = new URL("../../", import.meta.url);
 const read = (file: string) => readFileSync(new URL(file, root));
@@ -44,7 +44,7 @@ void test("modular libraries add only their importers, browser test tools, and b
       );
       continue;
     }
-    if (entry.path === "tools/package.json") {
+    if (entry.path === ".x/package.json") {
       const previous = JSON.parse(before.toString());
       const current = JSON.parse(after.toString());
       for (const dependency of ["@vue/compiler-sfc", "typescript", "vitest"]) {
@@ -95,19 +95,19 @@ void test("modular libraries add only their importers, browser test tools, and b
 void test("application libraries add source importers that match the modular library graph", () => {
   const graph = parseAllDocuments(read("pnpm-lock.yaml").toString())
     .map((document) => document.toJS())
-    .find((document) => document.importers?.tools);
+    .find((document) => document.importers?.[".x"]);
   const importers = sourceLibraryNames
     .filter((name) => name !== "button" && name !== "events")
-    .map((name) => `npm/lib/${name}`);
+    .map((name) => `ui/lib/${name}`);
   assert.deepEqual(importers, [
-    "npm/lib/dialog",
-    "npm/lib/fetch",
-    "npm/lib/query",
-    "npm/lib/state",
-    "npm/lib/validation",
+    "ui/lib/dialog",
+    "ui/lib/fetch",
+    "ui/lib/query",
+    "ui/lib/state",
+    "ui/lib/validation",
   ]);
   for (const importer of importers) {
-    assert.deepEqual(graph.importers[importer], graph.importers["npm/lib/events"], importer);
+    assert.deepEqual(graph.importers[importer], graph.importers["ui/lib/events"], importer);
   }
 });
 

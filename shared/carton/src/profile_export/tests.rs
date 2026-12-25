@@ -4,7 +4,7 @@ mod snapshots;
 
 use super::{ProfileExportBudget, ProfileExportOptions, export_report};
 use std::time::Duration;
-use vize_l0::profiler::{Profiler, SpanAttribution, SpanRange};
+use vize_shared_lib::profiler::{Profiler, SpanAttribution, SpanRange};
 
 fn export_options(budget: ProfileExportBudget) -> ProfileExportOptions {
     ProfileExportOptions {
@@ -213,7 +213,7 @@ fn export_json_bytes_are_exact() {
 
 #[test]
 fn export_maps_the_global_allocation_window() {
-    use vize_l0::profiler::AllocationSnapshot;
+    use vize_shared_lib::profiler::AllocationSnapshot;
 
     let profiler = Profiler::enabled();
     profiler.record("davinci.alloc.window", Duration::from_millis(1));

@@ -46,7 +46,7 @@
     },
     {
       "path": "capture-941ff/source.json",
-      "sha256": "0e6a090d5fe1b7317c173298d3563236ff34a797ced0184f4e8f278246970f94"
+      "sha256": "54c7ea4101382baa6b59b0bb3d9a21dd6df794e0f89382866195e7019d42ee40"
     },
     {
       "path": "delegated-if.expected.json",
@@ -98,7 +98,7 @@
     },
     {
       "path": "input-provenance.json",
-      "sha256": "2bd4316241e20b495350183277a9293287b7c5df43597b97fc7c2325b0f7f948"
+      "sha256": "6a835723a42fc24f30f50948e1d23ed3a3eed2587889701dd145a336ab4b735a"
     },
     {
       "path": "named-slot-fallback.expected.json",

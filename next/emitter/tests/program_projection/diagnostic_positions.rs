@@ -3,24 +3,24 @@ use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 use std::{fs, path::Path};
-use vize_l0::{
-    Allocator, Span,
-    config::{VueDialect, VueVersion},
-    line_index::utf16_len,
-};
-use vize_l1::{container::vue::DescriptorOptions, embed::Lang};
-use vize_l1_to_l2::{
-    framework::vue::jsx::{ModuleOptions, VIZE, lower_module},
-    native_file::lower_sfc_native,
-};
-use vize_l2::component::Exec;
-use vize_l4::{
+use vize_compiler_emitter::{
     targets::ts::{
         DiagnosticMapper, MappingError, project_jsx_module, project_program,
         project_program_no_links,
         vue::{project_vue, project_vue_no_links},
     },
     write::EmitDocument,
+};
+use vize_ir_l1::{container::vue::DescriptorOptions, embed::Lang};
+use vize_ir_l1_to_l2::{
+    framework::vue::jsx::{ModuleOptions, VIZE, lower_module},
+    native_file::lower_sfc_native,
+};
+use vize_ir_l2::component::Exec;
+use vize_shared_lib::{
+    Allocator, Span,
+    config::{VueDialect, VueVersion},
+    line_index::utf16_len,
 };
 
 mod profile;

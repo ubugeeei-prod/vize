@@ -7,8 +7,8 @@ use crate::file::{NativeL2IrInterpolation, NativeL2IrInterpolationState};
 use crate::lang::js::{NativeInterpolationInput, NativeTemplateIssueKind as Kind};
 use crate::resolution::Usage;
 use core::ops::DerefMut;
-use vize_l0::id::NodeId;
-use vize_l1::markup::{ChildView, SelectedTemplateComponent};
+use vize_ir_l1::markup::{ChildView, SelectedTemplateComponent};
+use vize_shared_lib::id::NodeId;
 
 mod observe;
 pub(super) use observe::construct as observe;

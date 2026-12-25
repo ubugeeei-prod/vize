@@ -17,7 +17,7 @@ import {
   requireOwnedGroup,
   requireProcessIdentity,
   requireRoundTrip,
-} from "../../tools/benchmarks/scripts/wsl2-capability-contract.ts";
+} from "../../.x/benchmarks/scripts/wsl2-capability-contract.ts";
 
 const ext4 = { target: "/", source: "/dev/sdc", fstype: "ext4", options: "rw,relatime" };
 const windows = {
@@ -31,7 +31,7 @@ test("an unsupported host retains an unqualified artifact with no measurements",
   const out = mkdtempSync(join(tmpdir(), "vize-wsl2-refusal-"));
   try {
     const driver = fileURLToPath(
-      new URL("../../tools/benchmarks/scripts/wsl2-capability.ts", import.meta.url),
+      new URL("../../.x/benchmarks/scripts/wsl2-capability.ts", import.meta.url),
     );
     const mode = process.platform === "win32" ? "linux" : "windows";
     const result = spawnSync(

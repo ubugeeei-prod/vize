@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/script/valid_define_props.rs
+source: linter/linter/src/rules/script/valid_define_props.rs
 expression: result.diagnostics
 ---
 [

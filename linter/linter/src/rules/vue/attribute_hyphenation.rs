@@ -29,8 +29,8 @@ use crate::ir::ByteRange;
 use crate::markup::{MarkupContext, MarkupElement, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::rules::vue::require_v_for_key::markup_element_is_custom_component;
-use vize_l0::{String, ToCompactString, camelize, hyphenate};
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
+use vize_shared_lib::{String, ToCompactString, camelize, hyphenate};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/attribute-hyphenation",

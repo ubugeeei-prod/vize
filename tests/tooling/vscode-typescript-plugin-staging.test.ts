@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const syncCommand = path.join(
   root,
-  "tools",
+  ".x",
   "commands",
   "editors",
   "vscode",
@@ -34,10 +34,10 @@ const pluginFiles = [
 
 test("TypeScript Vue plugin staging refuses partial source packages without touching target", () => {
   const fixture = createFixture();
-  const source = path.join(fixture.root, "npm/typescript-plugin");
+  const source = path.join(fixture.root, "typechecker/adapters/typescript-plugin");
   const target = path.join(
     fixture.root,
-    "editors/vscode/node_modules/@vizejs/typescript-vue-plugin",
+    "language_tools/editors/vscode/node_modules/@vizejs/typescript-vue-plugin",
   );
   fs.mkdirSync(source, { recursive: true });
   fs.mkdirSync(target, { recursive: true });
@@ -63,10 +63,10 @@ test("TypeScript Vue plugin staging refuses partial source packages without touc
 
 test("TypeScript Vue plugin staging atomically replaces the target package", () => {
   const fixture = createFixture();
-  const source = path.join(fixture.root, "npm/typescript-plugin");
+  const source = path.join(fixture.root, "typechecker/adapters/typescript-plugin");
   const target = path.join(
     fixture.root,
-    "editors/vscode/node_modules/@vizejs/typescript-vue-plugin",
+    "language_tools/editors/vscode/node_modules/@vizejs/typescript-vue-plugin",
   );
   fs.mkdirSync(source, { recursive: true });
   fs.mkdirSync(target, { recursive: true });

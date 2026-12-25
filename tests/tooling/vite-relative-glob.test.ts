@@ -45,7 +45,7 @@ await test("#7936 preserves all nine original blocks and declared standalone/Nux
   );
   const packageJson = fs.readFileSync(
     new URL(
-      "../../tools/support/compat/nuxt/fixtures/vite-relative-glob/package.json",
+      "../../.x/support/compat/nuxt/fixtures/vite-relative-glob/package.json",
       import.meta.url,
     ),
   );
@@ -53,7 +53,7 @@ await test("#7936 preserves all nine original blocks and declared standalone/Nux
   const lock = JSON.parse(
     fs.readFileSync(
       new URL(
-        "../../tools/support/compat/nuxt/fixtures/vite-relative-glob/package-lock.json",
+        "../../.x/support/compat/nuxt/fixtures/vite-relative-glob/package-lock.json",
         import.meta.url,
       ),
       "utf8",

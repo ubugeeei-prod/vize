@@ -1,12 +1,12 @@
 //! Native selected-template formatting through original interpolation owners.
 
-use vize_glyph::native_doc::{PrintOptions, native_template_document, print};
-use vize_l0::config::{VueDialect, VueVersion};
-use vize_l0::{Allocator, String};
-use vize_l1::container::Vue;
-use vize_l1::container::vue::DescriptorOptions;
-use vize_l1::markup::{ChildrenView, InterpolationOperand, SelectedTemplateComponent};
-use vize_l1::markup::{SurfaceChild, SurfaceParseOptions};
+use vize_formatter::native_doc::{PrintOptions, native_template_document, print};
+use vize_ir_l1::container::Vue;
+use vize_ir_l1::container::vue::DescriptorOptions;
+use vize_ir_l1::markup::{ChildrenView, InterpolationOperand, SelectedTemplateComponent};
+use vize_ir_l1::markup::{SurfaceChild, SurfaceParseOptions};
+use vize_shared_lib::config::{VueDialect, VueVersion};
+use vize_shared_lib::{Allocator, String};
 
 mod array;
 mod authored_newlines;
@@ -72,7 +72,7 @@ fn format(source: &str, options: PrintOptions) -> String {
     assert!(core::ptr::eq(doc.original(), &selected));
     assert!(core::ptr::eq(doc.operands(), borrowed.as_slice()));
     assert_eq!(
-        vize_l1::markup::check_fidelity(&selected.component().carrier().tree),
+        vize_ir_l1::markup::check_fidelity(&selected.component().carrier().tree),
         Ok(())
     );
     print(doc.document(), &options)

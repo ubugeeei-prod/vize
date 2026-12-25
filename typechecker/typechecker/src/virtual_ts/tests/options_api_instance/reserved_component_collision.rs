@@ -6,9 +6,10 @@ fn reserved_component_local_does_not_collide_with_authored_or_configured_names()
   props: { as: String, _as: String, _as_: String },
 }"#;
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, r#"<component :is="as" />"#);
-    let mut analyzer = vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full())
-        .with_options_api();
+    let (root, _) = vize_parser::parse(&allocator, r#"<component :is="as" />"#);
+    let mut analyzer =
+        vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full())
+            .with_options_api();
     analyzer.analyze_script_plain(script);
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();

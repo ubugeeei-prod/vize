@@ -2,16 +2,16 @@ tests/fuzz/regressions/js_ts_expression/slow-unit-* -text
 # WSL runs these programs and filters directly from Windows checkouts.
 *.sh text eol=lf
 *.sh.in text eol=lf
-crates/vize/tests/programs/*.cmd text eol=lf
+cli/vize/tests/programs/*.cmd text eol=lf
 *.awk text eol=lf
 *.jq text eol=lf
 *.sed text eol=lf
 # Dependency patch filenames must retain LF when Windows checks out the repository.
-patches/*.patch text eol=lf whitespace=-blank-at-eol,-space-before-tab
+.x/upstream/patches/*.patch text eol=lf whitespace=-blank-at-eol,-space-before-tab
 # Strict extra-key transition custody authenticates these exact LF bytes.
-crates/vize_canon/src/virtual_ts/helpers/** text eol=lf
-crates/vize_canon/src/virtual_ts/component_prop_helpers.txt text eol=lf
-crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/strict_extra_keys.rs text eol=lf
+typechecker/typechecker/src/virtual_ts/helpers/** text eol=lf
+typechecker/typechecker/src/virtual_ts/component_prop_helpers.txt text eol=lf
+typechecker/typechecker/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/strict_extra_keys.rs text eol=lf
 tests/_fixtures/differential/typechecker/tsconfig-reference-defaults-3984/input.json text eol=lf
 # Setup-local public macro type inputs are consumed by Content Mapper tests.
 tests/_fixtures/differential/typechecker/content-mapper-setup-local-public-types/*.txt text eol=lf
@@ -38,7 +38,7 @@ tests/_fixtures/differential/typechecker/nested-callback-inference-11361/*.txt t
 # Derived imported markRaw callback inputs are physically consumed by native tests.
 tests/_fixtures/differential/typechecker/imported-mark-raw-callback/** text eol=lf
 # Byte-pinned untimed owned read-buffer observer and Node-only refusal fixture.
-tools/benchmarks/scripts/cold-typechecker-scale-read-buffer.rs.txt text eol=lf
+.x/benchmarks/scripts/cold-typechecker-scale-read-buffer.rs.txt text eol=lf
 tests/_fixtures/tooling/native-forward/backend.ts text eol=lf
 # Exact provider source inputs from the bounded owned-buffer comparison.
 tests/_fixtures/tooling/owned-read-buffer-provider/package.json.txt text eol=lf
@@ -51,30 +51,30 @@ tests/_fixtures/tooling/typecheck-vs-vue-tsc-provider/package-lock.json.txt text
 # Diagnostic workflow custody compares complete source bytes on every host.
 tests/_fixtures/tooling/typescript-plugin-metadata-observer-11260.json -text
 # Keep the JSX packet source guard's original full input/argv/oracle fragments byte-exact.
-crates/vize/tests/check_jsx_slot_parameter_types_cli/attribute_expressions.rs text eol=lf
+cli/vize/tests/check_jsx_slot_parameter_types_cli/attribute_expressions.rs text eol=lf
 # Keep GitHub language statistics focused on authored source code.
 *.snap linguist-generated=true
 # Retain the compiler's authored whole-output whitespace in project config oracles.
-crates/vize/tests/snapshots/project_config_cli__project_settings_build_*.snap whitespace=-blank-at-eol
+cli/vize/tests/snapshots/project_config_cli__project_settings_build_*.snap whitespace=-blank-at-eol
 docs/content/rules/reference/script-no-with-defaults.md whitespace=-blank-at-eol
 docs/content/ja/rules/reference/script-no-with-defaults.md whitespace=-blank-at-eol
 **/__snapshots__/** linguist-generated=true
-npm/fresco-native/index.d.ts linguist-generated=true text eol=lf
-npm/fresco-native/scripts/package.json text eol=lf
+tui/native/index.d.ts linguist-generated=true text eol=lf
+tui/native/scripts/package.json text eol=lf
 
 # Historical observer parser controls retain the complete original command bytes.
 tests/tooling/fixtures/canonical-observer-logs/** -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
 
 # Formatter history references compare exact bytes, including CR/LF and final LF.
 tests/_fixtures/differential/formatter-history/** -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
-crates/vize_glyph/tests/snapshots/history_*.snap.txt -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
+formatter/formatter/tests/snapshots/history_*.snap.txt -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
 
 # Original generic-arrow report and controls retain their authored bytes.
 tests/_fixtures/differential/formatter-regressions/ts-generic-arrow-7965/** -text whitespace=cr-at-eol
 
 # Native script CLI oracles retain exact captured bytes and authored CRLF.
-crates/vize/tests/fixtures/dump_script_cli/** -text whitespace=cr-at-eol
-crates/vize/tests/fixtures/dump_cli/help*.stdout -text
+cli/vize/tests/fixtures/dump_script_cli/** -text whitespace=cr-at-eol
+cli/vize/tests/fixtures/dump_cli/help*.stdout -text
 
 # Embedded third-party repositories are fixtures, not part of the project source.
 tests/_fixtures/_git/** linguist-vendored=true
@@ -127,7 +127,7 @@ tests/_fixtures/differential/compiler/vapor-slot-defaults-7886/original-issue.md
 tests/_fixtures/differential/formatter-regressions/css-rule-layout-7926-7966/*.vue*.txt -text whitespace=cr-at-eol
 
 # Original linter report fixtures retain authored LF/CRLF bytes on every checkout.
-crates/vize_patina/tests/fixtures/issue-7977/** -text whitespace=cr-at-eol
+linter/linter/tests/fixtures/issue-7977/** -text whitespace=cr-at-eol
 
 # Original generic setup import inputs retain authored bytes on every checkout.
 tests/_fixtures/differential/linter/generic-type-reads-7938/** -text whitespace=cr-at-eol
@@ -139,10 +139,10 @@ tests/_fixtures/differential/linter/symbol-owner-probes-11267/** -text
 tests/_fixtures/differential/lint-with-defaults/** -text whitespace=cr-at-eol
 
 # Original linter report fixtures retain authored LF/CRLF bytes on every checkout.
-crates/vize_patina/tests/fixtures/issue-7979/** -text whitespace=cr-at-eol
+linter/linter/tests/fixtures/issue-7979/** -text whitespace=cr-at-eol
 
 # Preserve whole authored LF/CRLF utility-class regression inputs.
-crates/vize_patina/tests/fixtures/css-utility-literal-tokens/*.vue.txt -text whitespace=cr-at-eol
+linter/linter/tests/fixtures/css-utility-literal-tokens/*.vue.txt -text whitespace=cr-at-eol
 
 # Oxlint position laws retain authored source bytes, including CRLF.
 tests/_fixtures/differential/lint/oxlint-original-locations-7904/*.txt -text whitespace=cr-at-eol
@@ -201,8 +201,8 @@ tests/fixtures/release/ambient-template-ref-public-10980/*.txt -text
 tests/fixtures/release/slot-instance-public/c12-version-exit.json -text
 
 # Native config assembly consumes these reviewed source bytes on every platform.
-crates/vize_carton/src/config/loader/vite-runtime.mjs text eol=lf
-crates/vize_carton/src/config/loader/vite-runtime-validation.js text eol=lf
+shared/carton/src/config/loader/vite-runtime.mjs text eol=lf
+shared/carton/src/config/loader/vite-runtime-validation.js text eol=lf
 # Independent attribute observations retain their original complete bytes.
 tests/_fixtures/differential/linter/attribute-hyphenation-ignore-6097/** -text
 tests/_fixtures/differential/typechecker/runtime-null-prop-11252/*.txt -text
@@ -217,19 +217,19 @@ tests/_fixtures/differential/typechecker/cold-package-shadow-routes-11265/input.
 tests/_fixtures/differential/typechecker/package-import-redirects-11317/input.json -text
 
 # The authored Unicode conditional corpus is compile-included and byte-pinned.
-crates/vize_atelier_sfc/tests/fixtures/ideographic_if_whitespace.json -text
+compiler/sfc/tests/fixtures/ideographic_if_whitespace.json -text
 tests/tooling/fixtures/formatter-css-browser-plan-8840/formatter-css-browser-plan.mjs.txt -text
 
 # Source-only allocation observer bodies are hash-bound in the paired controller.
-tools/benchmarks/observers/paired-candidate-child-allocation.rs text eol=lf
-tools/benchmarks/observers/paired-candidate-route-memory.rs text eol=lf
+.x/benchmarks/observers/paired-candidate-child-allocation.rs text eol=lf
+.x/benchmarks/observers/paired-candidate-route-memory.rs text eol=lf
 tests/_fixtures/tooling/paired-inherited-options-inputs.json text eol=lf
 tests/_fixtures/tooling/paired-native-a183-libraries.json text eol=lf
-tools/benchmarks/scripts/cold-typechecker-scale-candidate-cases.json text eol=lf
+.x/benchmarks/scripts/cold-typechecker-scale-candidate-cases.json text eol=lf
 
 # The original slot-presence source and authored controls are byte-pinned.
 tests/_fixtures/differential/linter/slot-existence-negation-10822/Autocomplete.vue.txt -text
-npm/builder/unplugin/src/test/fixtures/style-src-11456/** -text
+builders/unplugin/src/test/fixtures/style-src-11456/** -text
 tests/_fixtures/differential/linter/slot-existence-negation-10822/cases.json -text
 tests/_fixtures/differential/linter/slot-existence-negation-10822/source-provenance.json -text
 
@@ -280,14 +280,14 @@ tests/_fixtures/differential/linter/slot-conditional-arms-10822/semantic-success
 tests/_fixtures/differential/linter/slot-conditional-arms-10822/source-provenance.json -text
 
 # The added setup-source census authenticates this whole authored SFC on every host.
-npm/builder/vite-musea/gallery/components/PropsPanel.vue text eol=lf
+gallery/adapters/vite-plugin/gallery/components/PropsPanel.vue text eol=lf
 
 # Content Mapper SDK ABI inputs are hashed byte-for-byte on every host.
-npm/cli/*.d.ts text eol=lf
-npm/cli/*.d.mts text eol=lf
-npm/cli/*.d.cts text eol=lf
-npm/cli/generated/*.d.ts text eol=lf
-crates/vize/src/commands/content_mapper/helper-abi.json text eol=lf
+cli/npm/vize/*.d.ts text eol=lf
+cli/npm/vize/*.d.mts text eol=lf
+cli/npm/vize/*.d.cts text eol=lf
+cli/npm/vize/generated/*.d.ts text eol=lf
+cli/vize/src/commands/content_mapper/helper-abi.json text eol=lf
 
 # These additive stage-corpus witnesses authenticate the exact LF source bytes.
 playground/src/features/stages/all-layers.vue text eol=lf
@@ -302,14 +302,14 @@ tests/_fixtures/differential/typechecker/static-template-ref-runtime-11377/Stati
 tests/_fixtures/differential/typechecker/static-template-ref-uninitialized-runtime-11377/StaticRef.vue.txt -text
 
 # The native host setup witness authenticates the exact LF source bytes.
-npm/native-host-fixture/src/App.vue text eol=lf
+ffi/native-host-fixture/src/App.vue text eol=lf
 
 # Frozen source copies are hashed byte for byte.
 tests/_fixtures/byte-custody/** -text
 tests/_fixtures/byte-custody-history/** -text
 
 # Keep the imported-props reporter inputs byte-identical on Windows.
-tools/benchmarks/fixtures/client-vue-resolution-13795/** -text
+.x/benchmarks/fixtures/client-vue-resolution-13795/** -text
 # Imported-type compiler projects compare their complete committed fixture bytes.
 tests/_fixtures/differential/compiler/imported-props-aliased-specifier/** -text
 tests/_fixtures/differential/compiler/imported-props-module-scoped-names/** -text
@@ -319,8 +319,8 @@ tests/_fixtures/differential/typechecker/nuxt-route-reexports/** -text
 tests/_fixtures/differential/jsx/fragment-whitespace-successor/** -text
 
 # Keep the qualified allocation workload and full-result reference byte-exact.
-crates/vize_musea/benches/fixtures/inline-badge.vue.txt -text
-crates/vize_musea/benches/fixtures/inline-badge.expected.json.txt -text
+gallery/gallery/benches/fixtures/inline-badge.vue.txt -text
+gallery/gallery/benches/fixtures/inline-badge.expected.json.txt -text
 
 # Original Router project source and whole-fact witnesses retain their literal bytes.
 tests/_fixtures/davinci-routes/** -text

@@ -1,7 +1,7 @@
 //! Template component value declarations that preserve real imported values.
 
 use vize_carton::{CompactString, FxHashSet, append, camelize, capitalize};
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 use super::global_components::GlobalComponentPlan;
 use crate::virtual_ts::SharedNames;
@@ -20,13 +20,13 @@ pub(super) fn emit_unresolved_components(
     global_components: &GlobalComponentPlan,
     syntactic_type_only_imported_names: &FxHashSet<CompactString>,
 ) -> Vec<CompactString> {
-    let mut components = vize_croquis::facts::used_component_name_list(summary);
+    let mut components = vize_semantic::facts::used_component_name_list(summary);
     if components.is_empty() {
         return components;
     }
     if components
         .iter()
-        .all(|component| vize_croquis::drawer::is_dynamic_component_alias(component.as_str()))
+        .all(|component| vize_semantic::drawer::is_dynamic_component_alias(component.as_str()))
     {
         ts.push_str("\n  // Mark used components as referenced\n");
         components.clear();
@@ -37,7 +37,7 @@ pub(super) fn emit_unresolved_components(
         for component in &components {
             let name = component.as_str();
             // A dynamic `:is` alias is declared by the template scope itself.
-            if vize_croquis::drawer::is_dynamic_component_alias(name)
+            if vize_semantic::drawer::is_dynamic_component_alias(name)
                 || (bindings.contains_binding(name)
                     && !contains_compact_name(syntactic_type_only_imported_names, name))
                 || component_name_matches_external_template_binding(
@@ -70,7 +70,7 @@ pub(super) fn emit_unresolved_components(
 
         ts.push_str("\n  // Mark used components as referenced\n");
         components.retain_mut(|component| {
-            if vize_croquis::drawer::is_dynamic_component_alias(component.as_str()) {
+            if vize_semantic::drawer::is_dynamic_component_alias(component.as_str()) {
                 return false;
             }
             let safe = component_binding_reference_with_bindings(

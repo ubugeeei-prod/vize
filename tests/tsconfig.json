@@ -9,8 +9,8 @@
     "**/*.ts",
     "**/*.mts",
     "**/*.cts",
-    "../editors/vscode/test/host-output.ts",
-    "../editors/vscode/test/router-host-artifact-identity.ts"
+    "../language_tools/editors/vscode/test/host-output.ts",
+    "../language_tools/editors/vscode/test/router-host-artifact-identity.ts"
   ],
   "exclude": [
     "**/node_modules/**",

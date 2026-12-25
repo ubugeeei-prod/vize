@@ -3,8 +3,8 @@
 use super::components::relief_element_is_custom_component;
 use crate::context::LintContext;
 use crate::markup::MarkupElement;
-use vize_l0::ensure_sufficient_stack;
-use vize_relief::{DirectiveNode, ElementNode, ExpressionNode, PropNode, TemplateChildNode};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, PropNode, TemplateChildNode};
+use vize_shared_lib::ensure_sufficient_stack;
 
 fn relief_directive_is_bound_key(directive: &DirectiveNode<'_>) -> bool {
     directive.name == "bind"

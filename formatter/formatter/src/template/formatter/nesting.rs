@@ -9,7 +9,7 @@ use crate::error::FormatError;
 /// Deepest element nesting the formatter indents.
 ///
 /// The same value as the template parser's limit, `MAX_ELEMENT_NESTING_DEPTH`
-/// in `vize_armature::parser::element::nesting`. The formatter scans bytes
+/// in `vize_parser::parser::element::nesting`. The formatter scans bytes
 /// without that parser and cannot import its private constant, so the value
 /// is repeated here: a template the compiler refuses is not laid out either.
 pub(crate) const MAX_ELEMENT_NESTING_DEPTH: usize = 4096;

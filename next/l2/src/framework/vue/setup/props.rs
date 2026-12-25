@@ -10,7 +10,7 @@ use super::bindings::{SetupBinding, SetupBindingKind};
 use alloc::vec::Vec;
 use oxc_ast::ast::{BindingPattern, ObjectPattern, PropertyKey};
 use oxc_span::GetSpan;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 /// One `defineProps` destructure. Spans are authored file coordinates.
 #[derive(Debug, Clone, PartialEq, Eq)]

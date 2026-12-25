@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { pathToFileURL } from "node:url";
-import { runCommand } from "../../../../tools/support/release/smoke_release_install/process.ts";
+import { runCommand } from "../../../../.x/support/release/smoke_release_install/process.ts";
 
 // Normal public providers from the genuine 0.463.0 missing-runtime reproduction.
 // These test the advertised peer contract, independently of the workspace Vite alias.

@@ -5,7 +5,7 @@
 //! whether a descendant scope rebinds any referenced name before the alias.
 
 use vize_carton::String;
-use vize_croquis::{Croquis, ScopeId, TemplateExpression, TemplateExpressionKind};
+use vize_semantic::{Croquis, ScopeId, TemplateExpression, TemplateExpressionKind};
 
 pub(super) struct TermOrigin<'a> {
     pub(super) term: &'a str,
@@ -19,7 +19,7 @@ pub(super) struct TermOrigin<'a> {
 /// `v-else` a concrete evaluation scope even though it has no expression node.
 pub(super) fn term_origins<'a>(
     summary: &Croquis,
-    usage: &vize_croquis::croquis::ComponentUsage,
+    usage: &vize_semantic::croquis::ComponentUsage,
     guard: &'a str,
 ) -> Option<Vec<TermOrigin<'a>>> {
     let terms = super::super::vif_guard::split_guard_terms(guard);
@@ -57,7 +57,7 @@ pub(super) fn term_needs_capture(
     if origin.scope_id == usage_scope {
         return false;
     }
-    let Some(references) = vize_croquis::drawer::extract_identifier_refs_checked(origin.term)
+    let Some(references) = vize_semantic::drawer::extract_identifier_refs_checked(origin.term)
     else {
         return true;
     };
@@ -100,7 +100,7 @@ pub(super) fn join_strings(terms: &[String]) -> String {
 /// Find the latest authored condition that establishes an exact guard prefix.
 fn guard_expression<'a>(
     summary: &'a Croquis,
-    usage: &vize_croquis::croquis::ComponentUsage,
+    usage: &vize_semantic::croquis::ComponentUsage,
     guard: &str,
 ) -> Option<&'a TemplateExpression> {
     summary
@@ -116,7 +116,7 @@ fn guard_expression<'a>(
 }
 
 fn is_lexical_ancestor(
-    scopes: &vize_croquis::ScopeChain,
+    scopes: &vize_semantic::ScopeChain,
     ancestor: ScopeId,
     mut descendant: ScopeId,
 ) -> bool {

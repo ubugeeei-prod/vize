@@ -1,5 +1,5 @@
 use super::{TsrxCompileOptionsNapi, TsrxDiagnosticNapi, compile_tsrx_impl};
-use vize_l4::lang::tsrx::{CompileOptions, Target, compile};
+use vize_compiler_emitter::lang::tsrx::{CompileOptions, Target, compile};
 
 const BADGE: &str = "export function Badge({ text }: { text: string }) @{\n  <span class=\"badge\">{text}</span>\n}\n";
 

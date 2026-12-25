@@ -10,11 +10,11 @@ import {
   metadataCaptureDirectory,
   observeMetadataSpawn,
   validateMetadataCapture,
-} from "../../tools/support/ci/cargo-metadata-observer.ts";
+} from "../../.x/support/ci/cargo-metadata-observer.ts";
 
 test("scoped preload URL retains its directory in a clean task environment", () => {
   const directory = "/tmp/metadata 雪 capture";
-  const url = new URL("file:///repo/tools/support/ci/cargo-metadata-observer.ts");
+  const url = new URL("file:///repo/.x/support/ci/cargo-metadata-observer.ts");
   url.searchParams.set("capture", directory);
   assert.equal(metadataCaptureDirectory(url.href, {}), directory);
   assert.equal(metadataCaptureDirectory(import.meta.url, {}), undefined);

@@ -2,7 +2,7 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::{String, ToCompactString, string_builder::TextBuf};
+use vize_shared_lib::{String, ToCompactString, string_builder::TextBuf};
 
 use super::helper::{Helper, RuntimeHelpers};
 
@@ -80,7 +80,7 @@ impl Buf {
     pub(super) fn push_string_literal(&mut self, value: &str) {
         // Only asset names take this path; escape into a scratch string.
         let mut literal = String::default();
-        vize_l0::js_string::push_js_string_literal(&mut literal, value);
+        vize_shared_lib::js_string::push_js_string_literal(&mut literal, value);
         self.push(&literal);
     }
 

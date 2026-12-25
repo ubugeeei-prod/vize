@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const directory = path.join(root, "crates/vize/tests/fixtures/props-destructuring-original-7988");
+const directory = path.join(root, "cli/vize/tests/fixtures/props-destructuring-original-7988");
 type Source = {
   issue: number;
   author: unknown;

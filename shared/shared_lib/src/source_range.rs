@@ -9,7 +9,7 @@
 //! offsets `[start, end)`. Under `cfg(creusot)` the derives other than
 //! `Clone` and `Copy`, the `Display` impl and the `SourceMap` methods are
 //! compiled out: no range or mapping law reads them, and the inventory
-//! (`docs/davinci/decisions/2026-11-17-creusot-inventory.md`) names the
+//! (`docs/next/decisions/2026-11-17-creusot-inventory.md`) names the
 //! check that covers each. The product build keeps every item.
 
 #[cfg(creusot)]

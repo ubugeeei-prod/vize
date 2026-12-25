@@ -4,7 +4,7 @@ use super::{L2IrIssueKind, L2Script, Names, Scope, ScopeId, TemplateIssue};
 use crate::file::for_head::{TemplateDeclaration, TemplateDeclarationRow};
 use crate::op::OriginalForId;
 use crate::resolution::{BindingId, ForAliasRole};
-use vize_l0::{Span, String};
+use vize_shared_lib::{Span, String};
 
 pub(super) fn script_binding_available(index: u32, template_count: usize) -> bool {
     if template_count == 0 {

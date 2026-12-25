@@ -1,6 +1,6 @@
 //! Original #7979 source and complete physical tag-name diagnostics.
 
-use vize_patina::{LintPreset, LintResult, Linter, Severity};
+use vize_linter::{LintPreset, LintResult, Linter, Severity};
 
 const RULE: &str = "vue/require-component-registration";
 const ORIGINAL: &str = include_str!("fixtures/issue-7979/my-panel.vue.txt");

@@ -126,20 +126,20 @@ void test("Clippy and doctests start beside affected cohort execution and stay r
   const glyphDocs = parallel.steps?.find((step) => step.name === "Document Glyph public APIs");
   assert.equal(
     glyphDocs?.if,
-    "${{ matrix.lane == 'clippy' && contains(fromJSON(inputs.rust-plan).packages, 'vize_glyph') }}",
+    "${{ matrix.lane == 'clippy' && contains(fromJSON(inputs.rust-plan).packages, 'vize_formatter') }}",
   );
   assert.match(
     glyphDocs?.run ?? "",
-    /rust-test-cases\.ts capture[\s\S]*cargo rustdoc --locked -p vize_glyph --lib -- -D missing-docs/,
+    /rust-test-cases\.ts capture[\s\S]*cargo rustdoc --locked -p vize_formatter --lib -- -D missing-docs/,
   );
   const patinaDocs = parallel.steps?.find((step) => step.name === "Document Patina public APIs");
   assert.equal(
     patinaDocs?.if,
-    "${{ matrix.lane == 'clippy' && contains(fromJSON(inputs.rust-plan).packages, 'vize_patina') }}",
+    "${{ matrix.lane == 'clippy' && contains(fromJSON(inputs.rust-plan).packages, 'vize_linter') }}",
   );
   assert.match(
     patinaDocs?.run ?? "",
-    /rust-test-cases\.ts capture[\s\S]*cargo rustdoc --locked -p vize_patina --lib -- -D warnings/,
+    /rust-test-cases\.ts capture[\s\S]*cargo rustdoc --locked -p vize_linter --lib -- -D warnings/,
   );
   assert.doesNotMatch(validation, /nextest archive/);
   assert.equal(Object.hasOwn(products.jobs, "merge-rust-source"), false);
@@ -260,7 +260,7 @@ function requireSplitRustRecipes(
   assert.equal(legacySteps[legacyIndex + 1]?.name, "Test L1 feature-enabled surface corpus");
   const oldHashes = {
     "merge-rust-differential": "13c78bc5c1872dffc8af00f380e4b65177e524cf516b5914d808aa0bdea1194e",
-    "pr-rust-build": "86f6f06586d5cf26e5d6c38d361816467053d003f4fb1d7b069f26cd54fb5b13",
+    "pr-rust-build": "dbb45ccb82c5f31b5034f0eb4e81584b7e945451dc496639dcba712c359e7396",
   };
   for (const [id, expected] of Object.entries(oldHashes)) {
     const job = structuredClone(source[id]);
@@ -297,7 +297,7 @@ function requireSplitRustRecipes(
       const doctests = job.steps.filter((step) => step.name === "Run affected Rust doctests");
       assert.equal(doctests.length, 1);
       const originalDoctest =
-        'node tools/support/compat/github/run-affected-rust.ts "$RUNNER_TEMP/rust-plan.json" cargo test @packages@ --profile ci --doc';
+        'node .x/support/compat/github/run-affected-rust.ts "$RUNNER_TEMP/rust-plan.json" cargo test @packages@ --profile ci --doc';
       assert.deepEqual(doctests[0], {
         name: "Run affected Rust doctests",
         if: "${{ matrix.lane == 'clippy' }}",
@@ -358,7 +358,7 @@ function requireSplitRustRecipes(
   assert.equal(sourceReport.steps.length, 3);
   assert.equal(
     sourceReport.steps[2].run,
-    "node tools/support/compat/github/require-rust-tier.ts --source",
+    "node .x/support/compat/github/require-rust-tier.ts --source",
   );
   assert.deepEqual(Reflect.get(productReport, "permissions"), {
     contents: "read",
@@ -367,7 +367,7 @@ function requireSplitRustRecipes(
   });
   assert.equal(
     productReport.steps[2].run,
-    "node tools/support/compat/github/require-rust-tier.ts --products",
+    "node .x/support/compat/github/require-rust-tier.ts --products",
   );
   assert.deepEqual(productReport.steps[2].env, {
     RUN_RUST: "${{ inputs.run-rust }}",

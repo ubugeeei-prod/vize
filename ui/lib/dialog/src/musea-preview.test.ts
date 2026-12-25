@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { render } from "vitest-browser-vue";
 import { h } from "vue";
 
-import { runMuseaPreviewPlay } from "../../../../tools/support/lib/musea-browser.ts";
+import { runMuseaPreviewPlay } from "../../../../.x/support/lib/musea-browser.ts";
 
 it("does not invent accessible checkbox names from their submitted values", async () => {
   const screen = await render(() =>

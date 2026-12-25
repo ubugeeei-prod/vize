@@ -18,9 +18,9 @@ use oxc_span::SourceType;
 use std::borrow::Cow;
 use std::ops::Range;
 use vize_carton::String;
-use vize_croquis::croquis::PassedProp;
-use vize_croquis::drawer::{strip_js_comments, strip_js_comments_with_offsets};
-use vize_l0::ts;
+use vize_semantic::croquis::PassedProp;
+use vize_semantic::drawer::{strip_js_comments, strip_js_comments_with_offsets};
+use vize_shared_lib::ts;
 
 fn push_ts_string_literal(out: &mut impl crate::virtual_ts::TsText, value: &str) {
     out.push('"');
@@ -159,7 +159,7 @@ fn generated_prop_span_with_comment_policy<'a>(
                 ts! { &mut value =>
                     {
                         #{
-                            for (key, entry) in vize_relief::parse_inline_style(static_value) {
+                            for (key, entry) in vize_ast::parse_inline_style(static_value) {
                                 push_ts_string_literal(__ts, key.as_str());
                                 __ts.push(':');
                                 push_ts_string_literal(__ts, entry.as_str());

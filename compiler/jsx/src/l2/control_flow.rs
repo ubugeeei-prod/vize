@@ -1,12 +1,12 @@
 use std::vec::Vec as StdVec;
 
-use vize_l0::id::NodeId;
-use vize_l0::{Allocator, Box, Span, String, Vec};
-use vize_l2::artifact::OpFamily;
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{ForBinding, ForOp, IfBranch, IfOp, Op, Region};
-use vize_l2::scope::{ScopeAnalysis, ScopeBinding, ScopeOrigin};
-use vize_relief::{ForNode, IfNode};
+use vize_ast::{ForNode, IfNode};
+use vize_ir_l2::artifact::OpFamily;
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{ForBinding, ForOp, IfBranch, IfOp, Op, Region};
+use vize_ir_l2::scope::{ScopeAnalysis, ScopeBinding, ScopeOrigin};
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::{Allocator, Box, Span, String, Vec};
 
 use super::{L2Refusal, ProjectCx, lower_children, lower_expression, simple_identifier};
 

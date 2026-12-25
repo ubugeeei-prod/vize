@@ -10,7 +10,7 @@
 //! from that type instead: Vue derives both from the same object.
 
 use vize_carton::{String, cstr};
-use vize_croquis::{BindingType, Croquis, ScopeKind};
+use vize_semantic::{BindingType, Croquis, ScopeKind};
 
 /// The imported binding `defineProps(binding)` reads its runtime props from,
 /// when the analyzer listed none of them. Only an import qualifies: it is
@@ -75,11 +75,11 @@ fn runtime_arg_identifier(args: &str) -> Option<&str> {
 mod tests {
     use super::runtime_arg_identifier;
     use crate::virtual_ts::{VirtualTsOptions, generate_virtual_ts_with_offsets};
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     fn generate(script: &str, template: &str) -> vize_carton::String {
         let allocator = vize_carton::Allocator::new();
-        let (root, _) = vize_armature::parse(&allocator, template);
+        let (root, _) = vize_parser::parse(&allocator, template);
         let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
         analyzer.analyze_script_setup(script);
         analyzer.analyze_template(&root);

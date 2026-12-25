@@ -4,10 +4,10 @@ use crate::diagnostic::LintDiagnostic;
 use crate::ir::TemplateSyntax;
 use crate::linter::LintResult;
 use crate::markup::{L2Markup, MarkupContext, MarkupDocument};
-use vize_atelier_jsx::{
+use vize_compiler_jsx::{
     JsxLang, lower_source_with_lint_syntax, lower_source_with_lint_syntax_for_vdom,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 fn refusal(filename: &str) -> LintResult {
     LintResult {
@@ -27,7 +27,7 @@ fn refusal(filename: &str) -> LintResult {
 fn unqualified_l2_and_public_direct_document_hooks_cannot_claim_original_listener_policy() {
     let source = "const A = () => <button onClickCapture={h}/>;";
     let arena = Allocator::new();
-    let output = vize_atelier_jsx::lower_source(&arena, arena.as_oxc(), source, JsxLang::Tsx);
+    let output = vize_compiler_jsx::lower_source(&arena, arena.as_oxc(), source, JsxLang::Tsx);
     assert!(output.diagnostics.is_empty());
     let markup = L2Markup::from_projected_root(output.roots[0].l2.as_ref().unwrap());
     let document = MarkupDocument::from_l2(&markup, TemplateSyntax::Vue);
@@ -138,8 +138,8 @@ fn disabled_and_empty_listener_policies_keep_raw_views_as_noops_without_minting_
 fn a_generic_actual_tsrx_artifact_cannot_claim_the_private_listener_owner() {
     let source = "export function Page() @{\n<button onClickCapture={handle}/>\n}\n";
     let arena = Allocator::new();
-    let module = vize_l1::markup::tsrx::parse(&arena, source);
-    let lowered = vize_l2::lang::tsrx::lower(&arena, &module).unwrap();
+    let module = vize_ir_l1::markup::tsrx::parse(&arena, source);
+    let lowered = vize_ir_l2::lang::tsrx::lower(&arena, &module).unwrap();
     let region = lowered.regions().first().unwrap();
     let raw = L2Markup::from_artifact(region.artifact());
     assert_eq!(

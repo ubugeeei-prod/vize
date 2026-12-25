@@ -8,7 +8,7 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_glyph::{FormatOptions, FormatPreset, format_sfc};
+use vize_formatter::{FormatOptions, FormatPreset, format_sfc};
 
 /// Each axis lists its non-default values as JSON.
 const AXES: &[(&str, &[&str])] = &[
@@ -56,7 +56,7 @@ const COMBINATIONS: u64 = 16;
 
 const CORPUS_ROOTS: &[&str] = &[
     "tests/_fixtures",
-    "crates/vize_glyph",
+    "formatter/formatter",
     "playground",
     "examples",
 ];

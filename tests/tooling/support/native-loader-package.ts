@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const nativePackageDir = fileURLToPath(new URL("../../../npm/native/", import.meta.url));
+export const nativePackageDir = fileURLToPath(new URL("../../../ffi/node/", import.meta.url));
 export const packageVersion = "1.0.0";
 
 export function run(

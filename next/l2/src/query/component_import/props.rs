@@ -1,7 +1,7 @@
 //! Authored attributes and bindings on the same resolved component operation.
 use super::ImportedComponentSite;
 use crate::op::{BindingOp, DynamicName};
-use vize_l0::{SourceRoot, Span};
+use vize_shared_lib::{SourceRoot, Span};
 
 /// A prop's cooked value and the original spelling that supplied it. A bare
 /// attribute has no value. A bound prop also carries the expression's extent.
@@ -24,7 +24,7 @@ impl<'a> ImportedComponentSite<'_, 'a> {
     /// The exact setup Program that supplied this import, when its complete
     /// statement walk saw no ECMAScript module exports.
     #[must_use]
-    pub fn nonexporting_setup(&self) -> Option<vize_l0::SourceBlock<'a>> {
+    pub fn nonexporting_setup(&self) -> Option<vize_shared_lib::SourceBlock<'a>> {
         let [unit] = self.binding.l2ir().units() else {
             return None;
         };
@@ -129,7 +129,7 @@ fn original_operand<'a>(
 mod tests {
     use super::*;
     use crate::expr::ExprRef;
-    use vize_l0::Allocator;
+    use vize_shared_lib::Allocator;
 
     #[test]
     fn original_operand_checks_synthesized_and_explicit_bytes() {

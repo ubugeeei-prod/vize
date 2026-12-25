@@ -1,5 +1,5 @@
 // Real Helix (pinned in CI) in a pseudo-terminal, driven by keystrokes: the
-// packaged `editors/helix/languages.toml` is the user's languages.toml (plus
+// packaged `language_tools/editors/helix/languages.toml` is the user's languages.toml (plus
 // the explicit initialization profile shared by this scenario), `vize` resolves
 // through PATH as the package expects, and every request is one Helix builds
 // from its own cursor, selection, menu and prompt. The driver waits on the tap
@@ -80,7 +80,10 @@ function visibleText(raw: string): string {
 
 /** Add the scenario's explicit initialization options to the packaged server config. */
 export function userLanguages(
-  packaged = fs.readFileSync(path.join(repoRoot, "editors", "helix", "languages.toml"), "utf8"),
+  packaged = fs.readFileSync(
+    path.join(repoRoot, "language_tools", "editors", "helix", "languages.toml"),
+    "utf8",
+  ),
   initializationOptions: object = { formatting: true },
 ): string {
   const table = "[language-server.vize.config]\n";

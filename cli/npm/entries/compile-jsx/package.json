@@ -18,7 +18,7 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/ubugeeei-prod/vize",
-    "directory": "npm/entry/compile-jsx"
+    "directory": "cli/npm/entries/compile-jsx"
   },
   "files": [
     "README.md",

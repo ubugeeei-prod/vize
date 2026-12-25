@@ -52,7 +52,7 @@
 use oxc_ast::ast::{Expression, ObjectExpression, ObjectPropertyKind, Program, PropertyKey};
 use oxc_span::Span;
 
-use vize_l0::CompactString;
+use vize_shared_lib::CompactString;
 
 use super::super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use super::props_source::{PropDescriptor, PropsSource, for_each_component_props};

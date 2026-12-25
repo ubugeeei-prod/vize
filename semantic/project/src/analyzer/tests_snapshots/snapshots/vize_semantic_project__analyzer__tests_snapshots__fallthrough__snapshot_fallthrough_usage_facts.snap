@@ -1,5 +1,5 @@
 ---
-source: crates/vize_croquis_cf/src/analyzer/tests_snapshots/fallthrough.rs
+source: semantic/project/src/analyzer/tests_snapshots/fallthrough.rs
 expression: output
 ---
 === Fallthrough Usage Facts ===

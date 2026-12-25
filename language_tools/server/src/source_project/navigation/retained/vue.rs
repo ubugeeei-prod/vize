@@ -48,7 +48,7 @@ pub(in crate::source_project::navigation) fn run(
                 );
             };
             let file = native.file().l2ir();
-            let lines = vize_l0::line_index::LineBreaks::Lsp
+            let lines = vize_shared_lib::line_index::LineBreaks::Lsp
                 .line_starts(snapshot.source())
                 .collect::<Vec<_>>();
             let query = RetainedNavigation {

@@ -6,7 +6,7 @@ use super::{
 };
 use serde_json::json;
 use std::{fs, path::PathBuf};
-use vize_canon::generate_vue_content_mapper_transform;
+use vize_typechecker::generate_vue_content_mapper_transform;
 
 const ORIGINAL: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),

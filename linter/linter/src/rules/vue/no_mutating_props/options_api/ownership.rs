@@ -6,7 +6,7 @@ use oxc_ast::{
     ast::{Expression, ObjectExpression},
 };
 use oxc_semantic::Semantic;
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 pub(super) fn options<'a>(
     semantic: &Semantic<'a>,

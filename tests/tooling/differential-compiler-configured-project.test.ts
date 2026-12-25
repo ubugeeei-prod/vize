@@ -15,7 +15,7 @@ import {
   loadConfiguredCompilerProjectInputs,
   materializeConfiguredCompilerProjectInputs,
 } from "../differential/compiler-configured-project.ts";
-import { analyzeLegacyFix } from "../../tools/support/compat/github/report-legacy-fix-fixtures.ts";
+import { analyzeLegacyFix } from "../../.x/support/compat/github/report-legacy-fix-fixtures.ts";
 
 const fixtureDirectory = fileURLToPath(
   new URL("../_fixtures/differential/compiler/", import.meta.url),
@@ -46,7 +46,7 @@ const envelope = (cases: unknown[]) =>
 function fixReport(row = fixture, files = sourceFiles) {
   return analyzeLegacyFix({
     title: "fix(parser): select SFC grammar in template entry points",
-    paths: ["crates/vize_atelier_sfc/src/compile/entry/root_match.rs"],
+    paths: ["compiler/sfc/src/compile/entry/root_match.rs"],
     readFile: (side, file) =>
       file === prefix + "manifest.json"
         ? envelope(side === "base" ? [] : [row])

@@ -112,8 +112,8 @@ function nativeHostPlatform(target: string): {
 }
 
 export function buildV1SupportMatrix(root = process.cwd()) {
-  const nativeManifest = manifest(path.join(root, "npm/native/package.json"));
-  const cliManifest = manifest(path.join(root, "npm/cli/package.json"));
+  const nativeManifest = manifest(path.join(root, "ffi/node/package.json"));
+  const cliManifest = manifest(path.join(root, "cli/npm/vize/package.json"));
   const nativeTargets = (
     (nativeManifest.napi as { targets?: string[] } | undefined)?.targets ?? []
   ).toSorted();
@@ -396,7 +396,7 @@ export function buildV1SupportMatrix(root = process.cwd()) {
     },
     {
       id: "content-mapper-v1-qualification",
-      owner: "typechecker/vize_canon-content-mapper",
+      owner: "typechecker/vize_typechecker-content-mapper",
       issues: [13018],
       state: "blocking",
       summary:
@@ -425,7 +425,7 @@ export function buildV1SupportMatrix(root = process.cwd()) {
     },
     {
       id: "linter-rule-partition",
-      owner: "linter/vize_patina",
+      owner: "linter/vize_linter",
       issues: [6097],
       state: "blocking",
       summary:
@@ -462,7 +462,7 @@ export function buildV1SupportMatrix(root = process.cwd()) {
 
   return {
     schema: "vize.v1-qualification-manifest.v1",
-    generatedBy: "node tools/commands/release/v1-support-matrix.ts",
+    generatedBy: "node .x/commands/release/v1-support-matrix.ts",
     releaseReady,
     coverageSemantics: {
       combinations: "Declared source support and conditions, not execution credit.",
@@ -522,29 +522,29 @@ export function buildV1SupportMatrix(root = process.cwd()) {
       qualification: "unbound",
       evidenceCandidates: {
         monorepo: [
-          "crates/vize/tests/check_monorepo_tsconfig_cli.rs",
-          "crates/vize/tests/check_nuxt_monorepo_cli.rs",
-          "tools/support/compat/npm/smoke-release-init-workspace.ts",
+          "cli/vize/tests/check_monorepo_tsconfig_cli.rs",
+          "cli/vize/tests/check_nuxt_monorepo_cli.rs",
+          ".x/support/compat/npm/smoke-release-init-workspace.ts",
         ],
         "project-reference": [
-          "crates/vize/src/commands/check/tsconfig_inputs/tests/reference_programs.rs",
-          "crates/vize/tests/content_mapper_tsgo_package_references.rs",
+          "cli/vize/src/commands/check/tsconfig_inputs/tests/reference_programs.rs",
+          "cli/vize/tests/content_mapper_tsgo_package_references.rs",
         ],
         "alias-package-export": [
-          "crates/vize/tests/check_default_imports_cli/workspace_package_vue_exports.rs",
-          "crates/vize/tests/check_nuxt_tsconfig_paths_cli.rs",
+          "cli/vize/tests/check_default_imports_cli/workspace_package_vue_exports.rs",
+          "cli/vize/tests/check_nuxt_tsconfig_paths_cli.rs",
         ],
         "unicode-space": [
-          "crates/vize/tests/content_mapper_tsgo_cli/unicode_prop_bindings.rs",
-          "crates/vize/tests/lsp_unicode_diagnostics_cli.rs",
+          "cli/vize/tests/content_mapper_tsgo_cli/unicode_prop_bindings.rs",
+          "cli/vize/tests/lsp_unicode_diagnostics_cli.rs",
         ],
         crlf: [
-          "crates/vize_atelier_vapor/tests/patterned_template_recovery.rs",
-          "crates/vize/tests/lsp_patterned_navigation_cli.rs",
+          "compiler/vapor/tests/patterned_template_recovery.rs",
+          "cli/vize/tests/lsp_patterned_navigation_cli.rs",
         ],
         symlink: [
-          "crates/vize/tests/check_symlinked_node_modules_cli.rs",
-          "crates/vize/tests/lsp_symlink_workspace_staging_cli.rs",
+          "cli/vize/tests/check_symlinked_node_modules_cli.rs",
+          "cli/vize/tests/lsp_symlink_workspace_staging_cli.rs",
         ],
       }[id],
     })),

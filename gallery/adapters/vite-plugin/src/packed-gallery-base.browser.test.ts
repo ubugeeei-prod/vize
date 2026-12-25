@@ -55,12 +55,12 @@ void test(
     };
     assert.deepEqual(fixture.cases, ["/__musea__", "/gallery/vrt", "/gallery/vrt/"]);
     assert.deepEqual(fixture.titles, ["Left", "Right"]);
-    const entry = path.join(repository, "npm/builder/vite-musea/dist/index.mjs");
+    const entry = path.join(repository, "gallery/adapters/vite-plugin/dist/index.mjs");
     const { musea } = (await import(pathToFileURL(entry).href)) as typeof import("./index.js");
-    const compilerEntry = path.join(repository, "npm/builder/vite/dist/index.mjs");
+    const compilerEntry = path.join(repository, "builders/vite/dist/index.mjs");
     const { default: vize } = (await import(
       pathToFileURL(compilerEntry).href
-    )) as typeof import("../../vite/src/index.ts");
+    )) as typeof import("../../../../builders/vite/src/index.ts");
     const index = path.join(path.dirname(entry), "gallery/index.html");
     const galleryBytes = await readFile(index);
     assert.match(galleryBytes.toString(), /(?:src|href)="\/__musea__\/assets\//u);

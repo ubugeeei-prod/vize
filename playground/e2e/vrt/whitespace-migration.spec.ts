@@ -1,6 +1,6 @@
 import { createRequire } from "node:module";
 import { expect, test } from "@playwright/test";
-import native from "../../../npm/native/index.js";
+import native from "../../../ffi/node/index.js";
 
 const require = createRequire(import.meta.url);
 const vueRuntime = require.resolve("vue/dist/vue.global.prod.js");

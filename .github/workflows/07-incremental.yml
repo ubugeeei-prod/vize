@@ -1,35 +1,35 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/07-incremental/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/07-incremental/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Davinci Incremental
 
-# Phase 5 incrementality suites (docs/davinci/plan/test-suites.md):
+# Phase 5 incrementality suites (docs/next/plan/test-suites.md):
 # - TS-43 key stability runs on two platforms against one committed golden, so
 #   a platform-dependent byte in any key recipe fails on at least one lane.
 # - TS-42 incremental ≡ clean runs the committed edit scripts through the
 #   resident tier over the corpus shard and every committed fixture, and proves
 #   it catches a seeded stale-cache defect. Every PR touching the resident tier
-#   (crates/vize_incremental/**) runs it.
+#   (shared/incremental/**) runs it.
 
 on:
   push:
     branches: [main, davinci]
     paths:
-      - "davinci/vize_l0/**"
-      - "davinci/vize_l1/**"
-      - "davinci/vize_l2/**"
-      - "davinci/vize_l1_to_l2/**"
-      - "crates/vize_incremental/**"
-      - "crates/vize_croquis/src/sfc/**"
-      - "crates/vize_croquis/src/croquis/alpha*"
-      - "crates/vize_croquis/src/croquis/alpha/**"
-      - "crates/vize_maestro/src/ide/completion/template/component_*"
-      - "crates/vize_maestro/src/ide/completion/template/component_interface/**"
-      - "tools/commands/davinci/incremental-equivalence*"
-      - "tools/commands/davinci/incremental-equivalence/**"
+      - "shared/shared_lib/**"
+      - "next/l1/**"
+      - "next/l2/**"
+      - "next/l1_to_l2/**"
+      - "shared/incremental/**"
+      - "semantic/semantic/src/sfc/**"
+      - "semantic/semantic/src/croquis/alpha*"
+      - "semantic/semantic/src/croquis/alpha/**"
+      - "language_tools/server/src/ide/completion/template/component_*"
+      - "language_tools/server/src/ide/completion/template/component_interface/**"
+      - ".x/commands/next/incremental-equivalence*"
+      - ".x/commands/next/incremental-equivalence/**"
       - "Cargo.lock"
-      - "docs/davinci/plan/key-manifests.md"
+      - "docs/next/plan/key-manifests.md"
       - ".github/workflows/07-incremental.yml"
-      - "tools/ci/workflows/07-incremental/scripts/**"
+      - ".x/ci/workflows/07-incremental/scripts/**"
   workflow_dispatch:
 
 concurrency:
@@ -77,22 +77,22 @@ jobs:
           shared-key: davinci-incremental-${{ matrix.platform.target }}
           cache-workspace-crates: "true"
       - name: Compare the L0 TS-43 golden keys
-        run: cargo test -p vize_l0 --test artifact_keys --test key_manifests --test hash_domains -- --nocapture
+        run: cargo test -p vize_shared_lib --test artifact_keys --test key_manifests --test hash_domains -- --nocapture
       - name: Compare the L2 TS-43 golden keys
-        run: cargo test -p vize_l2 --test sfc_summary --test global_summary -- --nocapture
+        run: cargo test -p vize_ir_l2 --test sfc_summary --test global_summary -- --nocapture
 
   incremental-equivalence:
     name: Incremental ≡ clean (TS-42)
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 40
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/07-incremental/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/07-incremental/scripts"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
           persist-credentials: false
       - name: Hydrate the corpus shard
-        run: node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 3 --fixtures splitpanes,layoutit-grid,cssgridgenerator
+        run: node .x/support/compat/fixtures/fixture-fetch.ts fetch --jobs 3 --fixtures splitpanes,layoutit-grid,cssgridgenerator
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0 # stable
         with: { toolchain: stable }
       - uses: wild-linker/action@0bbbfa5df4380cab8e63cb8505a1ce65e1d10203 # v0.9.0
@@ -124,10 +124,10 @@ jobs:
       - name: Compare paired first and repeated resident requests
         run: cargo test --locked --profile ci-opt -p vize_incremental --features block-queries --test resident_block_profile -- --exact paired_resident_requests --ignored --nocapture
       - name: TS-42 production alpha interfaces over the corpus shard
-        run: cargo test -p vize_maestro production_alpha_corpus_edits_match_clean -- --ignored --nocapture
+        run: cargo test -p vize_language_server production_alpha_corpus_edits_match_clean -- --ignored --nocapture
       - name: TS-42 over the corpus shard and the committed fixtures
-        run: node tools/commands/davinci/incremental-equivalence.ts --corpus-shard --fixtures tests/_fixtures/_projects --fixtures tests/_fixtures/vue-language-tools
+        run: node .x/commands/next/incremental-equivalence.ts --corpus-shard --fixtures tests/_fixtures/_projects --fixtures tests/_fixtures/vue-language-tools
       - name: Verify the seeded stale-cache defect fixture
         run: cargo test -p vize_incremental --features seeded-stale-cache --test equivalence
       - name: Prove TS-42 catches the seeded stale-cache defect
-        run: node tools/commands/davinci/incremental-equivalence.ts --corpus-shard --fixtures tests/_fixtures/_projects --fixtures tests/_fixtures/vue-language-tools --seeded
+        run: node .x/commands/next/incremental-equivalence.ts --corpus-shard --fixtures tests/_fixtures/_projects --fixtures tests/_fixtures/vue-language-tools --seeded

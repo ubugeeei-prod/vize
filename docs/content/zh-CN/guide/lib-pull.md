@@ -157,7 +157,7 @@ vize lib pull switch --with-examples
 `vize-lib.lock.json` 中，因此 `status`、`diff` 和 `update` 都会覆盖它们；一旦请求过，`update` 会继续拉取。
 
 同样的示例会生成一个 [Musea](./musea.md) 画廊：每个系列一个故事，每个示例一个变体。在仓库中于
-`examples/vite-musea` 运行 `pnpm gallery:ui`，即可重新生成故事 (`npm/ui/scripts/generate-gallery.ts`) 并启动画廊。
+`examples/vite-musea` 运行 `pnpm gallery:ui`，即可重新生成故事 (`ui/ui/scripts/generate-gallery.ts`) 并启动画廊。
 
 ## 版本管理与安全更新
 
@@ -196,9 +196,9 @@ vize lib update                  # 应用；如有冲突会列出
 ## 注册表格式
 
 注册表文档由
-[`vize-lib-registry.schema.json`](https://github.com/ubugeeei-prod/vize/blob/main/npm/cli/schemas/vize-lib-registry.schema.json)
+[`vize-lib-registry.schema.json`](https://github.com/ubugeeei-prod/vize/blob/main/cli/npm/vize/schemas/vize-lib-registry.schema.json)
 描述，锁文件由
-[`vize-lib-lock.schema.json`](https://github.com/ubugeeei-prod/vize/blob/main/npm/cli/schemas/vize-lib-lock.schema.json)
+[`vize-lib-lock.schema.json`](https://github.com/ubugeeei-prod/vize/blob/main/cli/npm/vize/schemas/vize-lib-lock.schema.json)
 描述。两者都随 `vize` npm 包发布在 `schemas/` 下。
 
 - `registryDependencies` 是构建时根据相对导入图计算出的完整传递闭包；共享的基础模块是独立条目，

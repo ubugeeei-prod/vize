@@ -58,7 +58,7 @@ fn absent_template_has_no_selected_owner_but_an_empty_template_does() -> Result<
     let arena = Allocator::default();
     let absent = descriptor(&arena, "<script setup>const value=1;</script>");
     check(
-        vize_l1::markup::SelectedTemplateComponent::parse_in(
+        vize_ir_l1::markup::SelectedTemplateComponent::parse_in(
             &arena,
             absent.admitted().map_err(|_| "descriptor")?,
         )
@@ -140,11 +140,11 @@ fn genuine_ts_selection_refuses_a_js_program_even_on_the_same_original_slice()
         .map_err(|_| "descriptor")?
         .setup()
         .ok_or("setup")?;
-    let js = vize_l1::embed::syntax::parse_program_once(
+    let js = vize_ir_l1::embed::syntax::parse_program_once(
         &arena,
-        vize_l1::embed::EmbedSource::authored(source, selected.block().span())
+        vize_ir_l1::embed::EmbedSource::authored(source, selected.block().span())
             .map_err(|_| "source")?,
-        vize_l1::embed::syntax::ProgramOptions::module(vize_l1::embed::Lang::Js),
+        vize_ir_l1::embed::syntax::ProgramOptions::module(vize_ir_l1::embed::Lang::Js),
     );
     let mut original = owner(&arena, source)?;
     equal(
@@ -178,7 +178,7 @@ fn original_empty_program_receipt_does_not_authenticate_a_foreign_empty_source()
     let mut rejected = owner(&arena, source)?;
     equal(
         kind(rejected.setup_program(foreign.admitted_program().ok_or("foreign admission")?))?,
-        Kind::Program(vize_l2::file::L2IrIssueKind::InvalidSource),
+        Kind::Program(vize_ir_l2::file::L2IrIssueKind::InvalidSource),
     )?;
     check(rejected.finish().view().is_err())?;
     let mut positive = owner(&arena, source)?;
@@ -228,7 +228,7 @@ fn ordinary_setup_roles_are_intrinsic_and_duplicate_profile_semantics_are_refuse
     let mut swapped = owner(&arena, source)?;
     equal(
         kind(swapped.setup_program(ordinary.admitted_program().ok_or("ordinary")?))?,
-        Kind::Program(vize_l2::file::L2IrIssueKind::InvalidSource),
+        Kind::Program(vize_ir_l2::file::L2IrIssueKind::InvalidSource),
     )?;
     let mut duplicate = owner(&arena, source)?;
     duplicate
@@ -255,7 +255,7 @@ fn unresolved_program_and_original_element_entity_roots_stay_unadmitted() -> Res
         .map_err(|_| "walk")?;
     equal(
         kind(original.begin())?,
-        Kind::Program(vize_l2::file::L2IrIssueKind::UnsupportedSyntax),
+        Kind::Program(vize_ir_l2::file::L2IrIssueKind::UnsupportedSyntax),
     )?;
     check(original.finish().view().is_err())?;
     for source in ["<template><svg/></template>", "<template>&amp;</template>"] {

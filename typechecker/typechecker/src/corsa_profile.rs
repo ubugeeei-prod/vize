@@ -11,7 +11,7 @@
 
 use corsa::api::{ApiProfileEvent, ApiProfilePhase, ApiProfiler, ApiSpawnConfig};
 use std::sync::Arc;
-use vize_l0::profiler::{Profiler, SpanAttribution, global_profiler};
+use vize_shared_lib::profiler::{Profiler, SpanAttribution, global_profiler};
 
 /// Product that owns a checker API session.
 #[derive(Clone, Copy, Debug)]

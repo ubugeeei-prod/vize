@@ -6,7 +6,7 @@ use vize_atelier_core::steps::expression::{
 use vize_atelier_core::steps::v_slot::extract_slot_prop_names;
 
 const REPRODUCER: &str =
-    include_str!("../../../tests/fuzz/regressions/js_ts_expression/issue-7808.input");
+    include_str!("../../../../tests/fuzz/regressions/js_ts_expression/issue-7808.input");
 
 #[test]
 fn scheduled_input_is_rejected_before_recursive_expression_parsing() {

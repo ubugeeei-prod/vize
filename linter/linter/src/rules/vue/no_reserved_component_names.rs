@@ -37,9 +37,9 @@ use crate::ir::ByteRange;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::tag_policy::DEPRECATED_ELEMENTS;
 use oxc_parser::ParserReturn;
-use vize_croquis::builtins::is_builtin_component;
-use vize_l0::String;
-use vize_l0::{is_html_tag, is_svg_tag};
+use vize_semantic::builtins::is_builtin_component;
+use vize_shared_lib::String;
+use vize_shared_lib::{is_html_tag, is_svg_tag};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-reserved-component-names",

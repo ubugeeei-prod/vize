@@ -3,7 +3,7 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::{Allocator, String};
+use vize_shared_lib::{Allocator, String};
 
 use super::emit_dom_source;
 

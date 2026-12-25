@@ -4,10 +4,10 @@
 //! document as quickfix code actions, the JSX parallel to the SFC
 //! [`CodeActionService`](crate::ide::CodeActionService) lint-fix collector.
 //!
-//! It reuses the **same** plumbing: [`vize_patina::lint_jsx`] runs the shared
+//! It reuses the **same** plumbing: [`vize_linter::lint_jsx`] runs the shared
 //! template lint rules over the lowered JSX (so e.g. a `v-for` missing `:key`
 //! yields the identical fixable diagnostic an SFC template would), and each
-//! diagnostic carrying a [`Fix`](vize_patina) becomes a
+//! diagnostic carrying a [`Fix`](vize_linter) becomes a
 //! [`CodeActionKind::QUICKFIX`] whose edits are the fix edits. Crucially —
 //! unlike the SFC template path, whose lint offsets are relative to the
 //! `<template>` block — `lint_jsx` reports offsets in the **original source**,
@@ -27,8 +27,8 @@ use std::collections::HashMap;
 use tower_lsp::lsp_types::{
     CodeAction, CodeActionKind, CodeActionOrCommand, Position, Range, TextEdit, Url, WorkspaceEdit,
 };
-use vize_atelier_jsx::JsxLang;
-use vize_l0::line_index::offset_to_line_col;
+use vize_compiler_jsx::JsxLang;
+use vize_shared_lib::line_index::offset_to_line_col;
 
 /// Code-action provider for `.jsx`/`.tsx` components.
 pub struct JsxCodeActionService;
@@ -38,7 +38,7 @@ impl JsxCodeActionService {
     /// `range` in a `.jsx`/`.tsx` document.
     pub fn code_actions(content: &str, uri: &Url, range: Range) -> Vec<CodeActionOrCommand> {
         let lang = JsxLang::from_path(uri.path());
-        let result = vize_patina::lint_jsx(content, uri.path(), lang);
+        let result = vize_linter::lint_jsx(content, uri.path(), lang);
 
         let mut actions = Vec::new();
         for diag in &result.diagnostics {

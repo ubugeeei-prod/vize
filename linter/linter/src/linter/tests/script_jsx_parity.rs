@@ -9,8 +9,8 @@ use std::path::{Path, PathBuf};
 
 use super::Linter;
 use crate::LintPreset;
-use vize_atelier_jsx::JsxLang;
-use vize_l0::String as CompactString;
+use vize_compiler_jsx::JsxLang;
+use vize_shared_lib::String as CompactString;
 
 fn parity_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/parity")

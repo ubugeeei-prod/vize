@@ -1,8 +1,8 @@
 //! Build resident identities directly from one already-parsed descriptor.
 use super::{BlockKind, HeaderAttrs, slot};
 use crate::{SourceFile, db::Block};
-use vize_croquis::sfc::{BlockLocation, SfcDescriptor};
-use vize_l0::{FxHashMap, String};
+use vize_semantic::sfc::{BlockLocation, SfcDescriptor};
+use vize_shared_lib::{FxHashMap, String};
 
 pub(crate) fn blocks<'db, 'descriptor, 'source>(
     db: &'db dyn salsa::Database,

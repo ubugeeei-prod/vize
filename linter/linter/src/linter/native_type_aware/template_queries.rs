@@ -1,7 +1,7 @@
 use super::document::TypeAwareDocument;
 use super::{RULE_NO_FLOATING_PROMISES, RULE_NO_UNSAFE_TEMPLATE_BINDING};
 use crate::diagnostic::LintDiagnostic;
-use vize_l1::markup::SurfaceTree;
+use vize_ir_l1::markup::SurfaceTree;
 
 mod calls;
 mod collector;
@@ -253,7 +253,7 @@ fn comment_stripped_probe(
     source_text: &str,
     probe_offset: u32,
 ) -> Option<u32> {
-    let (stripped, witness) = vize_croquis::drawer::strip_js_comments_with_offsets(source_text);
+    let (stripped, witness) = vize_semantic::drawer::strip_js_comments_with_offsets(source_text);
     let witness = witness?;
     let relative = usize::try_from(probe_offset.checked_sub(source_start)?).ok()?;
     let stripped_at = witness

@@ -1,5 +1,5 @@
-use vize_canon::virtual_ts::{TemplateGlobal, VirtualTsOptions};
-use vize_l0::ToCompactString;
+use vize_shared_lib::ToCompactString;
+use vize_typechecker::virtual_ts::{TemplateGlobal, VirtualTsOptions};
 
 pub(super) fn collect(options: &mut VirtualTsOptions) {
     for (name, type_annotation) in [

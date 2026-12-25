@@ -190,8 +190,8 @@ try {
   assert.deepEqual(fs.readFileSync(component), componentBytes);
   for (const shape of shapes) run("published", shape, shape.red);
   for (const [name, source] of Object.entries({
-    vize: "npm/cli/dist",
-    "@vizejs/vite-plugin": "npm/builder/vite/dist",
+    vize: "cli/npm/vize/dist",
+    "@vizejs/vite-plugin": "builders/vite/dist",
   })) {
     const destination = path.join(fixture, "node_modules", name, "dist");
     const built = path.join(root, source);

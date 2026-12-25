@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 use vize_atelier_core::TemplateSyntaxMode;
-use vize_l0::hash::hash_str;
+use vize_shared_lib::hash::hash_str;
 
 #[derive(Default)]
 pub(super) struct BatchStats {

@@ -1,0 +1,7 @@
+file	spelling
+compiler/ssr/src/l4/differential_tests/component_fixtures.rs	@key-up.enter
+compiler/ssr/src/l4/differential_tests/fixtures.rs	@click.prevent
+compiler/ssr/tests/event_props.rs	@keydown.enter.prevent
+compiler/ssr/tests/event_props.rs	@click.stop
+compiler/ssr/tests/event_props.rs	@click.stop
+compiler/ssr/tests/ssr_snapshot.rs	@key-up.enter

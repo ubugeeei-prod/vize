@@ -1,9 +1,9 @@
 //! Whole original ordinary-member documents and independent custody laws.
 
 use oxc_ast::ast::Expression;
-use vize_glyph::native_doc::{LineEnding, PrintOptions, expression_document, print};
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1::embed::Lang;
+use vize_formatter::native_doc::{LineEnding, PrintOptions, expression_document, print};
+use vize_ir_l1::embed::Lang;
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 use super::{format, preservation::assert_preserved, refusals::assert_unsupported, retained};
 

@@ -8,7 +8,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { reviewedSource } from "./reviewed-source.ts";
+import { recordedSource, reviewedSource } from "./reviewed-source.ts";
 import { beforePublicSlotInstance } from "./public-slot-instance-transition.ts";
 import { beforeKeyedSlotResolver } from "./keyed-slot-resolver-transition.ts";
 
@@ -56,7 +56,7 @@ export function beforeComponentDisplayNames(path: string, current: string): stri
 
 /** Read a producer under `root` as the records before this edit pinned it. */
 export function readBeforeComponentDisplayNames(path: string, root: URL): string {
-  return beforeComponentDisplayNames(path, readFileSync(new URL(path, root), "utf8"));
+  return beforeComponentDisplayNames(path, readFileSync(recordedSource(path, root), "utf8"));
 }
 
 /**

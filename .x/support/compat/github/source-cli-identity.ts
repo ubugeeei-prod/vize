@@ -14,7 +14,7 @@ export const CLI_MEMBERS = [
   "target/ci/vize-lsp",
 ] as const;
 export const ORACLE_RECIPE =
-  "cargo build --profile ci -p vize_atelier_sfc --example cli_build_result_oracle";
+  "cargo build --profile ci -p vize_compiler_sfc --example cli_build_result_oracle";
 export const TRANSPORT_MEMBER = "source-cli.json";
 export const digest = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex");
 

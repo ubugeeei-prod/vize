@@ -6,19 +6,19 @@
 )]
 use oxc_span::{ContentEq, GetSpan};
 use std::borrow::Cow;
-use vize_atelier_sfc::{
+use vize_carton::FxHashSet;
+use vize_compiler_sfc::{
     compile_sfc, parse_sfc,
     vite_plugin::{
         transform_css_vars_for_pipeline_with_context, transform_original_style_bindings,
     },
 };
-use vize_canon::virtual_ts::{StyleBindingInputError, StyleBindingReferences};
-use vize_carton::FxHashSet;
-use vize_croquis::sfc::__internal::extract_and_transform_v_bind_with_edits;
-use vize_l0::Allocator;
-use vize_l1::container::vue::{AdmittedDescriptor, Vue};
-use vize_l1_to_l2::{lower::OriginalStyleBindings, lower_style_block_in};
-use vize_l2::op::{BindingOp, Op};
+use vize_ir_l1::container::vue::{AdmittedDescriptor, Vue};
+use vize_ir_l1_to_l2::{lower::OriginalStyleBindings, lower_style_block_in};
+use vize_ir_l2::op::{BindingOp, Op};
+use vize_semantic::sfc::__internal::extract_and_transform_v_bind_with_edits;
+use vize_shared_lib::Allocator;
+use vize_typechecker::virtual_ts::{StyleBindingInputError, StyleBindingReferences};
 mod input;
 use input::{options, originals};
 
@@ -58,10 +58,10 @@ fn same_carriers(left: &Op<'_>, right: &Op<'_>) {
             std::mem::discriminant(&y.value)
         );
         match (x.value, y.value) {
-            (vize_l2::expr::ExprRef::Opaque(a), vize_l2::expr::ExprRef::Opaque(b)) => {
+            (vize_ir_l2::expr::ExprRef::Opaque(a), vize_ir_l2::expr::ExprRef::Opaque(b)) => {
                 assert_eq!(a.reason, b.reason)
             }
-            (vize_l2::expr::ExprRef::Js(a), vize_l2::expr::ExprRef::Js(b)) => {
+            (vize_ir_l2::expr::ExprRef::Js(a), vize_ir_l2::expr::ExprRef::Js(b)) => {
                 assert!(a.ast.content_eq(b.ast));
                 assert_eq!(a.ast.span(), b.ast.span());
             }
@@ -91,7 +91,7 @@ fn compare_style(style: &OriginalStyleBindings<'_>, scale: &mut Totals) {
             production.map(|_| "a73c19"),
             |edit| {
                 expected.push((
-                    vize_l0::Span::new(
+                    vize_shared_lib::Span::new(
                         block.start() + edit.source.start as u32,
                         block.start() + edit.source.end as u32,
                     ),
@@ -119,7 +119,7 @@ fn compare<'a>(
 ) {
     let baseline = parse_sfc(source, Default::default());
     let mut styles = owner.map(|o| o.styles());
-    let original = vize_l0::SourceRoot::new(source).unwrap();
+    let original = vize_shared_lib::SourceRoot::new(source).unwrap();
     let before_styles = scale.styles;
     let prepared = StyleBindingReferences::prepare(arena, source, Default::default(), |style| {
         let expected = &baseline.as_ref().unwrap().styles[scale.styles - before_styles];
@@ -168,7 +168,7 @@ fn compare<'a>(
     let names: FxHashSet<_> = baseline
         .css_vars
         .iter()
-        .flat_map(|expr| vize_croquis::drawer::extract_identifiers_oxc(expr))
+        .flat_map(|expr| vize_semantic::drawer::extract_identifiers_oxc(expr))
         .collect();
     assert_eq!(facts.names(), &names);
     scale.references += names.len();
@@ -229,7 +229,7 @@ fn retained_styles_publish_completed_calls_and_visit_empty_blocks() {
 
 #[test]
 fn filename_maps_and_parse_options_keep_the_complete_compiler_descriptor() {
-    use vize_atelier_sfc::{PadOption, SfcParseOptions};
+    use vize_compiler_sfc::{PadOption, SfcParseOptions};
     let source = "<template>雪🌸</template>\r\n<style scoped module lang='scss'>i{color:v-bind(tone)}</style><style></style>";
     let arena = Allocator::new();
     let observed = Vue.observe_descriptor(&arena, source, options());

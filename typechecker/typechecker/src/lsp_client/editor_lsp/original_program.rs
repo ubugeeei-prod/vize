@@ -19,7 +19,7 @@ use std::{
     io::Read,
     path::{Path, PathBuf},
 };
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 type OriginalReport = (
     DocumentDiagnosticReportResult,

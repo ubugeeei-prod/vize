@@ -7,11 +7,11 @@ import { sha256 } from "./manifest.mjs";
 // #7704 changes production entry/indent logic. Frozen capture receipts bind
 // the complete cc87 sources. These source assets grant no output credit.
 const OWNERS: Record<string, { originalSha: string; asset: string }> = {
-  "crates/vize_glyph/src/style.rs": {
+  "formatter/formatter/src/style.rs": {
     originalSha: "8e13635eab09e08a32282d372ef5379c22210cc4117fbccf05d164df76233a61",
     asset: "tests/_fixtures/differential/formatter-history/source-witnesses/style.cc87.txt",
   },
-  "crates/vize_glyph/src/formatter/block_indent.rs": {
+  "formatter/formatter/src/formatter/block_indent.rs": {
     originalSha: "3fb14d8c80972c6222de66e01196e7b0072039688a75722c3ea76bf0addec023",
     asset: "tests/_fixtures/differential/formatter-history/source-witnesses/block_indent.cc87.txt",
   },

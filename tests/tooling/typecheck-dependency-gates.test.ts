@@ -1,8 +1,8 @@
-import { workspaceTaskSteps } from "../../tools/config/vite-plus/task-plan.ts";
+import { workspaceTaskSteps } from "../../.x/config/vite-plus/task-plan.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { testAndBenchmarkTasks } from "../../tools/config/vite-plus/tasks/test-benchmark.ts";
+import { testAndBenchmarkTasks } from "../../.x/config/vite-plus/tasks/test-benchmark.ts";
 import {
   requireTypecheckDependency,
   stableTypeScriptRuntimePath,
@@ -14,8 +14,8 @@ test("test:scripts requires its typecheck dependencies", () => {
   const files = [
     "tests/tooling/*.test.ts",
     "tests/tooling/*.test.mjs",
-    "tests/tooling/davinci/*.test.ts",
-    "tests/tooling/davinci/*.test.mjs",
+    "tests/tooling/next/*.test.ts",
+    "tests/tooling/next/*.test.mjs",
     "tests/tooling/release/*.test.ts",
   ];
   assert.deepEqual(command, {
@@ -71,7 +71,7 @@ test("legacy Rust CLI gates use the fail-closed Corsa helper", () => {
   ];
 
   for (const file of files) {
-    const source = readRepoFile("crates", "vize", "tests", file);
+    const source = readRepoFile("cli", "vize", "tests", file);
     assert.match(source, /corsa_requirement::required_or_skip\(resolve_test_corsa_path\(\)\)/);
     assert.doesNotMatch(source, /let Some\(corsa_path\) = resolve_test_corsa_path\(\)/);
   }
@@ -93,7 +93,7 @@ test("Nuxt Rust CLI gates use the fail-closed Corsa helper", () => {
   ] as const;
 
   for (const [file, expectedCalls] of files) {
-    const source = readRepoFile("crates", "vize", "tests", file);
+    const source = readRepoFile("cli", "vize", "tests", file);
     assert.equal(
       source.match(/corsa_requirement::required_or_skip\(resolve_test_corsa_path\(\)\)/g)?.length,
       expectedCalls,
@@ -122,10 +122,10 @@ test("Canon Rust CLI gates use the fail-closed Corsa helper", () => {
   ] as const;
 
   for (const [file, expectedCalls, supportFiles] of files) {
-    const source = readRepoFile("crates", "vize", "tests", file);
+    const source = readRepoFile("cli", "vize", "tests", file);
     const guardSource = [
       source,
-      ...supportFiles.map((supportFile) => readRepoFile("crates", "vize", "tests", supportFile)),
+      ...supportFiles.map((supportFile) => readRepoFile("cli", "vize", "tests", supportFile)),
     ].join("\n");
     assert.equal(
       guardSource.match(/corsa_requirement::required_or_skip\(resolve_test_corsa_path\(\)\)/g)
@@ -144,7 +144,7 @@ test("project-root Rust CLI gates use the fail-closed Corsa helper", () => {
   ] as const;
 
   for (const [file, expectedCalls] of files) {
-    const source = readRepoFile("crates", "vize", "tests", file);
+    const source = readRepoFile("cli", "vize", "tests", file);
     assert.equal(
       source.match(/corsa_requirement::required_or_skip\(resolve_test_corsa_path\(\)\)/g)?.length,
       expectedCalls,
@@ -166,7 +166,7 @@ test("basic SFC Rust CLI gates use the fail-closed Corsa helper", () => {
   ] as const;
 
   for (const [file, expectedCalls] of files) {
-    const source = readRepoFile("crates", "vize", "tests", file);
+    const source = readRepoFile("cli", "vize", "tests", file);
     assert.equal(
       source.match(/corsa_requirement::required_or_skip\(resolve_test_corsa_path\(\)\)/g)?.length,
       expectedCalls,
@@ -184,7 +184,7 @@ test("declaration emit Rust CLI gates use the fail-closed Corsa helper", () => {
   ] as const;
 
   for (const [file, expectedCalls] of files) {
-    const source = readRepoFile("crates", "vize", "tests", file);
+    const source = readRepoFile("cli", "vize", "tests", file);
     assert.equal(
       source.match(/corsa_requirement::required_or_skip\(resolve_test_corsa_path\(\)\)/g)?.length,
       expectedCalls,
@@ -203,7 +203,7 @@ test("template and TSX Rust CLI gates use the fail-closed Corsa helper", () => {
   ] as const;
 
   for (const [file, expectedCalls] of files) {
-    const source = readRepoFile("crates", "vize", "tests", file);
+    const source = readRepoFile("cli", "vize", "tests", file);
     assert.equal(
       source.match(/corsa_requirement::required_or_skip\(resolve_test_corsa_path\(\)\)/g)?.length,
       expectedCalls,
@@ -223,7 +223,7 @@ test("module import Rust CLI gates use the fail-closed Corsa helper", () => {
   ] as const;
 
   for (const [file, expectedCalls] of files) {
-    const source = readRepoFile("crates", "vize", "tests", file);
+    const source = readRepoFile("cli", "vize", "tests", file);
     assert.equal(
       source.match(/corsa_requirement::required_or_skip\(resolve_test_corsa_path\(\)\)/g)?.length,
       expectedCalls,
@@ -245,7 +245,7 @@ test("plain script and reference Rust CLI gates use the fail-closed Corsa helper
   ] as const;
 
   for (const [file, expectedCalls] of files) {
-    const source = readRepoFile("crates", "vize", "tests", file);
+    const source = readRepoFile("cli", "vize", "tests", file);
     assert.equal(
       source.match(/corsa_requirement::required_or_skip\(resolve_test_corsa_path\(\)\)/g)?.length,
       expectedCalls,
@@ -265,7 +265,7 @@ test("project resolution Rust CLI gates use the fail-closed Corsa helper", () =>
   ] as const;
 
   for (const [file, expectedCalls] of files) {
-    const source = readRepoFile("crates", "vize", "tests", file);
+    const source = readRepoFile("cli", "vize", "tests", file);
     assert.equal(
       source.match(/corsa_requirement::required_or_skip\(resolve_test_corsa_path\(\)\)/g)?.length,
       expectedCalls,
@@ -276,7 +276,7 @@ test("project resolution Rust CLI gates use the fail-closed Corsa helper", () =>
 });
 
 test("main Rust CLI gate uses the fail-closed Corsa resolver", () => {
-  const source = readRepoFile("crates", "vize", "tests", "check_cli.rs");
+  const source = readRepoFile("cli", "vize", "tests", "check_cli.rs");
   assert.match(
     source,
     /fn resolve_test_corsa_path\(\) -> Option<String> \{\n    corsa_requirement::required_or_skip\(corsa_path::resolve\(workspace_root\(\)\)\)\n\}/,

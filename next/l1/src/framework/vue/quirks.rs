@@ -4,7 +4,7 @@
 //! options and L1→L2 legalization resolve the same table once per file.
 //! Historical public names remain available through Armature's adapter.
 
-use vize_l0::config::VueVersion;
+use vize_shared_lib::config::VueVersion;
 
 /// A legacy (pre-Vue-3) version line that Vize can opt into supporting.
 ///
@@ -81,7 +81,7 @@ impl LegacyVueVersion {
     ///
     /// Kept stable so it can be used in diagnostics and feature reporting
     /// without churning across releases. Config-side parsing lives on
-    /// [`VueVersion`] in `vize_l0`, which accepts these identifiers as
+    /// [`VueVersion`] in `vize_shared_lib`, which accepts these identifiers as
     /// well as the bare `vue.version` numbers.
     pub fn as_str(self) -> &'static str {
         match self {

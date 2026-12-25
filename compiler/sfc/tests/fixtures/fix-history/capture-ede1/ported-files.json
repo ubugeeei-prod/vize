@@ -100,27 +100,27 @@
     },
     {
       "revision": "ede1ea23d0781e380cf5e0cb7661d8040897d8f7",
-      "sourcePath": "crates/vize_atelier_sfc/examples/compiler_fixture_observer.rs",
+      "sourcePath": "compiler/sfc/examples/compiler_fixture_observer.rs",
       "path": "archived-compiler_fixture_observer.rs.txt",
       "sha256": "248fce9662fe8214172af983dbef118540e7116d0512def05b6b259fbdc44a14"
     },
     {
       "revision": "ede1ea23d0781e380cf5e0cb7661d8040897d8f7",
-      "sourcePath": "crates/vize_atelier_sfc/examples/compiler_fixture_observer/observe.rs",
+      "sourcePath": "compiler/sfc/examples/compiler_fixture_observer/observe.rs",
       "path": "archived-compiler_fixture_observer-observe.rs.txt",
-      "sha256": "d551788bebab135a2dc7e8c62760d11a865c6850f32057838d7e691d189e6caa"
+      "sha256": "3224c1dcb3fec7c1f14ba4e23549bb9f95c1fc4d92e8b3f7f852e21e0de6e214"
     },
     {
       "revision": "ede1ea23d0781e380cf5e0cb7661d8040897d8f7",
-      "sourcePath": "crates/vize_atelier_sfc/examples/compiler_fixture_observer/options.rs",
+      "sourcePath": "compiler/sfc/examples/compiler_fixture_observer/options.rs",
       "path": "archived-compiler_fixture_observer-options.rs.txt",
-      "sha256": "203dbe3bfc9eef2da2cdc953eb65e8c18c6c6ef648f5ed6c57240a917ea4b2b7"
+      "sha256": "2419e530fa69de29d9eff751414d2b8651535610c06b856699206af2e46e08cf"
     },
     {
       "revision": "ede1ea23d0781e380cf5e0cb7661d8040897d8f7",
-      "sourcePath": "crates/vize_atelier_sfc/examples/compiler_fixture_observer/profile.rs",
+      "sourcePath": "compiler/sfc/examples/compiler_fixture_observer/profile.rs",
       "path": "archived-compiler_fixture_observer-profile.rs.txt",
-      "sha256": "9910330e4b24150c9d10cd924983156b6f7b2c084d6ef80f02a6b6639ec69627"
+      "sha256": "a512ee8e0e8e26b31ddee2cbb9464b1b7e7d584838923fd5fccf5dcb183afdce"
     }
   ]
 }

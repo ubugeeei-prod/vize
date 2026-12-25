@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { roleFolderPath } from "../../role-move-source.ts";
 import {
   authenticateJavaScriptSfcSource,
   javascriptSfcContextPaths,
@@ -9,20 +10,22 @@ import {
 
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const supplementalHelpers = [
-  ...javascriptSfcContextPaths,
-  "tools/support/compat/github/native-lexical-javascript-source.mjs",
+  ...javascriptSfcContextPaths.map(roleFolderPath),
+  ".x/support/compat/github/native-lexical-javascript-source.mjs",
 ];
 export const nativeLexicalSourcePaths = (manifest, helpers) => [
   ...new Set([
     ...helpers,
-    ...manifest.files.map(([file]) => file),
-    ...manifest.corpusBodies.map(([file]) => file),
+    // The manifest names its files as of its time; the packet copies them from
+    // where they are.
+    ...manifest.files.map(([file]) => roleFolderPath(file)),
+    ...manifest.corpusBodies.map(([file]) => roleFolderPath(file)),
     "tests/performance/support/warm-type-backed-lexical-dollar-manifest.json",
     "Cargo.toml",
     "Cargo.lock",
     "rust-toolchain.toml",
-    "crates/vize_canon/Cargo.toml",
-    "crates/vize_canon/src/lib.rs",
+    "typechecker/typechecker/Cargo.toml",
+    "typechecker/typechecker/src/lib.rs",
     ...supplementalHelpers,
   ]),
 ];

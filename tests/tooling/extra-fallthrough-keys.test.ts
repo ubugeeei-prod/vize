@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import ts from "../../npm/cli/node_modules/typescript/lib/typescript.js";
+import ts from "../../cli/npm/vize/node_modules/typescript/lib/typescript.js";
 
 import {
   beforeExtraFallthroughKeys,
   beforeExtraFallthroughKeysIn,
-} from "../../tools/support/compat/content-mapper/extra-fallthrough-keys-transition.ts";
-import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
+} from "../../.x/support/compat/content-mapper/extra-fallthrough-keys-transition.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 const read = (path: string) => readFileSync(recordedSource(path), "utf8");
 const record = JSON.parse(read("tests/_fixtures/tooling/extra-fallthrough-keys.json")) as {
@@ -21,9 +21,9 @@ test("every SDK entry and the batch preamble export the same $ExtraFallthroughKe
   );
   assert.equal(canonical.split("export type $ExtraFallthroughKeys<C> =").length, 2);
   for (const entry of [
-    "npm/cli/virtual-ts.d.ts",
-    "npm/cli/virtual-ts.d.mts",
-    "npm/cli/virtual-ts.d.cts",
+    "cli/npm/vize/virtual-ts.d.ts",
+    "cli/npm/vize/virtual-ts.d.mts",
+    "cli/npm/vize/virtual-ts.d.cts",
   ]) {
     const sdk = read(entry);
     assert.equal(sdk.split("export type $ExtraFallthroughKeys<C> =").length, 2, entry);
@@ -60,11 +60,14 @@ test("the batch and SDK walks produce the same key sets", () => {
     read("crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt"),
     "$ExtraFallthroughKeys",
   );
-  const sdkGlobal = declaration(read("npm/cli/virtual-ts-globals.d.ts"), "$ExtraFallthroughKeysOf");
+  const sdkGlobal = declaration(
+    read("cli/npm/vize/virtual-ts-globals.d.ts"),
+    "$ExtraFallthroughKeysOf",
+  );
   const sdkExports = [
-    "npm/cli/virtual-ts.d.ts",
-    "npm/cli/virtual-ts.d.mts",
-    "npm/cli/virtual-ts.d.cts",
+    "cli/npm/vize/virtual-ts.d.ts",
+    "cli/npm/vize/virtual-ts.d.mts",
+    "cli/npm/vize/virtual-ts.d.cts",
   ].map((entry) => declaration(read(entry), "$ExtraFallthroughKeys"));
   assert.equal(new Set(sdkExports).size, 1);
   // `$FallthroughProps<C>` is the identity here, so each case passes the

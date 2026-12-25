@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { verifyBuffers } from "../../crates/vize_canon/src/binding_origins/native_api_probe/verify-wire.ts";
+import { verifyBuffers } from "../../typechecker/typechecker/src/binding_origins/native_api_probe/verify-wire.ts";
 import {
   array,
   first,
   object,
-} from "../../crates/vize_canon/src/binding_origins/native_api_probe/verify-codec.ts";
+} from "../../typechecker/typechecker/src/binding_origins/native_api_probe/verify-codec.ts";
 import { encode, fixture, frame } from "./native-api-wire-origin-fixture.ts";
 import type { Fixture } from "./native-api-wire-origin-fixture.ts";
 

@@ -6,9 +6,10 @@ import {
   JSX_CHILD_ADMITTED_REVISION,
   JSX_CHILD_API_CASE_ID,
   newJsxChildApiCases,
-} from "../../tools/support/compat/github/jsx-child-api-fixtures.ts";
-import { analyzeLegacyFix } from "../../tools/support/compat/github/report-legacy-fix-fixtures.ts";
+} from "../../.x/support/compat/github/jsx-child-api-fixtures.ts";
+import { analyzeLegacyFix } from "../../.x/support/compat/github/report-legacy-fix-fixtures.ts";
 import type compilerManifest from "../_fixtures/differential/compiler/manifest.json";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 type Manifest = typeof compilerManifest;
 type Rows = Manifest["jsxChildApiCases"];
@@ -79,7 +80,7 @@ const read: ReadFile = (side, path) => {
   const key = `${side}:${path}`;
   if (files.has(key)) return files.get(key)!;
   try {
-    return fs.readFileSync(path);
+    return fs.readFileSync(recordedSource(path));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
     throw error;

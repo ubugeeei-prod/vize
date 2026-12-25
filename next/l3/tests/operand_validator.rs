@@ -1,8 +1,8 @@
 #![expect(clippy::indexing_slicing, reason = "tests assert by panicking")]
-use vize_l0::{Allocator, Span, cstr};
-use vize_l3::op::{L3Ir, Op, OpId, OpKind, Phase, Region, RegionId};
-use vize_l3::operand::{Operand, OperandRole as Role, OperandValue, ValueKind};
-use vize_l3::verify::{ViolationCode, verify};
+use vize_ir_l3::op::{L3Ir, Op, OpId, OpKind, Phase, Region, RegionId};
+use vize_ir_l3::operand::{Operand, OperandRole as Role, OperandValue, ValueKind};
+use vize_ir_l3::verify::{ViolationCode, verify};
+use vize_shared_lib::{Allocator, Span, cstr};
 
 fn program(arena: &Allocator) -> L3Ir<'_> {
     let mut program = L3Ir::new(arena, Phase::Built);

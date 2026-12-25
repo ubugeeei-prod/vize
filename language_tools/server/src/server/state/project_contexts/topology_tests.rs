@@ -126,7 +126,7 @@ fn rejected_changed_input_baselines_confirm_now_stable_initial_and_reload_revisi
             std::fs::write(&config, r#"{"vueCompilerOptions":{"target":2.7}}"#).unwrap();
         }
         let previous = state.document_project_state(&a).unwrap();
-        let observed = vize_canon::CompilerConfigurationSnapshot::capture(
+        let observed = vize_typechecker::CompilerConfigurationSnapshot::capture(
             &root,
             (!initial_absence).then_some(config.as_path()),
         )
@@ -196,7 +196,7 @@ fn watched_marker_transfers_to_checked_full_key_without_reloading_or_retiring_si
         std::fs::write(&primary_counter, "").unwrap();
         std::fs::write(&nested_counter, "").unwrap();
         let config_source = |hover| {
-            vize_l0::cstr!(
+            vize_shared_lib::cstr!(
                 "import {{appendFileSync}} from 'node:fs'; export default () => {{ appendFileSync(new URL('./evaluations.txt', import.meta.url), 'x'); return {{vue:{{languageServer:{{hover:{hover}}}}}}}; }};"
             )
         };

@@ -67,7 +67,7 @@ void test("all current SFC wires have the complete bounded transition and old pa
     sha256(
       fs.readFileSync(path.join(root, "tests/_fixtures/differential/linter/oracle-index.json")),
     ),
-    "baee458bb26eca73d9ca30dbbc45d62e43de631a702ad9c67631215cd6d696b1",
+    "8f0e2dd5ef5fb0f6fb8533ce09baff163a564db3c2f503604588bd4631a65301",
   );
   const expected: [string, ReturnType<typeof missing> | null][] = [
     ["current-api/ref-string-untyped", null],

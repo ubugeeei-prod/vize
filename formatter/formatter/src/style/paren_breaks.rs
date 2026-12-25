@@ -10,7 +10,7 @@
 //! that opened the list. A list the printer joined stays joined.
 
 use super::blank_lines::Tokens;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 /// Restore the parenthesis line breaks the printer trimmed from `printed`.
 ///

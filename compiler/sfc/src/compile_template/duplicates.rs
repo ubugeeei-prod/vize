@@ -2,9 +2,9 @@
 //! Reuse the actual DOM surface where admitted; retain the callback preflight
 //! for unsupported observations, actual compatibility entries and SSR.
 
-use vize_armature::tokenizer::{Callbacks, QuoteType, Tokenizer};
 use vize_atelier_core::{CompilerError, CompilerErrorWithSource, ErrorCode, SourceLocation};
-use vize_l0::{String, ToCompactString};
+use vize_parser::tokenizer::{Callbacks, QuoteType, Tokenizer};
+use vize_shared_lib::{String, ToCompactString};
 
 use crate::types::{SfcError, SfcTemplateBlock};
 
@@ -203,12 +203,12 @@ impl<'t, 'a> Preflight<'t, 'a> {
         }
     }
 }
-impl vize_l4::targets::dom::artifact::SurfacePreflight for Preflight<'_, '_> {
+impl vize_compiler_emitter::targets::dom::artifact::SurfacePreflight for Preflight<'_, '_> {
     fn check(
         &mut self,
         surface: Option<(
-            &vize_l1::markup::SurfaceTree<'_>,
-            &[vize_l1::markup::SurfaceError],
+            &vize_ir_l1::markup::SurfaceTree<'_>,
+            &[vize_ir_l1::markup::SurfaceError],
         )>,
     ) -> bool {
         if self.result.is_none() {

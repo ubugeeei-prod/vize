@@ -5,9 +5,9 @@ use std::path::Path;
 use super::collect::{is_plain_script_path, is_standalone_html_path};
 use super::tsrx::is_tsrx_path;
 use crate::commands::atomic_write::atomic_write_in_project;
-use vize_l0::{SourceRoot, Span, String, ToCompactString, profiler::global_profiler};
-use vize_l1::edit::VersionedSource;
-use vize_patina::{JsxLang, LintResult, Linter};
+use vize_ir_l1::edit::VersionedSource;
+use vize_linter::{JsxLang, LintResult, Linter};
+use vize_shared_lib::{SourceRoot, Span, String, ToCompactString, profiler::global_profiler};
 
 const MAX_AUTOFIX_PASSES: usize = 10;
 

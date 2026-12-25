@@ -4,12 +4,12 @@ interpreter = "bash"
 
 commands {
   #"""
-  mkdir -p .artifacts/shared-js-build/npm/native
-  mkdir -p .artifacts/shared-js-build/npm/cli
-  mkdir -p .artifacts/shared-js-build/npm/builder/vite
-  cp npm/native/*.node .artifacts/shared-js-build/npm/native/
-  cp npm/native/index.js npm/native/index.d.ts .artifacts/shared-js-build/npm/native/
-  cp -R npm/cli/dist .artifacts/shared-js-build/npm/cli/
-  cp -R npm/builder/vite/dist .artifacts/shared-js-build/npm/builder/vite/
+  mkdir -p .artifacts/shared-js-build/ffi/node
+  mkdir -p .artifacts/shared-js-build/cli/npm/vize
+  mkdir -p .artifacts/shared-js-build/builders/vite
+  cp ffi/node/*.node .artifacts/shared-js-build/ffi/node/
+  cp ffi/node/index.js ffi/node/index.d.ts .artifacts/shared-js-build/ffi/node/
+  cp -R cli/npm/vize/dist .artifacts/shared-js-build/cli/npm/vize/
+  cp -R builders/vite/dist .artifacts/shared-js-build/builders/vite/
   """#
 }

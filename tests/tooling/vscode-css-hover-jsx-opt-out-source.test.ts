@@ -6,15 +6,16 @@ import {
   composeForegroundPreparationCheckout,
   originalTypedSourceSha256,
   typedSourcePath,
-} from "../../editors/vscode/test/css-hover-foreground-source.ts";
+} from "../../language_tools/editors/vscode/test/css-hover-foreground-source.ts";
 import {
   invertJsxOptOutSource,
   jsxOptOutTypedEntry,
   jsxOptOutTypedSourceSha256,
-} from "../../editors/vscode/test/css-hover-jsx-opt-out-source.ts";
-import { warmHoverTypedEntry } from "../../editors/vscode/test/css-hover-initial-project-source.ts";
+} from "../../language_tools/editors/vscode/test/css-hover-jsx-opt-out-source.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
+import { warmHoverTypedEntry } from "../../language_tools/editors/vscode/test/css-hover-initial-project-source.ts";
 
-const current = fs.readFileSync(new URL(`../../${typedSourcePath}`, import.meta.url));
+const current = fs.readFileSync(recordedSource(typedSourcePath));
 const preceding = fs.readFileSync(
   new URL(`../_fixtures/byte-custody/${typedSourcePath}`, import.meta.url),
 );

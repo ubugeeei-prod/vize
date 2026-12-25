@@ -2,11 +2,11 @@
 
 use super::super::{SsrUnsupported, model};
 use super::SsrBuilder;
-use vize_l0::id::NodeId;
-use vize_l2::{
+use vize_ir_l2::{
     file::NativeL2IrModelState,
     op::{BindingOp, ModelOp},
 };
+use vize_shared_lib::id::NodeId;
 
 impl<'owner, 'arena> SsrBuilder<'_, 'owner, 'arena> {
     pub(super) fn model_binding(

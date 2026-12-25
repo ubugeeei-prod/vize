@@ -5,13 +5,13 @@
 #![expect(clippy::disallowed_methods, reason = "serde_json keys are std String")]
 
 use super::to_js_value;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 use wasm_bindgen::prelude::*;
 
 /// Parse Art file (*.art.vue)
 #[wasm_bindgen(js_name = "parseArt")]
 pub fn parse_art_wasm(source: &str, options: JsValue) -> Result<JsValue, JsValue> {
-    use vize_musea::{Allocator, ArtParseOptions, ArtStatus, parse_art};
+    use vize_gallery::{Allocator, ArtParseOptions, ArtStatus, parse_art};
 
     let allocator = Allocator::new();
     let filename: String = js_sys::Reflect::get(&options, &JsValue::from_str("filename"))
@@ -61,7 +61,7 @@ pub fn parse_art_wasm(source: &str, options: JsValue) -> Result<JsValue, JsValue
 /// Transform Art to Storybook CSF 3.0
 #[wasm_bindgen(js_name = "artToCsf")]
 pub fn art_to_csf_wasm(source: &str, options: JsValue) -> Result<JsValue, JsValue> {
-    use vize_musea::{Allocator, ArtParseOptions, parse_art, transform_to_csf};
+    use vize_gallery::{Allocator, ArtParseOptions, parse_art, transform_to_csf};
 
     let allocator = Allocator::new();
     let filename: String = js_sys::Reflect::get(&options, &JsValue::from_str("filename"))
@@ -92,8 +92,8 @@ pub fn art_to_csf_wasm(source: &str, options: JsValue) -> Result<JsValue, JsValu
 /// Generate component documentation from Art source
 #[wasm_bindgen(js_name = "generateArtDoc")]
 pub fn generate_art_doc_wasm(source: &str, options: JsValue) -> Result<JsValue, JsValue> {
-    use vize_musea::docs::{DocOptions, generate_component_doc};
-    use vize_musea::{Allocator, ArtParseOptions, parse_art};
+    use vize_gallery::docs::{DocOptions, generate_component_doc};
+    use vize_gallery::{Allocator, ArtParseOptions, parse_art};
 
     let allocator = Allocator::new();
     let filename: String = js_sys::Reflect::get(&options, &JsValue::from_str("filename"))
@@ -136,7 +136,7 @@ pub fn generate_art_doc_wasm(source: &str, options: JsValue) -> Result<JsValue, 
         include_metadata,
         include_toc,
         toc_threshold,
-        base_path: vize_l0::CompactString::default(),
+        base_path: vize_shared_lib::CompactString::default(),
         title: None,
         include_timestamp: false,
     };
@@ -160,8 +160,8 @@ pub fn generate_art_catalog_wasm(
     sources: js_sys::Array,
     options: JsValue,
 ) -> Result<JsValue, JsValue> {
-    use vize_musea::docs::{CatalogEntry, DocOptions, generate_catalog};
-    use vize_musea::{Allocator, ArtParseOptions, parse_art};
+    use vize_gallery::docs::{CatalogEntry, DocOptions, generate_catalog};
+    use vize_gallery::{Allocator, ArtParseOptions, parse_art};
 
     // Single allocator for all parses - efficient memory usage
     let allocator = Allocator::new();
@@ -197,7 +197,7 @@ pub fn generate_art_catalog_wasm(
         include_metadata,
         include_toc: true,
         toc_threshold: 5,
-        base_path: vize_l0::CompactString::default(),
+        base_path: vize_shared_lib::CompactString::default(),
         title: title.map(Into::into),
         include_timestamp: false,
     };
@@ -218,8 +218,8 @@ pub fn generate_art_catalog_wasm(
 /// Generate props palette from Art source
 #[wasm_bindgen(js_name = "generateArtPalette")]
 pub fn generate_art_palette_wasm(source: &str, options: JsValue) -> Result<JsValue, JsValue> {
-    use vize_musea::palette::{ControlKind, PaletteOptions, generate_palette};
-    use vize_musea::{Allocator, ArtParseOptions, parse_art};
+    use vize_gallery::palette::{ControlKind, PaletteOptions, generate_palette};
+    use vize_gallery::{Allocator, ArtParseOptions, parse_art};
 
     let allocator = Allocator::new();
     let filename: String = js_sys::Reflect::get(&options, &JsValue::from_str("filename"))

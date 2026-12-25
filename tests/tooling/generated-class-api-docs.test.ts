@@ -6,9 +6,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { renderReferenceDocs } from "../../npm/ui/scripts/generate-reference-docs.ts";
-import { moduleExports } from "../../npm/ui/scripts/reference-docs/extract.ts";
-import { renderComposablePage } from "../../npm/ui/scripts/reference-docs/composables.ts";
+import { renderReferenceDocs } from "../../ui/ui/scripts/generate-reference-docs.ts";
+import { moduleExports } from "../../ui/ui/scripts/reference-docs/extract.ts";
+import { renderComposablePage } from "../../ui/ui/scripts/reference-docs/composables.ts";
 
 const ts = createRequire(new URL("../package.json", import.meta.url))(
   "typescript",
@@ -27,7 +27,7 @@ const shape = (source: string) =>
   ts.createPrinter({ removeComments: true }).printFile(parse(source)).replace(/\s+/g, " ").trim();
 
 test("the published disposal class documents its inherited shape and constructor", () => {
-  const item = moduleExports(path.join(root, "npm/compose/core/src/disposal-scope.ts")).find(
+  const item = moduleExports(path.join(root, "ui/compose/core/src/disposal-scope.ts")).find(
     (item) => item.name === "DisposalError",
   );
   assert(item);

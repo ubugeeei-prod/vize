@@ -18,8 +18,8 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { promisify } from "node:util";
 
-import { importConfigModuleWithDependencies } from "../../crates/vize_carton/src/config/loader/module-runtime.mjs";
-import { resolveViteConfigExport } from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
+import { importConfigModuleWithDependencies } from "../../shared/carton/src/config/loader/module-runtime.mjs";
+import { resolveViteConfigExport } from "../../shared/carton/src/config/loader/vite-runtime.mjs";
 import { nativeLoaderPath } from "./support/native-config-script.ts";
 
 const require = createRequire(join(process.cwd(), "package.json"));

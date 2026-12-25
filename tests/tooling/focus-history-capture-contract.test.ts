@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { roleFolderPath } from "../../.x/support/role-move-source.ts";
 import { sha256 } from "../differential/harness.mjs";
 import {
   FOCUS_CASES_PATH,
@@ -13,7 +14,7 @@ import {
 import {
   localImportInputs,
   planToolingTests,
-} from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+} from "../../.x/support/compat/github/plan-tooling-tests.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const fixtures = loadFocusCases(root);
@@ -59,7 +60,7 @@ void test("eight exact original sources/options/tests retain fix and parent obje
   );
   for (const fixture of fixtures) {
     const witness = fixture.authored;
-    const source = fs.readFileSync(path.join(root, witness.rule_path), "utf8");
+    const source = fs.readFileSync(path.join(root, roleFolderPath(witness.rule_path)), "utf8");
     const start = source.indexOf(`fn ${witness.test}()`);
     assert(start >= 0, witness.test);
     const next = source.indexOf("#[test]", start);
@@ -78,7 +79,7 @@ void test("eight exact original sources/options/tests retain fix and parent obje
     );
   }
   const constructors = fs
-    .readFileSync(path.join(root, "crates/vize_patina/src/linter/config/constructors.rs"), "utf8")
+    .readFileSync(path.join(root, "linter/linter/src/linter/config/constructors.rs"), "utf8")
     .split("pub fn with_registry(registry: RuleRegistry)")[1];
   assert(
     constructors.includes("locale: Locale::default()") &&
@@ -161,17 +162,17 @@ void test("the first real source-built capture is retained only in full T1; pure
   const protocol = "tests/tooling/focus-history-capture-protocol.test.ts";
   for (const input of [
     FOCUS_CASES_PATH,
-    "crates/vize_patina/examples/focus_history_observer/main.rs",
-    "crates/vize_patina/examples/focus_history_observer/case.rs",
-    "crates/vize_patina/examples/focus_history_observer/observe.rs",
+    "linter/linter/examples/focus_history_observer/main.rs",
+    "linter/linter/examples/focus_history_observer/case.rs",
+    "linter/linter/examples/focus_history_observer/observe.rs",
     "tests/differential/focus-history.ts",
     "tests/differential/focus-history-capture.ts",
     "tests/differential/focus-history-report.ts",
     "tests/differential/focus-history-current-oracle.ts",
-    "crates/vize_patina/tests/fixtures/focus-history/reviewed-current-capture.capture",
-    "crates/vize_patina/src/linter/config/constructors.rs",
-    "crates/vize_patina/src/rules/a11y/no_autofocus.rs",
-    "crates/vize_patina/src/rules/a11y/no_access_key.rs",
+    "linter/linter/tests/fixtures/focus-history/reviewed-current-capture.capture",
+    "linter/linter/src/linter/config/constructors.rs",
+    "linter/linter/src/rules/a11y/no_autofocus.rs",
+    "linter/linter/src/rules/a11y/no_access_key.rs",
   ]) {
     const pr = planToolingTests([input], { cwd: root }).tests;
     const full = planToolingTests([input], { tier: "merge", cwd: root }).tests;

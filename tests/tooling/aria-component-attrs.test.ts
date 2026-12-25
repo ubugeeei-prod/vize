@@ -10,13 +10,13 @@ import {
   reportedAriaChild,
   reportedAriaConfig,
   reportedAriaParent,
-} from "../../tools/support/compat/content-mapper/aria-component-projects.ts";
+} from "../../.x/support/compat/content-mapper/aria-component-projects.ts";
 import {
   CHECKER_SDK_ENTRY,
   PUBLISHED_SDK_ENTRY,
   assertShippedDeclarationModule,
   sharedDeclarationEntry,
-} from "../../tools/support/compat/content-mapper/aria-sdk-entry.ts";
+} from "../../.x/support/compat/content-mapper/aria-sdk-entry.ts";
 
 test("the package regression retains the original reporter inputs", () => {
   const original = ariaComponentProjects().find((project) => project.id === "original");
@@ -134,7 +134,7 @@ const publishedText = 'import type {} from "vize/virtual-ts";\nexport type Props
 const shippedModule = /exercise the actual shipped shared declaration module/u;
 
 test("source and published packages bind their own declaration entry", () => {
-  const packageRoot = fileURLToPath(new URL("../../npm/cli/", import.meta.url));
+  const packageRoot = fileURLToPath(new URL("../../cli/npm/vize/", import.meta.url));
   const manifest = JSON.parse(readFileSync(path.join(packageRoot, "package.json"), "utf8"));
   const files = ["virtual-ts-checker.d.ts", "virtual-ts.d.ts"].filter((file) =>
     existsSync(path.join(packageRoot, file)),
@@ -217,7 +217,7 @@ test("a missing or incorrect SDK entry cannot satisfy the shipped module", () =>
 
 test("package qualification asks each packet for that SDK entry", () => {
   const runner = readFileSync(
-    new URL("../../tools/support/compat/content-mapper/aria-component-attrs.ts", import.meta.url),
+    new URL("../../.x/support/compat/content-mapper/aria-component-attrs.ts", import.meta.url),
     "utf8",
   );
   assert.match(runner, /sharedDeclarationEntry\(/u);

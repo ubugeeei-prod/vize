@@ -1,16 +1,16 @@
 //! Genuine full-owner custody across ordinary wrapper moves.
 
 use oxc_ast::ast::{BigintBase, Expression};
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     LineEnding, NativeSfcObservation, NativeSfcOptions, NativeSfcRefusal, NativeTemplateRefusal,
     native_template_document, observe_native_sfc_in, print,
 };
-use vize_l0::Allocator;
-use vize_l0::config::VueVersion;
-use vize_l1::container::ContainerErrorCode;
-use vize_l1::container::vue::DescriptorIssueCode;
-use vize_l1::markup::SurfaceChild;
-use vize_l1::markup::{ChildView, ChildrenView, SelectedTemplateComponent};
+use vize_ir_l1::container::ContainerErrorCode;
+use vize_ir_l1::container::vue::DescriptorIssueCode;
+use vize_ir_l1::markup::SurfaceChild;
+use vize_ir_l1::markup::{ChildView, ChildrenView, SelectedTemplateComponent};
+use vize_shared_lib::Allocator;
+use vize_shared_lib::config::VueVersion;
 
 fn options() -> NativeSfcOptions {
     let mut options = NativeSfcOptions::default();

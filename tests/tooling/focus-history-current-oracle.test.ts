@@ -11,7 +11,7 @@ import {
   validateFocusCurrentComparison,
 } from "../differential/focus-history-current-oracle.ts";
 import { focusSummary } from "../differential/focus-history-report.ts";
-import { planToolingTests } from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+import { planToolingTests } from "../../.x/support/compat/github/plan-tooling-tests.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const original = fs.readFileSync(path.join(root, FOCUS_CURRENT_CAPTURE_PATH));

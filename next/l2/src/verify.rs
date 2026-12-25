@@ -1,7 +1,7 @@
 //! The L2 verifier: local invariant checks between passes, debug/CI only.
 //!
 //! The GHC `-dcore-lint` discipline, imported per
-//! `docs/davinci/prior-art-toolchains.md`: every check is **local** — a
+//! `docs/next/prior-art-toolchains.md`: every check is **local** — a
 //! node plus the facts it and its neighbours already declare (spans, side
 //! tables, the arena stamp) — with no global inference and no fixpoint;
 //! whole-program checks are barrier analyses and belong to P3-1's phase
@@ -11,7 +11,7 @@
 //!
 //! # The invariant catalogue
 //!
-//! Documented in `docs/davinci/plan/folio-format.md` ("L2 verifier
+//! Documented in `docs/next/plan/folio-format.md` ("L2 verifier
 //! invariants") — the format doc is where "canonical" is written down.
 //!
 //! | code   | rigor      | invariant                                        |
@@ -54,8 +54,8 @@
 use alloc::vec::Vec;
 use core::fmt;
 
-use vize_l0::side_table::SideTable;
-use vize_l0::{Span, String, cstr};
+use vize_shared_lib::side_table::SideTable;
+use vize_shared_lib::{Span, String, cstr};
 
 use crate::dump::Page as L2Page;
 
@@ -110,7 +110,7 @@ impl ViolationCode {
 
 /// One rejected invariant.
 ///
-/// Not a `vize_l0::diag::Diagnostic` on purpose: the unified
+/// Not a `vize_shared_lib::diag::Diagnostic` on purpose: the unified
 /// channel carries what the **user** must see about their source, while a
 /// verifier finding is a compiler-bug report about an artifact no user
 /// wrote ("checks the compiler's sanity, not yours"). It renders as one
@@ -143,7 +143,7 @@ impl fmt::Display for Violation {
 
 /// The code is a single-byte tag on every target; the violation is
 /// message (24) + span (8) + tag, padded to 40 — a 64-bit figure of a
-/// pointer-containing struct, so it carries the `vize_relief` guard.
+/// pointer-containing struct, so it carries the `vize_ast` guard.
 const _: () = assert!(size_of::<ViolationCode>() == 1);
 #[cfg(target_pointer_width = "64")]
 const _: () = assert!(size_of::<Violation>() == 40);
@@ -161,7 +161,7 @@ pub fn verify(folio: &L2Page, rigor: Rigor) -> Vec<Violation> {
     out
 }
 
-/// Check that every [`NodeId`](vize_l0::id::NodeId) `table`
+/// Check that every [`NodeId`](vize_shared_lib::id::NodeId) `table`
 /// references resolves in `folio`.
 ///
 /// L2 ids are dense and page-ordered — every op line top to bottom, `attr`
@@ -190,9 +190,9 @@ mod tests {
     use super::{Rigor, Violation, ViolationCode, verify, verify_table};
     use crate::dump::Page as L2Page;
     use alloc::vec;
-    use vize_l0::id::NodeId;
-    use vize_l0::side_table::SideTable;
-    use vize_l0::{Span, cstr};
+    use vize_shared_lib::id::NodeId;
+    use vize_shared_lib::side_table::SideTable;
+    use vize_shared_lib::{Span, cstr};
 
     #[test]
     fn codes_render_as_their_stable_strings() {

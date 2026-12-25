@@ -1,6 +1,6 @@
 //! Machine-applicable fixes, shown as the edited source rather than described.
 //!
-//! A run of consecutive [`PartKind::Suggestion`](vize_l0::diag::PartKind)
+//! A run of consecutive [`PartKind::Suggestion`](vize_shared_lib::diag::PartKind)
 //! parts is one fix: every edit applied together to the lines they touch.
 //! Two presentations, as rustc chooses them:
 //!
@@ -19,7 +19,7 @@ use super::paint::Style;
 use super::row::Row;
 use super::source::SourceFile;
 use super::text;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// One replacement: `[start, end)` becomes `replacement`.
 #[derive(Debug, Clone, Copy)]

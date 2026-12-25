@@ -3,7 +3,7 @@
 use super::{Builder, L2TemplateError, check};
 use crate::expr::ExprRef;
 use crate::op::{BindOp, BindingOp, DynamicName};
-use vize_l0::{Box, Span, id::NodeId};
+use vize_shared_lib::{Box, Span, id::NodeId};
 
 mod model;
 mod native;
@@ -90,7 +90,7 @@ impl<'a> Builder<'a> {
         frame.bindings.push(BindingOp::Bind(Box::new_in(
             BindOp {
                 name,
-                modifiers: vize_l0::Vec::new_in(&self.allocator),
+                modifiers: vize_shared_lib::Vec::new_in(&self.allocator),
                 value: Some(value),
                 span,
             },

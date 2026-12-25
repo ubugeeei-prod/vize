@@ -9,14 +9,14 @@ import {
   nativeHistoryDirectory,
   nativeHistoryReceipt,
   validateNativeHistoryBuild,
-} from "../../../native/scripts/formatter-history-build.mts";
+} from "../../../../ffi/node/scripts/formatter-history-build.mts";
 import {
   asArray,
   asNumber,
   asRecord,
   asString,
   parseJson,
-} from "../../../../tools/support/json-value.ts";
+} from "../../../../.x/support/json-value.ts";
 
 interface Host {
   verify(source: string, config: unknown[], options: { filename: string }): unknown[];
@@ -51,7 +51,7 @@ assert.deepEqual(
     "template-only-snake_case",
   ],
 );
-const directory = join(root, "npm/native");
+const directory = join(root, "ffi/node");
 const receiptBytes = readFileSync(nativeHistoryReceipt(directory));
 const receipt = asRecord(parseJson(receiptBytes.toString()));
 validateNativeHistoryBuild(directory, receipt);
@@ -214,7 +214,7 @@ try {
   const baseline = {
     kind: "actual-host-baseline-schema-only-counterfactual",
     source: "3eed492a5dcc7aa29d5efd4cece820f29cdee1ae",
-    sourcePath: "npm/linter/oxlint/src/plugin.ts",
+    sourcePath: "linter/adapters/oxlint/src/plugin.ts",
     sourceBlob: "9a42e0c12acee561a298285e80b681155fe60640",
     sourceSha256: "5d9f9d1c6ee394166728f47e6ff4eb6fbe6eed159589cd5099bc20b45ec79588",
     schema: [],

@@ -52,7 +52,7 @@ const rows = [{ id: 1 }];
 
 ## Evidence and limits
 
-The [owned corpus](../../crates/vize_patina/tests/fixtures/slot-fallback-key/cases.json)
+The [owned corpus](../../linter/linter/tests/fixtures/slot-fallback-key/cases.json)
 records twenty-one sources, complete pinned independent packets, source API
 before/after packets and their producer metadata. The independent provider uses
 all 51 selected adoption rules and the three explicit options, plus the
@@ -68,7 +68,7 @@ recording step normalizes only the known ephemeral absolute `filePath`;
 every other finding, field, fix, suggestion, suppression, output and count
 remains part of the whole comparison.
 
-The [source API test](../../crates/vize_patina/tests/require_v_for_key_slot_fallback.rs)
+The [source API test](../../linter/linter/tests/require_v_for_key_slot_fallback.rs)
 uses the actual public `Linter::lint_sfc` with the owned rule registry.
 All sixteen before packets are retained before the expected failing
 assertion. The producer starts at fresh main `f399905053` and uses the

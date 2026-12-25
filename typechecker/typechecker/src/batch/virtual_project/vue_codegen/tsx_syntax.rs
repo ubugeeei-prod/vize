@@ -13,8 +13,8 @@ use oxc_ast::ast::{ArrowFunctionExpression, TSTypeAssertion};
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType, Span};
-use vize_atelier_sfc::SfcDescriptor;
 use vize_carton::String as CompactString;
+use vize_compiler_sfc::SfcDescriptor;
 
 use super::generic_attribute::GenericCopies;
 use crate::virtual_ts::diagnostic_ownership::DiagnosticOwnershipCollector;

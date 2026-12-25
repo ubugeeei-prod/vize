@@ -8,15 +8,15 @@ import {
   compare,
   parseBaseline,
   renderBaseline,
-} from "../../tools/ci/commands/readability/baseline.ts";
+} from "../../.x/ci/commands/readability/baseline.ts";
 import {
   countFile,
   emptyCounts,
   rustTestModules,
   type Counts,
-} from "../../tools/ci/commands/readability/counters.ts";
-import { countTree, inScope, main } from "../../tools/ci/commands/readability-ratchet.ts";
-import { maskScript, maskVueScripts } from "../../tools/support/readability/script-comments.ts";
+} from "../../.x/ci/commands/readability/counters.ts";
+import { countTree, inScope, main } from "../../.x/ci/commands/readability-ratchet.ts";
+import { maskScript, maskVueScripts } from "../../.x/support/readability/script-comments.ts";
 
 const counts = (values: Partial<Counts>): Counts => ({ ...emptyCounts(), ...values });
 
@@ -115,11 +115,11 @@ test("the scope skips fixtures, generated paths and other languages", () => {
       "crates/a/src/lib.rs",
       "crates/a/tests/fixtures/x.rs",
       ".github/scripts/x.ts",
-      "upstream/forks/x.ts",
+      ".x/upstream/forks/x.ts",
       "docs/content/ja/x.ts",
-      "npm/native/index.d.ts",
-      "tools/config/pkl/x.pkl",
-      "npm/ui/src/a.vue",
+      "ffi/node/index.d.ts",
+      ".x/config/pkl/x.pkl",
+      "ui/ui/src/a.vue",
     ].map(inScope),
     [true, false, false, false, false, false, false, true],
   );

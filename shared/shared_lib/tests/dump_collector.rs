@@ -7,11 +7,11 @@ use vize_carton::timing_observer::TimingObserver;
 
 use davinci_test_support::schema as schema_check;
 use vize_carton::profile_export::{ProfileExportBudget, ProfileExportOptions, export_report};
-use vize_l0::dump::collector::Collector;
-use vize_l0::pass::{
+use vize_shared_lib::dump::collector::Collector;
+use vize_shared_lib::pass::{
     BudgetObserver, Fusability, Pair, PassDesc, PassKind, Pipeline, Preserved, run_pipeline,
 };
-use vize_l0::profiler::global_profiler;
+use vize_shared_lib::profiler::global_profiler;
 
 const BUDGET: &str =
     "[budget-observer]\nwalks=2\npasses=3\nanalyses=0\npipelines=1\nfailures=0\n\n";
@@ -85,7 +85,7 @@ fn timing_json_satisfies_the_p0_11_schema() {
     let json: serde_json::Value =
         serde_json::from_str(export.to_json().as_str()).expect("export is valid JSON");
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../docs/davinci/plan/profile-export.schema.json");
+        .join("../../docs/next/plan/profile-export.schema.json");
     let schema =
         serde_json::from_str(&std::fs::read_to_string(path).expect("committed schema reads"))
             .expect("committed schema is valid JSON");

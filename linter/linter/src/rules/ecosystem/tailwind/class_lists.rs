@@ -16,7 +16,7 @@ use oxc_ast::ast::{
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::Span;
 use oxc_syntax::operator::BinaryOperator;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 mod key_fixes;
 

@@ -1,8 +1,8 @@
 //! Exact filter/tag ranges from pinned Vue ESLint packets and real projects.
 
 use serde_json::Value;
-use vize_patina::rules::vue::{NoDeprecatedFilter, NoDeprecatedRouterLinkTagProp};
-use vize_patina::{HelpLevel, LintDiagnostic, LintResult, Linter, Locale, RuleRegistry};
+use vize_linter::rules::vue::{NoDeprecatedFilter, NoDeprecatedRouterLinkTagProp};
+use vize_linter::{HelpLevel, LintDiagnostic, LintResult, Linter, Locale, RuleRegistry};
 
 const ORACLE: &str = include_str!("fixtures/deprecated-diagnostic-spans/oracle.json");
 

@@ -114,7 +114,7 @@ fn wildcard_alias_js_type_import_registers_sources_that_need_package_shadows() {
     let resolver =
         PathAliasResolver::from_tsconfig(Some(root.path().join("tsconfig.json").as_path()));
 
-    let mut package_resolver = vize_canon::PackageRouteResolver::default();
+    let mut package_resolver = vize_typechecker::PackageRouteResolver::default();
     let mut canonical_paths = CanonicalPathCache::default();
     let mut import_session = super::super::imports::LocalImportSession::new(&mut package_resolver);
     let discovered = super::super::imports::collect_transitive_local_imports_with_session(
@@ -138,7 +138,7 @@ fn wildcard_alias_js_type_import_registers_sources_that_need_package_shadows() {
         discovered.package_routes[0]
             .route
             .as_ref()
-            .is_some_and(vize_canon::PackageRoute::requires_workspace_source_shadow)
+            .is_some_and(vize_typechecker::PackageRoute::requires_workspace_source_shadow)
     );
 }
 
@@ -180,12 +180,15 @@ fn package_context_uses_flattened_options_and_authored_module_mode() {
     .unwrap();
     let resolver = PathAliasResolver::from_tsconfig(Some(&root.path().join("tsconfig.json")));
     let (context, _) = resolver.package_resolution_context(
-        &mut vize_canon::PackageRouteResolver::default(),
+        &mut vize_typechecker::PackageRouteResolver::default(),
         &root.path().join("src/entry.mts"),
-        vize_canon::PackageResolutionMode::Import,
+        vize_typechecker::PackageResolutionMode::Import,
     );
     assert_eq!(context.module_resolution.as_deref(), Some("nodenext"));
-    assert_eq!(context.mode, vize_canon::PackageResolutionMode::Import);
+    assert_eq!(
+        context.mode,
+        vize_typechecker::PackageResolutionMode::Import
+    );
     assert_eq!(context.active_conditions, ["browser"]);
 }
 
@@ -209,9 +212,9 @@ fn extends_array_merges_resolution_fields_left_to_right() {
     .unwrap();
     let resolver = PathAliasResolver::from_tsconfig(Some(&root.path().join("tsconfig.json")));
     let (context, _) = resolver.package_resolution_context(
-        &mut vize_canon::PackageRouteResolver::default(),
+        &mut vize_typechecker::PackageRouteResolver::default(),
         &root.path().join("src/entry.mts"),
-        vize_canon::PackageResolutionMode::Import,
+        vize_typechecker::PackageResolutionMode::Import,
     );
     assert_eq!(context.module_resolution.as_deref(), Some("nodenext"));
     assert_eq!(context.active_conditions, ["browser"]);
@@ -260,7 +263,7 @@ mod selection {
     use super::super::{PathAlias, PathAliasResolver, split_pattern};
     use super::{CanonicalPathCache, resolve_import_base, resolve_import_base_with_inputs, write};
     use std::path::{Path, PathBuf};
-    use vize_l0::cstr;
+    use vize_shared_lib::cstr;
 
     fn resolver(root: &Path, definitions: &[(&str, &[&str])]) -> PathAliasResolver {
         PathAliasResolver {

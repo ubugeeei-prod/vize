@@ -15,7 +15,7 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
 use poc_support::Error;
-use vize_l0::{Allocator, Span, String, cstr};
+use vize_shared_lib::{Allocator, Span, String, cstr};
 
 const RUNE_CALLS: [&str; 3] = ["$state", "$derived", "$props"];
 
@@ -331,7 +331,7 @@ fn shift(error: Error, base: u32) -> Error {
 #[cfg(test)]
 mod tests {
     use super::{Runes, expression, script};
-    use vize_l0::Span;
+    use vize_shared_lib::Span;
 
     fn runes(source: &str) -> Runes {
         script(source, 0)

@@ -1,5 +1,5 @@
 use crate::{LintPreset, Linter};
-use vize_l0::config::ConfigLintRuleOptions;
+use vize_shared_lib::config::ConfigLintRuleOptions;
 
 const RULE: &str = "script/no-boolean-default";
 
@@ -27,8 +27,8 @@ fn explicit_no_default_retains_the_complete_original_diagnostics() {
         let configured = lint(source, Some("no-default"));
         assert_eq!(original.diagnostics.len(), 2, "{original:#?}");
         assert_eq!(
-            vize_l0::cstr!("{:?}", original.diagnostics),
-            vize_l0::cstr!("{:?}", configured.diagnostics)
+            vize_shared_lib::cstr!("{:?}", original.diagnostics),
+            vize_shared_lib::cstr!("{:?}", configured.diagnostics)
         );
         assert!(
             original
@@ -66,7 +66,7 @@ withDefaults(defineProps<{
     ];
     assert_eq!(result.diagnostics.len(), expected.len(), "{result:#?}");
     for (diagnostic, (name, expression)) in result.diagnostics.iter().zip(expected) {
-        let prefix = vize_l0::cstr!("{name}: ");
+        let prefix = vize_shared_lib::cstr!("{name}: ");
         let start = source.find(prefix.as_str()).unwrap() + prefix.len();
         assert_eq!(
             (diagnostic.start, diagnostic.end),

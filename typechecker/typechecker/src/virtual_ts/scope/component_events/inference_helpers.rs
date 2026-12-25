@@ -1,4 +1,4 @@
-use vize_croquis::{Croquis, ScopeData};
+use vize_semantic::{Croquis, ScopeData};
 
 use crate::virtual_ts::helpers::shared_types::SCOPED_EMIT_PROPS;
 

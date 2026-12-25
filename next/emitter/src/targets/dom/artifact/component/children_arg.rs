@@ -1,7 +1,7 @@
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l2::op::ComponentOp;
+use vize_ir_l2::op::ComponentOp;
 
-use vize_l2::analysis::slot_facts::SlotAnalysis;
+use vize_ir_l2::analysis::slot_facts::SlotAnalysis;
 
 use super::super::js::RawJs;
 use super::super::{EmitCx, EmitError, builtin, create_slots, create_slots_walk, slots};

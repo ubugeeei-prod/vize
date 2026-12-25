@@ -19,7 +19,7 @@ import { readBundles, writeBundleEntry } from "../differential/bundle.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const manifest = path.join(root, "tests/_fixtures/differential/typechecker/manifest.json");
-const historyLedger = path.join(root, "docs/davinci/plan/typechecker-fix-history.tsv");
+const historyLedger = path.join(root, "docs/next/plan/typechecker-fix-history.tsv");
 const loaded = loadTypecheckerManifest(manifest);
 const receipt = Buffer.from("synthetic unit-test receipt, not runtime evidence");
 const binarySha256 = sha256(Buffer.from("synthetic unit-test executable identity"));
@@ -215,7 +215,7 @@ test("all available public result fields are retained without inventing their ba
 });
 
 const junit = (name: string, body = "") =>
-  `<testcase name="${name}" classname="vize_canon::fix_history_diagnostics" time="0.001">${body}</testcase>`;
+  `<testcase name="${name}" classname="vize_typechecker::fix_history_diagnostics" time="0.001">${body}</testcase>`;
 
 test("successful JUnit identities are required; skips, failures, duplicates and unknown bodies fail", () => {
   const name = TYPECHECKER_TESTS["event-handler-narrowing"];

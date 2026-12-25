@@ -412,7 +412,7 @@ await test("Nuxt's public config consumer reads canonical helpers and rejects un
   const original = JSON.parse(
     await readFile(
       new URL(
-        "../../../../../tests/_fixtures/differential/config/public-vite-module-8371/project.json",
+        "../../../../tests/_fixtures/differential/config/public-vite-module-8371/project.json",
         import.meta.url,
       ),
       "utf8",

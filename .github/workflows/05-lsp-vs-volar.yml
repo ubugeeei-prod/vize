@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/05-lsp-vs-volar/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/05-lsp-vs-volar/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: LSP vs Vue language tools
 
 # `vize lsp` against @vue/language-server + tsserver with @vue/typescript-plugin
@@ -58,8 +58,8 @@ on:
   pull_request:
     paths:
       - .github/workflows/05-lsp-vs-volar.yml
-      - tools/ci/workflows/05-lsp-vs-volar/scripts/**
-      - tools/benchmarks/scripts/lsp-vs-volar*.ts
+      - .x/ci/workflows/05-lsp-vs-volar/scripts/**
+      - .x/benchmarks/scripts/lsp-vs-volar*.ts
       - tests/tooling/lsp-vs-volar-*.test.ts
       - tests/tooling/support/lsp-vs-volar-*.ts
 
@@ -99,15 +99,15 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/05-lsp-vs-volar/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/05-lsp-vs-volar/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
           persist-credentials: false
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
-          sparse-checkout: "tools/benchmarks/scripts\ntools/support/compat/fixtures"
+          sparse-checkout: ".x/benchmarks/scripts\n.x/support/compat/fixtures"
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with: { node-version-file: "package.json", package-manager-cache: false }
       # One job per fixture, except that the fixtures of one size curve run
@@ -138,8 +138,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/05-lsp-vs-volar/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/05-lsp-vs-volar/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6

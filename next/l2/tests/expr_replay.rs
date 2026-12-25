@@ -4,7 +4,7 @@
 //! The law under test: a printed folio carries everything an L2 tree
 //! needs to survive the arena it was built in. The mechanism that makes
 //! surviving *in place* impossible is the pool guard plus the debug
-//! arena-generation stamp (`davinci/vize_l0/src/allocator/generation.rs`:
+//! arena-generation stamp (`shared/shared_lib/src/allocator/generation.rs`:
 //! a stamped value read after `Allocator::reset` panics) - so the folio
 //! stores owned text + span, and a `js(...)` payload re-parses into a
 //! fresh arena on load. This test drives the full cycle: build in a
@@ -13,13 +13,13 @@
 //! then re-parse the retained payload into a second pooled arena.
 #![expect(clippy::expect_used, reason = "tests assert by panicking")]
 
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::{Allocator, Box, Span, Vec as ArenaVec, pool};
-use vize_l2::dump::{
+use vize_ir_l2::dump::{
     Expr as DumpExpr, Interpolation as DumpInterpolation, Op as DumpOp, Page as L2Page,
 };
-use vize_l2::expr::{ExprRef, JsExpr, OpaqueExpr, OpaqueReason};
-use vize_l2::op::{InterpolationOp, Op};
+use vize_ir_l2::expr::{ExprRef, JsExpr, OpaqueExpr, OpaqueReason};
+use vize_ir_l2::op::{InterpolationOp, Op};
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::{Allocator, Box, Span, Vec as ArenaVec, pool};
 
 /// Build the replay tree in `allocator`: one admitted `js` payload and
 /// one escape payload, each under an interpolation.
@@ -159,7 +159,7 @@ fn the_load_path_falls_back_to_the_escape_variant() {
     assert_eq!(invalid.reason, OpaqueReason::ParseRejected);
 
     // 40 levels of nesting: refused by the shared guard before oxc ever
-    // sees the text (`vize_l0::expression_guard`, depth cap 31).
+    // sees the text (`vize_shared_lib::expression_guard`, depth cap 31).
     let deep = "((((((((((((((((((((((((((((((((((((((((x))))))))))))))))))))))))))))))))))))))))";
     let refused = ExprRef::parse_js_in(allocator, deep, Span::new(0, 81));
     let ExprRef::Opaque(refused) = refused else {

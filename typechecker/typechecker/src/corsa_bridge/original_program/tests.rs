@@ -2,19 +2,19 @@
 
 use super::{MappingError, map_range};
 use lsp_types::{Position, Range};
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1::embed::{
+use vize_compiler_emitter::targets::ts::project_program;
+use vize_ir_l1::embed::{
     EmbedSource, Lang,
     syntax::{ProgramOptions, parse_program_once},
 };
-use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
-use vize_l4::targets::ts::project_program;
+use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 #[test]
 fn authored_lsp_ranges_preserve_newlines_and_refuse_bad_or_generated_positions() {
     for newline in ["\n", "\r", "\r\n"] {
         let arena = Allocator::default();
-        let source = vize_l0::cstr!("const x='😀';{newline}x.missing;");
+        let source = vize_shared_lib::cstr!("const x='😀';{newline}x.missing;");
         let block = SourceRoot::new(&source).unwrap().whole_block();
         let syntax = parse_program_once(
             &arena,

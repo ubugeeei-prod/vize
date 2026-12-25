@@ -5,15 +5,15 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { differences } from "../../tools/commands/levels/codegen-equivalence.ts";
-import { verifyNativeAddons } from "../../tools/commands/levels/native-addon-identity.ts";
+import { differences } from "../../.x/commands/levels/codegen-equivalence.ts";
+import { verifyNativeAddons } from "../../.x/commands/levels/native-addon-identity.ts";
 import {
   classifyStockAddonChanges,
   qualifyStockAddon,
   verifyStockRuntimeImages,
-} from "../../tools/support/compat/npm/stock-addon-qualification.ts";
+} from "../../.x/support/compat/npm/stock-addon-qualification.ts";
 
-const gated = "crates/vize_atelier_sfc/src/bundler/blocks/products.rs";
+const gated = "compiler/sfc/src/bundler/blocks/products.rs";
 
 void test("byte identity only qualifies a closed set of feature-gated changes", () => {
   const feature = { status: "M", path: gated };
@@ -23,14 +23,14 @@ void test("byte identity only qualifies a closed set of feature-gated changes", 
     "byte-identity",
   );
   for (const file of [
-    "crates/vize_atelier_sfc/src/parse/native.rs",
-    "crates/vize_atelier_sfc/src/compile_script/inline/compiler/model.rs",
-    "crates/vize_atelier_sfc/src/bundler/blocks.rs",
-    "crates/vize_vitrine/src/napi/sfc/bundler.rs",
+    "compiler/sfc/src/parse/native.rs",
+    "compiler/sfc/src/compile_script/inline/compiler/model.rs",
+    "compiler/sfc/src/bundler/blocks.rs",
+    "ffi/ffi/src/napi/sfc/bundler.rs",
     "Cargo.toml",
     "Cargo.lock",
-    "crates/vize_vitrine/build.rs",
-    "tools/support/compat/npm/stock-addon-rustc.rs",
+    "ffi/ffi/build.rs",
+    ".x/support/compat/npm/stock-addon-rustc.rs",
     "unknown/production.rs",
     "docs/input.vue",
   ]) {
@@ -95,8 +95,8 @@ void test("runtime qualification authenticates images and rejects forged scope o
       return {
         revision,
         pluginHostBuildId,
-        manifest: "crates/vize_vitrine/Cargo.toml",
-        target: { name: "vize_vitrine", kind: ["cdylib"], source: "src/lib.rs" },
+        manifest: "ffi/ffi/Cargo.toml",
+        target: { name: "vize_ffi", kind: ["cdylib"], source: "src/lib.rs" },
         lock: createHash("sha256")
           .update(execFileSync("git", ["show", `${revision}:Cargo.lock`], { cwd: root }))
           .digest("hex"),
@@ -107,7 +107,7 @@ void test("runtime qualification authenticates images and rejects forged scope o
         members: [
           {
             key: "node-addon",
-            name: "vize_vitrine",
+            name: "vize_ffi",
             bytes: bytes.length,
             sha256: createHash("sha256").update(bytes).digest("hex"),
           },
@@ -115,7 +115,7 @@ void test("runtime qualification authenticates images and rejects forged scope o
       };
     };
     const report = {
-      package: "vize_vitrine",
+      package: "vize_ffi",
       product: "node-addon",
       base: side("base", base),
       head: side("head", head),

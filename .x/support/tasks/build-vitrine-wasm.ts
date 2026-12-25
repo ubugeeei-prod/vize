@@ -1,7 +1,7 @@
 /**
  * Builds the Vitrine WebAssembly bindings for a local root task.
  *
- * Usage: node tools/support/tasks/build-vitrine-wasm.ts <target> <out-dir>
+ * Usage: node .x/support/tasks/build-vitrine-wasm.ts <target> <out-dir>
  *
  * The pinned `wasm-bindgen` CLI is installed into the wasm-pack cache on first
  * use. Cargo receives an explicit environment so the browser WASM build always
@@ -25,7 +25,7 @@ import {
 
 export const wasmBindgenVersion = "0.2.129";
 
-const usage = "Usage: node tools/support/tasks/build-vitrine-wasm.ts <target> <out-dir>";
+const usage = "Usage: node .x/support/tasks/build-vitrine-wasm.ts <target> <out-dir>";
 const wasmTarget = "wasm32-unknown-unknown";
 
 export const macosSdkCandidates = [
@@ -58,8 +58,11 @@ export function wasmBindgenBinary(root: string, env: CommandEnvironment = proces
   return joinPath(wasmBindgenRoot(root, env), "bin/wasm-bindgen");
 }
 
+/** The published `@vizejs/wasm` files keep this name, whatever the crate is called. */
+export const publishedWasmName = "vize_vitrine";
+
 function wasmArtifact(root: string): string {
-  return joinPath(root, "target/wasm32-unknown-unknown/release/vize_vitrine.wasm");
+  return joinPath(root, "target/wasm32-unknown-unknown/release/vize_ffi.wasm");
 }
 
 /**
@@ -162,7 +165,7 @@ export function main(args: readonly string[]): number {
     joinPath(root, "Cargo.toml"),
     "--release",
     "-p",
-    "vize_vitrine",
+    "vize_ffi",
     "--no-default-features",
     "--features",
     "wasm",
@@ -173,7 +176,7 @@ export function main(args: readonly string[]): number {
 
   return runCommand(
     wasmBindgenBinary(root),
-    [wasmArtifact(root), "--out-dir", outDir, "--target", target],
+    [wasmArtifact(root), "--out-dir", outDir, "--out-name", publishedWasmName, "--target", target],
     { cwd: root },
   );
 }

@@ -253,7 +253,7 @@ fn authored_helpers_and_nested_shadow_bindings_are_not_specialized() {
         "import { useTemplateRef } from 'vue';\n{ const useTemplateRef = (key: string) => key; useTemplateRef('user'); }",
     ] {
         let plan = SetupHelperPlan::collect(
-            &vize_croquis::Croquis::default(),
+            &vize_semantic::Croquis::default(),
             Some(script),
             false,
             Default::default(),
@@ -262,7 +262,7 @@ fn authored_helpers_and_nested_shadow_bindings_are_not_specialized() {
     }
     let script = "import { useTemplateRef } from 'vue';\nconst ref = useTemplateRef('box');";
     let plan = SetupHelperPlan::collect(
-        &vize_croquis::Croquis::default(),
+        &vize_semantic::Croquis::default(),
         Some(script),
         false,
         Default::default(),

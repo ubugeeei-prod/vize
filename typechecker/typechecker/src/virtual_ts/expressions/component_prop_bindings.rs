@@ -4,7 +4,7 @@ use super::component_props::is_checkable_prop;
 use super::prop_sources::{append_prop_value, generated_prop_value};
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use vize_carton::String;
-use vize_croquis::croquis::{ComponentUsage, PassedProp};
+use vize_semantic::croquis::{ComponentUsage, PassedProp};
 
 pub(super) fn collect_generated_class_bindings<'a>(
     usage: &'a ComponentUsage,

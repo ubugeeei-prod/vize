@@ -10,10 +10,10 @@
     reason = "each error span is read back from its ASCII fixture source"
 )]
 
-use vize_atelier_jsx::{
+use vize_compiler_jsx::{
     JsxCompatMode, JsxCompileConfig, JsxLang, JsxOutputMode, compile_jsx, lower_source,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 const UNUSED_Y: &str = "v-model array element `\"y\"` is not used; the array form is `[value, argument?, modifiers?]`.";
 

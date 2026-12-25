@@ -14,8 +14,8 @@ use crate::ir::ByteRange;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use oxc_ast::ast::StringLiteral;
 use oxc_ast_visit::Visit;
-use vize_l1::markup::entity::EntityContext;
-use vize_relief::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
+use vize_ast::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
+use vize_ir_l1::markup::entity::EntityContext;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-irregular-whitespace",

@@ -7,7 +7,7 @@ type SourceRule = Omit<RuleMetadata, "presets" | "category"> & { category: strin
 type ScriptRegistry = Pick<RuleMetadata, "category" | "fixable" | "presets">;
 
 const workspaceRoot = resolve(import.meta.dirname, "../..");
-const rulesRoot = resolve(workspaceRoot, "crates/vize_patina/src/rules");
+const rulesRoot = resolve(workspaceRoot, "linter/linter/src/rules");
 const categoryOrder =
   "Essential StronglyRecommended Recommended Accessibility HtmlConformance TypeAware Vapor Ecosystem CSS Musea Script".split(
     " ",
@@ -107,15 +107,15 @@ function readPatinaSourceRules() {
 
 function readScriptRegistry() {
   const namesSource = readFileSync(
-    resolve(workspaceRoot, "crates/vize_patina/src/linter/script_rules/registry/names.rs"),
+    resolve(workspaceRoot, "linter/linter/src/linter/script_rules/registry/names.rs"),
     "utf8",
   );
   const registrySource = readFileSync(
-    resolve(workspaceRoot, "crates/vize_patina/src/linter/script_rules/registry.rs"),
+    resolve(workspaceRoot, "linter/linter/src/linter/script_rules/registry.rs"),
     "utf8",
   );
   const rulesSource = readFileSync(
-    resolve(workspaceRoot, "crates/vize_patina/src/linter/script_rules/registry/rules.rs"),
+    resolve(workspaceRoot, "linter/linter/src/linter/script_rules/registry/rules.rs"),
     "utf8",
   );
   const presetSource = `${registrySource}\n${rulesSource}`;
@@ -155,10 +155,7 @@ function readScriptRegistry() {
 }
 
 function readOpinionatedCssRules() {
-  const presetSource = readFileSync(
-    resolve(workspaceRoot, "crates/vize_patina/src/preset.rs"),
-    "utf8",
-  );
+  const presetSource = readFileSync(resolve(workspaceRoot, "linter/linter/src/preset.rs"), "utf8");
   const match = presetSource.match(
     /const\s+OPINIONATED_CSS_RULE_NAMES:\s*&\[&str\]\s*=\s*&\[([\s\S]*?)\];/,
   );
@@ -190,7 +187,7 @@ function readNativeRulePresets() {
   const source = readFileSync(
     resolve(
       workspaceRoot,
-      "crates/vize_patina/src/preset/snapshots/vize_patina__preset__tests__lint_preset_rule_membership.snap",
+      "linter/linter/src/preset/snapshots/vize_linter__preset__tests__lint_preset_rule_membership.snap",
     ),
     "utf8",
   );

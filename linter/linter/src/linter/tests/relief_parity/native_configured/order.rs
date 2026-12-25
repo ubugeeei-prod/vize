@@ -11,8 +11,8 @@ use std::sync::{
     Arc,
     atomic::{AtomicBool, AtomicUsize, Ordering},
 };
-use vize_l1::markup::ComponentTagAnalysis;
-use vize_relief::{PropNode, RootNode, TemplateChildNode};
+use vize_ast::{PropNode, RootNode, TemplateChildNode};
+use vize_ir_l1::markup::ComponentTagAnalysis;
 
 static META: RuleMeta = RuleMeta {
     name: "test/document-order",

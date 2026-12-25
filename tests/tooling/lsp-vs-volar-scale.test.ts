@@ -8,7 +8,7 @@ import {
   growth,
   planJobs,
   sizeCurve,
-} from "../../tools/benchmarks/scripts/lsp-vs-volar-curve.ts";
+} from "../../.x/benchmarks/scripts/lsp-vs-volar-curve.ts";
 import {
   FIXTURES,
   SCRIPT_BROKEN,
@@ -17,13 +17,13 @@ import {
   commonDirectory,
   plantProbes,
   projectDigest,
-} from "../../tools/benchmarks/scripts/lsp-vs-volar-fixtures.ts";
+} from "../../.x/benchmarks/scripts/lsp-vs-volar-fixtures.ts";
 import {
   giantSfcProject,
   monorepoProject,
   scaleProject,
-} from "../../tools/benchmarks/scripts/lsp-vs-volar-scale.ts";
-import { OpenDocument } from "../../tools/benchmarks/scripts/lsp-vs-volar-text.ts";
+} from "../../.x/benchmarks/scripts/lsp-vs-volar-scale.ts";
+import { OpenDocument } from "../../.x/benchmarks/scripts/lsp-vs-volar-text.ts";
 import { session } from "./support/lsp-vs-volar-sessions.ts";
 
 const VUE = "3.5.42";

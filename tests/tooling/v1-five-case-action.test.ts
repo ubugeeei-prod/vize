@@ -106,7 +106,7 @@ void test("the reusable Action publishes the same plan or admission artifact", (
       assert.equal(result.status, 0, `${operation}: ${result.stderr}`);
       const arguments_ = readFileSync(argumentsLog, "utf8").split("\n");
       const valueAfter = (name: string) => arguments_[arguments_.indexOf(name) + 1];
-      assert.equal(arguments_[0], "tools/commands/release/v1-five-case-receipts.ts");
+      assert.equal(arguments_[0], ".x/commands/release/v1-five-case-receipts.ts");
       assert.equal(arguments_[1], command);
       assert.equal(valueAfter("--source"), sourceSha, operation);
       assert.equal(valueAfter("--candidate"), candidateSha, operation);

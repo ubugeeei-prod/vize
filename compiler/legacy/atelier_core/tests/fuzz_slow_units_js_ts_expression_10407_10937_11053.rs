@@ -6,7 +6,7 @@
 //! family as the retained #10401 and #10845 inputs. #10407 also carried the
 //! exact #10401 artifact, which `issue-10401.input` already retains. Every
 //! other artifact is kept byte for byte in the regression corpus, seeded into
-//! the fuzz corpus by `tools/ci/commands/fuzz/seed-corpus.ts`, and replayed
+//! the fuzz corpus by `.x/ci/commands/fuzz/seed-corpus.ts`, and replayed
 //! here on the parser: it rejects each input with a bounded arena instead of
 //! speculating for seconds. The shared guard used to admit them because it
 //! read the `/` after their `<ep>!!!` prefix as division, so a backtick inside
@@ -22,32 +22,38 @@ use vize_atelier_core::steps::expression::expression_is_safe_to_parse;
 const SLOW_UNITS: [(&str, &str, usize); 6] = [
     (
         "issue-10407.input",
-        include_str!("../../../tests/fuzz/regressions/js_ts_expression/issue-10407.input"),
+        include_str!("../../../../tests/fuzz/regressions/js_ts_expression/issue-10407.input"),
         23_588,
     ),
     (
         "issue-10937.input",
-        include_str!("../../../tests/fuzz/regressions/js_ts_expression/issue-10937.input"),
+        include_str!("../../../../tests/fuzz/regressions/js_ts_expression/issue-10937.input"),
         23_857,
     ),
     (
         "issue-10937.slow-1.input",
-        include_str!("../../../tests/fuzz/regressions/js_ts_expression/issue-10937.slow-1.input"),
+        include_str!(
+            "../../../../tests/fuzz/regressions/js_ts_expression/issue-10937.slow-1.input"
+        ),
         23_857,
     ),
     (
         "issue-10937.slow-2.input",
-        include_str!("../../../tests/fuzz/regressions/js_ts_expression/issue-10937.slow-2.input"),
+        include_str!(
+            "../../../../tests/fuzz/regressions/js_ts_expression/issue-10937.slow-2.input"
+        ),
         23_857,
     ),
     (
         "issue-11053.input",
-        include_str!("../../../tests/fuzz/regressions/js_ts_expression/issue-11053.input"),
+        include_str!("../../../../tests/fuzz/regressions/js_ts_expression/issue-11053.input"),
         23_262,
     ),
     (
         "issue-11053.slow-1.input",
-        include_str!("../../../tests/fuzz/regressions/js_ts_expression/issue-11053.slow-1.input"),
+        include_str!(
+            "../../../../tests/fuzz/regressions/js_ts_expression/issue-11053.slow-1.input"
+        ),
         23_261,
     ),
 ];

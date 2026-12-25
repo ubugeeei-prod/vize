@@ -8,27 +8,32 @@ import { parse } from "yaml";
 import {
   planAffectedRust,
   readCargoMetadata,
-} from "../../tools/support/compat/github/plan-affected-rust.ts";
+} from "../../.x/support/compat/github/plan-affected-rust.ts";
 import {
   planAffectedJs,
   readJsWorkspace,
-} from "../../tools/support/compat/github/plan-affected-js.ts";
-import { planPrChecks, prCheckOutputs } from "../../tools/support/compat/github/plan-pr-checks.ts";
+} from "../../.x/support/compat/github/plan-affected-js.ts";
+import { planPrChecks, prCheckOutputs } from "../../.x/support/compat/github/plan-pr-checks.ts";
 import {
   isToolingOnlyInput,
   planSourceChecks,
-} from "../../tools/support/compat/github/plan-source-checks.ts";
+} from "../../.x/support/compat/github/plan-source-checks.ts";
 import {
   localImportInputs,
   planToolingTests,
-} from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+} from "../../.x/support/compat/github/plan-tooling-tests.mjs";
+import {
+  inJavascriptRoots,
+  inRustRoots,
+  productRoots,
+} from "../../.x/support/repository-layout.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const cargoMetadata = readCargoMetadata(root);
 const workspace = readJsWorkspace(root);
 const inputs = [
-  "tools/support/compat/void/void-vue-build.ts",
-  "tools/support/compat/void/vite-server.ts",
+  ".x/support/compat/void/void-vue-build.ts",
+  ".x/support/compat/void/vite-server.ts",
 ];
 
 for (const path of inputs) {
@@ -54,9 +59,7 @@ for (const path of inputs) {
       assert.equal(prCheckOutputs(selected).rust, "true");
       assert.deepEqual(
         selected.rust.packages,
-        eventName === "pull_request"
-          ? ["vize_relief"]
-          : planAffectedRust(cargoMetadata, []).packages,
+        eventName === "pull_request" ? ["vize_ast"] : planAffectedRust(cargoMetadata, []).packages,
       );
       assert.equal(selected.rust.featureTests, false);
       assert.deepEqual(selected.js.groups, []);
@@ -69,12 +72,12 @@ for (const path of inputs) {
 
 test("nearby Void fixtures, new drivers and shared source gates remain conservative", () => {
   for (const path of [
-    "tools/support/compat/void/new-driver.ts",
-    "tools/support/compat/void/fixtures/void-vue/package.json",
-    "tools/support/compat/void/fixtures/void-vue/tsconfig.json",
-    "tools/support/compat/nuxt/source-binding.mjs",
+    ".x/support/compat/void/new-driver.ts",
+    ".x/support/compat/void/fixtures/void-vue/package.json",
+    ".x/support/compat/void/fixtures/void-vue/tsconfig.json",
+    ".x/support/compat/nuxt/source-binding.mjs",
     ".github/workflows/08-void.yml",
-    "tools/ci/workflows/08-void/workflow.pkl",
+    ".x/ci/workflows/08-void/workflow.pkl",
     "Cargo.lock",
   ]) {
     assert.equal(isToolingOnlyInput(path), false, path);
@@ -88,9 +91,9 @@ test("nearby Void fixtures, new drivers and shared source gates remain conservat
 
 test("mixed changes preserve every actual product closure", () => {
   for (const path of [
-    "crates/vize_canon/src/lib.rs",
-    "npm/native/index.js",
-    "npm/builder/vite/src/index.ts",
+    "typechecker/typechecker/src/lib.rs",
+    "ffi/node/index.js",
+    "builders/vite/src/index.ts",
     "tests/_fixtures/runtime.vue",
     "Cargo.lock",
   ]) {
@@ -117,7 +120,7 @@ test("mixed changes preserve every actual product closure", () => {
     assert.deepEqual(mixed.native, before.native, path);
     assert.deepEqual(
       mixed.js,
-      { ...before.js, packages: [...new Set([...before.js.packages, "tools"])].sort() },
+      { ...before.js, packages: [...new Set([...before.js.packages, ".x"])].sort() },
       path,
     );
   }
@@ -131,14 +134,14 @@ type VoidWorkflow = {
 const commandText = (value: unknown) =>
   typeof value === "string" ? value.trim().replace(/[ \t]+/gu, " ") : "";
 const requiredVoidCommands = [
-  "vp run --no-cache --filter './npm/native' build:debug",
+  "vp run --no-cache --filter './ffi/node' build:debug",
   "cargo build --profile ci -p vize",
   "npm ci --no-audit --no-fund",
 ];
 
 function assertDedicatedVoidGate(workflow: VoidWorkflow) {
   for (const event of ["pull_request", "push"])
-    assert.ok(workflow.on[event]?.paths?.includes("tools/support/compat/void/**"));
+    assert.ok(workflow.on[event]?.paths?.includes(".x/support/compat/void/**"));
   assert.ok(Object.hasOwn(workflow.on, "workflow_dispatch"));
   const job = workflow.jobs["void-vue"];
   assert.ok(job);
@@ -154,9 +157,7 @@ function assertDedicatedVoidGate(workflow: VoidWorkflow) {
       command,
     );
   const verify = job.steps.find((step) =>
-    commandText(step.run).startsWith(
-      "vp env exec node tools/support/compat/void/void-vue-build.ts ",
-    ),
+    commandText(step.run).startsWith("vp env exec node .x/support/compat/void/void-vue-build.ts "),
   );
   assert.ok(verify && verify.if === undefined && verify["continue-on-error"] !== true);
   assert.doesNotMatch(commandText(verify.run), /[\r\n]/u);
@@ -209,7 +210,7 @@ test("Void's dedicated gate retains real native, CLI, SSR, HMR and tooling execu
     const changed = structuredClone(original);
     const step = changed.jobs["void-vue"]!.steps.find((step) =>
       commandText(step.run).startsWith(
-        "vp env exec node tools/support/compat/void/void-vue-build.ts ",
+        "vp env exec node .x/support/compat/void/void-vue-build.ts ",
       ),
     )!;
     if (mutation === "missing-cli") step.run = step.run!.replace(" target/ci/vize", "");
@@ -240,11 +241,9 @@ test("tracked product sources do not consume either dedicated Void driver", () =
       "ls-files",
       "-z",
       "--",
-      "crates",
-      "davinci",
-      "npm",
+      ...productRoots,
       "playground",
-      "editors",
+      "language_tools/editors",
       "examples",
       "docs/theme",
     ],
@@ -252,8 +251,8 @@ test("tracked product sources do not consume either dedicated Void driver", () =
   )
     .split("\0")
     .filter((path) => /\.(?:rs|[cm]?[jt]sx?|vue|json|pkl|sh)$/u.test(path));
-  assert.ok(paths.some((path) => path.startsWith("crates/")));
-  assert.ok(paths.some((path) => path.startsWith("npm/")));
+  assert.ok(paths.some((path) => inRustRoots(path)));
+  assert.ok(paths.some((path) => inJavascriptRoots(path)));
   for (const path of paths)
     assert.doesNotMatch(
       readFileSync(join(root, path), "utf8"),

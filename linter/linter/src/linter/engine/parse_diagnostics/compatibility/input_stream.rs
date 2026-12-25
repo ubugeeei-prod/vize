@@ -1,6 +1,6 @@
 //! Code points HTML's tokenizer reports wherever they appear in the input.
 
-use vize_l0::{ErrorCode, Span};
+use vize_shared_lib::{ErrorCode, Span};
 
 /// Each control code point other than ASCII whitespace and U+0000 (which
 /// Vue reports itself), as HTML's `control-character-in-input-stream`.

@@ -7,14 +7,14 @@ use crate::file::{L2IrIssueKind, TemplateIssue};
 use crate::op::{Attribute, Namespace};
 use crate::provenance::ProvenanceRecord;
 use core::{marker::PhantomData, ops::DerefMut};
-use vize_l0::{Span, id::NodeId};
+use vize_shared_lib::{Span, id::NodeId};
 
 mod element;
 
 /// A child minted by the real file recorder, with no raw builder extraction.
 ///
 /// ```compile_fail
-/// use vize_l2::file::{TemplateChildRegion, TemplatePolicy};
+/// use vize_ir_l2::file::{TemplateChildRegion, TemplatePolicy};
 /// fn extract<'r, 'b, 'a, P: TemplatePolicy>(child: &mut TemplateChildRegion<'r, 'b, 'a, P>) {
 ///     let _ = &mut child.inner;
 /// }
@@ -27,11 +27,11 @@ pub struct TemplateChildRegion<'r, 'b, 'a, P: TemplatePolicy> {
 /// An ordinary public body cannot strengthen its child factory bound.
 ///
 /// ```compile_fail
-/// use vize_l2::artifact::ComponentFactory;
-/// use vize_l2::file::{TemplateBody, TemplatePolicy};
-/// use vize_l2::op::{Attribute, Namespace};
+/// use vize_ir_l2::artifact::ComponentFactory;
+/// use vize_ir_l2::file::{TemplateBody, TemplatePolicy};
+/// use vize_ir_l2::op::{Attribute, Namespace};
 /// fn stronger<'a, R: ComponentFactory<'a>, P: TemplatePolicy, B: TemplateBody<'a, P>>(
-///     child: &mut R, attributes: vize_l0::Vec<'a, Attribute<'a>>, span: vize_l0::Span, body: B,
+///     child: &mut R, attributes: vize_shared_lib::Vec<'a, Attribute<'a>>, span: vize_shared_lib::Span, body: B,
 /// ) {
 ///     let _ = child.element_with("p", Namespace::Html, attributes, span, body);
 /// }
@@ -52,7 +52,7 @@ where
         &mut self,
         tag: &'a str,
         namespace: Namespace,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {
@@ -86,7 +86,7 @@ where
     pub(super) fn component_body<B: TemplateBody<'a, P>>(
         &mut self,
         name: &'a str,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {
@@ -128,7 +128,7 @@ impl<'f, 'a, P: TemplatePolicy> super::TemplateRegion<'f, 'a, P> {
         &mut self,
         tag: &'a str,
         namespace: Namespace,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {
@@ -138,7 +138,7 @@ impl<'f, 'a, P: TemplatePolicy> super::TemplateRegion<'f, 'a, P> {
     pub fn component_with<B: TemplateBody<'a, P>>(
         &mut self,
         name: &'a str,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {
@@ -151,7 +151,7 @@ impl<'a: 'b, 'b, 'r, P: TemplatePolicy> TemplateChildRegion<'r, 'b, 'a, P> {
         &mut self,
         tag: &'a str,
         namespace: Namespace,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {
@@ -161,7 +161,7 @@ impl<'a: 'b, 'b, 'r, P: TemplatePolicy> TemplateChildRegion<'r, 'b, 'a, P> {
     pub fn component_with<B: TemplateBody<'a, P>>(
         &mut self,
         name: &'a str,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {
@@ -199,7 +199,7 @@ impl<'a: 'b, 'b, P: TemplatePolicy> ComponentFactory<'a> for TemplateChildRegion
         &mut self,
         tag: &'a str,
         namespace: Namespace,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {
@@ -208,7 +208,7 @@ impl<'a: 'b, 'b, P: TemplatePolicy> ComponentFactory<'a> for TemplateChildRegion
     fn component<B: ComponentBody<'a>>(
         &mut self,
         name: &'a str,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {

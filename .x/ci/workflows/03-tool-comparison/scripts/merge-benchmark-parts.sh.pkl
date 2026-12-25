@@ -4,7 +4,7 @@ interpreter = "bash"
 
 commands {
   #"""
-  node tools/benchmarks/scripts/merge-tool-benchmark-parts.ts \
+  node .x/benchmarks/scripts/merge-tool-benchmark-parts.ts \
     --tools tool-benchmark-tools/tool-benchmark-results.json \
     --typecheck tool-benchmark-typecheck/tool-benchmark-results.json \
     --json tool-benchmark-results.json \

@@ -5,13 +5,13 @@ use super::{
     SelectedTemplateComponent, TemplateGrammar,
 };
 use crate::markup::{DirectivePrefix, ElementClose};
-use vize_l0::{SourceBlock, Span};
+use vize_shared_lib::{SourceBlock, Span};
 
 /// The actual argument/modifier/value-free Vue Else attribute and its extent.
 /// It grants no sibling, body, File or target completion authority.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::AttributeElse;
+/// use vize_ir_l1::markup::AttributeElse;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<AttributeElse<'static>>();
 /// ```

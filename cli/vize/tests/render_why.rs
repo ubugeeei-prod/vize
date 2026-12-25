@@ -1,12 +1,12 @@
 // Exercise witness formatting through the public renderer.
 // Test-only exemptions live outside the production source inventory.
 use vize::render::{Catalog, EnglishCatalog, Phrase, Renderer, SourceFile};
-use vize_l0::analysis::ids;
-use vize_l0::diag::{
+use vize_shared_lib::analysis::ids;
+use vize_shared_lib::diag::{
     Advisory, Diagnostic, Exemption, Stage, WitnessChain, WitnessKey, WitnessLink,
 };
-use vize_l0::pass::AnalysisId;
-use vize_l0::{Span, String};
+use vize_shared_lib::pass::AnalysisId;
+use vize_shared_lib::{Span, String};
 
 /// Supplies one fact sentence, ahead of the built-in group phrases.
 struct Knows;

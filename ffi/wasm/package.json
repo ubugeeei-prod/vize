@@ -10,7 +10,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ubugeeei-prod/vize.git",
-    "directory": "npm/wasm"
+    "directory": "ffi/wasm"
   },
   "metadata": {
     "vize": {

@@ -3,7 +3,7 @@
 // Two suites:
 //   1. Registry reconciliation — every bench id constructed in the davinci
 //      bench sources (cstr!-built or literal) has a `<id> = { … }` entry under
-//      [bench] in docs/davinci/plan/budgets.toml, and vice versa, with the
+//      [bench] in docs/next/plan/budgets.toml, and vice versa, with the
 //      offending id named on mismatch. Entries carry exactly the documented
 //      field set and hold the tolerance ceilings (0.05; 0.10 for stage-window
 //      benches: `_transform_`, vapor lower, ssr codegen) — ceilings, not
@@ -20,11 +20,11 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { parseTomlLite } from "../../tools/support/compat/davinci/toml-lite.ts";
-import { rustPackages } from "../../tools/support/repository-layout.ts";
+import { parseTomlLite } from "../../.x/support/compat/next/toml-lite.ts";
+import { rustPackages } from "../../.x/support/repository-layout.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const budgetsPath = path.join(repoRoot, "docs/davinci", "plan", "budgets.toml");
+const budgetsPath = path.join(repoRoot, "docs/next", "plan", "budgets.toml");
 
 const budgetsText = fs.readFileSync(budgetsPath, "utf8");
 const budgets = parseTomlLite(budgetsText) as {
@@ -52,7 +52,7 @@ const EXPLICIT_STAGE_WINDOWS = new Set([
 
 function ladderNames(): string[] {
   const fixturesRs = fs.readFileSync(
-    path.join(repoRoot, "tools", "benchmarks", "crates", "davinci_harness", "src", "fixtures.rs"),
+    path.join(repoRoot, ".x", "benchmarks", "crates", "davinci_harness", "src", "fixtures.rs"),
     "utf8",
   );
   const start = fixturesRs.indexOf("pub const LADDER");
@@ -66,7 +66,7 @@ function ladderNames(): string[] {
 
 function benchSources(): { file: string; text: string }[] {
   const sources: { file: string; text: string }[] = [];
-  const harnesses = "tools/benchmarks/crates";
+  const harnesses = ".x/benchmarks/crates";
   const packages = [
     ...rustPackages(repoRoot).map(({ directory }) => directory),
     ...fs.readdirSync(path.join(repoRoot, harnesses)).map((name) => `${harnesses}/${name}`),
@@ -243,10 +243,10 @@ test("compact-storage probes stay wall-report-only with exact alloc gates", () =
   for (const [id, row] of Object.entries(expected)) {
     const reportPath = path.join(
       repoRoot,
-      "tools",
+      ".x",
       "benchmarks",
       "results",
-      "davinci",
+      "next",
       "baseline",
       `${id}.json`,
     );
@@ -266,10 +266,10 @@ test("P2-11 L2 DOM emit probe gates exact allocations", () => {
   const id = "s1_to_s2_emit_p2_11_dom_surface";
   const reportPath = path.join(
     repoRoot,
-    "tools",
+    ".x",
     "benchmarks",
     "results",
-    "davinci",
+    "next",
     "baseline",
     `${id}.json`,
   );

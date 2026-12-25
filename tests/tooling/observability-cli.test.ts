@@ -7,8 +7,8 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const cost = "tools/ci/commands/ci-cost.ts";
-const health = "tools/ci/commands/workflow-health.ts";
+const cost = ".x/ci/commands/ci-cost.ts";
+const health = ".x/ci/commands/workflow-health.ts";
 const mock = join(root, "tests/tooling/programs/observability/mock-github.ts");
 
 function invoke(command: string, scenario: string, args: string[] = []) {

@@ -2,8 +2,8 @@
 
 use oxc_ast::ast::Program;
 use oxc_semantic::SemanticBuilder;
-use vize_l0::{CompactString, FxHashSet};
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_shared_lib::{CompactString, FxHashSet};
 
 use super::art_use::is_art_variant_source;
 use super::decide::{Which, analyze};

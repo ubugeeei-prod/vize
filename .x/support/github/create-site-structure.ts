@@ -1,7 +1,7 @@
 /**
  * Assembles the GitHub Pages tree from downloaded build artifacts.
  *
- * Usage: node tools/support/github/create-site-structure.ts
+ * Usage: node .x/support/github/create-site-structure.ts
  *
  * Docs become the site root, the playground is served from `play/`, Musea
  * examples from `musea-examples/`, and the playground `CNAME` is copied last.

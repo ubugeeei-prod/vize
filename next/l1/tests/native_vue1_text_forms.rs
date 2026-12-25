@@ -1,8 +1,8 @@
 //! Original expression-only forms mirrored by the complete pinned Vue 1 oracle.
 
-use vize_l0::Allocator;
-use vize_l1::framework::vue::version::v1::surface;
-use vize_l1::markup::{SurfaceChild, check_fidelity};
+use vize_ir_l1::framework::vue::version::v1::surface;
+use vize_ir_l1::markup::{SurfaceChild, check_fidelity};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn original_escaped_expression_forms_keep_lf_ecmascript_trim_and_module_js_profile() {

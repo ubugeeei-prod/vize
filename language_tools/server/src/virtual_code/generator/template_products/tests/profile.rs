@@ -30,13 +30,13 @@ fn paired_extended_template_tool_products() {
         (
             "listeners",
             "<script setup>import {save} from './actions';const title='送信';</script>",
-            vize_l1_to_l2::native_file::lower_sfc_with_listener_references,
+            vize_ir_l1_to_l2::native_file::lower_sfc_with_listener_references,
         ),
         #[cfg(feature = "experimental-lexical-arrow-queries")]
         (
             "lexical",
             "<script setup lang='ts'>const 外=2;const save=(n:number)=>n+外;const title='送信';</script>",
-            vize_l1_to_l2::native_file::lower_sfc_with_lexical_initializers,
+            vize_ir_l1_to_l2::native_file::lower_sfc_with_lexical_initializers,
         ),
     ];
     for &(family, script, produce) in families {

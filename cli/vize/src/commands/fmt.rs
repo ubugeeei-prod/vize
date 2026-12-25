@@ -1,4 +1,4 @@
-//! Format command - High-performance Vue and script formatting using vize_glyph
+//! Format command - High-performance Vue and script formatting using vize_formatter
 
 use clap::ValueEnum;
 use rayon::prelude::*;
@@ -7,12 +7,12 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 use vize_carton::source_io as fs;
-use vize_glyph::{Allocator, FormatOptions, FormatResult, VueVersion};
-use vize_l0::{cstr, profile, profiler::global_profiler};
+use vize_formatter::{Allocator, FormatOptions, FormatResult, VueVersion};
+use vize_shared_lib::{cstr, profile, profiler::global_profiler};
 
 use super::atomic_write::atomic_write_in_project;
 use crate::{config, profile_support};
-use vize_curator::profile::{
+use vize_inspector::profile::{
     ProfileFileRow, ProfilePhase, ProfilePhaseKind, ProfileReport, print_profile_report,
 };
 
@@ -79,7 +79,7 @@ pub enum FmtEndOfLine {
     Auto,
 }
 
-impl From<FmtQuoteProps> for vize_glyph::QuoteProps {
+impl From<FmtQuoteProps> for vize_formatter::QuoteProps {
     fn from(value: FmtQuoteProps) -> Self {
         match value {
             FmtQuoteProps::AsNeeded => Self::AsNeeded,
@@ -89,7 +89,7 @@ impl From<FmtQuoteProps> for vize_glyph::QuoteProps {
     }
 }
 
-impl From<FmtTrailingComma> for vize_glyph::TrailingComma {
+impl From<FmtTrailingComma> for vize_formatter::TrailingComma {
     fn from(value: FmtTrailingComma) -> Self {
         match value {
             FmtTrailingComma::All => Self::All,
@@ -99,7 +99,7 @@ impl From<FmtTrailingComma> for vize_glyph::TrailingComma {
     }
 }
 
-impl From<FmtArrowParens> for vize_glyph::ArrowParens {
+impl From<FmtArrowParens> for vize_formatter::ArrowParens {
     fn from(value: FmtArrowParens) -> Self {
         match value {
             FmtArrowParens::Always => Self::Always,
@@ -384,7 +384,7 @@ pub fn run(args: FmtArgs) {
 fn process_file(
     path: &PathBuf,
     options: &FormatOptions,
-    formatting: (VueVersion, Option<&vize_glyph::ImportSortOptions>, bool),
+    formatting: (VueVersion, Option<&vize_formatter::ImportSortOptions>, bool),
     allocator: &Allocator,
     check: bool,
     write: bool,
@@ -400,7 +400,7 @@ fn process_file(
         }
         Err(error) => {
             global_profiler().record_fs_read_to_string_failure();
-            return Err(vize_l0::cstr!("Failed to read file: {}", error).into());
+            return Err(vize_shared_lib::cstr!("Failed to read file: {}", error).into());
         }
     };
     let read_time = read_start
@@ -409,7 +409,7 @@ fn process_file(
 
     let format_start = profile.then(Instant::now);
     let result = format_file_source(path, &source, options, allocator, formatting)
-        .map_err(|e| vize_l0::cstr!("Format error: {}", e))?;
+        .map_err(|e| vize_shared_lib::cstr!("Format error: {}", e))?;
     let format_time = format_start
         .map(|start| start.elapsed())
         .unwrap_or(Duration::ZERO);
@@ -428,7 +428,7 @@ fn process_file(
                 atomic_write_in_project(path, result.code.as_bytes())
             ) {
                 global_profiler().record_fs_write_failure(bytes);
-                return Err(vize_l0::cstr!("Failed to write file: {}", error).into());
+                return Err(vize_shared_lib::cstr!("Failed to write file: {}", error).into());
             }
             global_profiler().record_fs_write(bytes);
             eprintln!("Reformatted: {}", path.display());

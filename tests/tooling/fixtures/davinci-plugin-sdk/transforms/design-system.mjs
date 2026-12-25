@@ -1,4 +1,4 @@
-import { defineTransformPlugin } from "../../../../../npm/plugin-sdk/index.js";
+import { defineTransformPlugin } from "../../../../../linter/plugin-sdk/index.js";
 
 export default defineTransformPlugin({
   name: "design-system",

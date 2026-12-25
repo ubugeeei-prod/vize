@@ -9,7 +9,7 @@ use crate::{
 };
 use corsa::api::{FileChangeSummary, FileChanges};
 use std::{fs, io::ErrorKind, path::Path};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 pub(super) fn close_materialized_document(
     external_uri: &str,

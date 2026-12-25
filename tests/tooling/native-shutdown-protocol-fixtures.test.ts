@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { analyzeLegacyFix } from "../../tools/support/compat/github/report-legacy-fix-fixtures.ts";
-import { nativeShutdownProtocolSource } from "../../tools/support/compat/github/native-shutdown-protocol-fixtures.ts";
+import { analyzeLegacyFix } from "../../.x/support/compat/github/report-legacy-fix-fixtures.ts";
+import { nativeShutdownProtocolSource } from "../../.x/support/compat/github/native-shutdown-protocol-fixtures.ts";
 import { loadTypecheckerManifest } from "../differential/typechecker.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 type ProtocolFixtureCase = {
   tests: Array<{ selector: string; source: string; sha256: string }>;
@@ -46,7 +47,7 @@ function analyze({
       if (side !== "head") return null;
       if (Object.hasOwn(files, path)) return files[path] ?? null;
       try {
-        return readFileSync(new URL(path, root));
+        return readFileSync(recordedSource(path));
       } catch {
         return null;
       }

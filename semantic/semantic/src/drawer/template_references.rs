@@ -11,11 +11,11 @@ mod roles;
 mod tests;
 mod walk;
 
-use vize_armature::parser::{TemplateSyntax, TemplateSyntaxFacts, TemplateSyntaxRecord};
-use vize_l0::{CompactString, Span};
-use vize_l1::embed::syntax::{ForHead, RetainedHandlerBody, RetainedSlotParams};
-use vize_relief::RootNode;
-use vize_relief::{JsExpression, RetainedJsAst};
+use vize_ast::RootNode;
+use vize_ast::{JsExpression, RetainedJsAst};
+use vize_ir_l1::embed::syntax::{ForHead, RetainedHandlerBody, RetainedSlotParams};
+use vize_parser::parser::{TemplateSyntax, TemplateSyntaxFacts, TemplateSyntaxRecord};
+use vize_shared_lib::{CompactString, Span};
 
 use super::LintTemplate;
 

@@ -3,7 +3,7 @@
 use super::super::{DocumentQuery, Linter, TypeAwareFailure};
 use super::{Probe, report_probe};
 use crate::linter::PendingLintResult;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub(super) struct PlainQueryPlan {
     pub content: String,

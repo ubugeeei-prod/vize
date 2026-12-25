@@ -230,7 +230,7 @@ impl ErrorCode {
     /// HTML tree-construction recovery notes (e.g. self-closing rewrites,
     /// fostered elements, auto-closed `<p>`). These describe spec-compliant
     /// repairs the parser already applied, so downstream consumers — notably
-    /// the `vize_canon` virtual-TS codegen — must NOT treat them as a reason to
+    /// the `vize_typechecker` virtual-TS codegen — must NOT treat them as a reason to
     /// abort and fall back to a stub component.
     #[must_use]
     pub fn is_recovery(&self) -> bool {
@@ -271,7 +271,7 @@ impl ErrorCode {
 /// complete tree, so semantic analysis over that tree stays meaningful
 /// (#3294).
 ///
-/// This is the single source of truth for that contract. `vize_armature`'s
+/// This is the single source of truth for that contract. `vize_parser`'s
 /// `recovery_error_message` consults
 /// [`ErrorCode::has_documented_parse_recovery`] before building a message, so
 /// the parser cannot describe a recovery for a code this list does not

@@ -5,7 +5,7 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::Visit;
 use vize_carton::FxHashMap;
-use vize_croquis::macros::PropDefinition;
+use vize_semantic::macros::PropDefinition;
 
 use super::{object::collect_props_from_object, shape};
 use crate::batch::virtual_project::setup_props::{

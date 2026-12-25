@@ -7,7 +7,7 @@
 //! only a filter hit compares strings.
 
 use alloc::vec::Vec as StdVec;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// Lists up to this long are checked name by name, without a filter.
 const DIRECT: usize = 16;
@@ -61,10 +61,12 @@ fn bits(name: &str) -> [usize; 2] {
 mod tests {
     use super::{DIRECT, retain_first};
     use alloc::vec::Vec as StdVec;
-    use vize_l0::String;
+    use vize_shared_lib::String;
 
     fn names(count: usize) -> StdVec<String> {
-        (0..count).map(|i| vize_l0::cstr!("bound-{i:02}")).collect()
+        (0..count)
+            .map(|i| vize_shared_lib::cstr!("bound-{i:02}"))
+            .collect()
     }
 
     #[test]

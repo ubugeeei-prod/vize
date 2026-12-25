@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { planNativeRuntime } from "../../tools/support/compat/github/plan-native-runtime.ts";
+import { planNativeRuntime } from "../../.x/support/compat/github/plan-native-runtime.ts";
 import { environment7502 } from "./support/native-attribute-values-7502-loader.ts";
 
 interface Fixture {
@@ -21,13 +21,13 @@ interface Capture {
 }
 const fixtures: Fixture[] = JSON.parse(
   readFileSync(
-    new URL("../../crates/vize_atelier_dom/tests/fixtures/dev_root_fragment.json", import.meta.url),
+    new URL("../../compiler/vdom/tests/fixtures/dev_root_fragment.json", import.meta.url),
     "utf8",
   ),
 );
 assert.equal(fixtures.length, 18);
 assert.equal(new Set(fixtures.map((fixture) => fixture.name)).size, 18);
-const ui = createRequire(new URL("../../npm/ui/package.json", import.meta.url));
+const ui = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
 const compiler = createRequire(ui.resolve("vue/package.json"))("@vue/compiler-sfc");
 assert.equal(compiler.version, "3.5.35");
 const mode = process.env.NODE_ENV === "production" ? "production" : "development";
@@ -143,11 +143,11 @@ test(
 
 test("source changes and runtime witnesses require the executable native carrier", () => {
   for (const path of [
-    "davinci/vize_l4/src/targets/dom/artifact/fragment.rs",
-    "crates/vize_armature/src/parser/whitespace.rs",
-    "crates/vize_armature/src/parser/whitespace/tests.rs",
-    "crates/vize_atelier_dom/tests/dev_root_fragment.rs",
-    "crates/vize_atelier_dom/tests/fixtures/dev_root_fragment.json",
+    "next/emitter/src/targets/dom/artifact/fragment.rs",
+    "compiler/parser/src/parser/whitespace.rs",
+    "compiler/parser/src/parser/whitespace/tests.rs",
+    "compiler/vdom/tests/dev_root_fragment.rs",
+    "compiler/vdom/tests/fixtures/dev_root_fragment.json",
     "tests/tooling/dev-root-fragment-runtime.test.ts",
   ])
     assert(planNativeRuntime([path]).matrix.lane.includes("selected-template"), path);
@@ -167,7 +167,7 @@ test("source changes and runtime witnesses require the executable native carrier
     "${{ runner.temp }}/dev-root-fragment.json",
   );
   assert.deepEqual(step.run.trim().split("\n"), [
-    "cargo test -p vize_atelier_dom --profile ci --test integration dev_root_fragment::",
+    "cargo test -p vize_compiler_vdom --profile ci --test integration dev_root_fragment::",
     "NODE_ENV=development vp node --test tests/tooling/dev-root-fragment-runtime.test.ts",
     "NODE_ENV=production vp node --test tests/tooling/dev-root-fragment-runtime.test.ts",
   ]);

@@ -2,7 +2,7 @@ use alloc::vec::Vec;
 use oxc_ast::ast::Expression;
 use oxc_diagnostics::{LabeledSpan, OxcDiagnostic};
 use oxc_span::GetSpan;
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 use super::{
     Coordinates, DiagnosticView, Embed, EmbedHole, EmbedSource, Grammar, Lang, Shape, SourceError,
@@ -180,7 +180,7 @@ fn unsupported_shapes_and_bounded_admission_are_typed_local_holes() {
         assert_eq!(tree.source().text(), "count");
         assert!(tree.expression().is_none() && tree.program().is_none());
     }
-    let text = vize_l0::cstr!("{}x{}", "(".repeat(32), ")".repeat(32));
+    let text = vize_shared_lib::cstr!("{}x{}", "(".repeat(32), ")".repeat(32));
     let tree = parse_once(&allocator, raw_embed(text.as_str(), Shape::Expr, Lang::Js));
     assert_eq!(tree.hole(), Some(EmbedHole::TokenBudget));
     let tree = parse_once(&allocator, raw_embed("(count", Shape::Expr, Lang::Js));

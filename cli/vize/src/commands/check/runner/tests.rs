@@ -27,7 +27,7 @@ mod nuxt_root;
 mod retained_files;
 #[test]
 fn suppresses_nuxt_nitro_import_meta_conflict_false_positive() {
-    let diagnostic = vize_canon::BatchDiagnostic {
+    let diagnostic = vize_typechecker::BatchDiagnostic {
         file: PathBuf::from("app/app.vue"),
         line: 0,
         column: 0,
@@ -64,7 +64,7 @@ export {};
     )
     .unwrap();
 
-    let mut options = vize_canon::virtual_ts::VirtualTsOptions::default();
+    let mut options = vize_typechecker::virtual_ts::VirtualTsOptions::default();
     collect_project_global_component_stubs(
         &mut options,
         std::slice::from_ref(&dts_path),

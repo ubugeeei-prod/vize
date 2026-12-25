@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { officialCompilerVapor, vueVaporVersion } from "./vue-vapor-release.mjs";
 
 assert.equal(vueVaporVersion, "3.6.0-rc.9");
-const ui = createRequire(new URL("../../../npm/ui/package.json", import.meta.url));
+const ui = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
 const vue = createRequire(ui.resolve("vue-vapor-runtime/package.json"));
 const { SourceMapGenerator } = createRequire(vue.resolve("@vue/compiler-sfc"))("source-map-js");
 const samples = [
@@ -141,9 +141,6 @@ const fixtures = samples.map(([id, template, prefix = ""]) => {
   };
 });
 writeFileSync(
-  new URL(
-    "../../../davinci/vize_l4/tests/fixtures/native-vapor-vue-3.6.0-rc.9.json",
-    import.meta.url,
-  ),
+  new URL("../../../next/emitter/tests/fixtures/native-vapor-vue-3.6.0-rc.9.json", import.meta.url),
   JSON.stringify({ version: vueVaporVersion, fixtures }, null, 2) + "\n",
 );

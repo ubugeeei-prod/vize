@@ -3,7 +3,7 @@
 //! Mirrors the SFC `compileSfc` binding: a `.jsx`/`.tsx` source string in,
 //! generated render code + diagnostics out. The per-component
 //! `"use vue:vapor"` / `"use vue:vdom"` directive prologue is handled inside
-//! [`vize_atelier_jsx::compile_jsx`]; the `jsxMode` / `vapor` options here only
+//! [`vize_compiler_jsx::compile_jsx`]; the `jsxMode` / `vapor` options here only
 //! select the *default* mode for components without an explicit directive.
 //!
 //! Mode selection follows the project's `compiler.jsxMode` config: the explicit
@@ -28,10 +28,10 @@
 
 #[cfg(feature = "napi")]
 use napi_derive::napi;
-use vize_atelier_jsx::{
+use vize_compiler_jsx::{
     HostScope, JsxCompatMode, JsxCompileConfig, JsxLang, JsxOutputMode, compile_jsx as jsx_compile,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 mod error_details;
 pub use error_details::JsxErrorDetailNapi;

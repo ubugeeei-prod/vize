@@ -5,7 +5,7 @@ use oxc_allocator::Allocator;
 use oxc_ast_visit::Visit;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::config::StrictBooleanExpressionsOptions;
+use vize_shared_lib::config::StrictBooleanExpressionsOptions;
 
 #[test]
 fn syntax_contexts_include_logical_left_but_not_value_right_operands() {

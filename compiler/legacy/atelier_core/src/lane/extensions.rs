@@ -1,6 +1,6 @@
 //! Specialized transform entry points layered over the shared transform lane.
 
-use vize_l0::{Allocator, String};
+use vize_shared_lib::{Allocator, String};
 
 use super::{JsxTransformCompat, ScriptTables, TransformLaneOptions, transform_inner};
 use crate::{CompilerError, RootNode, TransformOptions, options::CustomElementMatcher};

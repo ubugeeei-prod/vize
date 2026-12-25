@@ -205,7 +205,7 @@ pub enum RemoteCapabilitySnapshotCacheError<StoreError> {
     /// Remote transport metadata does not carry the persistent envelope media type.
     ObjectMediaTypeMismatch {
         /// Media type returned by the remote store.
-        actual: vize_l0::String,
+        actual: vize_shared_lib::String,
     },
     /// Persistent envelope encoding or validation failed.
     Envelope {

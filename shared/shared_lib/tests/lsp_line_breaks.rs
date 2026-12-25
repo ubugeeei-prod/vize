@@ -1,7 +1,7 @@
 //! Exercise the public byte searches across aligned and unaligned SIMD chunks.
 #![cfg(feature = "lsp-line-break-search")]
 
-use vize_l0::line_index::lsp_breaks::{first_start, last_start};
+use vize_shared_lib::line_index::lsp_breaks::{first_start, last_start};
 
 fn endpoints(bytes: &[u8]) -> (Option<usize>, Option<usize>) {
     (first_start(bytes), last_start(bytes))

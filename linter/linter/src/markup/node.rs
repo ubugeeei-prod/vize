@@ -4,7 +4,7 @@ use super::element::MarkupElement;
 use super::loc_to_range;
 use crate::ir::ByteRange;
 use std::marker::PhantomData;
-use vize_relief::{TemplateChildNode, TextNode};
+use vize_ast::{TemplateChildNode, TextNode};
 
 #[derive(Clone, Copy)]
 enum MarkupTextInner<'a> {

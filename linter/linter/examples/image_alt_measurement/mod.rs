@@ -1,9 +1,9 @@
 //! Observation support only; original-owner and canonical timings stay separate.
 use serde_json::{Value, json};
 use vize_carton::i18n::{Locale, translator};
-use vize_l0::String;
-use vize_l0::diag::{PartKind, Stage};
-use vize_patina::native::NativeLintFinding;
+use vize_linter::native::NativeLintFinding;
+use vize_shared_lib::String;
+use vize_shared_lib::diag::{PartKind, Stage};
 
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -36,7 +36,7 @@ pub fn packet(finding: &NativeLintFinding) -> Result<Value> {
     let d = finding.diagnostic();
     ensure(d.stage == Stage::Surface, "surface diagnostic stage")?;
     ensure(
-        d.severity() == vize_l0::diag::Severity::Warning,
+        d.severity() == vize_shared_lib::diag::Severity::Warning,
         "warning severity",
     )?;
     ensure(d.witness().is_none(), "no diagnostic witness")?;
@@ -70,7 +70,7 @@ pub fn measure(
         let output = core::hint::black_box(query()?);
         ensure(output.len() == 16, "complete warmup finding count")?;
     }
-    let profiler = vize_l0::profiler::global_profiler();
+    let profiler = vize_shared_lib::profiler::global_profiler();
     let mut samples = Vec::new();
     for _ in 0..9 {
         profiler.clear();
@@ -103,6 +103,6 @@ pub fn measure(
     )
 }
 
-pub fn messages() -> impl vize_l0::diag::MessageLookup {
+pub fn messages() -> impl vize_shared_lib::diag::MessageLookup {
     translator().for_locale(Locale::En)
 }

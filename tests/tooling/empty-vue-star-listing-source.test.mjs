@@ -13,12 +13,14 @@ import {
   starListingLexicalReader,
   starListingLivePath,
   starListingProgramPaths,
-} from "../../tools/support/compat/github/empty-vue-star-listing-source.mjs";
+} from "../../.x/support/compat/github/empty-vue-star-listing-source.mjs";
 
 const root = fs.realpathSync(new URL("../../", import.meta.url));
 const manifestPath = "tools/support/compat/github/empty-vue-star-listing-source.json";
-const manifest = JSON.parse(fs.readFileSync(path.join(root, manifestPath)));
-const rows = manifest.parts.flatMap(([file]) => JSON.parse(fs.readFileSync(path.join(root, file))));
+const manifest = JSON.parse(fs.readFileSync(path.join(root, starListingLivePath(manifestPath))));
+const rows = manifest.parts.flatMap(([file]) =>
+  JSON.parse(fs.readFileSync(path.join(root, starListingLivePath(file)))),
+);
 const executing = [
   manifestPath,
   ...manifest.parts.map(([file]) => file),
@@ -29,7 +31,10 @@ const execution = "crates/vize_canon/tests/empty_vue_star_exports/execution.rs";
 const sha = (body) => createHash("sha256").update(body).digest("hex");
 const pairs = new Map(rows.map(([file, , , before, , , after]) => [file, { before, after }]));
 for (const file of executing)
-  pairs.set(file, { before: null, after: sha(fs.readFileSync(path.join(root, file))) });
+  pairs.set(file, {
+    before: null,
+    after: sha(fs.readFileSync(path.join(root, starListingLivePath(file)))),
+  });
 const digest = (side, file) => pairs.get(file)?.[side] ?? null;
 const sdkBefore = new Map(manifest.sdkShippingBefore);
 const sdkDigest = (side, file) =>
@@ -200,7 +205,7 @@ await test("foreign raw bodies, changed entrypoints, hybrid source, modes and re
       manifest.executing[0],
       manifestPath,
     ]) {
-      const target = path.join(owner, file),
+      const target = path.join(owner, starListingLivePath(file)),
         original = fs.readFileSync(target);
       fs.writeFileSync(target, Buffer.concat([original, Buffer.from("foreign source\n")]));
       assert.throws(() => authenticateStarListingSource(owner));
@@ -215,11 +220,15 @@ await test("foreign raw bodies, changed entrypoints, hybrid source, modes and re
     }
     // A committed change to a named file is ordinary later work, not drift: the
     // ledger authenticates the tree it was recorded against.
-    const target = path.join(owner, execution),
+    const target = path.join(owner, starListingLivePath(execution)),
       original = fs.readFileSync(target);
     const changed = Buffer.concat([original, Buffer.from("later committed source\n")]);
     const blob = git(owner, ["hash-object", "-w", "--stdin"], changed).toString().trim();
-    git(owner, ["update-index", "--cacheinfo", "100644," + blob + "," + execution]);
+    git(owner, [
+      "update-index",
+      "--cacheinfo",
+      "100644," + blob + "," + starListingLivePath(execution),
+    ]);
     const later = git(
       owner,
       [

@@ -1,18 +1,18 @@
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { nativeVaporCaptureRequired } from "../../tools/support/compat/github/native-vapor-capture.mjs";
+import { nativeVaporCaptureRequired } from "../../.x/support/compat/github/native-vapor-capture.mjs";
 
 test("all original trim source and consumer inputs select the actual runtime lane", () => {
   for (const path of [
-    "davinci/vize_l3/tests/native_model_trim.rs",
-    "crates/vize_atelier_sfc/tests/native_input_model_trim/main.rs",
-    "crates/vize_atelier_sfc/tests/native_input_model_trim/custody.rs",
-    "crates/vize_atelier_sfc/tests/native_input_model_trim/output.rs",
-    "crates/vize_atelier_sfc/tests/native_input_model_trim/refusal.rs",
-    "crates/vize_atelier_sfc/tests/native_input_model_trim/finish.rs",
-    "crates/vize_atelier_sfc/tests/fixtures/native_original_input_model_trim_inputs.json",
-    "crates/vize_atelier_sfc/tests/fixtures/native_original_input_model_trim_all_targets.json",
+    "next/l3/tests/native_model_trim.rs",
+    "compiler/sfc/tests/native_input_model_trim/main.rs",
+    "compiler/sfc/tests/native_input_model_trim/custody.rs",
+    "compiler/sfc/tests/native_input_model_trim/output.rs",
+    "compiler/sfc/tests/native_input_model_trim/refusal.rs",
+    "compiler/sfc/tests/native_input_model_trim/finish.rs",
+    "compiler/sfc/tests/fixtures/native_original_input_model_trim_inputs.json",
+    "compiler/sfc/tests/fixtures/native_original_input_model_trim_all_targets.json",
     "tests/tooling/native-input-model-trim-reference.test.ts",
     "tests/tooling/native-input-model-trim-capture-workflow.test.ts",
     "tests/tooling/support/native-input-model-trim-boundary.ts",
@@ -22,11 +22,11 @@ test("all original trim source and consumer inputs select the actual runtime lan
   ])
     assert(nativeVaporCaptureRequired([path]), path);
   for (const path of [
-    "davinci/vize_l3/tests/native_model_trim_old.rs",
-    "crates/vize_atelier_sfc/tests/native_input_model_trim/unknown.rs",
-    "crates/vize_atelier_sfc/tests/fixtures/native_original_input_model_trim_inputs.json.old",
+    "next/l3/tests/native_model_trim_old.rs",
+    "compiler/sfc/tests/native_input_model_trim/unknown.rs",
+    "compiler/sfc/tests/fixtures/native_original_input_model_trim_inputs.json.old",
     "tests/tooling/support/native-input-model-trim-unknown.ts",
-    "docs/davinci/native-model-trim.md",
+    "docs/next/native-model-trim.md",
   ])
     assert.equal(nativeVaporCaptureRequired([path]), false, path);
 });

@@ -5,8 +5,8 @@ use tower_lsp::lsp_types::{
     AnnotatedTextEdit, DocumentChanges, OneOf, OptionalVersionedTextDocumentIdentifier, Position,
     Range, TextDocumentEdit, TextDocumentIdentifier, TextEdit, WorkspaceEdit,
 };
-use vize_l0::SourceRoot;
-use vize_l1::edit::{EditError, EditSet, VersionedSource};
+use vize_ir_l1::edit::{EditError, EditSet, VersionedSource};
+use vize_shared_lib::SourceRoot;
 
 mod line_endings;
 
@@ -41,7 +41,7 @@ impl SourceSnapshot {
             let checked = edits
                 .positioned_edits(current)
                 .map_err(SourceEditRefusal::Edit)?;
-            let wire = |range: vize_l0::line_index::Range, replacement: &str| {
+            let wire = |range: vize_shared_lib::line_index::Range, replacement: &str| {
                 OneOf::Left(TextEdit {
                     range: Range::new(
                         Position::new(range.start.line, range.start.character),

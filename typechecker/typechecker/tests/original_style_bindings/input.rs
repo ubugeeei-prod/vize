@@ -1,10 +1,10 @@
 //! Open each original input once for both the correctness and profiling targets.
 use std::{fs, path::Path};
-use vize_l0::{
+use vize_ir_l1::container::vue::{AdmittedDescriptor, DescriptorOptions, Vue};
+use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},
 };
-use vize_l1::container::vue::{AdmittedDescriptor, DescriptorOptions, Vue};
 pub fn options() -> DescriptorOptions {
     DescriptorOptions {
         version: VueVersion::V3,

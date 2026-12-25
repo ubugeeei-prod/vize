@@ -7,8 +7,8 @@ use crate::diagnostic::LintDiagnostic;
 use corsa::utils::{
     is_any_like_type_texts, is_promise_like_type_texts, is_unknown_like_type_texts,
 };
-use vize_atelier_sfc::SfcDescriptor;
-use vize_l0::{String, ToCompactString, profile};
+use vize_compiler_sfc::SfcDescriptor;
+use vize_shared_lib::{String, ToCompactString, profile};
 
 pub(in crate::linter) enum TypeAwareFailure {
     ProjectConfiguration { message: String, report: bool },
@@ -163,7 +163,7 @@ pub(super) fn push_warning(result: &mut LintResult, diagnostic: LintDiagnostic) 
 /// treats it as a caller bug.
 pub(super) fn push_script_warning(
     result: &mut LintResult,
-    descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
     diagnostic: LintDiagnostic,
 ) {
     let reframed = crate::output::frame::ScriptFrame::for_lint(descriptor)
@@ -322,7 +322,7 @@ pub(super) fn should_warn_for_emit_validator(probe: Option<&TypeProbe>) -> bool 
 }
 
 pub(super) fn has_promise_like_return(probe: &TypeProbe) -> bool {
-    let no_properties: &[vize_l0::CompactString] = &[];
+    let no_properties: &[vize_shared_lib::CompactString] = &[];
     probe.return_types.iter().any(|return_type| {
         !return_type.is_empty() && is_promise_like_type_texts(return_type, no_properties)
     })

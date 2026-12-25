@@ -12,8 +12,8 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_sourcemap::SourceMap;
 use oxc_span::{GetSpan, Span};
 use serde_json::json;
-use vize_atelier_jsx::{JsxCompileConfig, JsxLang, JsxOutputMode, compile_jsx, parse_module};
-use vize_l0::{Allocator, profiler::global_profiler};
+use vize_compiler_jsx::{JsxCompileConfig, JsxLang, JsxOutputMode, compile_jsx, parse_module};
+use vize_shared_lib::{Allocator, profiler::global_profiler};
 
 #[derive(Default)]
 struct ComponentCalls {

@@ -12,25 +12,25 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, posix } from "node:path";
 import test from "node:test";
-import { readTarGz } from "../../../tools/support/archive/tar.ts";
-import { fileImage } from "../../../tools/support/release/computed_event_custody.ts";
-import { capturePublicPayload } from "../../../tools/support/release/human_reports_11252_11253_public/capture-payload.ts";
-import { collectRootCommandCensus } from "../../../tools/support/release/human_reports_11252_11253_public/command-census.ts";
-import { captureRuntimePaths } from "../../../tools/support/release/human_reports_11252_11253_public/runtime-chain.ts";
-import { humanDependencyBinPartition } from "../../../tools/support/release/human_reports_11252_11253_public/dependency-bin-partition.ts";
-import type { FileFacts } from "../../../tools/support/release/human_reports_11252_11253_public/dependency-bin-types.ts";
+import { readTarGz } from "../../../.x/support/archive/tar.ts";
+import { fileImage } from "../../../.x/support/release/computed_event_custody.ts";
+import { capturePublicPayload } from "../../../.x/support/release/human_reports_11252_11253_public/capture-payload.ts";
+import { collectRootCommandCensus } from "../../../.x/support/release/human_reports_11252_11253_public/command-census.ts";
+import { captureRuntimePaths } from "../../../.x/support/release/human_reports_11252_11253_public/runtime-chain.ts";
+import { humanDependencyBinPartition } from "../../../.x/support/release/human_reports_11252_11253_public/dependency-bin-partition.ts";
+import type { FileFacts } from "../../../.x/support/release/human_reports_11252_11253_public/dependency-bin-types.ts";
 import {
   binPolicyPath,
   bindBinPolicy,
-} from "../../../tools/support/release/human_reports_11252_11253_public/dependency-bin-policy.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/dependency-bin-policy.ts";
 import {
   derivedNodePath,
   renderPnpm12161Unix,
-} from "../../../tools/support/release/human_reports_11252_11253_public/pnpm-shim-render.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/pnpm-shim-render.ts";
 import {
   gitBlob,
   sha256,
-} from "../../../tools/support/release/human_reports_11252_11253_public/value.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/value.ts";
 import { expectedNode, fixture, pkg } from "./human-reports-11252-11253-bin.fixture.ts";
 
 // All packages, native-looking bytes and runtimes below are synthetic inert
@@ -73,7 +73,7 @@ function setup() {
   }
   const raw = readFileSync(
     new URL(
-      "../../../tools/support/release/human_reports_11252_11253_public/dependency-bin-policy.json.txt",
+      "../../../.x/support/release/human_reports_11252_11253_public/dependency-bin-policy.json.txt",
       import.meta.url,
     ),
   );

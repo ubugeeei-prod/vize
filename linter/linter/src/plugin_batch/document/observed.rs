@@ -3,7 +3,7 @@ use super::{
     Allocator, HostError, PluginDocument, SfcParseOptions, SourceRoot, Walk, lower_source_block,
     parse_sfc,
 };
-use vize_l1_to_l2::lower::Lowered;
+use vize_ir_l1_to_l2::lower::Lowered;
 
 impl PluginDocument {
     /// Build a plugin document and run a read-only pass on its original template.
@@ -27,7 +27,7 @@ impl PluginDocument {
         let Some(template) = descriptor.template else {
             return Ok((document, None));
         };
-        if !vize_l1::container::lang::is_html_template(template.lang.as_deref())
+        if !vize_ir_l1::container::lang::is_html_template(template.lang.as_deref())
             || template.src.is_some()
         {
             return Err(HostError::Split("JS plugin visits require an inline HTML template; preprocess template dialects through their compiler integration".into()));
@@ -40,7 +40,7 @@ impl PluginDocument {
             .block(content, template.loc.start as u32)
             .map_err(|_| HostError::Split("template is not a source slice".into()))?;
         let allocator = Allocator::new();
-        let (tree, errors) = vize_l1::markup::parse(&allocator, content);
+        let (tree, errors) = vize_ir_l1::markup::parse(&allocator, content);
         let mut lowered = lower_source_block(&allocator, &tree, &errors, block);
         let result = pass(&lowered);
         let mut walk = Walk {

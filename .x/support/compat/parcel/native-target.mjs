@@ -4,7 +4,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-const directory = (root) => path.join(root, "npm/native/.artifacts/native/formatter-history");
+const directory = (root) => path.join(root, "ffi/node/.artifacts/native/formatter-history");
 
 /** Observe the actual default Cargo target, without relying on task environment forwarding. */
 export function captureAbsentNativeTarget(repository, source, runId) {

@@ -1,17 +1,17 @@
 //! Virtual TypeScript generation for inline `<art>` blocks in Vue SFCs.
 
 use tower_lsp::lsp_types::Url;
-use vize_canon::virtual_ts::{
+use vize_shared_lib::cstr;
+use vize_typechecker::virtual_ts::{
     VirtualTsOptions, generate_virtual_ts_with_offsets,
     generate_virtual_ts_with_offsets_legacy_vue2, generate_virtual_ts_with_offsets_options_api,
 };
-use vize_l0::cstr;
 
 use super::super::{DiagnosticService, VirtualTsResult};
 
 fn add_inline_host_component_binding(
     options: &mut VirtualTsOptions,
-    summary: &vize_croquis::Croquis,
+    summary: &vize_semantic::Croquis,
     path: &str,
 ) {
     let Some(stem) = std::path::Path::new(path)
@@ -20,8 +20,8 @@ fn add_inline_host_component_binding(
     else {
         return;
     };
-    let component_name = vize_croquis::naming::to_pascal_case(stem);
-    if vize_croquis::facts::component_usage_list(summary)
+    let component_name = vize_semantic::naming::to_pascal_case(stem);
+    if vize_semantic::facts::component_usage_list(summary)
         .iter()
         .any(|usage| usage.name.as_str() == component_name.as_str())
     {
@@ -40,7 +40,7 @@ impl DiagnosticService {
     pub(in crate::ide::diagnostics) fn generate_virtual_ts_for_inline_art_variants(
         uri: &Url,
         content: &str,
-        descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+        descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
         options_api: bool,
         legacy_vue2: bool,
         base_options: &VirtualTsOptions,
@@ -76,12 +76,12 @@ impl DiagnosticService {
                     continue;
                 }
 
-                let template_allocator = vize_l0::Allocator::new();
-                let (template_ast, _) = vize_armature::parse(&template_allocator, template_content);
-                let analysis = vize_atelier_sfc::croquis::analyze_sfc_descriptor_resolved(
+                let template_allocator = vize_shared_lib::Allocator::new();
+                let (template_ast, _) = vize_parser::parse(&template_allocator, template_content);
+                let analysis = vize_compiler_sfc::croquis::analyze_sfc_descriptor_resolved(
                     descriptor,
                     Some(&template_ast),
-                    vize_atelier_sfc::croquis::SfcCroquisOptions::full(),
+                    vize_compiler_sfc::croquis::SfcCroquisOptions::full(),
                     options_api,
                     legacy_vue2,
                     uri.path(),

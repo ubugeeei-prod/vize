@@ -4,6 +4,8 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { javascriptPackageDirectories } from "../../.x/support/repository-layout.ts";
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const supportedNodeMajors = [22, 24] as const;
 
@@ -117,17 +119,16 @@ test("Node engine floors preserve lower alternatives and refuse unknown range sy
 });
 
 function readNpmPackages(): Array<{ packageDir: string; packageJson: PackageJson }> {
-  return fs
-    .readdirSync(path.join(root, "npm"), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .filter((entry) => fs.existsSync(path.join(root, "npm", entry.name, "package.json")))
-    .map((entry) => {
-      const packageDir = path.join("npm", entry.name);
-      const packageJson = JSON.parse(
-        fs.readFileSync(path.join(root, packageDir, "package.json"), "utf8"),
-      ) as PackageJson;
-      return { packageDir, packageJson };
-    });
+  // `@vizejs/composable` and the unpublished UI libraries ask for Node 24.
+  const packages = javascriptPackageDirectories(root).filter(
+    (packageDir) => !/^ui\/(?:compose\/core$|lib\/)/u.test(packageDir),
+  );
+  return packages.map((packageDir) => {
+    const packageJson = JSON.parse(
+      fs.readFileSync(path.join(root, packageDir, "package.json"), "utf8"),
+    ) as PackageJson;
+    return { packageDir, packageJson };
+  });
 }
 
 function parseNodeEngineFloor(engine: string): number | null {

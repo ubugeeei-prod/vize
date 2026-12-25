@@ -34,7 +34,7 @@ void test("cold evidence must describe the compiler's actual path, source, envir
     request: { runId: "1" },
     environment: { before: { CARGO_TARGET_DIR: null }, after: { CARGO_TARGET_DIR: null } },
     emitted: {
-      filename: "/repo/target/x86_64-unknown-linux-gnu/ci/libvize_vitrine.so",
+      filename: "/repo/target/x86_64-unknown-linux-gnu/ci/libvize_ffi.so",
       cargo: { fresh: false },
     },
     generated: { sha256: "b".repeat(64) },
@@ -43,10 +43,10 @@ void test("cold evidence must describe the compiler's actual path, source, envir
   assert.equal(validateNativeTargetCustody(before, build).imageHash, build.generated.sha256);
   for (const mutate of [
     (x) => {
-      x.emitted.filename = "/runner/unused-target/libvize_vitrine.so";
+      x.emitted.filename = "/runner/unused-target/libvize_ffi.so";
     },
     (x) => {
-      x.emitted.filename = "/repo/target-neighbor/libvize_vitrine.so";
+      x.emitted.filename = "/repo/target-neighbor/libvize_ffi.so";
     },
     (x) => {
       x.emitted.filename = "/repo";

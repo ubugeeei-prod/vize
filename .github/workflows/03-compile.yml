@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/03-compile/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/03-compile/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Benchmark - SFC compilation
 
 # Compile-only measurements on the README runner class: wall, CPU-seconds
@@ -43,7 +43,7 @@ env:
   COMPILE_BENCH_PROFILE_VERSIONS: ${{ inputs.profile_versions || '0.424.10 0.661.0' }}
   COMPILE_BENCH_BASE: ${{ inputs.base || '' }}
   # Crates the verify job tests and lints.
-  COMPILE_BENCH_VERIFY: "-p vize_atelier_sfc"
+  COMPILE_BENCH_VERIFY: "-p vize_compiler_sfc"
 
 jobs:
   published:
@@ -54,7 +54,7 @@ jobs:
     permissions:
       contents: read
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/03-compile/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/03-compile/scripts"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
 
@@ -69,7 +69,7 @@ jobs:
         run: vp install --frozen-lockfile --prefer-offline
 
       - name: Generate benchmark corpus
-        run: node tools/benchmarks/scripts/generate.mjs "$COMPILE_BENCH_FILES"
+        run: node .x/benchmarks/scripts/generate.mjs "$COMPILE_BENCH_FILES"
 
       - name: Fetch published natives
         run: . "${{ env.VIZE_CI_FILES }}/fetch-published-natives.sh"
@@ -98,7 +98,7 @@ jobs:
     permissions:
       contents: read
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/03-compile/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/03-compile/scripts"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
 
@@ -133,7 +133,7 @@ jobs:
         run: . "${{ env.VIZE_CI_FILES }}/build-native-with-symbols.sh"
 
       - name: Generate benchmark corpus
-        run: node tools/benchmarks/scripts/generate.mjs "$COMPILE_BENCH_FILES"
+        run: node .x/benchmarks/scripts/generate.mjs "$COMPILE_BENCH_FILES"
 
       - name: Fetch latest published native
         run: . "${{ env.VIZE_CI_FILES }}/fetch-latest-published-native.sh"
@@ -162,7 +162,7 @@ jobs:
     permissions:
       contents: read
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/03-compile/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/03-compile/scripts"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
@@ -193,7 +193,7 @@ jobs:
         run: . "${{ env.VIZE_CI_FILES }}/build-base-and-head-natives.sh"
 
       - name: Generate benchmark corpus
-        run: node tools/benchmarks/scripts/generate.mjs "$COMPILE_BENCH_FILES"
+        run: node .x/benchmarks/scripts/generate.mjs "$COMPILE_BENCH_FILES"
 
       - name: Measure base against head
         run: . "${{ env.VIZE_CI_FILES }}/measure-base-against-head.sh"

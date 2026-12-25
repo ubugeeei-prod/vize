@@ -17,8 +17,8 @@ serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true
 vize_carton.workspace = true
 vize_atelier_core.workspace = true
-vize_atelier_dom.workspace = true
-vize_atelier_sfc.workspace = true
+vize_compiler_vdom.workspace = true
+vize_compiler_sfc.workspace = true
 
 [lints]
 workspace = true

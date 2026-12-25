@@ -15,7 +15,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use vize_canon::VirtualProject;
+use vize_typechecker::VirtualProject;
 
 const MODULE_HEADER: &str = "// ========== Module Scope (imports) ==========\n";
 const SETUP_HEADER: &str = "// ========== Setup Scope ==========";

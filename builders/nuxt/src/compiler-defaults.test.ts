@@ -10,9 +10,9 @@ import {
   splitNuxtCompilerDefaults,
   unsupportedNuxtVueCompilerOptions,
 } from "./compiler-option-bridge.ts";
-import { mergeCompilerOptions } from "../../../builder/vite/src/plugin/compiler-config.ts";
-import { createFileCompilerOptions } from "../../../builder/vite/src/plugin/compiler-scopes.ts";
-import { getCompileOptionsForRequest } from "../../../builder/vite/src/plugin/state.ts";
+import { mergeCompilerOptions } from "../../vite/src/plugin/compiler-config.ts";
+import { createFileCompilerOptions } from "../../vite/src/plugin/compiler-scopes.ts";
+import { getCompileOptionsForRequest } from "../../vite/src/plugin/state.ts";
 import type { VizeNuxtCompilerOptions } from "./compiler-options.ts";
 
 await test("Nuxt defaults yield to top-level, scoped, explicit and template compiler values", () => {

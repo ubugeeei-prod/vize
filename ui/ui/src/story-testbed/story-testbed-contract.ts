@@ -3,7 +3,7 @@ import type { ThemePresetName } from "../families/foundations/theme/theme-types.
 
 export const UI_STORY_TESTBED_SCHEMA_VERSION = 2;
 export const UI_STORY_TESTBED_PACKAGE_NAME = "@vizejs/ui";
-export const UI_STORY_TESTBED_SOURCE_ROOT = "npm/ui";
+export const UI_STORY_TESTBED_SOURCE_ROOT = "ui/ui";
 
 export const uiStoryTestbedSurfaces = [
   "musea-story",

@@ -1,10 +1,10 @@
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l2::artifact::{ComponentFactory, L2TemplateError};
-use vize_l2::expr::JsExpr;
-use vize_l2::file::{Declaration, L2IrIssueKind, TemplatePolicy, TemplateScope};
-use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_ir_l2::artifact::{ComponentFactory, L2TemplateError};
+use vize_ir_l2::expr::JsExpr;
+use vize_ir_l2::file::{Declaration, L2IrIssueKind, TemplatePolicy, TemplateScope};
+use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 #[derive(Clone, Copy)]
 struct Values;
@@ -63,7 +63,7 @@ fn driver<'a, R: ComponentFactory<'a>>(
     factory: &mut R,
     expression: &'a JsExpr<'a>,
     span: Span,
-) -> Result<vize_l0::id::NodeId, L2TemplateError> {
+) -> Result<vize_shared_lib::id::NodeId, L2TemplateError> {
     factory.interpolation(expression, span)
 }
 #[test]

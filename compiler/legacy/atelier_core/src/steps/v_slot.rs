@@ -2,7 +2,7 @@
 //!
 //! Transforms v-slot (# shorthand) directives for slot content.
 
-use vize_l0::{String, ensure_sufficient_stack};
+use vize_shared_lib::{String, ensure_sufficient_stack};
 
 use crate::lane::TransformContext;
 use crate::{
@@ -106,7 +106,7 @@ fn has_implicit_child(child: &TemplateChildNode<'_>) -> bool {
 }
 
 /// Guarded: `v-if`/`v-for` nodes nest, so this descends once per nesting level
-/// and its depth is bounded by the input (`vize_l0::recursion`).
+/// and its depth is bounded by the input (`vize_shared_lib::recursion`).
 fn any_implicit_child(children: &[TemplateChildNode<'_>]) -> bool {
     ensure_sufficient_stack(|| children.iter().any(has_implicit_child))
 }

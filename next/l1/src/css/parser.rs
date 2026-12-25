@@ -6,7 +6,7 @@ use cssparser::{
     AtRuleParser, CowRcStr, DeclarationParser, ParseError, Parser, ParserInput, ParserState,
     QualifiedRuleParser, RuleBodyItemParser, RuleBodyParser, Token, parse_one_rule,
 };
-use vize_l0::{SourceBlock, Span};
+use vize_shared_lib::{SourceBlock, Span};
 
 pub(super) fn observe(syntax: &mut StyleSyntax<'_>) {
     let mut input = ParserInput::new(syntax.source.source());

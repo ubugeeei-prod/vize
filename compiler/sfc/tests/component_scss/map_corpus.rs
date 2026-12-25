@@ -1,13 +1,13 @@
 use super::*;
-use vize_l0::Span;
-use vize_l4::write::source_map::SourceMapIndex;
+use vize_compiler_emitter::write::source_map::SourceMapIndex;
+use vize_shared_lib::Span;
 
 mod history;
 
 #[test]
 fn value_links_follow_aliases_and_nested_declarations_in_source_order() {
-    use vize_l0::SourceRoot;
-    use vize_l2::style::ExpandedRules;
+    use vize_ir_l2::style::ExpandedRules;
+    use vize_shared_lib::SourceRoot;
 
     let prefix = "😀\r\n";
     let scss = concat!(
@@ -101,11 +101,11 @@ fn raw_maps_match_on_original_components_and_positions_on_refused_sources() {
     // upstream corpus contains no complete component in the supported SCSS subset.
     const REQUIRED: [(&str, &str); 2] = [
         (
-            "crates/vize_atelier_sfc/tests/fixtures/native_scss_maps/variable.vue.txt",
+            "compiler/sfc/tests/fixtures/native_scss_maps/variable.vue.txt",
             ".card {\n  color: red;\n}",
         ),
         (
-            "crates/vize_atelier_sfc/tests/fixtures/native_scss_maps/mixed.vue.txt",
+            "compiler/sfc/tests/fixtures/native_scss_maps/mixed.vue.txt",
             ".plain{color:blue}\n.outer .child {\n  padding: 4px;\n}",
         ),
     ];

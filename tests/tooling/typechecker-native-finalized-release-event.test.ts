@@ -7,14 +7,14 @@ import {
   declaredSourceRecipe,
   selectSourceRecipe,
   STEP,
-} from "../../tools/benchmarks/scripts/typechecker-native-source-recipe.mjs";
+} from "../../.x/benchmarks/scripts/typechecker-native-source-recipe.mjs";
 import {
   currentBytes,
   namedRequiredRun,
   workingSource,
   fixture,
   hash,
-} from "../../tools/benchmarks/scripts/typechecker-native-source-recipe-fixture.mjs";
+} from "../../.x/benchmarks/scripts/typechecker-native-source-recipe-fixture.mjs";
 
 interface SourceFixture {
   root: string;

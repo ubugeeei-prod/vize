@@ -5,8 +5,8 @@
 use crate::context::LintContext;
 use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_l0::profile;
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_shared_lib::profile;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-preprocessor-lang",
@@ -55,7 +55,9 @@ impl Rule for NoPreprocessorLang {
         let spans: Vec<_> = descriptor
             .styles
             .iter()
-            .filter(|style| vize_l1::container::lang::is_preprocessor_style(style.lang.as_deref()))
+            .filter(|style| {
+                vize_ir_l1::container::lang::is_preprocessor_style(style.lang.as_deref())
+            })
             .map(|style| (style.loc.tag_start as u32, style.loc.start as u32))
             .collect();
 

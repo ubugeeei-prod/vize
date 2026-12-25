@@ -8,7 +8,7 @@ use std::thread;
 
 use serde::Serialize;
 use serde_json::Value;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use super::mode::ProjectionMode;
 use super::project::{
@@ -50,8 +50,8 @@ type Speculation = speculation::Speculation<ProjectSettings>;
 struct TransformJob {
     seq: u64,
     id: Value,
-    file_name: vize_l0::String,
-    content: vize_l0::String,
+    file_name: vize_shared_lib::String,
+    content: vize_shared_lib::String,
     settings: ProjectSettings,
     diagnostic_code_selectors: bool,
 }
@@ -136,7 +136,7 @@ fn serve_speculating<R: BufRead, W: Write + Send>(
 struct WorkerPoolReceipt {
     requested_workers: usize,
     effective_workers: usize,
-    spawn_failure: Option<vize_l0::String>,
+    spawn_failure: Option<vize_shared_lib::String>,
 }
 
 fn capture_worker_pool(receipt: &WorkerPoolReceipt) -> io::Result<()> {

@@ -80,12 +80,12 @@ const ROWS: &[(&str, &str, &str)] = &[
     ("resolveStyleImports", "", STYLE_IMPORT),
 ];
 
-fn projection(vue_compiler_options: &str, probe: &str) -> vize_l0::String {
+fn projection(vue_compiler_options: &str, probe: &str) -> vize_shared_lib::String {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("tsconfig.json");
     std::fs::write(
         &path,
-        vize_l0::cstr!(r#"{{"vueCompilerOptions":{{{vue_compiler_options}}}}}"#).as_str(),
+        vize_shared_lib::cstr!(r#"{{"vueCompilerOptions":{{{vue_compiler_options}}}}}"#).as_str(),
     )
     .unwrap();
     let configuration = ContentMapperProjectConfiguration::load(&path).unwrap();
@@ -104,7 +104,7 @@ fn every_check_option_changes_the_mapper_projection() {
     for &(key, shared, probe) in ROWS {
         let separator = if shared.is_empty() { "" } else { ", " };
         let toggled = !DEFAULT_ON.contains(&key);
-        let with = vize_l0::cstr!(r#"{shared}{separator}"{key}": {toggled}"#);
+        let with = vize_shared_lib::cstr!(r#"{shared}{separator}"{key}": {toggled}"#);
         if projection(&with, probe) == projection(shared, probe) {
             ignored.push(key);
         }

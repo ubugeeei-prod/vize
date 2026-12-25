@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use tower_lsp::lsp_types::{Location, Url};
-use vize_canon::{CorsaBridge, CorsaBridgeConfig};
+use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
 
 use super::{ReferencesService, authored_text, resolve_tsgo_binary};
 use crate::ide::IdeContext;

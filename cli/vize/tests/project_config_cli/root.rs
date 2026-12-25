@@ -171,7 +171,7 @@ fn stale_dedicated_configuration_rejects_commands_before_vite_evaluation() {
         assert!(output.stdout.is_empty(), "{args:?}: {output:?}");
         assert_eq!(
             String::from_utf8_lossy(&output.stderr),
-            vize_l0::cstr!(
+            vize_shared_lib::cstr!(
                 "\x1b[31mError:\x1b[0m {}\n",
                 super::support::LEGACY_CONFIG_ERROR
             )

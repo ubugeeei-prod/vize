@@ -33,7 +33,7 @@ export function writePackageRegistry(packageRoot: string): string {
 
 if (isEntrypoint(import.meta.url)) {
   if (process.argv.length < 3)
-    throw new Error("Usage: node tools/commands/lib/build.ts --all | <package-directory>...");
+    throw new Error("Usage: node .x/commands/lib/build.ts --all | <package-directory>...");
   const packages =
     process.argv[2] === "--all"
       ? sourceLibraryPaths.map((directory) =>

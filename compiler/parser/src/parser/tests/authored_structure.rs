@@ -3,8 +3,8 @@
 //! or foster parenting. Documents and `html_tree_construction` keep them.
 
 use super::{parse, parse_with_options};
-use vize_l0::{Allocator, ErrorCode, String};
-use vize_relief::{TemplateChildNode, options::ParserOptions};
+use vize_ast::{TemplateChildNode, options::ParserOptions};
+use vize_shared_lib::{Allocator, ErrorCode, String};
 
 /// The element tree as `tag(children)`, text as its content.
 fn shape(children: &[TemplateChildNode<'_>]) -> String {

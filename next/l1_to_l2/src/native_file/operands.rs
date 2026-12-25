@@ -1,6 +1,6 @@
 //! Join each original template expression to its File operand in authored order.
 use super::NativeSfc;
-use vize_l2::query::{Model, ResolvedTemplateOperand, TemplateQueryError};
+use vize_ir_l2::query::{Model, ResolvedTemplateOperand, TemplateQueryError};
 
 impl<'o, 'a> NativeSfc<'o, 'a> {
     /// Visit operands in the original Vue template's order, including constants.

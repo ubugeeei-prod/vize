@@ -28,7 +28,7 @@ use std::sync::Arc;
 use tower_lsp::lsp_types::Location;
 
 #[cfg(feature = "native")]
-use vize_canon::CorsaBridge;
+use vize_typechecker::CorsaBridge;
 
 use super::IdeContext;
 #[cfg(feature = "native")]
@@ -72,7 +72,7 @@ impl ReferencesService {
     #[cfg(feature = "native")]
     pub(crate) fn private_setup_rename_declaration(
         ctx: &IdeContext<'_>,
-    ) -> Option<(vize_l0::String, (usize, usize))> {
+    ) -> Option<(vize_shared_lib::String, (usize, usize))> {
         canonical::private_setup_rename_declaration(ctx)
     }
 

@@ -84,7 +84,9 @@ test("is byte-for-byte deterministic", () => {
 });
 
 test("conforms to the published JSON Schema", () => {
-  const schema = readJson(path.join(packageRoot, "../cli/schemas/vize-lib-registry.schema.json"));
+  const schema = readJson(
+    path.join(packageRoot, "../../cli/npm/vize/schemas/vize-lib-registry.schema.json"),
+  );
   assert.deepEqual(validateJsonSchemaSubset(schema, manifest), []);
 });
 

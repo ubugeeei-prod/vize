@@ -1,9 +1,9 @@
 use std::{fmt, io::IsTerminal};
 
-use vize_fresco::{
+use vize_shared_lib::{String, cstr};
+use vize_tui::{
     ColorSupport, TerminalCapabilities, TerminalCapabilityProbe, TerminalProfileOptions,
 };
-use vize_l0::{String, cstr};
 
 #[derive(Clone, Copy)]
 pub(super) struct TextStyle {

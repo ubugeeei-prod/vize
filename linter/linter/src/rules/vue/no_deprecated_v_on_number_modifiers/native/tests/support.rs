@@ -1,5 +1,5 @@
 use crate::{HelpLevel, LintResult, Linter, Locale, RuleRegistry, Severity};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub const RULE: &str = "vue/no-deprecated-v-on-number-modifiers";
 pub const SOURCE: &str = "bc4d517ca5d835ddeba49dc9cc2f4c9699dd0cab";

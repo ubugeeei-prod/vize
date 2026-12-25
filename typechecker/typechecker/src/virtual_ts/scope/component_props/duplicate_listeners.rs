@@ -1,8 +1,8 @@
 //! Listeners that compile to one `onX` prop.
 
 use vize_carton::{String, camelize, capitalize, cstr};
-use vize_croquis::croquis::{ComponentUsage, EventListener};
-use vize_l0::ts;
+use vize_semantic::croquis::{ComponentUsage, EventListener};
+use vize_shared_lib::ts;
 
 use super::super::context::ComponentPropsContext;
 use super::super::event_handler::event_name_source_range;

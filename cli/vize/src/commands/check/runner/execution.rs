@@ -2,11 +2,11 @@
 
 use std::{path::PathBuf, time::Duration, time::Instant};
 
-use vize_canon::{
+use vize_shared_lib::{FxHashMap, FxHashSet, String, config::VueVersion, cstr};
+use vize_typechecker::{
     BatchTypeCheckResult, BatchTypeChecker, BatchTypeCheckerOptions,
     batch::TypeChecker as BatchTypeCheckerTrait,
 };
-use vize_l0::{FxHashMap, FxHashSet, String, config::VueVersion, cstr};
 
 use super::nuxt_tsconfig::{
     PreparedCheckerTsconfig, wait_for_active_config_test_barrier,
@@ -20,7 +20,7 @@ use crate::commands::check::nuxt;
 
 #[derive(Clone)]
 pub(super) struct CheckerSettings {
-    pub(super) virtual_ts_options: vize_canon::virtual_ts::VirtualTsOptions,
+    pub(super) virtual_ts_options: vize_typechecker::virtual_ts::VirtualTsOptions,
     pub(super) corsa_path: Option<PathBuf>,
     pub(super) servers: Option<usize>,
     pub(super) checkers: Option<usize>,
@@ -92,12 +92,12 @@ pub(super) struct ProgramPreparation {
 pub(super) struct ProgramExecutionInput<'a> {
     pub(super) files: &'a [PathBuf],
     pub(super) reported_files: FxHashSet<PathBuf>,
-    pub(super) package_routes: Vec<vize_canon::PackageRouteBinding>,
+    pub(super) package_routes: Vec<vize_typechecker::PackageRouteBinding>,
     pub(super) project_root: &'a std::path::Path,
     pub(super) program_root: PathBuf,
     pub(super) tsconfig_path: Option<PathBuf>,
     pub(super) nuxt_project_root: &'a std::path::Path,
-    pub(super) package_route_resolver: vize_canon::PackageRouteResolver,
+    pub(super) package_route_resolver: vize_typechecker::PackageRouteResolver,
     pub(super) discover_global_component_declarations: bool,
     /// Full checks (`vize check` with no path arguments) also mirror every
     /// source the tsconfig `include` covers. Explicit file arguments stay a
@@ -109,7 +109,7 @@ pub(super) struct ProgramExecutionInput<'a> {
     /// This program emits declarations: `--declaration`, or importers mirror it.
     pub(super) emits_declarations: bool,
     /// Links the selected sources cross; TypeScript keeps their authored path.
-    pub(super) linked_sources: vize_l0::typescript_ownership::LinkedSources,
+    pub(super) linked_sources: vize_shared_lib::typescript_ownership::LinkedSources,
 }
 
 fn resolve_program_dialect(
@@ -122,7 +122,7 @@ fn resolve_program_dialect(
     }
     let target = tsconfig
         .map_or(Ok(None), |path| {
-            vize_canon::snapshot_tsconfig_vue_target(project_root, path)
+            vize_typechecker::snapshot_tsconfig_vue_target(project_root, path)
         })
         .map_err(|error| cstr!("{error}"))?;
     Ok(super::dialect_from_features(target))
@@ -200,7 +200,7 @@ pub(super) fn prepare_program(
     let supplied_vue_template_ref = virtual_ts_options
         .auto_import_stubs
         .iter()
-        .any(|stub| vize_canon::batch::declares_vue_template_ref_global(stub));
+        .any(|stub| vize_typechecker::batch::declares_vue_template_ref_global(stub));
     collect_project_global_component_stubs(
         &mut virtual_ts_options,
         input.files,
@@ -365,7 +365,7 @@ impl PendingProgram {
         out_dir: &std::path::Path,
     ) -> Result<Vec<(PathBuf, PathBuf)>, String> {
         self.checker
-            .emit_declarations(&vize_canon::DeclarationEmitOptions::for_mirror(
+            .emit_declarations(&vize_typechecker::DeclarationEmitOptions::for_mirror(
                 out_dir.to_path_buf(),
             ))
             .map_err(|error| cstr!("{}", error))?;
@@ -465,10 +465,10 @@ mod vue_target_tests {
         ] {
             let config = root
                 .path()
-                .join(vize_l0::cstr!("tsconfig.{name}.json").as_str());
+                .join(vize_shared_lib::cstr!("tsconfig.{name}.json").as_str());
             std::fs::write(
                 &config,
-                vize_l0::cstr!(r#"{{"vueCompilerOptions":{{"target":{target}}}}}"#),
+                vize_shared_lib::cstr!(r#"{{"vueCompilerOptions":{{"target":{target}}}}}"#),
             )
             .unwrap();
             assert_eq!(
@@ -480,7 +480,7 @@ mod vue_target_tests {
         std::fs::write(&config, r#"{"vueCompilerOptions":{"target":5}}"#).unwrap();
         assert_eq!(
             resolve_program_dialect(None, root.path(), Some(&config)).unwrap_err(),
-            vize_l0::cstr!(
+            vize_shared_lib::cstr!(
                 "Configuration error: unsupported vueCompilerOptions.target 5 in {}; expected a numeric Vue 2.x target up to 2.7, a Vue 3.x or 4.x target, 99, or \"auto\"",
                 config.display()
             )

@@ -9,8 +9,8 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
-import { planAffectedJs } from "../../tools/support/compat/github/plan-affected-js.ts";
-import { planToolingTests } from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+import { planAffectedJs } from "../../.x/support/compat/github/plan-affected-js.ts";
+import { planToolingTests } from "../../.x/support/compat/github/plan-tooling-tests.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const workflowPath = ".github/workflows/pr-js-checks.yml";
@@ -77,9 +77,9 @@ test("failed or cancelled source project execution retains raw receipts in the e
 test("the strict driver selects source-native UI conformance through the package dependency graph", () => {
   const selected = planAffectedJs(
     [
-      { name: "@vizejs/native", path: "npm/native", dependencies: [] },
-      { name: "@vizejs/ui", path: "npm/ui", dependencies: ["@vizejs/native"] },
-      { name: "@vizejs/fresco-native", path: "npm/fresco-native", dependencies: [] },
+      { name: "@vizejs/native", path: "ffi/node", dependencies: [] },
+      { name: "@vizejs/ui", path: "ui/ui", dependencies: ["@vizejs/native"] },
+      { name: "@vizejs/fresco-native", path: "tui/native", dependencies: [] },
     ],
     [driver],
   );
@@ -99,7 +99,7 @@ test("the actual workflow command keeps the driver failure and rejects ambiguous
   assert.ok(proof.run);
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-project-workflow-"));
   try {
-    const native = path.join(directory, "npm/native");
+    const native = path.join(directory, "ffi/node");
     const bin = path.join(directory, "bin");
     fs.mkdirSync(native, { recursive: true });
     fs.mkdirSync(bin);

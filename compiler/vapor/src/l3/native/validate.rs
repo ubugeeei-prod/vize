@@ -27,7 +27,7 @@ mod tree;
 use std::borrow::Cow;
 
 use vize_carton::{Allocator, Vec};
-use vize_l3::{
+use vize_ir_l3::{
     op::{EdgeKind, L3Ir, OpId, OpKind, Phase, RegionId},
     operand::{Operand, OperandRole as Role},
 };

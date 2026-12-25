@@ -4,9 +4,9 @@ interpreter = "bash"
 
 commands {
   #"""
-  node npm/native/scripts/test-preparation.mjs node --test \
-    npm/builder/rspack/src/shared/src-blocks.test.ts \
-    npm/builder/rspack/src/shared/source-map.test.ts \
-    npm/builder/rspack/src/loader/index.test.ts
+  node ffi/node/scripts/test-preparation.mjs node --test \
+    builders/rspack/src/shared/src-blocks.test.ts \
+    builders/rspack/src/shared/source-map.test.ts \
+    builders/rspack/src/loader/index.test.ts
   """#
 }

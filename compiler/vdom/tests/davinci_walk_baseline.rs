@@ -3,7 +3,7 @@
 //! One fused compile per ladder fixture, diffing
 //! `vize_atelier_core::walk_probe` around it: the template-node visits and
 //! stage tree-walks the shipped pipeline makes. `BASELINE` is the pre-L2
-//! sweep that produced `docs/davinci/plan/walk-baseline.md` and filled
+//! sweep that produced `docs/next/plan/walk-baseline.md` and filled
 //! `budgets.toml [traversal]`; it stays fixed as the "before" budget.
 //! `PRODUCTION_FLOOR` pins the source-map-free DOM selector after the L2
 //! switch. Any increase means a stage started walking the legacy tree again
@@ -11,9 +11,9 @@
 //! its per-stage breakdown).
 //!
 //! The same run also pins Davinci's side of the tie: the walks measured here
-//! must not exceed `vize_curator::legacy_plan::DOM.group_count()`, so the
+//! must not exceed `vize_inspector::legacy_plan::DOM.group_count()`, so the
 //! pass-manager plan that described the old shipped pipeline remains the
-//! upper bound. The plans live in `vize_curator::legacy_plan` and are read from the
+//! upper bound. The plans live in `vize_inspector::legacy_plan` and are read from the
 //! dev-dependencies: a published crate cannot depend on an unpublished one.
 //!
 //! The probe is process-global and monotone, so this file holds a single
@@ -23,9 +23,9 @@
 use davinci_harness::fixtures::{LADDER, template_block};
 use std::fmt::Write as _;
 use vize_atelier_core::walk_probe::{WALK_STAGES, WalkCounts};
-use vize_atelier_dom::{DomCompilerOptions, compile_template_with_options};
-use vize_curator::legacy_plan;
-use vize_l0::{Allocator, String};
+use vize_compiler_vdom::{DomCompilerOptions, compile_template_with_options};
+use vize_inspector::legacy_plan;
+use vize_shared_lib::{Allocator, String};
 
 /// fixture name -> (stage tree-walks, template-node visits) per fused compile.
 const BASELINE: [(&str, u64, u64); 6] = [

@@ -3,8 +3,8 @@
 //! references. Both neighbours and the byte range still refer to the original
 //! child list when its decoded text is projected for the component factory.
 
-use vize_l0::Allocator;
-use vize_l1::markup::{Element, SurfaceChild};
+use vize_ir_l1::markup::{Element, SurfaceChild};
+use vize_shared_lib::Allocator;
 
 use super::condense::{beside_comment, condense_internal, is_vue_ws};
 use super::{TextLane, TextSource, TextWhitespace};
@@ -64,7 +64,8 @@ impl TextLane {
                 decoded
             };
             if self.whitespace == TextWhitespace::Pre && text.contains("\r\n") {
-                let mut out = vize_l0::StringBuilder::with_capacity_in(text.len(), allocator);
+                let mut out =
+                    vize_shared_lib::StringBuilder::with_capacity_in(text.len(), allocator);
                 let mut parts = text.split("\r\n");
                 out.push_str(parts.next().unwrap_or_default());
                 for part in parts {

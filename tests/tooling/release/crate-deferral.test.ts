@@ -17,11 +17,11 @@ import {
   quotaCommandStatus,
   recordCratePublication,
   type QuotaCommand,
-} from "../../../tools/support/release/release/crate_publication.ts";
+} from "../../../.x/support/release/release/crate_publication.ts";
 import {
   CRATE_QUOTA_BUDGET,
   readRollingCrateQuota,
-} from "../../../tools/support/release/release/quota.ts";
+} from "../../../.x/support/release/release/quota.ts";
 import { readRepoFile } from "../support/github-workflows.ts";
 import { writeFakeGh } from "./release-notes-fixtures.ts";
 
@@ -197,7 +197,7 @@ test("release notes state a deferral and stay unchanged when crates publish", ()
     notes?.env?.CRATES_PUBLICATION_REASON,
     "${{ needs.publication-quota.outputs.crates_reason }}",
   );
-  const generator = readRepoFile("tools", "support", "release", "github_release_notes.ts");
+  const generator = readRepoFile(".x", "support", "release", "github_release_notes.ts");
   assert.ok(
     generator.indexOf("cratePublicationNote(") < generator.indexOf("generateReleaseNotes(api"),
   );
@@ -205,7 +205,7 @@ test("release notes state a deferral and stay unchanged when crates publish", ()
 
 test("the real notes command prints the deferral and refuses an unknown decision before any API call", () => {
   const root = mkdtempSync(path.join(tmpdir(), "vize-crate-deferral-notes-"));
-  const script = new URL("../../../tools/support/release/github_release_notes.ts", import.meta.url);
+  const script = new URL("../../../.x/support/release/github_release_notes.ts", import.meta.url);
   try {
     const git = (...args: string[]) =>
       execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
@@ -341,7 +341,7 @@ test("the crate publisher keeps its trusted identity and strict pre-write rechec
 test("the release-candidate cut never reads the crate quota; the admission decides once", () => {
   const prepare = JSON.stringify(release.jobs.version!.steps);
   assert.doesNotMatch(prepare, /main\.ts"? quota|RELEASE_QUOTA_EVIDENCE/);
-  const main = readRepoFile("tools", "support", "release", "release", "main.ts");
+  const main = readRepoFile(".x", "support", "release", "release", "main.ts");
   const body = (from: string, to: string) => main.slice(main.indexOf(from), main.indexOf(to));
   assert.doesNotMatch(body("async function cut(", "function finishCadence("), /releaseQuota\(/);
   assert.doesNotMatch(

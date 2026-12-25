@@ -1,6 +1,6 @@
 use super::document::TypeAwareDocument;
 use super::parsing::extract_runtime_object_property_values;
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum QueryKind {

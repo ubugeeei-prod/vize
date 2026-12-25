@@ -1,5 +1,5 @@
 ---
-source: crates/vize_musea/src/parse/variant.rs
+source: gallery/gallery/src/parse/variant.rs
 expression: variants
 ---
 [

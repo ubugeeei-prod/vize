@@ -2,8 +2,8 @@ use super::{
     CorsaResolveRequest, Path, PathBuf, SESSION_DIRECTORY_PREFIX, String, TSCONFIG_CONTENTS,
     ToCompactString, Value, cstr, remove_session_root,
 };
-use vize_canon::{TsconfigOwnershipCache, TsconfigSourceKind};
-use vize_l0::profile;
+use vize_shared_lib::profile;
+use vize_typechecker::{TsconfigOwnershipCache, TsconfigSourceKind};
 
 mod files;
 mod walk;
@@ -270,7 +270,7 @@ pub(in crate::linter) fn validate_tsconfig(
     project_root: &Path,
     tsconfig: &Path,
 ) -> Result<(), String> {
-    let mut project = vize_canon::VirtualProject::new(project_root).map_err(|error| {
+    let mut project = vize_typechecker::VirtualProject::new(project_root).map_err(|error| {
         cstr!(
             "Cannot load type-aware project configuration {}: {error}",
             tsconfig.display()
@@ -301,7 +301,7 @@ pub(in crate::linter) fn validate_tsconfig(
 }
 
 fn overlay_user_compiler_options(value: &mut Value, project_root: &Path, tsconfig: &Path) {
-    let Ok(snapshot) = vize_canon::snapshot_tsconfig_compiler_options(project_root, tsconfig)
+    let Ok(snapshot) = vize_typechecker::snapshot_tsconfig_compiler_options(project_root, tsconfig)
     else {
         return;
     };

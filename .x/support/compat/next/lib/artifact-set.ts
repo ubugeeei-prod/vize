@@ -65,7 +65,7 @@ function removeEmptyDirs(dirRel: string): void {
 
 /** Where a run file lands: its plan path moved under the uploaded ledger directory. */
 export function runFilePath(relPath: string): string {
-  return relPath.replace(/^docs\/davinci\/plan\//u, "artifacts/davinci-ledgers/");
+  return relPath.replace(/^docs\/next\/plan\//u, "artifacts/davinci-ledgers/");
 }
 
 function writeRunFiles(set: ArtifactSet): void {

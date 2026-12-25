@@ -7,7 +7,7 @@ use super::dto::{
 };
 use super::report::Rendered;
 use std::path::Path;
-use vize_patina::Severity;
+use vize_linter::Severity;
 
 fn path_text(path: &Path) -> Result<String, String> {
     path.to_str()

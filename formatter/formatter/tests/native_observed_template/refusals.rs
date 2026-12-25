@@ -1,13 +1,13 @@
 //! A failed build retains the actual observed prefix and complete selected source.
 
 use oxc_ast::ast::Expression;
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     ExpressionRefusal, NativeTemplateRefusal, ObservedNativeTemplateRefusal, TemplateRefusal,
     UnsupportedSyntax, observed_native_template_document,
 };
-use vize_l0::{Allocator, Span};
-use vize_l1::markup::InterpolationError;
-use vize_l1::markup::SurfaceChild;
+use vize_ir_l1::markup::InterpolationError;
+use vize_ir_l1::markup::SurfaceChild;
+use vize_shared_lib::{Allocator, Span};
 
 use super::{SCRIPTS, selected};
 
@@ -15,7 +15,7 @@ use super::{SCRIPTS, selected};
 fn late_mapped_unsupported_current_is_owned_in_the_prefix_and_later_source_is_unobserved() {
     for script in SCRIPTS {
         let arena = Allocator::default();
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<template>{{{{1n}}}}<p>{{{{a&#43;f(...b)}}}}</p>{{{{later}}}}</template>{script}"
         );
         let owner = selected(&arena, &source);
@@ -107,7 +107,7 @@ fn late_mapped_unsupported_current_is_owned_in_the_prefix_and_later_source_is_un
 fn late_syntax_hole_keeps_rejected_current_comments_diagnostics_and_full_source() {
     for script in SCRIPTS {
         let arena = Allocator::default();
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<template>{{{{1n}}}}<p>{{{{/*x*/ a+}}}}</p>{{{{later}}}}</template>{script}"
         );
         let owner = selected(&arena, &source);

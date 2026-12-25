@@ -2,9 +2,9 @@
 
 use crate::markup::L2Markup;
 use std::ops::Deref;
-use vize_atelier_jsx::{JsxLang, LowerOutput, LoweredRoot, SyntaxLowerOutput, SyntaxRoot};
-use vize_croquis::Croquis;
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxLang, LowerOutput, LoweredRoot, SyntaxLowerOutput, SyntaxRoot};
+use vize_semantic::Croquis;
+use vize_shared_lib::Allocator;
 
 pub(super) enum Lowered<'a> {
     Plain(LowerOutput<'a>),
@@ -19,11 +19,11 @@ pub(super) fn lower<'a>(
     retain_syntax: bool,
 ) -> Lowered<'a> {
     if retain_syntax {
-        Lowered::Syntax(vize_atelier_jsx::lower_source_with_lint_syntax(
+        Lowered::Syntax(vize_compiler_jsx::lower_source_with_lint_syntax(
             arena, parser, source, lang,
         ))
     } else {
-        Lowered::Plain(vize_atelier_jsx::lower_source(arena, parser, source, lang))
+        Lowered::Plain(vize_compiler_jsx::lower_source(arena, parser, source, lang))
     }
 }
 
@@ -62,7 +62,7 @@ impl<'a> Lowered<'a> {
         }
     }
 
-    pub(super) fn diagnostics(&self) -> &[vize_atelier_jsx::diagnostics::JsxDiagnostic] {
+    pub(super) fn diagnostics(&self) -> &[vize_compiler_jsx::diagnostics::JsxDiagnostic] {
         match self {
             Self::Plain(output) => &output.diagnostics,
             Self::Syntax(output) => output.diagnostics(),

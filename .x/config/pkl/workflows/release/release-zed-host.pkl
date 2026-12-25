@@ -7,7 +7,7 @@ on {
       ".github/workflows/release-zed-host.yml"
       ".github/scripts/workflows/release-zed-host/**"
       ".github/actions/vscode-host-smoke/download-artifact.sh"
-      "editors/zed/**"
+      "language_tools/editors/zed/**"
       "tests/editor-conformance/release-zed*"
       "tests/tooling/release/release-editor-host-workflow.test.ts"
     }
@@ -75,7 +75,7 @@ jobs {
       }
       new Dynamic {
         name = "Package the candidate Zed extension"
-        `working-directory` = "editors/zed"
+        `working-directory` = "language_tools/editors/zed"
         env { VIZE_EDITOR_DOWNLOAD_TIMEOUT_SECONDS = "180" }
         run = ci.workflowScript("package-the-candidate-zed-extension.sh")
       }

@@ -2,10 +2,12 @@ use super::imports::extract_vue_imports;
 use super::losses;
 use super::types::{InternalIssue, ReactivityIssueKind};
 use vize_carton::FxHashSet;
-use vize_croquis::reactivity::ReactiveKind;
+use vize_semantic::reactivity::ReactiveKind;
 
 #[inline]
-pub(super) fn analyze_component_reactivity(analysis: &vize_croquis::Croquis) -> Vec<InternalIssue> {
+pub(super) fn analyze_component_reactivity(
+    analysis: &vize_semantic::Croquis,
+) -> Vec<InternalIssue> {
     let mut issues = Vec::new();
 
     // Track which identifiers come from 'vue' imports (ref, reactive, toRefs, etc.)
@@ -13,7 +15,7 @@ pub(super) fn analyze_component_reactivity(analysis: &vize_croquis::Croquis) -> 
 
     // Check for toRefs usage - this is the correct pattern, no warning needed
     // Check for reactive sources that indicate proper usage
-    let sources = vize_croquis::facts::reactivity_sources(analysis);
+    let sources = vize_semantic::facts::reactivity_sources(analysis);
     let torefs_sources: FxHashSet<&str> = sources
         .iter()
         .filter(|s| matches!(s.kind, ReactiveKind::ToRef | ReactiveKind::ToRefs))

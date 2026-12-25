@@ -2,13 +2,13 @@
 #![expect(clippy::unwrap_used, reason = "fixed allocator qualification inputs")]
 use davinci_harness::alloc::{CountingAllocator, mark_installed, measure};
 use std::{alloc::System, hint::black_box};
-use vize_l0::{
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1_to_l2::native_file::lower_sfc_native;
+use vize_ir_l2::query::{ExpressionPositionIndex, Model};
+use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},
 };
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-use vize_l1_to_l2::native_file::lower_sfc_native;
-use vize_l2::query::{ExpressionPositionIndex, Model};
 #[cfg(feature = "setup-component-imports")]
 mod component_projection;
 mod input;

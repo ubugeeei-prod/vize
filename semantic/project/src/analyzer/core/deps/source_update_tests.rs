@@ -1,8 +1,8 @@
 use crate::{CrossFileAnalyzer, CrossFileOptions, DependencyEdge, FileId};
-use vize_croquis::{
+use vize_semantic::{
     Analyzer, AnalyzerOptions, EffectGraphScript, build_effect_graph_from_sfc_scripts,
 };
-use vize_l0::{Allocator, cstr};
+use vize_shared_lib::{Allocator, cstr};
 
 use DependencyEdge::{
     ComponentUsage as C, DynamicImport as D, EventEmit as E, Import as I, ProvideInject as P,
@@ -58,7 +58,7 @@ fn register_sfc(
     template: &str,
 ) -> FileId {
     let allocator = Allocator::default();
-    let root = vize_armature::Parser::new(&allocator, template).parse().0;
+    let root = vize_parser::Parser::new(&allocator, template).parse().0;
     let mut single = Analyzer::with_options(AnalyzerOptions::full());
     single.analyze_script_setup_with_generic_jsx(script, None);
     single.analyze_template(&root);

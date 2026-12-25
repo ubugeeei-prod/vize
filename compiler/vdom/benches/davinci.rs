@@ -1,6 +1,6 @@
 //! Davinci microbenches: DOM backend transform vs codegen, split (P0-3).
 //!
-//! Run with: cargo bench -p vize_atelier_dom --bench davinci
+//! Run with: cargo bench -p vize_compiler_vdom --bench davinci
 //!
 //! The public `compile_template` entry is fused, but the DOM pipeline is the
 //! core lane's `transform` (with DOM-flavored options) followed by
@@ -13,7 +13,7 @@
 //! After all cases, the expression re-parse counter
 //! (`vize_atelier_core::expr_parse_probe`) is sampled around one fused
 //! compile per fixture - the `davinci.expr.parses` baseline recorded in
-//! `docs/davinci/plan/expr-reparse-baseline.md`.
+//! `docs/next/plan/expr-reparse-baseline.md`.
 #![expect(clippy::expect_used, reason = "benchmarks abort on fixture errors")]
 
 use criterion::{Criterion, criterion_group};
@@ -24,8 +24,8 @@ use vize_atelier_core::expr_parse_probe;
 use vize_atelier_core::lane::transform;
 use vize_atelier_core::options::{CodegenOptions, TransformOptions};
 use vize_atelier_core::parser::Parser;
-use vize_atelier_dom::{DomCompilerOptions, compile_template_with_options};
-use vize_l0::{Allocator, cstr};
+use vize_compiler_vdom::{DomCompilerOptions, compile_template_with_options};
+use vize_shared_lib::{Allocator, cstr};
 
 fn dom_transform_options(dom: &DomCompilerOptions) -> TransformOptions {
     TransformOptions {

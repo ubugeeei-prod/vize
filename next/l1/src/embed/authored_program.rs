@@ -1,7 +1,7 @@
 //! Original whole-script syntax for tools using the stock parser options.
 use oxc_parser::{Parser, ParserReturn};
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceBlock};
+use vize_shared_lib::{Allocator, SourceBlock};
 
 pub mod declarations;
 pub mod initializers;
@@ -136,7 +136,7 @@ pub fn visit_authored_profiles<E>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vize_l0::SourceRoot;
+    use vize_shared_lib::SourceRoot;
 
     #[test]
     fn one_original_per_requested_grammar_and_no_parse_after_refusal() {

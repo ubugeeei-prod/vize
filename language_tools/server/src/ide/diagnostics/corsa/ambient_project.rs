@@ -11,7 +11,9 @@ use crate::{
 use futures::lock::Mutex;
 use std::{io, path::PathBuf, sync::Arc};
 use tower_lsp::lsp_types::Diagnostic;
-use vize_canon::{CorsaBridge, CorsaBridgeConfig, CorsaBridgeError, CorsaVueWorkspaceRequest};
+use vize_typechecker::{
+    CorsaBridge, CorsaBridgeConfig, CorsaBridgeError, CorsaVueWorkspaceRequest,
+};
 
 mod positions;
 
@@ -24,7 +26,7 @@ pub struct AmbientComponentProject {
 }
 
 struct PublishedDiagnostics {
-    read: vize_canon::corsa_bridge::AmbientVueDiagnosticRead<Vec<Diagnostic>>,
+    read: vize_typechecker::corsa_bridge::AmbientVueDiagnosticRead<Vec<Diagnostic>>,
     revision: u64,
 }
 
@@ -47,11 +49,11 @@ impl AmbientComponentProject {
         let root = state
             .get_workspace_root()
             .ok_or(AmbientProjectError::Workspace)?;
-        let root = vize_l0::path::physical_path(&root);
+        let root = vize_shared_lib::path::physical_path(&root);
         if config
             .working_dir
             .as_ref()
-            .is_some_and(|path| vize_l0::path::physical_path(path) != root)
+            .is_some_and(|path| vize_shared_lib::path::physical_path(path) != root)
         {
             return Err(AmbientProjectError::Workspace);
         }
@@ -89,7 +91,7 @@ impl AmbientComponentProject {
         current()?;
         if !state
             .get_workspace_root()
-            .is_some_and(|p| vize_l0::path::physical_path(&p) == self.root)
+            .is_some_and(|p| vize_shared_lib::path::physical_path(&p) == self.root)
         {
             return Err(AmbientProjectError::Workspace);
         }
@@ -97,7 +99,7 @@ impl AmbientComponentProject {
             .uri()
             .to_file_path()
             .map_err(|()| AmbientProjectError::UnsupportedDocument)?;
-        let path = vize_l0::path::physical_path(&path);
+        let path = vize_shared_lib::path::physical_path(&path);
         if snapshot.language_id() != "vue"
             || path.extension().is_none_or(|e| e != "vue")
             || snapshot.uri().path().ends_with(".art.vue")
@@ -151,7 +153,7 @@ impl AmbientComponentProject {
         let document = self
             .bridge
             .read_ambient_vue_diagnostic_batch(
-                vize_canon::corsa_bridge::AmbientVueDiagnosticRequest {
+                vize_typechecker::corsa_bridge::AmbientVueDiagnosticRequest {
                     source_path: &path,
                     content: snapshot.source(),
                     options: document_options,
@@ -199,14 +201,14 @@ impl AmbientComponentProject {
 // alive until the bridge has consumed all of the borrowed source texts.
 fn take_paths_with_text(
     entries: &mut [(PathBuf, Arc<String>)],
-) -> vize_l0::SmallVec<[(PathBuf, &str); 4]> {
+) -> vize_shared_lib::SmallVec<[(PathBuf, &str); 4]> {
     entries
         .iter_mut()
         .map(|(path, text)| (std::mem::take(path), text.as_str()))
         .collect()
 }
 
-fn borrowed(entries: &[(PathBuf, Arc<String>)]) -> vize_l0::SmallVec<[(PathBuf, &str); 4]> {
+fn borrowed(entries: &[(PathBuf, Arc<String>)]) -> vize_shared_lib::SmallVec<[(PathBuf, &str); 4]> {
     entries
         .iter()
         .map(|(path, text)| (path.clone(), text.as_str()))

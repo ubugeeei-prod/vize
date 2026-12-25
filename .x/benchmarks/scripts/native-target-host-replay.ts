@@ -95,7 +95,7 @@ export function verifiedReplay(root: string, original: Report) {
     assert.equal(authority.images[side], image);
     assert(fs.lstatSync(image).isFile() && !fs.lstatSync(image).isSymbolicLink());
     assert.equal(hash(fs.readFileSync(image)), expected.sha256);
-    for (const crate of ["napi", "napi-sys", "vize_vitrine"]) {
+    for (const crate of ["napi", "napi-sys", "vize_ffi"]) {
       const rows = features[side].filter((row) => row.crate === crate);
       assert(rows.length > 0);
       for (const row of rows) {

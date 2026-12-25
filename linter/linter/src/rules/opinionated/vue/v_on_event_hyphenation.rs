@@ -32,8 +32,8 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::{CompactString, is_html_tag, is_math_ml_tag, is_svg_tag};
-use vize_relief::{DirectiveNode, ElementNode, ExpressionNode, Namespace, PropNode};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, Namespace, PropNode};
+use vize_shared_lib::{CompactString, is_html_tag, is_math_ml_tag, is_svg_tag};
 
 mod autofix;
 

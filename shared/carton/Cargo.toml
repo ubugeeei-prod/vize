@@ -12,7 +12,7 @@ metadata.vize.stability = "alpha-supported"
 once_cell.workspace = true
 rustc-hash.workspace = true
 globset = { workspace = true, optional = true }
-vize_l0 = { workspace = true }
+vize_shared_lib = { workspace = true }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
@@ -28,7 +28,7 @@ which = { workspace = true }
 
 [features]
 default = []
-micro-profiling = ["vize_l0/micro-profiling"]
+micro-profiling = ["vize_shared_lib/micro-profiling"]
 lint-glob = ["dep:globset"]
 # Share matched file scopes across explicit lint and compiler policy queries.
 project-file-policy = ["lint-glob"]

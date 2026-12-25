@@ -235,7 +235,7 @@ fn stable_unique(values: Vec<String>) -> Vec<String> {
 
 fn print_help() {
     println!(
-        "Usage: rust-script tools/commands/fixtures/compiler-diff-report.rs [options]\n\
+        "Usage: rust-script .x/commands/fixtures/compiler-diff-report.rs [options]\n\
 \n\
 Compare every Vue ecosystem fixture project against the official Vue compiler.\n\
 \n\

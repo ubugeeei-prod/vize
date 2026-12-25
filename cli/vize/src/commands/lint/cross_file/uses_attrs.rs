@@ -5,7 +5,7 @@ use oxc_ast::ast::{CallExpression, Expression, Program};
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::{GetSpan, SourceType};
 
-use vize_croquis::script_parser::{
+use vize_semantic::script_parser::{
     ScriptParseResult, ScriptParserOptions, parse_program_for_analysis,
     parse_script_setup_with_generic_and_jsx, parse_script_with_options_and_jsx,
 };

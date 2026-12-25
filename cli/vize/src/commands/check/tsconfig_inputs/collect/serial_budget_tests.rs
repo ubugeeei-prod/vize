@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use super::super::spec::{FileCollectionOptions, GlobSpec, InputSelection};
 use super::collect_with_serial_budget;

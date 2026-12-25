@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/.github/scripts/workflows/pr-source-checks/verify-configured-native-runtime-toolchain.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.github/scripts/workflows/pr-source-checks/verify-configured-native-runtime-toolchain.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set -euo pipefail
 # Verify the repository toolchain setup here, before a Cargo proxy can
 # implicitly download missing components inside a runtime test step.
-host=$(rustup run "$VIZE_NATIVE_RUST_TOOLCHAIN" rustc --version --verbose | sed -n -f "$VIZE_CI_FILES/../../../../tools/ci/lib/scripts/rust-host-triple.sed")
+host=$(rustup run "$VIZE_NATIVE_RUST_TOOLCHAIN" rustc --version --verbose | sed -n -f "$VIZE_CI_FILES/../../../../.x/ci/lib/scripts/rust-host-triple.sed")
 test -n "$host"
 components=$(rustup component list --toolchain "$VIZE_NATIVE_RUST_TOOLCHAIN" --installed)
 targets=$(rustup target list --toolchain "$VIZE_NATIVE_RUST_TOOLCHAIN" --installed)

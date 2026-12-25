@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/08-nuxt-vite-products/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/08-nuxt-vite-products/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Nuxt and Vite release products
 
 # One required merge-queue edge owns the complete supported integration set.

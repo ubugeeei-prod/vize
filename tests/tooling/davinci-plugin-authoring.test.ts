@@ -6,7 +6,7 @@ import {
   defineOutputPlugin,
   definePlugin,
   defineTransformPlugin,
-} from "../../npm/plugin-sdk/index.js";
+} from "../../linter/plugin-sdk/index.js";
 
 const batch = {
   schema: 1,

@@ -1,6 +1,7 @@
 /** Where a custody record reads the bytes of a source it reviewed. */
 import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { recordedOriginal, roleFolderPath } from "../../role-move-source.ts";
 
 const repository = new URL("../../../../", import.meta.url);
 
@@ -19,12 +20,18 @@ export function reviewedSource(path: string, root: URL = repository): URL {
 }
 
 /**
- * The source a record names, under `root`: the live file while it is there, or
- * its frozen copy under `tests/_fixtures/byte-custody-history` once it has left.
+ * The source a record names, under `root`: its original while the live file is
+ * the one the move into the role folders left, or else the live file, at its own
+ * place or the one that move gave it. A source that has left is read from its
+ * frozen copy under `tests/_fixtures/byte-custody-history`.
  */
 export function recordedSource(path: string, root: URL = repository): URL {
+  const moved = new URL(roleFolderPath(path), root);
+  const original = existsSync(moved) ? recordedOriginal(path, () => readFileSync(moved)) : null;
+  if (original !== null) return new URL(original, repository);
   const live = new URL(path, root);
   if (existsSync(live)) return live;
+  if (existsSync(moved)) return moved;
   const frozen = new URL(`tests/_fixtures/byte-custody-history/${path}.txt`, root);
   return existsSync(frozen) ? frozen : live;
 }

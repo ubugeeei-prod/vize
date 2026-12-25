@@ -6,7 +6,7 @@ import {
   type PublisherJob,
   type Receipt,
   type WorkflowRun,
-} from "../../../tools/support/compat/github/docs-deployment-policy.ts";
+} from "../../../.x/support/compat/github/docs-deployment-policy.ts";
 
 export const repositoryId = 1123610216;
 export const sourceSha = "26031a4fbb30a1e86511919bafc7035b08440ef3";

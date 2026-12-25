@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/.github/actions/test-native-selected-sfc-dom/scripts/capture-genuine-original-root-if-components-in-both-explicit-modes.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.github/actions/test-native-selected-sfc-dom/scripts/capture-genuine-original-root-if-components-in-both-explicit-modes.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 root_if_rust_status=0
-cargo test --locked --profile ci -p vize_atelier_sfc native_selected_setup::tests::original_root_if::eighteen_whole_original_root_if_components_and_maps_are_captured -- --exact --nocapture || root_if_rust_status=$?
+cargo test --locked --profile ci -p vize_compiler_sfc native_selected_setup::tests::original_root_if::eighteen_whole_original_root_if_components_and_maps_are_captured -- --exact --nocapture || root_if_rust_status=$?
 root_if_development_status=0
 NODE_ENV=development vp node --test tests/tooling/native-original-root-if-sfc-dom-reference.test.ts || root_if_development_status=$?
 root_if_production_status=0

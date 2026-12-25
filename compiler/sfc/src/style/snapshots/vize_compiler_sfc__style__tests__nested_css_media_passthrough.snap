@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/src/style/tests.rs
+source: compiler/sfc/src/style/tests.rs
 expression: result.as_str()
 ---
 #pages-store{

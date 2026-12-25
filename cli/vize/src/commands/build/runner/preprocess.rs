@@ -13,10 +13,10 @@ use std::{
 use crate::commands::node_module::{self, NodeModuleError};
 use rayon::iter::{IntoParallelRefIterator, ParallelIterator};
 use serde::{Deserialize, Serialize};
-use vize_atelier_sfc::SfcDescriptor;
 use vize_carton::js_runtime::JsRuntime;
-use vize_l0::{FxHashMap, String, cstr};
-use vize_l1::container::vue::boundary::{CompatBlock, split_blocks, tag_name_eq};
+use vize_ir_l1::container::vue::boundary::{CompatBlock, split_blocks, tag_name_eq};
+use vize_compiler_sfc::SfcDescriptor;
+use vize_shared_lib::{FxHashMap, String, cstr};
 
 /// One block's preprocessing result.
 pub(super) enum StyleOutcome {
@@ -138,13 +138,14 @@ fn pending_blocks(path: &PathBuf) -> Vec<Pending> {
         }
         // The registry resolves the lang (any case, any alias); the job
         // carries its canonical name, which `preprocess.mjs` keys on.
-        let lang =
-            vize_l1::container::lang::style_lang(block.attrs.get("lang").map(|lang| lang.as_ref()));
+        let lang = vize_ir_l1::container::lang::style_lang(
+            block.attrs.get("lang").map(|lang| lang.as_ref()),
+        );
         if let Ok(lang) = lang
-            && lang != vize_l1::container::lang::StyleLanguage::Css
+            && lang != vize_ir_l1::container::lang::StyleLanguage::Css
             && !block.attrs.contains_key("src")
         {
-            let lang = vize_l1::container::lang::style_name(lang);
+            let lang = vize_ir_l1::container::lang::style_name(lang);
             pending.push(Pending {
                 file: path.clone(),
                 absolute: std::path::absolute(path).unwrap_or_else(|_| path.clone()),

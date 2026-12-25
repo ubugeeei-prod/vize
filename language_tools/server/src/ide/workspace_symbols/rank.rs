@@ -278,7 +278,7 @@ mod tests {
     #[test]
     fn bounded_heap_preserves_stable_ties_past_the_wire_limit() {
         let symbols = (0..240)
-            .map(|index| symbol(&vize_l0::cstr!("target_{:03}", index % 120)))
+            .map(|index| symbol(&vize_shared_lib::cstr!("target_{:03}", index % 120)))
             .collect::<Vec<_>>();
         let expected = full_sort_reference(symbols.clone(), "target");
         assert_eq!(sort(symbols, "target"), expected);

@@ -22,7 +22,7 @@ fn sfc_facade_matches_relief_on_the_committed_template_battery() {
     assert_eq!(paths.len(), 90);
     for path in paths {
         let source = std::fs::read_to_string(path).unwrap();
-        let descriptor = vize_atelier_sfc::parse_sfc(&source, Default::default()).unwrap();
+        let descriptor = vize_compiler_sfc::parse_sfc(&source, Default::default()).unwrap();
         compare_template(&descriptor.template.unwrap().content);
     }
 }

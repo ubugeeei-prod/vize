@@ -2,8 +2,8 @@
 
 use super::{NativeTemplateAttribute, NativeTemplateOwnerProfile, Refusal};
 use crate::native::template::NativeTemplateAttributeKind;
-use vize_l0::Span;
-use vize_l1::markup::{ElementClose, ElementView};
+use vize_ir_l1::markup::{ElementClose, ElementView};
+use vize_shared_lib::Span;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Parent {

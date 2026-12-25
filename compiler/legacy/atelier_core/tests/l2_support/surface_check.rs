@@ -3,7 +3,7 @@
 //! divergence rule is TS-25: investigate, never average; every skip is
 //! a counted class on [`SurfaceCounters`].
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::surface::{PBind, PName, PSurface, SurfaceCounters};
 

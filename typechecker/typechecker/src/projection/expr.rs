@@ -12,9 +12,9 @@ use oxc_ast_visit::walk::{walk_arrow_function_expression, walk_class, walk_funct
 use oxc_syntax::scope::ScopeFlags;
 use vize_atelier_core::codegen::document::EmitDocument;
 use vize_carton::{Allocator, Span, String};
-use vize_l1_to_l2::lower;
-use vize_l2::expr::{ExprDialect, ExprRef};
-use vize_l2::op::{DynamicName, Op, Region};
+use vize_ir_l1_to_l2::lower;
+use vize_ir_l2::expr::{ExprDialect, ExprRef};
+use vize_ir_l2::op::{DynamicName, Op, Region};
 
 mod bindings;
 use bindings::project_bindings;
@@ -24,7 +24,7 @@ use crate::virtual_ts::ProjectionMapping;
 /// Project `source`'s template expressions into mapping rows.
 pub fn project_template_expressions(source: &str) -> ProjectionMapping {
     let allocator = Allocator::new();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, source);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, source);
     let lowered = lower(&allocator, &tree, &errors);
     let document = project_template_expression_document(&lowered.artifact.root);
     ProjectionMapping::from_emit_document(&document)

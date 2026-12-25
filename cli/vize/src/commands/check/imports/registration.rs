@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use vize_l0::{FxHashMap, FxHashSet};
+use vize_shared_lib::{FxHashMap, FxHashSet};
 
 use super::super::imports_aliases::PathAliasResolver;
 use super::super::path_cache::CanonicalPathCache;
@@ -17,7 +17,7 @@ use scan::source_needs_virtual_registration;
 
 #[derive(Clone, Default)]
 pub(super) struct VirtualRegistrationDiscovery {
-    pub(super) package_routes: Vec<vize_canon::PackageRouteBinding>,
+    pub(super) package_routes: Vec<vize_typechecker::PackageRouteBinding>,
     pub(super) package_sources: Vec<PathBuf>,
 }
 
@@ -34,8 +34,8 @@ pub(super) struct CachedVirtualRegistration {
 /// the scan to once per distinct route instead of once per occurrence.
 type PackageReachabilityKey = (
     PathBuf,
-    vize_l0::String,
-    vize_canon::PackageResolutionContext,
+    vize_shared_lib::String,
+    vize_typechecker::PackageResolutionContext,
     u8,
 );
 
@@ -44,11 +44,12 @@ type ParsedSpecifiers = Option<Box<[super::specifiers::ModuleSpecifierOccurrence
 #[derive(Default)]
 pub(super) struct VirtualRegistrationCache {
     registrations: FxHashMap<(PathBuf, bool), CachedVirtualRegistration>,
-    reachability: FxHashMap<PackageReachabilityKey, vize_canon::batch::PackageRouteReachability>,
+    reachability:
+        FxHashMap<PackageReachabilityKey, vize_typechecker::batch::PackageRouteReachability>,
     /// Package files every reachability scan of this check reads and parses.
     /// Their edges depend on the [`EdgeScope`]; finished scans are reused
     /// across alias configurations whose answers agree.
-    reachability_sources: FxHashMap<EdgeScope, vize_canon::batch::ReachabilitySources>,
+    reachability_sources: FxHashMap<EdgeScope, vize_typechecker::batch::ReachabilitySources>,
     negative_alias_sources: FxHashSet<PathBuf>,
     /// Specifiers read by registration frontiers in this program. Overlapping
     /// candidates share the immutable parse result.
@@ -90,18 +91,18 @@ impl VirtualRegistrationCache {
     pub(super) fn reachability_sources(
         &mut self,
         scope: EdgeScope,
-    ) -> &mut vize_canon::batch::ReachabilitySources {
+    ) -> &mut vize_typechecker::batch::ReachabilitySources {
         // `vize check` runs once: nothing refreshes from these inputs.
         self.reachability_sources
             .entry(scope)
-            .or_insert_with(vize_canon::batch::ReachabilitySources::untracked)
+            .or_insert_with(vize_typechecker::batch::ReachabilitySources::untracked)
     }
 
     #[cfg(test)]
     pub(super) fn finished_scans(&self) -> usize {
         self.reachability_sources
             .values()
-            .map(vize_canon::batch::ReachabilitySources::finished_scans)
+            .map(vize_typechecker::batch::ReachabilitySources::finished_scans)
             .sum()
     }
 
@@ -131,7 +132,7 @@ struct RegistrationFrontier {
 /// with its own `package.json`) reaches the library through `node_modules`.
 pub(super) fn importer_is_inside_own_package_entry(
     importer: &Path,
-    route: &vize_canon::PackageRoute,
+    route: &vize_typechecker::PackageRoute,
     specifier: &str,
 ) -> bool {
     let Some(name) = route.package_name.as_deref() else {
@@ -141,7 +142,7 @@ pub(super) fn importer_is_inside_own_package_entry(
         || specifier
             .strip_prefix(name)
             .is_some_and(|rest| rest.starts_with('/'));
-    own_entry && vize_canon::is_package_self_reference_scope(importer, &route.package_root)
+    own_entry && vize_typechecker::is_package_self_reference_scope(importer, &route.package_root)
 }
 
 pub(super) fn non_relative_import_needs_virtual_registration(
@@ -149,7 +150,7 @@ pub(super) fn non_relative_import_needs_virtual_registration(
     canonical_paths: &mut CanonicalPathCache,
     options: ImportFileOptions,
     aliases: Option<&PathAliasResolver>,
-    packages: Option<&mut vize_canon::PackageRouteResolver>,
+    packages: Option<&mut vize_typechecker::PackageRouteResolver>,
     session: &mut LocalImportSession,
     discovery: &mut VirtualRegistrationDiscovery,
 ) -> bool {

@@ -1,7 +1,7 @@
 use crate::virtual_ts::{
     VirtualTsGenerationOptions, VirtualTsOptions, generate_virtual_ts_with_offsets_and_checks,
 };
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 mod mixed_scripts;
 
@@ -14,7 +14,7 @@ const decoy = null
     let template = r#"<div ref="activatorRef"><div ref="menuRef" /></div>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -48,7 +48,7 @@ const decoy = null
     let template = r#"<div ref="root" />"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -84,7 +84,7 @@ const decoy = null
     let template = r#"<div ref="activatorRef">{{ activatorRef }}</div>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -122,7 +122,7 @@ const other = 1
 
     let generate = |template: &str| {
         let allocator = vize_carton::Allocator::new();
-        let (root, _) = vize_armature::parse(&allocator, template);
+        let (root, _) = vize_parser::parse(&allocator, template);
 
         let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
         analyzer.analyze_script_setup(script);
@@ -157,10 +157,10 @@ const other = 1
 fn static_ref_read_block(
     script: &str,
     template: &str,
-    dialect: vize_l0::config::VueVersion,
+    dialect: vize_shared_lib::config::VueVersion,
 ) -> std::string::String {
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, template);
+    let (root, errors) = vize_parser::parse(&allocator, template);
     assert_eq!(errors.len(), 0);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -220,7 +220,7 @@ fn static_ref_read_block(
 
 #[test]
 fn static_ref_runtime_reads_keep_original_setup_bindings_and_deduplicate() {
-    use vize_l0::config::VueVersion;
+    use vize_shared_lib::config::VueVersion;
     let script = "import { ref as vueRef } from 'vue'\nconst plain = vueRef(null)\nconst [fromComposable] = useBox()\nlet props = null\nconst decoy = null\nconst unused = vueRef(null)\n";
     assert_eq!(
         static_ref_read_block(
@@ -246,7 +246,7 @@ fn static_ref_runtime_reads_keep_original_setup_bindings_and_deduplicate() {
 
 #[test]
 fn static_ref_reads_respect_template_shadow_and_do_not_parse_ref_strings() {
-    use vize_l0::config::VueVersion;
+    use vize_shared_lib::config::VueVersion;
     let script = "import { ref } from 'vue'\nconst root = ref(null)\nconst other = ref(null)\n";
     for template in [
         r#"<div v-for="root in []" ref="root">{{ root }}</div>"#,
@@ -274,7 +274,7 @@ fn static_ref_reads_respect_template_shadow_and_do_not_parse_ref_strings() {
 
 #[test]
 fn static_ref_reads_use_import_provenance_and_allow_real_non_vue_factory_results() {
-    use vize_l0::config::VueVersion;
+    use vize_shared_lib::config::VueVersion;
     let script = "import { ref as factory, useTemplateRef } from 'vue'\nimport { candidate as external } from './other'\nimport Component from './Comp.vue'\nimport externalDefault from './other'\nimport * as namespace from './other'\nimport type { Shape } from './other'\nconst local = factory(null)\nconst opaque = fakeUseTemplateRef()\nfunction fakeUseTemplateRef() { return null }\nconst plain = null\n";
     assert_eq!(
         static_ref_read_block(
@@ -301,7 +301,7 @@ fn uninitialized_static_ref_usage_witness_does_not_require_assignment() {
         static_ref_read_block(
             "let el: HTMLElement;",
             "<div ref=\"el\"></div>",
-            vize_l0::config::VueVersion::V3
+            vize_shared_lib::config::VueVersion::V3
         ),
         "  void (() => el!);",
     );
@@ -315,7 +315,7 @@ fn memo_dependencies_preserve_loop_scope_and_authored_projection() {
         r#"<div v-for="row in rows" :key="row.id" v-memo="{expression}">{{{{ row.id }}}}</div>"#
     );
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, &template);
+    let (root, _) = vize_parser::parse(&allocator, &template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);

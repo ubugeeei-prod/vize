@@ -28,7 +28,7 @@ fn expected(uri: &Url, diagnostic: &Diagnostic, attach: bool) -> CodeActionOrCom
         panic!("the authored fixture requires a rule code");
     };
     CodeActionOrCommand::CodeAction(CodeAction {
-        title: vize_l0::cstr!("Suppress with @vize:forget ({rule})").into(),
+        title: vize_shared_lib::cstr!("Suppress with @vize:forget ({rule})").into(),
         kind: Some(CodeActionKind::QUICKFIX),
         diagnostics: attach.then(|| vec![diagnostic.clone()]),
         edit: Some(WorkspaceEdit {
@@ -36,7 +36,7 @@ fn expected(uri: &Url, diagnostic: &Diagnostic, attach: bool) -> CodeActionOrCom
                 uri.clone(),
                 vec![TextEdit {
                     range: Range::new(Position::new(1, 0), Position::new(1, 0)),
-                    new_text: vize_l0::cstr!("  <!-- @vize:forget {rule} -->\n").into(),
+                    new_text: vize_shared_lib::cstr!("  <!-- @vize:forget {rule} -->\n").into(),
                 }],
             )])),
             ..Default::default()
@@ -83,7 +83,7 @@ fn project() -> (tempfile::TempDir, ServerState, Url) {
     let directory = tempfile::tempdir().unwrap();
     std::fs::write(
         directory.path().join("vite.config.mjs"),
-        vize_l0::cstr!("export default {{ vue: {} }};", CONFIG).as_bytes(),
+        vize_shared_lib::cstr!("export default {{ vue: {} }};", CONFIG).as_bytes(),
     )
     .unwrap();
     let state = ServerState::new();
@@ -166,7 +166,7 @@ fn current_buffer_and_config_refuse_obsolete_diagnostics_without_losing_repaired
     assert_eq!(actions(&state, &uri, &old), expected_all(&uri, &old, true));
     std::fs::write(
         directory.path().join("vite.config.mjs"),
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "export default {{ vue: {} }};",
             "{\"linter\":{\"enabled\":false}}"
         )

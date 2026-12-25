@@ -26,7 +26,7 @@ await test("source CLI preserves whole compound global ownership and refusal rep
   fs.mkdirSync(path.dirname(artifact), { recursive: true });
   const persist = () => fs.writeFileSync(artifact, JSON.stringify(evidence, null, 2) + "\n");
   const baseConfig = fs.readFileSync(
-    path.join(root, "crates/vize_patina/tests/fixtures/issue-7976/7976/vize.config.json.fixture"),
+    path.join(root, "linter/linter/tests/fixtures/issue-7976/7976/vize.config.json.fixture"),
     "utf8",
   );
   const nativeConfig = fs.readFileSync(path.join(universalFixture, "native.config.json"), "utf8");

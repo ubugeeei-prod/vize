@@ -136,7 +136,8 @@ fn reported_components_and_typed_controls_keep_real_diagnostics() {
             sources.push((input.file.clone(), bytes.clone()));
             if input.file.ends_with(".vue") {
                 let text = std::str::from_utf8(&bytes).unwrap();
-                let transform = vize_canon::generate_vue_content_mapper_transform(&target, text);
+                let transform =
+                    vize_typechecker::generate_vue_content_mapper_transform(&target, text);
                 projections.push(json!({"file":input.file,"defaultApiProjectionSeparateFromHost":match transform {
                     Ok(value) => serde_json::to_value(value).unwrap(),
                     Err(error) => json!({"error":format!("{error:#?}")}),

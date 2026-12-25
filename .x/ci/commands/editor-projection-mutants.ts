@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const packageName = "vize_incremental_editor_projection_proofs";
-const kernelPath = "crates/vize_incremental/src/template/projection.rs";
+const kernelPath = "shared/incremental/src/template/projection.rs";
 const kernelJournal = "projection/authored/proof.json";
 const helperJournal = "projection/at_boundary/proof.json";
 const wrapperJournal = "all_utf8_ranges_match_the_reference_and_fit_the_source_file/proof.json";
@@ -165,7 +165,7 @@ function main(): void {
   const toolchain = Object.fromEntries(
     ["flake.nix", "flake.lock"].map((name) => [
       name,
-      digest(fs.readFileSync(path.join(root, "tools/nix/creusot", name))),
+      digest(fs.readFileSync(path.join(root, ".x/nix/creusot", name))),
     ]),
   );
   fs.writeFileSync(

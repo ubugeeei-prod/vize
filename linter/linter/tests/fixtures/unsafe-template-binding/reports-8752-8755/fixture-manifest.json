@@ -5,12 +5,12 @@
   "oracles": [
     {
       "path": "scoped-semantic-oracles.json",
-      "sha256": "35c59a4c8fec4eeb71ebeef352d407c5779e761729c40f3b3318b4ebfd50a0b8",
+      "sha256": "db779ac67d251237ffd888086d2a7dfe8e4f7b7b7acf9ff8b4004f160ce34f40",
       "cases": 22
     },
     {
       "path": "owner-type-supplement.json",
-      "sha256": "0c4b749afb5f2c7b99375afb9dca56aa6af6fcafbbcb09763ab636d9ab0a6efd",
+      "sha256": "0d7093cdc2e388e376112b84259cf47cdc920b20d66e569f460edaaa10d0eb4e",
       "cases": 3
     }
   ],
@@ -154,13 +154,13 @@
     },
     {
       "path": "initial-original-config-oracles.json",
-      "bytes": 88967,
-      "sha256": "7731725c7283547557e100a2c35fce16463b746ce9ec1db93c369693d7159d29"
+      "bytes": 86767,
+      "sha256": "912782eccf2558ea44896c4f90397b35c5d2cade1d6825f023fae17dd4a70bed"
     },
     {
       "path": "original-config-oracles.json",
-      "bytes": 100392,
-      "sha256": "4b1ec5671c22bb1a99c52a2517871834b226076214fdeacd3a94ccbf80285456"
+      "bytes": 97852,
+      "sha256": "ca2ae1b21f63adcc8310e51b4f504ba58dabfc683907ad157b7a6bedfef1efe5"
     },
     {
       "path": "original-reports/8752.json",
@@ -249,8 +249,8 @@
     },
     {
       "path": "owner-type-supplement.json",
-      "bytes": 10004,
-      "sha256": "0c4b749afb5f2c7b99375afb9dca56aa6af6fcafbbcb09763ab636d9ab0a6efd"
+      "bytes": 9959,
+      "sha256": "0d7093cdc2e388e376112b84259cf47cdc920b20d66e569f460edaaa10d0eb4e"
     },
     {
       "path": "package.json",
@@ -259,43 +259,43 @@
     },
     {
       "path": "preparation/before-original-config-public-expression-tests.rs.fixture",
-      "bytes": 8854,
-      "sha256": "74f9548298f317da8c0878baa1bc3761db6a4f1a9f992ba89b726c4e07418bf3"
+      "bytes": 8870,
+      "sha256": "11687f413ed43bcabfe2540ab01eb45e3c7cfe28ca000958c6f922a645a5979d"
     },
     {
       "path": "preparation/before-output-collection-public-expression-tests.rs.fixture",
-      "bytes": 8029,
-      "sha256": "3bbcf32dcfd64e6b346272dc38751f9452e0d236baddc6ba8ac5240591ee1e1a"
+      "bytes": 8045,
+      "sha256": "091168f4183e47084aeb99df37f1f21baefc087d8e8a20269ecfbbf2f34ecdbb"
     },
     {
       "path": "preparation/before-router-custody-public-expression-tests.rs.fixture",
-      "bytes": 11160,
-      "sha256": "57949e247c3a0dc3c7372adf020448204e60d13194ba0b0928d67dd79b7ac53e"
+      "bytes": 11176,
+      "sha256": "61a5f0d85cae1ab2f0111d74793e6ff21d6f61738dcf67d0c82c1e9d400e0463"
     },
     {
       "path": "preparation/initial-public-expression-tests.rs.fixture",
-      "bytes": 8203,
-      "sha256": "3f57add279c6d0bb746d2836ce6fefccba756e2066513ba95b492bd7b7010d22"
+      "bytes": 8219,
+      "sha256": "c8f0dacd7c823de609855e52f1642ef36a6d17d50ff76b7d75856d4aa6fc85e1"
     },
     {
       "path": "scoped-semantic-oracles.json",
-      "bytes": 37773,
-      "sha256": "35c59a4c8fec4eeb71ebeef352d407c5779e761729c40f3b3318b4ebfd50a0b8"
+      "bytes": 37728,
+      "sha256": "db779ac67d251237ffd888086d2a7dfe8e4f7b7b7acf9ff8b4004f160ce34f40"
     }
   ],
   "initialPreparation": {
     "path": "preparation/initial-public-expression-tests.rs.fixture",
-    "sha256": "3f57add279c6d0bb746d2836ce6fefccba756e2066513ba95b492bd7b7010d22",
+    "sha256": "c8f0dacd7c823de609855e52f1642ef36a6d17d50ff76b7d75856d4aa6fc85e1",
     "status": "Original ignored real-project lane preparation, never executed. Preserved before changing the lane to ordinary required execution."
   },
   "outputCollectionPreparation": {
     "path": "preparation/before-output-collection-public-expression-tests.rs.fixture",
-    "sha256": "3bbcf32dcfd64e6b346272dc38751f9452e0d236baddc6ba8ac5240591ee1e1a",
+    "sha256": "091168f4183e47084aeb99df37f1f21baefc087d8e8a20269ecfbbf2f34ecdbb",
     "status": "Complete unexecuted prior test source retained before collecting every whole observed packet ahead of one final expected-vector assertion. No oracle or source SFC field changed."
   },
   "originalConfigPreparation": {
     "path": "original-config-oracles.json",
-    "sha256": "4b1ec5671c22bb1a99c52a2517871834b226076214fdeacd3a94ccbf80285456",
+    "sha256": "ca2ae1b21f63adcc8310e51b4f504ba58dabfc683907ad157b7a6bedfef1efe5",
     "cases": 4,
     "status": "Normal required-Corsa full Opinionated test before any candidate execution; all actual packets printed before final full equality. Scoped 25 oracle bodies remain unchanged."
   }

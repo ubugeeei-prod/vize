@@ -1,7 +1,7 @@
 //! Original static event names, handler text and modifiers on one resolved component.
 use super::ImportedComponentSite;
 use crate::op::{BindingOp, DynamicName, OnHandlerRef};
-use vize_l0::{SourceRoot, Span};
+use vize_shared_lib::{SourceRoot, Span};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ComponentListenerIssue {

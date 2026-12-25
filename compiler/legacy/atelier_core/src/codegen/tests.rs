@@ -5,8 +5,8 @@ mod source_map_identity;
 
 use crate::compile;
 
-fn result_output(result: &super::CodegenResult) -> vize_l0::String {
-    let mut output = vize_l0::String::with_capacity(result.preamble.len() + result.code.len() + 1);
+fn result_output(result: &super::CodegenResult) -> vize_shared_lib::String {
+    let mut output = vize_shared_lib::String::default();
     output.push_str(&result.preamble);
     output.push('\n');
     output.push_str(&result.code);
@@ -46,9 +46,9 @@ fn test_codegen_component() {
 
 #[test]
 fn test_codegen_component_name_with_colon_uses_valid_identifier() {
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let parser_opts = crate::ParserOptions {
-        is_native_tag: Some(vize_l0::is_platform_tag),
+        is_native_tag: Some(vize_shared_lib::is_platform_tag),
         ..Default::default()
     };
     let (mut root, errors) = crate::parse_with_options(
@@ -122,16 +122,16 @@ fn test_codegen_self_component_normalizes_file_name_spelling() {
 
 #[test]
 fn test_codegen_inline_setup_ref_component_prop_uses_value() {
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let (mut root, errors) = crate::parse(&allocator, r#"<Child :initialText="initialText" />"#);
     assert!(errors.is_empty(), "Parse errors: {:?}", errors);
 
-    let mut bindings = vize_l0::FxHashMap::default();
+    let mut bindings = vize_shared_lib::FxHashMap::default();
     bindings.insert("Child".into(), crate::BindingType::SetupConst);
     bindings.insert("initialText".into(), crate::BindingType::SetupRef);
     let binding_metadata = crate::BindingMetadata {
         bindings,
-        props_aliases: vize_l0::FxHashMap::default(),
+        props_aliases: vize_shared_lib::FxHashMap::default(),
         is_script_setup: true,
     };
 
@@ -234,12 +234,12 @@ fn test_codegen_duplicate_attribute_keeps_first_occurrence() {
     // diagnostic is classified as recoverable so downstream
     // continues. The compile macro bails on parse errors, so this
     // test drives the lane by hand.
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let (mut root, errors) = crate::parser::parse(&allocator, r#"<div id="a" id="b">x</div>"#);
     assert!(
         errors
             .iter()
-            .any(|e| e.code == vize_relief::errors::ErrorCode::DuplicateAttribute),
+            .any(|e| e.code == vize_ast::errors::ErrorCode::DuplicateAttribute),
         "expected a DuplicateAttribute diagnostic, got {errors:?}"
     );
     assert!(errors.iter().all(|e| e.is_recoverable()));
@@ -523,7 +523,7 @@ fn test_codegen_looped_slot_key_and_index_aliases_stay_local_in_dynamic_args() {
     use crate::lane::transform;
     use crate::options::{CodegenOptions, TransformOptions};
     use crate::parser::parse;
-    use vize_l0::Allocator;
+    use vize_shared_lib::Allocator;
 
     let allocator = Allocator::new();
     let (mut root, _) = parse(
@@ -682,7 +682,7 @@ fn test_codegen_v_for_aliases_without_parentheses_stay_local() {
     use crate::lane::transform;
     use crate::options::{CodegenOptions, TransformOptions};
     use crate::parser::parse;
-    use vize_l0::Allocator;
+    use vize_shared_lib::Allocator;
 
     let allocator = Allocator::new();
     let (mut root, _) = parse(
@@ -730,7 +730,7 @@ fn test_codegen_v_for_scope_handlers_are_not_cached() {
     use crate::lane::transform;
     use crate::options::{CodegenOptions, TransformOptions};
     use crate::parser::parse;
-    use vize_l0::Allocator;
+    use vize_shared_lib::Allocator;
 
     let allocator = Allocator::new();
     let (mut root, _) = parse(
@@ -765,7 +765,7 @@ fn test_codegen_merged_v_on_handlers_are_cached() {
     use crate::lane::transform;
     use crate::options::{CodegenOptions, TransformOptions};
     use crate::parser::parse;
-    use vize_l0::Allocator;
+    use vize_shared_lib::Allocator;
 
     let allocator = Allocator::new();
     let (mut root, _) = parse(
@@ -902,7 +902,7 @@ fn test_codegen_scoped_slot_params_stay_local_in_handlers() {
     use crate::lane::transform;
     use crate::options::{CodegenOptions, TransformOptions};
     use crate::parser::parse;
-    use vize_l0::Allocator;
+    use vize_shared_lib::Allocator;
 
     let allocator = Allocator::new();
     let (mut root, _) = parse(
@@ -968,8 +968,8 @@ fn test_codegen_escape_multiline_style_attribute() {
     assert_codegen_snapshot!(result);
 }
 
-fn compile_prefixed(source: &str) -> vize_l0::String {
-    let allocator = vize_l0::Allocator::new();
+fn compile_prefixed(source: &str) -> vize_shared_lib::String {
+    let allocator = vize_shared_lib::Allocator::new();
     let (mut root, errors) = crate::parse(&allocator, source);
     assert!(errors.is_empty(), "Parse errors: {:?}", errors);
     crate::lane::transform(
@@ -1071,8 +1071,8 @@ fn test_codegen_v1_triple_mustache_is_raw_unescaped() {
     use crate::lane::transform;
     use crate::options::{CodegenOptions, ParserOptions, TransformOptions};
     use crate::parser::parse_with_options;
-    use vize_l0::Allocator;
-    use vize_l0::config::VueVersion;
+    use vize_shared_lib::Allocator;
+    use vize_shared_lib::config::VueVersion;
 
     let allocator = Allocator::new();
     let options = ParserOptions {
@@ -1205,7 +1205,7 @@ pub(super) fn decode_mappings(mappings: &str) -> Vec<DecodedSegment> {
 /// Compile a template with `prefix_identifiers` so dynamic expressions surface
 /// as `_ctx.<name>` in the output (the interesting mapping case).
 pub(super) fn compile_with_map(src: &str, filename: &str) -> super::CodegenResult {
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let (mut root, errors) = crate::parser::parse(&allocator, src);
     assert!(errors.is_empty(), "Parse errors: {:?}", errors);
     crate::lane::transform(
@@ -1309,7 +1309,7 @@ fn source_map_does_not_alter_generated_code() {
 
     let with_map = compile_with_map(src, "Foo.vue");
 
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let (mut root, errors) = crate::parser::parse(&allocator, src);
     assert!(errors.is_empty(), "Parse errors: {:?}", errors);
     crate::lane::transform(

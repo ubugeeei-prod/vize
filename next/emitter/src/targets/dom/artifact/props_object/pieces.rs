@@ -1,7 +1,9 @@
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::Span;
-use vize_l2::op::{Attribute, BindOp, BindingOp, DynamicName, ModelOp, OnOp, VueHtmlOp, VueTextOp};
+use vize_ir_l2::op::{
+    Attribute, BindOp, BindingOp, DynamicName, ModelOp, OnOp, VueHtmlOp, VueTextOp,
+};
+use vize_shared_lib::Span;
 
 use super::super::error::UnsupportedReason as Reason;
 use super::super::model_key::{ModelModifiersKey, ModelName, ModelUpdateKey};

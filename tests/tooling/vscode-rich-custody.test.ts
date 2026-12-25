@@ -11,7 +11,10 @@ test("rich host custody preserves the whole completion API result before Markdow
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-rich-custody-"));
   try {
     const source = fs.readFileSync(
-      new URL("../../editors/vscode/test/suite/real-rich-hover-custody.cjs", import.meta.url),
+      new URL(
+        "../../language_tools/editors/vscode/test/suite/real-rich-hover-custody.cjs",
+        import.meta.url,
+      ),
       "utf8",
     );
     const module = { exports: {} as Record<string, (...args: unknown[]) => unknown> };

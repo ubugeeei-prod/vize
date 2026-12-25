@@ -7,16 +7,16 @@
 mod for_aliases;
 mod static_tree;
 
-use vize_l0::Span;
-use vize_l2::op::Op;
-use vize_l2::op::Region;
+use vize_ir_l2::op::Op;
+use vize_ir_l2::op::Region;
+use vize_shared_lib::Span;
 
 use super::EmitCx;
 use super::buf::DomLinks;
 pub(super) use for_aliases::{
     ForSource, collect as collect_loops, compose as compose_loop_aliases,
 };
-use vize_l0::general::quoted_name::{KeySpelling, key_spelling};
+use vize_shared_lib::general::quoted_name::{KeySpelling, key_spelling};
 
 /// The range of text the template does not author: it links nothing.
 pub(super) const UNAUTHORED: Span = Span::new(0, 0);
@@ -114,7 +114,7 @@ pub(super) fn attribute_value_span(source: &str, span: Span) -> Span {
 /// map. The compatibility parser decodes a `v-for` value that holds a
 /// character reference into a copy, whose aliases map to nothing.
 #[inline]
-pub(super) fn alias_spans(source: &str, binding: &vize_l2::op::ForBinding<'_>) -> [Span; 3] {
+pub(super) fn alias_spans(source: &str, binding: &vize_ir_l2::op::ForBinding<'_>) -> [Span; 3] {
     let value = binding.value.span();
     let end = binding.source.span().end.max(value.end);
     if source
@@ -135,7 +135,7 @@ pub(super) fn alias_spans(source: &str, binding: &vize_l2::op::ForBinding<'_>) -
 /// one resolution.
 #[inline]
 pub(super) fn first_tag_span(region: &Region<'_>, tag: &str) -> Option<Span> {
-    vize_l0::ensure_sufficient_stack(|| first_tag_span_in(region, tag))
+    vize_shared_lib::ensure_sufficient_stack(|| first_tag_span_in(region, tag))
 }
 
 #[inline]
@@ -207,7 +207,7 @@ impl<L: DomLinks> EmitCx<'_, L> {
     #[inline(never)]
     fn record_padded_expr(&mut self, leading: &str, text: &str, trailing: &str, span: Span) {
         let mut padded =
-            vize_l0::String::with_capacity(leading.len() + text.len() + trailing.len());
+            vize_shared_lib::String::with_capacity(leading.len() + text.len() + trailing.len());
         padded.push_str(leading);
         padded.push_str(text);
         padded.push_str(trailing);

@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const helper = "npm/native/scripts/test-preparation.mjs";
+const helper = "ffi/node/scripts/test-preparation.mjs";
 const observation = pathToFileURL(join(root, "tests/differential/formatter-vite-observation.mjs"));
 
 function inspectPreparedFixture(
@@ -16,17 +16,17 @@ function inspectPreparedFixture(
 ) {
   const fixture = mkdtempSync(join(tmpdir(), "vize-preparation-identity-"));
   try {
-    const native = join(fixture, "npm/native");
+    const native = join(fixture, "ffi/node");
     mkdirSync(join(native, "scripts"), { recursive: true });
     mkdirSync(join(fixture, "node_modules/@vizejs"), { recursive: true });
     copyFileSync(join(root, helper), join(fixture, helper));
     // CI capture remains active inside this isolated repository too.
     for (const source of [
-      "tools/support/compat/github/js-test-cases.ts",
-      "tools/support/compat/github/reporters/js.sh",
-      "tools/support/compat/github/test-cases.ts",
-      "tools/support/compat/github/test-case-reporter.ts",
-      "tools/support/json-value.ts",
+      ".x/support/compat/github/js-test-cases.ts",
+      ".x/support/compat/github/reporters/js.sh",
+      ".x/support/compat/github/test-cases.ts",
+      ".x/support/compat/github/test-case-reporter.ts",
+      ".x/support/json-value.ts",
     ]) {
       const target = join(fixture, source);
       mkdirSync(dirname(target), { recursive: true });
@@ -51,7 +51,7 @@ import { mock } from 'node:test';
 import { nativePreparationIsActive, readActiveNativePreparation } from './${helper}';
 import { currentAddon } from ${JSON.stringify(observation.href)};
 const root = process.cwd();
-const native = root + '/npm/native';
+const native = root + '/ffi/node';
 const binding = native + '/vize-vitrine.fixture.node';
 const file = native + '/.artifacts/native/js-test-preparation.json';
 const original = JSON.parse(fs.readFileSync(file, 'utf8'));

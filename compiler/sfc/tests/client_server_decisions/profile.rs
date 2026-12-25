@@ -76,10 +76,13 @@ fn actual_products() {
             ("literal", "<p title='a &amp; b' lang='ja'>日本語</p>"),
             ("mixed", "<!--safe--><div><br><input disabled></div>"),
         ] {
-            let source = vize_l0::cstr!("<template>{}</template>", child.repeat(roots));
+            let source = vize_shared_lib::cstr!("<template>{}</template>", child.repeat(roots));
             let arena = Allocator::default();
-            let selected =
-                vize_l1_to_l2::native_file::lower_selected_sfc_native(&arena, &source, options());
+            let selected = vize_ir_l1_to_l2::native_file::lower_selected_sfc_native(
+                &arena,
+                &source,
+                options(),
+            );
             let owner = selected.template().unwrap();
             assert!(
                 owner.view().is_ok(),
@@ -99,7 +102,7 @@ fn actual_products() {
                         > 64
                 );
             }
-            measure(&vize_l0::cstr!("{name}-{roots}"), owner);
+            measure(&vize_shared_lib::cstr!("{name}-{roots}"), owner);
         }
     }
 }

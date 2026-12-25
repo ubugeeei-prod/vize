@@ -3,24 +3,24 @@
 use davinci_harness::alloc::{CountingAllocator, mark_installed, measure};
 use davinci_harness::paired::assert_paired_time;
 use std::{alloc::System, hint::black_box};
-use vize_l0::line_index::{LineIndex, Position};
-use vize_l0::{
+use vize_ir_l1::{
+    container::{Vue, vue::DescriptorOptions},
+    markup::{SurfaceParseOptions, parse},
+};
+use vize_ir_l1_to_l2::{
+    Lowered, lower_source_block,
+    pass::{cfg, hoist, template},
+};
+use vize_ir_l2::{
+    analysis::{static_facts::StaticAnalysis, template_complexity::ComplexityAnalysis},
+    walk::{NodeRef, PageWalk, visit_nodes},
+};
+use vize_shared_lib::line_index::{LineIndex, Position};
+use vize_shared_lib::{
     Allocator, SourceBlock, SourceRoot, Span,
     config::{VueDialect, VueVersion},
     pass::{NoObserver, PassObserver, RemarkCollector, run_pipeline_remarked},
     side_table::SideTable,
-};
-use vize_l1::{
-    container::{Vue, vue::DescriptorOptions},
-    markup::{SurfaceParseOptions, parse},
-};
-use vize_l1_to_l2::{
-    Lowered, lower_source_block,
-    pass::{cfg, hoist, template},
-};
-use vize_l2::{
-    analysis::{static_facts::StaticAnalysis, template_complexity::ComplexityAnalysis},
-    walk::{NodeRef, PageWalk, visit_nodes},
 };
 
 #[global_allocator]

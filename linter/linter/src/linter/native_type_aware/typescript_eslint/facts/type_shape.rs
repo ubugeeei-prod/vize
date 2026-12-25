@@ -2,7 +2,7 @@
 use super::queries::Planner;
 use crate::linter::corsa_session::{ExpressionQuery, PredicateRequest, ShapeRequest};
 use corsa::lint::LintNode;
-use vize_l0::FxHashMap as HashMap;
+use vize_shared_lib::FxHashMap as HashMap;
 
 /// Attach shape requests to the queries of the operands the shape rules read
 /// (conditions, comparison and logical operands, member objects, callees,
@@ -155,7 +155,7 @@ fn child_request(parent: &LintNode, key: &str) -> ShapeRequest {
                 parent
                     .child("property")
                     .and_then(|property| property.text.as_deref())
-                    .map(vize_l0::String::from)
+                    .map(vize_shared_lib::String::from)
             };
             let predicate = member
                 .as_deref()

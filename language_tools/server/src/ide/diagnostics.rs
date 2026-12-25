@@ -3,8 +3,8 @@
 //! Aggregates diagnostics from:
 //! - SFC parser errors
 //! - Template parser errors
-//! - vize_patina (linter)
-//! - Future: vize_canon (type checker)
+//! - vize_linter (linter)
+//! - Future: vize_typechecker (type checker)
 #![expect(
     clippy::disallowed_types,
     clippy::disallowed_methods,

@@ -7,13 +7,13 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { needsFormatterCssBrowser } from "../../tools/support/compat/github/formatter-css-browser-plan.ts";
-import { toolingTestFiles } from "../../tools/support/compat/github/tooling-test-shards.ts";
+import { needsFormatterCssBrowser } from "../../.x/support/compat/github/formatter-css-browser-plan.ts";
+import { toolingTestFiles } from "../../.x/support/compat/github/tooling-test-shards.ts";
 import { captureWholeValue } from "./support/sfc-entry-validation-reference.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const helper = "tools/support/compat/github/formatter-css-browser-plan.ts";
-const oldHelper = "tools/support/compat/github/formatter-css-browser-plan.mjs";
+const helper = ".x/support/compat/github/formatter-css-browser-plan.ts";
+const oldHelper = ".x/support/compat/github/formatter-css-browser-plan.mjs";
 const fixture =
   "tests/tooling/fixtures/formatter-css-browser-plan-8840/formatter-css-browser-plan.mjs.txt";
 const browser = "tests/tooling/formatter-css-rule-layout.test.mjs";

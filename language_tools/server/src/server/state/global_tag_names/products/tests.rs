@@ -6,7 +6,7 @@ use super::*;
 use crate::source_project::SourceSnapshotCache;
 use std::path::Path;
 use tower_lsp::lsp_types::Url;
-use vize_canon::batch::{project_declaration_as_typescript, reexports_vue_template_ref};
+use vize_typechecker::batch::{project_declaration_as_typescript, reexports_vue_template_ref};
 
 fn separate(source: &str) -> DeclarationToolProducts {
     let checker = DeclarationCheckerProducts {

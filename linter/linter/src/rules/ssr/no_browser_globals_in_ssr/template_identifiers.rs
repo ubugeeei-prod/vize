@@ -10,7 +10,7 @@ use oxc_parser::{ParseOptions, Parser};
 use oxc_semantic::{Semantic, SemanticBuilder};
 use oxc_span::SourceType;
 use oxc_syntax::operator::UnaryOperator;
-use vize_l0::{String, cstr, expression_guard::expression_is_safe_to_parse};
+use vize_shared_lib::{String, cstr, expression_guard::expression_is_safe_to_parse};
 
 impl NoBrowserGlobalsInSsr {
     /// Names `expr` reads that no binding inside the expression declares.
@@ -22,7 +22,7 @@ impl NoBrowserGlobalsInSsr {
         match directive {
             // Aliases are template scope; only the iterable is read here.
             Some("for") => {
-                let (_, source) = vize_croquis::drawer::parse_v_for_expression(expr);
+                let (_, source) = vize_semantic::drawer::parse_v_for_expression(expr);
                 free_reads(&cstr!("({source}\n);"), false)
             }
             // Slot props are a parameter list; only their defaults read.

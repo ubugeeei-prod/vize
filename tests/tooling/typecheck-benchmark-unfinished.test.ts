@@ -4,15 +4,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { createSurface } from "../../tools/benchmarks/scripts/compare-tools-report.mjs";
+import { createSurface } from "../../.x/benchmarks/scripts/compare-tools-report.mjs";
 import {
   didNotFinish,
   runTypecheckCommand,
-} from "../../tools/benchmarks/scripts/typecheck-command.mjs";
+} from "../../.x/benchmarks/scripts/typecheck-command.mjs";
 import {
   didNotFinishOf,
   recordTypecheckRejection,
-} from "../../tools/benchmarks/scripts/typecheck-readiness.mjs";
+} from "../../.x/benchmarks/scripts/typecheck-readiness.mjs";
 
 function script(body: string) {
   const dir = mkdtempSync(join(tmpdir(), "vize-unfinished-"));

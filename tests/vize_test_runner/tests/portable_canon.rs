@@ -1,4 +1,4 @@
-use vize_canon::{
+use vize_typechecker::{
     SfcTypeCheckOptions, SfcTypeCheckResult, SfcTypeSeverity, type_check_sfc,
     type_check_sfc_with_legacy_vue2, type_check_sfc_with_options_api,
 };

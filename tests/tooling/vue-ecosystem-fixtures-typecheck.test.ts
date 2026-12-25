@@ -98,7 +98,7 @@ test("typecheck baselines have complete budgets and bounded release coverage", (
 test("large typechecker fixtures have performance safeguards and bench wiring", () => {
   const registry = readRegistry();
   const typecheckBench = fs.readFileSync(
-    path.join(root, "tools", "benchmarks", "scripts", "typecheck-real-world.ts"),
+    path.join(root, ".x", "benchmarks", "scripts", "typecheck-real-world.ts"),
     "utf8",
   );
 
@@ -113,7 +113,7 @@ test("large typechecker fixtures have performance safeguards and bench wiring", 
     assert.match(
       typecheckBench,
       new RegExp(`name:\\s*"${id}"`),
-      `${id} should be in tools/benchmarks/scripts/typecheck-real-world.ts`,
+      `${id} should be in .x/benchmarks/scripts/typecheck-real-world.ts`,
     );
   }
   const baseline = registry.projects.find((project) => project.id === "elk")?.typecheckPerformance

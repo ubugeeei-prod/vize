@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { normalizeParserRecovery } from "../../tools/benchmarks/scripts/type-snapshot-parser-recovery.ts";
-import { normalizeTypecheckResult } from "../../tools/benchmarks/scripts/typecheck-command.mjs";
+import { normalizeParserRecovery } from "../../.x/benchmarks/scripts/type-snapshot-parser-recovery.ts";
+import { normalizeTypecheckResult } from "../../.x/benchmarks/scripts/typecheck-command.mjs";
 
 const warning =
   "\u001b[33mwarning:\u001b[0m corsa: Corsa CLI fast path unavailable; degraded to the slower project-session API (check failure). Type checking continues on a slower path.";

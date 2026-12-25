@@ -5,7 +5,7 @@ mod ownership;
 use super::{NoMutatingProps, NoMutatingPropsOptions};
 use crate::{LintResult, Linter, RuleRegistry, Severity};
 use serde_json::{Value, json};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 const RULE: &str = "vue/no-mutating-props";
 const HELP: &str = "Use a local ref or emit an event instead of mutating props directly";
@@ -49,7 +49,7 @@ fn expected(filename: &str, diagnostics: Vec<Value>) -> Value {
 }
 
 fn tsx(linter: &Linter, source: &str, filename: &str) -> LintResult {
-    linter.lint_jsx(source, filename, vize_atelier_jsx::JsxLang::Tsx)
+    linter.lint_jsx(source, filename, vize_compiler_jsx::JsxLang::Tsx)
 }
 
 #[test]

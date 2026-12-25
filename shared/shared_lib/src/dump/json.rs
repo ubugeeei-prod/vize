@@ -1,7 +1,7 @@
 //! JSON escaping shared by dump observers and host feeds.
 
 use core::fmt::Write as _;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// Append `text` as a JSON string literal: `"` and `\` escaped, control
 /// characters as `\n`/`\r`/`\t` or `\u00XX`, everything else (multi-byte

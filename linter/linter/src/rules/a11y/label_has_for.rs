@@ -29,7 +29,7 @@ use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::rules::a11y::helpers::{
     canonical_component_name, matches_configured_component, string_literal_value,
 };
-use vize_relief::{ElementNode, ElementType, ExpressionNode, PropNode, TemplateChildNode};
+use vize_ast::{ElementNode, ElementType, ExpressionNode, PropNode, TemplateChildNode};
 
 mod control;
 
@@ -48,7 +48,7 @@ static META: RuleMeta = RuleMeta {
 
 /// Require labels to have associated form controls
 pub struct LabelHasFor {
-    control_components: Vec<vize_l0::String>,
+    control_components: Vec<vize_shared_lib::String>,
 }
 
 #[expect(
@@ -67,7 +67,7 @@ impl Default for LabelHasFor {
 }
 
 impl LabelHasFor {
-    pub(crate) fn with_control_components(components: Vec<vize_l0::String>) -> Self {
+    pub(crate) fn with_control_components(components: Vec<vize_shared_lib::String>) -> Self {
         Self {
             control_components: components
                 .into_iter()
@@ -114,7 +114,7 @@ fn has_for_attribute(element: &ElementNode) -> bool {
 
 fn has_nested_form_control(
     children: &[TemplateChildNode],
-    control_components: &[vize_l0::String],
+    control_components: &[vize_shared_lib::String],
 ) -> bool {
     for child in children {
         match child {
@@ -191,7 +191,7 @@ fn has_markup_for(element: &MarkupElement<'_>, source: &str, template: bool) -> 
 /// JSX conditionals and lists count by what they render, as on the lowered path.
 fn has_nested_markup_control(
     element: &MarkupElement<'_>,
-    control_components: &[vize_l0::String],
+    control_components: &[vize_shared_lib::String],
 ) -> bool {
     let mut found = false;
     element.walk_rendered_children(&mut |child| {
@@ -394,7 +394,7 @@ mod tests {
             ),
             ("const A = () => <label>{cond && <span />}</label>;", 1),
         ] {
-            let result = linter.lint_jsx(source, "test.jsx", vize_atelier_jsx::JsxLang::Jsx);
+            let result = linter.lint_jsx(source, "test.jsx", vize_compiler_jsx::JsxLang::Jsx);
             assert_eq!(result.warning_count, expected, "{source}: {result:?}");
         }
     }

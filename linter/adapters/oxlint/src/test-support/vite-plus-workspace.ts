@@ -47,7 +47,7 @@ interface OxlintJsonDiagnostic {
  * Loads `createVizeLintConfig` from the built bundle rather than from source.
  *
  * The bundle is what Oxlint loads through `jsPlugins`, so both halves of the
- * assertion have to come from the same artifact. `npm/linter/oxlint`'s `test` script runs
+ * assertion have to come from the same artifact. `linter/adapters/oxlint`'s `test` script runs
  * `vp pack` first, matching `test.ts`, `nuxt-preset.test.ts`, and
  * `type-aware.test.ts`.
  */

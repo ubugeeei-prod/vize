@@ -4,7 +4,7 @@
 
 use alloc::vec::Vec;
 
-use vize_l0::{Span, line_index::utf16_offset};
+use vize_shared_lib::{Span, line_index::utf16_offset};
 
 use super::MappingError;
 use crate::write::{EmitDocument, Recorded, Writer};

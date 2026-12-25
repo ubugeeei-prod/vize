@@ -20,13 +20,13 @@
   "entry": "input.json",
   "expected": {
     "source": "source-unit.expected.json",
-    "sha256": "fc1953e9f5a2ae85c41d68c5ca068767e29532a27c2b267f0f13cd704b6912be"
+    "sha256": "11fde85454f9e5831be1c0937af18b3af611150c8cb02aab8e87e3aaba015b60"
   },
   "method": "source-session/reported-model-binding-unit",
   "sourceSession": {
     "kind": "reported-model-binding-source-unit-v1",
     "state": "source-inspected",
-    "executor": "crates/vize_maestro/src/ide/corsa_support/canonical/model_links.rs",
+    "executor": "language_tools/server/src/ide/corsa_support/canonical/model_links.rs",
     "test": "ide::corsa_support::canonical::model_links::tests::model_prop_locations_follow_the_distinct_native_update_identity",
     "input": "input.json",
     "sourceVariants": 8,

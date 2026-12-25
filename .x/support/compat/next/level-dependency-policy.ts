@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 
-export const policyPath = "docs/davinci/plan/level-dependency-allowlist.json";
+export const policyPath = "docs/next/plan/level-dependency-allowlist.json";
 export interface AllowlistKey {
   readonly from: string;
   readonly to: string;
@@ -22,36 +22,38 @@ export interface Allowlist {
 }
 
 export const forbidden = (name: string): boolean =>
-  /^(?:vize_armature|vize_relief|vize_croquis|vize_croquis_cf|vize_atelier_.*)$/u.test(name);
+  /^vize_(?:parser|ast|semantic|semantic_project|atelier_core|compiler_(?:sfc|jsx|vdom|vapor|ssr))$/u.test(
+    name,
+  );
 const bootstrapRevision = "f59e69c38ecbead394ba30f0fdacb5f9c1b9fd04";
 
 export const initialEntries: readonly AllowlistEntry[] = [
   {
-    from: "vize_l1",
-    to: "vize_armature",
+    from: "vize_ir_l1",
+    to: "vize_parser",
     rename: null,
     target: null,
     optional: false,
     workspace: true,
-    roots: ["vize_l1", "vize_l1_to_l2"],
+    roots: ["vize_ir_l1", "vize_ir_l1_to_l2"],
   },
   {
-    from: "vize_l1",
-    to: "vize_relief",
+    from: "vize_ir_l1",
+    to: "vize_ast",
     rename: null,
     target: null,
     optional: false,
     workspace: true,
-    roots: ["vize_l1", "vize_l1_to_l2"],
+    roots: ["vize_ir_l1", "vize_ir_l1_to_l2"],
   },
   {
-    from: "vize_l1_to_l2",
-    to: "vize_relief",
+    from: "vize_ir_l1_to_l2",
+    to: "vize_ast",
     rename: null,
     target: null,
     optional: false,
     workspace: true,
-    roots: ["vize_l1_to_l2"],
+    roots: ["vize_ir_l1_to_l2"],
   },
 ];
 export const key = ({ from, to, rename, target, optional, workspace }: AllowlistKey): string =>
@@ -184,8 +186,8 @@ export function readBaseAllowlist(cwd: string, base: string | undefined): Allowl
       "--name-only",
       base,
       "--",
-      "tools/support/compat/davinci/level-dependencies.mjs",
-      "tools/support/compat/davinci/level-dependencies.ts",
+      ".x/support/compat/next/level-dependencies.mjs",
+      ".x/support/compat/next/level-dependencies.ts",
     ],
     { cwd, encoding: "utf8" },
   ).trim();

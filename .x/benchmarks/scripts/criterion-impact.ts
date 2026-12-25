@@ -30,19 +30,19 @@ const FULL_SWEEP_PATHS = new Set([
   ".github/workflows/03-criterion.yml",
   "Cargo.lock",
   "Cargo.toml",
-  "tools/benchmarks/scripts/criterion-ab.ts",
-  "tools/benchmarks/scripts/criterion-baselines.ts",
-  "tools/benchmarks/scripts/criterion-impact.ts",
-  "tools/benchmarks/scripts/criterion-summary.ts",
-  "tools/benchmarks/scripts/dialect-guard.ts",
-  "tools/benchmarks/scripts/generate.mjs",
+  ".x/benchmarks/scripts/criterion-ab.ts",
+  ".x/benchmarks/scripts/criterion-baselines.ts",
+  ".x/benchmarks/scripts/criterion-impact.ts",
+  ".x/benchmarks/scripts/criterion-summary.ts",
+  ".x/benchmarks/scripts/dialect-guard.ts",
+  ".x/benchmarks/scripts/generate.mjs",
   "rust-toolchain.toml",
 ]);
-const HOSTED_FALLBACK_SMOKE_SUITES = ["vize_glyph"];
+const HOSTED_FALLBACK_SMOKE_SUITES = ["vize_formatter"];
 const RUST_BENCHMARK_SUBJECT_PATHS = new Set(["Cargo.lock", "Cargo.toml", "rust-toolchain.toml"]);
 const VAPOR_COMPARISON_PATHS = new Set([
-  "tools/benchmarks/scripts/vapor-compiler-compare.ts",
-  "tools/benchmarks/scripts/vapor-compiler-fixtures.json",
+  ".x/benchmarks/scripts/vapor-compiler-compare.ts",
+  ".x/benchmarks/scripts/vapor-compiler-fixtures.json",
 ]);
 
 function parseArgs(argv: string[]): ImpactArgs {
@@ -181,7 +181,7 @@ function isRustBenchmarkSubjectPath(path: string): boolean {
   return (
     RUST_BENCHMARK_SUBJECT_PATHS.has(path) ||
     path.startsWith(".cargo/") ||
-    path.startsWith("tools/benchmarks/crates/") ||
+    path.startsWith(".x/benchmarks/crates/") ||
     isCrateBenchmarkSubjectPath(path)
   );
 }
@@ -234,7 +234,7 @@ export function selectCriterionSuites({
   }
 
   const rustPaths = normalizedPaths.filter(
-    (path) => inRustRoots(path) || path.startsWith("tools/benchmarks/crates/"),
+    (path) => inRustRoots(path) || path.startsWith(".x/benchmarks/crates/"),
   );
   const unknownPaths = rustPaths.filter((path) => ownerForPath(path, packages) == null);
   if (unknownPaths.length > 0) {
@@ -254,7 +254,7 @@ export function selectCriterionSuites({
   const vaporComparisonChanged = normalizedPaths.some((path) => VAPOR_COMPARISON_PATHS.has(path));
   const selected = inventory.filter(
     (name) =>
-      (name === "vize_atelier_vapor" && vaporComparisonChanged) ||
+      (name === "vize_compiler_vapor" && vaporComparisonChanged) ||
       dependsOnAny(packageByName.get(name)!.id, changedIds, graph),
   );
   const skipped = inventory.filter((name) => !selected.includes(name));

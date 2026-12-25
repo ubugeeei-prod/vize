@@ -7,8 +7,8 @@ import { test } from "node:test";
 import {
   runBaseline,
   selectComparableRules,
-} from "../../tools/support/compat/fixtures/lint-divergence-baseline.mjs";
-import { resolveScorecardRuntime } from "../../tools/support/compat/fixtures/lint-divergence-scorecard.ts";
+} from "../../.x/support/compat/fixtures/lint-divergence-baseline.mjs";
+import { resolveScorecardRuntime } from "../../.x/support/compat/fixtures/lint-divergence-scorecard.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 
@@ -43,7 +43,7 @@ await test("the actual TypeScript report preserves complete raw fatal results be
     const processResult = spawnSync(
       process.execPath,
       [
-        "tools/commands/fixtures/lint-divergence-report.ts",
+        ".x/commands/fixtures/lint-divergence-report.ts",
         "--registry",
         registry,
         "--output-dir",

@@ -10,7 +10,7 @@
 
 use oxc_ast::ast::{ImportDeclaration, ImportDeclarationSpecifier, Program};
 use oxc_span::GetSpan;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::FixStyle;
 
@@ -345,7 +345,7 @@ fn rebuild(
                 match placement {
                     Placement::TypeDeclaration => type_named.push(String::from(bare)),
                     Placement::Value => named.push(String::from(bare)),
-                    Placement::InlineType => named.push(vize_l0::cstr!("type {bare}")),
+                    Placement::InlineType => named.push(vize_shared_lib::cstr!("type {bare}")),
                 }
             }
         }
@@ -353,14 +353,14 @@ fn rebuild(
 
     let mut declarations: Vec<String> = Vec::new();
     for clause in [type_default, type_namespace].into_iter().flatten() {
-        declarations.push(vize_l0::cstr!(
+        declarations.push(vize_shared_lib::cstr!(
             "import type {clause} from {from}{semicolon}"
         ));
     }
     if !type_named.is_empty() {
         let mut text = String::from("import type ");
         layout.write(&type_named, indent, newline, &mut text);
-        text.push_str(&vize_l0::cstr!(" from {from}{semicolon}"));
+        text.push_str(&vize_shared_lib::cstr!(" from {from}{semicolon}"));
         declarations.push(text);
     }
     if default.is_some() || namespace.is_some() || !named.is_empty() {
@@ -376,7 +376,7 @@ fn rebuild(
         } else if !named.is_empty() {
             layout.write(&named, indent, newline, &mut text);
         }
-        text.push_str(&vize_l0::cstr!(" from {from}"));
+        text.push_str(&vize_shared_lib::cstr!(" from {from}"));
         // Whatever followed the module specifier, including its semicolon.
         text.push_str(tail);
         declarations.push(text);

@@ -8,8 +8,8 @@ import {
   nativeHistoryReceipt,
   validateNativeHistoryBuild,
   nativeHistoryBuildEnvironment,
-} from "../../npm/native/scripts/formatter-history-build.mts";
-import { nativePreparationIsActive } from "../../npm/native/scripts/test-preparation.mjs";
+} from "../../ffi/node/scripts/formatter-history-build.mts";
+import { nativePreparationIsActive } from "../../ffi/node/scripts/test-preparation.mjs";
 import { loadPublicNativeManifest } from "./formatter-native-manifest.mjs";
 
 function totals(rows) {
@@ -119,7 +119,7 @@ export function validatePublicNativeReport(loaded, report, buildReceiptBytes, ob
   return report.summary;
 }
 export function runPublicNativeFormatter(root) {
-  const nativeDir = path.join(root, "npm/native");
+  const nativeDir = path.join(root, "ffi/node");
   assert(nativePreparationIsActive(nativeDir));
   const buildBytes = fs.readFileSync(nativeHistoryReceipt(nativeDir));
   const receipt = validateNativeHistoryBuild(nativeDir, JSON.parse(buildBytes));

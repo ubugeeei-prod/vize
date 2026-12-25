@@ -142,11 +142,13 @@ async function ensureNamespace(
 export async function publishOpenVsxExtension(args: readonly string[]): Promise<number> {
   if (args.length === 0 || args.length > 2) {
     println(
-      "Usage: node tools/support/release/publish_open_vsx_extension/main.ts <vsix-path> [package-json-path]",
+      "Usage: node .x/support/release/publish_open_vsx_extension/main.ts <vsix-path> [package-json-path]",
     );
     return 1;
   }
-  const packageJsonPath = resolvePath(args.length === 2 ? args[1] : "editors/vscode/package.json");
+  const packageJsonPath = resolvePath(
+    args.length === 2 ? args[1] : "language_tools/editors/vscode/package.json",
+  );
   const extensionInfo = readExtensionInfo(packageJsonPath);
   if (extensionInfo === null) return 1;
   const target = readExtensionTarget();

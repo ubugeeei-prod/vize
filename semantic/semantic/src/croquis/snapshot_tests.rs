@@ -3,8 +3,8 @@ use crate::{Drawer, DrawerOptions};
 
 #[test]
 fn semantic_snapshot_collects_contract_facts_from_parsed_sfc_parts() {
-    use vize_armature::parse;
     use vize_carton::Allocator;
+    use vize_parser::parse;
 
     let script = r#"
 import { computed, inject, provide, reactive, ref } from 'vue'

@@ -4,8 +4,8 @@
 //! and `"onT\u"` would not parse. A double quote in a directive name is
 //! reported, as Vue reports it, and no module is written.
 
-use vize_atelier_ssr::differential::compare_ssr_lanes;
-use vize_atelier_ssr::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
+use vize_compiler_ssr::differential::compare_ssr_lanes;
+use vize_compiler_ssr::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
 
 const CASES: &[(&str, &str)] = &[
     (

@@ -6,7 +6,7 @@
 
 use alloc::borrow::Cow;
 use memchr::memrchr;
-use vize_l0::{FxHashMap, String, cstr};
+use vize_shared_lib::{FxHashMap, String, cstr};
 
 mod block;
 mod raw;

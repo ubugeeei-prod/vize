@@ -1,10 +1,10 @@
 #![cfg(test)]
 
 use serde_json::{Value, json};
-use vize_l0::{Allocator, Namespace, SourceRoot, String};
-use vize_l1::markup::htmlish::document::{
+use vize_ir_l1::markup::htmlish::document::{
     DocumentHtmlNode, DocumentHtmlRefusal as Refusal, ParsedDocument,
 };
+use vize_shared_lib::{Allocator, Namespace, SourceRoot, String};
 
 const CORPUS: &str = include_str!("fixtures/document/html-disclosure-elements.json");
 

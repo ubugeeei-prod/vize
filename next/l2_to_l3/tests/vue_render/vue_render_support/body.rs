@@ -1,9 +1,9 @@
 use core::cell::Cell;
-use vize_l0::{Span, id::NodeId};
-use vize_l2::{
+use vize_ir_l2::{
     artifact::{ComponentBody, ComponentFactory},
     expr::JsExpr,
 };
+use vize_shared_lib::{Span, id::NodeId};
 
 pub struct Properties<'borrow, 'arena> {
     pub values: [(&'arena str, Span, Span, &'arena JsExpr<'arena>); 3],

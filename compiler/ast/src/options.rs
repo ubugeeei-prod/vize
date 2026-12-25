@@ -1,9 +1,9 @@
 //! Compiler options.
 
 use serde::{Deserialize, Serialize};
-use vize_l0::String;
-use vize_l0::config::VueVersion;
-pub use vize_l0::dialect::TemplateSyntaxMode;
+use vize_shared_lib::String;
+use vize_shared_lib::config::VueVersion;
+pub use vize_shared_lib::dialect::TemplateSyntaxMode;
 
 mod bindings;
 mod custom_elements;
@@ -77,7 +77,7 @@ pub struct ParserOptions {
     /// `vue.version`. Defaults to [`VueVersion::V3`]; any legacy line is opt-in
     /// behind the `legacy` cargo feature. Parsing/tokenizing only consults this
     /// at cold decision points, and the Vue 3 default keeps the hot path
-    /// byte-identical (see `vize_armature::legacy`). This PR threads the signal;
+    /// byte-identical (see `vize_parser::legacy`). This PR threads the signal;
     /// it does not yet branch any behavior on it.
     pub dialect: VueVersion,
 }
@@ -92,7 +92,7 @@ impl Default for ParserOptions {
             is_native_tag: None,
             is_custom_element: None,
             custom_renderer: false,
-            is_void_tag: vize_l0::is_void_tag,
+            is_void_tag: vize_shared_lib::is_void_tag,
             get_namespace: |_, _| crate::Namespace::Html,
             on_error: None,
             on_warn: None,
@@ -146,13 +146,13 @@ pub struct TransformOptions {
     /// `vue.version`. Defaults to [`VueVersion::V3`]; any legacy line is opt-in
     /// behind the `legacy` cargo feature. Transforms only consult this at cold
     /// decision points, and the Vue 3 default keeps the hot path byte-identical
-    /// (see `vize_armature::legacy`). This PR threads the signal; it does not
+    /// (see `vize_parser::legacy`). This PR threads the signal; it does not
     /// yet branch any behavior on it.
     pub dialect: VueVersion,
     /// Directive contracts declared by `vue.plugins` (#13074). A binding of a
     /// declared directive gains its default modifiers, and one that breaks the
     /// contract is a compile error. Empty without a plugin plan.
-    pub directive_contracts: vize_l0::config::DirectiveContracts,
+    pub directive_contracts: vize_shared_lib::config::DirectiveContracts,
 }
 
 impl Default for TransformOptions {
@@ -172,7 +172,7 @@ impl Default for TransformOptions {
             custom_renderer: false,
             experimental_patterned_template: false,
             dialect: VueVersion::V3,
-            directive_contracts: vize_l0::config::DirectiveContracts::EMPTY,
+            directive_contracts: vize_shared_lib::config::DirectiveContracts::EMPTY,
         }
     }
 }

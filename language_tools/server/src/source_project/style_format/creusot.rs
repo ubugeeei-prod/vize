@@ -1,6 +1,6 @@
 //! Creusot proves the style formatter's header acceptance on its shipped
 //! source (`header.rs`). This file is the library root of
-//! `tests/formal/creusot/style-header` and is not part of `vize_maestro`'s
+//! `tests/formal/creusot/style-header` and is not part of `vize_language_server`'s
 //! module tree. `header.rs` is included verbatim, as the product includes
 //! it, over the two items it reads: an attribute's name and optional value,
 //! and the ordered view of a style block's original attributes.
@@ -10,7 +10,7 @@
 //! `accepted_iff` in tests/formal/style-format/Header.lean, and of the Kani
 //! harness it replaces, which bounded each header at four attributes over
 //! five names and four values. It holds for headers of every length and
-//! every spelling. See docs/davinci/decisions/2026-11-17-creusot.md.
+//! every spelling. See docs/next/decisions/2026-11-17-creusot.md.
 
 use creusot_std::{logic::FSet, prelude::*};
 

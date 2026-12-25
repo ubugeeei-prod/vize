@@ -7,17 +7,17 @@ use std::{
 };
 
 use vize_atelier_core::{CodegenOptions, options::CustomElementMatcher};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileExperimentalOptions, SfcCompileOptions, SfcParseOptions,
     SfcScriptOutputMode, StyleCompileOptions, TemplateCompileOptions,
     compile_sfc_for_adapter_with_project,
     compile_sfc_with_custom_elements_template_syntax_codegen_and_experimental_options, parse_sfc,
 };
-use vize_l0::cstr;
-use vize_l0::hash::hash_str;
-use vize_l0::profile;
-use vize_l0::profiler::global_profiler;
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::cstr;
+use vize_shared_lib::hash::hash_str;
+use vize_shared_lib::profile;
+use vize_shared_lib::profiler::global_profiler;
+use vize_shared_lib::{String, ToCompactString};
 
 use crate::commands::build::ScriptExtension;
 use crate::commands::build::config::{CompileError, CompileStats, ErrorPhase, FileProfile};
@@ -79,7 +79,7 @@ pub(super) fn compile_file_stats_with_cache(
             global_profiler().record_counter("cache.stats_compile.bypass.self_component", 1);
         }
     }
-    let project_error = |error: vize_atelier_sfc::SfcError| CompileError {
+    let project_error = |error: vize_compiler_sfc::SfcError| CompileError {
         path: path.clone(),
         error: error.message,
         phase: ErrorPhase::Compile,
@@ -230,7 +230,7 @@ pub(super) fn compile_file_stats_with_cache(
             ssr: settings.ssr,
             is_ts,
             custom_renderer: settings.custom_renderer,
-            compiler_options: Some(vize_atelier_dom::DomCompilerOptions {
+            compiler_options: Some(vize_compiler_vdom::DomCompilerOptions {
                 experimental_in_tag_comments: settings.experimental_in_tag_comments,
                 experimental_patterned_template: settings.experimental_patterned_template,
                 directive_contracts: settings.directive_contracts.clone(),
@@ -300,7 +300,7 @@ pub(super) fn compile_file_stats_with_cache(
     // P1-11 file boundary: the compile is done and the cache entry stored
     // below is owned, so this worker must be holding no arena.
     debug_assert_eq!(
-        vize_l0::pool::checked_out(),
+        vize_shared_lib::pool::checked_out(),
         0,
         "a pooled arena is still checked out after compiling {}",
         path.display()

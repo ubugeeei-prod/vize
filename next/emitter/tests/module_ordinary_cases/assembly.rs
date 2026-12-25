@@ -1,13 +1,13 @@
 //! Assembly provider laws; prepared render fragments grant no target/product admission.
 
 use super::{Observed, check, equal};
-use vize_l0::{Allocator, Span};
-use vize_l4::module::{
+use vize_compiler_emitter::module::{
     ModuleParts, RenderFunctionName, RenderPlacement, ScriptPart, assemble,
     ordinary::emit_ordinary_empty, setup::COMPONENT_BINDING,
 };
-use vize_l4::runtime::Vocabulary;
-use vize_l4::write::{NoLinks, Recorded, Writer};
+use vize_compiler_emitter::runtime::Vocabulary;
+use vize_compiler_emitter::write::{NoLinks, Recorded, Writer};
+use vize_shared_lib::{Allocator, Span};
 
 const NO_HELPERS: Vocabulary = Vocabulary { modules: &[] };
 

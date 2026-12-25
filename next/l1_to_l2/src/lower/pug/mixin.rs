@@ -10,8 +10,8 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::{String, cstr};
-use vize_l1::markup::pug::{PugBlock, PugCall, PugInline, PugRefused, PugTag, PugTextPiece};
+use vize_ir_l1::markup::pug::{PugBlock, PugCall, PugInline, PugRefused, PugTag, PugTextPiece};
+use vize_shared_lib::{String, cstr};
 
 use super::emit::Emitter;
 use super::eval;
@@ -175,9 +175,9 @@ impl<'t> Emitter<'t> {
     fn invoke(
         &mut self,
         name: &str,
-        head: vize_l0::Span,
+        head: vize_shared_lib::Span,
         args: Option<&str>,
-        args_span: vize_l0::Span,
+        args_span: vize_shared_lib::Span,
         collected: &super::attrs::Collected<'_>,
         block: Option<&'t PugTag<'t>>,
     ) {

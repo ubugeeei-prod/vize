@@ -71,12 +71,12 @@ fn original_unknown_options_preserve_complete_editor_vectors() {
             let actual = crate::runtime::block_on(DiagnosticService::collect_async(&state, &uri));
             if let Some(capture) = std::env::var_os("VIZE_UNKNOWN_TEMPLATE_CAPTURE") {
                 let output = std::path::PathBuf::from(capture)
-                    .join(vize_l0::cstr!("editor-{name}").as_str());
+                    .join(vize_shared_lib::cstr!("editor-{name}").as_str());
                 fixture::write(&output, file, source).unwrap();
                 fixture::write(&output, "tsconfig.json", &config).unwrap();
                 fixture::write(
                     &output,
-                    vize_l0::cstr!("{file}.diagnostics.json").as_str(),
+                    vize_shared_lib::cstr!("{file}.diagnostics.json").as_str(),
                     serde_json::to_vec(&actual).unwrap(),
                 )
                 .unwrap();

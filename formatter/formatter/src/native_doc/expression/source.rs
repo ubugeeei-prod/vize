@@ -1,8 +1,8 @@
 //! Checked original source and typed-comment gaps, without a JS reparse.
 
 use oxc_ast::ast::CommentKind;
-use vize_l0::{Allocator, SourceBlock, Span, Vec};
-use vize_l1::embed::{SourceError, syntax::RetainedExpression};
+use vize_ir_l1::embed::{SourceError, syntax::RetainedExpression};
+use vize_shared_lib::{Allocator, SourceBlock, Span, Vec};
 
 use super::{Doc, ExpressionRefusal, origin::Origin};
 use crate::native_doc::Line;

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_canon/src/batch/type_checker/tests/recent_issues/native_prop_anchors.rs
+source: typechecker/typechecker/src/batch/type_checker/tests/recent_issues/native_prop_anchors.rs
 expression: diagnostics
 ---
 [

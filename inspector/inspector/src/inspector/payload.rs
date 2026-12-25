@@ -1,14 +1,14 @@
 //! Inspector payload, agent report, and playground URL helpers.
 
 use std::fmt::Write as _;
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 use super::graph::{InspectorGraph, build_graph, line_count};
 use vize_atelier_core::Allocator;
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcParseOptions, croquis::SfcCroquisOptions, croquis::analyze_sfc_descriptor, parse_sfc,
 };
-use vize_croquis::{CroquisSemanticSnapshot, CroquisSemanticSummary};
+use vize_semantic::{CroquisSemanticSnapshot, CroquisSemanticSummary};
 
 #[derive(Debug, Clone, Copy, serde::Serialize)]
 #[serde(rename_all = "kebab-case")]
@@ -340,7 +340,7 @@ pub fn build_payload_with_complexity(
     target: InspectorTarget,
     options: InspectorOptions,
     files: Vec<InspectorSourceFile>,
-    component: impl FnMut(&InspectorSourceFile, Option<vize_croquis_cf::TemplateComplexity>),
+    component: impl FnMut(&InspectorSourceFile, Option<vize_semantic_project::TemplateComplexity>),
 ) -> InspectorPayload {
     let stage_feed = super::inspect_template_products(&files, component);
     InspectorPayload {

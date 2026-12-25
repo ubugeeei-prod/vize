@@ -1,13 +1,13 @@
 use crate::DiagnosticService;
 use tower_lsp::lsp_types::Url;
-use vize_canon::virtual_ts::VizeSemanticLinkKind;
+use vize_typechecker::virtual_ts::VizeSemanticLinkKind;
 
 #[test]
 fn auxiliary_default_key_links_survive_import_and_tsx_prefix_rewrites() {
     let uri = Url::parse("file:///workspace/App.vue").unwrap();
     for language in ["ts", "tsx"] {
         for newline in ["\n", "\r\n"] {
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 r#"<!-- 😀 -->
 <script setup lang="{language}">
 import Child from './Child.vue';

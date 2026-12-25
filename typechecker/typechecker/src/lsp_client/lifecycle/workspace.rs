@@ -1,7 +1,7 @@
 //! Workspace-rooted native project startup.
 
 use std::path::Path;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::{CorsaProjectClient, resolve_corsa_executable};
 
@@ -127,7 +127,7 @@ impl CorsaProjectClient {
         let storage = std::sync::Arc::new(super::super::session_storage::SessionStorage::new(
             authored_root,
         )?);
-        let root = vize_l0::path::physical_path(canon_root);
+        let root = vize_shared_lib::path::physical_path(canon_root);
         let mut client = Self::spawn_initialized_client_with_config(
             executable.as_str(),
             root.clone(),

@@ -36,10 +36,10 @@ use crate::markup::{
 };
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::rules::a11y::markup_helpers::get_static_or_bound_literal_markup_value;
-use vize_l0::FxHashMap;
-use vize_l0::String;
-use vize_l0::ToCompactString;
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_shared_lib::FxHashMap;
+use vize_shared_lib::String;
+use vize_shared_lib::ToCompactString;
 
 static META: RuleMeta = RuleMeta {
     name: "a11y/landmark-roles",

@@ -1,7 +1,7 @@
 //! The first native syntax rule, retaining the existing `a11y/img-alt` code.
 
-use vize_l0::diag::MessageLookup;
-use vize_l1::markup::ElementView;
+use vize_ir_l1::markup::ElementView;
+use vize_shared_lib::diag::MessageLookup;
 
 use super::{IMG_ALT_RULE, NativeLintFinding, NativeLintRefusal, header};
 use crate::attribute_policy::{ImageAltMessages, ImageAltPolicy};

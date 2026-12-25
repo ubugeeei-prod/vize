@@ -6,8 +6,8 @@
 //! complete errors/raw spans stay exact. Original frozen bins remain history.
 
 use super::{Parser, compat_reference::parse_with_compat};
-use vize_l0::{Allocator, String, cstr};
-use vize_relief::{ExpressionNode, PropNode, TemplateChildNode, options::ParserOptions};
+use vize_ast::{ExpressionNode, PropNode, TemplateChildNode, options::ParserOptions};
+use vize_shared_lib::{Allocator, String, cstr};
 
 #[derive(Clone, Copy)]
 pub(super) struct Change {
@@ -226,11 +226,11 @@ pub(super) mod tests {
     //! Whole consumer packets with declared values, profiles and option custody.
 
     use super::{Change, Parser, parse_with_compat, prove_named_after};
-    use vize_l0::{Allocator, cstr};
-    use vize_relief::{
+    use vize_ast::{
         ExpressionNode, PropNode, RootNode, SimpleExpressionNode, TemplateChildNode,
         options::ParserOptions,
     };
+    use vize_shared_lib::{Allocator, cstr};
 
     fn change(name: &'static str, before: &'static str, after: &'static str) -> Change {
         Change {
@@ -336,7 +336,7 @@ pub(super) mod tests {
                 "<p title='&fjlig;'>{{{raw}}} {{escaped}} &fjlig;</p>",
                 document,
                 ParserOptions {
-                    dialect: vize_l0::config::VueVersion::V1,
+                    dialect: vize_shared_lib::config::VueVersion::V1,
                     ..ParserOptions::default()
                 },
                 &[change("title", "f", "fj")],

@@ -6,7 +6,7 @@
 )]
 
 use serde_json::{Value, json};
-use vize_atelier_sfc::{SfcCompileOptions, compile_sfc, parse_sfc};
+use vize_compiler_sfc::{SfcCompileOptions, compile_sfc, parse_sfc};
 
 fn compile(source: &str, vapor: bool, ssr: bool) -> Value {
     let descriptor = parse_sfc(source, Default::default()).unwrap();

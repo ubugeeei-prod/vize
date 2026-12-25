@@ -95,7 +95,7 @@ runs {
     new Dynamic {
       name = "Validate the Zed extension"
       shell = "bash"
-      `working-directory` = "editors/zed"
+      `working-directory` = "language_tools/editors/zed"
       // The pinned 114 MB SDK needs more than the downloader's 90s default on slower runners.
       env { VIZE_EDITOR_DOWNLOAD_TIMEOUT_SECONDS = "180" }
       run = ci.actionScript("validate-the-zed-extension.sh")
@@ -208,7 +208,7 @@ runs {
         VIZE_SERVER_PATH = "${{ github.workspace }}/target/ci/vize"
         VIZE_TEST_VSCODE_VERSION = "1.107.1"
         VIZE_LSP_TRACE_NATIVE_SCOPE = "1"
-        VIZE_REAL_HOST_ARTIFACT_DIR = "${{ github.workspace }}/editors/vscode/.vscode-test/host-smoke-real/failure"
+        VIZE_REAL_HOST_ARTIFACT_DIR = "${{ github.workspace }}/language_tools/editors/vscode/.vscode-test/host-smoke-real/failure"
         PREBUILT_VSIX = "${{ inputs.prebuilt-vsix }}"
         VIZE_RELEASE_HOST_WORKSPACE = "${{ inputs.release-workspace }}"
         VIZE_RELEASE_HOST_EVIDENCE = "${{ inputs.release-evidence }}"
@@ -222,10 +222,10 @@ runs {
       with {
         name = "vscode-real-host-failure"
         path = """
-        editors/vscode/.vscode-test/host-smoke-real/failure/
-        editors/vscode/.vscode-test/host-smoke/failure/
-        editors/vscode/.vscode-test/host-smoke/output-channel/
-        editors/vscode/.vscode-test/host-smoke/fake-server/existing-config-events/
+        language_tools/editors/vscode/.vscode-test/host-smoke-real/failure/
+        language_tools/editors/vscode/.vscode-test/host-smoke/failure/
+        language_tools/editors/vscode/.vscode-test/host-smoke/output-channel/
+        language_tools/editors/vscode/.vscode-test/host-smoke/fake-server/existing-config-events/
 
         """
         `include-hidden-files` = true

@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/03-typecheck-vs-vue-tsc/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/03-typecheck-vs-vue-tsc/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Typecheck vs vue-tsc
 
 # One fixed comparative diagnostic/timing packet; ordinary PRs validate pure contracts only.
@@ -8,8 +8,8 @@ on:
   pull_request:
     paths:
       - .github/workflows/03-typecheck-vs-vue-tsc.yml
-      - tools/ci/workflows/03-typecheck-vs-vue-tsc/scripts/**
-      - tools/benchmarks/scripts/typecheck-vs-vue-tsc*.ts
+      - .x/ci/workflows/03-typecheck-vs-vue-tsc/scripts/**
+      - .x/benchmarks/scripts/typecheck-vs-vue-tsc*.ts
       - tests/tooling/typecheck-vs-vue-tsc*.test.ts
       - tests/_fixtures/tooling/typecheck-vs-vue-tsc-provider/**
 
@@ -41,7 +41,7 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 240
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/03-typecheck-vs-vue-tsc/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/03-typecheck-vs-vue-tsc/scripts"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with: { persist-credentials: false, fetch-depth: 2 }

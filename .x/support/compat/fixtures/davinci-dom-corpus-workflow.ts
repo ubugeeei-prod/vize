@@ -4,8 +4,8 @@ import { appendFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { expectedComparisonCount } from "../davinci/lib/corpus-baseline-artifact.ts";
-import { loadManifest } from "../davinci/lib/corpus-baseline-contract.ts";
+import { expectedComparisonCount } from "../next/lib/corpus-baseline-artifact.ts";
+import { loadManifest } from "../next/lib/corpus-baseline-contract.ts";
 
 export const artifactDir = "real-project-davinci-dom-corpus";
 export const corpusRoot = "tests/_fixtures/_git";
@@ -345,7 +345,7 @@ export async function runCorpus(): Promise<number> {
     [
       "test",
       "-p",
-      "vize_l1_to_l2",
+      "vize_ir_l1_to_l2",
       "--features",
       "legacy-differential",
       "--test",

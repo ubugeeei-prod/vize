@@ -3,10 +3,10 @@ use oxc_ast::ast::{Expression, ObjectPropertyKind};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_carton::{CompactString, cstr};
-use vize_croquis::BindingType;
-use vize_croquis::ScopeData;
-use vize_croquis::provide::ProvideKey;
-use vize_croquis::reactivity::{ReactiveKind, ReactivityLossKind};
+use vize_semantic::BindingType;
+use vize_semantic::ScopeData;
+use vize_semantic::provide::ProvideKey;
+use vize_semantic::reactivity::{ReactiveKind, ReactivityLossKind};
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub(super) struct ProvidedValueClassification {
@@ -14,15 +14,15 @@ pub(super) struct ProvidedValueClassification {
     pub(super) is_reactive_service: bool,
 }
 
-fn named_reactive_kind(analysis: &vize_croquis::Croquis, value: &str) -> Option<ReactiveKind> {
-    vize_croquis::facts::reactivity_sources(analysis)
+fn named_reactive_kind(analysis: &vize_semantic::Croquis, value: &str) -> Option<ReactiveKind> {
+    vize_semantic::facts::reactivity_sources(analysis)
         .into_iter()
         .find(|source| source.name.as_str() == value)
         .map(|source| source.kind)
 }
 
 pub(crate) fn provided_value_reactive_kind(
-    analysis: &vize_croquis::Croquis,
+    analysis: &vize_semantic::Croquis,
     value: &str,
 ) -> Option<ReactiveKind> {
     let value = value.trim();
@@ -48,7 +48,7 @@ pub(crate) fn provided_value_reactive_kind(
 }
 
 pub(super) fn classify_provided_value(
-    analysis: &vize_croquis::Croquis,
+    analysis: &vize_semantic::Croquis,
     value: &str,
 ) -> ProvidedValueClassification {
     let value = value.trim();
@@ -88,12 +88,12 @@ pub(super) fn classify_provided_value(
 }
 
 #[cfg(test)]
-fn is_reactive_service(analysis: &vize_croquis::Croquis, value: &str) -> bool {
+fn is_reactive_service(analysis: &vize_semantic::Croquis, value: &str) -> bool {
     classify_provided_value(analysis, value).is_reactive_service
 }
 
 fn is_reactive_service_expression(
-    analysis: &vize_croquis::Croquis,
+    analysis: &vize_semantic::Croquis,
     expression: &Expression<'_>,
 ) -> bool {
     match expression.get_inner_expression() {
@@ -118,7 +118,7 @@ fn is_reactive_service_expression(
     }
 }
 
-fn binding_may_preserve_liveness(analysis: &vize_croquis::Croquis, name: &str) -> bool {
+fn binding_may_preserve_liveness(analysis: &vize_semantic::Croquis, name: &str) -> bool {
     named_reactive_kind(analysis, name).is_some()
         || matches!(
             analysis.get_binding_type(name),
@@ -130,7 +130,7 @@ fn binding_may_preserve_liveness(analysis: &vize_croquis::Croquis, name: &str) -
         ) && !is_known_plain_snapshot(analysis, name)
 }
 
-fn is_live_service_member(analysis: &vize_croquis::Croquis, value: &Expression<'_>) -> bool {
+fn is_live_service_member(analysis: &vize_semantic::Croquis, value: &Expression<'_>) -> bool {
     match value.get_inner_expression() {
         Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_) => true,
         Expression::Identifier(identifier) => {
@@ -149,7 +149,7 @@ fn is_live_service_member(analysis: &vize_croquis::Croquis, value: &Expression<'
     }
 }
 
-fn is_named_function(analysis: &vize_croquis::Croquis, name: &str) -> bool {
+fn is_named_function(analysis: &vize_semantic::Croquis, name: &str) -> bool {
     analysis.scopes.iter().any(|scope| {
         matches!(
             scope.data(),
@@ -158,8 +158,8 @@ fn is_named_function(analysis: &vize_croquis::Croquis, name: &str) -> bool {
     })
 }
 
-fn is_known_plain_snapshot(analysis: &vize_croquis::Croquis, name: &str) -> bool {
-    vize_croquis::facts::reactivity_losses(analysis)
+fn is_known_plain_snapshot(analysis: &vize_semantic::Croquis, name: &str) -> bool {
+    vize_semantic::facts::reactivity_losses(analysis)
         .into_iter()
         .any(|loss| match loss.kind {
             ReactivityLossKind::ReactiveDestructure {
@@ -201,9 +201,9 @@ pub(super) fn provide_key_identity(key: &ProvideKey) -> CompactString {
 #[cfg(test)]
 mod tests {
     use super::is_reactive_service;
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
-    fn analyze(source: &str) -> vize_croquis::Croquis {
+    fn analyze(source: &str) -> vize_semantic::Croquis {
         let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
         analyzer.analyze_script_setup(source);
         analyzer.finish()
@@ -212,7 +212,7 @@ mod tests {
     #[test]
     fn provided_value_wrappers_preserve_runtime_kinds_and_plain_negatives() {
         use super::{ProvidedValueClassification, classify_provided_value};
-        use vize_croquis::reactivity::ReactiveKind;
+        use vize_semantic::reactivity::ReactiveKind;
         let analysis = analyze(
             "const source = ref(0); const value = computed(() => source.value); const state = reactive({count: 1}); const plain = 1; const snapshot = source.value;",
         );

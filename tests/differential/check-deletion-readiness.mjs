@@ -8,7 +8,7 @@ import { deletionReadinessAdapters } from "./deletion-readiness-adapters.ts";
 import { loadDeletionSnapshot, verifyDeletionSourceRun } from "./deletion-evidence.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const policyPath = path.join(root, "docs/davinci/plan/deletion-readiness-policy.json");
+const policyPath = path.join(root, "docs/next/plan/deletion-readiness-policy.json");
 const registryPath = path.join(root, "tests/_fixtures/vue-ecosystem-fixtures.json");
 const evidenceDir = path.resolve(
   process.argv[2] ?? path.join(root, "artifacts/davinci-deletion-evidence"),

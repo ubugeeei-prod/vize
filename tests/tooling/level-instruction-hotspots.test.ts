@@ -5,14 +5,11 @@ import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import {
-  baselineToml,
-  loadBudgets,
-} from "../../tools/benchmarks/scripts/instruction-counts-lib.mjs";
+import { baselineToml, loadBudgets } from "../../.x/benchmarks/scripts/instruction-counts-lib.mjs";
 import {
   parseHotspots,
   reportOverBudgetHotspots,
-} from "../../tools/benchmarks/scripts/instruction-hotspots.ts";
+} from "../../.x/benchmarks/scripts/instruction-hotspots.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const dump = (body: string, total: number, id = "over_budget", positions = "line") =>
@@ -133,9 +130,7 @@ void test("reporter reads only failed first-run workloads and retains exact top 
 void test("real strict CLI reports completed-dump hotspots and keeps the original hard failure", () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "instruction-hotspots-cli-"));
   try {
-    const { methodology } = loadBudgets(
-      path.join(root, "docs/davinci/plan/instruction-budgets.toml"),
-    );
+    const { methodology } = loadBudgets(path.join(root, "docs/next/plan/instruction-budgets.toml"));
     const record = (instructions: number) => ({
       instructions,
       fixture: "synthetic:probe",
@@ -169,7 +164,7 @@ void test("real strict CLI reports completed-dump hotspots and keeps the origina
       spawnSync(
         process.execPath,
         [
-          path.join(root, "tools/benchmarks/scripts/instruction-counts.mjs"),
+          path.join(root, ".x/benchmarks/scripts/instruction-counts.mjs"),
           "--check",
           "--measurement",
           path.join(directory, "measurement.json"),

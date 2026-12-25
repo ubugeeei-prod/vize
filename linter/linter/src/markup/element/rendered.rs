@@ -4,8 +4,8 @@ use super::{MarkupElement, MarkupElementInner};
 use crate::markup::l2::L2Markup;
 use crate::markup::l2::children::walk_nodes;
 use crate::markup::node::MarkupNode;
-use vize_l2::op::Op;
-use vize_relief::TemplateChildNode;
+use vize_ast::TemplateChildNode;
+use vize_ir_l2::op::Op;
 
 impl<'a> MarkupElement<'a> {
     /// Like [`Self::walk_children`], but a JSX conditional or list yields the

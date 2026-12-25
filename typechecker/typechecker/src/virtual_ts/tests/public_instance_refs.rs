@@ -5,7 +5,7 @@
 //! nothing declares reports once per authored occurrence from the instance.
 
 use super::{TemplateGlobal, VirtualTsOptions};
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 const PRELUDE: &str = "  type $TemplateInstance = { [__K in keyof __Ctx]: __Ctx[__K] };";
 const MEMBER_ALIAS: &str = "  type $TemplateInstanceMember<__K extends string> = __K extends keyof $TemplateInstance ? $TemplateInstance[__K] : any;";
@@ -18,7 +18,7 @@ fn setup_output(
     options: &VirtualTsOptions,
 ) -> (vize_carton::String, Vec<crate::virtual_ts::VizeMapping>) {
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
@@ -161,7 +161,7 @@ fn a_script_declared_type_only_name_is_not_read_off_the_instance() {
 fn an_options_api_default_export_keeps_its_own_instance_form() {
     let script = "export default { data: () => ({ count: 1 }) }\n";
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, "<p>{{ count }} {{ missing }}</p>");
+    let (root, _) = vize_parser::parse(&allocator, "<p>{{ count }} {{ missing }}</p>");
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full()).with_options_api();
     analyzer.analyze_script_plain(script);
     analyzer.analyze_template(&root);

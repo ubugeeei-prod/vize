@@ -13,9 +13,9 @@ mod table;
 mod tags;
 mod text;
 
-use vize_l0::ErrorCode;
-use vize_l1::markup::Namespace;
-use vize_relief::{ElementNode, ElementType, SourceLocation, errors::CompilerError};
+use vize_ast::{ElementNode, ElementType, SourceLocation, errors::CompilerError};
+use vize_ir_l1::markup::Namespace;
+use vize_shared_lib::ErrorCode;
 
 use super::{ImplicitlyClosedTag, Parser};
 

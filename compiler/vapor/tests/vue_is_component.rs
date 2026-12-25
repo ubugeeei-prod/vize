@@ -1,11 +1,11 @@
 //! Complete cross-backend regressions for original third-party #8328.
 use vize_atelier_core::options::{CustomElementMatcher, TemplateSyntaxMode};
-use vize_atelier_dom::{DomCompilerOptions, compile_template_with_options};
-use vize_atelier_ssr::{
+use vize_compiler_ssr::{
     SsrCompilerOptions, compile_ssr, compile_ssr_with_custom_elements_and_template_syntax,
 };
-use vize_atelier_vapor::{VaporCompilerOptions, compile_vapor};
-use vize_l0::Allocator;
+use vize_compiler_vapor::{VaporCompilerOptions, compile_vapor};
+use vize_compiler_vdom::{DomCompilerOptions, compile_template_with_options};
+use vize_shared_lib::Allocator;
 
 const ORIGINAL: &str = include_str!(
     "../../../tests/_fixtures/differential/compiler/vue-is-component-8328/original.template.txt"
@@ -182,7 +182,7 @@ fn custom_renderer_classifies_static_casts_without_promoting_unknown_native_tags
             source,
             vize_atelier_core::options::ParserOptions {
                 custom_renderer: true,
-                is_native_tag: Some(vize_l0::is_platform_tag),
+                is_native_tag: Some(vize_shared_lib::is_platform_tag),
                 ..Default::default()
             },
         );

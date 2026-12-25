@@ -3,7 +3,10 @@ import { test } from "node:test";
 import type { TextDocument, TextDocumentChangeEvent } from "vscode";
 import type { LanguageClient } from "vscode-languageclient/node.js";
 
-import { admitsDocument, withJsxRouting } from "../../editors/vscode/src/jsx-routing.ts";
+import {
+  admitsDocument,
+  withJsxRouting,
+} from "../../language_tools/editors/vscode/src/jsx-routing.ts";
 
 test("JSX documents require the real server's resolved boolean opt-in", () => {
   for (const languageId of ["typescriptreact", "javascriptreact"]) {

@@ -41,7 +41,7 @@ interface Observation {
 }
 
 await test("genuine source-built LSP applies exact configured content directives and preserves whole findings", async () => {
-  const fixture = path.join(root, "crates/vize_patina/tests/fixtures/issue-8018");
+  const fixture = path.join(root, "linter/linter/tests/fixtures/issue-8018");
   const manifest = JSON.parse(
     fs.readFileSync(path.join(fixture, "source.json"), "utf8"),
   ) as SourceManifest;

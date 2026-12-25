@@ -6,8 +6,8 @@
 //! projects actual trees, or admits cases outside the declared 66 contexts.
 
 use super::tokenizer_first_newline_witness;
-use vize_l0::{cstr, hash::StableHasher128};
-use vize_relief::options::{ParseMode, ParserOptions, WhitespaceStrategy};
+use vize_ast::options::{ParseMode, ParserOptions, WhitespaceStrategy};
+use vize_shared_lib::{cstr, hash::StableHasher128};
 
 const CAPTURE: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),

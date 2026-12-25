@@ -3,9 +3,9 @@ use super::support;
 use serde_json::{Value, json};
 use std::fs;
 fn record() -> Value {
-    let bytes = fs::read(
-        support::source("tests/_fixtures/tooling/normal-script-emits-14651.json"),
-    )
+    let bytes = fs::read(support::source(
+        "tests/_fixtures/tooling/normal-script-emits-14651.json",
+    ))
     .unwrap();
     assert_eq!(
         support::hash(&bytes),

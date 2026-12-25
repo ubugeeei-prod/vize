@@ -1,13 +1,13 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/03-vite-filter/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/03-vite-filter/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Benchmark - Vite request filters
 on:
   pull_request:
     paths:
-      - npm/builder/vite/src/utils/filter.ts
-      - npm/builder/vite/src/utils-filter.test.ts
-      - tools/benchmarks/scripts/vite-filter-paired.ts
-      - tools/ci/workflows/03-vite-filter/**
+      - builders/vite/src/utils/filter.ts
+      - builders/vite/src/utils-filter.test.ts
+      - .x/benchmarks/scripts/vite-filter-paired.ts
+      - .x/ci/workflows/03-vite-filter/**
       - .github/workflows/03-vite-filter.yml
   workflow_dispatch:
     inputs:
@@ -42,11 +42,11 @@ jobs:
           node-version-file: package.json
           package-manager-cache: false
       - name: Verify exact sources and retain their identities
-        run: node tools/benchmarks/scripts/vite-filter-sources.ts
+        run: node .x/benchmarks/scripts/vite-filter-sources.ts
       - name: Check filter behavior
-        run: node --test npm/builder/vite/src/utils-filter.test.ts
+        run: node --test builders/vite/src/utils-filter.test.ts
       - name: Measure alternating fresh-process requests and separate CPU profiles
-        run: node tools/benchmarks/scripts/vite-filter-paired.ts --actions
+        run: node .x/benchmarks/scripts/vite-filter-paired.ts --actions
       - name: Retain every sample, full result packets and CPU profiles
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a

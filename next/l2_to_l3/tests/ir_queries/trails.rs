@@ -1,6 +1,6 @@
 use crate::*;
 use std::ops::ControlFlow;
-use vize_l3::query::{EdgePattern, TrailError, TwoHopMatch, TwoHopQuery, check_two_hop_matches};
+use vize_ir_l3::query::{EdgePattern, TrailError, TwoHopMatch, TwoHopQuery, check_two_hop_matches};
 
 fn patterns() -> impl Iterator<Item = EdgePattern> {
     [Direction::Forward, Direction::Reverse]

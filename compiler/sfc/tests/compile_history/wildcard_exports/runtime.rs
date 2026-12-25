@@ -5,7 +5,7 @@ use oxc_ast::ast::{
 };
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, String};
+use vize_shared_lib::{Allocator, String};
 
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum Backend {

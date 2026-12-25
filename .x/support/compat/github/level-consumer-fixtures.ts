@@ -2,6 +2,14 @@
 // registrations pin their actual input and required Rust regression tests.
 // Registration is not execution evidence or whole-product native acceptance.
 import { createHash } from "node:crypto";
+import { fileURLToPath } from "node:url";
+import { rustPackageDirectory } from "../../repository-layout.ts";
+import { roleFolderPath } from "../../role-move-source.ts";
+
+const checkout = fileURLToPath(new URL("../../../../", import.meta.url));
+// A record made before the role folders names a package by its old crate name.
+const packageDirectory = (name: string): string =>
+  rustPackageDirectory(checkout, name) ?? roleFolderPath(`crates/${name}`);
 
 type ReadFile = (side: "base" | "head", path: string) => Buffer | null;
 interface Registration {
@@ -70,7 +78,7 @@ export function newLevelConsumerCases(
     require(text.includes(
       row.fixture.path.replace("tests/", "/../../tests/"),
     ), `test does not consume the pinned input: ${test.selector}`);
-    require(read("head", `crates/${test.package}/Cargo.toml`) !==
+    require(read("head", `${packageDirectory(test.package)}/Cargo.toml`) !==
       null, `missing test package: ${test.package}`);
   }
   result.ids.push(row.id);

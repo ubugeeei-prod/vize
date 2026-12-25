@@ -11,14 +11,14 @@
 use crate::support;
 
 use support::{assert_transformed_sound, with_transformed};
-use vize_l0::Allocator;
-use vize_l1_to_l2::lower::{LegacyCaps, LowerPolicy, lower_with_caps_and_comment_policy};
-use vize_l2::op::Op;
-use vize_l4::targets::dom::artifact::emit_dom;
+use vize_compiler_emitter::targets::dom::artifact::emit_dom;
+use vize_ir_l1_to_l2::lower::{LegacyCaps, LowerPolicy, lower_with_caps_and_comment_policy};
+use vize_ir_l2::op::Op;
+use vize_shared_lib::Allocator;
 
 fn shipped(source: &str) -> String {
     let allocator = Allocator::new();
-    let (_, errors, old) = vize_atelier_dom::compile_template(&allocator, source);
+    let (_, errors, old) = vize_compiler_vdom::compile_template(&allocator, source);
     let blocking: Vec<_> = errors
         .iter()
         .filter(|error| !error.is_compatibility_notice())
@@ -63,8 +63,8 @@ fn tags<'a>(ops: &[Op<'a>], out: &mut Vec<&'a str>) {
 
 fn implied_tags(source: &str) -> Vec<String> {
     let allocator = Allocator::new();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, source);
-    let lowered = lower_with_caps_and_comment_policy::<Vec<vize_l2::provenance::ProvenanceRecord>>(
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, source);
+    let lowered = lower_with_caps_and_comment_policy::<Vec<vize_ir_l2::provenance::ProvenanceRecord>>(
         &allocator,
         &tree,
         &errors,

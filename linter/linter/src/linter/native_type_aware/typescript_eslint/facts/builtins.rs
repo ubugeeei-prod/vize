@@ -2,7 +2,7 @@
 //! global conversion functions or a binding the script declares.
 use corsa::lint::LintNode;
 use serde_json::{Value, json};
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 const CONVERSIONS: &[&str] = &["String", "Number", "Boolean", "BigInt"];
 

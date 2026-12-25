@@ -4,11 +4,11 @@ use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::{SourceType, Span};
 use tower_lsp::lsp_types::Range;
-use vize_l0::{Allocator, SourceRoot};
-use vize_l2::{
+use vize_ir_l2::{
     file::{DeclarationKind, InitializerKind},
     lang::js::{L2IrProducer, ProgramInput, ProgramScope},
 };
+use vize_shared_lib::{Allocator, SourceRoot};
 
 fn range(source: &str, span: Span) -> Range {
     Range::new(

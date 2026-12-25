@@ -4,7 +4,7 @@ use super::{L2TemplateError, RegionBuilder};
 use crate::expr::{ExprRef, JsExpr};
 use crate::op::{Attribute, Namespace};
 use crate::provenance::ProvenanceRecord;
-use vize_l0::{Span, id::NodeId};
+use vize_shared_lib::{Span, id::NodeId};
 
 /// A recursive body, invoked only by its factory's actual minted owner.
 ///
@@ -39,14 +39,14 @@ pub trait ComponentFactory<'a>: Sized {
         &mut self,
         tag: &'a str,
         namespace: Namespace,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError>;
     fn component<B: ComponentBody<'a>>(
         &mut self,
         name: &'a str,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError>;
@@ -83,7 +83,7 @@ impl<'a> ComponentFactory<'a> for RegionBuilder<'_, 'a> {
         &mut self,
         tag: &'a str,
         namespace: Namespace,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {
@@ -94,7 +94,7 @@ impl<'a> ComponentFactory<'a> for RegionBuilder<'_, 'a> {
     fn component<B: ComponentBody<'a>>(
         &mut self,
         name: &'a str,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {

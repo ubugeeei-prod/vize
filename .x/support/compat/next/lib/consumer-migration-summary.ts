@@ -15,7 +15,7 @@ import type {
 } from "./consumer-migration-types.ts";
 
 export const SUMMARY_COMMAND =
-  "node tools/support/compat/davinci/consumer-migration-surfaces.ts --summary";
+  "node .x/support/compat/next/consumer-migration-surfaces.ts --summary";
 
 function n(value: number): string {
   return String(value);
@@ -121,7 +121,7 @@ export function renderConsumerMigrationSummary(scan: ConsumerScan): string {
   return `# Consumer migration surfaces summary (computed, not committed)
 
 Cross-file aggregates of the sharded inventory in
-\`docs/davinci/plan/consumer-migration-surfaces/\`. Printed by
+\`docs/next/plan/consumer-migration-surfaces/\`. Printed by
 \`${SUMMARY_COMMAND}\`; every number is a sum over the TSV shards.
 
 ## Consumer summary

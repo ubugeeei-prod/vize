@@ -9,7 +9,7 @@ import {
   isolationRoot,
   relocatePaths,
   withIsolatedFixture,
-} from "../../tools/support/fixtures/lint_divergence/isolation.ts";
+} from "../../.x/support/fixtures/lint_divergence/isolation.ts";
 
 test("a fixture mirror resolves packages only from the fixture's own install", () => {
   const repository = fs.mkdtempSync(path.join(os.tmpdir(), "vize-isolation-repo-"));

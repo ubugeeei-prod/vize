@@ -1,5 +1,5 @@
 [package]
-name = "vize_relief"
+name = "vize_ast"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -24,7 +24,7 @@ _legacy = []
 
 [dependencies]
 vize_carton.workspace = true
-vize_l0 = { workspace = true }
+vize_shared_lib = { workspace = true }
 # The unified diagnostic channel compiler errors adapt onto (P4-14b).
 
 oxc_ast = { workspace = true }

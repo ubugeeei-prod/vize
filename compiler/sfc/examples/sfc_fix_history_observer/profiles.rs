@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileExperimentalOptions, SfcCompileOptions, SfcCompileResult,
     SfcError, SfcParseOptions, SfcScriptOutputMode, compile_sfc, compile_sfc_for_adapter,
     compile_sfc_for_adapter_with_experimental_options,
@@ -123,7 +123,7 @@ pub fn observe() -> Result<Vec<Value>, Box<dyn std::error::Error>> {
                 _ => SfcCompileOptions::default(),
             };
             // Historical packets pin False explicitly; current defaults have separate controls.
-            options.script.props_destructure = vize_atelier_sfc::PropsDestructure::False;
+            options.script.props_destructure = vize_compiler_sfc::PropsDestructure::False;
             let output_mode = if index == 0 || index == 2 || index == 6 {
                 SfcScriptOutputMode::SeparateTemplate
             } else {

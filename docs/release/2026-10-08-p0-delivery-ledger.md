@@ -9,7 +9,7 @@ a new dated receipt rather than rewriting this snapshot as an earlier result.
 
 ## Reconciliation
 
-- The [original 2026-10-05 ledger](../davinci/decisions/2026-10-05-p0-delivery-ledger.md)
+- The [original 2026-10-05 ledger](../next/decisions/2026-10-05-p0-delivery-ledger.md)
   retains **108** original issue identities: **87 CLOSED, 21 OPEN** now.
 - Added adoption issue #8142 is OPEN and was absent from that original set.
   The current live `priority:p0` census therefore contains **22 OPEN issues**.
@@ -77,7 +77,7 @@ PR #8256 source `d856cb424e0d1a0eb9b34f2ca28ba14bde3e9885` has terminal
 and [native phase 37724915527](https://github.com/ubugeeei-prod/vize/actions/runs/37724915527)
 success. Its live 55-entry rollup had only successes or planned skips. Root
 admitted it after this readiness review; protected delivery remains required.
-The retained [IO decision](../davinci/decisions/2026-10-08-corpus-io-fail-closed.md)
+The retained [IO decision](../next/decisions/2026-10-08-corpus-io-fail-closed.md)
 preserves the original 778-byte collector, complete selected-vector controls,
 finite 44,367-file requirement and original kernel/alias/order/byte witnesses.
 The first harness omitted two newly private helpers and failed before canonical

@@ -11,9 +11,10 @@ use super::generate_virtual_ts_with_offsets_options_api;
 
 fn class_component_virtual_ts(script: &str, template: &str) -> vize_carton::String {
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
-    let mut analyzer = vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full())
-        .with_options_api();
+    let (root, _) = vize_parser::parse(&allocator, template);
+    let mut analyzer =
+        vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full())
+            .with_options_api();
     analyzer.analyze_script_plain(script);
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();

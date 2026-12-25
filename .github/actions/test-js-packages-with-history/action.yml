@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/actions/test-js-packages-with-history.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/actions/test-js-packages-with-history.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Test JS packages with public native history
 description: Preserve the existing JS package gate and all actual formatter build and call evidence.
 inputs:
@@ -18,7 +18,7 @@ runs:
       if: ${{ success() && job.status == 'success' && (inputs.partition == 'all' || inputs.partition == 'ui') }}
       uses: ./.github/actions/install-playwright-browsers
       with:
-        workspace: ./npm/lib/button
+        workspace: ./ui/lib/button
     - name: Test JS packages
       if: ${{ success() && job.status == 'success' && inputs.partition == 'all' }}
       shell: bash
@@ -38,13 +38,13 @@ runs:
       shell: bash
       env:
         VIZE_N8N_BASELINE_MODE: partitioned
-      run: node npm/linter/oxlint/scripts/check-project-transport.mjs
+      run: node linter/adapters/oxlint/scripts/check-project-transport.mjs
     - name: Preserve public native formatter evidence
       if: ${{ always() }}
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
       with:
         name: public-native-formatter-${{ github.sha }}-${{ github.run_attempt }}-${{ github.job }}-${{ inputs.partition }}
-        path: npm/native/.artifacts/native/formatter-history/**
+        path: ffi/node/.artifacts/native/formatter-history/**
         if-no-files-found: warn
         retention-days: 14
     - name: Preserve original template style fix observations
@@ -75,7 +75,7 @@ runs:
       shell: bash
       env:
         VIZE_OXLINT_STAGING_DIRECTORY: ${{ steps.original-project-qualification.outputs.staging-directory }}
-      run: node npm/linter/oxlint/scripts/project-native-staging.ts --cleanup
+      run: node linter/adapters/oxlint/scripts/project-native-staging.ts --cleanup
     - name: Preserve bounded JS native fault diagnostics
       if: ${{ always() }}
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

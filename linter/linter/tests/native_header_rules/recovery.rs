@@ -1,8 +1,8 @@
 use super::support::{
     HeaderRule, LOCALES, NeverLookup, complete, expected, registered, selected, span, warning,
 };
-use vize_l0::Allocator;
-use vize_patina::native::{NativeLintRefusal, NativeSyntaxLint};
+use vize_linter::native::{NativeLintRefusal, NativeSyntaxLint};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn nested_form_refusal_keeps_complete_facade_warnings_without_a_parser_error() {

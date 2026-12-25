@@ -6,7 +6,7 @@ use std::{
 };
 
 use serde::Serialize;
-use vize_l0::profiler::{AllocationSnapshot, allocation_snapshot};
+use vize_shared_lib::profiler::{AllocationSnapshot, allocation_snapshot};
 
 #[derive(Serialize)]
 struct RawCounters {

@@ -188,17 +188,17 @@ export const PHASE_RULES: PhaseRule[] = [
   },
   {
     phase: "vize: script parse (oxc)",
-    all: [/\boxc_parser::|\bvize_croquis::script_parser|\bvize_canon::script_parse/u],
+    all: [/\boxc_parser::|\bvize_semantic::script_parser|\bvize_typechecker::script_parse/u],
   },
   {
     phase: "vize: SFC parse/analysis",
-    all: [/\bvize_(?:armature|relief|atelier_sfc|croquis)\w*::/u],
+    all: [/\bvize_(?:parser|ast|sfc_compiler|semantic)\w*::/u],
   },
-  { phase: "vize: import rewrite", all: [/\bvize_canon::batch::import_rewriter/u] },
+  { phase: "vize: import rewrite", all: [/\bvize_typechecker::batch::import_rewriter/u] },
   {
     phase: "vize: virtual TS generation",
     all: [
-      /generate_vue_content_mapper_transform|content_mapper::dispatch::transform_frame|\bvize_canon::(?:virtual_ts|projection)::|vue_codegen|generate_vue_virtual_ts|build_vue_registered_file/u,
+      /generate_vue_content_mapper_transform|content_mapper::dispatch::transform_frame|\bvize_typechecker::(?:virtual_ts|projection)::|vue_codegen|generate_vue_virtual_ts|build_vue_registered_file/u,
     ],
   },
   {
@@ -213,13 +213,15 @@ export const PHASE_RULES: PhaseRule[] = [
   },
   {
     phase: "vize: virtual project build/resolve",
-    all: [/\bvize_canon::(?:batch::virtual_project|package_route)|\bvize_l0::path::/u],
+    all: [
+      /\bvize_typechecker::(?:batch::virtual_project|package_route)|\bvize_shared_lib::path::/u,
+    ],
   },
   {
     phase: "vize: Corsa client",
-    all: [/corsa|typecheck_service|\bvize_canon::batch::(?:executor|type_checker)/iu],
+    all: [/corsa|typecheck_service|\bvize_typechecker::batch::(?:executor|type_checker)/iu],
   },
-  { phase: "vize: Canon other", all: [/\bvize_canon::/u] },
+  { phase: "vize: Canon other", all: [/\bvize_typechecker::/u] },
   { phase: "vize: other", all: [/\bvize\w*::/u] },
   { phase: "node: addon load", all: [/^(?:dlopen|_dl_|dl_open_worker)/u] },
 ];

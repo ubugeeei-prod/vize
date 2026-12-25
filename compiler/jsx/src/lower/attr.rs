@@ -18,10 +18,10 @@ use oxc_ast::ast::{
     JSXAttribute, JSXAttributeItem, JSXAttributeName, JSXAttributeValue, JSXSpreadAttribute,
 };
 use oxc_span::{GetSpan, Span};
-use vize_l0::{Box, Vec, is_builtin_directive};
-use vize_relief::{
+use vize_ast::{
     AttributeNode, DirectiveNode, PropNode, SimpleExpressionNode, SourceLocation, TextNode,
 };
+use vize_shared_lib::{Box, Vec, is_builtin_directive};
 
 use super::Lowerer;
 use super::expr::container_expr_span;

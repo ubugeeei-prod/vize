@@ -4,7 +4,7 @@ use vize_atelier_core::{
     CompilerError,
     options::{CustomElementMatcher, TemplateSyntaxMode},
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 use super::{SsrLane, compile_ssr_on_lane_with_runtime};
 use crate::{

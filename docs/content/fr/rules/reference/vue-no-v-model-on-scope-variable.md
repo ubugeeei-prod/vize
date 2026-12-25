@@ -52,4 +52,4 @@ Lancez ensuite `vp run lint`.
 
 - [Règles Vue](../vue.md)
 - [Toutes les règles](../all.md)
-- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/rules/vue/no_v_model_on_scope_variable.rs)
+- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/vue/no_v_model_on_scope_variable.rs)

@@ -1,14 +1,14 @@
-use vize_croquis::provide::{InjectEntry, ProvideEntry, ProvideKey};
+use vize_semantic::provide::{InjectEntry, ProvideEntry, ProvideKey};
 
 /// Extract provide/inject calls from a component's analysis.
 /// Uses the ProvideInjectTracker for precise static analysis - no heuristics.
 #[inline]
 pub(super) fn extract_provide_inject(
-    analysis: &vize_croquis::Croquis,
+    analysis: &vize_semantic::Croquis,
 ) -> (Vec<ProvideEntry>, Vec<InjectEntry>) {
     // Use the actual provide/inject tracker data - precise static analysis
-    let provides = vize_croquis::facts::provide_entries(analysis);
-    let injects = vize_croquis::facts::inject_entries(analysis);
+    let provides = vize_semantic::facts::provide_entries(analysis);
+    let injects = vize_semantic::facts::inject_entries(analysis);
     (provides, injects)
 }
 pub(super) fn matching_provider<'a>(

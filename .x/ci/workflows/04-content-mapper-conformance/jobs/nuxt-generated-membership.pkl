@@ -8,7 +8,7 @@ name = "Nuxt generated declaration membership"
 `runs-on` = ci.linux
 `timeout-minutes` = 45
 env {
-  VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/04-content-mapper-conformance/scripts"
+  VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/04-content-mapper-conformance/scripts"
   CARGO_INCREMENTAL = "0"
   CARGO_BUILD_JOBS = "12"
 }

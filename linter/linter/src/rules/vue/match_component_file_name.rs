@@ -10,7 +10,7 @@ use crate::context::LintContext;
 use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 
-use vize_l0::{String, ToCompactString, cstr};
+use vize_shared_lib::{String, ToCompactString, cstr};
 
 const RULE: &str = "vue/match-component-file-name";
 const HELP: &str = "Rename the component so its name matches the file name.";
@@ -123,7 +123,7 @@ mod tests {
     use crate::linter::Linter;
     use crate::preset::LintPreset;
     use crate::rule::{Rule, RuleRegistry};
-    use vize_l0::String;
+    use vize_shared_lib::String;
 
     fn lint(source: &str, filename: &str) -> crate::linter::LintResult {
         let mut registry = RuleRegistry::new();

@@ -1,5 +1,5 @@
 // Documented CLI flags must exist, and every user-facing flag must be documented.
-// The ground truth is the committed `--help` snapshots that `crates/vize` keeps
+// The ground truth is the committed `--help` snapshots that `cli/vize` keeps
 // in sync with clap, so this check needs no Rust build.
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -56,7 +56,7 @@ const aliases: Partial<Record<Command, string[]>> = {
 };
 
 function helpFlags(command: Command): Set<string> {
-  const help = read(`crates/vize/src/snapshots/vize__cli__tests__cli_${command}_help.snap`);
+  const help = read(`cli/vize/src/snapshots/vize__cli__tests__cli_${command}_help.snap`);
   const flags = [...help.matchAll(/^\s+(?:-[A-Za-z], )?(--[a-z0-9-]+)/gm)].map((match) => match[1]);
   assert.ok(flags.length > 0, `${command}: help snapshot lists options`);
   return new Set([...flags, ...(aliases[command] ?? [])]);

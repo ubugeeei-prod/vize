@@ -2,7 +2,7 @@ import {
   configuredNodeLauncher,
   shellLauncher,
   windowsLauncher,
-} from "../../../tools/support/process-launcher.ts";
+} from "../../../.x/support/process-launcher.ts";
 import { toolingProgram } from "../support/program-path.ts";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";

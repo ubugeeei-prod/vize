@@ -12,7 +12,7 @@ import {
   runtimeDependentBuilds,
   syncUshPrograms,
   unusableUsh,
-} from "../../tools/support/ci/ush-programs.ts";
+} from "../../.x/support/ci/ush-programs.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -28,17 +28,17 @@ function repository(files: Record<string, string>): string {
 
 test("a program's build sits in compiled/ beside it", () => {
   assert.equal(
-    compiledTarget("tools/ci/workflows/11-docs-build/scripts/build-docs.ush"),
-    "tools/ci/workflows/11-docs-build/scripts/compiled/build-docs.sh",
+    compiledTarget(".x/ci/workflows/11-docs-build/scripts/build-docs.ush"),
+    ".x/ci/workflows/11-docs-build/scripts/compiled/build-docs.sh",
   );
 });
 
 test("modules under lib/ are not programs", () => {
   const directory = repository({
-    "tools/ci/lib/github.ush": "",
-    "tools/ci/workflows/01-check/scripts/plan.ush": "",
+    ".x/ci/lib/github.ush": "",
+    ".x/ci/workflows/01-check/scripts/plan.ush": "",
   });
-  assert.deepEqual(listUshPrograms(directory), ["tools/ci/workflows/01-check/scripts/plan.ush"]);
+  assert.deepEqual(listUshPrograms(directory), [".x/ci/workflows/01-check/scripts/plan.ush"]);
 });
 
 test("a build whose program is gone is reported before ush runs", () => {

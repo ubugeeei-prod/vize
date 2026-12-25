@@ -10,7 +10,7 @@ mod ssr_codegen_tests {
     #[test]
     fn vue1_triple_mustache_emits_raw_html_without_the_escape_helper() {
         use crate::{SsrCompilerOptions, compile_ssr_with_options};
-        use vize_l0::{Allocator, config::VueVersion};
+        use vize_shared_lib::{Allocator, config::VueVersion};
 
         let allocator = Allocator::new();
         let (_, errors, result) = compile_ssr_with_options(
@@ -36,7 +36,7 @@ mod ssr_codegen_tests {
     #[test]
     fn vue2_filters_are_resolved_once_after_the_directives() {
         use crate::{SsrCompilerOptions, compile_ssr_with_options};
-        use vize_l0::{Allocator, config::VueVersion};
+        use vize_shared_lib::{Allocator, config::VueVersion};
 
         let allocator = Allocator::new();
         let (_, errors, result) = compile_ssr_with_options(

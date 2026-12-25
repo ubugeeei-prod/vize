@@ -7,7 +7,7 @@ use crate::decision::dom::{
     DomL2IrForHead,
     vue::{VueReadKind, VueRenderRead},
 };
-use vize_l2::{
+use vize_ir_l2::{
     file::{DeclarationKind, Namespace},
     resolution::Usage,
 };

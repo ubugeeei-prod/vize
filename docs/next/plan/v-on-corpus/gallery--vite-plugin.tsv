@@ -1,0 +1,11 @@
+file	spelling
+gallery/adapters/vite-plugin/gallery/components/GalleryLayout.vue	@pointerdown.stop.prevent
+gallery/adapters/vite-plugin/gallery/components/HostedVrtConnection.vue	@submit.prevent
+gallery/adapters/vite-plugin/gallery/components/PropsPanel.vue	@keyup.enter
+gallery/adapters/vite-plugin/gallery/components/PropsPanel.vue	@keyup.enter
+gallery/adapters/vite-plugin/gallery/components/ResizeHandle.vue	@pointerdown.stop.prevent
+gallery/adapters/vite-plugin/gallery/components/tokens/TokenCard.vue	@click.stop
+gallery/adapters/vite-plugin/gallery/components/tokens/TokenCard.vue	@click.stop
+gallery/adapters/vite-plugin/gallery/components/tokens/TokenCard.vue	@click.stop
+gallery/adapters/vite-plugin/gallery/components/tokens/TokenFormModal.vue	@submit.prevent
+gallery/adapters/vite-plugin/gallery/views/ComponentView.vue	@pointerdown.stop.prevent

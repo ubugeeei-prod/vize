@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 
 use super::{TSGO_ENV, check_project, install_mapper_manifest, install_vue_package, output_text};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 macro_rules! fixture {
     ($file:literal) => {

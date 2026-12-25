@@ -2,11 +2,11 @@
 //!
 //! Parser-derived race risks in tracker order.
 
-use vize_l0::analysis::{
+use vize_shared_lib::analysis::{
     Analysis, AnalysisConsumer, AnalysisProducer, AnalysisTable, AnalysisTableBuilder,
     AnalysisView, Demand, ids,
 };
-use vize_l0::pass::AnalysisId;
+use vize_shared_lib::pass::AnalysisId;
 
 use crate::Croquis;
 use crate::race::RaceConditionRisk;

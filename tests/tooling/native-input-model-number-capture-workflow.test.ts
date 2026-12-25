@@ -1,21 +1,20 @@
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { nativeVaporCaptureRequired } from "../../tools/support/compat/github/native-vapor-capture.mjs";
+import { nativeVaporCaptureRequired } from "../../.x/support/compat/github/native-vapor-capture.mjs";
 
 test("number producer, inputs and all three consumers select genuine hosted capture", () => {
   for (const path of [
-    "davinci/vize_l3/tests/native_model_number/mod.rs",
-    ...["dom", "ssr", "vapor"].map((target) => `davinci/vize_l4/src/targets/${target}/model.rs`),
-    "crates/vize_atelier_sfc/src/native_selected_setup/tests.rs",
-    "crates/vize_atelier_sfc/src/native_selected_setup/tests/original_input_model_number.rs",
+    "next/l3/tests/native_model_number/mod.rs",
+    ...["dom", "ssr", "vapor"].map((target) => `next/emitter/src/targets/${target}/model.rs`),
+    "compiler/sfc/src/native_selected_setup/tests.rs",
+    "compiler/sfc/src/native_selected_setup/tests/original_input_model_number.rs",
     ...["custody", "output", "refusal", "finish"].map(
       (name) =>
-        `crates/vize_atelier_sfc/src/native_selected_setup/tests/original_input_model_number/${name}.rs`,
+        `compiler/sfc/src/native_selected_setup/tests/original_input_model_number/${name}.rs`,
     ),
     ...["inputs", "refusal_inputs", "all_targets"].map(
-      (name) =>
-        `crates/vize_atelier_sfc/tests/fixtures/native_original_input_model_number_${name}.json`,
+      (name) => `compiler/sfc/tests/fixtures/native_original_input_model_number_${name}.json`,
     ),
     "tests/tooling/native-input-model-number-reference.test.ts",
     "tests/tooling/native-input-model-number-capture-workflow.test.ts",
@@ -27,10 +26,10 @@ test("number producer, inputs and all three consumers select genuine hosted capt
   ])
     assert.equal(nativeVaporCaptureRequired([path]), true, path);
   for (const path of [
-    "davinci/vize_l3/tests/native_model_numbers.rs",
-    "crates/vize_atelier_sfc/tests/fixtures/native_original_input_model_number_inputs.json.old",
+    "next/l3/tests/native_model_numbers.rs",
+    "compiler/sfc/tests/fixtures/native_original_input_model_number_inputs.json.old",
     "tests/tooling/support/native-input-model-number-unknown.ts",
-    "docs/davinci/model-number.md",
+    "docs/next/model-number.md",
   ])
     assert.equal(nativeVaporCaptureRequired([path]), false, path);
 });

@@ -5,7 +5,7 @@
 > corruption bug, not a performance detail. Content is covered by the P5-1a
 > artifact key; every other input is **ambient** and is declared here, per
 > cached artifact. `vize_davinci::key::manifest` is the executable form of
-> these two tables and `davinci/vize_l0/tests/key_manifests.rs` reads this
+> these two tables and `shared/shared_lib/tests/key_manifests.rs` reads this
 > file to prove the two agree row for row.
 
 ## Rules
@@ -73,7 +73,7 @@
   of the block's own L0 or L2 key.
 - **`corsa.session`** — a reused `ProjectSession` must never serve another
   project, tsconfig, Corsa build, flag set or host. `CorsaSessionKey`
-  (`crates/vize_canon/src/corsa_session_cache.rs`, P5-8's first step) is this
+  (`typechecker/typechecker/src/corsa_session_cache.rs`, P5-8's first step) is this
   row's fingerprint: `SessionInputs` resolves all six inputs — the canonical
   tsconfig path, every config its `extends` chain reaches (path and bytes; an
   unresolved specifier by name), the Vize version, the Corsa build's identity

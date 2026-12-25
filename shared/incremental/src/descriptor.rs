@@ -11,8 +11,8 @@
 
 use core::ops::Deref;
 
-use vize_croquis::sfc::{SfcDescriptor, SfcError, SfcParseOptions, parse_sfc_with_script_vapor};
-use vize_l0::{FxHashMap, String};
+use vize_semantic::sfc::{SfcDescriptor, SfcError, SfcParseOptions, parse_sfc_with_script_vapor};
+use vize_shared_lib::{FxHashMap, String};
 
 use crate::accounting::Accounting;
 use crate::db::{ResidentDatabase, SourceFile};
@@ -193,7 +193,7 @@ pub struct ResidentDocuments {
     lookups: u32,
     parses: u32,
     #[cfg(feature = "open-block-queries")]
-    open_block_files: vize_l0::FxHashSet<SourceFile>,
+    open_block_files: vize_shared_lib::FxHashSet<SourceFile>,
 }
 
 impl ResidentDocuments {

@@ -3,7 +3,7 @@
 //! newDiagnosticResponse/diagnosticSourceLines. LSP's CR/LF index stays separate.
 
 use serde::{Deserialize, Deserializer};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 // Omission is a supported older DTO; explicit null is not a native location.
 pub(super) fn present<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>

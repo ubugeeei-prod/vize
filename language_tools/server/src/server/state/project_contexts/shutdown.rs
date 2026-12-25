@@ -1,7 +1,7 @@
 //! Outer shutdown waits for every compiler that finished startup (#10760).
 
 use futures::future::join_all;
-use vize_canon::{CorsaBridge, CorsaBridgeError};
+use vize_typechecker::{CorsaBridge, CorsaBridgeError};
 
 use super::{Arc, Ordering, ServerState};
 

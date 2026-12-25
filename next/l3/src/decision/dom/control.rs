@@ -1,8 +1,8 @@
 //! Checked source-order conditional facts; target syntax stays in L4.
 
 use alloc::vec::Vec;
-use vize_l0::id::NodeId;
-use vize_l2::op::{IfBranch, IfOp};
+use vize_ir_l2::op::{IfBranch, IfOp};
+use vize_shared_lib::id::NodeId;
 
 use super::ValueKind;
 
@@ -12,7 +12,7 @@ pub(super) mod build;
 ///
 /// Callers cannot mint a target key independently:
 /// ```compile_fail
-/// use vize_l3::decision::dom::control::BranchDiscriminant;
+/// use vize_ir_l3::decision::dom::control::BranchDiscriminant;
 /// let _ = BranchDiscriminant(0);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

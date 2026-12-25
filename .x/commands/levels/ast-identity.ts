@@ -1,9 +1,9 @@
 // AST identity for comment- and whitespace-only TypeScript, JavaScript and Vue
 // changes (evidence class N0 of the readability program).
 //
-//   node tools/commands/levels/ast-identity.ts --base <rev> [--head <rev>] [--json]
+//   node .x/commands/levels/ast-identity.ts --base <rev> [--head <rev>] [--json]
 //     [-- <pathspec>...]
-//   node tools/commands/levels/ast-identity.ts --files <before> <after>
+//   node .x/commands/levels/ast-identity.ts --files <before> <after>
 //
 // Both sides are parsed with oxc (the `parseSync` that Vite+ ships, so no extra
 // dependency) and the ESTree programs are compared with every position field

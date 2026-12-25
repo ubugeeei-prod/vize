@@ -17,7 +17,7 @@
 //! stays as well: the checker does not load a module that only such a
 //! re-export names, and the type then degrades to `any` without a diagnostic.
 
-use vize_l0::{FxHashSet, String, ToCompactString, cstr};
+use vize_shared_lib::{FxHashSet, String, ToCompactString, cstr};
 
 use super::plugins::render_module_augmentation_stub;
 
@@ -208,7 +208,7 @@ mod tests {
         assert_eq!(
             types.render_stub().as_deref(),
             Some(
-                vize_l0::cstr!(
+                vize_shared_lib::cstr!(
                     "// @vize-module-augmentation\n\
                      declare global {{\n  \
                      export type {{ User }} from '{user}'\n  \

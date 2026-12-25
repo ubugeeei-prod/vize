@@ -3,8 +3,8 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import ts from "typescript";
-import { beforeListenerLibTypeQualification } from "../../tools/support/compat/content-mapper/lib-type-qualification-listeners-transition.ts";
-import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
+import { beforeListenerLibTypeQualification } from "../../.x/support/compat/content-mapper/lib-type-qualification-listeners-transition.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 // The per-event alias chain the generator still emits outside the shared
 // contract is the oracle: `$ListenerContract` must produce exactly the chain's

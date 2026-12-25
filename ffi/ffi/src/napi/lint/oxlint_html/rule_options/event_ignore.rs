@@ -1,6 +1,6 @@
 use super::{PatinaLintOptionsNapi, apply_rule_options, parse_rule_option};
 use serde_json::json;
-use vize_patina::{LintPreset, Linter};
+use vize_linter::{LintPreset, Linter};
 
 const RULE: &str = "vue/v-on-event-hyphenation";
 

@@ -13,7 +13,7 @@ use alloc::collections::BTreeMap;
 use alloc::collections::BTreeSet;
 use alloc::vec::Vec;
 
-use vize_l0::{Span, String};
+use vize_shared_lib::{Span, String};
 
 use super::args_text;
 use super::corpus::CorpusRemark;

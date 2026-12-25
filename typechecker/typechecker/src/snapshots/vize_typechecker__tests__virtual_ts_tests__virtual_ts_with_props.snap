@@ -1,5 +1,5 @@
 ---
-source: crates/vize_canon/src/tests.rs
+source: typechecker/typechecker/src/tests.rs
 expression: virtual_ts
 ---
 /// <reference lib="es2022" />

@@ -6,7 +6,7 @@ use super::{
     push_script_warning, push_warning,
 };
 use crate::diagnostic::LintDiagnostic;
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 pub(super) struct MacroWarning<'a> {
     pub kind: QueryKind,
@@ -21,7 +21,7 @@ pub(super) fn collect_prop_queries(
     linter: &Linter,
     analysis: &Croquis,
     result: &mut LintResult,
-    descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
     virtual_ts: &mut TypeAwareDocument,
     macro_queries: &mut Vec<MacroQuery>,
 ) {
@@ -64,7 +64,7 @@ pub(super) fn collect_emit_queries(
     linter: &Linter,
     analysis: &Croquis,
     result: &mut LintResult,
-    descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
     virtual_ts: &mut TypeAwareDocument,
     macro_queries: &mut Vec<MacroQuery>,
 ) {

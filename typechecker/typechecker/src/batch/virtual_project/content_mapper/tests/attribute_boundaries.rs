@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use crate::batch::generate_vue_content_mapper_transform;
 

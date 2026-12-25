@@ -9,8 +9,8 @@ impl<'a> NativeTemplateLintContext<'_, 'a> {
     /// contract; this capability grants no caller-provided range or fix.
     ///
     /// ```compile_fail
-    /// use vize_l0::Span;
-    /// use vize_patina::native::template::NativeTemplateLintContext;
+    /// use vize_shared_lib::Span;
+    /// use vize_linter::native::template::NativeTemplateLintContext;
     /// fn raw(context: &mut NativeTemplateLintContext<'_, '_>) {
     ///     context.warn_attribute_with_formatted_help(Span::new(0, 7), "message", &[], "help", &[]);
     /// }

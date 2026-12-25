@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/ci/workflows/07-native-script-checker-products/scripts/measure-native-script-checker-products.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/07-native-script-checker-products/scripts/measure-native-script-checker-products.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set -euo pipefail
 report="$RUNNER_TEMP/native-script-checker-products"
 mkdir -p "$report"
@@ -12,7 +12,7 @@ printf 'runner=%s\nos=%s\narch=%s\nbuild_jobs=%s\n' "$RUNNER_NAME" "$RUNNER_OS" 
 getconf _NPROCESSORS_ONLN > "$report/online-cpus.txt"
 export VIZE_SCRIPT_QUERY_INPUTS="$report/tracked-vue-inputs"
 git ls-files -z -- '*.vue' > "$VIZE_SCRIPT_QUERY_INPUTS"
-flags=(--locked --profile ci-opt -p vize_maestro --features experimental-checker-script-queries,micro-profiling --lib)
+flags=(--locked --profile ci-opt -p vize_language_server --features experimental-checker-script-queries,micro-profiling --lib)
 printf '%s\n' "${flags[*]}" > "$report/cargo-flags.txt"
 cargo test "${flags[@]}" source_project::script_queries:: -- --nocapture --test-threads=1 2>&1 | tee "$report/controlled-parity.log"
 cargo test "${flags[@]}" original_native_editor_and_checker_packets -- --ignored --nocapture --test-threads=1 2>&1 | tee "$report/original-sources.log"

@@ -1,5 +1,5 @@
 //! The L3 graph as its committed dump page spells it. Written from the page
-//! format, not from `vize_l3`, and free of dependencies so the Creusot proof
+//! format, not from `vize_ir_l3`, and free of dependencies so the Creusot proof
 //! crate (`creusot.rs`) includes it.
 //!
 //! Under `cfg(creusot)` the derives the laws never read (`Debug`, and the

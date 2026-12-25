@@ -1,5 +1,5 @@
 ---
-source: crates/vize_croquis_cf/src/analyzer/tests_snapshots/graph.rs
+source: semantic/project/src/analyzer/tests_snapshots/graph.rs
 expression: output
 ---
 === Dependency Graph ===

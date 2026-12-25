@@ -1,13 +1,13 @@
 //! Dedicated mutable custody from the actual original Model binding event.
 
 use super::VaporUnsupported;
-use vize_l0::{Span, id::NodeId};
-use vize_l2::{
+use vize_ir_l2::{
     file::{BindingRef, L2IrResolution, NativeL2IrModel},
     lang::js::NativeSelectedSetup,
     op::{BindingOp, ElementOp, ModelOp},
     resolution::Occurrence,
 };
+use vize_shared_lib::{Span, id::NodeId};
 
 /// No caller-supplied ID, span, expression or binding can mint this role.
 /// Its compact carrier reuses the original File's immutable resolution table.

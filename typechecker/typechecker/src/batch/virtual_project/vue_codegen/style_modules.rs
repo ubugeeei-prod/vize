@@ -11,8 +11,8 @@
 //! when a name repeats, so a file with distinct module names generates
 //! exactly what it did before.
 
-use vize_atelier_sfc::SfcDescriptor;
 use vize_carton::String;
+use vize_compiler_sfc::SfcDescriptor;
 
 use super::super::build::css_module_block_type;
 use crate::virtual_ts::{VizeMapping, push_ts_string_literal};

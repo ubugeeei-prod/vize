@@ -26,7 +26,7 @@ use super::if_chain::{OrphanBranch, for_each_orphan_branch};
 use crate::context::LintContext;
 use crate::diagnostic::{Fix, Severity, TextEdit};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::{DirectiveNode, ElementNode, PropNode, RootNode, TemplateChildNode};
+use vize_ast::{DirectiveNode, ElementNode, PropNode, RootNode, TemplateChildNode};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/valid-v-else",
@@ -106,14 +106,17 @@ impl Rule for ValidVElse {
     }
 }
 
-fn unexpected_expression_span(source: &str, directive: &DirectiveNode) -> Option<vize_l0::Span> {
+fn unexpected_expression_span(
+    source: &str,
+    directive: &DirectiveNode,
+) -> Option<vize_shared_lib::Span> {
     let authored =
         source.get(directive.loc.span.start as usize..directive.loc.span.end as usize)?;
     let separator = authored.find('=')?;
     let leading =
         authored.get(separator + 1..)?.len() - authored.get(separator + 1..)?.trim_start().len();
     let start = directive.loc.span.start + u32::try_from(separator + 1 + leading).ok()?;
-    Some(vize_l0::Span::new(start, directive.loc.span.end))
+    Some(vize_shared_lib::Span::new(start, directive.loc.span.end))
 }
 
 fn unexpected_expression_fix(source: &str, directive: &DirectiveNode) -> Option<Fix> {

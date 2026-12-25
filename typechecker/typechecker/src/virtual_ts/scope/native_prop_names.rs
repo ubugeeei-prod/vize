@@ -10,9 +10,9 @@ use crate::{
         helpers::push_ts_string_literal,
     },
 };
+use vize_ast::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
 use vize_carton::{FxHashSet, append, is_native_tag};
-use vize_croquis::script_parser::ScriptParses;
-use vize_relief::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
+use vize_semantic::script_parser::ScriptParses;
 
 mod dom_lookup;
 mod isolation;
@@ -29,7 +29,7 @@ pub(super) fn emit(
     offset: u32,
     (vue3_compiler_target, moved): (bool, &FxHashSet<(u32, u32)>),
     (summary, script, parses): (
-        &vize_croquis::Croquis,
+        &vize_semantic::Croquis,
         Option<&str>,
         Option<&ScriptParses<'_>>,
     ),
@@ -75,7 +75,7 @@ struct VisitContext<'a> {
 
 type IsolationOwner<'a, 'template, 'script> = (
     &'a RootNode<'template>,
-    &'a vize_croquis::Croquis,
+    &'a vize_semantic::Croquis,
     Option<&'a str>,
     Option<&'a ScriptParses<'script>>,
 );
@@ -89,11 +89,11 @@ struct NameChunkContext<'a, 'template, 'script> {
 }
 
 /// Whether `element` has its own attribute-name checks.
-pub(super) fn checks_names(element: &vize_relief::ElementNode<'_>) -> bool {
+pub(super) fn checks_names(element: &vize_ast::ElementNode<'_>) -> bool {
     is_native_tag(element.tag) && !is_fragment(element)
 }
 
-fn is_fragment(element: &vize_relief::ElementNode<'_>) -> bool {
+fn is_fragment(element: &vize_ast::ElementNode<'_>) -> bool {
     element.tag == "template" && element.props.iter().any(|prop| {
         matches!(prop,
             PropNode::Directive(d) if matches!(d.name, "for" | "if" | "else-if" | "else" | "slot")
@@ -159,7 +159,7 @@ fn visit(
 pub(super) fn emit_element_names(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
-    element: &vize_relief::ElementNode<'_>,
+    element: &vize_ast::ElementNode<'_>,
     offset: u32,
 ) {
     emit_element_names_inner(ts, mappings, element, offset, None);
@@ -168,7 +168,7 @@ pub(super) fn emit_element_names(
 fn emit_element_names_inner(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
-    element: &vize_relief::ElementNode<'_>,
+    element: &vize_ast::ElementNode<'_>,
     offset: u32,
     mut isolation: Option<NameChunkContext<'_, '_, '_>>,
 ) {
@@ -254,9 +254,9 @@ fn emit_element_names_inner(
 fn emit_dom_property_name(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
-    element: &vize_relief::ElementNode<'_>,
+    element: &vize_ast::ElementNode<'_>,
     key: &str,
-    location: &vize_relief::SourceLocation,
+    location: &vize_ast::SourceLocation,
     offset: u32,
     target: NameTarget,
 ) {
@@ -309,7 +309,7 @@ fn emit_dom_property_name(
 fn emit_fragment_prop_names(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
-    element: &vize_relief::ElementNode<'_>,
+    element: &vize_ast::ElementNode<'_>,
     offset: u32,
 ) {
     for prop in &element.props {

@@ -1,6 +1,6 @@
 use super::{NoMutatingProps, NoMutatingPropsOptions, lint_sfc_with_rule};
 use serde_json::json;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 const RULE: &str = "vue/no-mutating-props";
 const HELP: &str = "Use a local ref or emit an event instead of mutating props directly";

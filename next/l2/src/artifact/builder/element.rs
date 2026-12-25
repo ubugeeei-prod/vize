@@ -3,7 +3,7 @@
 use super::{Builder, L2TemplateError, Owner, RegionBuilder};
 use crate::op::{Attribute, ElementOp, Namespace};
 use core::ptr::NonNull;
-use vize_l0::{Span, id::NodeId};
+use vize_shared_lib::{Span, id::NodeId};
 
 pub(crate) struct ElementAllocation<'a> {
     original: NonNull<ElementOp<'a>>,
@@ -28,7 +28,7 @@ impl<'a> Builder<'a> {
         &mut self,
         tag: &'a str,
         namespace: Namespace,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         children: impl FnOnce(&mut RegionBuilder<'_, 'a>, NodeId),
     ) -> Result<(NodeId, ElementAllocation<'a>), L2TemplateError> {

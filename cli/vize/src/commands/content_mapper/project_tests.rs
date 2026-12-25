@@ -1,5 +1,5 @@
 use serde_json::{Value, json};
-use vize_l0::{cstr, path::canonicalize_non_verbatim};
+use vize_shared_lib::{cstr, path::canonicalize_non_verbatim};
 
 use super::mode::ProjectionMode;
 use super::test_support::{
@@ -348,13 +348,15 @@ const NAVIGATION_MARKERS: [(&str, usize, usize); 5] = [
 
 /// The open reply's identity, the transform's text and its span tuple widths
 /// for one openProject.
-fn open_and_transform(request: Value) -> (vize_l0::String, vize_l0::String, Vec<usize>) {
+fn open_and_transform(
+    request: Value,
+) -> (vize_shared_lib::String, vize_shared_lib::String, Vec<usize>) {
     let responses = exchange(&frames(&[
         initialize_request(),
         request,
         transform_request(3, NAVIGATED_SOURCE),
     ]));
-    let field = |value: &Value| vize_l0::String::from(value.as_str().unwrap());
+    let field = |value: &Value| vize_shared_lib::String::from(value.as_str().unwrap());
     let mut widths: Vec<usize> = responses[2]["result"]["mappings"]
         .as_array()
         .unwrap()

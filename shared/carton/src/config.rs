@@ -39,7 +39,7 @@ pub use loader::{
     validate_explicit_config_path,
 };
 pub use project::ProjectModel;
-pub use vize_l0::config::*;
+pub use vize_shared_lib::config::*;
 
 #[cfg(any(test, feature = "project-file-policy"))]
 pub mod file_policy;

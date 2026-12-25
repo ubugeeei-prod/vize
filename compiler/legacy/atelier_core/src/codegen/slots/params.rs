@@ -9,7 +9,7 @@ use oxc_ast_visit::{
     Visit,
     walk::{walk_arrow_function_expression, walk_function, walk_object_property},
 };
-use vize_l0::{FxHashSet, String, ToCompactString};
+use vize_shared_lib::{FxHashSet, String, ToCompactString};
 
 /// Get slot props expression as raw source (not transformed)
 pub(super) fn get_slot_props(dir: &DirectiveNode<'_>, source: &str) -> Option<String> {

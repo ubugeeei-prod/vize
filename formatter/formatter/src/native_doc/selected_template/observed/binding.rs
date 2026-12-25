@@ -1,11 +1,11 @@
 //! Complete normal-owned transfers and compact rejected binding custody.
 
 use std::{boxed::Box, vec::Vec};
-use vize_l0::Span;
-use vize_l1::markup::{
+use vize_ir_l1::markup::{
     AttributeBindingExpression, AttributeExpression, AttributeExpressionFailure,
     InterpolationFailure, InterpolationOperand, SelectedTemplateComponent,
 };
+use vize_shared_lib::Span;
 
 use super::Doc;
 use super::failure::ObservedNativeTemplateRefusal;

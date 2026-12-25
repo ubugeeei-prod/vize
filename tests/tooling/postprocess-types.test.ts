@@ -4,22 +4,22 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { postprocessGeneratedTypes } from "../../tools/support/tasks/postprocess-types.ts";
+import { postprocessGeneratedTypes } from "../../.x/support/tasks/postprocess-types.ts";
 import { repoRoot, runToolCommand } from "./_helpers/tool-commands.ts";
 
-const script = "tools/support/tasks/postprocess-types.ts";
+const script = ".x/support/tasks/postprocess-types.ts";
 
 const scratchRoot = path.join(repoRoot, "target", "vize-tests", "tooling-tests");
 
 function createFixtureRoot(): string {
   fs.mkdirSync(scratchRoot, { recursive: true });
   const root = fs.mkdtempSync(path.join(scratchRoot, "postprocess-types-"));
-  fs.mkdirSync(path.join(root, "npm", "cli", "src", "types"), { recursive: true });
+  fs.mkdirSync(path.join(root, "cli", "npm", "vize", "src", "types"), { recursive: true });
   return root;
 }
 
 function generatedTypesPath(root: string): string {
-  return path.join(root, "npm", "cli", "src", "types", "generated.ts");
+  return path.join(root, "cli", "npm", "vize", "src", "types", "generated.ts");
 }
 
 test("postprocess-types script applies generated config type patches", () => {
@@ -122,9 +122,9 @@ test("postprocess-types reports its output and patches only the first schema pro
 test("postprocess-types finds the repository root from a nested directory", () => {
   const root = createFixtureRoot();
   fs.writeFileSync(path.join(root, "Cargo.toml"), "");
-  fs.writeFileSync(path.join(root, "npm", "cli", "package.json"), "{}");
+  fs.writeFileSync(path.join(root, "cli", "npm", "vize", "package.json"), "{}");
   fs.writeFileSync(generatedTypesPath(root), "interface A { include?: string | string[]; }\n");
-  const nested = path.join(root, "npm", "cli", "src");
+  const nested = path.join(root, "cli", "npm", "vize", "src");
   // A nested Cargo manifest without the CLI package is not the repository root.
   fs.writeFileSync(path.join(nested, "Cargo.toml"), "");
 
@@ -177,7 +177,7 @@ test("postprocess-types reports missing roots, unreadable and unwritable declara
 
 test("public config schemas and generated declarations omit custom config inheritance", () => {
   const schema = JSON.parse(
-    fs.readFileSync(path.join(repoRoot, "npm/cli/schemas/vize.config.schema.json"), "utf8"),
+    fs.readFileSync(path.join(repoRoot, "cli/npm/vize/schemas/vize.config.schema.json"), "utf8"),
   );
   for (const config of [schema, schema.definitions.VizeConfigEntry]) {
     assert.equal(config.additionalProperties, false);
@@ -188,7 +188,7 @@ test("public config schemas and generated declarations omit custom config inheri
   const declarations = fs.readFileSync(generatedTypesPath(repoRoot), "utf8");
   assert.doesNotMatch(declarations, /extends\??:/);
   for (const file of ["VizeConfig.pkl", "vize.pkl", "jsonschema/generate.pkl"]) {
-    const source = fs.readFileSync(path.join(repoRoot, "npm/cli/pkl", file), "utf8");
+    const source = fs.readFileSync(path.join(repoRoot, "cli/npm/vize/pkl", file), "utf8");
     assert.doesNotMatch(source, /ConfigExtends|configExtendsDef|`extends`:/);
   }
 });

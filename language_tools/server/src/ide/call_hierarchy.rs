@@ -19,7 +19,7 @@ use tower_lsp::lsp_types::{
     CallHierarchyIncomingCall, CallHierarchyItem, CallHierarchyOutgoingCall, Location, Range,
 };
 #[cfg(feature = "native")]
-use vize_canon::{CorsaBridge, LspLocation, LspPosition, LspRange};
+use vize_typechecker::{CorsaBridge, LspLocation, LspPosition, LspRange};
 
 #[cfg(feature = "native")]
 use super::{IdeContext, corsa_support};
@@ -147,7 +147,7 @@ impl CallHierarchyService {
             };
             item.data = Some(serde_json::json!({
                 RAW_CALL_HIERARCHY_ITEM_DATA_KEY: raw_item,
-                "vizeCallHierarchySourceHash": vize_l0::hash::hash_str(&source).to_string(),
+                "vizeCallHierarchySourceHash": vize_shared_lib::hash::hash_str(&source).to_string(),
             }));
         }
 

@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use serde_json::{Value, json};
-use vize_l0::path::canonicalize_non_verbatim;
+use vize_shared_lib::path::canonicalize_non_verbatim;
 
 use super::project::{OpenProjectParams, resolve_open_project};
 

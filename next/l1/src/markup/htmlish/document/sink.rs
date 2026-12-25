@@ -1,6 +1,6 @@
 //! Private recording sink for the sole original Document lexer run.
 
-use vize_l0::{Span, Vec};
+use vize_shared_lib::{Span, Vec};
 
 use super::{
     DocumentLexicalError, DocumentLexicalRefusal, DocumentTokenKind as Kind, Event, RecordedKind,

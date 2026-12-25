@@ -1,5 +1,5 @@
 use oxc_ast::ast::{BindingPattern, Expression};
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 use super::super::{Embed, EmbedHole, EmbedSource, Grammar, Lang, Shape, parse_once};
 use crate::embed::prepare_attribute_value;

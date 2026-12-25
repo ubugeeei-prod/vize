@@ -1,4 +1,4 @@
-import type { CargoMetadata } from "../../../tools/support/compat/github/plan-affected-rust.ts";
+import type { CargoMetadata } from "../../../.x/support/compat/github/plan-affected-rust.ts";
 
 type FixturePackage = CargoMetadata["packages"][number];
 type FixtureDependency = FixturePackage["dependencies"][number] & {

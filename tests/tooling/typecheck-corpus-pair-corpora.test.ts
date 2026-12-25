@@ -7,13 +7,13 @@ import {
   BASE_PACKAGES,
   CORPORA,
   packageClosure,
-} from "../../tools/benchmarks/scripts/typecheck-corpus-pair-corpora.ts";
+} from "../../.x/benchmarks/scripts/typecheck-corpus-pair-corpora.ts";
 import {
   appConfigTypesTemplate,
   kebabCase,
   themeTemplate,
   uiTypesTemplate,
-} from "../../tools/benchmarks/scripts/typecheck-corpus-nuxt-ui-theme.ts";
+} from "../../.x/benchmarks/scripts/typecheck-corpus-nuxt-ui-theme.ts";
 import { root } from "./support/github-workflows.ts";
 
 void test("misskey and n8n resolve Vue and Node types; nuxt-ui maps #build to its generated .nuxt", () => {
@@ -31,7 +31,7 @@ void test("misskey and n8n resolve Vue and Node types; nuxt-ui maps #build to it
 
 const lockfile = () =>
   JSON.parse(
-    readFileSync(join(root, "tools/benchmarks/typecheck-corpora/package-lock.json"), "utf8"),
+    readFileSync(join(root, ".x/benchmarks/typecheck-corpora/package-lock.json"), "utf8"),
   ) as Parameters<typeof packageClosure>[0];
 
 void test("each corpus resolves only its own pinned package closure", () => {

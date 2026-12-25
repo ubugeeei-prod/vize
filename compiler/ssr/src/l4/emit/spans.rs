@@ -5,8 +5,8 @@
 //! syntax, and each locator verifies the token it found, so the plan lane
 //! anchors exactly the tokens the AST walker anchors.
 
-use vize_l0::Span;
-use vize_l2::expr::ExprRef;
+use vize_ir_l2::expr::ExprRef;
+use vize_shared_lib::Span;
 
 /// `span` without surrounding whitespace, as the shipped parser trims an
 /// interpolation's content.

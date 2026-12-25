@@ -484,7 +484,7 @@ fn pug_template_body_bounds(content: &str, cursor: usize) -> Option<(usize, usiz
         return None;
     }
 
-    if !vize_l1::container::lang::is_pug_template(vize_l1::container::lang::lang_attr(
+    if !vize_ir_l1::container::lang::is_pug_template(vize_ir_l1::container::lang::lang_attr(
         content,
         template_start,
     )) {

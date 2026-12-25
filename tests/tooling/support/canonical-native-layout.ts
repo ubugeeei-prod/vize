@@ -5,7 +5,7 @@ import { join, posix } from "node:path";
 import type {
   CorpusNodes,
   VueFile,
-} from "../../../tools/support/compat/github/canonical-corpus-types.ts";
+} from "../../../.x/support/compat/github/canonical-corpus-types.ts";
 
 // Independent authored layout: one finite copy alias and one owned ancestor
 // edge. No physical metadata outcome supplies or removes an expected tuple.

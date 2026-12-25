@@ -1,4 +1,4 @@
-//! # vize_armature
+//! # vize_parser
 //!
 //! Armature - The structural parser framework for Vize.
 //! Vue template tokenizer and parser implementation.
@@ -6,8 +6,8 @@
 //! ## Name Origin
 //!
 //! **Armature** (/ˈɑːrmətʃər/) is the internal skeleton or framework that supports
-//! a sculpture during its creation. Similarly, `vize_armature` provides the parsing
-//! framework that builds the AST structure defined in `vize_relief`.
+//! a sculpture during its creation. Similarly, `vize_parser` provides the parsing
+//! framework that builds the AST structure defined in `vize_ast`.
 //!
 //! ## Features
 //!
@@ -29,11 +29,11 @@ pub use parser::*;
 pub use tokenizer::*;
 
 // Keep the compiler-wide code vocabulary anchored below the legacy AST crate.
-pub use vize_l0::ErrorCode;
+pub use vize_shared_lib::ErrorCode;
 
-// Re-export from vize_relief for convenience.
-pub use vize_relief::*;
-pub use vize_relief::{
+// Re-export from vize_ast for convenience.
+pub use vize_ast::*;
+pub use vize_ast::{
     AllocBox, AllocVec, Allocator, CloneIn, CompilerError, CompilerResult, ParseMode,
     ParserOptions, TextMode, WhitespaceStrategy,
 };

@@ -1,7 +1,7 @@
 //! Complete original public call; expected packets are frozen from predecessor0af.
 use serde_json::{Value, json};
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     PropsDestructure, ScriptCompileOptions, SfcCompileExperimentalOptions, SfcCompileOptions,
     SfcParseOptions, SfcScriptOutputMode, StyleCompileOptions, TemplateCompileOptions,
     compile_sfc_for_adapter, compile_sfc_for_adapter_with_nuxt_page_meta, parse_sfc,

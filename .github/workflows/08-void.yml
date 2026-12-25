@@ -1,28 +1,41 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/08-void/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/08-void/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Void build
 on:
   pull_request:
     branches: [main]
     paths:
       - .github/workflows/08-void.yml
-      - tools/support/compat/void/**
-      - tools/support/compat/nuxt/source-binding*
-      - npm/builder/vite/**
-      - npm/native/**
-      - crates/vize/src/commands/check/**
-      - crates/vize/src/commands/fmt/**
-      - crates/vize/src/commands/lint/**
+      - .x/support/compat/void/**
+      - .x/support/compat/nuxt/source-binding*
+      - builders/vite/**
+      - ffi/node/**
+      - cli/vize/src/commands/check/**
+      - cli/vize/src/commands/fmt/**
+      - cli/vize/src/commands/lint/**
   push:
     branches: [main]
     paths:
       - .github/workflows/08-void.yml
-      - tools/support/compat/void/**
-      - tools/support/compat/nuxt/source-binding*
-      - npm/builder/vite/**
-      - npm/native/**
-      - crates/**
-      - davinci/**
+      - .x/support/compat/void/**
+      - .x/support/compat/nuxt/source-binding*
+      - builders/vite/**
+      - ffi/node/**
+      - shared/carton/**
+      - shared/incremental/**
+      - shared/shared_lib/**
+      - shared/shared_lib_derive/**
+      - compiler/**
+      - typechecker/typechecker/**
+      - linter/linter/**
+      - formatter/formatter/**
+      - language_tools/server/**
+      - gallery/gallery/**
+      - tui/tui/**
+      - inspector/inspector/**
+      - inspector/doctor/**
+      - ffi/ffi/**
+      - cli/vize/**
       - Cargo.toml
       - Cargo.lock
   workflow_dispatch:
@@ -64,21 +77,21 @@ jobs:
           cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
       - uses: ./.github/actions/setup-rust-script
       - name: Build and capture the actual source native compiler
-        run: vp run --no-cache --filter './npm/native' build:debug
+        run: vp run --no-cache --filter './ffi/node' build:debug
       - name: Build the candidate Vite adapter
-        working-directory: npm/builder/vite
+        working-directory: builders/vite
         run: vp pack
       - name: Build the candidate CLI
         run: cargo build --profile ci -p vize
       - name: Install the pinned Void app
-        working-directory: tools/support/compat/void/fixtures/void-vue
+        working-directory: .x/support/compat/void/fixtures/void-vue
         run: npm ci --no-audit --no-fund
       - uses: ./.github/actions/setup-ubuntu-archive
       - name: Install Chromium for hydration and HMR
         working-directory: tests
         run: vize-ci-apt-retry vp exec playwright install --with-deps chromium
       - name: Verify build, workerd SSR, dev HMR, check parity, lint and fmt
-        run: vp env exec node tools/support/compat/void/void-vue-build.ts "$RUNNER_TEMP/void-vue-proof" target/ci/vize
+        run: vp env exec node .x/support/compat/void/void-vue-build.ts "$RUNNER_TEMP/void-vue-proof" target/ci/vize
       - name: Upload Void evidence
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

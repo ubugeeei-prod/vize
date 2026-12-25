@@ -6,11 +6,11 @@
 use std::sync::Arc;
 
 use tower_lsp::lsp_types::Url;
-use vize_l0::{Allocator, Span};
-use vize_l1::embed::{
+use vize_ir_l1::embed::{
     EmbedSource, Lang,
     syntax::{ProgramOptions, parse_program_once},
 };
+use vize_shared_lib::{Allocator, Span};
 
 use crate::document::DocumentStore;
 use crate::runtime::block_on;

@@ -3,7 +3,7 @@
 use crate::framework::vue::directive::{
     ArgSyntax, DirectiveName, DirectiveNameError, DirectivePrefix, DirectiveSyntax,
 };
-use vize_l0::{Allocator, Span, StringBuilder};
+use vize_shared_lib::{Allocator, Span, StringBuilder};
 
 mod scan;
 #[cfg(test)]

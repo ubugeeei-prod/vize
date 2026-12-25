@@ -1,15 +1,15 @@
 //! Sealed original output custody, whole modules and absolute source maps.
 
-use vize_l0::Allocator;
-use vize_l2::file::NativeL2IrInterpolationState;
-use vize_l2::op::Op;
-use vize_l3::decision::template::build_template_dom_decisions;
-use vize_l4::{
+use vize_compiler_emitter::{
     module::assemble_template,
     runtime::{Runtime, vocabulary},
     targets::dom::{TemplateDomOutputError, emit_template, emit_template_output},
     write::Recorded,
 };
+use vize_ir_l2::file::NativeL2IrInterpolationState;
+use vize_ir_l2::op::Op;
+use vize_ir_l3::decision::template::build_template_dom_decisions;
+use vize_shared_lib::Allocator;
 
 mod native_selected_template_output_cases;
 use native_selected_template_output_cases::{check, completed, equal, map_positions};

@@ -1,6 +1,6 @@
 //! Benchmarks for Art file parsing performance.
 //!
-//! Run with: cargo bench -p vize_musea
+//! Run with: cargo bench -p vize_gallery
 //!
 //! These benchmarks measure the performance of the arena-allocated,
 //! zero-copy parser for Art files.
@@ -13,8 +13,8 @@
 )]
 use criterion::{Criterion, Throughput, criterion_group, criterion_main};
 use std::hint::black_box;
-use vize_l0::{Allocator, append};
-use vize_musea::{ArtParseOptions, parse_art, transform_to_csf, transform_to_vue};
+use vize_gallery::{ArtParseOptions, parse_art, transform_to_csf, transform_to_vue};
+use vize_shared_lib::{Allocator, append};
 
 // =============================================================================
 // Test Data

@@ -11,7 +11,7 @@ strategy {
   }
 }
 env {
-  VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/05-editor-conformance/scripts"
+  VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/05-editor-conformance/scripts"
   CLIENT = "${{ matrix.client }}"
 }
 steps = new Listing {
@@ -105,11 +105,11 @@ steps = new Listing {
       name = "vscode-configuration-lifecycle"
       path = """
       ${{ runner.temp }}/rich-host-evidence/
-      editors/vscode/.vscode-test/host-smoke-real/failure/
-      editors/vscode/.vscode-test/host-smoke/failure/
-      editors/vscode/.vscode-test/host-smoke/output-channel/
-      editors/vscode/.vscode-test/host-smoke/fake-server/events.jsonl
-      editors/vscode/.vscode-test/host-smoke/fake-server/existing-config-events/
+      language_tools/editors/vscode/.vscode-test/host-smoke-real/failure/
+      language_tools/editors/vscode/.vscode-test/host-smoke/failure/
+      language_tools/editors/vscode/.vscode-test/host-smoke/output-channel/
+      language_tools/editors/vscode/.vscode-test/host-smoke/fake-server/events.jsonl
+      language_tools/editors/vscode/.vscode-test/host-smoke/fake-server/existing-config-events/
 
       """
       `include-hidden-files` = true
@@ -147,7 +147,7 @@ steps = new Listing {
   new Dynamic {
     name = "Run the complete packaged VS Code authoring oracle"
     `if` = "matrix.client == 'vscode'"
-    `working-directory` = "editors/vscode"
+    `working-directory` = "language_tools/editors/vscode"
     env {
       VIZE_SERVER_PATH = "${{ runner.temp }}/vize-server/vize"
       VIZE_TEST_VSCODE_VERSION = "1.107.1"
@@ -172,9 +172,9 @@ steps = new Listing {
       path = """
       ${{ runner.temp }}/vscode-full-host/
       ${{ runner.temp }}/vize-server/server.json
-      editors/vscode/.vscode-test/host-smoke-real/failure/
-      editors/vscode/.vscode-test/host-smoke/failure/
-      editors/vscode/.vscode-test/host-smoke/output-channel/
+      language_tools/editors/vscode/.vscode-test/host-smoke-real/failure/
+      language_tools/editors/vscode/.vscode-test/host-smoke/failure/
+      language_tools/editors/vscode/.vscode-test/host-smoke/output-channel/
 
       """
       `retention-days` = 14

@@ -6,7 +6,7 @@
 
 /// Whether the compiler leaves a reference unprefixed without a local binding.
 pub fn is_template_global(name: &str) -> bool {
-    vize_l0::template_globals::is_vue_template_global(name)
+    vize_shared_lib::template_globals::is_vue_template_global(name)
         || matches!(
             name,
             "require"

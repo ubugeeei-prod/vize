@@ -293,7 +293,7 @@ void test("Linux source consumers retain the same dependency identity without ca
       { "cache-save": true },
       { "node-version-file": "other-package.json" },
       { "node-version": "20" },
-      { "working-directory": "npm/cli" },
+      { "working-directory": "cli/npm/vize" },
       { "cache-dependency-path": "other-lock.yaml" },
       { version: "" },
     ]) {

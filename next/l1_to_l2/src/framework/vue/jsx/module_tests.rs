@@ -4,8 +4,8 @@ use core::fmt::Write;
 use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, Span};
-use vize_l2::component::Exec;
+use vize_ir_l2::component::Exec;
+use vize_shared_lib::{Allocator, Span};
 
 use super::{
     EnteredFunction, FunctionNode, JsxRefusal, JsxRoot, ModuleOptions, ModuleVisitor,
@@ -18,7 +18,7 @@ const OPTIONS: ModuleOptions = ModuleOptions {
 };
 
 /// Each root as `start..end name exec ops|refusal`, then each issue.
-fn dump(source: &str, options: ModuleOptions) -> vize_l0::String {
+fn dump(source: &str, options: ModuleOptions) -> vize_shared_lib::String {
     let allocator = Allocator::new();
     let parsed = Parser::new(allocator.as_oxc(), source, SourceType::tsx()).parse();
     assert_eq!(parsed.diagnostics.len(), 0, "{source}");
@@ -28,7 +28,7 @@ fn dump(source: &str, options: ModuleOptions) -> vize_l0::String {
         .into_scoping();
     let source = allocator.alloc_str(source);
     let module = lower_module(&allocator, source, &parsed.program, Some(&scoping), options);
-    let mut out = vize_l0::String::default();
+    let mut out = vize_shared_lib::String::default();
     for root in module.roots() {
         let span = root.span();
         write!(
@@ -124,7 +124,7 @@ fn components_are_every_definition_or_the_first_refusal() {
 
 /// Every walk event as one line.
 #[derive(Default)]
-struct Events(vize_l0::String);
+struct Events(vize_shared_lib::String);
 
 impl<'x> ModuleVisitor<'x> for Events {
     fn enter_function(&mut self, function: EnteredFunction<'_, 'x>) {

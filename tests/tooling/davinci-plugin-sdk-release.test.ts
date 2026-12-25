@@ -10,7 +10,7 @@ import { parse } from "yaml";
 import { repoRoot } from "./_helpers/tool-commands.ts";
 import { readRepoFile } from "./support/github-workflows.ts";
 
-const packagePath = "npm/plugin-sdk";
+const packagePath = "linter/plugin-sdk";
 
 test("SDK publication uses the built artifact and waits for the tagged release", () => {
   const workflow = parse(readRepoFile(".github/workflows/release.yml"));
@@ -53,13 +53,13 @@ test("the release stamp versions the public SDK and keeps its native peer range"
   const manifest = JSON.parse(readRepoFile(`${packagePath}/package.json`));
   try {
     fs.mkdirSync(path.join(dir, packagePath), { recursive: true });
-    fs.mkdirSync(path.join(dir, "npm/cli"));
+    fs.mkdirSync(path.join(dir, "cli/npm/vize"), { recursive: true });
     fs.writeFileSync(path.join(dir, "Cargo.toml"), '[workspace.package]\nversion = "0.290.0"\n');
     fs.writeFileSync(
       path.join(dir, "Cargo.lock"),
       '[[package]]\nname = "vize"\nversion = "0.290.0"\n',
     );
-    fs.writeFileSync(path.join(dir, "npm/cli/package.json"), '{\n  "version": "0.290.0"\n}\n');
+    fs.writeFileSync(path.join(dir, "cli/npm/vize/package.json"), '{\n  "version": "0.290.0"\n}\n');
     fs.writeFileSync(
       path.join(dir, packagePath, "package.json"),
       `${JSON.stringify({ ...manifest, version: "0.290.0" }, null, 2)}\n`,
@@ -67,7 +67,7 @@ test("the release stamp versions the public SDK and keeps its native peer range"
     spawnSync("git", ["init", "-q"], { cwd: dir });
     const stamp = spawnSync(
       process.execPath,
-      [path.join(repoRoot, "tools/support/release/release/main.ts"), "stamp", "0.291.0"],
+      [path.join(repoRoot, ".x/support/release/release/main.ts"), "stamp", "0.291.0"],
       { cwd: dir, encoding: "utf8" },
     );
     assert.equal(stamp.status, 0, stamp.stderr);

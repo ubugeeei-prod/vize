@@ -1,7 +1,7 @@
 //! Recovery for Corsa locations inside Canon's external mirror subtree.
 
 use tower_lsp::lsp_types::{Location, Range, Url};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use crate::ide::IdeContext;
 use crate::ide::diagnostics::VirtualTsResult;
@@ -10,7 +10,7 @@ use super::canonical::{CanonicalVirtualDocument, map_lsp_range_to_source};
 
 pub(super) fn map_location(
     ctx: &IdeContext<'_>,
-    location: &vize_canon::LspLocation,
+    location: &vize_typechecker::LspLocation,
 ) -> Option<Location> {
     let parsed = Url::parse(&location.uri).ok()?;
     let path = parsed.to_file_path().ok()?;
@@ -27,7 +27,7 @@ pub(super) fn map_location(
     // file, not proof that Corsa returned one of Canon's mirror documents.
     // Decode the explicit external-mirror identity first so unknown synthetic
     // `.vue.ts` locations continue to fail closed.
-    let source_path = vize_canon::batch::external_mirror_original_path(&mirror_source_path)?;
+    let source_path = vize_typechecker::batch::external_mirror_original_path(&mirror_source_path)?;
     if !source_path.is_file() {
         return None;
     }
@@ -55,19 +55,19 @@ pub(super) fn map_location(
 fn map_range(
     ctx: &IdeContext<'_>,
     source_uri: &Url,
-    range: &vize_canon::LspRange,
+    range: &vize_typechecker::LspRange,
 ) -> Option<Range> {
     let source_path = source_uri.to_file_path().ok()?;
     let source = std::fs::read_to_string(&source_path).ok()?;
-    let rewriter = vize_canon::ImportRewriter::new();
+    let rewriter = vize_typechecker::ImportRewriter::new();
     let virtual_ts_options = ctx.state.virtual_ts_options();
-    let generated = vize_canon::batch::generate_vue_document_virtual_ts_with_options(
+    let generated = vize_typechecker::batch::generate_vue_document_virtual_ts_with_options(
         &source_path,
         &source,
         &virtual_ts_options,
         &rewriter,
         false,
-        vize_canon::batch::VueDocumentVirtualTsOptions {
+        vize_typechecker::batch::VueDocumentVirtualTsOptions {
             options_api: ctx.state.options_api_enabled(),
             legacy_vue2: ctx.state.legacy_vue2_enabled(),
             experimental_patterned_template: ctx.state.patterned_template_enabled(),
@@ -101,7 +101,7 @@ mod tests {
     use std::path::{Component, PathBuf};
 
     use tower_lsp::lsp_types::Url;
-    use vize_l0::cstr;
+    use vize_shared_lib::cstr;
 
     use super::map_location;
     use crate::{ide::IdeContext, server::ServerState};
@@ -133,14 +133,14 @@ mod tests {
             "vue".to_owned(),
         );
         let context = IdeContext::new(&state, &host_uri, 0).unwrap();
-        let location = vize_canon::LspLocation {
+        let location = vize_typechecker::LspLocation {
             uri: Url::from_file_path(mirror).unwrap().to_string(),
-            range: vize_canon::LspRange {
-                start: vize_canon::LspPosition {
+            range: vize_typechecker::LspRange {
+                start: vize_typechecker::LspPosition {
                     line: 0,
                     character: 0,
                 },
-                end: vize_canon::LspPosition {
+                end: vize_typechecker::LspPosition {
                     line: 0,
                     character: 0,
                 },

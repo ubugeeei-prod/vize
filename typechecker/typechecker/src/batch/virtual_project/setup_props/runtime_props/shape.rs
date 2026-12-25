@@ -1,8 +1,8 @@
 use oxc_ast::ast::{Argument, CallExpression, Expression, ObjectExpression, ObjectPropertyKind};
 use oxc_span::GetSpan;
 use vize_carton::{FxHashMap, ToCompactString};
-use vize_croquis::macros::PropDefinition;
-use vize_croquis::script_parser::literal_boolean_type;
+use vize_semantic::macros::PropDefinition;
+use vize_semantic::script_parser::literal_boolean_type;
 
 use crate::batch::virtual_project::setup_props::syntax::{
     runtime_call_name, runtime_object_property_name, runtime_prop_shape_member_type,

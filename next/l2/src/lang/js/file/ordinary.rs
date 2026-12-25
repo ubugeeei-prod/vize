@@ -3,9 +3,9 @@
 use crate::file::build::L2Script;
 use crate::file::{Export, L2Ir, Namespace, ScopeId, ScriptProfile, ScriptUnit, ScriptUnitId};
 use oxc_parser::{AdmittedProgram, OriginalDefaultExport, ParseOptions};
-use vize_l0::{SourceBlock, Span};
-use vize_l1::container::vue::{ScriptRole, ScriptView};
-use vize_l1::embed::Lang;
+use vize_ir_l1::container::vue::{ScriptRole, ScriptView};
+use vize_ir_l1::embed::Lang;
+use vize_shared_lib::{SourceBlock, Span};
 
 pub(crate) fn initial(admitted: &AdmittedProgram<'_, '_>) -> bool {
     let program = admitted.program();
@@ -33,7 +33,7 @@ pub(super) fn reject(facts: &mut L2Script<'_>, id: ScriptUnitId) {
 /// This borrows actual private File facts, not a supplied unit/span/eligibility.
 /// It certifies neither descriptor membership nor template/product completion.
 /// ```compile_fail
-/// use vize_l2::lang::js::OrdinaryEmptyScript;
+/// use vize_ir_l2::lang::js::OrdinaryEmptyScript;
 /// fn forge() { let _ = OrdinaryEmptyScript { unit: true }; }
 /// ```
 pub struct OrdinaryEmptyScript<'f> {
@@ -118,17 +118,17 @@ pub struct OrdinaryIssue {
 /// The complete File, descriptor and parser receipt remain borrowed together.
 /// Options/Ref/template-context classification and output remain separate.
 /// ```compile_fail
-/// use vize_l2::lang::js::VueOrdinaryEmpty;
+/// use vize_ir_l2::lang::js::VueOrdinaryEmpty;
 /// fn forge() { let _ = VueOrdinaryEmpty { l2ir: todo!(), script: todo!(), original: todo!(), unit: todo!() }; }
 /// ```
 /// ```compile_fail
-/// use vize_l2::lang::js::VueOrdinaryEmpty;
+/// use vize_ir_l2::lang::js::VueOrdinaryEmpty;
 /// fn copy(view: VueOrdinaryEmpty<'_, '_, '_, '_>) { let _ = view.clone(); }
 /// ```
 /// ```compile_fail
 /// use oxc_parser::AdmittedProgram;
-/// use vize_l1::container::vue::ScriptView;
-/// use vize_l2::{file::L2Ir, lang::js::VueOrdinaryEmpty};
+/// use vize_ir_l1::container::vue::ScriptView;
+/// use vize_ir_l2::{file::L2Ir, lang::js::VueOrdinaryEmpty};
 /// fn discard<'d, 'p, 'a>(l2ir: L2Ir<'a>, script: ScriptView<'d, 'a>,
 ///     program: AdmittedProgram<'p, 'a>) {
 ///     let view = VueOrdinaryEmpty::checked(&l2ir, script, program).unwrap();
@@ -137,8 +137,8 @@ pub struct OrdinaryIssue {
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_l1::{container::vue::ScriptView, embed::syntax::EmbedSyntax};
-/// use vize_l2::{file::L2Ir, lang::js::VueOrdinaryEmpty};
+/// use vize_ir_l1::{container::vue::ScriptView, embed::syntax::EmbedSyntax};
+/// use vize_ir_l2::{file::L2Ir, lang::js::VueOrdinaryEmpty};
 /// fn discard<'d, 'a>(l2ir: &L2Ir<'a>, script: ScriptView<'d, 'a>,
 ///     syntax: EmbedSyntax<'a>) {
 ///     let view = VueOrdinaryEmpty::checked(l2ir, script,

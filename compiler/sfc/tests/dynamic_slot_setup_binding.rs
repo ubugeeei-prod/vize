@@ -3,7 +3,7 @@
     reason = "`insta::assert_snapshot!` expands to `format!`"
 )]
 
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
 
 #[test]
 fn script_setup_ref_drives_a_dynamic_slot_name() {

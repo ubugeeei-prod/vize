@@ -2,7 +2,7 @@
 
 use clap::{Args, ValueEnum};
 use std::path::PathBuf;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 #[derive(Clone, Copy, ValueEnum)]
 pub enum LintPresetArg {

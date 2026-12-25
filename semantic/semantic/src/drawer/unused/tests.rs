@@ -5,7 +5,7 @@ use vize_carton::Allocator;
 
 fn assert_unused(script: &str, template: &str, expected: &[&str]) {
     let allocator = Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, template);
+    let (root, errors) = vize_parser::parse(&allocator, template);
     assert!(errors.is_empty());
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full()).with_unused_bindings();
     analyzer.draw_script_setup(script);

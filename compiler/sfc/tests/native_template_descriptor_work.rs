@@ -14,7 +14,7 @@ use vize_atelier_core::{
     CodegenOptions, TemplateSyntaxMode, expr_parse_probe, options::CustomElementMatcher,
     walk_probe::WalkCounts,
 };
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileExperimentalOptions, SfcCompileOptions, SfcCompileResult, SfcError, SfcParseOptions,
     SfcScriptOutputMode, compile_sfc_for_adapter_with_experimental_options, parse_sfc,
 };
@@ -30,7 +30,7 @@ fn whole(source: &str, shape: &str, retained: bool) -> Result<SfcCompileResult, 
         ..Default::default()
     };
     let descriptor = if retained {
-        vize_croquis::sfc::parse_sfc(source, parse)
+        vize_semantic::sfc::parse_sfc(source, parse)
     } else {
         parse_sfc(source, parse)
     }?;
@@ -58,7 +58,7 @@ fn whole(source: &str, shape: &str, retained: bool) -> Result<SfcCompileResult, 
 fn observe(source: &str, shape: &str, retained: bool, warm: bool) -> (Value, Value) {
     // "Cold" means an empty existing per-worker arena pool, not a claim to
     // reset process-global library initialization or operating-system caches.
-    vize_l0::pool::clear();
+    vize_shared_lib::pool::clear();
     if warm {
         drop(whole(source, shape, retained));
     }

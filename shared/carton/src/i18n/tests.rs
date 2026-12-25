@@ -2,7 +2,7 @@ use super::load::unescape_json_string;
 use super::{Locale, MessageMap, Translator};
 use std::borrow::Cow;
 use std::sync::OnceLock;
-use vize_l0::diag::MessageLookup;
+use vize_shared_lib::diag::MessageLookup;
 
 fn fixture_translator() -> Translator {
     let mut english = MessageMap::default();

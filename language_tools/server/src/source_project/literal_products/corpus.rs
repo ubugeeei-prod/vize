@@ -2,8 +2,8 @@ use super::tests::options;
 use super::*;
 use serde_json::json;
 use std::{io::Write, path::Path};
-use vize_l0::{SourceBlock, SourceRoot};
-use vize_l1::container::Vue;
+use vize_ir_l1::container::Vue;
+use vize_shared_lib::{SourceBlock, SourceRoot};
 
 #[derive(Default, Debug)]
 struct Counts {
@@ -62,7 +62,7 @@ fn check_script(
     if let Some(owner) = owner {
         let mut proposed = Vec::new();
         if default_prefer_const(owner, &checked, |d| proposed.push(d)).is_ok() {
-            use vize_patina::{LintPreset, Linter, checked_prefer_const::RULE};
+            use vize_linter::{LintPreset, Linter, checked_prefer_const::RULE};
             let expected = Linter::with_preset(LintPreset::Ecosystem)
                 .with_enabled_rules(Some(vec![RULE.into()]))
                 .lint_sfc(owner.source(), "Input.vue");

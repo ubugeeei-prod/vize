@@ -1,7 +1,7 @@
 //! Two separately retained language parses for a bounded dense Vue for-head.
 
 use alloc::boxed::Box;
-use vize_l0::{Allocator, Span, expression_guard::expression_is_safe_to_parse};
+use vize_shared_lib::{Allocator, Span, expression_guard::expression_is_safe_to_parse};
 
 use super::{
     CommentView, DiagnosticView, Embed, EmbedHole, EmbedSource, EmbedSyntax, Grammar,

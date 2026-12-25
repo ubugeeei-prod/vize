@@ -1,6 +1,8 @@
 use crate::{bounded_reference::scan, *};
 use std::ops::ControlFlow;
-use vize_l3::query::{BoundedTrailQuery, EdgePattern, TrailMatch, TrailVisit, TrailWitnessError};
+use vize_ir_l3::query::{
+    BoundedTrailQuery, EdgePattern, TrailMatch, TrailVisit, TrailWitnessError,
+};
 
 fn bounded(
     start: OpId,

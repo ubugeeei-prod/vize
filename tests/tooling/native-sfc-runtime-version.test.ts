@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-type Native = typeof import("../../npm/native/index.js");
+type Native = typeof import("../../ffi/node/index.js");
 type BindingIdentity = { kind: string; token: string | null };
 type Configuration = { vueVersion?: string; ssr?: boolean; vapor?: boolean };
 
@@ -22,8 +22,8 @@ if (selected) {
   assert.ok(proof, "the required source-native campaign must retain full observations");
   mkdirSync(proof, { recursive: true });
   fixtures = mkdtempSync(join(tmpdir(), "vize-sfc-runtime-雪-"));
-  native = require("../../npm/native/index.js") as Native;
-  const { getBindingIdentity } = require("../../npm/native/native-binding-identity.js") as {
+  native = require("../../ffi/node/index.js") as Native;
+  const { getBindingIdentity } = require("../../ffi/node/native-binding-identity.js") as {
     getBindingIdentity: (binding: Native) => BindingIdentity;
   };
   const identity = getBindingIdentity(native);
@@ -31,13 +31,13 @@ if (selected) {
   assert.equal(native.getNativeBuildToken(), identity.token);
   const receipt = JSON.parse(
     readFileSync(
-      new URL("../../npm/native/.artifacts/native/build-token-receipt.json", import.meta.url),
+      new URL("../../ffi/node/.artifacts/native/build-token-receipt.json", import.meta.url),
       "utf8",
     ),
   ) as { source: string; identity: BindingIdentity; binary: { filename: string; sha256: string } };
   assert.equal(receipt.source, process.env.SOURCE_SHA);
   assert.equal(receipt.identity.token, identity.token);
-  const binary = new URL(`../../npm/native/${receipt.binary.filename}`, import.meta.url);
+  const binary = new URL(`../../ffi/node/${receipt.binary.filename}`, import.meta.url);
   assert.equal(
     createHash("sha256").update(readFileSync(binary)).digest("hex"),
     receipt.binary.sha256,

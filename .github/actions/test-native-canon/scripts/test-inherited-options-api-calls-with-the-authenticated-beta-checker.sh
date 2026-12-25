@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/.github/actions/test-native-canon/scripts/test-inherited-options-api-calls-with-the-authenticated-beta-checker.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.github/actions/test-native-canon/scripts/test-inherited-options-api-calls-with-the-authenticated-beta-checker.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set -euo pipefail
 unset VIZE_TEST_DISABLE_TSGO
 capture="$VIZE_SNAPSHOT_SOURCE_CAPTURE_DIR"
 mkdir -p "$capture"
 node "$GITHUB_ACTION_PATH/scripts/test-inherited-options-api-calls-with-the-authenticated-beta-checker.ts" "$CORSA_PATH" "$capture"
 set +e
-cargo test --locked --profile ci -p vize_canon --features cache-custody --lib batch::type_checker::tests::recent_issues::options_api_inherited_template_members:: -- --nocapture
+cargo test --locked --profile ci -p vize_typechecker --features cache-custody --lib batch::type_checker::tests::recent_issues::options_api_inherited_template_members:: -- --nocapture
 api_status=$?
 cargo test --locked --profile ci -p vize --test integration -- check_options_api_inherited_members_cli:: --nocapture
 cli_status=$?

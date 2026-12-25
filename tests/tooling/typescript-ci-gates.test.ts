@@ -10,9 +10,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   aggregateCheckNeedsResults,
   aggregateNeedsResults,
-} from "../../tools/support/compat/github/require-needs-success.ts";
-import type { GateReport } from "../../tools/support/compat/github/require-needs-success.ts";
-import { requireRustTier } from "../../tools/support/compat/github/require-rust-tier.ts";
+} from "../../.x/support/compat/github/require-needs-success.ts";
+import type { GateReport } from "../../.x/support/compat/github/require-needs-success.ts";
+import { requireRustTier } from "../../.x/support/compat/github/require-rust-tier.ts";
 
 type Packet = { result: GateReport } | { error: { name: string; message: string } };
 type Case = {
@@ -25,8 +25,8 @@ type Case = {
   expected: Packet;
 };
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const checker = join(root, "tools/support/typescript/check-project.ts");
-const project = join(root, "tools/tsconfig.json");
+const checker = join(root, ".x/support/typescript/check-project.ts");
+const project = join(root, ".x/tsconfig.json");
 const ledger = readFileSync(new URL("./fixtures/ci-gates/packets.json", import.meta.url), "utf8");
 const cases = JSON.parse(ledger) as Case[];
 const artifact = join(root, "target/typescript-ci-gates", `node-${process.versions.node}`);
@@ -125,7 +125,7 @@ void test("CI gates retain independently authored whole result and refusal packe
 
 void test("the sole retired WIT clause replays every complete archived Check packet", async () => {
   const source = readFileSync(
-    join(root, "tools/support/compat/github/require-needs-success.ts"),
+    join(root, ".x/support/compat/github/require-needs-success.ts"),
     "utf8",
   );
   const currentClause = 'const queueOnly = ["nuxt-module-qualification"];';
@@ -166,7 +166,7 @@ export function aggregateCheckReportResults(needs: unknown, eventName: unknown):
     .replace(currentClause, previousClause);
   assert.equal(
     createHash("sha256").update(historical).digest("hex"),
-    "2e8d99c057b2a184c16f4af4ee9eacfd8425afeee473bab2f19ccb0cd80456f0",
+    "e5bde2f019ff16a08a967a0af2d9170c9a039e797671f413502d0130e7a95e31",
     "whole gate source before 07f5645623a8d26d8909a9a53f8636682ce2192c",
   );
   const directory = mkdtempSync(join(tmpdir(), "vize-ci-gate-history-"));
@@ -174,7 +174,7 @@ export function aggregateCheckReportResults(needs: unknown, eventName: unknown):
     const original = join(directory, "original-gate.ts");
     writeFileSync(original, historical);
     const gate: Pick<
-      typeof import("../../tools/support/compat/github/require-needs-success.ts"),
+      typeof import("../../.x/support/compat/github/require-needs-success.ts"),
       "aggregateNeedsResults" | "aggregateCheckNeedsResults"
     > = await import(pathToFileURL(original).href);
     const observations = cases
@@ -244,7 +244,7 @@ void test("real Node directly executes both erasable TypeScript gate entrypoints
         status: 1,
         stdout: "",
         stderr:
-          "NEEDS_JSON is required: pass ${{ toJSON(needs) }} to tools/support/compat/github/require-needs-success.ts\n",
+          "NEEDS_JSON is required: pass ${{ toJSON(needs) }} to .x/support/compat/github/require-needs-success.ts\n",
       },
     },
     {
@@ -281,7 +281,7 @@ void test("real Node directly executes both erasable TypeScript gate entrypoints
   for (const row of rows) {
     const result = spawnSync(
       process.execPath,
-      [join(root, "tools/support/compat/github", row.script)],
+      [join(root, ".x/support/compat/github", row.script)],
       { cwd: root, env: { ...process.env, ...row.env }, encoding: "utf8", shell: false },
     );
     const actual = { status: result.status, stdout: result.stdout, stderr: result.stderr };
@@ -307,7 +307,7 @@ void test("the Rust CLI rejects disabled or missing plans even when every job re
     for (const plan of ["false", "", "TRUE"]) {
       const result = spawnSync(
         process.execPath,
-        [join(root, "tools/support/compat/github/require-rust-tier.ts")],
+        [join(root, ".x/support/compat/github/require-rust-tier.ts")],
         {
           cwd: root,
           env: { ...process.env, GITHUB_EVENT_NAME: event, RUN_RUST: plan, NEEDS_JSON: needs },

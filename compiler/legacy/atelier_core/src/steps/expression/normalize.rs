@@ -1,6 +1,6 @@
 //! Byte-identical normalization of template expression nodes.
 
-use vize_l0::{Allocator, Box};
+use vize_shared_lib::{Allocator, Box};
 
 use crate::{ConstantType, ExpressionNode, SimpleExpressionNode};
 

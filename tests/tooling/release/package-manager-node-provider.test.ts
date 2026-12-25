@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { packageManagers } from "../../../tools/support/release/verify_published/package_managers.ts";
+import { packageManagers } from "../../../.x/support/release/verify_published/package_managers.ts";
 import { nodeNpmProvider } from "../support/node-npm-provider.ts";
 
 for (const layout of ["posix", "windows"] as const) {

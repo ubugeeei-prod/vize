@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { readGeneratedFixtureLock } from "../../tools/support/compat/fixtures/generated-fixture-lock.ts";
+import { readGeneratedFixtureLock } from "../../.x/support/compat/fixtures/generated-fixture-lock.ts";
 
 test("a generated lock is bound to the fixture revision, manager, source inputs and lock bytes", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-lock-"));

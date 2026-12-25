@@ -7,13 +7,13 @@ import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import { chromium } from "playwright";
 import { stringifyQuery } from "vue-router";
-import vize from "../../vite/src/index.ts";
+import vize from "../../../../builders/vite/src/index.ts";
 import { musea } from "./plugin/index.ts";
 import {
   frames,
   rememberDocuments,
   documentIdentity,
-} from "../../../../tools/support/release/public_acceptance/gallery.ts";
+} from "../../../../.x/support/release/public_acceptance/gallery.ts";
 
 import { nativeStartupInventory, observeNativeFailedResponses } from "./native-failed-responses.ts";
 

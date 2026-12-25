@@ -2,7 +2,7 @@ use super::{assert_own_original_root, selected};
 use crate::embed::DecodeSegmentKind;
 use alloc::vec::Vec;
 use oxc_ast::ast::{CommentKind, Expression};
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn complete_entity_maps_and_physical_lf_crlf_comments_keep_authored_geometry() {

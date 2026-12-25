@@ -3,9 +3,9 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { bytes, hash } from "../../npm/native/scripts/formatter-history-build.mts";
-import { readActiveNativePreparation } from "../../npm/native/scripts/test-preparation.mjs";
-import { requirePreparedNative } from "../../npm/builder/vite/scripts/run-tests.ts";
+import { bytes, hash } from "../../ffi/node/scripts/formatter-history-build.mts";
+import { readActiveNativePreparation } from "../../ffi/node/scripts/test-preparation.mjs";
+import { requirePreparedNative } from "../../builders/vite/scripts/run-tests.ts";
 
 // Preserve undefined, symbols and the actual callable config source. This is
 // object custody, not a claim that arbitrary JS values survive JSON transport.
@@ -89,12 +89,12 @@ export function qualifyReference(root, require, version) {
   for (const document of documents) assert.deepEqual(document.errors, []);
   const workspaceLocks = documents
     .map((document) => document.toJS())
-    .filter((lock) => lock.importers?.["npm/builder/vite"]);
+    .filter((lock) => lock.importers?.["builders/vite"]);
   assert.equal(workspaceLocks.length, 1, "ambiguous or missing workspace lock importer owner");
   const [lock] = workspaceLocks;
   assert.equal(catalog.catalogs.linting.oxfmt, version);
   assert.equal(
-    lock.importers["npm/builder/vite"].devDependencies.oxfmt.version.split("(")[0],
+    lock.importers["builders/vite"].devDependencies.oxfmt.version.split("(")[0],
     version,
   );
   return lock;
@@ -106,11 +106,11 @@ export function qualifiedConsumerPeer(root, workspace, packageRequire, toolingRe
   assert.equal(peerPath, fs.realpathSync(packageRequire.resolve("vite-plus/package.json")));
   const raw = fs.readFileSync(peerPath);
   const peer = JSON.parse(raw);
-  const manifestRaw = fs.readFileSync(path.join(root, "npm/builder/vite/package.json"));
+  const manifestRaw = fs.readFileSync(path.join(root, "builders/vite/package.json"));
   const manifest = JSON.parse(manifestRaw);
   assert.equal(peer.name, "vite-plus");
   assert.equal(
-    lock.importers["npm/builder/vite"].devDependencies["vite-plus"].version.split("(")[0],
+    lock.importers["builders/vite"].devDependencies["vite-plus"].version.split("(")[0],
     peer.version,
   );
   assert(
@@ -127,7 +127,7 @@ export function qualifiedConsumerPeer(root, workspace, packageRequire, toolingRe
 }
 
 function readCurrentAddon(root, receipt, require) {
-  const nativeDir = path.join(root, "npm/native");
+  const nativeDir = path.join(root, "ffi/node");
   for (const key of ["NAPI_RS_NATIVE_LIBRARY_PATH", "NAPI_RS_FORCE_WASI"])
     assert.equal(process.env[key], undefined, `native loader override: ${key}`);
   const local = path.join(nativeDir, receipt.generated.name);
@@ -145,7 +145,7 @@ function readCurrentAddon(root, receipt, require) {
 function samePreparation(root, preparation) {
   assert.deepEqual(
     JSON.parse(
-      fs.readFileSync(path.join(root, "npm/native/.artifacts/native/js-test-preparation.json")),
+      fs.readFileSync(path.join(root, "ffi/node/.artifacts/native/js-test-preparation.json")),
     ),
     preparation,
     "preparation receipt changed during observation",
@@ -171,7 +171,7 @@ export function currentAddon(root, receipt, require) {
     ),
   };
   const custody = readCurrentAddon(root, expected, require);
-  requirePreparedNative(path.join(root, "npm/native"));
+  requirePreparedNative(path.join(root, "ffi/node"));
   const keys = ["runCli", "normalizeVizeConfig"];
   const providers = [custody.local, custody.entry].map((file) => {
     const exports = require(file);

@@ -6,7 +6,7 @@
 
 use alloc::vec::Vec;
 
-use vize_l0::{Span, cstr};
+use vize_shared_lib::{Span, cstr};
 
 use crate::op::{L3Ir, Phase, RegionId};
 use lookup::{

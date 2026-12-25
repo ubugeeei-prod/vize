@@ -6,8 +6,8 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_l0::FxHashSet;
-use vize_l0::path::{is_git_metadata_path, normalize_windows_verbatim_path};
+use vize_shared_lib::FxHashSet;
+use vize_shared_lib::path::{is_git_metadata_path, normalize_windows_verbatim_path};
 
 use super::{
     FileCollectionOptions, GlobSpec, InputSelection, is_declaration_name,

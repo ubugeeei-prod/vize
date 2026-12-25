@@ -1,14 +1,14 @@
 //! Linux consumer: fresh-process first call, warmed calls, separate allocator observer.
 use std::{error::Error, hint::black_box, time::Instant};
-use vize_atelier_sfc::style::apply_scoped_css;
+use vize_compiler_sfc::style::apply_scoped_css;
 
 #[cfg(not(feature = "allocation-probe"))]
 #[global_allocator]
 static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 #[cfg(feature = "allocation-probe")]
 #[global_allocator]
-static ALLOCATOR: vize_l0::profiler::ProfilingAllocator<mimalloc::MiMalloc> =
-    vize_l0::profiler::ProfilingAllocator::from_allocator(mimalloc::MiMalloc);
+static ALLOCATOR: vize_shared_lib::profiler::ProfilingAllocator<mimalloc::MiMalloc> =
+    vize_shared_lib::profiler::ProfilingAllocator::from_allocator(mimalloc::MiMalloc);
 
 #[repr(C)]
 struct ClockTime {
@@ -55,9 +55,9 @@ fn tracking(enabled: bool) {
     #[cfg(feature = "allocation-probe")]
     {
         if enabled {
-            vize_l0::profiler::reset_allocation_counters();
+            vize_shared_lib::profiler::reset_allocation_counters();
         }
-        vize_l0::profiler::set_allocation_tracking_enabled(enabled);
+        vize_shared_lib::profiler::set_allocation_tracking_enabled(enabled);
     }
     #[cfg(not(feature = "allocation-probe"))]
     let _ = enabled;
@@ -65,7 +65,7 @@ fn tracking(enabled: bool) {
 fn allocation() -> String {
     #[cfg(feature = "allocation-probe")]
     {
-        let snapshot = vize_l0::profiler::allocation_snapshot();
+        let snapshot = vize_shared_lib::profiler::allocation_snapshot();
         format!(
             "{{\"calls\":{},\"requestedBytes\":{},\"releasedBytes\":{}}}",
             snapshot.allocation_calls(),

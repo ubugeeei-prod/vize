@@ -10,14 +10,14 @@ use crate::drawer::helpers::{
     EventHandlerExpression, classify_event_handler_with_identifier, extract_identifiers_oxc,
 };
 use crate::scope::{EventHandlerScopeData, ScopeId};
+use vize_ast::ExpressionNode;
 use vize_carton::{CompactString, profile};
-use vize_relief::ExpressionNode;
 
 impl Drawer {
     /// Handle v-on directive.
     pub(in crate::drawer) fn handle_v_on_directive(
         &mut self,
-        dir: &vize_relief::DirectiveNode<'_>,
+        dir: &vize_ast::DirectiveNode<'_>,
         scope_vars: &mut Vec<CompactString>,
         target_component: Option<CompactString>,
     ) {
@@ -183,7 +183,7 @@ mod tests {
         let mut facts = Vec::new();
         for detect_undefined in [true, false] {
             let allocator = Allocator::new();
-            let (root, errors) = vize_armature::parse(&allocator, TEMPLATE);
+            let (root, errors) = vize_parser::parse(&allocator, TEMPLATE);
             assert!(errors.is_empty());
             let mut analyzer =
                 Analyzer::with_options(AnalyzerOptions::full()).with_unused_bindings();
@@ -235,7 +235,7 @@ mod tests {
             ] {
                 let allocator = Allocator::new();
                 let template = cstr!("<button @click=\"{body}\"></button>");
-                let (root, errors) = vize_armature::parse(&allocator, &template);
+                let (root, errors) = vize_parser::parse(&allocator, &template);
                 assert!(errors.is_empty(), "{body}");
                 let mut options = AnalyzerOptions::full();
                 options.detect_undefined = detect_undefined;
@@ -271,7 +271,7 @@ mod tests {
         ] {
             let allocator = Allocator::new();
             let template = cstr!("<button @click=\"{body}\"></button>");
-            let (root, errors) = vize_armature::parse(&allocator, &template);
+            let (root, errors) = vize_parser::parse(&allocator, &template);
             assert!(errors.is_empty(), "{body}");
             let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
             analyzer.analyze_template(&root);
@@ -298,7 +298,7 @@ mod tests {
         ] {
             let allocator = Allocator::new();
             let template = cstr!("<button @click=\"{body}\"></button>");
-            let (root, errors) = vize_armature::parse(&allocator, &template);
+            let (root, errors) = vize_parser::parse(&allocator, &template);
             assert!(errors.is_empty(), "{body}");
             let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
             analyzer.analyze_template(&root);
@@ -346,7 +346,7 @@ mod tests {
 
         for (template, expected) in cases {
             let allocator = Allocator::new();
-            let (root, errors) = vize_armature::parse(&allocator, template);
+            let (root, errors) = vize_parser::parse(&allocator, template);
             assert!(errors.is_empty(), "{template}: {errors:?}");
             let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
             analyzer.analyze_script_setup(script);

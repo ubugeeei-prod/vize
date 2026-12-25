@@ -2,7 +2,7 @@ use flate2::read::MultiGzDecoder;
 use std::collections::BTreeSet;
 use std::io::Cursor;
 use std::path::Path;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 pub(super) const MAX_ZED_ARCHIVE_BYTES: u64 = 2 * 1024 * 1024;
 const MAX_ZED_EXTRACTED_BYTES: u64 = 8 * 1024 * 1024;

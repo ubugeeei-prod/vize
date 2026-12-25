@@ -5,9 +5,9 @@
 
 use crate::op::{BindingOp, ComponentOp, ElementOp, Namespace, Op};
 use crate::provenance::{ProvenanceRecord, ProvenanceSink};
-use vize_l0::pass::RemarkSink;
-use vize_l0::side_table::SideTable;
-use vize_l0::{cstr, ensure_sufficient_stack};
+use vize_shared_lib::pass::RemarkSink;
+use vize_shared_lib::side_table::SideTable;
+use vize_shared_lib::{cstr, ensure_sufficient_stack};
 
 use super::consts::{props_all_hoistable, slot_props_static};
 use super::{StaticAnalysis, StaticLevel};
@@ -323,9 +323,9 @@ fn element_contribution(element: &ElementOp<'_>, fact: StaticAnalysis) -> Contri
 fn publish(
     provenance: &mut impl ProvenanceSink,
     facts: &mut SideTable<StaticAnalysis>,
-    id: Option<vize_l0::id::NodeId>,
+    id: Option<vize_shared_lib::id::NodeId>,
     owner: &str,
-    span: vize_l0::Span,
+    span: vize_shared_lib::Span,
     fact: StaticAnalysis,
 ) {
     // Past id exhaustion there is no key to publish under; the analysis
@@ -340,9 +340,9 @@ fn publish(
             StaticLevel::FullyStatic => "fully-static",
         };
         ProvenanceRecord {
-            rule: vize_l0::String::from("pass.hoist-static.fact"),
+            rule: vize_shared_lib::String::from("pass.hoist-static.fact"),
             node: Some(id),
-            before: vize_l0::String::from(owner),
+            before: vize_shared_lib::String::from(owner),
             after: cstr!(
                 "level={level} props={} nested={} native={}",
                 fact.props_hoistable,

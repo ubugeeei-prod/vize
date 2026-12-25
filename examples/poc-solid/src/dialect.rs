@@ -12,12 +12,12 @@ use oxc_ast::ast::{
 use oxc_ast_visit::Visit;
 use oxc_span::GetSpan;
 use poc_support::Error;
-use vize_l0::{Allocator, Box, Span, String, Vec};
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{
     Attribute, BindOp, BindingOp, ComponentOp, DynamicName, ElementOp, InterpolationOp, Namespace,
     OnOp, Op, Region, TextOp,
 };
+use vize_shared_lib::{Allocator, Box, Span, String, Vec};
 
 /// Each outermost JSX element of a module as one L2 root region.
 pub(crate) struct Roots<'a> {

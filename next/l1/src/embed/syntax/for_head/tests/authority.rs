@@ -1,12 +1,12 @@
 use super::{EmbedHole, ForHeadHole, ForHeadPart, Lang, parse};
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn dense_handoff_preserves_both_owners_on_actual_strict_formal_refusals() {
     let allocator = Allocator::default();
     for lang in [Lang::Js, Lang::Ts] {
         for spelling in ["arguments", "eval", "yield", "\\u0065val", "\\u0079ield"] {
-            let text = vize_l0::cstr!("{} /*alias*/ in items /*collection*/", spelling);
+            let text = vize_shared_lib::cstr!("{} /*alias*/ in items /*collection*/", spelling);
             let head = parse(&allocator, &text, lang);
             assert_eq!(
                 head.hole(),

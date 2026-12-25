@@ -12,7 +12,7 @@
 use std::ops::Range;
 
 use vize_atelier_core::codegen::document::{EmitDocument, SpanLink};
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::{ProjectionMapping, VizeMapping, VizeSubSpan};
 
@@ -25,7 +25,7 @@ use super::{ProjectionMapping, VizeMapping, VizeSubSpan};
 /// that row. The generator also emits those overlaps as their own rows, so
 /// the checker keeps that mapping and does not replace it with the nested
 /// reading.
-pub fn virtual_ts_document(code: vize_l0::String, spans: &[VizeMapping]) -> EmitDocument {
+pub fn virtual_ts_document(code: vize_shared_lib::String, spans: &[VizeMapping]) -> EmitDocument {
     let mut links = Vec::new();
     for span in spans {
         push_link(&mut links, &span.gen_range, &span.src_range);
@@ -110,7 +110,7 @@ impl ProjectionMapping {
 mod tests {
     use super::{ProjectionMapping, VizeMapping, VizeSubSpan, virtual_ts_document};
     use vize_atelier_core::codegen::document::EmitDocument;
-    use vize_l0::Span;
+    use vize_shared_lib::Span;
 
     #[test]
     fn virtual_ts_document_keeps_the_code_and_the_rows() {
@@ -127,7 +127,7 @@ mod tests {
             },
         ];
         let spans = vec![VizeMapping::new(0..6, 0..6), expression];
-        let document = virtual_ts_document(vize_l0::String::new(code), &spans);
+        let document = virtual_ts_document(vize_shared_lib::String::new(code), &spans);
         assert_eq!(document.as_str(), code);
         assert_eq!(
             ProjectionMapping::from_emit_document(&document).spans(),
@@ -147,15 +147,15 @@ const message = ref('Hello')
 </template>
 "#;
         let descriptor =
-            vize_atelier_sfc::parse_sfc(source, vize_atelier_sfc::SfcParseOptions::default())
+            vize_compiler_sfc::parse_sfc(source, vize_compiler_sfc::SfcParseOptions::default())
                 .expect("sfc");
         let template = descriptor.template.as_ref().expect("template");
         let allocator = vize_carton::Allocator::new();
-        let (root, _) = vize_armature::parse(&allocator, &template.content);
-        let summary = vize_atelier_sfc::croquis::analyze_sfc_descriptor(
+        let (root, _) = vize_parser::parse(&allocator, &template.content);
+        let summary = vize_compiler_sfc::croquis::analyze_sfc_descriptor(
             &descriptor,
             Some(&root),
-            vize_atelier_sfc::croquis::SfcCroquisOptions::full(),
+            vize_compiler_sfc::croquis::SfcCroquisOptions::full(),
         );
         let script = descriptor
             .script_setup

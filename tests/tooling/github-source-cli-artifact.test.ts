@@ -4,11 +4,11 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { writeBuildReceipt } from "../differential/build-receipt.ts";
-import { taskCacheSourceBinarySha256 } from "../../npm/builder/vite/scripts/prepare-task-cache-source-cli.ts";
+import { taskCacheSourceBinarySha256 } from "../../builders/vite/scripts/prepare-task-cache-source-cli.ts";
 import {
   packSourceCli,
   restoreSourceCli,
-} from "../../tools/support/compat/github/source-cli-artifact.ts";
+} from "../../.x/support/compat/github/source-cli-artifact.ts";
 import {
   CLI_MEMBERS,
   TRANSPORT_MEMBER,
@@ -17,7 +17,7 @@ import {
   runtimeIdentity,
   normalizeCargoConfig,
   sharedOracleAuthority,
-} from "../../tools/support/compat/github/source-cli-identity.ts";
+} from "../../.x/support/compat/github/source-cli-identity.ts";
 
 void test("only owned job linker paths normalize; complete configuration and GNU driver stay binding", () => {
   const config = (linker: string) =>

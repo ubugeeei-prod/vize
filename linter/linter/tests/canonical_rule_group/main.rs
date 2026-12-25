@@ -6,17 +6,17 @@ use std::{
     path::Path,
 };
 use vize_carton::i18n::{Locale, translator};
-use vize_l0::{
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1_to_l2::native_file::lower_sfc_native;
+use vize_ir_l2::lang::js::JsxL2IrProducer;
+use vize_linter::native::{
+    NativeLintFinding,
+    canonical::{NativeCanonicalLint, NativeCanonicalLintRefusal},
+};
+use vize_shared_lib::{
     Allocator, SourceRoot, String,
     config::{VueDialect, VueVersion},
     diag::{Diagnostic, MessageLookup},
-};
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-use vize_l1_to_l2::native_file::lower_sfc_native;
-use vize_l2::lang::js::JsxL2IrProducer;
-use vize_patina::native::{
-    NativeLintFinding,
-    canonical::{NativeCanonicalLint, NativeCanonicalLintRefusal},
 };
 
 mod group;
@@ -56,7 +56,7 @@ struct OrderedCatalog(RefCell<Vec<String>>);
 impl MessageLookup for OrderedCatalog {
     fn lookup(&self, key: &str) -> Cow<'static, str> {
         let mut keys = self.0.borrow_mut();
-        let result = vize_l0::cstr!("{}:{key}", keys.len()).into();
+        let result = vize_shared_lib::cstr!("{}:{key}", keys.len()).into();
         keys.push(key.into());
         Cow::Owned(result)
     }
@@ -195,7 +195,7 @@ fn authentic_owners_keep_each_rule_and_ordered_catalog_effects() {
         "<!-- vize-disable -->",
         "<img :alt='label'/>",
     ] {
-        let text = vize_l0::cstr!("<template>{body}</template>");
+        let text = vize_shared_lib::cstr!("<template>{body}</template>");
         original(&text, "fixture.vue", &mut count).unwrap();
     }
     for path in ["fixture.jsx", "fixture.tsx"] {

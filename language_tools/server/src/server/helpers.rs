@@ -15,7 +15,7 @@ use tower_lsp::lsp_types::{
 
 use super::MaestroServer;
 use crate::ide::markup::push_markdown_text;
-use vize_l0::append;
+use vize_shared_lib::append;
 
 #[cfg(test)]
 mod supersession_tests;

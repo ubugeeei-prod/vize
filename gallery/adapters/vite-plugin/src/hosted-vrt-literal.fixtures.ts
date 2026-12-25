@@ -4,7 +4,7 @@ import path from "node:path";
 import { PNG } from "pngjs";
 import type { Page } from "playwright";
 import { build } from "vite";
-import vize from "../../vite/src/index.ts";
+import vize from "../../../../builders/vite/src/index.ts";
 import { musea } from "./plugin/index.ts";
 import { fixture, variants } from "./literal-variant-browser.fixture.ts";
 import { sha256 } from "./hosted-vrt-build.fixtures.ts";

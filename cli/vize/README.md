@@ -38,23 +38,23 @@ explicit local Cargo installs.
 ## Re-exported Crates
 
 - `vize_carton` as `vize::carton`
-- `vize_relief` as `vize::relief`
-- `vize_armature` as `vize::armature`
+- `vize_ast` as `vize::relief`
+- `vize_parser` as `vize::armature`
 - `vize_atelier_core` as `vize::atelier_core`
-- `vize_atelier_dom` as `vize::atelier_dom`
-- `vize_atelier_vapor` as `vize::atelier_vapor`
-- `vize_atelier_sfc` as `vize::atelier_sfc`
-- `vize_patina` as `vize::patina`
-- `vize_canon` as `vize::canon`
-- `vize_musea` as `vize::musea`
-- `vize_maestro` as `vize::maestro`
-- `vize_glyph` as `vize::glyph` when the `glyph` feature is enabled
+- `vize_compiler_vdom` as `vize::atelier_dom`
+- `vize_compiler_vapor` as `vize::atelier_vapor`
+- `vize_compiler_sfc` as `vize::atelier_sfc`
+- `vize_linter` as `vize::patina`
+- `vize_typechecker` as `vize::canon`
+- `vize_gallery` as `vize::musea`
+- `vize_language_server` as `vize::maestro`
+- `vize_formatter` as `vize::glyph` when the `glyph` feature is enabled
 
 ## Related Crates
 
-- `vize_atelier_sfc` powers the build pipeline.
-- `vize_patina`, `vize_glyph`, and `vize_canon` power lint, format, and typecheck.
-- `vize_maestro` powers `vize lsp`.
+- `vize_compiler_sfc` powers the build pipeline.
+- `vize_linter`, `vize_formatter`, and `vize_typechecker` power lint, format, and typecheck.
+- `vize_language_server` powers `vize lsp`.
 
 ## License
 

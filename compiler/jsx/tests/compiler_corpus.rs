@@ -17,8 +17,8 @@ use std::{
     fmt::Write,
     path::{Path, PathBuf},
 };
-use vize_atelier_jsx::{JsxCompatMode, JsxCompileConfig, JsxLang, JsxOutputMode, compile_jsx};
-use vize_l0::{Allocator, String};
+use vize_compiler_jsx::{JsxCompatMode, JsxCompileConfig, JsxLang, JsxOutputMode, compile_jsx};
+use vize_shared_lib::{Allocator, String};
 
 const ADAPTER: &str = "compiler-jsx-entry-source-v1";
 

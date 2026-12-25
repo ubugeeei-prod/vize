@@ -11,11 +11,11 @@ import { gunzipSync } from "node:zlib";
 import {
   typecheckerRunStatus,
   typecheckerSetupFailure,
-} from "../../tools/support/compat/fixtures/typechecker-qualification.ts";
-import { runTool } from "../../tools/support/compat/fixtures/tool-matrix-run.mjs";
-import { validateTypecheckerOutput } from "../../tools/support/compat/fixtures/tool-matrix-typechecker.ts";
-import { readAndValidateVizeRun } from "../../tools/support/compat/fixtures/typecheck-divergence-report-inputs.mjs";
-import { reduceShards } from "../../tools/support/compat/davinci/lib/corpus-baseline-run.ts";
+} from "../../.x/support/compat/fixtures/typechecker-qualification.ts";
+import { runTool } from "../../.x/support/compat/fixtures/tool-matrix-run.mjs";
+import { validateTypecheckerOutput } from "../../.x/support/compat/fixtures/tool-matrix-typechecker.ts";
+import { readAndValidateVizeRun } from "../../.x/support/compat/fixtures/typecheck-divergence-report-inputs.mjs";
+import { reduceShards } from "../../.x/support/compat/next/lib/corpus-baseline-run.ts";
 
 const configFile = "packages/frontend/editor-ui/tsconfig.json";
 const root = fileURLToPath(new URL("../../", import.meta.url));

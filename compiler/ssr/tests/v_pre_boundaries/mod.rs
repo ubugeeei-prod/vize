@@ -49,7 +49,7 @@ const FILES: &[(&str, &str)] = &[
 ];
 
 pub(super) fn compile(name: &str, source: &str, route: &str) -> Value {
-    let filename: vize_l0::String = "format-v-pre-content.vue".into();
+    let filename: vize_shared_lib::String = "format-v-pre-content.vue".into();
     let parse = SfcParseOptions {
         filename: filename.clone(),
         ..Default::default()

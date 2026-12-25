@@ -1,8 +1,8 @@
 use super::support::{
     LOCALES, NeverLookup, complete, expected, parity, registered, selected, span,
 };
-use vize_l0::{Allocator, cstr};
-use vize_patina::native::{NativeSyntaxLint, NativeTextareaLintError};
+use vize_linter::native::{NativeSyntaxLint, NativeTextareaLintError};
+use vize_shared_lib::{Allocator, cstr};
 
 #[test]
 fn exact_authored_lowercase_unqualified_tag_contract_has_no_name_guess() {

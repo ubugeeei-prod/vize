@@ -1,7 +1,7 @@
 //! The image-alt decision and diagnostic text, independent of input syntax.
 
 use std::borrow::Cow;
-use vize_l0::{
+use vize_shared_lib::{
     Span,
     diag::{Advisory, Diagnostic, DiagnosticPart, MessageLookup, PartKind, Stage},
 };

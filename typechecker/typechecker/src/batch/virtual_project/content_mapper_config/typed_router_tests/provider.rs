@@ -32,7 +32,12 @@ pub(in crate::batch::virtual_project) fn install(root: &Path, kind: &str) {
     }
     for entry in provider["files"].as_array().unwrap() {
         let path = entry["path"].as_str().unwrap();
-        let bytes = std::fs::read(fixture.join(kind).join(vize_l0::cstr!("{path}.txt"))).unwrap();
+        let bytes = std::fs::read(
+            fixture
+                .join(kind)
+                .join(vize_shared_lib::cstr!("{path}.txt")),
+        )
+        .unwrap();
         assert_eq!(bytes.len() as u64, entry["bytes"].as_u64().unwrap());
         assert_eq!(
             super::super::super::identity::encode_digest(Sha256::digest(&bytes)),
@@ -78,7 +83,7 @@ fn transform(root: &Path, config: &ContentMapperProjectConfiguration) -> Content
     .unwrap()
 }
 
-fn expected_watch(root: &Path, entry: &str) -> Vec<vize_l0::String> {
+fn expected_watch(root: &Path, entry: &str) -> Vec<vize_shared_lib::String> {
     let mut paths = [
         "tsconfig.json".to_owned(),
         "package.json".to_owned(),

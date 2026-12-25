@@ -1,6 +1,6 @@
 /**
  * Shared process, path and file helpers for the TypeScript build, CI and
- * development commands under `tools/support/tasks` and `tools/support/github`.
+ * development commands under `.x/support/tasks` and `.x/support/github`.
  *
  * These commands replaced MoonBit command packages. The helpers keep the
  * observable contracts those packages had: child processes inherit stdio and

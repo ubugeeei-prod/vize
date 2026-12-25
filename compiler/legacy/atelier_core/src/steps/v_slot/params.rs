@@ -3,7 +3,7 @@
 use oxc_ast::ast::BindingPattern;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{SmallVec, String};
+use vize_shared_lib::{SmallVec, String};
 
 use crate::steps::expression::expression_is_safe_to_parse;
 

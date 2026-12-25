@@ -25,7 +25,7 @@
 //!   `noscript`/`xmp`/`listing`/`plaintext`: the content is not
 //!   template text, every mutator skips.
 //! - `pre` — inside `<pre>`: whitespace is significant
-//!   (`crates/vize_armature/src/parser/whitespace.rs:155-161` stops
+//!   (`compiler/parser/src/parser/whitespace.rs:155-161` stops
 //!   condensing there), the whitespace mutator skips; byte-preserving
 //!   mutators still apply.
 //! - `v_pre` — inside a `v-pre` subtree: directives are inert text in
@@ -33,7 +33,7 @@
 //!   normally, so a mutation could compare two artifacts that are both
 //!   wrong the same way. Every mutator skips.
 
-use vize_l1::markup::{Element, SurfaceChild, SurfaceTree};
+use vize_ir_l1::markup::{Element, SurfaceChild, SurfaceTree};
 
 use super::predicates::{
     has_attr_named, has_slot_attr, is_branch_name, merge_skip, reorder_skip, wrap_skip,
@@ -81,7 +81,7 @@ pub enum Detail {
 }
 
 /// Vue's whitespace alphabet for the condense strategy — exactly
-/// `[ \t\n\f\r]` (`crates/vize_armature/src/parser/whitespace.rs:12-16`).
+/// `[ \t\n\f\r]` (`compiler/parser/src/parser/whitespace.rs:12-16`).
 pub fn is_vue_ws(c: char) -> bool {
     matches!(c, ' ' | '\t' | '\n' | '\u{000C}' | '\r')
 }
@@ -158,7 +158,7 @@ fn walk_children(
                     v_pre: flags.v_pre || has_attr_named(element, "v-pre"),
                 };
                 let child_parent = Parent {
-                    component: !vize_l0::is_platform_tag(tag),
+                    component: !vize_shared_lib::is_platform_tag(tag),
                     slot_template: tag == "template" && has_slot_attr(element),
                 };
                 walk_children(

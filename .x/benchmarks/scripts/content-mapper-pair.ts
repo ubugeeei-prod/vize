@@ -16,7 +16,7 @@
  * the process object (Windows).
  *
  * Usage:
- *   node tools/benchmarks/scripts/content-mapper-pair.ts \
+ *   node .x/benchmarks/scripts/content-mapper-pair.ts \
  *     --bin base=/tmp/vize-base --bin head=target/ci-opt/vize \
  *     --root /tmp/pair --sizes 1000,5000 --runs 5 --label linux-ext4 --out /tmp/pair-out
  */

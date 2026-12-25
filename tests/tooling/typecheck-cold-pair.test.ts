@@ -13,13 +13,13 @@ import {
   processTotals,
   summarizeCell,
   tracedPath,
-} from "../../tools/benchmarks/scripts/typecheck-cold-pair-report.ts";
-import { catalogVersion } from "../../tools/benchmarks/scripts/typecheck-cold-pair.ts";
+} from "../../.x/benchmarks/scripts/typecheck-cold-pair-report.ts";
+import { catalogVersion } from "../../.x/benchmarks/scripts/typecheck-cold-pair.ts";
 import {
   assertCheckerEnvironment,
   checkArguments,
   parseCheckerWidth,
-} from "../../tools/benchmarks/scripts/typecheck-cold-pair-checkers.ts";
+} from "../../.x/benchmarks/scripts/typecheck-cold-pair-checkers.ts";
 
 const sample = (wallMs: number, outputSha = "a", exitCode = 1): CheckSample => ({
   wallMs,
@@ -86,7 +86,7 @@ test("catalog pins come from the workspace file", () => {
 test("the cold pair exposes the qualified runtime and checker-width matrix", () => {
   const hosts = JSON.parse(
     readFileSync(
-      new URL("../../tools/benchmarks/typecheck-hosts/package.json", import.meta.url),
+      new URL("../../.x/benchmarks/typecheck-hosts/package.json", import.meta.url),
       "utf8",
     ),
   ) as { dependencies?: Record<string, string> };

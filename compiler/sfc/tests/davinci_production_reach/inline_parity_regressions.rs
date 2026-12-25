@@ -1,9 +1,9 @@
 //! Inline production compiles must retain transform-time scope and helper order.
 
 use sha2::{Digest, Sha256};
-use vize_atelier_sfc::dom_differential::shapes::{Shape, compile};
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_l0::profiler::global_profiler;
+use vize_compiler_sfc::dom_differential::shapes::{Shape, compile};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_shared_lib::profiler::global_profiler;
 
 #[test]
 fn inline_scope_and_helper_order_match_shipped_compiler() {
@@ -263,8 +263,9 @@ fn assert_dom_parity(filename: &str, source: &str, shape: Shape) {
     let counters = profiler.counter_summary();
     profiler.disable();
     profiler.clear();
-    let legacy =
-        vize_atelier_dom::differential::with_legacy_lane(|| compile(&descriptor, filename, shape));
+    let legacy = vize_compiler_vdom::differential::with_legacy_lane(|| {
+        compile(&descriptor, filename, shape)
+    });
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../target/differential/typed-slot-handler-scope");
     std::fs::create_dir_all(&root).expect("whole scope compiler packet directory");

@@ -3,9 +3,9 @@
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{fs, path::Path};
-use vize_l0::{String, cstr};
-use vize_patina::rules::vue::NoDuplicateAttributes;
-use vize_patina::{LintResult, Linter, RuleRegistry, Severity};
+use vize_linter::rules::vue::NoDuplicateAttributes;
+use vize_linter::{LintResult, Linter, RuleRegistry, Severity};
+use vize_shared_lib::{String, cstr};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

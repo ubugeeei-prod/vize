@@ -34,12 +34,12 @@ fn format_long_type(source: &str) -> Option<String> {
     use oxc_span::GetSpan;
 
     let input = format!("type $Hover = {source};");
-    let options = vize_glyph::FormatOptions {
+    let options = vize_formatter::FormatOptions {
         print_width: 78,
-        quote_props: vize_glyph::QuoteProps::Preserve,
+        quote_props: vize_formatter::QuoteProps::Preserve,
         ..Default::default()
     };
-    let formatted = vize_glyph::format_script(&input, &options).ok()?;
+    let formatted = vize_formatter::format_script(&input, &options).ok()?;
     let allocator = oxc_allocator::Allocator::default();
     let parsed =
         oxc_parser::Parser::new(&allocator, &formatted, oxc_span::SourceType::ts()).parse();

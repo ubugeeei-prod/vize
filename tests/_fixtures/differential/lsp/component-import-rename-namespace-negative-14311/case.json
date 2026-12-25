@@ -3,7 +3,7 @@
   "id": "lsp/regression/component-import-rename-namespace-negative-14311",
   "provenance": {
     "fixCommit": "f273934579a87dfd46950568e64c63055c2121be",
-    "witnessPath": "crates/vize_maestro/src/ide/rename/native/component_tests.rs",
+    "witnessPath": "language_tools/server/src/ide/rename/native/component_tests.rs",
     "witnessTest": "component_namespace_root_refuses_partial_opening_only_rename",
     "inputOrigin": "Original six binding sites plus a paired dotted component rooted in the same imported alias",
     "contractOrigin": "Rename at the original import refuses the complete transaction rather than leave the dotted closing root unchanged; all six entrypoints are additionally exercised by the runtime matrix and witness test"

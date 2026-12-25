@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { replaceReadmeVersionReferences } from "../../tools/support/release/release/readmes.ts";
+import { replaceReadmeVersionReferences } from "../../.x/support/release/release/readmes.ts";
 
 const stampReadme = (file: string) =>
   replaceReadmeVersionReferences(fs.readFileSync(file, "utf8"), "0.425.0", "0.425.1");

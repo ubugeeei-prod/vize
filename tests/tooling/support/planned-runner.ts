@@ -1,3 +1,5 @@
+import { beforeRoleNames } from "../../../.x/support/role-move-source.ts";
+
 // Jobs whose planner can select only a skip notice take a hosted runner then,
 // so they never hold a Blacksmith slot to print it. Their selected
 // path keeps the reviewed maximum runner.
@@ -12,7 +14,7 @@ export const plannedRunnerJobs: Readonly<Record<string, Readonly<Record<string, 
   },
   "pr-source-checks.yml": {
     "wasm-release-check":
-      "contains(fromJSON(needs.pr-source-plan.outputs.rust-plan).packages, 'vize_vitrine')",
+      "contains(fromJSON(needs.pr-source-plan.outputs.rust-plan).packages, 'vize_ffi')",
     "ci-selection-tests": "needs.pr-source-plan.outputs.tooling == 'true'",
     "pr-native-runtime": "matrix.lane != 'none'",
     "pr-playground-test": "needs.pr-source-plan.outputs.playground == 'true'",
@@ -26,5 +28,8 @@ export function plannedRunner(condition: string) {
 /** The reviewed condition when `runs-on` is exactly this job's planned runner. */
 export function plannedRunnerCondition(file: string, job: string, runsOn: unknown) {
   const condition = plannedRunnerJobs[file]?.[job];
-  return condition !== undefined && runsOn === plannedRunner(condition) ? condition : undefined;
+  if (condition === undefined) return undefined;
+  // A frozen workflow names every crate as before the role folders.
+  const planned = plannedRunner(condition);
+  return runsOn === planned || runsOn === beforeRoleNames(planned) ? condition : undefined;
 }

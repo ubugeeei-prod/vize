@@ -241,7 +241,7 @@ function main() {
   assert(values.out && positionals.length > 0, "usage: native-acceptance.ts --out DIR BUNDLE...");
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
   const { policy, sha256: policySha256 } = loadPolicy(
-    values.policy ?? path.join(root, "docs/davinci/plan/deletion-readiness-policy.json"),
+    values.policy ?? path.join(root, "docs/next/plan/deletion-readiness-policy.json"),
   );
   const entries = readBundles(positionals);
   assert(entries.length > 0, "no differential bundle entries were found");

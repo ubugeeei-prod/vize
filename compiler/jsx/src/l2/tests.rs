@@ -1,7 +1,7 @@
-use vize_l0::Allocator;
-use vize_l0::id::NodeId;
-use vize_l2::op::{BindingOp, DynamicName, Op};
-use vize_l2::scope::ScopeOrigin;
+use vize_ir_l2::op::{BindingOp, DynamicName, Op};
+use vize_ir_l2::scope::ScopeOrigin;
+use vize_shared_lib::Allocator;
+use vize_shared_lib::id::NodeId;
 
 use crate::{JsxLang, lower_source};
 
@@ -345,10 +345,10 @@ fn custom_directive_projects_with_its_argument_and_value() {
 
 #[test]
 fn runtime_slots_keep_their_typed_expression_owner_span_and_folio() {
-    use vize_l0::dump::{Dump, Mode};
-    use vize_l2::dump::Page;
-    use vize_l2::walk::NodeRef;
-    use vize_relief::{ExpressionNode, PropNode, TemplateChildNode};
+    use vize_ast::{ExpressionNode, PropNode, TemplateChildNode};
+    use vize_ir_l2::dump::Page;
+    use vize_ir_l2::walk::NodeRef;
+    use vize_shared_lib::dump::{Dump, Mode};
 
     let allocator = Allocator::new();
     let source = "const App = () => <B v-slots={getSlots(owner)} />;";
@@ -411,8 +411,8 @@ fn runtime_slots_keep_their_typed_expression_owner_span_and_folio() {
 
 #[test]
 fn historical_slots_view_cannot_silently_gain_native_ssr_admission() {
-    use vize_l0::{Box, Vec};
-    use vize_l2::op::VueDirectiveOp;
+    use vize_ir_l2::op::VueDirectiveOp;
+    use vize_shared_lib::{Box, Vec};
     let allocator = Allocator::new();
     let source = "const App = () => <B v-slots={slots}/>;";
     let lowered = lower_source(&allocator, allocator.as_oxc(), source, JsxLang::Jsx);
@@ -420,9 +420,9 @@ fn historical_slots_view_cannot_silently_gain_native_ssr_admission() {
     let mut root = roots.next().expect("one root");
     assert!(roots.next().is_none());
     let l2 = root.l2.as_mut().expect("typed root");
-    let options = vize_atelier_ssr::SsrCompilerOptions::default();
+    let options = vize_compiler_ssr::SsrCompilerOptions::default();
     assert!(
-        vize_atelier_ssr::compile_l2_to_ssr(&allocator, l2.source, &l2.root, &options).is_some()
+        vize_compiler_ssr::compile_l2_to_ssr(&allocator, l2.source, &l2.root, &options).is_some()
     );
     let Op::Component(component) = l2.root.ops.first_mut().expect("component") else {
         panic!("component owner");
@@ -443,7 +443,7 @@ fn historical_slots_view_cannot_silently_gain_native_ssr_admission() {
         &allocator.as_oxc(),
     ));
     assert!(
-        vize_atelier_ssr::compile_l2_to_ssr(&allocator, l2.source, &l2.root, &options).is_none(),
+        vize_compiler_ssr::compile_l2_to_ssr(&allocator, l2.source, &l2.root, &options).is_none(),
         "a legacy view must refuse rather than emit a component with its slots dropped"
     );
 }

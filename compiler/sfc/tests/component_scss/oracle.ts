@@ -20,7 +20,7 @@ const frozen = JSON.parse(
   ),
 );
 const preprocess = fileURLToPath(
-  new URL("../../../vize/src/commands/build/runner/preprocess.mjs", import.meta.url),
+  new URL("../../../../cli/vize/src/commands/build/runner/preprocess.mjs", import.meta.url),
 );
 
 type Point = [number, number];

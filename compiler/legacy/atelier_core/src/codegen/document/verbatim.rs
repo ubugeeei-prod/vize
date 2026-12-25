@@ -1,7 +1,7 @@
 //! Dense points only for genuine new authored-call verbatim emissions.
 
 use super::{EmitDocument, SourceMapBuilder, SpanLink, composes, recorded_map};
-use vize_l0::{Span, String};
+use vize_shared_lib::{Span, String};
 
 /// The caller records actual emitted slices in emission order. Validate their
 /// current bytes and disjoint generated ranges before adding any points. Each

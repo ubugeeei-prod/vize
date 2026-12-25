@@ -1,6 +1,6 @@
 use super::super::{assert_output, options};
-use vize_glyph::native_doc::LineEnding;
-use vize_l0::Allocator;
+use vize_formatter::native_doc::LineEnding;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn supported_original_expression_families_keep_typed_structure_literals_and_fixed_points() {

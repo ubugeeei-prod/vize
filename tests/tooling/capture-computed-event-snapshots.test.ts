@@ -5,13 +5,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { at, parseJson } from "../../tools/support/json-value.ts";
+import { at, parseJson } from "../../.x/support/json-value.ts";
 import {
   captureComputedEvents,
   computedEventFiles,
   computedEventFilter,
   selectCanonTestBinary,
-} from "../../tools/support/compat/github/capture-computed-event-snapshots.ts";
+} from "../../.x/support/compat/github/capture-computed-event-snapshots.ts";
 
 type SnapshotMode = "complete" | "overwrite-reference" | "ignored" | "change-head";
 
@@ -30,7 +30,7 @@ function fixture(mode: SnapshotMode = "complete") {
   git("commit", "-qm", "fixture");
   const deps = path.join(root, "target/ci/deps");
   fs.mkdirSync(deps, { recursive: true });
-  const binary = path.join(deps, "vize_canon-fixture");
+  const binary = path.join(deps, "vize_typechecker-fixture");
   const reference = path.join(root, computedEventFiles[1]!);
   const snapshot = mode === "overwrite-reference" ? reference : reference + ".new";
   fs.writeFileSync(
@@ -51,8 +51,8 @@ function fixture(mode: SnapshotMode = "complete") {
   fs.chmodSync(binary, 0o755);
   const message = {
     reason: "compiler-artifact",
-    package_id: `path+file://${root}/crates/vize_canon#0.474.0`,
-    target: { name: "vize_canon", kind: ["lib"] },
+    package_id: `path+file://${root}/typechecker/typechecker#vize_typechecker@0.474.0`,
+    target: { name: "vize_typechecker", kind: ["lib"] },
     profile: { test: true },
     executable: binary,
   };
@@ -100,12 +100,12 @@ void test("binary selection rejects missing, foreign, non-test and ambiguous Car
     );
     for (const message of [
       { ...f.message, target: { name: "other", kind: ["lib"] } },
-      { ...f.message, target: { name: "vize_canon", kind: ["bin"] } },
+      { ...f.message, target: { name: "vize_typechecker", kind: ["bin"] } },
       { ...f.message, profile: { test: false } },
       { ...f.message, package_id: "other 0.474.0" },
     ])
       assert.throws(() => select(message), /require one/);
-    const second = path.join(path.dirname(f.binary), "vize_canon-other");
+    const second = path.join(path.dirname(f.binary), "vize_typechecker-other");
     fs.copyFileSync(f.binary, second);
     assert.throws(
       () =>
@@ -115,7 +115,7 @@ void test("binary selection rejects missing, foreign, non-test and ambiguous Car
         ),
       /require one/,
     );
-    const foreign = path.join(f.root, "vize_canon-foreign");
+    const foreign = path.join(f.root, "vize_typechecker-foreign");
     fs.copyFileSync(f.binary, foreign);
     assert.throws(() => select({ ...f.message, executable: foreign }), /foreign test binary/);
   } finally {

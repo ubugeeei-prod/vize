@@ -5,9 +5,9 @@ use alloc::vec::Vec as StdVec;
 
 use oxc_ast::ast::{BindingIdentifier, Expression, IdentifierReference};
 use oxc_ast_visit::Visit;
-use vize_l0::{String, camelize};
-use vize_l2::expr::{ExprRef, JsExpr};
-use vize_l2::op::{BindOp, DynamicName};
+use vize_ir_l2::expr::{ExprRef, JsExpr};
+use vize_ir_l2::op::{BindOp, DynamicName};
+use vize_shared_lib::{String, camelize};
 
 use super::EmitCx;
 use super::EmitError;

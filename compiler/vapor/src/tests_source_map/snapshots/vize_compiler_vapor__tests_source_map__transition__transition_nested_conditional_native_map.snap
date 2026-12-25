@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_vapor/src/tests_source_map/transition.rs
+source: compiler/vapor/src/tests_source_map/transition.rs
 expression: native_segments
 ---
 [

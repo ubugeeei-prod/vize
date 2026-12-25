@@ -7,7 +7,7 @@
  * Usage:
  *   1. Generate test files: node generate.mjs [count]
  *   2. Build vite-plugin: vp run --workspace-root build:vite-plugin
- *   3. Run benchmark: node tools/benchmarks/scripts/vite.ts [count]
+ *   3. Run benchmark: node .x/benchmarks/scripts/vite.ts [count]
  */
 
 import {
@@ -128,7 +128,7 @@ async function buildWithVizePlugin(cache: "cold" | "warm"): Promise<number> {
 
   let vizePlugin: any;
   try {
-    vizePlugin = (await import(join(repoRoot, "npm", "builder/vite", "dist", "index.mjs"))).default;
+    vizePlugin = (await import(join(repoRoot, "builders", "vite", "dist", "index.mjs"))).default;
   } catch {
     return -1;
   }

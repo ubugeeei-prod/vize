@@ -3,7 +3,7 @@ use super::{
 };
 use crate::linter::Linter;
 use crate::rule::RuleRegistry;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 const RULE: &str = "vue/component-definition-name-casing";
 

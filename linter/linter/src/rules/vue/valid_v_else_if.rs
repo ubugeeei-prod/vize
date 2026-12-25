@@ -27,9 +27,7 @@ use super::if_chain::{OrphanBranch, for_each_orphan_branch};
 use crate::context::LintContext;
 use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::{
-    DirectiveNode, ElementNode, ExpressionNode, PropNode, RootNode, TemplateChildNode,
-};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, PropNode, RootNode, TemplateChildNode};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/valid-v-else-if",

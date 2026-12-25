@@ -1,10 +1,10 @@
 //! The production lattice verdict and every loss payload cross unchanged.
 #![expect(clippy::disallowed_macros, reason = "JSON uses serde macros")]
 use serde_json::{Value, json};
-use vize_croquis::facts::{ReactivityFact, ReactivityKey};
-use vize_croquis::reactivity::{ReactiveKind, ReactivityLossKind};
-use vize_l3::lattice::EffectKind;
-fn strings(values: &[vize_l0::String]) -> Vec<&str> {
+use vize_ir_l3::lattice::EffectKind;
+use vize_semantic::facts::{ReactivityFact, ReactivityKey};
+use vize_semantic::reactivity::{ReactiveKind, ReactivityLossKind};
+fn strings(values: &[vize_shared_lib::String]) -> Vec<&str> {
     values.iter().map(|value| value.as_str()).collect()
 }
 pub fn project((key, value): (&ReactivityKey, &ReactivityFact)) -> Value {

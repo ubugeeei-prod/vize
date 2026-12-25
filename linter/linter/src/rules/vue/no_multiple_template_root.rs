@@ -17,7 +17,7 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::{ElementNode, PropNode, RootNode, SourceLocation, TemplateChildNode};
+use vize_ast::{ElementNode, PropNode, RootNode, SourceLocation, TemplateChildNode};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-multiple-template-root",

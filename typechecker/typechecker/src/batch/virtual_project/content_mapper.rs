@@ -4,8 +4,8 @@ use std::ops::Range;
 use std::path::Path;
 
 use vize_atelier_core::TemplateSyntaxMode;
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_l0::ToCompactString;
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_shared_lib::ToCompactString;
 
 use crate::batch::error::CorsaResult;
 use crate::virtual_ts::{ProjectionFeatures, ProjectionMeta, VirtualTsOptions, VizeMapping};
@@ -80,7 +80,7 @@ fn transform_with_router_context(
     type_sources: Option<&super::setup_props::RuntimePropResolveCache>,
 ) -> CorsaResult<ContentMapperTransform> {
     // Every public entry point lands here, so each gets the complete table.
-    vize_l0::profile!(
+    vize_shared_lib::profile!(
         "canon.content_mapper.transform",
         transform_with_shared_sources(
             path,

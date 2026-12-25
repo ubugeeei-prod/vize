@@ -18,6 +18,6 @@
     "src/**/*.ts",
     "vite.config.ts",
     "src/**/*.vue",
-    "../../builder/vite-musea/client.d.ts"
+    "../../../gallery/adapters/vite-plugin/client.d.ts"
   ]
 }

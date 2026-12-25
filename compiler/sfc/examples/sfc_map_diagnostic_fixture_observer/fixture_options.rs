@@ -2,7 +2,7 @@
 
 use serde_json::{Value, json};
 use vize_atelier_core::{CodegenOptions, options::CustomElementMatcher};
-use vize_atelier_sfc::{PadOption, PropsDestructure, SfcCompileOptions, SfcParseOptions};
+use vize_compiler_sfc::{PadOption, PropsDestructure, SfcCompileOptions, SfcParseOptions};
 
 fn parse(options: &SfcParseOptions) -> Result<Value, &'static str> {
     if options.template_parse_options.is_some() {
@@ -27,7 +27,7 @@ pub fn observe(
 ) -> Result<Value, Box<dyn std::error::Error>> {
     if !custom_elements.is_empty()
         || options.template.compiler_options.is_some()
-        || options.template.dialect != vize_l0::config::VueVersion::V3
+        || options.template.dialect != vize_shared_lib::config::VueVersion::V3
     {
         return Err("profile defaults gained a custom matcher or DOM options".into());
     }
@@ -72,8 +72,8 @@ pub fn observe(
         "is_ts": codegen.is_ts, "inline": codegen.inline,
         "binding_metadata": codegen.binding_metadata, "cache_handlers": codegen.cache_handlers,
     });
-    let vize_atelier_sfc::SfcCompileExperimentalOptions { self_component } =
-        vize_atelier_sfc::SfcCompileExperimentalOptions::default();
+    let vize_compiler_sfc::SfcCompileExperimentalOptions { self_component } =
+        vize_compiler_sfc::SfcCompileExperimentalOptions::default();
     Ok(json!({
         "descriptorParseOptions": parse(descriptor)?,
         "compileOptions": actual_compile,

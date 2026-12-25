@@ -3,20 +3,20 @@ import { test } from "node:test";
 import {
   projectBundles,
   type ProjectCapture,
-} from "../../tools/support/compat/v1/project-five-case-receipts.ts";
-import { V1_TOPOLOGIES } from "../../tools/support/compat/v1/support-matrix.ts";
+} from "../../.x/support/compat/v1/project-five-case-receipts.ts";
+import { V1_TOPOLOGIES } from "../../.x/support/compat/v1/support-matrix.ts";
 import {
   type ViteBuild,
   type ViteMalformed,
   type ViteObservation,
   type ViteRepaired,
-} from "../../tools/support/compat/v1/vite-five-case/expected.ts";
-import { codeFrame } from "../../tools/support/compat/v1/vite-five-case/frames.ts";
+} from "../../.x/support/compat/v1/vite-five-case/expected.ts";
+import { codeFrame } from "../../.x/support/compat/v1/vite-five-case/frames.ts";
 import {
   applyViteEdit,
   VITE_VUE_FIXTURES,
-} from "../../tools/support/compat/v1/vite-five-case/plan.ts";
-import { viteProduct } from "../../tools/support/compat/v1/vite-five-case/receipts.ts";
+} from "../../.x/support/compat/v1/vite-five-case/plan.ts";
+import { viteProduct } from "../../.x/support/compat/v1/vite-five-case/receipts.ts";
 
 const context = {
   platform: "linux",

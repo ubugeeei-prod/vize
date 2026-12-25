@@ -15,7 +15,7 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::{Expression, ObjectExpression, ObjectPropertyKind, PropertyKey, Statement};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// The file names Nuxt loads its config from, in its lookup order.
 pub const NUXT_CONFIG_NAMES: [&str; 6] = [

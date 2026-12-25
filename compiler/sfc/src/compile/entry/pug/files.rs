@@ -1,7 +1,7 @@
 //! Filesystem includes preserve relative traversal and symlink behavior.
 use std::io::{self, Read};
 use std::path::{Component, Path, PathBuf};
-use vize_l1_to_l2::lower::pug::{MAX_INCLUDE_BYTES, PugIncludes};
+use vize_ir_l1_to_l2::lower::pug::{MAX_INCLUDE_BYTES, PugIncludes};
 
 pub(super) struct FileIncludes;
 
@@ -10,7 +10,7 @@ impl PugIncludes for FileIncludes {
         &mut self,
         from: &str,
         path: &str,
-    ) -> Result<(vize_l0::String, vize_l0::String), vize_l0::String> {
+    ) -> Result<(vize_shared_lib::String, vize_shared_lib::String), vize_shared_lib::String> {
         let bytes = path.as_bytes();
         if path.starts_with(['/', '\\'])
             || (bytes.first().is_some_and(u8::is_ascii_alphabetic) && bytes.get(1) == Some(&b':'))
@@ -18,7 +18,7 @@ impl PugIncludes for FileIncludes {
                 .components()
                 .any(|part| matches!(part, Component::Prefix(_) | Component::RootDir))
         {
-            return Err(vize_l0::String::from(
+            return Err(vize_shared_lib::String::from(
                 "absolute includes require a basedir option",
             ));
         }
@@ -28,18 +28,18 @@ impl PugIncludes for FileIncludes {
             std::fs::File::open(&resolved).and_then(|file| read_bounded(file, MAX_INCLUDE_BYTES));
         match content {
             Ok(content) => Ok((
-                vize_l0::String::from(resolved.to_string_lossy().as_ref()),
+                vize_shared_lib::String::from(resolved.to_string_lossy().as_ref()),
                 content,
             )),
             Err(error) if error.kind() == io::ErrorKind::NotFound => {
-                Err(vize_l0::String::from("the file does not exist"))
+                Err(vize_shared_lib::String::from("the file does not exist"))
             }
-            Err(error) => Err(vize_l0::cstr!("{error}")),
+            Err(error) => Err(vize_shared_lib::cstr!("{error}")),
         }
     }
 }
 
-fn read_bounded(reader: impl Read, limit: usize) -> io::Result<vize_l0::String> {
+fn read_bounded(reader: impl Read, limit: usize) -> io::Result<vize_shared_lib::String> {
     let mut bytes = Vec::new();
     reader
         .take((limit as u64).saturating_add(1))
@@ -52,7 +52,7 @@ fn read_bounded(reader: impl Read, limit: usize) -> io::Result<vize_l0::String> 
     }
     let text = std::str::from_utf8(&bytes)
         .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
-    Ok(vize_l0::String::from(text))
+    Ok(vize_shared_lib::String::from(text))
 }
 
 /// `path.join`'s lexical normalization of `.` and `..`.
@@ -89,7 +89,7 @@ mod tests {
             let result = FileIncludes.read("/missing/main.pug", path);
             assert_eq!(
                 result,
-                Err(vize_l0::String::from(
+                Err(vize_shared_lib::String::from(
                     "absolute includes require a basedir option"
                 ))
             );

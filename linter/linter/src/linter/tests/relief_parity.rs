@@ -4,8 +4,8 @@
 use crate::context::LintContext;
 use crate::linter::{LintResult, Linter};
 use crate::rule::{Rule, RuleMeta, RuleRegistry};
-use vize_atelier_jsx::JsxLang;
-use vize_relief::{DirectiveNode, ElementNode, ForNode, IfNode, InterpolationNode, RootNode};
+use vize_ast::{DirectiveNode, ElementNode, ForNode, IfNode, InterpolationNode, RootNode};
+use vize_compiler_jsx::JsxLang;
 
 mod a11y;
 mod all_hooks;

@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { build, createServer, preview, type InlineConfig, type Plugin } from "vite";
 
-import vize from "../../vite/src/index.ts";
+import vize from "../../../../builders/vite/src/index.ts";
 import { musea } from "./plugin/index.ts";
 import type { StaticGalleryPayload } from "./static-data.ts";
 

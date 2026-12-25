@@ -1,6 +1,6 @@
 use super::*;
 use crate::native::{header, template::NativeTemplateAttributeProfile};
-use vize_l0::{Allocator, SourceRoot};
+use vize_shared_lib::{Allocator, SourceRoot};
 
 #[test]
 fn normally_owned_checked_attribute_reports_only_its_exact_component_and_full_range() {
@@ -12,7 +12,7 @@ fn normally_owned_checked_attribute_reports_only_its_exact_component_and_full_ra
     let mut children = root.children();
     assert!(matches!(
         children.next().unwrap().surface(),
-        vize_l1::markup::SurfaceChild::Text(_)
+        vize_ir_l1::markup::SurfaceChild::Text(_)
     ));
     let element = children.next().unwrap().into_element().unwrap();
     assert_eq!(element.ordinal(), 1);

@@ -1,5 +1,5 @@
 use super::collect_region;
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn host_empty_contributes_expression_and_element_indexes() {
@@ -8,8 +8,8 @@ fn host_empty_contributes_expression_and_element_indexes() {
         "/../../tests/_fixtures/tsrx/mount/empty-consumers.tsrx"
     ));
     let allocator = Allocator::new();
-    let module = vize_l1::markup::tsrx::parse(&allocator, source);
-    let lowered = vize_l2::lang::tsrx::lower(&allocator, &module).unwrap();
+    let module = vize_ir_l1::markup::tsrx::parse(&allocator, source);
+    let lowered = vize_ir_l2::lang::tsrx::lower(&allocator, &module).unwrap();
     let mut expressions = std::vec::Vec::new();
     let mut elements = std::vec::Vec::new();
     collect_region(

@@ -194,15 +194,15 @@ fn walk_root(pattern: &str) -> PathBuf {
     root
 }
 
-fn normalize_pattern(pattern: &str) -> vize_l0::String {
-    let mut normalized: vize_l0::String = pattern.replace('\\', "/").into();
+fn normalize_pattern(pattern: &str) -> vize_shared_lib::String {
+    let mut normalized: vize_shared_lib::String = pattern.replace('\\', "/").into();
     while let Some(stripped) = normalized.strip_prefix("./") {
         normalized = stripped.into();
     }
     normalized
 }
 
-fn normalize_path(path: &Path) -> vize_l0::String {
+fn normalize_path(path: &Path) -> vize_shared_lib::String {
     path.to_string_lossy().replace('\\', "/").into()
 }
 
@@ -254,8 +254,8 @@ mod tests {
         fs::write(path, "export default {}\n").unwrap();
     }
 
-    fn prefixed(root: &Path, suffix: &str) -> vize_l0::String {
-        let mut pattern = vize_l0::String::new("");
+    fn prefixed(root: &Path, suffix: &str) -> vize_shared_lib::String {
+        let mut pattern = vize_shared_lib::String::new("");
         pattern.push_str(&root.to_string_lossy());
         pattern.push_str(suffix);
         pattern

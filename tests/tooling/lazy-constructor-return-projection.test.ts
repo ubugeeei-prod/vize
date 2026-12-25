@@ -1,4 +1,5 @@
 /** Native default/legacy packets retain every original source and mapping. */
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -12,7 +13,7 @@ import {
 import { readLazyConstructorSuccessor } from "./support/lazy-constructor-return-snapshot.ts";
 
 const root = new URL("../../", import.meta.url);
-const read = (file: string) => readFileSync(new URL(file, root));
+const read = (file: string) => readFileSync(recordedSource(file, root));
 const sha = (value: string | Buffer) => createHash("sha256").update(value).digest("hex");
 const directory = "tests/_fixtures/tooling/lazy-constructor-return-projection/";
 const manifest = JSON.parse(read(directory + "manifest.json").toString());

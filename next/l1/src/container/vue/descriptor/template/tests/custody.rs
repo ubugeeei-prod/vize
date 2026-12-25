@@ -1,6 +1,6 @@
 use super::*;
 use core::cell::Cell;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 #[test]
 fn original_same_buffer_foreign_descriptor_has_no_template_name_membership() {

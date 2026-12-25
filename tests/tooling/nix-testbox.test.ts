@@ -11,11 +11,11 @@ function readRepoFile(relativePath: string): string {
 }
 
 test("Nix isolates the pinned Blacksmith CLI from the default dev shell", () => {
-  const devShellModule = readRepoFile("tools/nix/dev-shell.nix");
-  const blacksmithModule = readRepoFile("tools/nix/blacksmith.nix");
+  const devShellModule = readRepoFile(".x/nix/dev-shell.nix");
+  const blacksmithModule = readRepoFile(".x/nix/blacksmith.nix");
   const contributing = readRepoFile("docs/content/contributing.md");
   const recipe = (name: string) =>
-    fs.readFileSync(path.join(repoRoot, "tools/nix/scripts", name + ".sh"), "utf8");
+    fs.readFileSync(path.join(repoRoot, ".x/nix/scripts", name + ".sh"), "utf8");
   assert.match(
     blacksmithModule,
     /clearTestboxEnvironment = builtins\.readFile \.\/scripts\/clear-testbox\.sh/u,
@@ -34,9 +34,9 @@ test("Nix isolates the pinned Blacksmith CLI from the default dev shell", () => 
   )?.[1];
   // Every artifact the flake pins, not just Blacksmith's: a moving `latest`
   // URL anywhere would let a fixed-output derivation change under the lock.
-  // Subflakes (tools/nix/creusot) included.
+  // Subflakes (.x/nix/creusot) included.
   const sourceUrls = fs
-    .readdirSync(path.join(repoRoot, "tools/nix"), { recursive: true, withFileTypes: true })
+    .readdirSync(path.join(repoRoot, ".x/nix"), { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile() && entry.name.endsWith(".nix"))
     .flatMap((entry) => [
       ...fs

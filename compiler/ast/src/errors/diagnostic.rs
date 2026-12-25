@@ -1,7 +1,7 @@
 //! Compiler errors on the unified diagnostic channel (P4-14b).
 //!
 //! [`CompilerError::to_diagnostic`] is the one adapter from the template
-//! compiler's error type onto `vize_l0::Diagnostic`, so every renderer —
+//! compiler's error type onto `vize_shared_lib::Diagnostic`, so every renderer —
 //! the rich terminal renderer first — reads compiler errors the way it reads
 //! everything else: a byte span, a stage, a localized headline, and the
 //! code's catalogued help as a part.
@@ -14,11 +14,11 @@
 
 use super::{CompilerError, ErrorCode};
 use vize_carton::i18n::{Locale, translator};
-use vize_l0::diag::{Advisory, Diagnostic, DiagnosticPart, Exemption, PartKind};
-use vize_l0::{CompactString, Span};
+use vize_shared_lib::diag::{Advisory, Diagnostic, DiagnosticPart, Exemption, PartKind};
+use vize_shared_lib::{CompactString, Span};
 
 /// The exemption compiler errors report under until the compiler produces
-/// witnesses (P4-6), counted in `docs/davinci/plan/witness-exemptions.tsv`.
+/// witnesses (P4-6), counted in `docs/next/plan/witness-exemptions.tsv`.
 pub static COMPILER_ERROR: Exemption = Exemption::new("vize_relief", "compiler-error");
 
 impl CompilerError {
@@ -63,8 +63,8 @@ mod tests {
     use super::{COMPILER_ERROR, CompilerError, ErrorCode};
     use crate::SourceLocation;
     use vize_carton::i18n::{Locale, install_catalog, translator};
-    use vize_l0::Span;
-    use vize_l0::diag::{Advisory, Diagnostic, DiagnosticPart, PartKind, Stage};
+    use vize_shared_lib::Span;
+    use vize_shared_lib::diag::{Advisory, Diagnostic, DiagnosticPart, PartKind, Stage};
 
     /// Install the Japanese and Chinese catalogs these tests assert on;
     /// shipped builds load them from `@vizejs/locale-*` at runtime.
@@ -73,14 +73,14 @@ mod tests {
             Locale::Ja,
             include_str!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../vize_carton/src/i18n/ja.json"
+                "/../../shared/carton/src/i18n/ja.json"
             )),
         );
         install_catalog(
             Locale::Zh,
             include_str!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../vize_carton/src/i18n/zh.json"
+                "/../../shared/carton/src/i18n/zh.json"
             )),
         );
     }

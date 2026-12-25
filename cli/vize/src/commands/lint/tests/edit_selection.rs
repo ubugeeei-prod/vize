@@ -2,9 +2,9 @@
 
 use super::super::fix::{apply_lint_fixes, fix_until_stable};
 use serde::Deserialize;
-use vize_l0::{SourceRoot, Span, String, ToCompactString};
-use vize_l1::edit::VersionedSource;
-use vize_patina::{JsxLang, LintPreset, LintResult, Linter};
+use vize_ir_l1::edit::VersionedSource;
+use vize_linter::{JsxLang, LintPreset, LintResult, Linter};
+use vize_shared_lib::{SourceRoot, Span, String, ToCompactString};
 
 fn selected(source: &str, result: &LintResult) -> Option<String> {
     let frame = VersionedSource::new(
@@ -25,7 +25,7 @@ fn selected(source: &str, result: &LintResult) -> Option<String> {
 /// The CLI applier before it moved onto the shared L1 selector, kept verbatim
 /// as the byte oracle for the current applier.
 pub(super) fn original_apply_lint_fixes(source: &str, result: &LintResult) -> Option<String> {
-    let mut edits: Vec<&vize_patina::TextEdit> = result
+    let mut edits: Vec<&vize_linter::TextEdit> = result
         .diagnostics
         .iter()
         .filter_map(|diagnostic| diagnostic.fix.as_ref())
@@ -92,12 +92,12 @@ fn existing_fix_history_replays_cli_edits_and_all_fixed_bytes() {
     for (rule, fixture) in [
         (
             "vue/no-boolean-attr-value",
-            include_str!("../../../../../vize_patina/tests/fixtures/issue-7905/cases.json"),
+            include_str!("../../../../../../linter/linter/tests/fixtures/issue-7905/cases.json"),
         ),
         (
             "vue/v-slot-style",
             include_str!(
-                "../../../../../vize_patina/tests/fixtures/issue-7905-slot-style/cases.json"
+                "../../../../../../linter/linter/tests/fixtures/issue-7905-slot-style/cases.json"
             ),
         ),
     ] {

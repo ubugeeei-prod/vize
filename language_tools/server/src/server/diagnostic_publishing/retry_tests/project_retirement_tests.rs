@@ -17,7 +17,7 @@ fn retired_unstamped_lint_and_empty_packets_cannot_publish_or_update_hover_cache
         let old_config = json!({"languageServer":{"typecheck":false,"lint":lint,"ecosystem":false},"linter":{"preset":"essential","rules":{"a11y/alt-text":"error"}}});
         std::fs::write(
             &config,
-            vize_l0::cstr!("export default {{ vue: {} }};", old_config).as_bytes(),
+            vize_shared_lib::cstr!("export default {{ vue: {} }};", old_config).as_bytes(),
         )
         .unwrap();
         let old = fixture.service.inner();
@@ -36,7 +36,7 @@ fn retired_unstamped_lint_and_empty_packets_cannot_publish_or_update_hover_cache
         assert_eq!(!stale.diagnostics.is_empty(), lint);
         std::fs::write(
             &config,
-            vize_l0::cstr!(
+            vize_shared_lib::cstr!(
                 "export default {{ vue: {} }};",
                 json!({"languageServer":{"typecheck":false,"lint":false,"ecosystem":false}})
             )

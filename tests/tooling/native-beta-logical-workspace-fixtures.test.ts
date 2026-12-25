@@ -6,19 +6,20 @@ import path from "node:path";
 import { tmpdir } from "node:os";
 import { gunzipSync } from "node:zlib";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   LOGICAL_WORKSPACE_PROTOCOL_ID,
   newLogicalWorkspaceProtocolCases,
-} from "../../tools/support/compat/github/native-beta-logical-workspace-fixtures.ts";
-import { analyzeLegacyFix } from "../../tools/support/compat/github/report-legacy-fix-fixtures.ts";
+} from "../../.x/support/compat/github/native-beta-logical-workspace-fixtures.ts";
+import { analyzeLegacyFix } from "../../.x/support/compat/github/report-legacy-fix-fixtures.ts";
 import { loadTypecheckerManifest } from "../differential/typechecker.ts";
 import { summarizeDialectCoverage } from "../differential/harness.mjs";
 import { readLogicalSourceActor } from "./support/logical-source-actor.ts";
 import {
   newNativeDocumentIdentityCases,
   nativeDocumentIdentityActor,
-} from "../../tools/support/compat/github/native-document-identity-fixtures.ts";
+} from "../../.x/support/compat/github/native-document-identity-fixtures.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const manifestPath = "tests/_fixtures/differential/typechecker/manifest.json";
@@ -75,7 +76,7 @@ function historicalComponent(readCurrent: Read): Buffer {
 }
 const readCurrent: Read = (_, file) => {
   try {
-    return fs.readFileSync(path.join(root, file));
+    return fs.readFileSync(recordedSource(file));
   } catch {
     return null;
   }
@@ -87,7 +88,10 @@ function headSource(file: string, overrideRoot = process.env.VIZE_LOGICAL_PROTOC
   if (overrideRoot === undefined && file === componentSource) return componentHistory;
   if (overrideRoot === undefined && productionActor?.has(file)) return productionActor.get(file)!;
   return fs.readFileSync(
-    path.join(file.startsWith(fixtureRoot) ? root : (overrideRoot ?? root), file),
+    recordedSource(
+      file,
+      pathToFileURL(`${file.startsWith(fixtureRoot) ? root : (overrideRoot ?? root)}/`),
+    ),
   );
 }
 function read(side: "base" | "head", file: string): Buffer | null {
@@ -113,7 +117,10 @@ void test("historical component reconstruction requires immutable actor custody 
     authority.consumer.helper.path,
     authority.production.files[5].path,
   ]) {
-    assert.deepEqual(headSource(file), fs.readFileSync(path.join(selectedRoot, file)));
+    assert.deepEqual(
+      headSource(file),
+      fs.readFileSync(recordedSource(file, pathToFileURL(`${selectedRoot}/`))),
+    );
   }
   const identity = manifest.nativeDocumentIdentityCases[0];
   const actorSources = new Set(identity.sources.map((source: { path: string }) => source.path));
@@ -289,7 +296,7 @@ void test("all four genuine workflow roles and the actual Rust selector remain m
   const workflow = ".github/workflows/05-native-diagnostic-dto.yml";
   const source = read("head", workflow)!.toString("utf8");
   const program =
-    "tools/ci/workflows/05-native-diagnostic-dto/scripts/exercise-same-source-and-sdk-error-repair-hover-refs-and-foreign-file-co.sh";
+    ".x/ci/workflows/05-native-diagnostic-dto/scripts/exercise-same-source-and-sdk-error-repair-hover-refs-and-foreign-file-co.sh";
   for (const [file, marker] of [
     [workflow, "role: [before, after]"],
     [workflow, "version: 7.1.0-beta"],

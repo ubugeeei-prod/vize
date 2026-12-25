@@ -1,6 +1,6 @@
 use super::{NativeSfcCompileError, NativeSfcCompileOptions, compile_native_sfc};
 use crate::{SfcCompileOptions, SfcParseOptions, StyleCompileOptions, compile_sfc, parse_sfc};
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn complete_plain_css_result_matches_the_existing_result_shape_and_original_bytes() {

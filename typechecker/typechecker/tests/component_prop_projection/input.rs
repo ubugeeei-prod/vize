@@ -2,9 +2,11 @@
 use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
-use vize_l0::Allocator;
-use vize_l1_to_l2::framework::vue::jsx::{ModuleOptions, VIZE, lower_module_with_component_sites};
-use vize_l2::{component::Exec, module::ModuleDef};
+use vize_ir_l1_to_l2::framework::vue::jsx::{
+    ModuleOptions, VIZE, lower_module_with_component_sites,
+};
+use vize_ir_l2::{component::Exec, module::ModuleDef};
+use vize_shared_lib::Allocator;
 
 pub(super) fn lower<'a>(arena: &'a Allocator, source: &'a str) -> ModuleDef<'a> {
     let parsed = Parser::new(arena.as_oxc(), source, SourceType::tsx()).parse_observed();

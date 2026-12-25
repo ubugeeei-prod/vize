@@ -5,8 +5,8 @@ use std::{
     io::Write,
     process::{Command, Stdio},
 };
-use vize_canon::batch::VueDocumentVirtualTs;
-use vize_l0::line_index::utf16_offset;
+use vize_shared_lib::line_index::utf16_offset;
+use vize_typechecker::batch::VueDocumentVirtualTs;
 
 #[derive(Serialize)]
 struct Document<'a> {
@@ -170,31 +170,31 @@ pub(super) fn compare_programs(cases: &[(&str, &str)]) -> Vec<Vec<u32>> {
 fn complete_typescript_diagnostics_match_canons_original_styled_sfc() {
     let cases = [
         (
-            "crates/vize_canon/tests/styled_projection/leading.vue",
+            "typechecker/typechecker/tests/styled_projection/leading.vue",
             "<style>.é { color: green }</style>\r\n<script setup lang='ts'>const count: number = 'no';</script><template>{{ count }}</template>",
         ),
         (
-            "crates/vize_canon/tests/styled_projection/trailing.vue",
+            "typechecker/typechecker/tests/styled_projection/trailing.vue",
             "<script setup lang='ts'>const label: string = '雪';</script><template>{{ label }}</template><style scoped>.label{color:blue}</style>",
         ),
         (
-            "crates/vize_canon/tests/styled_projection/two.vue",
+            "typechecker/typechecker/tests/styled_projection/two.vue",
             "<style>/* v-bind(missing) */</style><script setup lang='ts'>const value: boolean = 1;</script><style lang='css'>.a::before{content:'😀'}</style>",
         ),
         (
-            "crates/vize_canon/tests/styled_projection/js-read.vue",
+            "typechecker/typechecker/tests/styled_projection/js-read.vue",
             "<style scoped>.雪 { color: red }</style><script setup>const count = 7;</script><template>{{ count.missing }}</template>",
         ),
         (
-            "crates/vize_canon/tests/styled_projection/js-valid.vue",
+            "typechecker/typechecker/tests/styled_projection/js-valid.vue",
             "<script setup>const label = '雪';</script><template>{{ label.length }}</template><style>.red{color:red}</style>",
         ),
         (
-            "crates/vize_canon/tests/styled_projection/relative.vue",
+            "typechecker/typechecker/tests/styled_projection/relative.vue",
             "<script setup lang='ts'>import {counter} from './relative-types'; let value=counter;</script><style>.red{color:red}</style>",
         ),
         (
-            "crates/vize_canon/tests/styled_projection/relative-missing.vue",
+            "typechecker/typechecker/tests/styled_projection/relative-missing.vue",
             "<script setup lang='ts'>import {missing} from './relative-types'; let value=missing;</script><style>.red{color:red}</style>",
         ),
     ];

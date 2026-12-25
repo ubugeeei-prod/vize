@@ -10,14 +10,14 @@ const subpaths = [
   "./virtual-ts-checker",
   "./virtual-ts-checker-strict",
 ];
-const nativeReferences = "crates/vize_canon/src/virtual_ts/helpers/shared_types.rs";
-const output = "crates/vize/src/commands/content_mapper/helper-abi.json";
+const nativeReferences = "typechecker/typechecker/src/virtual_ts/helpers/shared_types.rs";
+const output = "cli/vize/src/commands/content_mapper/helper-abi.json";
 
 /** Qualify the native consumer's complete SDK declaration closure at generation time. */
 export function contentMapperHelperAbi(root: string, pending: ReadonlyMap<string, string>) {
   const read = (file: string) =>
     pending.get(path.relative(root, file).split(path.sep).join("/")) ?? readFileSync(file, "utf8");
-  const packageRoot = path.join(root, "npm/cli");
+  const packageRoot = path.join(root, "cli/npm/vize");
   const manifest = JSON.parse(read(path.join(packageRoot, "package.json")));
   const references = read(path.join(root, nativeReferences));
   const consumers = [...references.matchAll(/=>\s*\("[^"\n]+",\s*"([^"\n]+)"\)/gu)]
@@ -30,7 +30,7 @@ export function contentMapperHelperAbi(root: string, pending: ReadonlyMap<string
     read(
       path.join(
         root,
-        "crates/vize_canon/src/virtual_ts/helpers/declarations/content-mapper-type-imports.d.ts.txt",
+        "typechecker/typechecker/src/virtual_ts/helpers/declarations/content-mapper-type-imports.d.ts.txt",
       ),
     ),
     ts.ScriptTarget.Latest,
@@ -152,7 +152,7 @@ export function contentMapperHelperAbi(root: string, pending: ReadonlyMap<string
 
 // Keep SDK source generation and this native snapshot independently checkable.
 if (path.basename(process.argv[1] ?? "") === "content-mapper-helper-abi.ts") {
-  const root = path.resolve(path.dirname(process.argv[1]!), "../../..");
+  const root = path.resolve(path.dirname(process.argv[1]!), "../../../..");
   const [file, contents] = contentMapperHelperAbi(root, new Map());
   if (process.argv.includes("--check"))
     assert.equal(readFileSync(path.join(root, file), "utf8"), contents, `${file} is stale`);

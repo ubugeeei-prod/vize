@@ -8,7 +8,7 @@
 //! flagged. That is sound only if every scalar a slow stage rewrites puts a
 //! flagged byte into the UTF-8 text, for every one of the 1,112,064 scalars.
 //! The shipped contract states it for the first byte of each encoding.
-//! See docs/davinci/decisions/2026-11-17-creusot.md.
+//! See docs/next/decisions/2026-11-17-creusot.md.
 
 mod escape_gate;
 

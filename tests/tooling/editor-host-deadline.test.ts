@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { test } from "node:test";
 
-const { waitFor } = createRequire(import.meta.url)("../../editors/vscode/test/suite/wait-for.cjs");
+const { waitFor } = createRequire(import.meta.url)(
+  "../../language_tools/editors/vscode/test/suite/wait-for.cjs",
+);
 
 test("editor host deadlines bound a provider that never responds", { timeout: 5_000 }, async () => {
   await assert.rejects(

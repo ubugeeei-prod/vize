@@ -67,7 +67,7 @@ fn public_navigation_corresponds_at_every_position_in_programs_and_original_sfc_
             "<template><Unknown/></template><script setup>missing()</script>",
         ),
     ] {
-        let uri = Url::parse(&vize_l0::cstr!("file:///navigation/{name}")).unwrap();
+        let uri = Url::parse(&vize_shared_lib::cstr!("file:///navigation/{name}")).unwrap();
         state
             .documents
             .open(uri.clone(), source.into(), 1, lang.into());
@@ -111,7 +111,7 @@ fn ready_products_cannot_be_published_after_a_configuration_or_revision_change()
         }))
         .unwrap();
         if configuration {
-            state.set_dialect_config(Some(vize_l0::config::VueDialect::PetiteVue));
+            state.set_dialect_config(Some(vize_shared_lib::config::VueDialect::PetiteVue));
             let actual = ready
                 .publish(|result| project.checked_response(result))
                 .unwrap();

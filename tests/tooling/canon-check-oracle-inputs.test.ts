@@ -7,20 +7,20 @@ import { tmpdir } from "node:os";
 import { join, matchesGlob, posix } from "node:path";
 import { test } from "node:test";
 import { parse as parseToml } from "@iarna/toml";
-import { cacheInputs, canonCheckCrates } from "../../tools/config/vite-plus/task-inputs.ts";
+import { cacheInputs, canonCheckCrates } from "../../.x/config/vite-plus/task-inputs.ts";
 import {
   mergeOnlyToolingTests,
   toolingTestScopes,
-} from "../../tools/config/vite-plus/tooling-test-scopes.ts";
+} from "../../.x/config/vite-plus/tooling-test-scopes.ts";
 import {
   localImportInputs,
   planToolingTests,
   toolingTestFiles,
-} from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+} from "../../.x/support/compat/github/plan-tooling-tests.mjs";
 import { readRepoFile, root } from "./support/github-workflows.ts";
 
 const oracle = "tests/tooling/canon-upstream-diagnostics.test.ts";
-const checkSources = ["crates/vize/src/commands/check.rs", "crates/vize/src/commands/check"];
+const checkSources = ["cli/vize/src/commands/check.rs", "cli/vize/src/commands/check"];
 
 type Spec = string | { path?: string; workspace?: boolean };
 type Manifest = Record<string, unknown>;
@@ -65,7 +65,7 @@ test("the declared crates are exactly the workspace closure of the check command
   for (const file of checkSources.flatMap(rustFiles))
     for (const [name] of readRepoFile(file).matchAll(/\bvize_\w+/gu))
       if (workspacePath(name)) used.add(name);
-  assert.ok(used.has("vize_canon"), "the check command no longer names vize_canon");
+  assert.ok(used.has("vize_typechecker"), "the check command no longer names vize_typechecker");
   const pending = [...used].map((name) => workspacePath(name) as string);
   const seen = new Set<string>();
   for (let directory = pending.pop(); directory; directory = pending.pop()) {
@@ -99,25 +99,25 @@ test("every canon contract that spawns the CLI is scoped with a complete closure
 });
 
 const checkPaths = [
-  "crates/vize_canon/src/virtual_ts/scope/component_events/listener_contract.rs",
-  "crates/vize/src/commands/check/runner.rs",
-  "crates/vize/src/main.rs",
-  "crates/vize/Cargo.toml",
+  "typechecker/typechecker/src/virtual_ts/scope/component_events/listener_contract.rs",
+  "cli/vize/src/commands/check/runner.rs",
+  "cli/vize/src/main.rs",
+  "cli/vize/Cargo.toml",
   "Cargo.lock",
   "rust-toolchain.toml",
   ".cargo/config.toml",
   "tests/package.json",
-  "tools/support/compat/github/source-cli-artifact.ts",
+  ".x/support/compat/github/source-cli-artifact.ts",
   ...canonCheckCrates.map((directory) => `${directory}/src/lib.rs`),
   ...canonCheckCrates.map((directory) => `${directory}/Cargo.toml`),
 ];
 const unrelatedCrates = [
-  "crates/vize_glyph/src/lib.rs",
-  "crates/vize_patina/src/lib.rs",
-  "crates/vize_maestro/src/lib.rs",
-  "crates/vize_musea/src/lib.rs",
-  "crates/vize_vitrine/src/lib.rs",
-  "crates/vize/tests/cli.rs",
+  "formatter/formatter/src/lib.rs",
+  "linter/linter/src/lib.rs",
+  "language_tools/server/src/lib.rs",
+  "gallery/gallery/src/lib.rs",
+  "ffi/ffi/src/lib.rs",
+  "cli/vize/tests/cli.rs",
 ];
 
 test("both check scopes declare every crate the check command reaches", () => {
@@ -147,7 +147,7 @@ test("generated project text opens no closure; a missing loadable module still d
     for (const generated of ["./generated.mjs", "./generated.ts", "./generated.json"])
       assert.equal(closure(`${sfc}\nimport ${JSON.stringify(generated)};\n`).complete, false);
     // A specifier naming a directory is no module, but something is there.
-    assert.equal(closure(`${sfc}\nimport "../tooling";\n`).complete, false);
+    assert.equal(closure(`${sfc}\nimport ".";\n`).complete, false);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

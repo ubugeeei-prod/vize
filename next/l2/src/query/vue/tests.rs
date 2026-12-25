@@ -2,11 +2,7 @@ extern crate std;
 
 use super::*;
 use crate::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{
         Vue,
         vue::{DescriptorOptions, L1Ir, ScriptRole, ScriptView},
@@ -16,6 +12,10 @@ use vize_l1::{
         syntax::{EmbedSyntax, ProgramOptions, parse_program_once},
     },
     markup::SurfaceParseOptions,
+};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
 };
 
 mod corpus;
@@ -244,7 +244,7 @@ fn scripts_require_the_exact_descriptor_role_original_source_and_language() {
         VueL2IrProducer::scripts(&arena, view, Some(setup()), Some(setup()), ALL),
         Err(VueProgramError::Unexpected(ScriptRole::Ordinary))
     ));
-    let copy = vize_l0::String::from(view.source());
+    let copy = vize_shared_lib::String::from(view.source());
     let other = Parsed::new(&arena, &copy).unwrap();
     let foreign = other.setup.as_ref().unwrap().admitted_program().unwrap();
     assert!(

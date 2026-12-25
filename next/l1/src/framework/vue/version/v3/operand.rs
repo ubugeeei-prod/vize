@@ -4,7 +4,7 @@ use super::{DirectiveKind, VueDirectives};
 use crate::markup::{
     ArgSyntax, DirectiveName, DirectiveNameError, DirectivePrefix, DirectiveSyntax,
 };
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 mod binding;
 pub(crate) use binding::static_binding_parts;

@@ -7,8 +7,8 @@
 use crate::diagnostic::LintDiagnostic;
 use crate::ir::ByteRange;
 use memchr::memchr_iter;
-use vize_l0::CompactString;
-use vize_relief::{BindingType, SourceLocation};
+use vize_ast::{BindingType, SourceLocation};
+use vize_shared_lib::CompactString;
 
 use super::{LintContext, state::ElementContext};
 
@@ -52,7 +52,7 @@ impl<'a> LintContext<'a> {
     /// Report an error at a [`ByteRange`].
     ///
     /// Markup-IR rules carry source positions as backend-neutral
-    /// [`ByteRange`]s (projected from either a `vize_relief`
+    /// [`ByteRange`]s (projected from either a `vize_ast`
     /// [`SourceLocation`] or an OXC span), so this is the range-based twin of
     /// [`Self::error`]. The range already addresses the *original* source, so
     /// diagnostics and fixes map back to the syntax the user wrote.
@@ -425,7 +425,7 @@ impl<'a> LintContext<'a> {
 #[cfg(test)]
 mod tests {
     use super::LintContext;
-    use vize_l0::Allocator;
+    use vize_shared_lib::Allocator;
 
     #[test]
     fn line_offsets_stay_lazy_until_a_line_is_requested() {

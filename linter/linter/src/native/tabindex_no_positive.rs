@@ -2,13 +2,13 @@
 
 use std::borrow::Cow;
 
-use vize_l0::{
-    SmallVec, Span, String,
-    diag::{Advisory, Diagnostic, DiagnosticPart, MessageLookup, PartKind, Stage},
-};
-use vize_l1::markup::{
+use vize_ir_l1::markup::{
     ElementView,
     entity::{EntityContext, decode_one, needs_decoding},
+};
+use vize_shared_lib::{
+    SmallVec, Span, String,
+    diag::{Advisory, Diagnostic, DiagnosticPart, MessageLookup, PartKind, Stage},
 };
 
 use super::{NativeLintFinding, NativeLintRefusal, TABINDEX_NO_POSITIVE_RULE, attribute, header};

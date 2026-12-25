@@ -29,7 +29,7 @@ runs {
     new Dynamic {
       name = "Check the release WASM crate without the native feature"
       shell = "bash"
-      run = "node tools/support/tasks/build-vize-wasm-package.ts --check"
+      run = "node .x/support/tasks/build-vize-wasm-package.ts --check"
     }
     new Dynamic {
       name = "Test Canon through a consumer without native test dependencies"

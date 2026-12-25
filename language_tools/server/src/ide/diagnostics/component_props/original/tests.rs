@@ -4,12 +4,12 @@
 )]
 use super::*;
 use std::{fs, path::Path};
-use vize_l0::{
+use vize_ir_l1::container::vue::DescriptorOptions;
+use vize_ir_l1_to_l2::native_file::{NativeSfcObservation, lower_sfc_native};
+use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},
 };
-use vize_l1::container::vue::DescriptorOptions;
-use vize_l1_to_l2::native_file::{NativeSfcObservation, lower_sfc_native};
 
 #[cfg(feature = "micro-profiling")]
 mod profile;

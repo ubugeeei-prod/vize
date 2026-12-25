@@ -14,8 +14,8 @@ use oxc_ast_visit::Visit;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use oxc_syntax::scope::ScopeFlags;
-use vize_l0::{FxHashSet, String, ensure_sufficient_stack};
-use vize_relief::ExpressionScope;
+use vize_ast::ExpressionScope;
+use vize_shared_lib::{FxHashSet, String, ensure_sufficient_stack};
 
 /// The expression a component spreads into its slots object, if it carries a
 /// `v-slots` directive (#3467).

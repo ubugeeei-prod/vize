@@ -1,12 +1,12 @@
 //! Strict values share the actual attribute visit while lower opaque contracts stay exact.
 
 use super::{options, preobserved, selected};
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     LineEnding, NativeTemplateRefusal, NativeTemplateValuePolicy, ObservedNativeTemplateRefusal,
     native_template_document, observed_native_template_document,
     observed_native_template_document_with_policy, print,
 };
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn lower_receivers_keep_complete_opaque_directive_values_and_default_policy_outputs() {

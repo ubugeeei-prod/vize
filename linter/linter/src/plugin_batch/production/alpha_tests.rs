@@ -33,7 +33,7 @@ fn projected(source: &str) -> Map<String, Value> {
     .unwrap()
 }
 
-fn raw_rows(entries: &[vize_l2::summary::AlphaEntry]) -> Value {
+fn raw_rows(entries: &[vize_ir_l2::summary::AlphaEntry]) -> Value {
     Value::Array(
         entries
             .iter()
@@ -185,7 +185,7 @@ fn literal_whitespace_external_type_dependencies_and_nulls_survive() {
     let mut croquis = Croquis::new();
     croquis
         .bindings
-        .add("unknown", vize_croquis::BindingType::Props);
+        .add("unknown", vize_semantic::BindingType::Props);
     let pages = croquis.alpha_pages("Unknown.vue", None).unwrap();
     let unknown = alpha::project(&pages, &["prop-types".into()]).unwrap();
     let value = unknown

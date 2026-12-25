@@ -3,7 +3,7 @@
 use super::{L2IrRegion, TemplatePolicy};
 use crate::{artifact::RegionBuilder, file::template::TemplateWalk};
 use core::ops::DerefMut;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 struct WalkGuard<'g, 'f, 'b, 'a, R, P> {
     region: &'g mut L2IrRegion<'f, 'b, 'a, R, P>,

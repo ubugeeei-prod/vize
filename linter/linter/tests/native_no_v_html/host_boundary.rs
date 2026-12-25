@@ -1,8 +1,8 @@
 use super::support::{
     LOCALES, collect, complete, expected, native, parity, registered, selected, span, warning,
 };
-use vize_l0::Allocator;
-use vize_patina::native::NativeSyntaxLint;
+use vize_linter::native::NativeSyntaxLint;
+use vize_shared_lib::Allocator;
 
 // This intentional boundary evidence grants no complete-file equivalence or
 // clean credit. Supplied headers contain no host comment/suppression receipt.

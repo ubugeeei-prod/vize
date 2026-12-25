@@ -2,9 +2,9 @@
 use sha2::{Digest, Sha256};
 
 fn exact(bytes: &[u8], expected: &str) {
-    let mut actual = vize_l0::String::with_capacity(64);
+    let mut actual = vize_shared_lib::String::with_capacity(64);
     for byte in Sha256::digest(bytes) {
-        actual.push_str(vize_l0::cstr!("{byte:02x}").as_str());
+        actual.push_str(vize_shared_lib::cstr!("{byte:02x}").as_str());
     }
     assert_eq!(
         actual.as_str(),

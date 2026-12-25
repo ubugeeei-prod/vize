@@ -11,10 +11,10 @@ pub use source_sites::TemplateSourceSites;
 
 use std::{borrow::Borrow, ops::ControlFlow};
 use vize_incremental::{block_query::BlockView, db::Block};
-use vize_l0::{Allocator, Lang, Span, diag::Diagnostic};
-use vize_l1_to_l2::native::{NativeHole, lower_component_native};
-use vize_l2::artifact::L2TemplateError;
-use vize_l3::{
+use vize_shared_lib::{Allocator, Lang, Span, diag::Diagnostic};
+use vize_ir_l1_to_l2::native::{NativeHole, lower_component_native};
+use vize_ir_l2::artifact::L2TemplateError;
+use vize_ir_l3::{
     op::OpId,
     query::{
         BoundedTrailQuery, CertificateError, GraphError, OpGraph, ReachQuery, ReachStep,
@@ -73,7 +73,7 @@ fn template_graph<'db>(
             diagnostics: native.diagnostics,
         });
     }
-    let lower = vize_l2_to_l3::lower(&arena, native.artifact.root());
+    let lower = vize_ir_l2_to_l3::lower(&arena, native.artifact.root());
     OpGraph::new(lower.l3ir())
         .map(OpGraph::into_owned)
         .map_err(TemplateGraphError::Graph)
@@ -186,7 +186,7 @@ impl<'db> TemplateReachBatch<'db> {
         &self,
         query: TwoHopQuery,
         rows: &[TwoHopMatch],
-    ) -> Result<(), vize_l3::query::TrailError> {
+    ) -> Result<(), vize_ir_l3::query::TrailError> {
         self.graph.check_two_hop(query, rows)
     }
 

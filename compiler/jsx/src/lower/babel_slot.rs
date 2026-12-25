@@ -17,8 +17,8 @@
 
 use oxc_ast::ast::{Expression, JSXChild, JSXExpressionContainer};
 use oxc_span::{GetSpan, Span};
-use vize_l0::{Box, String};
-use vize_relief::{ElementNode, ExpressionNode, SimpleExpressionNode};
+use vize_ast::{ElementNode, ExpressionNode, SimpleExpressionNode};
+use vize_shared_lib::{Box, String};
 
 use super::Lowerer;
 use super::slot::is_whitespace_child;

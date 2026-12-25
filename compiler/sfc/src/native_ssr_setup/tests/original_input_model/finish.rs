@@ -52,7 +52,7 @@ pub(super) fn write(
     let qualified = complete && compared && failures.is_empty();
     let capture = serde_json::json!({
         "schema":"vize.native-sfc.original-input-model-ssr-capture",
-        "adapter":"vize_atelier_sfc::compile_native_setup_ssr_sfc",
+        "adapter":"vize_compiler_sfc::compile_native_setup_ssr_sfc",
         "sourceRevision":std::env::var("GITHUB_SHA").ok(),"inputPack":pack,
         "qualification":if qualified {"current-complete-native-goldens-matched"}
             else {"failed-current-native-golden-comparison"},

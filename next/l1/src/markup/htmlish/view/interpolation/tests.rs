@@ -1,7 +1,7 @@
 use crate::container::Vue;
 use crate::container::vue::DescriptorOptions;
 use crate::markup::SelectedTemplateComponent;
-use vize_l0::{
+use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},
 };

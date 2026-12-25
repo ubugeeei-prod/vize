@@ -1,6 +1,6 @@
 use crate::framework::vue::version::v2::surface::parse_component_with_authored_block;
 use crate::markup::check_fidelity;
-use vize_l0::{Allocator, SourceRoot};
+use vize_shared_lib::{Allocator, SourceRoot};
 
 #[test]
 fn genuine_authored_repair_errors_and_unsupported_facts_move_with_the_whole_body() {
@@ -13,7 +13,7 @@ fn genuine_authored_repair_errors_and_unsupported_facts_move_with_the_whole_body
         ("<div>&#123;value&#125;</div>", Some(false)),
         ("<div>{{x}}</span>", None),
     ] {
-        let source = vize_l0::cstr!("前🍣<template>{body}</template>後");
+        let source = vize_shared_lib::cstr!("前🍣<template>{body}</template>後");
         let prefix = "前🍣<template>".len();
         let original_body = source.get(prefix..prefix + body.len()).unwrap();
         let block = SourceRoot::new(&source)
@@ -24,9 +24,9 @@ fn genuine_authored_repair_errors_and_unsupported_facts_move_with_the_whole_body
         if let Some(expected) = authored {
             assert_eq!(component.authored().is_some(), expected);
         }
-        let trees = vize_l0::cstr!("{:?}|{:?}", component.tree(), component.authored());
-        let errors = vize_l0::cstr!("{:?}", component.errors());
-        let unsupported = vize_l0::cstr!("{:?}", component.unsupported());
+        let trees = vize_shared_lib::cstr!("{:?}|{:?}", component.tree(), component.authored());
+        let errors = vize_shared_lib::cstr!("{:?}", component.errors());
+        let unsupported = vize_shared_lib::cstr!("{:?}", component.unsupported());
         let tree_pointer = component.tree().children.as_ptr();
         let authored_pointer = component.authored().map(|tree| tree.children.as_ptr());
         let errors_pointer = component.errors().as_ptr();
@@ -36,11 +36,14 @@ fn genuine_authored_repair_errors_and_unsupported_facts_move_with_the_whole_body
         assert!(core::ptr::eq(pool.block().root_source(), source.as_str()));
         assert!(core::ptr::eq(pool.tree().source, original_body));
         assert_eq!(
-            vize_l0::cstr!("{:?}|{:?}", pool.tree(), pool.authored()),
+            vize_shared_lib::cstr!("{:?}|{:?}", pool.tree(), pool.authored()),
             trees
         );
-        assert_eq!(vize_l0::cstr!("{:?}", pool.errors()), errors);
-        assert_eq!(vize_l0::cstr!("{:?}", pool.unsupported()), unsupported);
+        assert_eq!(vize_shared_lib::cstr!("{:?}", pool.errors()), errors);
+        assert_eq!(
+            vize_shared_lib::cstr!("{:?}", pool.unsupported()),
+            unsupported
+        );
         assert_eq!(pool.tree().children.as_ptr(), tree_pointer);
         assert_eq!(
             pool.authored().map(|tree| tree.children.as_ptr()),

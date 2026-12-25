@@ -7,7 +7,7 @@ use super::{JsxL2Ir, JsxL2IrError, JsxL2IrProducer, RejectedJsxL2Ir};
 use crate::artifact::L2TemplateError;
 use crate::file::L2Ir;
 use alloc::{boxed::Box, vec::Vec};
-use vize_l0::{Span, profile};
+use vize_shared_lib::{Span, profile};
 
 mod emit;
 mod prepare;
@@ -39,7 +39,7 @@ pub struct JsxMarkupIssue {
 /// Actual native canonical markup and all original same-Program facts together.
 ///
 /// ```compile_fail
-/// use vize_l2::lang::js::{JsxL2Ir, JsxMarkupL2Ir};
+/// use vize_ir_l2::lang::js::{JsxL2Ir, JsxMarkupL2Ir};
 /// fn forge(owner: JsxL2Ir<'_>) { let _ = JsxMarkupL2Ir { owner }; }
 /// ```
 pub struct JsxMarkupL2Ir<'a> {

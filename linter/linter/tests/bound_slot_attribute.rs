@@ -1,6 +1,6 @@
 //! Whole source API regression packets for the explicit n8n rule projection.
 use serde_json::{Value, json};
-use vize_patina::{HelpLevel, LintPreset, LintResult, Linter, Severity};
+use vize_linter::{HelpLevel, LintPreset, LintResult, Linter, Severity};
 
 const CASES: &str =
     include_str!("../../../tests/_fixtures/differential/lint/bound-slot-attribute/cases.json");
@@ -23,12 +23,12 @@ fn configured_linter() -> Linter {
                 .collect(),
         )
         .with_help_level(HelpLevel::Full)
-        .with_attribute_hyphenation(vize_patina::rules::HyphenationStyle::Always)
-        .with_component_name_in_template_casing(vize_patina::rules::ComponentCasing::PascalCase)
-        .with_sfc_element_order_options(vize_patina::rules::SfcElementOrderOptions {
+        .with_attribute_hyphenation(vize_linter::rules::HyphenationStyle::Always)
+        .with_component_name_in_template_casing(vize_linter::rules::ComponentCasing::PascalCase)
+        .with_sfc_element_order_options(vize_linter::rules::SfcElementOrderOptions {
             order: ["script", "template", "style"]
                 .into_iter()
-                .map(|name| vize_patina::rules::SfcElementOrderGroup::new(vec![name.into()]))
+                .map(|name| vize_linter::rules::SfcElementOrderGroup::new(vec![name.into()]))
                 .collect(),
         })
 }
@@ -119,7 +119,8 @@ fn new_bound_findings_keep_the_authored_key_and_existing_native_metadata() {
 
 #[test]
 fn vue2_retains_static_and_bound_slot_attributes() {
-    let linter = configured_linter().with_vue_version(Some(vize_l0::config::VueVersion::V2));
+    let linter =
+        configured_linter().with_vue_version(Some(vize_shared_lib::config::VueVersion::V2));
     for attribute in ["slot=\"header\"", ":slot=\"name\"", "v-bind:slot=\"name\""] {
         let source = format!(
             "<script>export default {{ components: {{ FancyPanel: {{}} }} }}</script>\n\

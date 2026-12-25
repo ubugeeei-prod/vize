@@ -5,7 +5,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { baselineConfig } from "../../../tools/support/compat/fixtures/lint-divergence-baseline.mjs";
+import { baselineConfig } from "../../../.x/support/compat/fixtures/lint-divergence-baseline.mjs";
 
 export const root = fileURLToPath(new URL("../../../", import.meta.url));
 export const directory = path.join(
@@ -36,7 +36,7 @@ export function sourceFor(row: TagCase): string {
   return source.toString();
 }
 export async function capture(): Promise<unknown> {
-  const require = createRequire(path.join(root, "tools/benchmarks/scripts/package.json"));
+  const require = createRequire(path.join(root, ".x/benchmarks/scripts/package.json"));
   const versions = {
     eslint: "10.4.1",
     "eslint-plugin-vue": "10.9.2",

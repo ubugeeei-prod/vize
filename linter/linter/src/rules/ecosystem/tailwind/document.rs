@@ -8,7 +8,7 @@ use crate::diagnostic::LintDiagnostic;
 use crate::ir::ByteRange;
 use crate::markup::MarkupDocument;
 use std::path::PathBuf;
-use vize_l0::{FxHashMap, String, cstr};
+use vize_shared_lib::{FxHashMap, String, cstr};
 
 const NOTICE_HELP: &str = "The Tailwind rules that need Tailwind's design system report nothing until this is fixed. The other Tailwind rules keep running.";
 

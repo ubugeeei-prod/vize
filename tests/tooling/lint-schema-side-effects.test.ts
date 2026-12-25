@@ -13,7 +13,9 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const fixture = path.join(root, "tests/_fixtures/cli/lint-schema-side-effects");
 const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 const localSchema = "node_modules/.vize/vize.config.schema.json";
-const schemaBytes = fs.readFileSync(path.join(root, "npm/cli/schemas/vize.config.schema.json"));
+const schemaBytes = fs.readFileSync(
+  path.join(root, "cli/npm/vize/schemas/vize.config.schema.json"),
+);
 type TreeRow = { path: string; kind: string; bytes?: number[]; sha256?: string; target?: string };
 
 function inventory(directory: string): TreeRow[] {

@@ -1,7 +1,7 @@
 // Run a CI lane with a private temp directory and fail when Vize leaves
 // storage behind in it.
 //
-//   node tools/ci/lib/scripts/temp-leak-gate.ts --label <lane> [--repeat <n>] -- <command>...
+//   node .x/ci/lib/scripts/temp-leak-gate.ts --label <lane> [--repeat <n>] -- <command>...
 //
 // Each run gets a fresh TMPDIR/TMP/TEMP below RUNNER_TEMP (or the system temp
 // directory). After the command exits, every entry still in that directory is

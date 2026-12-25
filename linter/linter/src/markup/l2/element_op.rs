@@ -1,6 +1,6 @@
 //! The element-shaped ops of an L2 region, read through one type.
 
-use vize_l2::op::{Attribute, BindingOp, ComponentOp, ElementOp, Op, SlotOp};
+use vize_ir_l2::op::{Attribute, BindingOp, ComponentOp, ElementOp, Op, SlotOp};
 
 use super::L2Markup;
 
@@ -37,7 +37,7 @@ impl<'a> L2ElementOp<'a> {
         }
     }
 
-    pub(in crate::markup) fn span(self) -> vize_l0::Span {
+    pub(in crate::markup) fn span(self) -> vize_shared_lib::Span {
         match self {
             Self::Element(element) => element.span,
             Self::Component(component) => component.span,

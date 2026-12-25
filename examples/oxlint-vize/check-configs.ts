@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 const PLUGIN_PACKAGE_NAME = "oxlint-plugin-vize";
 
 const exampleDir = path.dirname(fileURLToPath(import.meta.url));
-const npmDir = path.resolve(exampleDir, "../../npm");
+const lintersDir = path.resolve(exampleDir, "../../linter");
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
@@ -52,7 +52,7 @@ const readOptionalStringArray = (
  * silently leaving the configs pointing at a directory that no longer exists.
  */
 const findPluginPackageDir = (): string => {
-  const queue = [npmDir];
+  const queue = [lintersDir];
   const found: string[] = [];
   while (queue.length > 0) {
     const dir = queue.shift();
@@ -68,7 +68,11 @@ const findPluginPackageDir = (): string => {
       queue.push(child);
     }
   }
-  assert.equal(found.length, 1, `expected exactly one ${PLUGIN_PACKAGE_NAME} package under npm/`);
+  assert.equal(
+    found.length,
+    1,
+    `expected exactly one ${PLUGIN_PACKAGE_NAME} package under linter/`,
+  );
   return found[0];
 };
 

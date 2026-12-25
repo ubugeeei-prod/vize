@@ -4,15 +4,15 @@ use super::{
     input, observe,
 };
 use std::{fs, hint::black_box, path::Path, time::Instant};
-use vize_l0::Allocator;
-use vize_l1_to_l2::native_file::NativeSfcObservation;
-use vize_l2::query::ComponentImportIssue;
+use vize_ir_l1_to_l2::native_file::NativeSfcObservation;
+use vize_ir_l2::query::ComponentImportIssue;
+use vize_shared_lib::Allocator;
 
 fn compare_declarations(owner: &NativeSfcObservation<'_>) {
     use oxc_ast::ast::{ImportDeclarationSpecifier as Specifier, Statement};
     use oxc_span::SourceType;
     let descriptor =
-        vize_atelier_sfc::parse_sfc(owner.l1ir().source(), Default::default()).unwrap();
+        vize_compiler_sfc::parse_sfc(owner.l1ir().source(), Default::default()).unwrap();
     let script = descriptor.script_setup.unwrap();
     let arena = Allocator::new();
     let ty = if script.lang.as_deref() == Some("ts") {
@@ -149,7 +149,7 @@ fn unbound_local_type_only_namespace_and_ambiguous_targets_refuse_the_product() 
 
 #[test]
 fn detached_equal_text_program_and_foreign_template_are_refused() {
-    use vize_l2::query::Model;
+    use vize_ir_l2::query::Model;
     let source = "<script setup>import Card from './c'</script><template><Card/></template>";
     let a = Allocator::new();
     let b = Allocator::new();

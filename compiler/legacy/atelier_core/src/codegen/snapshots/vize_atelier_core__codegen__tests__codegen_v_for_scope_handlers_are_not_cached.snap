@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_core/src/codegen/tests.rs
+source: compiler/legacy/atelier_core/src/codegen/tests.rs
 expression: output.as_str()
 ---
 const { toDisplayString: _toDisplayString, openBlock: _openBlock, createElementBlock: _createElementBlock, Fragment: _Fragment, renderList: _renderList } = Vue

@@ -5,10 +5,10 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { defineFactProvider, definePlugin } from "../../npm/plugin-sdk/index.js";
+import { defineFactProvider, definePlugin } from "../../linter/plugin-sdk/index.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const native = createRequire(import.meta.url)(path.join(root, "npm/native/index.js"));
+const native = createRequire(import.meta.url)(path.join(root, "ffi/node/index.js"));
 const source = '<template><button class="danger">Go</button></template>';
 const lint = (plugins, factProviders, options = {}) =>
   native.lintWithPlugins(source, plugins, {

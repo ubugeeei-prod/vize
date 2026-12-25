@@ -16,7 +16,7 @@ commands {
   #"""
   git --no-replace-objects rev-parse HEAD > "$packet_root/source.sha"
   cp -R tests/_fixtures/differential/typechecker/lexical-dollar-slot-6879 "$packet_root/corpus"
-  cargo_args=(test --locked --profile ci-opt -p vize_canon --lib --no-run --message-format=json
+  cargo_args=(test --locked --profile ci-opt -p vize_typechecker --lib --no-run --message-format=json
     --config 'profile.ci-opt.inherits="release"'
     --config 'profile.ci-opt.lto="thin"'
     --config 'profile.ci-opt.codegen-units=16')
@@ -27,8 +27,8 @@ commands {
   set -e
   printf '%s\n' "$actual_status" > "$packet_root/cargo.status"
   if [[ "$actual_status" != 0 ]]; then cat "$packet_root/cargo.stdout" "$packet_root/cargo.stderr"; exit "$actual_status"; fi
-  node tools/support/compat/github/native-lexical-dollar-metadata.mjs "$packet_root"
-  test_binary="$(node tools/support/compat/github/native-lexical-dollar-binary.ts "$packet_root/metadata.json")"
+  node .x/support/compat/github/native-lexical-dollar-metadata.mjs "$packet_root"
+  test_binary="$(node .x/support/compat/github/native-lexical-dollar-binary.ts "$packet_root/metadata.json")"
   phase_status=0
   for phase in producer native; do
     case "$phase" in
@@ -49,7 +49,7 @@ commands {
   """#
   module.unsetVariable("VIZE_LEXICAL_DOLLAR_CAPTURE_DIR")
   #"""
-  node tools/support/compat/github/native-lexical-dollar-receipt.mjs "$packet_root"
+  node .x/support/compat/github/native-lexical-dollar-receipt.mjs "$packet_root"
   exit "$phase_status"
   """#
 }

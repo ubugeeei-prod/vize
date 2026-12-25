@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { runCiBuild } from "../../npm/native/scripts/build-ci.mjs";
+import { runCiBuild } from "../../ffi/node/scripts/build-ci.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -8,7 +8,7 @@ import { test } from "node:test";
 import {
   ciRequestPath,
   validateCiRequest,
-} from "../../npm/native/scripts/formatter-history-ci-request.mjs";
+} from "../../ffi/node/scripts/formatter-history-ci-request.mjs";
 import {
   ciBuildCommand,
   validateCiBuildCommand,
@@ -16,18 +16,18 @@ import {
   ciSourceIdentity,
   validateCiStreamCustody,
   validateCiArtifactCopies,
-} from "../../npm/native/scripts/formatter-history-ci-build.mjs";
+} from "../../ffi/node/scripts/formatter-history-ci-build.mjs";
 import {
   hash,
   bytes,
   nativeHistorySource,
   validateNativeHistoryBuild,
   emittedNativeArtifact,
-} from "../../npm/native/scripts/formatter-history-build.mts";
+} from "../../ffi/node/scripts/formatter-history-build.mts";
 
 void test("ci capture retains original one-build arguments; substituted commands fail", () => {
   const original =
-    "napi build --platform --profile ci --manifest-path ../../crates/vize_vitrine/Cargo.toml -p vize_vitrine --features napi,legacy --output-dir .";
+    "napi build --platform --profile ci --manifest-path ../ffi/Cargo.toml -p vize_ffi --features napi,legacy --output-dir .";
   assert.deepEqual(ciBuildCommand.slice(0, -3), original.split(" "));
   validateCiBuildCommand(ciBuildCommand);
   for (const [index, value] of [
@@ -152,10 +152,10 @@ void test("only the two actual generated outputs can differ; debug clean-source 
     const files = {
       "Cargo.lock": "lock",
       "pnpm-lock.yaml": "lock",
-      "crates/vize_vitrine/src/lib.rs": "vitrine",
-      "crates/vize_glyph/src/lib.rs": "glyph",
-      "npm/native/index.js": "js",
-      "npm/native/index.d.ts": "types",
+      "ffi/ffi/src/lib.rs": "vitrine",
+      "formatter/formatter/src/lib.rs": "glyph",
+      "ffi/node/index.js": "js",
+      "ffi/node/index.d.ts": "types",
     };
     for (const [name, value] of Object.entries(files)) {
       const file = path.join(root, name);
@@ -174,7 +174,7 @@ void test("only the two actual generated outputs can differ; debug clean-source 
       "-m",
       "fixture",
     );
-    const native = path.join(root, "npm/native");
+    const native = path.join(root, "ffi/node");
     const original = nativeHistorySource(native);
     assert.deepEqual(ciSourceIdentity(native), original);
     fs.writeFileSync(path.join(native, "index.d.ts"), "entire generated output");
@@ -182,9 +182,9 @@ void test("only the two actual generated outputs can differ; debug clean-source 
     assert.equal(changed.head, original.head);
     assert.notEqual(changed.workingDiff, original.workingDiff);
     assert.throws(() => nativeHistorySource(native));
-    fs.writeFileSync(path.join(root, "crates/vize_vitrine/src/lib.rs"), "mutated producer");
+    fs.writeFileSync(path.join(root, "ffi/ffi/src/lib.rs"), "mutated producer");
     assert.throws(() => ciSourceIdentity(native), /authored source changed/);
-    fs.writeFileSync(path.join(root, "crates/vize_vitrine/src/lib.rs"), "vitrine");
+    fs.writeFileSync(path.join(root, "ffi/ffi/src/lib.rs"), "vitrine");
     fs.writeFileSync(path.join(native, "other.d.ts"), "not an exempt declaration");
     assert.throws(() => ciSourceIdentity(native));
   }));

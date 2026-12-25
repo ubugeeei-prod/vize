@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use vize_canon::{CorsaBridge, CorsaBridgeConfig, CorsaScriptVirtualDocumentRequest};
+use vize_typechecker::{CorsaBridge, CorsaBridgeConfig, CorsaScriptVirtualDocumentRequest};
 
 const SOURCE: &str = "import { defineEmits } from 'vue';\nconst $emit = defineEmits<{ click: []; change: [value: number] }>();\n$emit('click');\n$emit('change', 1);\n$emit('clik');\n$emit('change', 'x');\n";
 const CONFIG: &str = r#"{"compilerOptions":{"strict":true,"module":"ESNext","moduleResolution":"Bundler","target":"ESNext","skipLibCheck":true,"noEmit":true,"types":[]},"files":["oracle.ts"]}"#;
@@ -14,7 +14,7 @@ pub(super) async fn qualify(corsa: &Path) -> OracleResult<()> {
         .parent()
         .and_then(Path::parent)
         .ok_or("workspace root is absent")?;
-    let parent = workspace.join("npm/cli/target/vize-tests/template-emit-editor-oracle");
+    let parent = workspace.join("cli/npm/vize/target/vize-tests/template-emit-editor-oracle");
     std::fs::create_dir_all(&parent)?;
     let root = tempfile::tempdir_in(parent)?;
     let file = root.path().join("oracle.ts");
@@ -27,7 +27,7 @@ pub(super) async fn qualify(corsa: &Path) -> OracleResult<()> {
         ..Default::default()
     });
     bridge.spawn().await?;
-    let options = vize_canon::virtual_ts::VirtualTsOptions::default();
+    let options = vize_typechecker::virtual_ts::VirtualTsOptions::default();
     let project = bridge
         .open_script_virtual_project(CorsaScriptVirtualDocumentRequest {
             source_path: &file,
@@ -71,7 +71,7 @@ pub(super) async fn qualify(corsa: &Path) -> OracleResult<()> {
         }
         std::fs::write(capture.join("oracle.ts"), SOURCE)?;
         std::fs::write(capture.join("tsconfig.json"), CONFIG)?;
-        let vue = std::fs::canonicalize(workspace.join("npm/cli/node_modules/vue"))?;
+        let vue = std::fs::canonicalize(workspace.join("cli/npm/vize/node_modules/vue"))?;
         let dom = dependency(&vue, "@vue/runtime-dom")?;
         let core = dependency(&dom, "@vue/runtime-core")?;
         let reactivity = dependency(&core, "@vue/reactivity")?;
@@ -141,8 +141,8 @@ pub(super) async fn qualify(corsa: &Path) -> OracleResult<()> {
     Ok(())
 }
 
-fn hover_response(hover: &vize_canon::LspHover) -> serde_json::Value {
-    use vize_canon::{LspHoverContents, LspMarkedString};
+fn hover_response(hover: &vize_typechecker::LspHover) -> serde_json::Value {
+    use vize_typechecker::{LspHoverContents, LspMarkedString};
     let contents = match &hover.contents {
         LspHoverContents::Markup(value) => {
             serde_json::json!({"kind": value.kind, "value": value.value})

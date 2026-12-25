@@ -5,8 +5,8 @@ use super::l2::surface::{attr_span, attr_value, token_range};
 use super::{l2_range, loc_to_range};
 use crate::ir::ByteRange;
 use std::marker::PhantomData;
-use vize_l2::op::Attribute;
-use vize_relief::AttributeNode;
+use vize_ast::AttributeNode;
+use vize_ir_l2::op::Attribute;
 
 #[derive(Clone, Copy)]
 enum MarkupAttributeInner<'a> {
@@ -16,7 +16,7 @@ enum MarkupAttributeInner<'a> {
         doc: &'a L2Markup<'a>,
     },
     Surface {
-        attr: &'a vize_l1::markup::Attribute<'a>,
+        attr: &'a vize_ir_l1::markup::Attribute<'a>,
         doc: &'a L2Markup<'a>,
         name: &'a str,
     },
@@ -46,7 +46,7 @@ impl<'a> MarkupAttribute<'a> {
     }
 
     pub(super) const fn from_surface(
-        attr: &'a vize_l1::markup::Attribute<'a>,
+        attr: &'a vize_ir_l1::markup::Attribute<'a>,
         doc: &'a L2Markup<'a>,
     ) -> Self {
         Self::from_inner(MarkupAttributeInner::Surface {
@@ -57,7 +57,7 @@ impl<'a> MarkupAttribute<'a> {
     }
 
     pub(super) const fn from_authored(
-        attr: &'a vize_l1::markup::Attribute<'a>,
+        attr: &'a vize_ir_l1::markup::Attribute<'a>,
         doc: &'a L2Markup<'a>,
         name: &'a str,
     ) -> Self {

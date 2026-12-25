@@ -60,4 +60,4 @@ export default defineConfig({}).withVue({
 
 - [Vue ルール](../vue.md)
 - [全ルール](../all.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/rules/vue/match_component_file_name.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/vue/match_component_file_name.rs)

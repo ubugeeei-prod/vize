@@ -11,8 +11,8 @@ use lightningcss::properties::list::ListStyleType;
 use lightningcss::properties::{Property, PropertyId};
 use lightningcss::rules::CssRule as LCssRule;
 use lightningcss::selector::{Component, Selector};
-use vize_l0::FxHashSet;
-use vize_relief::{ElementNode, ElementType, PropNode};
+use vize_ast::{ElementNode, ElementType, PropNode};
+use vize_shared_lib::FxHashSet;
 
 use super::helpers::{
     AuthoredAttr, get_implicit_role, get_implicit_role_by_attr,
@@ -128,7 +128,7 @@ impl NoRedundantRoles {
 
         descriptor.styles.iter().any(|style| {
             style.src.is_none()
-                && vize_l1::container::lang::is_css_style(style.lang.as_deref())
+                && vize_ir_l1::container::lang::is_css_style(style.lang.as_deref())
                 && style_has_markerless_list_class(style.content.as_ref(), &classes)
         })
     }
@@ -354,7 +354,7 @@ mod tests {
         assert_eq!(fixed, "<template>\n  <main>Content</main>\n</template>\n");
 
         let jsx = r#"const A = () => <nav aria-label="Primary" role="navigation" />;"#;
-        let result = linter.lint_jsx(jsx, "test.jsx", vize_atelier_jsx::JsxLang::Jsx);
+        let result = linter.lint_jsx(jsx, "test.jsx", vize_compiler_jsx::JsxLang::Jsx);
         assert_eq!(result.warning_count, 1);
         let fixed = result.diagnostics[0]
             .fix
@@ -364,7 +364,7 @@ mod tests {
         assert_eq!(fixed, r#"const A = () => <nav aria-label="Primary" />;"#);
         assert_eq!(
             linter
-                .lint_jsx(&fixed, "test.jsx", vize_atelier_jsx::JsxLang::Jsx)
+                .lint_jsx(&fixed, "test.jsx", vize_compiler_jsx::JsxLang::Jsx)
                 .warning_count,
             0
         );

@@ -1,8 +1,8 @@
 //! Template go-to-definition for expressions, component tags, and props.
 
 use tower_lsp::lsp_types::{GotoDefinitionResponse, Location, Position, Range};
-use vize_croquis::{Drawer, DrawerOptions};
-use vize_relief::BindingType;
+use vize_ast::BindingType;
+use vize_semantic::{Drawer, DrawerOptions};
 
 use super::{IdeContext, helpers};
 use crate::ide::{component_name_candidates, is_component_tag, template_scope};
@@ -295,7 +295,7 @@ pub(crate) fn find_component_prop_definition(
     }
 
     if ctx.state.options_api_enabled() {
-        use vize_atelier_sfc::croquis::{
+        use vize_compiler_sfc::croquis::{
             SfcCroquisOptions, analyze_sfc_descriptor_with_context_legacy_vue2,
             analyze_sfc_descriptor_with_context_options_api,
         };
@@ -407,7 +407,7 @@ fn component_file_location(ctx: &IdeContext<'_>, path: &std::path::Path) -> Opti
 /// Find definition for a prop name used directly in template.
 pub(crate) fn find_prop_definition_by_name(
     ctx: &IdeContext<'_>,
-    descriptor: &vize_atelier_sfc::SfcDescriptor,
+    descriptor: &vize_compiler_sfc::SfcDescriptor,
     prop_name: &str,
 ) -> Option<GotoDefinitionResponse> {
     let script_setup = descriptor.script_setup.as_ref()?;

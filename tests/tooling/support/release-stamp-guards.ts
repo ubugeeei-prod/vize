@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const command = fileURLToPath(
-  new URL("../../../tools/support/release/release/main.ts", import.meta.url),
+  new URL("../../../.x/support/release/release/main.ts", import.meta.url),
 );
 const invalid = [
   "",
@@ -46,9 +46,9 @@ function fixture(): string {
     '[[package]]\nname = "vize"\nversion = "0.1.0"\n\n[[package]]\nname = "serde"\nversion = "0.1.0"\n',
   );
   for (const file of [
-    "npm/cli/package.json",
-    "npm/builder/vite/package.json",
-    "editors/vscode/package.json",
+    "cli/npm/vize/package.json",
+    "builders/vite/package.json",
+    "language_tools/editors/vscode/package.json",
   ])
     write(file, '{\n  "name": "vize-fixture",\n  "version": "0.1.0"\n}\n');
   write(
@@ -135,9 +135,9 @@ export function registerStampGuards(): void {
         assert.equal(result.status, 0, result.stderr);
         for (const file of [
           "Cargo.toml",
-          "npm/cli/package.json",
-          "npm/builder/vite/package.json",
-          "editors/vscode/package.json",
+          "cli/npm/vize/package.json",
+          "builders/vite/package.json",
+          "language_tools/editors/vscode/package.json",
         ])
           assert.ok(
             fs.readFileSync(path.join(directory, file), "utf8").includes(version),

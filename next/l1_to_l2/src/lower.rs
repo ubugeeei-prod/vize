@@ -20,9 +20,9 @@
 //! Physical Vue-policy ownership lives under `dialect/vue`; these ordinary
 //! child declarations preserve every existing module and type identity.
 //!
-//! [`Diagnostic`]: vize_l0::diag::Diagnostic
-//! [`L2Page`]: vize_l2::dump::Page
-//! [`SurfaceError`]: vize_l1::markup::SurfaceError
+//! [`Diagnostic`]: vize_shared_lib::diag::Diagnostic
+//! [`L2Page`]: vize_ir_l2::dump::Page
+//! [`SurfaceError`]: vize_ir_l1::markup::SurfaceError
 
 #[cfg(feature = "davinci-benchmark-profile")]
 mod benchmark;

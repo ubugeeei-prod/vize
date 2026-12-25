@@ -6,7 +6,7 @@ use crate::{
     attribute_policy::ImageAltMessages,
     native::{IMG_ALT_RULE, TABINDEX_NO_POSITIVE_RULE, tabindex_no_positive},
 };
-use vize_l0::{
+use vize_shared_lib::{
     SmallVec, Span,
     diag::{Advisory, Diagnostic, DiagnosticPart, MessageLookup, PartKind, Stage},
 };
@@ -28,7 +28,7 @@ impl NativeCanonicalLint<'_, '_> {
     /// keys, count and order as requesting tabindex first and image-alt second.
     #[must_use]
     pub fn accessibility(&self, messages: &(impl MessageLookup + ?Sized)) -> AccessibilityFindings {
-        vize_l0::profile!(
+        vize_shared_lib::profile!(
             "patina.native.canonical.accessibility",
             self.check_accessibility(messages)
         )

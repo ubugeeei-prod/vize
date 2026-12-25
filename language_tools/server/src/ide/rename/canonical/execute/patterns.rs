@@ -3,9 +3,9 @@
 use tower_lsp::lsp_types::{
     DocumentChangeOperation, DocumentChanges, OneOf, Range, TextEdit, Url, WorkspaceEdit,
 };
-use vize_armature::patterns::{MatchPattern, PatternKind};
-use vize_croquis::ScopeData;
-use vize_l0::{FxHashMap, String, cstr};
+use vize_parser::patterns::{MatchPattern, PatternKind};
+use vize_semantic::ScopeData;
+use vize_shared_lib::{FxHashMap, String, cstr};
 
 use crate::ide::{IdeContext, corsa_support::CanonicalVirtualDocument};
 

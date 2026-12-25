@@ -1,12 +1,12 @@
-use vize_atelier_dom::differential::take_emit_refusal;
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_l0::Span;
-use vize_l4::targets::dom::artifact::{EmitError, UnsupportedReason};
+use vize_compiler_emitter::targets::dom::artifact::{EmitError, UnsupportedReason};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_compiler_vdom::differential::take_emit_refusal;
+use vize_shared_lib::Span;
 
 use super::refusal::{DIAGNOSTICS, RefusalCensus, SELECTOR, bucket};
 use super::tally::{EMIT_REFUSED, Lane, classify};
-use vize_atelier_sfc::dom_differential::diff::divergence;
-use vize_atelier_sfc::dom_differential::shapes::{Shape, compile};
+use vize_compiler_sfc::dom_differential::diff::divergence;
+use vize_compiler_sfc::dom_differential::shapes::{Shape, compile};
 
 #[test]
 fn census_groups_refusals_by_stable_bucket_largest_first() {
@@ -69,7 +69,7 @@ fn dom_compile_notes_l2_errors_only_when_l2_refuses() {
         let descriptor = parse_sfc(source, SfcParseOptions::default()).unwrap();
         for shape in [Shape::DomInline, Shape::DomModule] {
             let _ = take_emit_refusal();
-            let profiler = vize_l0::profiler::global_profiler();
+            let profiler = vize_shared_lib::profiler::global_profiler();
             profiler.clear();
             profiler.enable();
             let _ = compile(&descriptor, "Gate.vue", shape);
@@ -139,7 +139,7 @@ fn shared_pipeline_runs_l2_for_expression_ampersands_and_scoped_slot_outlets() {
         let descriptor = parse_sfc(source, SfcParseOptions::default()).unwrap();
         for shape in [Shape::DomInline, Shape::DomModule] {
             let _ = take_emit_refusal();
-            let profiler = vize_l0::profiler::global_profiler();
+            let profiler = vize_shared_lib::profiler::global_profiler();
             profiler.clear();
             profiler.enable();
             let selected = compile(&descriptor, "Gate.vue", shape).unwrap();
@@ -156,7 +156,7 @@ fn shared_pipeline_runs_l2_for_expression_ampersands_and_scoped_slot_outlets() {
                 EmitError::Diagnostics => None,
             });
             assert_eq!(reason, refused.flatten(), "{shape:?}: {source}");
-            let legacy = vize_atelier_dom::differential::with_legacy_lane(|| {
+            let legacy = vize_compiler_vdom::differential::with_legacy_lane(|| {
                 compile(&descriptor, "Gate.vue", shape)
             });
             assert_eq!(divergence(&selected, &legacy), None, "{shape:?}: {source}");

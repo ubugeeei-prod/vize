@@ -53,7 +53,7 @@ pub(crate) fn process_for_alias<'a>(
 /// An annotated alias (`item: Item`) enters the TS lane as its JavaScript
 /// parameter, so every later reader sees the erased pattern.
 pub(crate) fn erase_for_alias<'a>(
-    allocator: &'a vize_l0::Allocator,
+    allocator: &'a vize_shared_lib::Allocator,
     alias: &mut Option<ExpressionNode<'a>>,
 ) {
     let Some(ExpressionNode::Simple(node)) = alias.as_ref() else {

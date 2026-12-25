@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { stringify } from "yaml";
-import { assertStarListingWorkflowSetup } from "../../tools/support/compat/github/empty-vue-star-listing-source.mjs";
+import { assertStarListingWorkflowSetup } from "../../.x/support/compat/github/empty-vue-star-listing-source.mjs";
 
 test("current Star workflow setup retains commands, conditions, matrix and path triggers", () => {
   const file = ".github/workflows/typechecker-native-phases.yml";

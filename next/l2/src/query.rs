@@ -2,7 +2,7 @@
 //!
 //! A [`Model`] borrows one completed [`L2Ir`] and answers position,
 //! resolution and scope-chain questions over its original rows
-//! (`docs/davinci/decisions/2026-11-19-6871-query-model.md`). Answers are
+//! (`docs/next/decisions/2026-11-19-6871-query-model.md`). Answers are
 //! borrowed handles or visitors over existing rows: no query parses, indexes
 //! or allocates, and a refusal is a typed error, never a name fallback.
 
@@ -24,7 +24,7 @@ pub use template::{
 /// Handles borrow the File, not the model, so they outlive a temporary
 /// model but never the File:
 /// ```compile_fail
-/// use vize_l2::{file::L2Ir, query::Model};
+/// use vize_ir_l2::{file::L2Ir, query::Model};
 /// fn discard(l2ir: L2Ir<'_>, offset: u32) {
 ///     let binding = Model::new(&l2ir).binding_at_offset(offset).unwrap().unwrap();
 ///     drop(l2ir);

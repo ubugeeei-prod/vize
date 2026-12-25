@@ -60,14 +60,14 @@ jobs {
         name = "Build the actual reviewed native source"
         run = ci.workflowScript("build-the-actual-reviewed-native-source.sh")
       }
-      ci.command("Retain immutable source and actual loaded native identity", "node npm/volar/test/source-receipt.js")
-      ci.command("Check portable native projection boundaries", "node --test npm/native/test/language-projection.test.cjs")
-      ci.command("Exercise actual Volar context and TypeScript language service", "node --test npm/volar/test/service.test.js")
+      ci.command("Retain immutable source and actual loaded native identity", "node typechecker/adapters/volar/test/source-receipt.js")
+      ci.command("Check portable native projection boundaries", "node --test ffi/node/test/language-projection.test.cjs")
+      ci.command("Exercise actual Volar context and TypeScript language service", "node --test typechecker/adapters/volar/test/service.test.js")
       new Dynamic {
         name = "Check public package declarations"
         run = ci.workflowScript("check-public-package-declarations.sh")
       }
-      ci.command("Exercise fresh packed consumers without source loader overrides", "node npm/volar/test/packed-consumer.js")
+      ci.command("Exercise fresh packed consumers without source loader overrides", "node typechecker/adapters/volar/test/packed-consumer.js")
       new Dynamic {
         uses = "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"  // v4
         `if` = "always()"

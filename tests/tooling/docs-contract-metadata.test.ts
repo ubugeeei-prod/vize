@@ -9,12 +9,12 @@ import {
   documentationContractMetadata,
   renderDocumentationContractMetadata,
 } from "../../docs/scripts/generate-contract-metadata.ts";
-import { COMPOSABLE_CATALOG } from "../../npm/compose/core/src/catalog.ts";
-import { uiFamilyCatalog } from "../../npm/ui/src/catalog/family-catalog.ts";
+import { COMPOSABLE_CATALOG } from "../../ui/compose/core/src/catalog.ts";
+import { uiFamilyCatalog } from "../../ui/ui/src/catalog/family-catalog.ts";
 import { documentationSourceContractTests } from "../../docs/scripts/check-source-contracts.ts";
-import { jsrPackages } from "../../tools/support/release/jsr/packages.ts";
-import { publishedCrates } from "../../tools/support/release/publish_crates/main.ts";
-import { rustPackageDirectory } from "../../tools/support/repository-layout.ts";
+import { jsrPackages } from "../../.x/support/release/jsr/packages.ts";
+import { publishedCrates } from "../../.x/support/release/publish_crates/main.ts";
+import { rustPackageDirectory } from "../../.x/support/repository-layout.ts";
 
 void test("the published docs contract covers every required product surface", () => {
   const metadata = documentationContractMetadata();
@@ -78,7 +78,7 @@ void test("installation claims follow the release inventory and preserve workspa
   assert.ok(devtools && "distribution" in devtools.installation);
   assert.equal(devtools.installation.distribution, "workspace");
   assert.match(
-    readFileSync(new URL("../../npm/devtools/README.md", import.meta.url), "utf8"),
+    readFileSync(new URL("../../inspector/devtools/README.md", import.meta.url), "utf8"),
     /workspace-only and has not been published/u,
   );
 });
@@ -100,10 +100,12 @@ void test("Rust installation claims follow the crate release inventory", () => {
       }),
   );
   assert.deepEqual(installations, {
-    vize_patina: { distribution: "registry", package: "cargo add vize_patina" },
-    vize_glyph: { distribution: "registry", package: "cargo add vize_glyph" },
+    vize_linter: { distribution: "registry", package: "cargo add vize_linter" },
+    vize_formatter: { distribution: "registry", package: "cargo add vize_formatter" },
   });
-  assert.ok(read("docs/content/guide/formatter.md").includes(installations.vize_glyph!.package));
+  assert.ok(
+    read("docs/content/guide/formatter.md").includes(installations.vize_formatter!.package),
+  );
 });
 
 void test("docs builds publish a deterministic machine-readable endpoint", () => {

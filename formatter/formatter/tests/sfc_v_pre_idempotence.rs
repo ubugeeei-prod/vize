@@ -9,7 +9,7 @@
 
 #![expect(clippy::unwrap_used, reason = "tests assert by panicking")]
 
-use vize_glyph::{FormatOptions, format_sfc};
+use vize_formatter::{FormatOptions, format_sfc};
 
 /// Format `source` three times: pass 1 must equal `expected`, and passes 2 and
 /// 3 must reproduce it byte-for-byte.

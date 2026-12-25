@@ -4,16 +4,16 @@ import { test } from "node:test";
 import {
   importedSetupPropCollision,
   importedSetupPropCollisionReason,
-} from "../../tools/support/fixtures/lint_divergence/imported_prop_contract.ts";
+} from "../../.x/support/fixtures/lint_divergence/imported_prop_contract.ts";
 import {
   redeclaredDerivedPropMember,
   redeclaredDerivedPropMemberReason,
-} from "../../tools/support/fixtures/lint_divergence/inherited_prop_members.ts";
-import { baselineParserIntentionalReason } from "../../tools/support/fixtures/lint_divergence/parser_intentional.ts";
+} from "../../.x/support/fixtures/lint_divergence/inherited_prop_members.ts";
+import { baselineParserIntentionalReason } from "../../.x/support/fixtures/lint_divergence/parser_intentional.ts";
 import {
   baselineIntentionalReason,
   patinaIntentionalReason,
-} from "../../tools/support/fixtures/lint_divergence/records.ts";
+} from "../../.x/support/fixtures/lint_divergence/records.ts";
 
 test("a same-named imported prop default is a narrow setup namespace collision", () => {
   const message = "[vize:script/no-dupe-keys] Duplicated key 'filterOption'";

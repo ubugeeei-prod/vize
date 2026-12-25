@@ -1,8 +1,8 @@
 use crate::{HelpLevel, LintPreset, LintResult, Linter};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use vize_l0::String;
-use vize_l0::config::{ConfigLintRuleOptions, DefineMacrosOrderOptions};
+use vize_shared_lib::String;
+use vize_shared_lib::config::{ConfigLintRuleOptions, DefineMacrosOrderOptions};
 
 const RULE: &str = "script/define-macros-order";
 const FILENAME: &str = "MacroOptions.vue";

@@ -7,7 +7,7 @@ import {
   applyCanonLeftoverPreamble,
   canonLeftoverPreamblePaths,
   slotCliPacket,
-} from "../../tools/benchmarks/scripts/canon-slot-provider-cli.ts";
+} from "../../.x/benchmarks/scripts/canon-slot-provider-cli.ts";
 import {
   AUTHENTICATED_PREAMBLE_BYTES,
   AUTHENTICATED_PREAMBLE_SHA256,
@@ -16,11 +16,11 @@ import {
   applyPreviousOverloadPreamble,
   applySourceOwnedPreambleTransitions,
   applyCurrentEmitPreamble,
-} from "../../tools/benchmarks/scripts/canon-slot-provider-preamble.ts";
+} from "../../.x/benchmarks/scripts/canon-slot-provider-preamble.ts";
 import {
   applyCurrentSlotPreamble,
   readPreviousEmitSource,
-} from "../../tools/benchmarks/scripts/canon-slot-provider-current-preamble.ts";
+} from "../../.x/benchmarks/scripts/canon-slot-provider-current-preamble.ts";
 import {
   beforeGenericEventPreamble,
   genericEventRecordPath,
@@ -28,70 +28,70 @@ import {
 import {
   applyDiscriminatedJsxUnionIn,
   beforeDiscriminatedJsxUnionIn,
-} from "../../tools/support/compat/content-mapper/discriminated-jsx-union-transition.ts";
+} from "../../.x/support/compat/content-mapper/discriminated-jsx-union-transition.ts";
 import {
   beforeCanonLeftoversIn,
   applyStrictExtraKeysIn,
   beforeStrictExtraKeysIn,
-} from "../../tools/support/compat/content-mapper/strict-extra-keys-transition.ts";
+} from "../../.x/support/compat/content-mapper/strict-extra-keys-transition.ts";
 import {
   applyEmitMemberInferIn,
   beforeEmitMemberInferIn,
-} from "../../tools/support/compat/content-mapper/emit-member-infer-transition.ts";
+} from "../../.x/support/compat/content-mapper/emit-member-infer-transition.ts";
 import {
   applyInstanceInputKeysIn,
   beforeInstanceInputKeysIn,
-} from "../../tools/support/compat/content-mapper/instance-input-keys-transition.ts";
+} from "../../.x/support/compat/content-mapper/instance-input-keys-transition.ts";
 import {
   applyUnownedOwnedKeysIn,
   beforeUnownedOwnedKeysIn,
-} from "../../tools/support/compat/content-mapper/unowned-owned-keys-transition.ts";
+} from "../../.x/support/compat/content-mapper/unowned-owned-keys-transition.ts";
 import {
   applyPropValueOrIn,
   beforePropValueOrIn,
-} from "../../tools/support/compat/content-mapper/prop-value-or-transition.ts";
-import { applyListenerContractIn } from "../../tools/support/compat/content-mapper/listener-contract-transition.ts";
+} from "../../.x/support/compat/content-mapper/prop-value-or-transition.ts";
+import { applyListenerContractIn } from "../../.x/support/compat/content-mapper/listener-contract-transition.ts";
 import {
   applySharedTemplateRefUnwrapIn,
   beforeSharedTemplateRefUnwrapIn,
-} from "../../tools/support/compat/content-mapper/shared-template-ref-unwrap-transition.ts";
+} from "../../.x/support/compat/content-mapper/shared-template-ref-unwrap-transition.ts";
 import {
   applySharedUsageHelpersIn,
   beforeSharedUsageHelpersIn,
-} from "../../tools/support/compat/content-mapper/shared-usage-helpers-transition.ts";
+} from "../../.x/support/compat/content-mapper/shared-usage-helpers-transition.ts";
 import {
   applyClosedEmitFactoryIn,
   beforeClosedEmitFactoryIn,
-} from "../../tools/support/compat/content-mapper/closed-emit-factory-transition.ts";
+} from "../../.x/support/compat/content-mapper/closed-emit-factory-transition.ts";
 import {
   applySharedUsageGatesIn,
   beforeSharedUsageGatesIn,
-} from "../../tools/support/compat/content-mapper/shared-usage-gates-transition.ts";
+} from "../../.x/support/compat/content-mapper/shared-usage-gates-transition.ts";
 import {
   applySharedKebabCaseIn,
   beforeSharedKebabCaseIn,
-} from "../../tools/support/compat/content-mapper/shared-kebab-case-transition.ts";
+} from "../../.x/support/compat/content-mapper/shared-kebab-case-transition.ts";
 import {
   applySharedTemplateRefTargetsIn,
   beforeSharedTemplateRefTargetsIn,
-} from "../../tools/support/compat/content-mapper/shared-template-ref-targets-transition.ts";
+} from "../../.x/support/compat/content-mapper/shared-template-ref-targets-transition.ts";
 import {
   applyUnionHostSlotPayloadIn,
   beforeUnionHostSlotPayloadIn,
-} from "../../tools/support/compat/content-mapper/union-host-slot-payload-transition.ts";
+} from "../../.x/support/compat/content-mapper/union-host-slot-payload-transition.ts";
 import {
   applyLibraryPropsFallthroughIn,
   beforeLibraryPropsFallthroughIn,
-} from "../../tools/support/compat/content-mapper/library-props-fallthrough-transition.ts";
+} from "../../.x/support/compat/content-mapper/library-props-fallthrough-transition.ts";
 import {
   applyWithDefaultsUndefinedIn,
   beforeWithDefaultsUndefinedIn,
-} from "../../tools/support/compat/content-mapper/with-defaults-undefined-transition.ts";
+} from "../../.x/support/compat/content-mapper/with-defaults-undefined-transition.ts";
 import {
   applyGenericSlotPayloadIn,
   beforeGenericSlotPayloadIn,
-} from "../../tools/support/compat/content-mapper/generic-slot-payload-transition.ts";
-import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
+} from "../../.x/support/compat/content-mapper/generic-slot-payload-transition.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 test("quiet CLI debug output retains exact helper/file bytes and refuses unrelated stderr", () => {
   const record = JSON.parse(

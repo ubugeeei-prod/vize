@@ -64,7 +64,7 @@ interface CompiledSource {
 async function loadCompiler(options: NativeApplicationBuildOptions) {
   const image = path.resolve(
     options.compilerPath ??
-      path.join(repositoryRoot, "npm/native", `vize-vitrine.darwin-${process.arch}.node`),
+      path.join(repositoryRoot, "ffi/node", `vize-vitrine.darwin-${process.arch}.node`),
   );
   if (!existsSync(image))
     throw new Error("Build the checkout native compiler before building the first host.");

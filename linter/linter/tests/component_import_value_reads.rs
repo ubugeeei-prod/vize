@@ -2,9 +2,9 @@
 
 use serde_json::{Value, json};
 use std::path::Path;
-use vize_croquis::binding_occurrences::OccurrenceBlock;
-use vize_patina::Linter;
-use vize_patina::RuleRegistry;
+use vize_linter::Linter;
+use vize_linter::RuleRegistry;
+use vize_semantic::binding_occurrences::OccurrenceBlock;
 
 const RULE: &str = "vue/no-unused-components";
 const ROOT: &str = concat!(
@@ -77,7 +77,7 @@ fn all_authored_and_whole_pinned_component_value_cases_execute() {
     for case in cases {
         let id = case["id"].as_str().unwrap();
         let file = case["source"].as_str().unwrap();
-        let expected_file = vize_l0::cstr!("{id}.vue.txt");
+        let expected_file = vize_shared_lib::cstr!("{id}.vue.txt");
         assert_eq!(file, expected_file.as_str());
         let source = std::fs::read_to_string(Path::new(ROOT).join(file)).unwrap();
         assert_eq!(source.len() as u64, case["bytes"].as_u64().unwrap());
@@ -120,7 +120,7 @@ fn configured_unused_import_severity_and_disabling_remain_authoritative() {
         std::fs::read_to_string(Path::new(ROOT).join("unused-setup-import.vue.txt")).unwrap();
     let configured = Linter::new()
         .with_enabled_rules(Some(vec![RULE.into()]))
-        .with_rule_severity_overrides(vec![(RULE.into(), vize_patina::Severity::Error)]);
+        .with_rule_severity_overrides(vec![(RULE.into(), vize_linter::Severity::Error)]);
     assert_eq!(
         whole_diagnostics(&configured, &source),
         json!([{
@@ -140,25 +140,26 @@ fn configured_unused_import_severity_and_disabling_remain_authoritative() {
 
 #[test]
 fn a_raw_rule_context_cannot_borrow_a_captured_sfc_read() {
-    use vize_patina::Rule;
-    let allocator = vize_l0::Allocator::default();
+    use vize_linter::Rule;
+    let allocator = vize_shared_lib::Allocator::default();
     let source = "import Child from './Child.vue';";
     let template = "<Control :component=\"Child\" />";
-    let (root, errors) = vize_armature::Parser::new(&allocator, template).parse();
+    let (root, errors) = vize_parser::Parser::new(&allocator, template).parse();
     assert!(errors.is_empty());
-    let mut drawer = vize_croquis::Drawer::for_lint().with_binding_occurrences();
+    let mut drawer = vize_semantic::Drawer::for_lint().with_binding_occurrences();
     drawer.draw_script_setup(source).draw_template(&root);
     let (mut analysis, packet) = drawer.finish_with_binding_occurrences();
     assert!(packet.is_some());
     analysis.retain_authored_binding_reads(None);
-    let sfc = vize_l0::cstr!("<script setup>{source}</script><template>{template}</template>");
-    let descriptor = vize_atelier_sfc::parse_sfc(sfc.as_str(), Default::default()).unwrap();
+    let sfc =
+        vize_shared_lib::cstr!("<script setup>{source}</script><template>{template}</template>");
+    let descriptor = vize_compiler_sfc::parse_sfc(sfc.as_str(), Default::default()).unwrap();
     assert_eq!(sfc.as_str().get(21..26), Some("Child"));
-    let mut context = vize_patina::LintContext::new(&allocator, template, "Raw.vue");
+    let mut context = vize_linter::LintContext::new(&allocator, template, "Raw.vue");
     context.set_sfc_template_descriptor(&descriptor);
     context.current_rule = RULE;
     context.set_analysis(&analysis);
-    vize_patina::rules::vue::NoUnusedComponents::default().run_on_template(&mut context, &root);
+    vize_linter::rules::vue::NoUnusedComponents::default().run_on_template(&mut context, &root);
     let actual: Vec<_> = context
         .into_diagnostics()
         .into_iter()
@@ -194,18 +195,18 @@ fn a_raw_rule_context_cannot_borrow_a_captured_sfc_read() {
 
 #[test]
 fn a_positive_read_requires_the_exact_live_declaration_and_can_be_cleared() {
-    let allocator = vize_l0::Allocator::default();
+    let allocator = vize_shared_lib::Allocator::default();
     let source = "import Child from './Child.vue';";
     let template = "<Control :component=\"Child\" />";
-    let (root, errors) = vize_armature::Parser::new(&allocator, template).parse();
+    let (root, errors) = vize_parser::Parser::new(&allocator, template).parse();
     assert!(errors.is_empty());
-    let mut drawer = vize_croquis::Drawer::for_lint().with_binding_occurrences();
+    let mut drawer = vize_semantic::Drawer::for_lint().with_binding_occurrences();
     drawer.draw_script_setup(source).draw_template(&root);
     let (mut analysis, packet) = drawer.finish_with_binding_occurrences();
     let scope = analysis
         .scopes
         .iter()
-        .find(|scope| scope.kind == vize_croquis::ScopeKind::ScriptSetup)
+        .find(|scope| scope.kind == vize_semantic::ScopeKind::ScriptSetup)
         .unwrap()
         .id;
     let (start, end) = analysis.binding_spans["Child"];
@@ -217,7 +218,7 @@ fn a_positive_read_requires_the_exact_live_declaration_and_can_be_cleared() {
     let foreign_scope = analysis
         .scopes
         .iter()
-        .find(|candidate| candidate.kind != vize_croquis::ScopeKind::ScriptSetup)
+        .find(|candidate| candidate.kind != vize_semantic::ScopeKind::ScriptSetup)
         .unwrap()
         .id;
     assert!(!analysis.has_authored_template_binding_read(foreign_scope, "Child", start, end));
@@ -238,10 +239,10 @@ fn assert_target_retains_actual_occurrence_without_read_credit(source: &str, id:
         .1
         .strip_suffix("</template>\n")
         .unwrap();
-    let allocator = vize_l0::Allocator::default();
-    let (root, errors) = vize_armature::Parser::new(&allocator, template).parse();
+    let allocator = vize_shared_lib::Allocator::default();
+    let (root, errors) = vize_parser::Parser::new(&allocator, template).parse();
     assert!(errors.is_empty(), "{id}: actual template must parse");
-    let mut drawer = vize_croquis::Drawer::for_lint().with_binding_occurrences();
+    let mut drawer = vize_semantic::Drawer::for_lint().with_binding_occurrences();
     drawer.draw_script_setup(setup).draw_template(&root);
     let (mut analysis, packet) = drawer.finish_with_binding_occurrences();
     let packet = packet.expect("target controls require an admitted original packet");
@@ -253,7 +254,7 @@ fn assert_target_retains_actual_occurrence_without_read_credit(source: &str, id:
     assert_eq!(identity.block, OccurrenceBlock::Script, "{id}");
     assert_eq!(
         analysis.scopes.get_scope(identity.scope).unwrap().kind,
-        vize_croquis::ScopeKind::ScriptSetup,
+        vize_semantic::ScopeKind::ScriptSetup,
         "{id}"
     );
     assert_eq!(
@@ -332,7 +333,7 @@ fn runtime_reads_and_type_write_mixed_refusals_execute_independently() {
     for case in cases {
         let id = case["id"].as_str().unwrap();
         let source_file = case["source"].as_str().unwrap();
-        let expected_file = vize_l0::cstr!("{id}.vue.txt");
+        let expected_file = vize_shared_lib::cstr!("{id}.vue.txt");
         assert_eq!(source_file, expected_file.as_str());
         let source = std::fs::read_to_string(root.join(source_file)).unwrap();
         assert_eq!(source.len() as u64, case["bytes"].as_u64().unwrap());

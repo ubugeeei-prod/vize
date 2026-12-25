@@ -4,14 +4,14 @@ use crate::virtual_code::VirtualDocuments;
 
 pub(super) fn add_inline_art_template_virtual_docs(
     docs: &mut VirtualDocuments,
-    descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
     base_uri: &str,
 ) {
     use crate::virtual_code::project_template_fragment;
 
     let source = descriptor.source.as_ref();
     let (script, script_setup, script_offset) = super::script_projection(descriptor);
-    let generic = vize_canon::virtual_ts::GenericParameters::from_setup(source, descriptor);
+    let generic = vize_typechecker::virtual_ts::GenericParameters::from_setup(source, descriptor);
     let mut variant_index = docs.art_templates.len();
 
     for custom in &descriptor.custom_blocks {
@@ -40,8 +40,8 @@ pub(super) fn add_inline_art_template_virtual_docs(
                 continue;
             }
 
-            let template_allocator = vize_l0::Allocator::new();
-            let (ast, _errors) = vize_armature::parse(&template_allocator, template_content);
+            let template_allocator = vize_shared_lib::Allocator::new();
+            let (ast, _errors) = vize_parser::parse(&template_allocator, template_content);
 
             let template_doc = project_template_fragment(
                 script,
@@ -50,8 +50,10 @@ pub(super) fn add_inline_art_template_virtual_docs(
                 generic.as_ref(),
                 &ast,
                 variant.template_start as u32,
-                vize_l0::cstr!("{base_uri}.art_variant_{current_variant_index}.template.ts")
-                    .to_string(),
+                vize_shared_lib::cstr!(
+                    "{base_uri}.art_variant_{current_variant_index}.template.ts"
+                )
+                .to_string(),
             );
 
             if let Some(slot) = docs.art_templates.get_mut(current_variant_index) {
@@ -62,7 +64,7 @@ pub(super) fn add_inline_art_template_virtual_docs(
 }
 
 pub(super) fn art_script_setup_isolated(
-    script_setup: &vize_atelier_sfc::SfcScriptBlock<'_>,
+    script_setup: &vize_compiler_sfc::SfcScriptBlock<'_>,
 ) -> bool {
     !script_setup
         .attrs
@@ -76,7 +78,7 @@ pub(super) fn generate_art_script_setup_virtual_doc(
     source_start: usize,
     variant_count: usize,
     isolate: bool,
-    generic: Option<&vize_canon::virtual_ts::GenericParameters>,
+    generic: Option<&vize_typechecker::virtual_ts::GenericParameters>,
 ) -> crate::virtual_code::VirtualDocument {
     use crate::virtual_code::{
         ProjectionMapping, VirtualDocument, VirtualLanguage, VizeMapping, analyze_art_script_setup,
@@ -87,7 +89,7 @@ pub(super) fn generate_art_script_setup_virtual_doc(
     let mut mappings = ProjectionMapping::new();
     // Type parameters need a function scope; the authored list owns its rows.
     let open_setup = |content: &mut String, mappings: &mut ProjectionMapping, name: &str| {
-        vize_l0::append!(*content, "function {name}");
+        vize_shared_lib::append!(*content, "function {name}");
         if let Some(plan) = generic {
             content.push('<');
             for row in plan.authored_rows(content.len()) {
@@ -124,7 +126,7 @@ pub(super) fn generate_art_script_setup_virtual_doc(
             open_setup(
                 &mut content,
                 &mut mappings,
-                &vize_l0::cstr!("__VIZE_art_variant_{index}_setup"),
+                &vize_shared_lib::cstr!("__VIZE_art_variant_{index}_setup"),
             );
             for chunk in &parts.isolated_body {
                 let generated_start = content.len() as u32;
@@ -164,7 +166,7 @@ pub(super) fn generate_art_script_setup_virtual_doc(
 
     mappings.sort_by_authored();
     VirtualDocument {
-        uri: vize_l0::cstr!("{base_uri}.__script_setup.ts").to_string(),
+        uri: vize_shared_lib::cstr!("{base_uri}.__script_setup.ts").to_string(),
         content,
         language: VirtualLanguage::ScriptSetup,
         source_map: mappings,

@@ -6,7 +6,7 @@
 //! by the surrounding template scope.
 
 use oxc_ast::ast::Program;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use super::compiler_macro_bindings::{DefineEmitsCapture, define_emits_capture};
 use crate::diagnostic::{Fix, LintDiagnostic, Severity, TextEdit};

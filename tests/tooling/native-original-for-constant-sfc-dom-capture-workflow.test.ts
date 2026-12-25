@@ -2,16 +2,16 @@ import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { nativeSetupCaptureRequired } from "../../tools/support/compat/github/native-setup-capture.mjs";
+import { nativeSetupCaptureRequired } from "../../.x/support/compat/github/native-setup-capture.mjs";
 
 test("every constant source, emitter-only or full capture input requires a real fresh native setup packet", () => {
   for (const path of [
-    "davinci/vize_l3/src/decision/dom/build/for_head/runtime.rs",
-    "davinci/vize_l4/src/targets/dom/for_head.rs",
-    "davinci/vize_l4/src/targets/dom/vue/for_head.rs",
-    "crates/vize_atelier_sfc/src/native_selected_setup/tests/original_for_constant.rs",
-    "crates/vize_atelier_sfc/tests/fixtures/native_original_for_constant_sfc_vue_3_5_35.json",
-    "crates/vize_atelier_sfc/tests/fixtures/native_original_for_constant_inherited_sfc_vue_3_5_35.json",
+    "next/l3/src/decision/dom/build/for_head/runtime.rs",
+    "next/emitter/src/targets/dom/for_head.rs",
+    "next/emitter/src/targets/dom/vue/for_head.rs",
+    "compiler/sfc/src/native_selected_setup/tests/original_for_constant.rs",
+    "compiler/sfc/tests/fixtures/native_original_for_constant_sfc_vue_3_5_35.json",
+    "compiler/sfc/tests/fixtures/native_original_for_constant_inherited_sfc_vue_3_5_35.json",
     "tests/tooling/native-original-for-constant-sfc-dom-reference.test.ts",
     "tests/tooling/native-original-for-constant-sfc-dom-capture-workflow.test.ts",
     "tests/tooling/support/native-original-for-constant-sfc-dom-runtime.ts",
@@ -20,10 +20,10 @@ test("every constant source, emitter-only or full capture input requires a real 
   ])
     assert(nativeSetupCaptureRequired([path]), path);
   for (const path of [
-    "docs/davinci/decisions/2026-10-04-original-for-constant-dom-proposal.md",
+    "docs/next/decisions/2026-10-04-original-for-constant-dom-proposal.md",
     "tests/tooling/support/native-original-for-constant-sfc-dom-runtime.md",
-    "crates/vize_atelier_sfc/tests/fixtures/native_original_for_constant_sfc_vue_3_5_35.json.notes",
-    "davinci/vize_l4/src/targets/ssr/for_head.rs",
+    "compiler/sfc/tests/fixtures/native_original_for_constant_sfc_vue_3_5_35.json.notes",
+    "next/emitter/src/targets/ssr/for_head.rs",
   ])
     assert.equal(nativeSetupCaptureRequired([path]), false, path);
 });

@@ -1,5 +1,5 @@
 use serde_json::{Value, json};
-use vize_patina::{LintPreset, LintResult, Severity};
+use vize_linter::{LintPreset, LintResult, Severity};
 
 const CASES: &str = include_str!(
     "../../../tests/_fixtures/differential/linter/plain-script-ownership-7934/cases.json"

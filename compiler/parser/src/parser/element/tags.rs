@@ -1,11 +1,11 @@
 //! Open/close tag processing and the open-element stack lifecycle.
 
-use vize_l0::{Box, ErrorCode, Vec};
-use vize_l1::markup::Namespace;
-use vize_relief::{
+use vize_ast::{
     AttributeNode, ElementNode, ExpressionNode, PropNode, TemplateChildNode, TextNode,
     errors::CompilerError, options::TemplateSyntaxMode,
 };
+use vize_ir_l1::markup::Namespace;
+use vize_shared_lib::{Box, ErrorCode, Vec};
 
 use super::super::{CurrentElement, Parser, ParserStackEntry, StackInsertion};
 use super::is_html_tree_element;
@@ -23,7 +23,7 @@ impl<'a> Parser<'a> {
             // Resolve the foreign (SVG/MathML) namespace even when the
             // configured `get_namespace` callback is namespace-unaware (the
             // default callback always returns HTML). Without this, the
-            // `vize_canon` virtual-TS path — which parses with
+            // `vize_typechecker` virtual-TS path — which parses with
             // `ParserOptions::default()` — leaves `<svg>`/`<math>` and their
             // self-closing children such as `<path d="…" />` in the HTML
             // namespace and then flags them as invalid self-closing non-void
@@ -40,7 +40,7 @@ impl<'a> Parser<'a> {
             tag_start: start,
             ns,
             is_self_closing: false,
-            props: vize_l0::Vec::new_in(&self.allocator),
+            props: vize_shared_lib::Vec::new_in(&self.allocator),
         });
     }
 
@@ -263,7 +263,7 @@ impl<'a> Parser<'a> {
             {
                 output.insert(
                     entry.element.loc.span.start,
-                    vize_l0::Span::new(start as u32, end as u32),
+                    vize_shared_lib::Span::new(start as u32, end as u32),
                 );
             }
             self.close_stack_element_at(i, true);

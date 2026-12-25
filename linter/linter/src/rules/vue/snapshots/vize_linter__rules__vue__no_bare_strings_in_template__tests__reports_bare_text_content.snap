@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/vue/no_bare_strings_in_template.rs
+source: linter/linter/src/rules/vue/no_bare_strings_in_template.rs
 expression: result.diagnostics
 ---
 [

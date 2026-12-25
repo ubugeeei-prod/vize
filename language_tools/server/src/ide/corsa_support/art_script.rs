@@ -5,8 +5,8 @@
 //! instead of falling back to spelling.
 
 use tower_lsp::lsp_types::{Position, Range};
-use vize_canon::{CorsaBridge, LspRange};
-use vize_l0::String;
+use vize_shared_lib::String;
+use vize_typechecker::{CorsaBridge, LspRange};
 
 use crate::ide::{IdeContext, offset_to_position};
 use crate::virtual_code::{BlockType, VirtualDocument};

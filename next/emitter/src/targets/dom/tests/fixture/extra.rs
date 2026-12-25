@@ -1,7 +1,7 @@
 //! Cases whose imports differ from their structural spelling order.
 
-use vize_l0::{Allocator, Box};
-use vize_l2::op::{CommentOp, Op, Region};
+use vize_ir_l2::op::{CommentOp, Op, Region};
+use vize_shared_lib::{Allocator, Box};
 
 use super::{bind, element, interpolation, region, span, text};
 

@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import {
   vue2DialectDisabledRules,
   vue2DialectReason,
-} from "../../tools/support/fixtures/lint_divergence/vue2_dialect.ts";
+} from "../../.x/support/fixtures/lint_divergence/vue2_dialect.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -23,7 +23,7 @@ test("the Vue 2 dialect rule list is read from Patina", () => {
   for (const rule of ["vue/require-v-for-key", "vue/no-unused-vars", "vue/next-tick-style"])
     assert.ok(!rules.has(rule), rule);
   const source = fs.readFileSync(
-    path.join(root, "crates/vize_patina/src/linter/compatibility.rs"),
+    path.join(root, "linter/linter/src/linter/compatibility.rs"),
     "utf8",
   );
   const inserted = [...source.matchAll(/String::from\("([^"]+)"\)/gu)].map((match) => match[1]);

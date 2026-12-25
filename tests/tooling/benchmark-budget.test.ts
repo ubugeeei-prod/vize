@@ -5,15 +5,12 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { laneEnvironment, makeTasks } from "../../tools/benchmarks/scripts/compare-pr-lanes.ts";
-import {
-  createBenchmarkBudget,
-  renderMarkdown,
-} from "../../tools/benchmarks/scripts/compare-pr.ts";
+import { laneEnvironment, makeTasks } from "../../.x/benchmarks/scripts/compare-pr-lanes.ts";
+import { createBenchmarkBudget, renderMarkdown } from "../../.x/benchmarks/scripts/compare-pr.ts";
 import {
   DEFAULT_SKIP_OVERRIDE_LABEL,
   enforceBenchmarkBudget,
-} from "../../tools/benchmarks/scripts/enforce-pr-budget.ts";
+} from "../../.x/benchmarks/scripts/enforce-pr-budget.ts";
 import { workflowJobBody } from "./support/github-workflows.ts";
 
 const stableResult = {
@@ -186,7 +183,7 @@ test("lane environment pins Rayon per lane and unpins it for the max lanes", () 
   });
 
   // `max` deletes the variable rather than writing a core count, so Rayon
-  // sizes its own pool exactly as it does under `tools/benchmarks/scripts/compare-tools.mjs`.
+  // sizes its own pool exactly as it does under `.x/benchmarks/scripts/compare-tools.mjs`.
   assert.deepEqual(laneEnvironment("max", base), { PATH: "/usr/bin" });
 
   // The caller's environment is never mutated in place.

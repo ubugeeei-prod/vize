@@ -5,12 +5,12 @@ import { test } from "node:test";
 import {
   auditSourceDirectory,
   auditSourceGraph,
-} from "../../npm/compose/core/src/test-support/api-documentation.ts";
-import { uiFamilyCatalog } from "../../npm/ui/src/catalog/family-catalog.ts";
+} from "../../ui/compose/core/src/test-support/api-documentation.ts";
+import { uiFamilyCatalog } from "../../ui/ui/src/catalog/family-catalog.ts";
 
-const uiRoot = new URL("../../npm/ui/", import.meta.url);
-const npmRoot = new URL("../../npm/", import.meta.url);
-const frescoRoot = new URL("../../npm/fresco/", import.meta.url);
+const uiRoot = new URL("../../ui/ui/", import.meta.url);
+const repositoryRoot = new URL("../../", import.meta.url);
+const frescoRoot = new URL("../../tui/fresco/", import.meta.url);
 const frescoManifest = JSON.parse(readFileSync(new URL("package.json", frescoRoot), "utf8")) as {
   exports: Record<string, unknown>;
 };
@@ -22,19 +22,19 @@ const frescoEntrypoints = Object.keys(frescoManifest.exports).map(
 const packages = [
   {
     name: "@vizejs/composable",
-    source: new URL("../../npm/compose/core/src/", import.meta.url),
+    source: new URL("../../ui/compose/core/src/", import.meta.url),
   },
   {
     name: "@vizejs/data",
-    source: new URL("../../npm/compose/data/src/", import.meta.url),
+    source: new URL("../../ui/compose/data/src/", import.meta.url),
   },
   {
     name: "@vizejs/router",
-    source: new URL("../../npm/compose/router/src/", import.meta.url),
+    source: new URL("../../ui/compose/router/src/", import.meta.url),
   },
   {
     name: "@vizejs/state",
-    source: new URL("../../npm/compose/state/src/", import.meta.url),
+    source: new URL("../../ui/compose/state/src/", import.meta.url),
   },
   {
     name: "@vizejs/fresco",
@@ -45,116 +45,118 @@ const packages = [
   },
   {
     name: "@vizejs/devtools",
-    source: new URL("../../npm/devtools/src/", import.meta.url),
+    source: new URL("../../inspector/devtools/src/", import.meta.url),
   },
   {
     name: "@vizejs/create-fresco",
-    source: new URL("../../npm/create-fresco/src/", import.meta.url),
+    source: new URL("../../tui/create/src/", import.meta.url),
   },
   {
     name: "@vizejs/musea-mcp-server",
-    sourceRoot: npmRoot,
+    sourceRoot: repositoryRoot,
     minimumDeclarations: 2,
-    entrypoints: [new URL("mcp-musea/src/index.ts", npmRoot)],
+    entrypoints: [new URL("gallery/mcp/src/index.ts", repositoryRoot)],
   },
   {
     name: "@vizejs/builder-shared",
-    sourceRoot: npmRoot,
+    sourceRoot: repositoryRoot,
     minimumDeclarations: 15,
     entrypoints: [
-      new URL("builder/shared/mapped-module.ts", npmRoot),
-      new URL("builder/shared/module-output.ts", npmRoot),
-      new URL("builder/shared/generated-names.ts", npmRoot),
-      new URL("builder/shared/native-shape.ts", npmRoot),
-      new URL("builder/shared/hot-reload.ts", npmRoot),
+      new URL("builders/shared/mapped-module.ts", repositoryRoot),
+      new URL("builders/shared/module-output.ts", repositoryRoot),
+      new URL("builders/shared/generated-names.ts", repositoryRoot),
+      new URL("builders/shared/native-shape.ts", repositoryRoot),
+      new URL("builders/shared/hot-reload.ts", repositoryRoot),
     ],
   },
   {
     name: "@vizejs/fresco-native",
-    sourceRoot: new URL("../../npm/fresco-native/", import.meta.url),
+    sourceRoot: new URL("../../tui/native/", import.meta.url),
     minimumDeclarations: 49,
-    entrypoints: [new URL("../../npm/fresco-native/index.d.ts", import.meta.url)],
+    entrypoints: [new URL("../../tui/native/index.d.ts", import.meta.url)],
   },
   {
     name: "@vizejs/typescript-vue-plugin",
-    sourceRoot: new URL("../../npm/typescript-plugin/", import.meta.url),
+    sourceRoot: new URL("../../typechecker/adapters/typescript-plugin/", import.meta.url),
     minimumDeclarations: 1,
-    entrypoints: [new URL("../../npm/typescript-plugin/index.d.cts", import.meta.url)],
+    entrypoints: [
+      new URL("../../typechecker/adapters/typescript-plugin/index.d.cts", import.meta.url),
+    ],
   },
   {
     name: "@vizejs/unplugin",
-    sourceRoot: npmRoot,
+    sourceRoot: repositoryRoot,
     minimumDeclarations: 20,
     minimumOptionalMembers: 30,
     entrypoints: [
-      new URL("builder/unplugin/src/index.ts", npmRoot),
-      new URL("builder/unplugin/src/esbuild.ts", npmRoot),
-      new URL("builder/unplugin/src/bun.ts", npmRoot),
-      new URL("builder/unplugin/src/bun-preload.ts", npmRoot),
-      new URL("builder/unplugin/src/bun-serve.ts", npmRoot),
-      new URL("builder/unplugin/src/rollup.ts", npmRoot),
-      new URL("builder/unplugin/src/rolldown.ts", npmRoot),
-      new URL("builder/unplugin/src/webpack.ts", npmRoot),
-      new URL("builder/unplugin/src/babel.ts", npmRoot),
+      new URL("builders/unplugin/src/index.ts", repositoryRoot),
+      new URL("builders/unplugin/src/esbuild.ts", repositoryRoot),
+      new URL("builders/unplugin/src/bun.ts", repositoryRoot),
+      new URL("builders/unplugin/src/bun-preload.ts", repositoryRoot),
+      new URL("builders/unplugin/src/bun-serve.ts", repositoryRoot),
+      new URL("builders/unplugin/src/rollup.ts", repositoryRoot),
+      new URL("builders/unplugin/src/rolldown.ts", repositoryRoot),
+      new URL("builders/unplugin/src/webpack.ts", repositoryRoot),
+      new URL("builders/unplugin/src/babel.ts", repositoryRoot),
     ],
   },
   {
     name: "eslint-plugin-vize",
-    source: new URL("../../npm/linter/eslint/src/", import.meta.url),
+    source: new URL("../../linter/adapters/eslint/src/", import.meta.url),
   },
   {
     name: "@vizejs/nuxt-lint-config",
-    source: new URL("../../npm/framework/nuxt-lint-config/src/", import.meta.url),
+    source: new URL("../../linter/adapters/nuxt-lint-config/src/", import.meta.url),
   },
   {
     name: "@vizejs/parcel-transformer",
-    source: new URL("../../npm/builder/parcel/src/", import.meta.url),
+    source: new URL("../../builders/parcel/src/", import.meta.url),
   },
   {
     name: "@vizejs/rspack-plugin",
-    sourceRoot: npmRoot,
+    sourceRoot: repositoryRoot,
     minimumDeclarations: 55,
     minimumOptionalMembers: 41,
     entrypoints: [
-      new URL("builder/rspack/src/index.ts", npmRoot),
-      new URL("builder/rspack/src/loader/index.ts", npmRoot),
-      new URL("builder/rspack/src/loader/jsx-loader.ts", npmRoot),
-      new URL("builder/rspack/src/loader/tsrx-loader.ts", npmRoot),
-      new URL("builder/rspack/src/loader/style-loader.ts", npmRoot),
-      new URL("builder/rspack/src/loader/scope-loader.ts", npmRoot),
-      new URL("builder/rspack/src/rsbuild/index.ts", npmRoot),
-      new URL("builder/rspack/src/rstack/index.ts", npmRoot),
+      new URL("builders/rspack/src/index.ts", repositoryRoot),
+      new URL("builders/rspack/src/loader/index.ts", repositoryRoot),
+      new URL("builders/rspack/src/loader/jsx-loader.ts", repositoryRoot),
+      new URL("builders/rspack/src/loader/tsrx-loader.ts", repositoryRoot),
+      new URL("builders/rspack/src/loader/style-loader.ts", repositoryRoot),
+      new URL("builders/rspack/src/loader/scope-loader.ts", repositoryRoot),
+      new URL("builders/rspack/src/rsbuild/index.ts", repositoryRoot),
+      new URL("builders/rspack/src/rstack/index.ts", repositoryRoot),
     ],
   },
   {
     name: "prettier-plugin-vize",
-    source: new URL("../../npm/formatter/prettier/src/", import.meta.url),
+    source: new URL("../../formatter/adapters/prettier/src/", import.meta.url),
   },
   {
     name: "@vizejs/turbopack-loader",
-    source: new URL("../../npm/builder/turbopack/src/", import.meta.url),
+    source: new URL("../../builders/turbopack/src/", import.meta.url),
   },
   {
     name: "vize",
-    source: new URL("../../npm/cli/src/", import.meta.url),
+    source: new URL("../../cli/npm/vize/src/", import.meta.url),
   },
   {
     name: "@vizejs/babel-plugin",
-    source: new URL("../../npm/builder/babel/src/", import.meta.url),
+    source: new URL("../../builders/babel/src/", import.meta.url),
   },
   {
     name: "oxlint-plugin-vize",
-    sourceRoot: npmRoot,
+    sourceRoot: repositoryRoot,
     minimumDeclarations: 20,
     minimumOptionalMembers: 10,
     entrypoints: [
-      new URL("linter/oxlint/src/index.ts", npmRoot),
-      new URL("linter/oxlint/src/eslint.ts", npmRoot),
+      new URL("linter/adapters/oxlint/src/index.ts", repositoryRoot),
+      new URL("linter/adapters/oxlint/src/eslint.ts", repositoryRoot),
     ],
   },
   {
     name: "@vizejs/volar-plugin",
-    source: new URL("../../npm/volar/src/", import.meta.url),
+    source: new URL("../../typechecker/adapters/volar/src/", import.meta.url),
   },
   {
     name: "@vizejs/ui",
@@ -175,15 +177,15 @@ const packages = [
   },
   {
     name: "@vizejs/plugin-sdk",
-    sourceRoot: new URL("../../npm/plugin-sdk/", import.meta.url),
+    sourceRoot: new URL("../../linter/plugin-sdk/", import.meta.url),
     minimumDeclarations: 100,
     entrypoints: [
-      new URL("../../npm/plugin-sdk/index.d.ts", import.meta.url),
-      new URL("../../npm/plugin-sdk/fixes.d.ts", import.meta.url),
-      new URL("../../npm/plugin-sdk/sandbox.d.ts", import.meta.url),
-      new URL("../../npm/plugin-sdk/visitor.d.ts", import.meta.url),
-      new URL("../../npm/plugin-sdk/v2.d.ts", import.meta.url),
-      new URL("../../npm/plugin-sdk/testing.d.ts", import.meta.url),
+      new URL("../../linter/plugin-sdk/index.d.ts", import.meta.url),
+      new URL("../../linter/plugin-sdk/fixes.d.ts", import.meta.url),
+      new URL("../../linter/plugin-sdk/sandbox.d.ts", import.meta.url),
+      new URL("../../linter/plugin-sdk/visitor.d.ts", import.meta.url),
+      new URL("../../linter/plugin-sdk/v2.d.ts", import.meta.url),
+      new URL("../../linter/plugin-sdk/testing.d.ts", import.meta.url),
     ],
   },
 ] as const;

@@ -4,8 +4,8 @@ interpreter = "bash"
 
 commands {
   #"""
-  node tools/commands/release/npm/smoke-release-install.ts --prepare-manifests --content-mapper-checks --content-mapper-launch-checks \
-    npm/native npm/native/npm/* \
-    npm/cli
+  node .x/commands/release/npm/smoke-release-install.ts --prepare-manifests --content-mapper-checks --content-mapper-launch-checks \
+    ffi/node ffi/node/npm/* \
+    cli/npm/vize
   """#
 }

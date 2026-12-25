@@ -202,14 +202,14 @@ test("native compiler-kind read qualification preserves the complete original sn
   });
   assert.deepEqual(step.run?.trim().split("\n"), [
     "unset VIZE_TEST_DISABLE_TSGO",
-    "cargo test --locked --profile ci -p vize_canon --lib lsp_client::editor_lsp::snapshot_source::tests::native::actual_native_snapshot_retains_complete_stdlib_and_overlay_text_with_owner_refusals -- --ignored --exact --nocapture",
+    "cargo test --locked --profile ci -p vize_typechecker --lib lsp_client::editor_lsp::snapshot_source::tests::native::actual_native_snapshot_retains_complete_stdlib_and_overlay_text_with_owner_refusals -- --ignored --exact --nocapture",
   ]);
   const real = byName("Test real compiler-kind diagnostics against complete native pull packets");
   assert.ok(real);
   assert.deepEqual(real.env, step.env);
   assert.ok(
     real.run?.includes(
-      'cargo test --locked --profile ci -p vize_canon --lib lsp_client::editor_lsp::snapshot_source::tests::native::actual_native_compiler_kind_reads_match_whole_ts_and_generated_vue_pull_packets -- --ignored --exact --nocapture --color never >"$capture/test.stdout" 2>"$capture/test.stderr"',
+      'cargo test --locked --profile ci -p vize_typechecker --lib lsp_client::editor_lsp::snapshot_source::tests::native::actual_native_compiler_kind_reads_match_whole_ts_and_generated_vue_pull_packets -- --ignored --exact --nocapture --color never >"$capture/test.stdout" 2>"$capture/test.stderr"',
     ),
   );
   const verifier = readFileSync(actionNodeProgramPath("test-native-canon", real.run), "utf8");
@@ -249,7 +249,7 @@ test("memberless preparation is enrolled after real Vue installation and require
   assert.deepEqual(law.env, shared);
   assert.ok(
     law.run?.includes(
-      'cargo test --locked --profile ci -p vize_canon --lib lsp_client::editor_lsp::configured_project::shared_transport::tests::native::replay::actual_memberless_vue_preparation_reattaches_same_editor_owner -- --ignored --exact --nocapture --color never >"$capture/test.stdout" 2>"$capture/test.stderr"',
+      'cargo test --locked --profile ci -p vize_typechecker --lib lsp_client::editor_lsp::configured_project::shared_transport::tests::native::replay::actual_memberless_vue_preparation_reattaches_same_editor_owner -- --ignored --exact --nocapture --color never >"$capture/test.stdout" 2>"$capture/test.stderr"',
     ),
   );
   const verifier = readFileSync(actionNodeProgramPath("test-native-canon", law.run), "utf8");

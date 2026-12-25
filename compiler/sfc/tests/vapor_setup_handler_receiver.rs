@@ -1,11 +1,11 @@
 //! Inline Vapor handlers call setup bindings through the raw state in development.
 
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_atelier_sfc::{
+use vize_carton::String;
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode, TemplateCompileOptions,
     compile_sfc_for_adapter, parse_sfc,
 };
-use vize_carton::String;
 
 const PROBE: &str = include_str!(
     "../../../tests/_fixtures/differential/compiler/vapor-receiver-14720/Probe.vue.txt"

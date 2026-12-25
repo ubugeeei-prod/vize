@@ -15,10 +15,10 @@ export function withoutHostRuntimeReferences(source: string, relativePath: strin
   // Nuxt project facts come from the filesystem. The CLI and the editor share
   // the one Carton reader so both lint a Nuxt project the same way.
   storage = storage.replace(/\bvize_carton::nuxt\b/gu, "host_nuxt_project");
-  if (file === "crates/vize/src/config.rs") {
+  if (file === "cli/vize/src/config.rs") {
     storage = storage.replace(/^pub use vize_carton::config::\*;$/gmu, "host_config_facade");
   }
-  if (file === "crates/vize_maestro/src/server/state/config/host.rs") {
+  if (file === "language_tools/server/src/server/state/config/host.rs") {
     // Snapshot identity and filesystem ownership stay in Carton. Only this
     // private facade can expose the reviewed host APIs to state consumers.
     storage = storage.replace(
@@ -34,13 +34,13 @@ export function withoutHostRuntimeReferences(source: string, relativePath: strin
       "host_formatter_lint_plan_facade",
     );
   }
-  if (file === "crates/vize_maestro/src/server/state/config.rs") {
+  if (file === "language_tools/server/src/server/state/config.rs") {
     storage = storage.replace(
       /\bvize_carton::config::\s*(?:load_lsp_config_snapshot|load_config_with_source)\b(?=\s*\()/gu,
       "host_config_loader",
     );
   }
-  if (file === "crates/vize_maestro/src/server/state/workspace_folders.rs") {
+  if (file === "language_tools/server/src/server/state/workspace_folders.rs") {
     storage = storage.replace(
       /\bvize_carton::config::\s*load_config_and_linter_plan_with_config_rule_options_and_lint_features_and_source\b(?=\s*\()/gu,
       "host_config_loader",
@@ -55,8 +55,8 @@ export function withoutHostRuntimeReferences(source: string, relativePath: strin
     );
   }
   if (
-    file === "crates/vize_patina/src/plugin_batch/lint.rs" ||
-    file === "crates/vize_patina/src/plugin_batch/lint/rules.rs"
+    file === "linter/linter/src/plugin_batch/lint.rs" ||
+    file === "linter/linter/src/plugin_batch/lint/rules.rs"
   ) {
     // Plugin lint jobs read the plan Carton verified; they own no config storage.
     storage = storage.replace(
@@ -64,14 +64,14 @@ export function withoutHostRuntimeReferences(source: string, relativePath: strin
       "host_plugin_plan",
     );
   }
-  if (file === "crates/vize_patina/benches/davinci_plugin_batch.rs") {
+  if (file === "linter/linter/benches/davinci_plugin_batch.rs") {
     // The benchmark verifies its fixture plan through Carton before measuring lint jobs.
     storage = storage.replace(
       /^use vize_carton::config::plugin_plan::verify_plugin_plan;$/gmu,
       "host_plugin_plan",
     );
   }
-  if (file === "crates/vize_patina/src/plugin_batch/lint/host.rs") {
+  if (file === "linter/linter/src/plugin_batch/lint/host.rs") {
     // The per-document host drives Carton's plugin sidecar for the plan Carton verified.
     storage = storage.replace(
       /^use vize_carton::config::plugin_plan::\{VerifiedPluginPlan, document_plugin_plan\};$/gmu,
@@ -87,14 +87,14 @@ export function withoutHostRuntimeReferences(source: string, relativePath: strin
       "host_file_policy",
     );
   }
-  if (file === "crates/vize_vitrine/src/plugin_plans.rs") {
+  if (file === "ffi/ffi/src/plugin_plans.rs") {
     // In-process compiler hosts keep the plans Carton verifies (#13074).
     storage = storage.replace(
       /^\s*use vize_carton::config::plugin_plan::(?:\{PluginPlanError, VerifiedPluginPlan, verify_plugin_plan\}|verify_plugin_plan);$/gmu,
       "host_plugin_plan",
     );
   }
-  if (file === "crates/vize_vitrine/src/napi/plugin_lint_harness.rs") {
+  if (file === "ffi/ffi/src/napi/plugin_lint_harness.rs") {
     // The in-process test host uses Carton's plan verifier and sidecar tools bundle.
     storage = storage.replace(
       /^use vize_carton::config::plugin_plan::verify_plugin_plan;$/gmu,
@@ -105,29 +105,29 @@ export function withoutHostRuntimeReferences(source: string, relativePath: strin
       "host_plugin_tools",
     );
   }
-  if (file === "crates/vize_vitrine/src/napi/plugin_lint.rs") {
+  if (file === "ffi/ffi/src/napi/plugin_lint.rs") {
     // Oxlint's plugin session loads its config through the same checked Carton loader.
     storage = storage.replace(
       /\bvize_carton::config::try_load_project_config_with_source\b(?=\()/gu,
       "host_config_loader",
     );
   }
-  if (file === "crates/vize/src/lint_plan/matcher.rs") {
+  if (file === "cli/vize/src/lint_plan/matcher.rs") {
     storage = storage.replace(
       /^pub\(crate\) use vize_carton::config::matcher::(?:GlobSequence|\{LintPlanScope, absolute_path, normalize_path\});$/gmu,
       "host_config_matcher",
     );
   }
   if (
-    file === "crates/vize_maestro/src/server/state/batch_cache.rs" ||
-    file === "crates/vize_maestro/src/server/state/corsa.rs"
+    file === "language_tools/server/src/server/state/batch_cache.rs" ||
+    file === "language_tools/server/src/server/state/corsa.rs"
   ) {
     storage = storage.replace(
       /\bvize_carton::config::ProjectModel::new\b/gu,
       "host_project_selection",
     );
   }
-  if (file === "crates/vize_maestro/src/server/state/module_links.rs") {
+  if (file === "language_tools/server/src/server/state/module_links.rs") {
     storage = storage.replace(
       /^use vize_carton::config::ProjectModel;$/gmu,
       "host_applied_project_selection",

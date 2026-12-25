@@ -6,11 +6,13 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { inRustRoots, rustRoots } from "../repository-layout.ts";
+
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const suffixes = new Set([".rs", ".toml", ".ts", ".mjs", ".yml", ".yaml"]);
 const extraPaths = [
-  "tools/support/compat/fixtures/davinci-dom-corpus-workflow.ts",
-  "docs/davinci/plan/test-suites.md",
+  ".x/support/compat/fixtures/davinci-dom-corpus-workflow.ts",
+  "docs/next/plan/test-suites.md",
 ];
 const renames = [
   ["davinci-dom-differential", "legacy-dom-differential"],
@@ -23,19 +25,19 @@ const protectedMessages = [
   "vize_s1 --features davinci-differential",
 ];
 const aliasManifests = new Set([
-  "crates/vize_atelier_core/Cargo.toml",
-  "crates/vize_atelier_dom/Cargo.toml",
-  "crates/vize_atelier_jsx/Cargo.toml",
-  "crates/vize_atelier_sfc/Cargo.toml",
-  "crates/vize_atelier_ssr/Cargo.toml",
-  "crates/vize_atelier_vapor/Cargo.toml",
-  "crates/vize_canon/Cargo.toml",
-  "crates/vize_croquis/Cargo.toml",
-  "davinci/vize_l1/Cargo.toml",
-  "davinci/vize_l1_to_l2/Cargo.toml",
-  "crates/vize_patina/Cargo.toml",
+  "compiler/legacy/atelier_core/Cargo.toml",
+  "compiler/vdom/Cargo.toml",
+  "compiler/jsx/Cargo.toml",
+  "compiler/sfc/Cargo.toml",
+  "compiler/ssr/Cargo.toml",
+  "compiler/vapor/Cargo.toml",
+  "typechecker/typechecker/Cargo.toml",
+  "semantic/semantic/Cargo.toml",
+  "next/l1/Cargo.toml",
+  "next/l1_to_l2/Cargo.toml",
+  "linter/linter/Cargo.toml",
 ]);
-const sfcManifest = "crates/vize_atelier_sfc/Cargo.toml";
+const sfcManifest = "compiler/sfc/Cargo.toml";
 const escape = (literal: string): string => literal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export function eligible(relative: string): boolean {
@@ -47,7 +49,7 @@ export function eligible(relative: string): boolean {
   )
     return false;
   if (parts[0] === "tests") return ["tooling", "davinci_test_support"].includes(parts[1]);
-  return [".github", "crates"].includes(parts[0]);
+  return parts[0] === ".github" || inRustRoots(relative);
 }
 
 export function rewrite(input: string, relative: string): string {
@@ -65,7 +67,7 @@ export function rewrite(input: string, relative: string): string {
     if (definitions.length !== 1 || blocks.length !== 1)
       throw new Error("expected exactly one published SFC benchmark block");
     const block = blocks[0][0];
-    for (const edge of ["davinci-dom-differential", "vize_atelier_ssr/davinci-differential"]) {
+    for (const edge of ["davinci-dom-differential", "vize_compiler_ssr/davinci-differential"]) {
       if ([...block.matchAll(new RegExp(`^\\s*"${escape(edge)}",?\\s*$`, "gm"))].length !== 1)
         throw new Error(`expected exactly one published benchmark edge: ${edge}`);
     }
@@ -92,11 +94,15 @@ export function run(mode: "--check" | "--write", checkout = root): number {
     const output = path.join(inventory, "tracked");
     const stdout = openSync(output, "w");
     try {
-      execFileSync("git", ["ls-files", "-z", "--", ".github", "crates", "tests", ...extraPaths], {
-        cwd: checkout,
-        encoding: "utf8",
-        stdio: ["ignore", stdout, "pipe"],
-      });
+      execFileSync(
+        "git",
+        ["ls-files", "-z", "--", ".github", ...rustRoots, "tests", ...extraPaths],
+        {
+          cwd: checkout,
+          encoding: "utf8",
+          stdio: ["ignore", stdout, "pipe"],
+        },
+      );
     } finally {
       closeSync(stdout);
     }

@@ -6,8 +6,8 @@ use crate::config::{
     LintRuleSeverity as Severity, LinterConfig, LinterConfigEntry, LinterConfigPlan,
 };
 use std::{collections::BTreeMap, fs, path::PathBuf};
-use vize_l0::FxHashMap;
-use vize_patina::{LintPreset, Linter};
+use vize_linter::{LintPreset, Linter};
+use vize_shared_lib::FxHashMap;
 
 const IMPORTED_STORE_SFC: &str = r#"<script setup lang="ts">
 import { useCounterStore } from "./store"
@@ -15,7 +15,7 @@ const { count, actions } = useCounterStore()
 </script>
 "#;
 
-fn rules(entries: &[(&str, Severity)]) -> FxHashMap<vize_l0::String, Severity> {
+fn rules(entries: &[(&str, Severity)]) -> FxHashMap<vize_shared_lib::String, Severity> {
     entries
         .iter()
         .map(|(name, severity)| ((*name).into(), *severity))

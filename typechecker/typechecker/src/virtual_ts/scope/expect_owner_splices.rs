@@ -10,10 +10,10 @@
 //! same block. Root components keep `root_owner_packets`; everything else
 //! keeps its order.
 
+use vize_ast::{ElementNode, RootNode};
 use vize_carton::{FxHashMap, FxHashSet, profile};
-use vize_croquis::analysis::ComponentUsage;
-use vize_croquis::{ScopeId, TemplateExpression};
-use vize_relief::{ElementNode, RootNode};
+use vize_semantic::analysis::ComponentUsage;
+use vize_semantic::{ScopeId, TemplateExpression};
 
 use super::component_slots::{ComponentSlotCheckMeta, generate_component_slot_checks};
 use super::context::{ComponentPropsContext, ScopeGenContext, ScopeMappings};
@@ -76,7 +76,7 @@ pub(super) struct ExpectOwnerSplices<'a, 'template> {
 /// template has any and owner splicing is `enabled` for it.
 fn expected_owners<'a, 't>(
     root: &'a RootNode<'t>,
-    summary: &vize_croquis::Croquis,
+    summary: &vize_semantic::Croquis,
     enabled: bool,
 ) -> Option<Vec<&'a ElementNode<'t>>> {
     if !enabled
@@ -107,7 +107,7 @@ fn expected_owners<'a, 't>(
 /// splice point instead of the template top. `enabled` is `collect`'s gate.
 pub(super) fn native_name_owners(
     root: &RootNode<'_>,
-    summary: &vize_croquis::Croquis,
+    summary: &vize_semantic::Croquis,
     enabled: bool,
     streams: Streams<'_, '_>,
 ) -> FxHashSet<(u32, u32)> {

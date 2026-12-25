@@ -4,7 +4,7 @@
 //! operator. This module is compiled only behind the `legacy` cargo feature and
 //! is consulted by [`crate::steps::expression::process_expression`]
 //! solely when the resolved dialect advertises
-//! [`supports_filters`](vize_armature::legacy::LegacyDialectCapabilities::supports_filters)
+//! [`supports_filters`](vize_parser::legacy::LegacyDialectCapabilities::supports_filters)
 //! (Vue 2 / 2.7). For every other dialect — and for any build without the
 //! `legacy` feature — this module is never reached and a `|`-containing
 //! expression stays byte-identical to today's Vue 3 bitwise-OR output.
@@ -20,7 +20,7 @@
 //! literals, or `()[]{}` nesting are not filter separators, and `||` is the
 //! logical-OR operator, never a filter.
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::expression::is_simple_identifier;
 

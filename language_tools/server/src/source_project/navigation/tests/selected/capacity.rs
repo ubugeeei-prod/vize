@@ -9,7 +9,10 @@ fn selected_and_original_families_share_one_real_live_owner_limit_and_retryable_
     let mut owners = Vec::new();
     let mut uris = Vec::new();
     for index in 0..8 {
-        let uri = Url::parse(&vize_l0::cstr!("file:///selected-capacity-{index}.vue")).unwrap();
+        let uri = Url::parse(&vize_shared_lib::cstr!(
+            "file:///selected-capacity-{index}.vue"
+        ))
+        .unwrap();
         state
             .documents
             .open(uri.clone(), SOURCE.into(), 1, "vue".into());

@@ -2,7 +2,7 @@ use crate::virtual_ts::{
     VirtualTsCheckOptions, VirtualTsGenerationOptions, VirtualTsOptions,
     generate_virtual_ts_with_offsets_and_checks,
 };
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 fn check_tail_line(code: &str) -> &str {
     code.lines()
@@ -27,7 +27,7 @@ fn generate_parent_usage(check_unknown_props: bool) -> vize_carton::String {
 
 fn generate_usage(script: &str, template: &str, check_unknown_props: bool) -> vize_carton::String {
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
@@ -103,7 +103,7 @@ fn listener_inference_maps_its_own_prop_keys_values_and_spreads() {
             "<!-- 日本語 -->\r\n<Child {spread}:hidden=\"'wrong'\" @close=\"() => {{}}\" />"
         );
         let allocator = vize_carton::Allocator::new();
-        let (root, errors) = vize_armature::parse(&allocator, &template);
+        let (root, errors) = vize_parser::parse(&allocator, &template);
         assert!(errors.is_empty());
         let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
         analyzer.analyze_script_setup(script);

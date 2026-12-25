@@ -1,9 +1,9 @@
 //! Original source/options and exact historical witness identity.
 
 use serde::Deserialize;
-use vize_l0::String;
-use vize_patina::rules::a11y::{NoAccessKey, NoAutofocus};
-use vize_patina::{HelpLevel, Linter, Locale, Rule, RuleCategory, RuleRegistry, Severity};
+use vize_linter::rules::a11y::{NoAccessKey, NoAutofocus};
+use vize_linter::{HelpLevel, Linter, Locale, Rule, RuleCategory, RuleRegistry, Severity};
+use vize_shared_lib::String;
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]

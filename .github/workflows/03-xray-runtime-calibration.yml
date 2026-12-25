@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/03-xray-runtime-calibration/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/03-xray-runtime-calibration/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Calibrate Rust function tracing
 run-name: Calibrate real XRay function entry and exit records
 on:
@@ -7,10 +7,10 @@ on:
   pull_request:
     paths:
       - .github/workflows/03-xray-runtime-calibration.yml
-      - tools/ci/workflows/03-xray-runtime-calibration/**
-      - tools/benchmarks/observers/xray-calibration.rs
-      - tools/benchmarks/scripts/xray-runtime-calibration.ts
-      - tools/benchmarks/scripts/xray-runtime-calibration.md
+      - .x/ci/workflows/03-xray-runtime-calibration/**
+      - .x/benchmarks/observers/xray-calibration.rs
+      - .x/benchmarks/scripts/xray-runtime-calibration.ts
+      - .x/benchmarks/scripts/xray-runtime-calibration.md
 concurrency:
   group: rust-xray-calibration-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
@@ -18,7 +18,7 @@ permissions:
   contents: read
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  VIZE_CI_FILES: ${{ github.workspace }}/tools/ci/workflows/03-xray-runtime-calibration/scripts
+  VIZE_CI_FILES: ${{ github.workspace }}/.x/ci/workflows/03-xray-runtime-calibration/scripts
 jobs:
   calibration:
     name: Require known Rust call counts and runtime controls
@@ -42,7 +42,7 @@ jobs:
       - name: Install the separate XRay runtime and decoder
         run: . "${{ env.VIZE_CI_FILES }}/install-xray-runtime.sh"
       - name: Require complete canary events and unchanged outputs
-        run: node tools/benchmarks/scripts/xray-runtime-calibration.ts
+        run: node .x/benchmarks/scripts/xray-runtime-calibration.ts
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: ${{ always() }}
         with:

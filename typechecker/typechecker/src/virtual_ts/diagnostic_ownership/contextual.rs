@@ -11,7 +11,7 @@ pub(crate) struct ContextualPropFacts {
     pub(crate) unproven: FxHashSet<(u32, u32)>,
     pub(crate) reads: FxHashMap<(u32, u32), ReadValue>,
 }
-use vize_relief::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
+use vize_ast::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
 
 pub(crate) fn contextual_prop_facts(root: &RootNode<'_>) -> ContextualPropFacts {
     profile!("canon.virtual_ts.input_ownership.retained_context", {
@@ -106,7 +106,7 @@ mod tests {
         for newline in ["\n", "\r\n"] {
             let source = "<!-- 日本 🧭 -->\n<Comp :value=\"{ pick(field) { return field.missing } }\" />\n<Comp :value=\"{ get value() { return missing } }\" />\n<Comp :value=\"{ role: null, tags: [] }\" />\n<Comp :value=\"items[0].length\" />".replace('\n', newline);
             let allocator = vize_carton::Allocator::new();
-            let (mut root, errors) = vize_armature::parse(&allocator, &source);
+            let (mut root, errors) = vize_parser::parse(&allocator, &source);
             assert!(errors.is_empty());
             let expected = root
                 .children

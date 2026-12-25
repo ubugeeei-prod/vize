@@ -73,7 +73,7 @@ vize check
 
 ## 测试方式
 
-每当 Vite 插件或原生编译器发生变化，CI 都会构建一个固定版本的 Void 1.1.12 + `@void/vue` 应用（`tools/support/compat/void/fixtures/void-vue`），并检查：
+每当 Vite 插件或原生编译器发生变化，CI 都会构建一个固定版本的 Void 1.1.12 + `@void/vue` 应用（`.x/support/compat/void/fixtures/void-vue`），并检查：
 
 - 生产构建，以及 `vite preview` 在 workerd 上的 SSR（包括路由 CSS 和 KV 绑定）；
 - 开发时的 SSR、水合，以及保留状态的 HMR；

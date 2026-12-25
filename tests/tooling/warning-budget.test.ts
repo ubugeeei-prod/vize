@@ -11,7 +11,7 @@ import { test } from "node:test";
 import { writeFakeCommand } from "./support/fake-command.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const commandPath = "tools/ci/commands/check-warning-budget.ts";
+const commandPath = ".x/ci/commands/check-warning-budget.ts";
 
 function runWarningBudget(body: string, args: readonly string[] = []): SpawnSyncReturns<string> {
   const tempDir = mkdtempSync(path.join(tmpdir(), "vize-warning-budget-"));

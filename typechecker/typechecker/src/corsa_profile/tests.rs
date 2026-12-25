@@ -90,8 +90,8 @@ fn unknown_server_labels_have_bounded_cardinality_and_disabled_recording_is_empt
     assert!(profiler.span_snapshot().is_empty());
     profiler.enable();
     for index in 0..1024 {
-        event.method = vize_l0::cstr!("method-{index}").as_str().into();
-        event.transport = vize_l0::cstr!("transport-{index}").as_str().into();
+        event.method = vize_shared_lib::cstr!("method-{index}").as_str().into();
+        event.transport = vize_shared_lib::cstr!("transport-{index}").as_str().into();
         record_event(&profiler, RequestOrigin::Patina, &event);
     }
     let snapshots = profiler.span_snapshot();

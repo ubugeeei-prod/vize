@@ -8,8 +8,8 @@ use crate::file::{L2IrIssueKind, RejectedL2IrHandler};
 use crate::lang::js::{NativeHandlerInput, file::native::NativeTemplateIssueKind as Kind};
 use crate::resolution::{ResolutionErrorKind, resolve_handler_facts};
 use core::ops::DerefMut;
-use vize_l0::Span;
-use vize_l1::markup::{AttributeView, SelectedTemplateComponent};
+use vize_ir_l1::markup::{AttributeView, SelectedTemplateComponent};
+use vize_shared_lib::Span;
 
 pub(super) struct ObservedHandler<'a> {
     pub(super) index: usize,

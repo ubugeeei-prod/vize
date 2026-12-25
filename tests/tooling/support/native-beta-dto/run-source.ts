@@ -55,7 +55,7 @@ const artifacts = fs
   .filter(
     (row) =>
       row.reason === "compiler-artifact" &&
-      row.target.name === "vize_canon" &&
+      row.target.name === "vize_typechecker" &&
       row.profile.test &&
       row.executable,
   );

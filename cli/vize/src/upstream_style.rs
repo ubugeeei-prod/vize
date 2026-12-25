@@ -6,7 +6,7 @@
 //! are not composed with scoped/module/binding output or admitted as native CSS.
 
 use std::{ffi::OsStr, path::Path, process::ExitStatus, time::Duration};
-use vize_l1_to_l2::style::preprocess_inputs::{
+use vize_ir_l1_to_l2::style::preprocess_inputs::{
     OriginalPreprocessorInput, PreprocessorResultIssue, UpstreamPreprocessorResult,
 };
 
@@ -106,7 +106,7 @@ pub enum TransportIssue {
 /// Failure retains any raw process evidence collected before it occurred.
 pub struct TransportFailure {
     issue: TransportIssue,
-    message: vize_l0::String,
+    message: vize_shared_lib::String,
 }
 
 impl TransportFailure {
@@ -178,7 +178,7 @@ impl EvaluatedStyle<'_> {
 /// Public consumers borrow CSS only after checking its original request:
 /// ```
 /// use vize::upstream_style::{EvaluatedStyle, ProviderOutcome};
-/// use vize_l1_to_l2::style::preprocess_inputs::OriginalPreprocessorInput;
+/// use vize_ir_l1_to_l2::style::preprocess_inputs::OriginalPreprocessorInput;
 /// fn borrowed_css<'r>(
 ///     result: &'r EvaluatedStyle<'_>,
 ///     current: &OriginalPreprocessorInput<'_, '_>,
@@ -196,8 +196,8 @@ impl EvaluatedStyle<'_> {
 /// use std::{ffi::OsStr, path::Path, time::Duration};
 /// use vize::{carton::{Allocator, config::{VueDialect, VueVersion}},
 ///     upstream_style::{EvaluationOptions, evaluate}};
-/// use vize_l1::{container::vue::{DescriptorOptions, Vue}, markup::SurfaceParseOptions};
-/// use vize_l1_to_l2::style::preprocess_inputs::OriginalPreprocessorInput;
+/// use vize_ir_l1::{container::vue::{DescriptorOptions, Vue}, markup::SurfaceParseOptions};
+/// use vize_ir_l1_to_l2::style::preprocess_inputs::OriginalPreprocessorInput;
 /// let source = "<template><div /></template><style lang='scss'>$gap: 2px;</style>";
 /// let arena = Allocator::default();
 /// let owner = Vue.observe_descriptor(&arena, source, DescriptorOptions {

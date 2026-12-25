@@ -1,12 +1,12 @@
 //! One authentic attribute check and retained original directive decomposition.
 
-use vize_l0::Span;
-use vize_l1::{
+use vize_ir_l1::{
     framework::vue::version::v3::VueDirectives,
     markup::{
         ArgSyntax, AttributeView, DirectiveName, DirectivePrefix, DirectiveSyntax, ElementView,
     },
 };
+use vize_shared_lib::Span;
 
 use super::super::{NativeLintRefusal, attribute};
 use super::Binding;

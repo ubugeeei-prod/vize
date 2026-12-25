@@ -5,14 +5,14 @@
 //! artifacts), then returns the text the map indexes plus the parsed map.
 
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CodegenMode};
-use vize_atelier_dom::DomCompilerOptions;
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, compile_sfc_with_template_syntax_and_codegen_options,
     parse_sfc, types::ScriptCompileOptions,
 };
-use vize_atelier_ssr::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
-use vize_atelier_vapor::{VaporCompilerExperimentalOptions, VaporCompilerOptions};
-use vize_l0::Allocator;
+use vize_compiler_ssr::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
+use vize_compiler_vapor::{VaporCompilerExperimentalOptions, VaporCompilerOptions};
+use vize_compiler_vdom::DomCompilerOptions;
+use vize_shared_lib::Allocator;
 
 use super::battery::{Backend, Fixture};
 
@@ -36,7 +36,7 @@ pub fn compile(backend: Backend, fixture: &Fixture) -> Compiled {
     }
 }
 
-fn parse_map(map: Option<vize_l0::String>) -> Option<serde_json::Value> {
+fn parse_map(map: Option<vize_shared_lib::String>) -> Option<serde_json::Value> {
     map.map(|json| serde_json::from_str(json.as_str()).expect("map is valid JSON"))
 }
 
@@ -44,7 +44,7 @@ fn compile_dom(fixture: &Fixture) -> Compiled {
     let run = |source_map: bool| {
         let allocator = Allocator::new();
         let (_, errors, result) =
-            vize_atelier_dom::compile_template_with_template_syntax_and_codegen_options(
+            vize_compiler_vdom::compile_template_with_template_syntax_and_codegen_options(
                 &allocator,
                 &fixture.source,
                 DomCompilerOptions {
@@ -78,7 +78,7 @@ fn compile_dom(fixture: &Fixture) -> Compiled {
 fn compile_vapor(fixture: &Fixture) -> Compiled {
     let run = |source_map: bool| {
         let allocator = Allocator::new();
-        let result = vize_atelier_vapor::compile_vapor_with_experimental_options(
+        let result = vize_compiler_vapor::compile_vapor_with_experimental_options(
             &allocator,
             &fixture.source,
             VaporCompilerOptions {
@@ -117,7 +117,7 @@ fn compile_ssr(fixture: &Fixture) -> Compiled {
     let run = |source_map: bool| {
         let allocator = Allocator::new();
         let (_, errors, result) =
-            vize_atelier_ssr::compile_ssr_with_template_syntax_and_experimental_options(
+            vize_compiler_ssr::compile_ssr_with_template_syntax_and_experimental_options(
                 &allocator,
                 &fixture.source,
                 SsrCompilerOptions::default(),

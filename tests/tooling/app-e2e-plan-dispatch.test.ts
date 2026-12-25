@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import {
   createAppE2ePlanEvidence,
   validateAppE2eTarget,
-} from "../../tools/support/compat/github/app-e2e-plan.ts";
+} from "../../.x/support/compat/github/app-e2e-plan.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -41,7 +41,7 @@ test("dispatch target validation binds the requested ref to one exact SHA", () =
 test("planner CLI rejects unknown suites with a nonzero exit", () => {
   const result = spawnSync(
     process.execPath,
-    ["tools/ci/commands/github/app-e2e-plan.ts", "--profile", "full", "--suite", "missing"],
+    [".x/ci/commands/github/app-e2e-plan.ts", "--profile", "full", "--suite", "missing"],
     { cwd: root, encoding: "utf8" },
   );
   assert.notEqual(result.status, 0);

@@ -1,7 +1,7 @@
 //! Add the selected config without growing and re-sorting canonical watch lists.
 
 use std::cmp::Ordering;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub(super) fn include_root(paths: &mut Vec<String>, root: &str) {
     if dedup_if_ordered(paths) {
@@ -44,7 +44,7 @@ fn dedup_if_ordered(paths: &mut Vec<String>) -> bool {
 #[cfg(test)]
 mod tests {
     use super::include_root;
-    use vize_l0::String;
+    use vize_shared_lib::String;
 
     #[test]
     fn all_small_watch_lists_match_the_previous_normalization() {

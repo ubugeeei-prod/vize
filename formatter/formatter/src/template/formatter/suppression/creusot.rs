@@ -1,7 +1,7 @@
 //! Creusot proves the template formatter's line-break decisions between two
 //! chunks on their shipped source (`gap.rs`). This file is the library root
 //! of `tests/formal/creusot/glyph-line-breaks` and is not part of
-//! `vize_glyph`'s module tree: the module below is the one the product
+//! `vize_formatter`'s module tree: the module below is the one the product
 //! compiles, found by ordinary module discovery.
 //!
 //! `LineJoiner::open` asks `is_single_line_break_gap` first and falls back to
@@ -9,7 +9,7 @@
 //! source, stated over the input stream's newline normalization (HTML
 //! §13.2.3.5: a CR LF pair and a lone CR each become one LF). The laws below
 //! are stated over those contracts and hold for gaps of every length.
-//! See docs/davinci/decisions/2026-11-17-creusot.md.
+//! See docs/next/decisions/2026-11-17-creusot.md.
 
 mod gap;
 

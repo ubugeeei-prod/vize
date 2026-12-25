@@ -20,9 +20,9 @@ use vize_atelier_core::{
     parser::{parse_with_options, with_whitespace_strategy},
     transform,
 };
-use vize_atelier_dom::{DomCompilerOptions, compile_template_with_options};
-use vize_atelier_ssr::{SsrCompilerOptions, compile_ssr_with_options};
-use vize_l0::Allocator;
+use vize_compiler_ssr::{SsrCompilerOptions, compile_ssr_with_options};
+use vize_compiler_vdom::{DomCompilerOptions, compile_template_with_options};
+use vize_shared_lib::Allocator;
 
 const FIXTURES: &str = include_str!(
     "../../../tests/_fixtures/differential/compiler/conditional-branch-whitespace/runtime.expected.json"
@@ -48,8 +48,8 @@ fn dom_options() -> DomCompilerOptions {
 
 fn dom_parser_options() -> ParserOptions {
     ParserOptions {
-        is_void_tag: vize_l0::is_void_tag,
-        is_native_tag: Some(vize_l0::is_platform_tag),
+        is_void_tag: vize_shared_lib::is_void_tag,
+        is_native_tag: Some(vize_shared_lib::is_platform_tag),
         comments: true,
         ..Default::default()
     }

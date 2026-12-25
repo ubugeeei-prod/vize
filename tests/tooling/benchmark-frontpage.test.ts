@@ -1,21 +1,21 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import type { BenchmarkSnapshot } from "../../tools/benchmarks/scripts/benchmark-types.ts";
+import type { BenchmarkSnapshot } from "../../.x/benchmarks/scripts/benchmark-types.ts";
 import {
   homeBenchmarkAction,
   heroBenchmarkSummary,
   shortReadmeBenchmark,
-} from "../../tools/benchmarks/scripts/benchmark-frontpage.ts";
+} from "../../.x/benchmarks/scripts/benchmark-frontpage.ts";
 import {
   SHOWCASE_LOCALES,
   type ShowcaseLocale,
-} from "../../tools/benchmarks/scripts/benchmark-showcase-locales.ts";
-import { showcasePair } from "../../tools/benchmarks/scripts/benchmark-showcase.ts";
+} from "../../.x/benchmarks/scripts/benchmark-showcase-locales.ts";
+import { showcasePair } from "../../.x/benchmarks/scripts/benchmark-showcase.ts";
 
 const data = JSON.parse(
   readFileSync(
-    new URL("../../tools/benchmarks/results/tool-benchmark-latest.json", import.meta.url),
+    new URL("../../.x/benchmarks/results/tool-benchmark-latest.json", import.meta.url),
     "utf8",
   ),
 ) as BenchmarkSnapshot;

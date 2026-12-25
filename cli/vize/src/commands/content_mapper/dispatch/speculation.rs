@@ -17,7 +17,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use serde_json::Value;
-use vize_l0::{FxHashMap, String as CompactString};
+use vize_shared_lib::{FxHashMap, String as CompactString};
 
 /// Most `.vue` inputs one opened project prefetches.
 pub(super) const MAX_PROJECT_FILES: usize = 4096;

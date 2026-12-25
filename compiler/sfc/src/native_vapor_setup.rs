@@ -1,15 +1,15 @@
 //! Explicit primitive setup Vue-source SFC compilation to the pinned Vapor runtime.
 //! The once-selected original SFC/File observation survives every target refusal.
 
-use vize_l0::{Allocator, String};
-use vize_l1_to_l2::native_file::{
-    NativeSelectedSetupSfcObservation, NativeSelectedSfcIssue, lower_selected_setup_sfc_native,
-};
-use vize_l3::decision::{DecisionBuildError, vapor::build_selected_setup_vapor_decisions};
-use vize_l4::{
+use vize_compiler_emitter::{
     targets::vapor::{VaporError, emit_selected_setup_component},
     write::{EmitDocument, LinkSink, NoLinks, Recorded},
 };
+use vize_ir_l1_to_l2::native_file::{
+    NativeSelectedSetupSfcObservation, NativeSelectedSfcIssue, lower_selected_setup_sfc_native,
+};
+use vize_ir_l3::decision::{DecisionBuildError, vapor::build_selected_setup_vapor_decisions};
+use vize_shared_lib::{Allocator, String};
 
 use crate::native_vapor::NativeVaporSfcCompileOptions;
 
@@ -44,8 +44,8 @@ impl NativeVaporSetupSfcOutput {
 
 /// Sealed original observation and its associated whole output or refusal.
 /// ```compile_fail
-/// use vize_atelier_sfc::{NativeVaporSetupSfcCompilation, NativeVaporSetupSfcCompileError};
-/// use vize_l1_to_l2::native_file::NativeSelectedSetupSfcObservation;
+/// use vize_compiler_sfc::{NativeVaporSetupSfcCompilation, NativeVaporSetupSfcCompileError};
+/// use vize_ir_l1_to_l2::native_file::NativeSelectedSetupSfcObservation;
 /// fn forge(observation: NativeSelectedSetupSfcObservation<'_>) {
 ///     let _ = NativeVaporSetupSfcCompilation { observation, result: Err(NativeVaporSetupSfcCompileError::Orchestration) };
 /// }

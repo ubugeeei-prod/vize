@@ -5,18 +5,18 @@
 )]
 use super::{TemplateProducts, TemplateRead, TemplateReadError, TemplateRefusal};
 use std::sync::{Arc, Weak};
-use vize_l0::{
-    SourceFrameError, SourceRoot, Span, String,
-    config::{VueDialect, VueVersion},
-    pass::PassObserver,
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::parse_with_options,
 };
-use vize_l1_to_l2::{
+use vize_ir_l1_to_l2::{
     lower::{LegacyCaps, LowerPolicy, lower_with_caps_and_comment_policy},
     pass::template::analyze,
+};
+use vize_shared_lib::{
+    SourceFrameError, SourceRoot, Span, String,
+    config::{VueDialect, VueVersion},
+    pass::PassObserver,
 };
 
 struct CachedTemplate {
@@ -90,7 +90,7 @@ impl TemplateDocument {
         source: &str,
         observer: &mut impl PassObserver,
     ) -> Result<(), TemplateReadError> {
-        let arena = vize_l0::pool::acquire();
+        let arena = vize_shared_lib::pool::acquire();
         let descriptor = Vue.observe_descriptor(
             &arena,
             source,
@@ -115,15 +115,16 @@ impl TemplateDocument {
         // Descriptor, L1 body and lowering share an arena on a content edit.
         let mut compute = || {
             let (tree, errors) = parse_with_options(&arena, source, selected.surface_options());
-            let mut lowered = lower_with_caps_and_comment_policy::<vize_l2::provenance::NoProvenance>(
-                &arena,
-                &tree,
-                &errors,
-                LegacyCaps::VUE3,
-                LowerPolicy::compile(false),
-                &[],
-                None,
-            );
+            let mut lowered =
+                lower_with_caps_and_comment_policy::<vize_ir_l2::provenance::NoProvenance>(
+                    &arena,
+                    &tree,
+                    &errors,
+                    LegacyCaps::VUE3,
+                    LowerPolicy::compile(false),
+                    &[],
+                    None,
+                );
             let analysis = analyze(&mut lowered, observer).map_err(TemplateReadError::Pass)?;
             Ok::<_, TemplateReadError>(TemplateProducts {
                 analysis,

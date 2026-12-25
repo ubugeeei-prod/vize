@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { parseJson, stringifyJson } from "../../tools/support/release/ordered_json.ts";
+import { parseJson, stringifyJson } from "../../.x/support/release/ordered_json.ts";
 import { runReleaseCommand } from "./support/release-command.ts";
 
 const roundTrip = (text: string, indent = 0) => {
@@ -64,17 +64,17 @@ test("parsing is strict JSON with a nesting limit of 1024", () => {
 test("prepared manifests are written in the original byte format", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "release-ordered-json-"));
   try {
-    fs.mkdirSync(path.join(root, "npm/native"), { recursive: true });
-    fs.mkdirSync(path.join(root, "npm/pkg"));
+    fs.mkdirSync(path.join(root, "ffi/node"), { recursive: true });
+    fs.mkdirSync(path.join(root, "integrations/pkg"), { recursive: true });
     fs.writeFileSync(
       path.join(root, "pnpm-workspace.yaml"),
       'catalogs:\n  tools:\n    tinyglobby: "0.2.16"\n',
     );
     fs.writeFileSync(
-      path.join(root, "npm/native/package.json"),
+      path.join(root, "ffi/node/package.json"),
       '{"name":"@vizejs/native","version":"0.57.0"}',
     );
-    const manifest = path.join(root, "npm/pkg/package.json");
+    const manifest = path.join(root, "integrations/pkg/package.json");
     fs.writeFileSync(
       manifest,
       '{"name": "x", "version": "1.0.0", "2": "two", "1": "one",\n' +

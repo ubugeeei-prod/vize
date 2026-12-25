@@ -4,12 +4,12 @@
 //! selection counter while the active profiler is enabled: `accepted` when
 //! the L2 emitter produced the module, or one `legacy.<reason>` naming the
 //! first gate that kept the compile on the legacy transform lane. The
-//! production-reach gate (`vize_atelier_sfc/tests/davinci_production_reach.rs`)
+//! production-reach gate (`vize_compiler_sfc/tests/davinci_production_reach.rs`)
 //! reads these counters around real `compile_sfc` calls, so a reason added
 //! here must keep that one-counter-per-compile law. Nothing is recorded while
 //! the profiler is disabled (the P2-12b no-observer cost law).
 
-use vize_l0::profiler::with_active_profiler;
+use vize_shared_lib::profiler::with_active_profiler;
 
 /// The counter an L2-emitted DOM compile records.
 pub(super) const ACCEPTED_COUNTER: &str = "l2.dom.accepted";
@@ -115,8 +115,8 @@ pub(super) fn record(outcome: Result<(), DomLegacyReason>) {
 /// compile this to the identity.
 #[inline]
 pub(super) fn noting_refusal<T>(
-    emitted: Result<T, vize_l4::targets::dom::artifact::EmitError>,
-) -> Result<T, vize_l4::targets::dom::artifact::EmitError> {
+    emitted: Result<T, vize_compiler_emitter::targets::dom::artifact::EmitError>,
+) -> Result<T, vize_compiler_emitter::targets::dom::artifact::EmitError> {
     #[cfg(feature = "legacy-differential")]
     if let Err(error) = &emitted {
         differential::note_emit_refusal(*error);
@@ -132,7 +132,7 @@ pub(super) fn noting_refusal<T>(
 pub mod differential {
     use core::cell::Cell;
 
-    use vize_l4::targets::dom::artifact::EmitError;
+    use vize_compiler_emitter::targets::dom::artifact::EmitError;
 
     std::thread_local! {
         static FORCE_LEGACY: Cell<bool> = const { Cell::new(false) };
@@ -182,7 +182,7 @@ pub mod differential {
 
     /// Take the typed error L2 returned for this thread's latest DOM
     /// compile, so a corpus sweep can attribute `emit_refused` templates to
-    /// their [`vize_l4::targets::dom::artifact::UnsupportedReason`] bucket. `None` when L2
+    /// their [`vize_compiler_emitter::targets::dom::artifact::UnsupportedReason`] bucket. `None` when L2
     /// emitted the module or the selector never ran it.
     pub fn take_emit_refusal() -> Option<EmitError> {
         EMIT_REFUSAL.with(Cell::take)

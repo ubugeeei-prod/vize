@@ -1,4 +1,4 @@
-// Crates listed in tools/config/clippy-test-targets.json stay clean under
+// Crates listed in .x/config/clippy-test-targets.json stay clean under
 // `cargo clippy --all-targets -- -D warnings`. PR CI lints the listed crates a
 // PR touches, so the lane costs nothing for other crates; `all` lints the
 // whole list locally. The list only grows.
@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-export const ratchetPath = "tools/config/clippy-test-targets.json";
+export const ratchetPath = ".x/config/clippy-test-targets.json";
 const cratePattern = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 
 export function parseRatchet(text: string): string[] {

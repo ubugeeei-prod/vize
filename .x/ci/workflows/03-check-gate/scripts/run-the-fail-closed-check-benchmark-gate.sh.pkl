@@ -4,8 +4,8 @@ interpreter = "bash"
 
 commands {
   #"""
-  node tools/benchmarks/scripts/check-gate.mjs \
-    --input tools/benchmarks/scripts/__in__ \
+  node .x/benchmarks/scripts/check-gate.mjs \
+    --input .x/benchmarks/scripts/__in__ \
     --vize-bin target/ci-opt/vize \
     --check-file-count "$VIZE_CHECK_BENCH_FILE_COUNT" \
     --runs "$VIZE_CHECK_BENCH_RUNS" \

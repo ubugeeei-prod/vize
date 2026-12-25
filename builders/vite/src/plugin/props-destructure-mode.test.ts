@@ -17,7 +17,7 @@ import { createFileCompilerOptions } from "./compiler-scopes.ts";
 
 void test("native False SSR output matches the pinned source-built CLI module byte for byte", () => {
   const root = new URL(
-    "../../../../../tests/_fixtures/differential/compiler/props-destructure-disabled/",
+    "../../../../tests/_fixtures/differential/compiler/props-destructure-disabled/",
     import.meta.url,
   );
   const input = fs.readFileSync(new URL("Layout.vue.txt", root), "utf8");

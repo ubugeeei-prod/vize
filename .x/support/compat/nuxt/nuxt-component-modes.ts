@@ -10,14 +10,14 @@ import { assertComponentModesHtml } from "./nuxt-component-modes-assertions.ts";
 import { freePort } from "./host-types.ts";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
-const fixture = path.join(root, "tools/support/compat/nuxt/fixtures/nuxt-component-modes");
+const fixture = path.join(root, ".x/support/compat/nuxt/fixtures/nuxt-component-modes");
 const artifacts = path.resolve(
   process.argv[2] ?? path.join(os.tmpdir(), "vize-nuxt-component-modes"),
 );
 const dependencies = fs.realpathSync(path.join(fixture, "node_modules"));
 const candidatePackages = new Map([
-  ["nuxt", path.join(root, "npm/framework/nuxt/dist")],
-  ["vite-plugin", path.join(root, "npm/builder/vite/dist")],
+  ["nuxt", path.join(root, "builders/nuxt/dist")],
+  ["vite-plugin", path.join(root, "builders/vite/dist")],
 ]);
 const servers: ChildProcess[] = [];
 

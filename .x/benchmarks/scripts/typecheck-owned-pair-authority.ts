@@ -20,7 +20,7 @@ export function ownedNativeAuthority(directory: string, source: string): NativeA
     process.execPath,
     [
       fileURLToPath(new URL("./owned-native-image.cjs", import.meta.url)),
-      join(directory, "npm/native"),
+      join(directory, "ffi/node"),
     ],
     { encoding: "utf8" },
   );
@@ -29,10 +29,10 @@ export function ownedNativeAuthority(directory: string, source: string): NativeA
   const observed = JSON.parse(probe.stdout);
   const image = realpathSync(observed.image);
   assert.ok(
-    image.startsWith(`${realpathSync(join(directory, "npm/native"))}/`),
+    image.startsWith(`${realpathSync(join(directory, "ffi/node"))}/`),
     "native image resolved outside this source role",
   );
-  const built = join(directory, "npm/native/.artifacts/native", image.split("/").at(-1)!);
+  const built = join(directory, "ffi/node/.artifacts/native", image.split("/").at(-1)!);
   assert.ok(
     readFileSync(built).equals(readFileSync(image)),
     "loader image differs from this invocation's N-API build output",

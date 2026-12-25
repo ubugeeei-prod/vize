@@ -6,7 +6,7 @@ use super::{
     ident::{path_root, reference, trimmed},
 };
 use crate::l3::{LegacyReason, retained::Retained};
-use vize_l3::operand::{Operand, ValueKind};
+use vize_ir_l3::operand::{Operand, ValueKind};
 
 /// A JavaScript operand the generator can resolve without reparsing: a direct
 /// reference, or an expression whose retained AST moved into the output arena.

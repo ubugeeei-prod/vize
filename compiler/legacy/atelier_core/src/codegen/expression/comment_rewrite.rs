@@ -14,7 +14,7 @@ use crate::steps::expression::nesting::scan::{
     skip_regex,
 };
 use oxc_syntax::identifier::is_identifier_part;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// Convert `// …` line comments to `/* … */` block comments, copying strings,
 /// template literals, block comments, and regex literals through verbatim.

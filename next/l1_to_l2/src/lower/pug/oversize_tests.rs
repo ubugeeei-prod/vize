@@ -1,5 +1,5 @@
-use vize_l0::Allocator;
-use vize_l1::markup::pug::{PugError, PugErrorCode, parse_pug};
+use vize_ir_l1::markup::pug::{PugError, PugErrorCode, parse_pug};
+use vize_shared_lib::Allocator;
 
 use super::{PugRendering, derive_template_with};
 

@@ -3,7 +3,7 @@
 use super::super::{corsa_available, lint_sfc_with_corsa};
 use crate::{LintPreset, Linter};
 use serde_json::json;
-use vize_l0::config::TypeAwareRuleOptions;
+use vize_shared_lib::config::TypeAwareRuleOptions;
 
 const RULE: &str = "type/restrict-plus-operands";
 

@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { requireCleanFixture } from "../../tools/support/compat/fixtures/typecheck-setup-prepare.ts";
+import { requireCleanFixture } from "../../.x/support/compat/fixtures/typecheck-setup-prepare.ts";
 import {
   assertPinnedFixtureFiles,
   exportPinnedFixtureGitlinks,

@@ -1,0 +1,1 @@
+type __EmitProps<T> = $ResolvedEmitProps<T>;

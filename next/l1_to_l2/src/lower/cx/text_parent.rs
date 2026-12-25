@@ -1,6 +1,6 @@
 //! Text rules belong to the direct owner; pre whitespace also spans descendants.
-use vize_l1::markup::Element;
-use vize_l2::provenance::ProvenanceSink;
+use vize_ir_l1::markup::Element;
+use vize_ir_l2::provenance::ProvenanceSink;
 
 use super::{Cx, TextWhitespace};
 

@@ -7,9 +7,9 @@ use crate::{
 };
 use oxc_ast::ast::{ImportDeclarationSpecifier, ModuleExportName, Statement};
 use oxc_parser::{AdmittedProgram, ParseOptions};
-use vize_l0::{Span, id::NodeId};
-use vize_l1::container::vue::{ScriptRole, ScriptView, TemplateView};
-use vize_l1::embed::Lang;
+use vize_ir_l1::container::vue::{ScriptRole, ScriptView, TemplateView};
+use vize_ir_l1::embed::Lang;
+use vize_shared_lib::{Span, id::NodeId};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ComponentImportIssue {
@@ -235,7 +235,7 @@ impl<'f, 'a> Model<'f, 'a> {
         tag: &str,
         span: Span,
     ) -> Result<BindingRef<'f, 'a>, ComponentImportIssue> {
-        if vize_l0::is_builtin_tag(tag)
+        if vize_shared_lib::is_builtin_tag(tag)
             || matches!(
                 tag,
                 "Teleport"

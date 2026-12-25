@@ -50,7 +50,7 @@ export function loadMemoryAuthority(root) {
   const planes = {};
   for (const [plane, names] of Object.entries(files)) {
     const [registryFile, instructionFile] = names.map((name) =>
-      path.join(root, "docs/davinci/plan", name),
+      path.join(root, "docs/next/plan", name),
     );
     const original = loadRegistry(registryFile);
     for (const id of original) {

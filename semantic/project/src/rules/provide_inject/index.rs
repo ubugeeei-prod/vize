@@ -5,7 +5,7 @@ use crate::registry::{FileId, ModuleRegistry};
 use crate::rules::cross_file_reactivity::provided_value_reactive_kind;
 use std::cmp::Ordering;
 use vize_carton::{FxHashMap, FxHashSet};
-use vize_croquis::provide::{InjectEntry, ProvideEntry, ProvideKey};
+use vize_semantic::provide::{InjectEntry, ProvideEntry, ProvideKey};
 
 mod calls;
 mod composables;

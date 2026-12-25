@@ -12,8 +12,8 @@ use std::{
     path::Path,
     process::{Command, Stdio},
 };
-use vize_atelier_jsx::{JsxLang, VaporCompileOptions, compile_to_vapor};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxLang, VaporCompileOptions, compile_to_vapor};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn retained_jsx_else_if_shape_hydrates_every_branch_against_the_official_compiler() {

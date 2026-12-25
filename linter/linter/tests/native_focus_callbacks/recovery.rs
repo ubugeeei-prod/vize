@@ -1,9 +1,9 @@
 use super::support::*;
-use vize_l0::Span;
-use vize_patina::{
+use vize_linter::{
     HelpLevel, Severity,
     native::{NativeLintRefusal, template::NativeTemplateLintRefusal as Refusal},
 };
+use vize_shared_lib::Span;
 
 #[test]
 fn late_missing_close_keeps_full_sorted_original_parser_vector_and_atomic_native_refusal() {

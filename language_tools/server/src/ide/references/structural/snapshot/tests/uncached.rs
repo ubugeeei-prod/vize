@@ -14,12 +14,12 @@ mod style;
 mod template;
 use oxc_syntax::symbol::SymbolId;
 use tower_lsp::lsp_types::{Location, Position, Range};
-use vize_canon::sfc_typecheck::{
+use vize_shared_lib::FxHashSet;
+use vize_typechecker::sfc_typecheck::{
     SfcTypeCheckOptions, type_check_sfc, type_check_sfc_with_legacy_vue2,
     type_check_sfc_with_options_api,
 };
-use vize_canon::virtual_ts::{VizeMapping, mapping::map_generated_range_to_source};
-use vize_l0::FxHashSet;
+use vize_typechecker::virtual_ts::{VizeMapping, mapping::map_generated_range_to_source};
 
 use crate::ide::{IdeContext, offset_to_position};
 
@@ -169,7 +169,7 @@ pub(in crate::ide) fn rename(
         let text = if let Some(directive) = shorthands.get(&span) {
             span = *directive;
             let original = ctx.content.get(span.0..span.1)?;
-            vize_l0::cstr!("{original}=\"{new_name}\"").into()
+            vize_shared_lib::cstr!("{original}=\"{new_name}\"").into()
         } else {
             edits::render(entry.edit, original, new_name)
         };
@@ -243,11 +243,11 @@ pub(super) fn resolved_packet(
         "generated": [entry.generated.start, entry.generated.end], "authored": entry.authored,
         "declaration": entry.declaration,
         "edit": edits::render(entry.edit, "__authored__", "__new__"),
-        "symbol": vize_l0::cstr!("{:?}", entry.symbol).as_str(),
+        "symbol": vize_shared_lib::cstr!("{:?}", entry.symbol).as_str(),
     })).collect()))
 }
 
-pub(super) fn symbol_names(code: &str) -> Vec<vize_l0::String> {
+pub(super) fn symbol_names(code: &str) -> Vec<vize_shared_lib::String> {
     let allocator = Allocator::default();
     let mut parsed = Parser::new(&allocator, code, SourceType::ts()).parse();
     if !parsed.diagnostics.is_empty() {

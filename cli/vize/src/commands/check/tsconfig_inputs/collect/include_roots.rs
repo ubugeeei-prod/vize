@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 use super::{
     FileCollectionOptions, GlobSpec, InputSelection, SERIAL_WALK_DIRECTORY_BUDGET,
@@ -135,7 +135,7 @@ pub(in crate::commands::check::tsconfig_inputs) fn directory_entry_identity(
         .zip(path.file_name())
         .and_then(|(parent, name)| {
             parent.canonicalize().ok().map(|directory| {
-                vize_l0::path::normalize_windows_verbatim_path(directory).join(name)
+                vize_shared_lib::path::normalize_windows_verbatim_path(directory).join(name)
             })
         })
         .unwrap_or_else(|| path.to_path_buf())

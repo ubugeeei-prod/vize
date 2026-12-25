@@ -26,7 +26,7 @@ pub(super) fn projection(actual: &Projection) -> Value {
     })
 }
 
-pub(super) fn lint_result(actual: &vize_patina::LintResult) -> Value {
+pub(super) fn lint_result(actual: &vize_linter::LintResult) -> Value {
     let diagnostics = actual
         .diagnostics
         .iter()

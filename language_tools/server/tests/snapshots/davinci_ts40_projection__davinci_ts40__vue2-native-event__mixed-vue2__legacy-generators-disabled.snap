@@ -1,11 +1,11 @@
 ---
-source: crates/vize_maestro/tests/davinci_ts40_projection.rs
+source: language_tools/server/tests/davinci_ts40_projection.rs
 expression: record.render()
 ---
 fixture=vue2-native-event
 source-sha256=2b2f3214a7683c004e02b705721aa82bfb50a333a21cbf74e35443d1c9d3a47f
 [canon]
-status=feature-disabled:vize_canon/legacy
+status=feature-disabled:vize_typechecker/legacy
 text=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 pre-rewrite-text=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 import-source-map=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
@@ -27,7 +27,7 @@ diagnostics=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 authored-hits=7:995e8d732990e09e78a114a0220664ec3ec844eb192288196c938fb27a20aed1
 authored-hit-anchors=["message", "input"]
 [maestro]
-status=feature-disabled:vize_maestro/legacy
+status=feature-disabled:vize_language_server/legacy
 text=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 pre-rewrite-text=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 import-source-map=0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855

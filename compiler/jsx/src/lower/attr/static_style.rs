@@ -2,7 +2,7 @@
 
 use oxc_ast::ast::{JSXAttributeItem, JSXAttributeName, JSXAttributeValue};
 use oxc_span::{GetSpan, Span};
-use vize_relief::{AttributeNode, PropNode, TextNode, literal_object_style};
+use vize_ast::{AttributeNode, PropNode, TextNode, literal_object_style};
 
 use super::Lowerer;
 

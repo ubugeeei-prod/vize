@@ -11,7 +11,7 @@
  *     --base-sha <sha> --head-sha <sha> --runs 5 --work <dir> --out <dir> \
  *     [--corpora misskey,n8n,nuxt-ui,reka-ui] [--floors]
  *
- * Each worktree's `npm/cli` (and the `@vizejs/native` it links) must be built.
+ * Each worktree's `cli/npm/vize` (and the `@vizejs/native` it links) must be built.
  * CPU is user+sys of the whole host process tree, mapper included
  * (typecheck-command.mjs); max RSS is GNU time's %M.
  */
@@ -180,8 +180,8 @@ function main(): void {
   const gnuTime = requireGnuTime();
   const vueTsc = resolveVueTsc();
   const builds = {
-    base: resolveMapperHosts(TYPECHECK_HOSTS_DIR, join(resolve(values.base), "npm", "cli")),
-    head: resolveMapperHosts(TYPECHECK_HOSTS_DIR, join(resolve(values.head), "npm", "cli")),
+    base: resolveMapperHosts(TYPECHECK_HOSTS_DIR, join(resolve(values.base), "cli", "npm", "vize")),
+    head: resolveMapperHosts(TYPECHECK_HOSTS_DIR, join(resolve(values.head), "cli", "npm", "vize")),
   };
   const work = resolve(values.work);
   const out = resolve(values.out);

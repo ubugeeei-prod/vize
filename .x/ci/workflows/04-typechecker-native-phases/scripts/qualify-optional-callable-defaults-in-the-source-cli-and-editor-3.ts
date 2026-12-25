@@ -26,7 +26,7 @@ const committed = spawnSync(
   "git",
   [
     "show",
-    `${requiredEnv("SOURCE_SHA")}:crates/vize_canon/src/batch/type_checker/tests/recent_issues/imported_runtime_props.rs`,
+    `${requiredEnv("SOURCE_SHA")}:typechecker/typechecker/src/batch/type_checker/tests/recent_issues/imported_runtime_props.rs`,
   ],
   { encoding: "utf8" },
 );
@@ -114,6 +114,6 @@ writeFileSync(
 );
 (await import("node:child_process")).execFileSync(
   "bash",
-  ["tools/support/compat/github/native-lexical-dollar.sh"],
+  [".x/support/compat/github/native-lexical-dollar.sh"],
   { stdio: "inherit" },
 );

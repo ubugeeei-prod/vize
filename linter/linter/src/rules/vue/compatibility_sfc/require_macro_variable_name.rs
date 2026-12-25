@@ -7,7 +7,7 @@ use crate::ir::ByteRange;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use oxc_ast::ast::{BindingPattern, Expression, VariableDeclarator};
 use oxc_ast_visit::{Visit, walk};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/require-macro-variable-name",

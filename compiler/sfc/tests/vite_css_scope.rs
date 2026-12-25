@@ -1,4 +1,4 @@
-use vize_atelier_sfc::vite_plugin::scope_css_for_pipeline;
+use vize_compiler_sfc::vite_plugin::scope_css_for_pipeline;
 
 #[test]
 fn vite_pipeline_scopes_parent_before_trailing_universal_selectors() {

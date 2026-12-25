@@ -1,11 +1,11 @@
 use tower_lsp::lsp_types::Url;
-use vize_l0::{
-    String,
-    config::{ConfigLintRuleOptions, LintRuleSeverity, LinterConfig},
-};
-use vize_patina::{
+use vize_linter::{
     Severity,
     rules::musea::{MuseaLintResult, MuseaLinter, PreferDesignTokensConfig},
+};
+use vize_shared_lib::{
+    String,
+    config::{ConfigLintRuleOptions, LintRuleSeverity, LinterConfig},
 };
 
 const MUSEA_PREFER_DESIGN_TOKENS: &str = "musea/prefer-design-tokens";
@@ -153,11 +153,11 @@ pub(super) fn musea_linter_for_uri(
 /// The typed per-rule options of the CLI and native binding, plus the
 /// components an installed vue-router or Nuxt registers globally.
 pub(super) fn apply_rule_options(
-    linter: vize_patina::Linter,
-    options: &vize_l0::config::ConfigLintRuleOptions,
+    linter: vize_linter::Linter,
+    options: &vize_shared_lib::config::ConfigLintRuleOptions,
     vue_router_installed: bool,
     nuxt_installed: bool,
-) -> vize_patina::Linter {
+) -> vize_linter::Linter {
     let linter = linter.with_config_rule_options(options);
     if !vue_router_installed && !nuxt_installed {
         return linter;
@@ -168,14 +168,14 @@ pub(super) fn apply_rule_options(
         .unwrap_or_default();
     if vue_router_installed {
         globals.extend(
-            vize_patina::VUE_ROUTER_COMPONENTS
+            vize_linter::VUE_ROUTER_COMPONENTS
                 .iter()
                 .map(|name| String::from(*name)),
         );
     }
     if nuxt_installed {
         globals.extend(
-            vize_patina::NUXT_BUILTIN_COMPONENTS
+            vize_linter::NUXT_BUILTIN_COMPONENTS
                 .iter()
                 .map(|name| String::from(*name)),
         );
@@ -221,7 +221,7 @@ pub(super) fn rule_docs_url(rule_name: &str) -> Option<Url> {
         .ok();
     }
     Url::parse(
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "https://eslint.vuejs.org/rules/{}.html",
             rule_name.strip_prefix("vue/").unwrap_or(rule_name),
         )

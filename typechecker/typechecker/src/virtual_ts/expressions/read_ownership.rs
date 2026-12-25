@@ -2,7 +2,7 @@
 
 use super::TemplateValueChecks;
 use crate::virtual_ts::{VizeMapping, diagnostic_ownership::InputOwner};
-use vize_croquis::{TemplateExpression, TemplateExpressionKind};
+use vize_semantic::{TemplateExpression, TemplateExpressionKind};
 
 pub(super) fn record(
     expression: &TemplateExpression,

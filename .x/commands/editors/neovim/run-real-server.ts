@@ -14,7 +14,7 @@ import {
 function main(): number {
   const scenario = createScenarioWorkspace("vize-nvim-e2e");
   try {
-    const pluginRoot = path.join(repositoryRoot, "editors", "nvim");
+    const pluginRoot = path.join(repositoryRoot, "language_tools", "editors", "nvim");
     const specPath = path.join(pluginRoot, "test", "vize_e2e_spec.lua");
     const result = spawnSync(
       process.env.VIZE_TEST_NVIM_PATH ?? "nvim",

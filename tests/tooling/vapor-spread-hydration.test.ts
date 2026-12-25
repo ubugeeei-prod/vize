@@ -11,14 +11,14 @@ import { pathToFileURL } from "node:url";
 import { installDom } from "./support/upstream/pattern-runtime.ts";
 
 const require = createRequire(import.meta.url);
-const requireFromUi = createRequire(new URL("../../npm/ui/package.json", import.meta.url));
+const requireFromUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
 const supportedVaporRuntime = pathToFileURL(
   requireFromUi.resolve("vue-vapor-runtime-supported/dist/vue.runtime-with-vapor.esm-browser.js"),
 ).href;
 const supportedVaporVersion = requireFromUi("vue-vapor-runtime-supported/package.json")
   .version as string;
 const { compileSfc } =
-  require("../../npm/native/index.js") as typeof import("../../npm/native/index.js");
+  require("../../ffi/node/index.js") as typeof import("../../ffi/node/index.js");
 
 const source = `<script setup vapor>
 import { ref } from "vue"

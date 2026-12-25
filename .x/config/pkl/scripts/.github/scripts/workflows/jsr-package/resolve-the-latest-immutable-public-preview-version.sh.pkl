@@ -3,5 +3,5 @@ amends "../../../../../../../ci/lib/ShellScript.pkl"
 interpreter = "bash"
 
 commands {
-  #"echo "version=$(node tools/support/release/jsr/package.ts latest-public)" >> "$GITHUB_OUTPUT""#
+  #"echo "version=$(node .x/support/release/jsr/package.ts latest-public)" >> "$GITHUB_OUTPUT""#
 }

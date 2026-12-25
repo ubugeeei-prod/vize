@@ -2,12 +2,12 @@
 use super::pattern::Directive;
 use super::{ConstructionBody, ConstructionFactory};
 use super::{Context, NativeHoleKind};
-use vize_l0::Span;
-use vize_l1::embed::prepare_attribute_value;
-use vize_l1::framework::vue::directive::DirectiveSyntax;
-use vize_l1::framework::vue::version::v3::VueDirectives;
-use vize_l1::markup::{Attribute as SurfaceAttribute, Element};
-use vize_l2::op::{Attribute, Namespace};
+use vize_ir_l1::embed::prepare_attribute_value;
+use vize_ir_l1::framework::vue::directive::DirectiveSyntax;
+use vize_ir_l1::framework::vue::version::v3::VueDirectives;
+use vize_ir_l1::markup::{Attribute as SurfaceAttribute, Element};
+use vize_ir_l2::op::{Attribute, Namespace};
+use vize_shared_lib::Span;
 
 pub(super) use header::{HeaderAdmission, PreparedElement, StructuralHeadMask};
 
@@ -188,7 +188,7 @@ struct ElementBody<'ctx, 'component, 'surface, 'mask, 'a> {
     cx: &'ctx mut Context<'component, 'a>,
     carrier: &'surface Element<'a>,
     mask: StructuralHeadMask<'mask>,
-    directives: vize_l0::Vec<'a, Directive>,
+    directives: vize_shared_lib::Vec<'a, Directive>,
     span: Span,
     native: bool,
     tag: &'a str,
@@ -196,7 +196,7 @@ struct ElementBody<'ctx, 'component, 'surface, 'mask, 'a> {
 }
 
 impl<'a> ConstructionBody<'a> for ElementBody<'_, '_, '_, '_, 'a> {
-    fn run<R: ConstructionFactory<'a>>(self, region: &mut R, node: vize_l0::id::NodeId) {
+    fn run<R: ConstructionFactory<'a>>(self, region: &mut R, node: vize_shared_lib::id::NodeId) {
         self.cx.record(
             region,
             if self.native {

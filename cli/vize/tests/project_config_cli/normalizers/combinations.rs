@@ -2,7 +2,7 @@ use super::{Normalizer, assert_success, run, write};
 use serde::Deserialize;
 use serde_json::json;
 use std::fs;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 #[derive(Deserialize)]
 struct Combinations {

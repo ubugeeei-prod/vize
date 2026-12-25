@@ -8,14 +8,14 @@
 //! `repeated-word` demands `words`, `repeats` and `sentence`; `hidden` is
 //! witness-capable but outside its demand.
 
-use vize_l0::analysis::{
+use vize_shared_lib::analysis::{
     Analysis, AnalysisConsumer, AnalysisProducer, AnalysisRegistry, AnalysisTable, AnalysisView,
     Demand, ProducerEntry,
 };
-use vize_l0::diag::verify::{WitnessCheck, WitnessChecks, WitnessGroup};
-use vize_l0::diag::{Diagnostic, Stage, Verdict, WitnessChain, WitnessLink};
-use vize_l0::pass::AnalysisId;
-use vize_l0::{Span, String, cstr};
+use vize_shared_lib::diag::verify::{WitnessCheck, WitnessChecks, WitnessGroup};
+use vize_shared_lib::diag::{Diagnostic, Stage, Verdict, WitnessChain, WitnessLink};
+use vize_shared_lib::pass::AnalysisId;
+use vize_shared_lib::{Span, String, cstr};
 
 /// One word: where it is, and whether it is a proof (a trailing `?` makes
 /// the word a maybe).

@@ -1,10 +1,10 @@
 use serde_json::json;
-use vize_l0::dump::value::DumpValue;
-use vize_l0::dump::{Dump, Error as DumpError, Mode as DumpMode};
-use vize_l0::{Allocator, Span, String, cstr};
-use vize_l3::op::{L3Ir, OpId, Phase, RegionId};
-use vize_l3::operand::{Operand, OperandRole, OperandValue, ValueKind};
-use vize_l3::values_dump::{Operand as DumpOperand, OperandRow, Page as ValuesPage};
+use vize_ir_l3::op::{L3Ir, OpId, Phase, RegionId};
+use vize_ir_l3::operand::{Operand, OperandRole, OperandValue, ValueKind};
+use vize_ir_l3::values_dump::{Operand as DumpOperand, OperandRow, Page as ValuesPage};
+use vize_shared_lib::dump::value::DumpValue;
+use vize_shared_lib::dump::{Dump, Error as DumpError, Mode as DumpMode};
+use vize_shared_lib::{Allocator, Span, String, cstr};
 
 fn parse_row(json: &str, line: usize) -> Result<DumpOperand, DumpError> {
     DumpOperand::parse_value(&cstr!("operand={json}"), line)

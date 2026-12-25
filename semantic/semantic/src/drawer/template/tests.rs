@@ -12,8 +12,8 @@ fn interpolation_guards(
     vize_carton::CompactString,
     Option<vize_carton::CompactString>,
 )> {
-    use vize_armature::parse;
     use vize_carton::Allocator;
+    use vize_parser::parse;
 
     let allocator = Allocator::new();
     let (root, _errors) = parse(&allocator, template);
@@ -37,8 +37,8 @@ fn interpolation_guards(
 /// Draw an (empty) `<script setup>` then the template so undefined-reference
 /// detection is active, returning the names flagged as undefined.
 fn undefined_refs_with_empty_script(template: &str) -> Vec<vize_carton::CompactString> {
-    use vize_armature::parse;
     use vize_carton::Allocator;
+    use vize_parser::parse;
 
     let allocator = Allocator::new();
     let (root, _errors) = parse(&allocator, template);
@@ -107,8 +107,8 @@ fn component_v_bind_arg_is_not_an_undefined_template_ref() {
 
 #[test]
 fn component_usage_records_slots() {
-    use vize_armature::parse;
     use vize_carton::Allocator;
+    use vize_parser::parse;
 
     let template = r#"<Child :message="msg" @save.once="save">
   <template #item="{ row, index }">
@@ -148,8 +148,8 @@ fn component_usage_records_slots() {
 #[test]
 fn dynamic_component_v_on_uses_is_binding_as_target_component() {
     use crate::scope::ScopeData;
-    use vize_armature::parse;
     use vize_carton::Allocator;
+    use vize_parser::parse;
 
     let template = r#"<component :is="Child" @escape-key-down="handleEscape"></component>"#;
 
@@ -182,8 +182,8 @@ fn dynamic_component_v_on_uses_is_binding_as_target_component() {
 #[test]
 fn dynamic_component_v_on_keeps_static_member_target() {
     use crate::scope::ScopeData;
-    use vize_armature::parse;
     use vize_carton::Allocator;
+    use vize_parser::parse;
 
     let template = r#"<component :is="Components.Child" @change="handle"></component>"#;
     let allocator = Allocator::new();
@@ -207,8 +207,8 @@ fn dynamic_component_v_on_keeps_static_member_target() {
 
 #[test]
 fn nested_v_scope_shadows_outer() {
-    use vize_armature::parse;
     use vize_carton::Allocator;
+    use vize_parser::parse;
 
     let template = r#"<div v-scope="{ count: 0 }"><span v-scope="{ count: 1, msg: 'x' }">{{ count }}{{ msg }}</span></div>"#;
 
@@ -302,8 +302,8 @@ fn non_conditional_sibling_breaks_v_if_chain() {
 
 #[test]
 fn test_vif_guard_in_template() {
-    use vize_armature::parse;
     use vize_carton::Allocator;
+    use vize_parser::parse;
 
     let allocator = Allocator::new();
     let template = r#"<div>
@@ -364,8 +364,8 @@ fn v_for_sources_report_unresolved_reads() {
 
 #[test]
 fn nuxt_slot_counts_never_admit_caller_owned_or_repeated_template_operations() {
-    use vize_armature::parse;
     use vize_carton::Allocator;
+    use vize_parser::parse;
 
     for (template, slots, opaque) in [
         ("<main><slot /></main>", 1, false),

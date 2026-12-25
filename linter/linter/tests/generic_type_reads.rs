@@ -1,5 +1,5 @@
 use serde_json::{Value, json};
-use vize_patina::{LintResult, Linter, RuleRegistry, rules::facts::NoUnusedSetupBindings};
+use vize_linter::{LintResult, Linter, RuleRegistry, rules::facts::NoUnusedSetupBindings};
 
 const CASES: &str =
     include_str!("../../../tests/_fixtures/differential/linter/generic-type-reads-7938/cases.json");

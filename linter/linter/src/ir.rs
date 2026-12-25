@@ -3,8 +3,8 @@
 //! The IR abstracts over container formats such as Vue SFCs and standalone
 //! JSX/TSX modules while keeping source slices zero-copy.
 
-use vize_atelier_sfc::SfcDescriptor;
-use vize_l0::CompactString;
+use vize_compiler_sfc::SfcDescriptor;
+use vize_shared_lib::CompactString;
 
 /// Container kind that produced the lint document.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -28,9 +28,9 @@ pub enum LintDocumentKind {
 /// reads the P2-16 L2 projection. Astro and Svelte have no L1 dialect yet.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum L1InputDialect {
-    /// Vue template surface (`vize_l1::markup::parse`), including HTML fragments.
+    /// Vue template surface (`vize_ir_l1::markup::parse`), including HTML fragments.
     VueTemplate,
-    /// Pug surface (`vize_l1::pug`).
+    /// Pug surface (`vize_ir_l1::pug`).
     Pug,
     /// JSX/TSX, projected to L2 rather than parsed as an L1 script wrapper.
     Jsx,
@@ -38,16 +38,16 @@ pub enum L1InputDialect {
 
 impl L1InputDialect {
     /// Dialect of an SFC template block from its `lang` attribute, as the
-    /// block-language registry (`vize_l1::container::lang`) resolves it.
+    /// block-language registry (`vize_ir_l1::container::lang`) resolves it.
     ///
     /// The pug grammar (`pug` or its legacy `jade` name) selects the pug
     /// surface; the HTML grammar selects the Vue template surface the derived
     /// HTML also lowers through. A lang no in-tree grammar reads has no L1
     /// dialect: the template stays opaque.
     pub fn from_template_lang(lang: Option<&str>) -> Option<Self> {
-        match vize_l1::container::lang::template_lang(lang).ok()? {
-            vize_l1::container::lang::TemplateLang::Html => Some(Self::VueTemplate),
-            vize_l1::container::lang::TemplateLang::Pug(_) => Some(Self::Pug),
+        match vize_ir_l1::container::lang::template_lang(lang).ok()? {
+            vize_ir_l1::container::lang::TemplateLang::Html => Some(Self::VueTemplate),
+            vize_ir_l1::container::lang::TemplateLang::Pug(_) => Some(Self::Pug),
         }
     }
 }

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/css.rs
+source: linter/linter/src/rules/css.rs
 expression: "serde_json::to_string_pretty(&css_result_snapshot(&result)).unwrap()"
 ---
 {

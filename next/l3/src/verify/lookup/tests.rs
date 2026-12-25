@@ -1,4 +1,4 @@
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 use crate::op::{L3Ir, OpId, Phase, Region, RegionId};
 

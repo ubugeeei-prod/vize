@@ -314,7 +314,7 @@ const count = 1
 fn config_globals_reach_the_rule_and_an_empty_list_resets_them() {
     let sfc = "<script setup>\nconst known = 1\n</script>\n<template>{{ known }} {{ formatCount(1) }} {{ missing }}</template>\n";
     let lint = |options: serde_json::Value| {
-        let options: vize_l0::config::ConfigLintRuleOptions =
+        let options: vize_shared_lib::config::ConfigLintRuleOptions =
             serde_json::from_value(options).unwrap();
         Linter::new()
             .with_enabled_rules(Some(vec![RULE.into()]))
@@ -410,7 +410,7 @@ fn the_reported_auto_import_pages_keep_only_the_near_miss() {
     let options_page = include_str!(
         "../../../../../../tests/_fixtures/differential/linter/no-undefined-refs-project-globals/OptionsPage.vue.txt"
     );
-    let options: vize_l0::config::ConfigLintRuleOptions = serde_json::from_str(include_str!(
+    let options: vize_shared_lib::config::ConfigLintRuleOptions = serde_json::from_str(include_str!(
         "../../../../../../tests/_fixtures/differential/linter/no-undefined-refs-project-globals/options.json"
     ))
     .unwrap();

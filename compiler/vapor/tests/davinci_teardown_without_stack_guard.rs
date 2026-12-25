@@ -14,7 +14,7 @@
 use std::mem::needs_drop;
 
 use davinci_harness::fixtures::{LADDER, template_block};
-use vize_atelier_vapor::{
+use vize_compiler_vapor::{
     BlockIRNode, CreateComponentIRNode, DirectiveIRNode, ForIRNode, IRDynamicInfo, IREffect,
     IRProp, IRSlot, IfIRNode, InsertNodeIRNode, NegativeBranch, OperationNode, PrependNodeIRNode,
     RootIRNode, SetEventIRNode, SetPropIRNode, SlotOutletIRNode, VaporCompilerOptions,

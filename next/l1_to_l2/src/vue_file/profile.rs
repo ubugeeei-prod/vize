@@ -2,7 +2,7 @@
 
 use super::{VueL2IrIssue, VueL2IrIssueKind, VueScriptReceipt};
 use oxc_span::SourceType;
-use vize_l1::embed::Lang;
+use vize_ir_l1::embed::Lang;
 
 #[derive(Clone, Copy)]
 pub(crate) struct NativeTemplateProfile(SourceType);

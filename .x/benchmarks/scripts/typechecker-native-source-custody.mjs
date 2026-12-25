@@ -19,9 +19,9 @@ import { fileURLToPath } from "node:url";
 const WORKFLOW = ".github/workflows/04-typechecker-native-phases.yml";
 const ORIGINAL_INFRASTRUCTURE = [
   WORKFLOW,
-  "crates/vize_canon/examples/native_phase_projection.rs",
-  "docs/davinci/decisions/2026-09-27-level-restructure.md",
-  "docs/davinci/decisions/2026-10-04-typechecker-native-phases.md",
+  "typechecker/typechecker/examples/native_phase_projection.rs",
+  "docs/next/decisions/2026-09-27-level-restructure.md",
+  "docs/next/decisions/2026-10-04-typechecker-native-phases.md",
   ...[
     "typechecker-native-phases.mjs",
     "typechecker-native-phase-capture.mjs",
@@ -31,15 +31,15 @@ const ORIGINAL_INFRASTRUCTURE = [
     "type-snapshot-cli-corpus.mjs",
     "type-snapshot-cli-leaf-corpus.mjs",
     "type-snapshot-cli-protocol.mjs",
-  ].map((file) => "tools/benchmarks/scripts/" + file),
+  ].map((file) => ".x/benchmarks/scripts/" + file),
 ];
 assert.equal(ORIGINAL_INFRASTRUCTURE.length, 12);
 export const INFRASTRUCTURE_PATHS = new Set([
   ...ORIGINAL_INFRASTRUCTURE,
-  "docs/davinci/decisions/2026-10-04-typechecker-cold-native-profiles.md",
-  "docs/davinci/decisions/2026-10-04-shared-leaf-native-trivia.md",
-  "tools/benchmarks/scripts/typechecker-native-profile-corpus-fixture.mjs",
-  "tools/benchmarks/scripts/typechecker-native-dependency-link.test.mjs",
+  "docs/next/decisions/2026-10-04-typechecker-cold-native-profiles.md",
+  "docs/next/decisions/2026-10-04-shared-leaf-native-trivia.md",
+  ".x/benchmarks/scripts/typechecker-native-profile-corpus-fixture.mjs",
+  ".x/benchmarks/scripts/typechecker-native-dependency-link.test.mjs",
   "tests/tooling/native-buildinfo-ownership.test.ts",
   "tests/tooling/typechecker-native-phase-membership.test.mjs",
   ...[
@@ -50,7 +50,7 @@ export const INFRASTRUCTURE_PATHS = new Set([
     "typechecker-native-build-info",
   ]
     .flatMap((file) => [file + ".mjs", file + ".test.mjs"])
-    .map((file) => "tools/benchmarks/scripts/" + file),
+    .map((file) => ".x/benchmarks/scripts/" + file),
 ]);
 const BRIDGE_FILES = [
   "Cargo.toml",
@@ -58,7 +58,7 @@ const BRIDGE_FILES = [
   "package.json",
   "pnpm-lock.yaml",
   ...["corpus", "leaf-corpus", "protocol"].map(
-    (name) => "tools/benchmarks/scripts/type-snapshot-cli-" + name + ".mjs",
+    (name) => ".x/benchmarks/scripts/type-snapshot-cli-" + name + ".mjs",
   ),
 ];
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -118,8 +118,8 @@ export const SOURCE_DEPENDENCY_LINKS = Object.freeze([
   "node_modules",
   "tests/node_modules",
   "playground/node_modules",
-  "npm/cli/node_modules",
-  "crates/vize_patina/tests/fixtures/unsafe-template-binding/reports-8752-8755/node_modules",
+  "cli/npm/vize/node_modules",
+  "linter/linter/tests/fixtures/unsafe-template-binding/reports-8752-8755/node_modules",
 ]);
 function dependencyLink(sourceRoot, driverRoot, relativePath) {
   const path = join(sourceRoot, relativePath);
@@ -301,12 +301,16 @@ export function captureSourceCustody({ driverRoot, sourceRoot = driverRoot, env 
     build: {
       root: sourceRoot,
       projectionExample: {
-        path: "crates/vize_canon/examples/native_phase_projection.rs",
+        path: "typechecker/typechecker/examples/native_phase_projection.rs",
         sourceSha256: sha256(
-          readFileSync(join(sourceRoot, "crates/vize_canon/examples/native_phase_projection.rs")),
+          readFileSync(
+            join(sourceRoot, "typechecker/typechecker/examples/native_phase_projection.rs"),
+          ),
         ),
         driverSha256: sha256(
-          readFileSync(join(driverRoot, "crates/vize_canon/examples/native_phase_projection.rs")),
+          readFileSync(
+            join(driverRoot, "typechecker/typechecker/examples/native_phase_projection.rs"),
+          ),
         ),
       },
       cargoProfile: "ci-opt",
@@ -315,7 +319,7 @@ export function captureSourceCustody({ driverRoot, sourceRoot = driverRoot, env 
       codegenUnits: 16,
       stripVize: "symbols",
       incremental: false,
-      crates: ["vize", "vize_canon --example native_phase_projection"],
+      crates: ["vize", "vize_typechecker --example native_phase_projection"],
     },
   };
 }

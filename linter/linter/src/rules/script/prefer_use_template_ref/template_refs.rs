@@ -17,8 +17,8 @@
 //!
 //! [`SfcScriptContext::template_surface`]: crate::rules::script::SfcScriptContext::template_surface
 
-use vize_l0::{CompactString, FxHashSet};
-use vize_l1::markup::{SurfaceChild, SurfaceTree};
+use vize_ir_l1::markup::{SurfaceChild, SurfaceTree};
+use vize_shared_lib::{CompactString, FxHashSet};
 
 /// Collect the value of every static `ref="name"` attribute of the parsed
 /// template.

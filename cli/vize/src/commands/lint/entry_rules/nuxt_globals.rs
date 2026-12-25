@@ -3,8 +3,8 @@
 use std::path::PathBuf;
 
 use vize_carton::nuxt::auto_imports;
-use vize_l0::String;
-use vize_patina::Linter;
+use vize_linter::Linter;
+use vize_shared_lib::String;
 
 const NO_UNDEFINED_REFS: &str = "vue/no-undefined-refs";
 

@@ -9,7 +9,7 @@ use std::{
 use crate::common;
 
 pub fn vscode_extension_path(repo_root: &Path) -> PathBuf {
-    repo_root.join("editors/vscode")
+    repo_root.join("language_tools/editors/vscode")
 }
 
 pub fn real_vue_fixture_path(repo_root: &Path) -> PathBuf {
@@ -114,7 +114,7 @@ pub fn resolve_vue_package_path(repo_root: &Path) -> Result<PathBuf, String> {
                 .map_err(|error| format!("cannot canonicalize {}: {error}", candidate.display()));
         }
     }
-    let resolver = repo_root.join("tools/support/compat/editor-e2e/resolve-vue-manifest.cjs");
+    let resolver = repo_root.join(".x/support/compat/editor-e2e/resolve-vue-manifest.cjs");
     let output = common::run_capture_in("node", &[resolver], repo_root.join("tests"))?;
     let manifest = PathBuf::from(output.stdout.trim());
     manifest

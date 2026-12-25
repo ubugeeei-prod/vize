@@ -4,15 +4,17 @@
 //! Vue 3 family pin and this file stays inside the source budget.
 #![expect(clippy::expect_used, reason = "tests assert by panicking")]
 
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::{Allocator, Box, Span, String, Vec as ArenaVec};
-use vize_l2::dump::{
+use vize_ir_l2::dump::{
     Binding as DumpBinding, Component as DumpComponent, Expr as DumpExpr,
     Interpolation as DumpInterpolation, Op as DumpOp, Page as L2Page,
     VueSlotScope as DumpVueSlotScope, VueSync as DumpVueSync,
 };
-use vize_l2::expr::{ExprRef, JsExpr, VueFilterExpr};
-use vize_l2::op::{BindingOp, ComponentOp, InterpolationOp, Op, Region, VueSlotScopeOp, VueSyncOp};
+use vize_ir_l2::expr::{ExprRef, JsExpr, VueFilterExpr};
+use vize_ir_l2::op::{
+    BindingOp, ComponentOp, InterpolationOp, Op, Region, VueSlotScopeOp, VueSyncOp,
+};
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::{Allocator, Box, Span, String, Vec as ArenaVec};
 
 const CANONICAL: &str = "\
 [l2-dump-v2]

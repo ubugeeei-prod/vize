@@ -5,14 +5,14 @@ import { test } from "node:test";
 test("the optional-inject snapshot changes only the explicitly retired fallback warning", () => {
   const original = fs.readFileSync(
     new URL(
-      "../../tools/support/compat/defaulted-inject/historical-partial.snap.txt",
+      "../../.x/support/compat/defaulted-inject/historical-partial.snap.txt",
       import.meta.url,
     ),
     "utf8",
   );
   const actual = fs.readFileSync(
     new URL(
-      "../../crates/vize_croquis_cf/src/analyzer/tests_snapshots/snapshots/vize_croquis_cf__analyzer__tests_snapshots__provide_inject__snapshot_partial_shared_child_branches.snap",
+      "../../semantic/project/src/analyzer/tests_snapshots/snapshots/vize_semantic_project__analyzer__tests_snapshots__provide_inject__snapshot_partial_shared_child_branches.snap",
       import.meta.url,
     ),
     "utf8",
@@ -27,14 +27,14 @@ test("the optional-inject snapshot changes only the explicitly retired fallback 
 test("the prior provider-context contract changes only the explicit fallback finding", () => {
   const historical = fs.readFileSync(
     new URL(
-      "../../tools/support/compat/defaulted-inject/historical-provider-context.rs.txt",
+      "../../.x/support/compat/defaulted-inject/historical-provider-context.rs.txt",
       import.meta.url,
     ),
     "utf8",
   );
   const actual = fs.readFileSync(
     new URL(
-      "../../crates/vize_croquis_cf/src/analyzer/tests_provide_inject/provider_context.rs",
+      "../../semantic/project/src/analyzer/tests_provide_inject/provider_context.rs",
       import.meta.url,
     ),
     "utf8",

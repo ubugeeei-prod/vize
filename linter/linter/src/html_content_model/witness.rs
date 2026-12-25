@@ -14,14 +14,16 @@
 //! skeleton-relative (template content offsets), as every fact of a group
 //! is about one kind of span.
 
-use vize_l0::analysis::{
+use vize_shared_lib::analysis::{
     Analysis, AnalysisConsumer, AnalysisError, AnalysisManager, AnalysisProducer, AnalysisRegistry,
     AnalysisTable, AnalysisView, Demand, ProducerEntry, ids,
 };
-use vize_l0::diag::verify::{AuditReport, WitnessAudit, WitnessCheck, WitnessChecks, WitnessGroup};
-use vize_l0::diag::{Diagnostic, Stage, WitnessChain, WitnessLink};
-use vize_l0::pass::AnalysisId;
-use vize_l0::{Span, String};
+use vize_shared_lib::diag::verify::{
+    AuditReport, WitnessAudit, WitnessCheck, WitnessChecks, WitnessGroup,
+};
+use vize_shared_lib::diag::{Diagnostic, Stage, WitnessChain, WitnessLink};
+use vize_shared_lib::pass::AnalysisId;
+use vize_shared_lib::{Span, String};
 
 use super::class::ViolationClass;
 use super::composed::ComposedFinding;

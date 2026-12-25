@@ -1,10 +1,10 @@
-use vize_l0::{Allocator, Span};
-use vize_l2::expr::JsExpr;
-use vize_l2::resolution::{BindingId, BindingLookup, resolve_expression};
-use vize_l4::expr::vue::{Access, AccessStyle, Binding, BindingError, VueAccess};
-use vize_l4::expr::{AccessError, EmitErrorKind, write_expression};
-use vize_l4::runtime::{HelperModule, Vocabulary};
-use vize_l4::write::{NoLinks, Recorded, Writer};
+use vize_compiler_emitter::expr::vue::{Access, AccessStyle, Binding, BindingError, VueAccess};
+use vize_compiler_emitter::expr::{AccessError, EmitErrorKind, write_expression};
+use vize_compiler_emitter::runtime::{HelperModule, Vocabulary};
+use vize_compiler_emitter::write::{NoLinks, Recorded, Writer};
+use vize_ir_l2::expr::JsExpr;
+use vize_ir_l2::resolution::{BindingId, BindingLookup, resolve_expression};
+use vize_shared_lib::{Allocator, Span};
 
 struct Names<'a>(&'a [&'a str]);
 impl BindingLookup for Names<'_> {
@@ -28,7 +28,7 @@ const VOCABULARY: Vocabulary = Vocabulary {
 fn one_ast_splices_unicode_shorthand_aliases_and_named_spans() {
     let arena = Allocator::default();
     let source = "({ 作者, alias, local, Math })";
-    let file = vize_l0::cstr!("前{source}後");
+    let file = vize_shared_lib::cstr!("前{source}後");
     let expression =
         JsExpr::parse_in(&arena, source, Span::new(3, 3 + source.len() as u32)).unwrap();
     let table =

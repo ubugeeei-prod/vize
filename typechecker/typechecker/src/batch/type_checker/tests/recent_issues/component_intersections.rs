@@ -1,5 +1,5 @@
 //! Expected display for anonymous intersection members in component diagnostics.
-use vize_l0::String;
+use vize_shared_lib::String;
 
 type Diagnostic = (String, Option<u32>, String);
 

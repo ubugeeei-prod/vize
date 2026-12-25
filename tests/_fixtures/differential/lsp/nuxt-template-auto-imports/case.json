@@ -4,7 +4,7 @@
   "provenance": {
     "fixCommit": "b7dfe22573ae4b35a08e292efb4d68ec335222eb",
     "inputRevision": "f6b8834a07cee2edbc802ef52a6c5be408b2dcaa",
-    "witnessPath": "crates/vize_maestro/src/server/workspace_files/nuxt_template_names_tests.rs",
+    "witnessPath": "language_tools/server/src/server/workspace_files/nuxt_template_names_tests.rs",
     "witnessTest": "generated_names_are_defined_in_the_editor_and_a_typo_is_still_reported",
     "inputOrigin": "The generated declaration shape and page of the vize lint Nuxt auto-import CLI test",
     "contractOrigin": "vize lint reads the same generated names, so the editor reports only the typo"

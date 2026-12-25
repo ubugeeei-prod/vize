@@ -18,8 +18,8 @@ on {
       for (sources in layout.rustSources) {
         sources
       }
-      "upstream/forks/**"
-      "tools/benchmarks/crates/**"
+      ".x/upstream/forks/**"
+      ".x/benchmarks/crates/**"
       "tests/davinci_test_support/**"
       "tests/vize_test_runner/**"
       ".github/actions/setup-rust-sticky-cache/**"
@@ -87,15 +87,15 @@ jobs {
       }
       new Dynamic {
         name = "Plan every PR Rust crate"
-        run = #"node tools/support/compat/github/plan-affected-rust.ts "$GITHUB_SHA" "$GITHUB_SHA" merge_group "$RUNNER_TEMP/rust-plan.json""#
+        run = #"node .x/support/compat/github/plan-affected-rust.ts "$GITHUB_SHA" "$GITHUB_SHA" merge_group "$RUNNER_TEMP/rust-plan.json""#
       }
       new Dynamic {
         name = "Clippy every PR Rust crate"
-        run = #"node tools/support/compat/github/run-affected-rust.ts "$RUNNER_TEMP/rust-plan.json" cargo clippy @packages@ --profile ci -- -D warnings -D clippy::wildcard_imports"#
+        run = #"node .x/support/compat/github/run-affected-rust.ts "$RUNNER_TEMP/rust-plan.json" cargo clippy @packages@ --profile ci -- -D warnings -D clippy::wildcard_imports"#
       }
       new Dynamic {
         name = "Build every PR Rust test binary"
-        run = #"node tools/support/compat/github/run-affected-rust.ts "$RUNNER_TEMP/rust-plan.json" cargo test @packages@ --profile ci --no-run"#
+        run = #"node .x/support/compat/github/run-affected-rust.ts "$RUNNER_TEMP/rust-plan.json" cargo test @packages@ --profile ci --no-run"#
       }
       new Dynamic {
         name = "Build the merge-queue workspace producer"
@@ -246,7 +246,7 @@ jobs {
       new Dynamic {
         name = "Install native package dependencies"
         `if` = "${{ matrix.lane != 'source-cli' }}"
-        run = "vp install --frozen-lockfile --prefer-offline --filter './npm/native...'"
+        run = "vp install --frozen-lockfile --prefer-offline --filter './ffi/node...'"
       }
       new Dynamic {
         name = "Build the debug addon like package tests and tooling workers"
@@ -256,7 +256,7 @@ jobs {
       new Dynamic {
         name = "Build the CI addon like UI conformance"
         `if` = "${{ matrix.lane == 'js-packages' }}"
-        run = "vp run --filter './npm/native' build:ci"
+        run = "vp run --filter './ffi/node' build:ci"
       }
     }
   }

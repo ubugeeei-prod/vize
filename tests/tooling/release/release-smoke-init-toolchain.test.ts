@@ -7,8 +7,8 @@ import { test } from "node:test";
 import {
   assertProjectLocalToolchain,
   writeFiles,
-} from "../../../tools/support/compat/npm/smoke-release-init-project.ts";
-import { satisfiesVersionRange } from "../../../tools/support/compat/npm/smoke-release-semver.ts";
+} from "../../../.x/support/compat/npm/smoke-release-init-project.ts";
+import { satisfiesVersionRange } from "../../../.x/support/compat/npm/smoke-release-semver.ts";
 import { readRepoFile } from "../support/github-workflows.ts";
 
 test("fresh-project toolchain uses npm-compatible semver ranges", () => {

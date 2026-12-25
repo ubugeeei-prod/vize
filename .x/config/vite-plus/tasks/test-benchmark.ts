@@ -31,8 +31,8 @@ const localTestCommand = runTasks(
 const toolingTestFiles = [
   "tests/tooling/*.test.ts",
   "tests/tooling/*.test.mjs",
-  "tests/tooling/davinci/*.test.ts",
-  "tests/tooling/davinci/*.test.mjs",
+  "tests/tooling/next/*.test.ts",
+  "tests/tooling/next/*.test.mjs",
   "tests/tooling/release/*.test.ts",
 ];
 
@@ -44,7 +44,7 @@ const preparedPackageTests = (packages: readonly PackagePath[]) => {
     ...command,
     program: "node",
     arguments: [
-      "npm/native/scripts/test-preparation.mjs",
+      "ffi/node/scripts/test-preparation.mjs",
       command.program,
       ...(command.arguments ?? []),
     ],
@@ -56,11 +56,18 @@ const nativePreparedPackageTests = (packages: readonly PackagePath[]) =>
 const prepareToolingTests = steps(runTask("build:native:test"), ciCommand("verify-tool-layout"));
 const plannedToolingTests = steps(
   prepareToolingTests,
-  "node tools/support/compat/github/run-tooling-tests.mjs",
+  "node .x/support/compat/github/run-tooling-tests.mjs",
 );
 const nvimTest = {
   program: "nvim",
-  arguments: ["--headless", "-u", "NONE", "--noplugin", "-l", "editors/nvim/test/vize_spec.lua"],
+  arguments: [
+    "--headless",
+    "-u",
+    "NONE",
+    "--noplugin",
+    "-l",
+    "language_tools/editors/nvim/test/vize_spec.lua",
+  ],
 };
 
 // Pull-request CI runs one group per job. A group keeps the full set's package
@@ -101,7 +108,7 @@ const rustBranchCoverageMinimums = [
 ];
 const benchmarkDispatcher = (...args: string[]) => nodeCommand("benchmarks/dispatch", ...args);
 const sourceCoverage = (...args: string[]) =>
-  ["node", "tools/ci/commands/source-coverage.ts", ...args].join(" ");
+  ["node", ".x/ci/commands/source-coverage.ts", ...args].join(" ");
 const rustSourceCoverageCommand = steps(
   nodeTool("tasks/prepare-coverage-directory"),
   [
@@ -117,7 +124,7 @@ const rustBranchCoverageCommand = steps(
   nodeTool("tasks/prepare-coverage-directory"),
   "cargo clean --target-dir target/llvm-cov-target",
   [
-    "cargo +nightly llvm-cov -p vize_carton -p vize_armature -p vize_atelier_core",
+    "cargo +nightly llvm-cov -p vize_carton -p vize_parser -p vize_atelier_core",
     "--branch --json --summary-only",
     `--output-path ${rustBranchCoverageJson}`,
   ].join(" "),
@@ -135,7 +142,10 @@ export const testAndBenchmarkTasks = defineTasks({
   // The PR Oxlint qualification job builds the same source addon and the
   // bundles the oxlint package test packs, without the package tests.
   "build:oxlint-qualification": noCacheTask(
-    steps(runTask("build:native:test"), runPackageScriptDirectly("build", ["./npm/linter/oxlint"])),
+    steps(
+      runTask("build:native:test"),
+      runPackageScriptDirectly("build", ["./linter/adapters/oxlint"]),
+    ),
   ),
   "test:scripts": noCacheTask(
     steps(prepareToolingTests, {
@@ -168,9 +178,12 @@ export const testAndBenchmarkTasks = defineTasks({
     runInVscodeExtension("node test/download-vscode.mjs"),
   ),
   "test:zed-extension:package": noCacheTask("vp run --workspace-root package:zed-extension"),
-  "test:zed-extension:unit": task("cargo test --manifest-path editors/zed/Cargo.toml", {
-    input: ["editors/zed/**"],
-  }),
+  "test:zed-extension:unit": task(
+    "cargo test --manifest-path language_tools/editors/zed/Cargo.toml",
+    {
+      input: ["language_tools/editors/zed/**"],
+    },
+  ),
   "test:zed-extension:real-server": noCacheTask(rustTool("editors/zed/run-real-server")),
   "test:nvim-extension:headless": noCacheTask(
     steps(nvimTest, { ...nvimTest, environment: { VIZE_TEST_ART_VUE_NATIVE_PARSER: "1" } }),
@@ -181,14 +194,14 @@ export const testAndBenchmarkTasks = defineTasks({
   // one for the VS Code host smoke.
   "test:nvim-extension:real-server": noCacheTask(nodeCommand("editors/neovim/run-real-server")),
   "test:vim-extension:headless": noCacheTask(
-    "vim -Nu NONE -n -es -S editors/vim/test/vize_spec.vim",
+    "vim -Nu NONE -n -es -S language_tools/editors/vim/test/vize_spec.vim",
   ),
   "test:vim-extension:real-server": noCacheTask(nodeCommand("editors/vim/run-real-server")),
   "test:vim-extension:package": noCacheTask("vp run --workspace-root package:vim-extension"),
   "test:helix-extension:package": noCacheTask("vp run --workspace-root package:helix-extension"),
   "test:helix-extension:real-server": noCacheTask(rustTool("editors/helix/run-real-server")),
   "test:emacs-extension:headless": noCacheTask(
-    "emacs -Q --batch -l ert -l editors/emacs/test/vize-test.el -f ert-run-tests-batch-and-exit",
+    "emacs -Q --batch -l ert -l language_tools/editors/emacs/test/vize-test.el -f ert-run-tests-batch-and-exit",
   ),
   "test:emacs-extension:real-server": noCacheTask(nodeTool("compat/emacs-vize/run-real-server")),
   "test:emacs-extension:package": noCacheTask("vp run --workspace-root package:emacs-extension"),
@@ -226,9 +239,9 @@ export const testAndBenchmarkTasks = defineTasks({
   }),
   "generate:rule-types": task(nodeCommand("generate/rule-types"), {
     input: [
-      "tools/commands/generate/rule-types.ts",
-      "tools/support/command-runtime.ts",
-      "crates/vize_patina/src/preset/snapshots/vize_patina__preset__tests__lint_preset_rule_membership.snap",
+      ".x/commands/generate/rule-types.ts",
+      ".x/support/command-runtime.ts",
+      "linter/linter/src/preset/snapshots/vize_linter__preset__tests__lint_preset_rule_membership.snap",
     ],
   }),
   "expected:generate": task(nodeTool("tasks/generate-expected")),
@@ -236,7 +249,7 @@ export const testAndBenchmarkTasks = defineTasks({
   "expected:generate:vdom": task(nodeTool("tasks/generate-expected", "--mode", "vdom")),
   "expected:generate:vapor": task(nodeTool("tasks/generate-expected", "--mode", "vapor")),
   snapshot: noCacheTask(runTasks("snapshot:test", "snapshot:review")),
-  "snapshot:test": task("cargo insta test -p vize_atelier_sfc -- snapshot_tests"),
+  "snapshot:test": task("cargo insta test -p vize_compiler_sfc -- snapshot_tests"),
   "snapshot:review": noCacheTask("cargo insta review"),
   "snapshot:accept": noCacheTask("cargo insta accept"),
   bench: noCacheTask(benchmarkDispatcher("run")),
@@ -253,10 +266,10 @@ export const testAndBenchmarkTasks = defineTasks({
   // build:nuxt-stack, and says so when they are missing.
   "bench:musea": noCacheTask(benchmarkDispatcher("musea")),
   "bench:compare-tools": noCacheTask(
-    "node tools/benchmarks/scripts/compare-tools.mjs --input tools/benchmarks/scripts/__in__ --out target/tool-benchmark-summary.md --json target/tool-benchmark-results.json --doc target/performance-blacksmith.md",
+    "node .x/benchmarks/scripts/compare-tools.mjs --input .x/benchmarks/scripts/__in__ --out target/tool-benchmark-summary.md --json target/tool-benchmark-results.json --doc target/performance-blacksmith.md",
   ),
   "bench:all": noCacheTask(
     runTasks("bench", "bench:lint", "bench:fmt", "bench:check", "bench:vite", "bench:musea"),
   ),
-  "bench:rust": noCacheTask("cargo bench -p vize_atelier_sfc"),
+  "bench:rust": noCacheTask("cargo bench -p vize_compiler_sfc"),
 });

@@ -9,9 +9,9 @@ use crate::linter::config::Linter;
 use crate::markup::{MarkupContext, MarkupDocument, MarkupRules};
 use crate::rule::RuleHooks;
 use crate::visitor::LintVisitor;
-use vize_croquis::Croquis;
-use vize_l0::{SmallVec, profile};
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_semantic::Croquis;
+use vize_shared_lib::{SmallVec, profile};
 
 /// Exact diagnostic, help, label and fix parity is checked by the SFC battery.
 pub(in crate::linter::engine) const RULES: &[&str] = &[

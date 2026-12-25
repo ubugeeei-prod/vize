@@ -4,10 +4,10 @@
 //! successfully parsed interpolation's next code line can own that read.
 use std::ops::Range;
 
+use vize_ast::{ExpressionNode, TemplateChildNode};
 use vize_atelier_core::{ParserOptions, parser::parse_with_options};
 use vize_carton::Allocator;
-use vize_l1::embed::authored_program::AuthoredProgram;
-use vize_relief::{ExpressionNode, TemplateChildNode};
+use vize_ir_l1::embed::authored_program::AuthoredProgram;
 
 use super::super::{AssembledDiagnostic, AssembledOrigin, AuthoredSource};
 
@@ -101,11 +101,11 @@ pub(super) fn filter<P>(
 /// The final leading directive owns only the following authored code line.
 fn leading_directive(expression: &str, base: usize) -> Option<Directive> {
     if !(expression.contains("@ts-ignore") || expression.contains("@ts-expect-error"))
-        || !vize_l0::expression_guard::expression_is_safe_to_parse(expression)
+        || !vize_shared_lib::expression_guard::expression_is_safe_to_parse(expression)
     {
         return None;
     }
-    let source = vize_l0::SourceRoot::new(expression).ok()?;
+    let source = vize_shared_lib::SourceRoot::new(expression).ok()?;
     let allocator = oxc_allocator::Allocator::default();
     AuthoredProgram::with_oxc(
         &allocator,

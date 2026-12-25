@@ -85,7 +85,7 @@ crates.io settings can be repaired from a CLI using authenticated owner access.
 npm only allows Trusted Publishing to be configured after a package exists. Do
 not use an older failed release for recovery. Before cutting the release, add the
 new package's exact repository path and npm name to the reviewed allowlist in
-`tools/support/release/npm_bootstrap/policy.ts` and to the matching workflow
+`.x/support/release/npm_bootstrap/policy.ts` and to the matching workflow
 choice. The bootstrap workflow and allowlist must already be on `main` when the
 normal Release workflow starts.
 

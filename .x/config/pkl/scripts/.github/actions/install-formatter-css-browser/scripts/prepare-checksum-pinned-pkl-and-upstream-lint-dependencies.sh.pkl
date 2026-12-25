@@ -3,5 +3,5 @@ amends "../../../../../../../ci/lib/ShellScript.pkl"
 interpreter = "bash"
 
 commands {
-  "node tools/support/compat/github/prepare-pkl-schema.mjs && node tools/support/compat/github/prepare-vue-benchmarks.ts"
+  "node .x/support/compat/github/prepare-pkl-schema.mjs && node .x/support/compat/github/prepare-vue-benchmarks.ts"
 }

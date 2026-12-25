@@ -1,21 +1,21 @@
 //! Native declarations and compiler-only absence evidence have distinct contracts.
 
-use vize_l0::{Allocator, Lang, SourceRoot, Span};
-use vize_l1::embed::{
+use vize_ir_l1::embed::{
     EmbedSource,
     syntax::{ProgramOptions, parse_program_once},
 };
-use vize_l2::file::ScriptUnit;
-use vize_l2::framework::vue::{
+use vize_ir_l2::file::ScriptUnit;
+use vize_ir_l2::framework::vue::{
     ComponentOptions, ComponentShape, OptionKey, OptionMember, OptionMemberKind as Kind,
     OptionsAnalysis, OptionsBindingAnalysis, OptionsBindingObserver, OptionsCheckpoint,
     OptionsObserver,
 };
-use vize_l2::lang::js::{
+use vize_ir_l2::lang::js::{
     CallEvent, DeclaredEvent, L2IrObserver, L2IrProducer, ProgramInput, ProgramScope,
     StatementEvent,
 };
-use vize_l2::resolution::ResolutionErrorKind;
+use vize_ir_l2::resolution::ResolutionErrorKind;
+use vize_shared_lib::{Allocator, Lang, SourceRoot, Span};
 
 struct Transactional<'a>(OptionsObserver<'a>, OptionsBindingObserver<'a>);
 
@@ -118,7 +118,7 @@ fn observe_projection(
 
 fn names<'a>(
     source: &'a str,
-    component: &vize_l2::framework::vue::ComponentOptions,
+    component: &vize_ir_l2::framework::vue::ComponentOptions,
     kind: Kind,
 ) -> Vec<&'a str> {
     component

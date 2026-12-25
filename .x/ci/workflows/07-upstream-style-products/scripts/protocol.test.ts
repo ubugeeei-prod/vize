@@ -219,7 +219,7 @@ await test("changed code raw map diagnostic tags source version order and forced
   }
 });
 await test("exact runtime names and both two-member Rustdoc groups cannot be skipped or substituted", () => {
-  const rust = readFileSync(join(source, "crates/vize/src/upstream_style.rs"));
+  const rust = readFileSync(join(source, "cli/vize/src/upstream_style.rs"));
   assertDocSourceNames(rust, docNames);
   for (const selected of docNames) {
     const wrong = docNames.map((name) =>
@@ -308,7 +308,7 @@ await test("helper custody admits only seven enforced additions and preserves ev
   }));
   const additions = files.map(
     (row) =>
-      "tools/ci/workflows/07-upstream-style-products/scripts/" +
+      ".x/ci/workflows/07-upstream-style-products/scripts/" +
       row.name +
       "\tsha256:" +
       row.sha256 +
@@ -362,7 +362,7 @@ await test("current-source registry keeps unrelated rows yet requires each exact
   }));
   const additions = files.map(
     (row) =>
-      "tools/ci/workflows/07-upstream-style-products/scripts/" +
+      ".x/ci/workflows/07-upstream-style-products/scripts/" +
       row.name +
       "\tsha256:" +
       row.sha256 +

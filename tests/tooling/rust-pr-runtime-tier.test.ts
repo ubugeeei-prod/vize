@@ -89,12 +89,12 @@ test("only the present audited real-TSGO cases leave the PR default filter", () 
   };
   assert.equal(
     config.profile.pr["default-filter"].replace(/\s/g, ""),
-    `not((package(=vize_maestro)&(${corsaDeferred.map((name) => `test(=${name})`).join("|")}))|(package(=vize_canon)&binary(=fix_history_diagnostics)&(${canonDeferred.map(({ name }) => `test(=${name})`).join("|")})))`,
+    `not((package(=vize_language_server)&(${corsaDeferred.map((name) => `test(=${name})`).join("|")}))|(package(=vize_typechecker)&binary(=fix_history_diagnostics)&(${canonDeferred.map(({ name }) => `test(=${name})`).join("|")})))`,
   );
   assert.equal(config.profile.default?.["default-filter"], undefined);
-  const source = readRepoFile("crates/vize_maestro/src/ide/rename/corsa_session_tests.rs");
+  const source = readRepoFile("language_tools/server/src/ide/rename/corsa_session_tests.rs");
   const direct = readRepoFile(
-    "crates/vize_maestro/src/ide/rename/corsa_session_tests/direct_first.rs",
+    "language_tools/server/src/ide/rename/corsa_session_tests/direct_first.rs",
   );
   for (const name of corsaDeferred) {
     const functionName = name.split("::").at(-1);
@@ -102,8 +102,8 @@ test("only the present audited real-TSGO cases leave the PR default filter", () 
     assert.ok(body.includes(`fn ${functionName}()`), `${name} must exist`);
   }
   assert.ok(source.includes("real-Corsa isolation coverage cannot be skipped"));
-  const canon = readRepoFile("crates/vize_canon/tests/fix_history_diagnostics.rs");
-  const runner = readRepoFile("crates/vize_canon/tests/support/fix_history_runner.rs");
+  const canon = readRepoFile("typechecker/typechecker/tests/fix_history_diagnostics.rs");
+  const runner = readRepoFile("typechecker/typechecker/tests/support/fix_history_runner.rs");
   assert.ok(canon.includes("pub(crate) mod fix_history_runner;"));
   assert.ok(
     canon.includes(
@@ -111,7 +111,9 @@ test("only the present audited real-TSGO cases leave the PR default filter", () 
     ),
   );
   assert.equal(canon.includes("fn check_pack("), false);
-  assert.ok(readRepoFile("crates/vize_canon/Cargo.toml").includes('name = "vize_canon"'));
+  assert.ok(
+    readRepoFile("typechecker/typechecker/Cargo.toml").includes('name = "vize_typechecker"'),
+  );
   assert.equal(new Set(canonDeferred.map(({ name }) => name)).size, canonDeferred.length);
   for (const { name, pack } of canonDeferred) {
     assert.ok(canon.includes(`fn ${name}()`), `${name} must exist in this test binary`);
@@ -144,8 +146,8 @@ test("only the present audited real-TSGO cases leave the PR default filter", () 
 const plan = {
   schemaVersion: 1,
   scope: "affected",
-  packages: ["vize_armature", "vize_l1"],
-  cargoArgs: ["--package", "vize_armature", "--package", "vize_l1"],
+  packages: ["vize_parser", "vize_ir_l1"],
+  cargoArgs: ["--package", "vize_parser", "--package", "vize_ir_l1"],
 };
 
 const stepName = "Build and run the affected Rust test cohort";
@@ -188,7 +190,7 @@ for (const event of ["merge_group", "pull_request"] as const) {
         GITHUB_EVENT_NAME: event,
         COHORT: "typechecker",
         EXPECTED_CORSA_PATH: nativeRuntime,
-        NEXTEST_FILTER: "package(=vize_armature) | package(=vize_l1)",
+        NEXTEST_FILTER: "package(=vize_parser) | package(=vize_ir_l1)",
         NEXTEST_PROFILE: profile,
         VIZE_NUXT_CONFIG_ITERATIONS: "100",
         ARGV: argv,
@@ -197,15 +199,15 @@ for (const event of ["merge_group", "pull_request"] as const) {
         VIZE_CI_FILES: dirname(automationShellPath(step.run, "pr-rust-products")),
       };
       // The PR step resolves the checked-out runner relative to the workspace.
-      mkdirSync(join(cwd, "tools/support/compat/github"), { recursive: true });
+      mkdirSync(join(cwd, ".x/support/compat/github"), { recursive: true });
       for (const name of [
         "run-affected-rust.ts",
         "rust-build-evidence.ts",
         "compare-unused-bindings-profiles.ts",
       ])
         copyFileSync(
-          fileURLToPath(new URL(`../../tools/support/compat/github/${name}`, import.meta.url)),
-          join(cwd, "tools/support/compat/github", name),
+          fileURLToPath(new URL(`../../.x/support/compat/github/${name}`, import.meta.url)),
+          join(cwd, ".x/support/compat/github", name),
         );
       delete environment.VIZE_TEST_DISABLE_TSGO;
       delete environment.VIZE_TEST_REQUIRE_TSGO;

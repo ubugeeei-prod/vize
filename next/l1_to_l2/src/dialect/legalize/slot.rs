@@ -1,7 +1,7 @@
 //! `vue.slot-scope` → `ui.slot-content` 1:1 (same introduction site).
 
-use vize_l0::{Allocator, Box, Vec};
-use vize_l2::op::{BindingOp, DynamicName, SlotContentOp, VueSlotScopeOp};
+use vize_ir_l2::op::{BindingOp, DynamicName, SlotContentOp, VueSlotScopeOp};
+use vize_shared_lib::{Allocator, Box, Vec};
 
 /// Replace every `vue.slot-scope` with `ui.slot-content`. Scope facts
 /// already key this binding; the rewrite does not mint a new id of its

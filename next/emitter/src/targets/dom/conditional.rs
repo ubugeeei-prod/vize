@@ -1,14 +1,14 @@
 //! Conditional syntax from checked branch identities and canonical root facts.
 
-use vize_l0::id::NodeId;
-use vize_l2::{
+use vize_ir_l2::{
     expr::ExprRef,
     op::{IfOp, Op},
 };
-use vize_l3::decision::dom::ValueKind;
-use vize_l3::decision::dom::control::{
+use vize_ir_l3::decision::dom::ValueKind;
+use vize_ir_l3::decision::dom::control::{
     ConditionalFallback, DomBlockEligibility, DomConditionalBranch,
 };
+use vize_shared_lib::id::NodeId;
 
 use super::write::helper;
 use super::{DomError, DomErrorKind, DomMode, Emitter, ExpressionWriter, LinkSink};

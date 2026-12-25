@@ -1,5 +1,5 @@
 //! An SFC's slot VNode branch keeps an element's text run as a scalar child.
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, TemplateCompileOptions, compile_sfc, parse_sfc,
 };
 

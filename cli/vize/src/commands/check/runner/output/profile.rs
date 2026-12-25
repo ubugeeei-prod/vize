@@ -1,7 +1,9 @@
 use std::time::Duration;
 
-use vize_curator::profile::{ProfilePhase, ProfilePhaseKind, ProfileReport, print_profile_report};
-use vize_l0::{String, cstr, profiler::global_profiler};
+use vize_inspector::profile::{
+    ProfilePhase, ProfilePhaseKind, ProfileReport, print_profile_report,
+};
+use vize_shared_lib::{String, cstr, profiler::global_profiler};
 
 use super::{DeclarationSummary, ProgramExecution};
 use crate::profile_support;
@@ -9,7 +11,7 @@ use crate::profile_support;
 #[expect(clippy::too_many_arguments, reason = "independent emitter inputs")]
 pub(super) fn print_profile(
     executions: &[ProgramExecution],
-    virtual_files: &[&vize_canon::VirtualFile],
+    virtual_files: &[&vize_typechecker::VirtualFile],
     total_errors: usize,
     total_time: Duration,
     collect_time: Duration,

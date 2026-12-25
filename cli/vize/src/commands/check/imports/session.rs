@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
-use vize_canon::PackageRouteResolver;
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
+use vize_typechecker::PackageRouteResolver;
 
 use super::super::imports_aliases::PathAliasResolver;
 use super::ImportFileOptions;

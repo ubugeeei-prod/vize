@@ -84,8 +84,8 @@ impl<'a, 'b> ComponentPropCheckContext<'a, 'b> {
 impl super::ComponentPropSource<'_> {
     pub(crate) fn record_prop_projection(
         self,
-        usage: &vize_croquis::croquis::ComponentUsage,
-        prop: &vize_croquis::croquis::PassedProp,
+        usage: &vize_semantic::croquis::ComponentUsage,
+        prop: &vize_semantic::croquis::PassedProp,
         name: std::ops::Range<usize>,
         value: std::ops::Range<usize>,
     ) {
@@ -94,8 +94,8 @@ impl super::ComponentPropSource<'_> {
 
     pub(crate) fn record_prop_projection_with_receivers(
         self,
-        usage: &vize_croquis::croquis::ComponentUsage,
-        prop: &vize_croquis::croquis::PassedProp,
+        usage: &vize_semantic::croquis::ComponentUsage,
+        prop: &vize_semantic::croquis::PassedProp,
         name: std::ops::Range<usize>,
         value: std::ops::Range<usize>,
         generated: (&str, bool),
@@ -105,8 +105,8 @@ impl super::ComponentPropSource<'_> {
 
     fn record_prop_projection_inner(
         self,
-        usage: &vize_croquis::croquis::ComponentUsage,
-        prop: &vize_croquis::croquis::PassedProp,
+        usage: &vize_semantic::croquis::ComponentUsage,
+        prop: &vize_semantic::croquis::PassedProp,
         name: std::ops::Range<usize>,
         value: std::ops::Range<usize>,
         generated: Option<(&str, bool)>,
@@ -166,8 +166,8 @@ impl super::ComponentPropSource<'_> {
     /// Record the `strictVModel` write-back of `prop`'s bound target.
     pub(crate) fn record_model_write_back(
         self,
-        usage: &vize_croquis::croquis::ComponentUsage,
-        prop: &vize_croquis::croquis::PassedProp,
+        usage: &vize_semantic::croquis::ComponentUsage,
+        prop: &vize_semantic::croquis::PassedProp,
         target: std::ops::Range<usize>,
     ) {
         let (Some(collector), Some(owner), Some(source)) = (
@@ -188,8 +188,8 @@ impl super::ComponentPropSource<'_> {
     /// The contextual function and both of its whole contracts stay untouched.
     pub(crate) fn record_independent_receivers(
         self,
-        usage: &vize_croquis::croquis::ComponentUsage,
-        prop: &vize_croquis::croquis::PassedProp,
+        usage: &vize_semantic::croquis::ComponentUsage,
+        prop: &vize_semantic::croquis::PassedProp,
         generated: &str,
         range: std::ops::Range<usize>,
         primary: bool,

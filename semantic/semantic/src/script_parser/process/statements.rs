@@ -13,8 +13,8 @@ use crate::croquis::{
     InvalidExport, InvalidExportKind, ReExportForward, ReExportInfo, TypeExport, TypeExportKind,
 };
 use crate::scope::{BlockKind, BlockScopeData, ClosureScopeData};
+use vize_ast::BindingType;
 use vize_carton::CompactString;
-use vize_relief::BindingType;
 
 use super::super::ScriptParseResult;
 use super::super::extract::{

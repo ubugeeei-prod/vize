@@ -1,6 +1,6 @@
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::ensure_sufficient_stack;
-use vize_l2::op::Op;
+use vize_ir_l2::op::Op;
+use vize_shared_lib::ensure_sufficient_stack;
 
 use super::super::{EmitCx, EmitError, UnsupportedReason as Reason};
 
@@ -77,7 +77,7 @@ pub(in crate::targets::dom::artifact) fn emit_array_child<L: DomLinks>(
 /// children (P3-17).
 pub(in crate::targets::dom::artifact) fn emit_branch_root_element<L: DomLinks>(
     cx: &mut EmitCx<'_, L>,
-    element: &vize_l2::op::ElementOp<'_>,
+    element: &vize_ir_l2::op::ElementOp<'_>,
 ) -> Result<(), EmitError> {
     let id = cx.walk.mint();
     cx.with_static_vnode_hoist(true, |cx| {

@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/08-babel/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/08-babel/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Babel plugin host contracts
 on:
   workflow_dispatch:
@@ -7,18 +7,18 @@ on:
     branches: [ci/babel-native-integration]
   pull_request:
     paths:
-      - npm/builder/babel/**
+      - builders/babel/**
       - examples/jsx-tsx/src/AccessibleMedia.jsx
       - examples/jsx-tsx/package.json
-      - crates/vize_atelier_jsx/**
-      - crates/vize_atelier_sfc/**
-      - crates/vize_atelier_vapor/**
-      - crates/vize_atelier_ssr/**
-      - crates/vize_vitrine/src/napi/jsx.rs
-      - crates/vize_vitrine/src/napi/sfc.rs
-      - crates/vize_vitrine/src/napi/sfc/**
+      - compiler/jsx/**
+      - compiler/sfc/**
+      - compiler/vapor/**
+      - compiler/ssr/**
+      - ffi/ffi/src/napi/jsx.rs
+      - ffi/ffi/src/napi/sfc.rs
+      - ffi/ffi/src/napi/sfc/**
       - .github/workflows/08-babel.yml
-      - tools/ci/workflows/08-babel/scripts/**
+      - .x/ci/workflows/08-babel/scripts/**
 permissions: { contents: read }
 concurrency:
   group: babel-hosts-${{ github.event.pull_request.number || github.ref }}
@@ -40,8 +40,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/08-babel/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/08-babel/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -67,31 +67,31 @@ jobs:
         run: . "${{ env.VIZE_CI_FILES }}/build-the-actual-source-compiler-and-both-public-package-entrypoints.sh"
       - name: Check actual packed Babel 7 and 8 ESM and CommonJS consumers
         env:
-          VIZE_BABEL_NATIVE_ROOT: ${{ github.workspace }}/npm/native
+          VIZE_BABEL_NATIVE_ROOT: ${{ github.workspace }}/ffi/node
           VIZE_BABEL_HOST_OUTPUT: ${{ runner.temp }}/babel-plugin/hosts
         run: . "${{ env.VIZE_CI_FILES }}/check-actual-packed-babel-7-and-8-esm-and-commonjs-consumers.sh"
       - name: Measure complete host transforms and the real native-call boundary
         if: always()
         env:
-          VIZE_BABEL_NATIVE_ROOT: ${{ github.workspace }}/npm/native
+          VIZE_BABEL_NATIVE_ROOT: ${{ github.workspace }}/ffi/node
           VIZE_BABEL_PROFILE_OUTPUT: ${{ runner.temp }}/babel-plugin/profile.json
         run: . "${{ env.VIZE_CI_FILES }}/measure-complete-host-transforms-and-the-real-native-call-boundary.sh"
       - name: Qualify eight supported client SSR and hydration rows
         if: always()
         env:
-          VIZE_BABEL_NATIVE_ROOT: ${{ github.workspace }}/npm/native
+          VIZE_BABEL_NATIVE_ROOT: ${{ github.workspace }}/ffi/node
           VIZE_BABEL_RUNTIME_OUTPUT: ${{ runner.temp }}/babel-plugin/runtime
           VIZE_BABEL_RUNTIME_ROLE: supported
         run: . "${{ env.VIZE_CI_FILES }}/qualify-eight-supported-client-ssr-and-hydration-rows.sh"
       - name: Qualify additive actual native CSSOM and HTML style guards
         if: always()
         env:
-          VIZE_BABEL_NATIVE_ROOT: ${{ github.workspace }}/npm/native
+          VIZE_BABEL_NATIVE_ROOT: ${{ github.workspace }}/ffi/node
           VIZE_BABEL_STYLE_GUARD_OUTPUT: ${{ runner.temp }}/babel-plugin/style-guards
         run: . "${{ env.VIZE_CI_FILES }}/qualify-additive-actual-native-cssom-and-html-style-guards.sh"
       - name: Check package source and declarations
         if: always()
-        run: vp run --filter './npm/builder/babel' check
+        run: vp run --filter './builders/babel' check
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
@@ -99,9 +99,9 @@ jobs:
           path: |
             ${{ runner.temp }}/babel-plugin
             !${{ runner.temp }}/babel-plugin/**/node_modules/**
-            npm/native/.artifacts/native/build-token-receipt.json
-            npm/native/*.node
-            npm/builder/babel/test/hosts/fixtures/babel7/package-lock.json
-            npm/builder/babel/test/hosts/fixtures/babel8/package-lock.json
+            ffi/node/.artifacts/native/build-token-receipt.json
+            ffi/node/*.node
+            builders/babel/test/hosts/fixtures/babel7/package-lock.json
+            builders/babel/test/hosts/fixtures/babel8/package-lock.json
           if-no-files-found: error
           retention-days: 14

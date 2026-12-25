@@ -3,8 +3,8 @@ use super::{
     v_for_source_binding_offset,
 };
 use crate::linter::native_type_aware::expression_bindings;
-use vize_canon::virtual_ts::{ProjectionMapping, VizeMapping, VizeSubSpan};
-use vize_l0::String;
+use vize_shared_lib::String;
+use vize_typechecker::virtual_ts::{ProjectionMapping, VizeMapping, VizeSubSpan};
 
 #[test]
 fn camelized_shorthand_probes_the_value_instead_of_the_native_check() {
@@ -41,10 +41,10 @@ fn camelized_shorthand_probes_the_value_instead_of_the_native_check() {
 #[test]
 fn real_shorthand_projection_queries_camelized_expression_values() {
     let source = include_str!("../../../../tests/fixtures/same-name-native-types.vue");
-    let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap();
+    let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap();
     let template = descriptor.template.as_ref().unwrap();
     let script = descriptor.script_setup.as_ref().unwrap();
-    let allocator = vize_l0::Allocator::default();
+    let allocator = vize_shared_lib::Allocator::default();
     let l2 = crate::markup::LintL2Template::lower(&allocator, &template.content);
     assert!(l2.surface_errors().is_empty());
     let document = super::super::document::project_type_aware(
@@ -93,10 +93,10 @@ function pick(index: number): string[] { return pages[index] ?? [] }
     pick(current)" :key="item">{{ item }}</li>
   <li v-for="item in pick(current)" :key="item">{{ item }}</li>
 </template>"#;
-    let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap();
+    let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap();
     let template = descriptor.template.as_ref().unwrap();
     let script = descriptor.script_setup.as_ref().unwrap();
-    let allocator = vize_l0::Allocator::default();
+    let allocator = vize_shared_lib::Allocator::default();
     let l2 = crate::markup::LintL2Template::lower(&allocator, &template.content);
     assert!(l2.surface_errors().is_empty());
     let document = super::super::document::project_type_aware(
@@ -210,10 +210,10 @@ const ids: number[] = [1]
   ]" />
 </template>"#
     );
-    let descriptor = vize_atelier_sfc::parse_sfc(&source, Default::default()).unwrap();
+    let descriptor = vize_compiler_sfc::parse_sfc(&source, Default::default()).unwrap();
     let template = descriptor.template.as_ref().unwrap();
     let script = descriptor.script_setup.as_ref().unwrap();
-    let allocator = vize_l0::Allocator::default();
+    let allocator = vize_shared_lib::Allocator::default();
     let l2 = crate::markup::LintL2Template::lower(&allocator, &template.content);
     assert!(l2.surface_errors().is_empty());
     let document = super::super::document::project_type_aware(
@@ -278,10 +278,10 @@ const selected: number[] = [1]
     check(selected, [2])
   ]" />
 </template>"#;
-    let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap();
+    let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap();
     let template = descriptor.template.as_ref().unwrap();
     let script = descriptor.script_setup.as_ref().unwrap();
-    let allocator = vize_l0::Allocator::default();
+    let allocator = vize_shared_lib::Allocator::default();
     let l2 = crate::markup::LintL2Template::lower(&allocator, &template.content);
     assert!(l2.surface_errors().is_empty());
     let document = super::super::document::project_type_aware(
@@ -327,10 +327,10 @@ const cardProps = { topConfig: { distance: 1 } }
   <MyCard v-bind="{ title }" />
   <MyCard v-bind="{ ...cardProps }" />
 </template>"#;
-    let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap();
+    let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap();
     let template = descriptor.template.as_ref().unwrap();
     let script = descriptor.script_setup.as_ref().unwrap();
-    let allocator = vize_l0::Allocator::default();
+    let allocator = vize_shared_lib::Allocator::default();
     let l2 = crate::markup::LintL2Template::lower(&allocator, &template.content);
     assert!(l2.surface_errors().is_empty());
     let document = super::super::document::project_type_aware(

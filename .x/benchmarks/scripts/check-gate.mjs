@@ -4,11 +4,11 @@
  *
  * Publishes a timing artifact only after the measured binary reports every
  * planted diagnostic in the minimal plant projects and in a planted copy of
- * the timed corpus (tools/benchmarks/scripts/check-gate-plants.mjs). A missing native TypeScript
+ * the timed corpus (.x/benchmarks/scripts/check-gate-plants.mjs). A missing native TypeScript
  * runtime, a missing binary, or a failed plant gate exits non-zero without
  * writing any timing, so a fast no-op can never rank. JS-engine (vue-tsc) and
  * native-TS-engine rows are reported as separate comparison classes; see
- * tools/benchmarks/scripts/check-gate-report.ts for cold/steady separation and rotation.
+ * .x/benchmarks/scripts/check-gate-report.ts for cold/steady separation and rotation.
  */
 
 import os from "node:os";

@@ -136,7 +136,7 @@ export function validateShellProgram(file: string, source: string): void {
     throw new Error(
       file + ": move embedded interpreter code into a named script: " + match[0].trim(),
     );
-  if (file.startsWith(".github/") || file.startsWith("tools/")) {
+  if (file.startsWith(".github/") || file.startsWith(".x/")) {
     const githubQuery =
       /(?:^|[;&|(])\s*gh(?:\.exe)?\s+[^\r\n]*?\s(?:--jq[=\t ]+|-q[\t ]+)([^\r\n]*)/gmu;
     for (const [, query] of joined.matchAll(githubQuery)) {

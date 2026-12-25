@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/tests/compile_history/wildcard_exports.rs
+source: compiler/sfc/tests/compile_history/wildcard_exports.rs
 expression: first_bytes
 ---
 Case {

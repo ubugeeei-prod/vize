@@ -8,7 +8,7 @@ use super::directive_values::{DirectiveValueBindings, collect_directive_value_bi
 use super::model_modifiers::{ModelModifierBindings, collect_model_modifier_bindings};
 use super::native_props::{NativePropBindings, collect_native_prop_bindings};
 use crate::virtual_ts::scope::ScopeGenerationOptions;
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 pub(super) const NATIVE_LITERAL_ISOLATION_THRESHOLD: usize = 512;
 

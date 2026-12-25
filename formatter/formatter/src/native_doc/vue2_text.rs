@@ -1,7 +1,7 @@
 //! One original Vue 2 interpolation, with authored filter gaps kept verbatim.
 
-use vize_l0::{Allocator, SourceBlock, Span, Vec};
-use vize_l1::{embed::syntax::EmbedSyntax, framework::vue::version::v2::surface::TextView};
+use vize_ir_l1::{embed::syntax::EmbedSyntax, framework::vue::version::v2::surface::TextView};
+use vize_shared_lib::{Allocator, SourceBlock, Span, Vec};
 
 use super::{Doc, ExpressionRefusal, expression::borrowed_document};
 
@@ -26,9 +26,9 @@ pub enum Vue2TextDocumentRefusal {
 /// Doc access is borrowed; source slices do not grant independent AST authority.
 ///
 /// ```
-/// use vize_glyph::native_doc::{PrintOptions, print, vue2_text_document};
-/// use vize_l0::Allocator;
-/// use vize_l1::framework::vue::version::v2::surface;
+/// use vize_formatter::native_doc::{PrintOptions, print, vue2_text_document};
+/// use vize_shared_lib::Allocator;
+/// use vize_ir_l1::framework::vue::version::v2::surface;
 /// let arena = Allocator::default();
 /// let owner = surface::parse_component(&arena, "{{ left+right | upper () }}").unwrap();
 /// let view = owner.text_for(owner.children().next().unwrap()).unwrap();
@@ -38,30 +38,30 @@ pub enum Vue2TextDocumentRefusal {
 /// ```
 ///
 /// ```compile_fail,E0451
-/// use vize_glyph::native_doc::{Doc, Vue2TextDocument};
-/// use vize_l1::framework::vue::version::v2::surface::TextView;
+/// use vize_formatter::native_doc::{Doc, Vue2TextDocument};
+/// use vize_ir_l1::framework::vue::version::v2::surface::TextView;
 /// fn forge<'o, 'a>(original: TextView<'o, 'a>, document: Doc<'a>) -> Vue2TextDocument<'o, 'a> {
 ///     Vue2TextDocument { original, document }
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_glyph::native_doc::vue2_text_document;
-/// use vize_l0::Allocator;
+/// use vize_formatter::native_doc::vue2_text_document;
+/// use vize_shared_lib::Allocator;
 /// let arena = Allocator::default();
 /// let document = vue2_text_document("{{ item }}", &arena);
 /// ```
 /// ```compile_fail,E0515
-/// use vize_glyph::native_doc::{Vue2TextDocument, vue2_text_document};
-/// use vize_l0::Allocator;
-/// use vize_l1::framework::vue::version::v2::surface::ComponentParse;
+/// use vize_formatter::native_doc::{Vue2TextDocument, vue2_text_document};
+/// use vize_shared_lib::Allocator;
+/// use vize_ir_l1::framework::vue::version::v2::surface::ComponentParse;
 /// fn escape<'a>(owner: ComponentParse<'a>, arena: &'a Allocator) -> Vue2TextDocument<'a, 'a> {
 ///     vue2_text_document(owner.text_for(owner.children().next().unwrap()).unwrap(), arena).unwrap()
 /// }
 /// ```
 /// ```compile_fail,E0505
-/// use vize_glyph::native_doc::{PrintOptions, print, vue2_text_document};
-/// use vize_l0::Allocator;
-/// use vize_l1::framework::vue::version::v2::surface;
+/// use vize_formatter::native_doc::{PrintOptions, print, vue2_text_document};
+/// use vize_shared_lib::Allocator;
+/// use vize_ir_l1::framework::vue::version::v2::surface;
 /// let arena = Allocator::default();
 /// let owner = surface::parse_component(&arena, "{{ item }}").unwrap();
 /// let document = vue2_text_document(owner.text_for(owner.children().next().unwrap()).unwrap(), &arena).unwrap();
@@ -69,9 +69,9 @@ pub enum Vue2TextDocumentRefusal {
 /// println!("{}", print(document.document(), &PrintOptions::default()));
 /// ```
 /// ```compile_fail
-/// use vize_glyph::native_doc::{PrintOptions, print, vue2_text_document};
-/// use vize_l0::Allocator;
-/// use vize_l1::framework::vue::version::v2::surface;
+/// use vize_formatter::native_doc::{PrintOptions, print, vue2_text_document};
+/// use vize_shared_lib::Allocator;
+/// use vize_ir_l1::framework::vue::version::v2::surface;
 /// let doc_arena = Allocator::default();
 /// let owner = {
 ///     let original_arena = Allocator::default();
@@ -81,9 +81,9 @@ pub enum Vue2TextDocumentRefusal {
 /// println!("{}", print(document.document(), &PrintOptions::default()));
 /// ```
 /// ```compile_fail,E0505
-/// use vize_glyph::native_doc::vue2_text_document;
-/// use vize_l0::Allocator;
-/// use vize_l1::framework::vue::version::v2::surface;
+/// use vize_formatter::native_doc::vue2_text_document;
+/// use vize_shared_lib::Allocator;
+/// use vize_ir_l1::framework::vue::version::v2::surface;
 /// let arena = Allocator::default();
 /// let owner = surface::parse_component(&arena, "{{ item }}").unwrap();
 /// let document = vue2_text_document(owner.text_for(owner.children().next().unwrap()).unwrap(), &arena).unwrap();
@@ -92,9 +92,9 @@ pub enum Vue2TextDocumentRefusal {
 /// drop(moved);
 /// ```
 /// ```compile_fail
-/// use vize_glyph::native_doc::{PrintOptions, print, vue2_text_document};
-/// use vize_l0::Allocator;
-/// use vize_l1::framework::vue::version::v2::surface;
+/// use vize_formatter::native_doc::{PrintOptions, print, vue2_text_document};
+/// use vize_shared_lib::Allocator;
+/// use vize_ir_l1::framework::vue::version::v2::surface;
 /// let arena = Allocator::default();
 /// let owner = {
 ///     let source = String::from("{{ item }}");
@@ -104,9 +104,9 @@ pub enum Vue2TextDocumentRefusal {
 /// println!("{}", print(document.document(), &PrintOptions::default()));
 /// ```
 /// ```compile_fail
-/// use vize_glyph::native_doc::{PrintOptions, print, vue2_text_document};
-/// use vize_l0::Allocator;
-/// use vize_l1::framework::vue::version::v2::surface;
+/// use vize_formatter::native_doc::{PrintOptions, print, vue2_text_document};
+/// use vize_shared_lib::Allocator;
+/// use vize_ir_l1::framework::vue::version::v2::surface;
 /// let arena = Allocator::default();
 /// let owner = surface::parse_component(&arena, "{{ item }}").unwrap();
 /// let document = {
@@ -218,7 +218,7 @@ mod tests {
 
     use super::*;
     use crate::native_doc::{Line, document::Kind};
-    use vize_l1::framework::vue::version::v2::surface;
+    use vize_ir_l1::framework::vue::version::v2::surface;
 
     #[derive(Debug, PartialEq, Eq)]
     enum Tree<'a> {

@@ -3,9 +3,9 @@
 
 use oxc_ast::ast::{BindingPattern, FormalParameters};
 use oxc_span::Span;
-use vize_armature::{parser::retain_slot_parameters_in, patterns::attribute_source_span};
-use vize_l0::{Allocator, CompactString, FxHashSet};
-use vize_relief::{ExpressionNode, RetainedJsAst, SourceLocation};
+use vize_ast::{ExpressionNode, RetainedJsAst, SourceLocation};
+use vize_parser::{parser::retain_slot_parameters_in, patterns::attribute_source_span};
+use vize_shared_lib::{Allocator, CompactString, FxHashSet};
 
 pub(super) struct Binding {
     pub name: CompactString,
@@ -47,7 +47,7 @@ pub(super) fn for_expression<'a>(
         return Vec::new();
     };
     let Some(retained) =
-        vize_croquis::drawer::retain_v_for_binding_parameters(allocator, node.content)
+        vize_semantic::drawer::retain_v_for_binding_parameters(allocator, node.content)
     else {
         return Vec::new();
     };

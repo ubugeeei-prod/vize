@@ -5,9 +5,9 @@
 //! `_createElementBlock(_Fragment, …, 64 /* STABLE_FRAGMENT */)`.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::PatchFlags;
-use vize_l2::expr::{ExprRef, OpaqueReason};
-use vize_l2::op::{InterpolationOp, Op, Region};
+use vize_ir_l2::expr::{ExprRef, OpaqueReason};
+use vize_ir_l2::op::{InterpolationOp, Op, Region};
+use vize_shared_lib::PatchFlags;
 
 use super::EmitCx;
 use super::EmitError;

@@ -1,7 +1,7 @@
 // Scripted, replayable module moves for the input-neutral level layout
-// (docs/davinci/decisions/2026-11-17-input-neutral-levels.md, "Migration").
+// (docs/next/decisions/2026-11-17-input-neutral-levels.md, "Migration").
 //
-//   node tools/commands/davinci/level-layout-move.ts <step> [--dry-run]
+//   node .x/commands/next/level-layout-move.ts <step> [--dry-run]
 //
 // A step runs `git mv` for its files and rewrites the paths that name them:
 // the `mod` declarations, `crate::`/`self::`/`super::` paths and `use` groups
@@ -47,8 +47,8 @@ const move = (from: string, to: string): ModuleMove => ({
 export const steps: Readonly<Record<string, Step>> = {
   // Step 2: one sibling per markup grammar in L1.
   "l1-markup": {
-    crate: "davinci/vize_l1",
-    name: "vize_l1",
+    crate: "next/l1",
+    name: "vize_ir_l1",
     moves: [
       move("pug", "markup::pug"),
       move("build", "markup::htmlish::build"),
@@ -68,7 +68,7 @@ export const steps: Readonly<Record<string, Step>> = {
         "//! An `.html` document (also in-DOM templates and petite-vue) is read under\n" +
         "//! the Document profile, and an SFC `<template>` under the component profile\n" +
         "//! with Vue's attribute rule. The profiles in [`super::profile`] are the only\n" +
-        "//! place the two differ, and `docs/davinci/plan/htmlish-divergences.json`\n" +
+        "//! place the two differ, and `docs/next/plan/htmlish-divergences.json`\n" +
         "//! records every difference against each dialect's oracle. This module holds\n" +
         "//! the profile-generic lexer, the lossless surface tree and its builder, the\n" +
         "//! document and component parses, and rendering. Shared markup contracts\n" +
@@ -78,8 +78,8 @@ export const steps: Readonly<Record<string, Step>> = {
   // Step 2c: L1 records neutral tag facts (it does not know about lint), and
   // its types and functions are named by concept, not by migration status.
   "l1-tag-facts": {
-    crate: "davinci/vize_l1",
-    name: "vize_l1",
+    crate: "next/l1",
+    name: "vize_ir_l1",
     moves: [
       move("markup::htmlish::view::lint", "markup::htmlish::view::tag_facts_component"),
       move("markup::htmlish::view::lint_tag", "markup::htmlish::view::tag_facts"),
@@ -174,8 +174,8 @@ export const steps: Readonly<Record<string, Step>> = {
   },
   // Step 2b: L1 modules named by concept, not by migration status (`native`).
   "l1-concepts": {
-    crate: "davinci/vize_l1",
-    name: "vize_l1",
+    crate: "next/l1",
+    name: "vize_ir_l1",
     moves: [
       // The lexer is the module itself: lex/native.rs becomes lex.rs, beside
       // lex/compat (the byte-identical Armature tokenizer).
@@ -193,10 +193,10 @@ export const steps: Readonly<Record<string, Step>> = {
   },
   // The parsed-component owners, named by what they own. The reviewed #7502
   // attribute-value outputs pin their `Debug` text; the gates read them through
-  // `docs/davinci/plan/evidence-renames.json` (entry `l1-components`).
+  // `docs/next/plan/evidence-renames.json` (entry `l1-components`).
   "l1-components": {
-    crate: "davinci/vize_l1",
-    name: "vize_l1",
+    crate: "next/l1",
+    name: "vize_ir_l1",
     moves: [],
     items: [],
     parents: {},
@@ -210,8 +210,8 @@ export const steps: Readonly<Record<string, Step>> = {
   // dispatch (`css::lang`) and the CSS lexis join their parents, and the
   // indented reader is split per language, by hand afterwards.
   "l1-style": {
-    crate: "davinci/vize_l1",
-    name: "vize_l1",
+    crate: "next/l1",
+    name: "vize_ir_l1",
     moves: [
       move("css::lang::nested", "style::nesting"),
       move("css::lang::indented", "style::sass"),
@@ -238,8 +238,8 @@ export const steps: Readonly<Record<string, Step>> = {
   // the shared scope recovery `surface`, and directive decomposition
   // `directive`. `dialect`'s re-exports join `framework::vue` by hand.
   "l1-vue": {
-    crate: "davinci/vize_l1",
-    name: "vize_l1",
+    crate: "next/l1",
+    name: "vize_ir_l1",
     moves: [
       move("dialect::vue::feature", "framework::vue::feature"),
       move("dialect::vue::surface", "framework::vue::surface"),
@@ -262,8 +262,8 @@ export const steps: Readonly<Record<string, Step>> = {
   // `native` decision routes are the template routes: decisions built from a
   // selected template's File view (`TemplateView`) rather than from a bare File.
   "l3-concepts": {
-    crate: "davinci/vize_l3",
-    name: "vize_l3",
+    crate: "next/l3",
+    name: "vize_ir_l3",
     moves: [
       move("decision::native", "decision::template"),
       move("decision::ssr::native", "decision::ssr::template"),
@@ -303,8 +303,8 @@ export const steps: Readonly<Record<string, Step>> = {
   // style-block carriers, the component render binding and the strict-slot
   // DOM entries.
   "l4-concepts": {
-    crate: "davinci/vize_l4",
-    name: "vize_l4",
+    crate: "next/emitter",
+    name: "vize_compiler_emitter",
     moves: [move("targets::dom::artifact::sfc_style", "targets::dom::artifact::style_carrier")],
     items: [],
     parents: {},
@@ -329,8 +329,8 @@ export const steps: Readonly<Record<string, Step>> = {
   // L0 items named by concept: platform (HTML/SVG/MathML) tags, lowercase DOM
   // event props, and the original-route lint analysis ids.
   "l0-concepts": {
-    crate: "davinci/vize_l0",
-    name: "vize_l0",
+    crate: "shared/shared_lib",
+    name: "vize_shared_lib",
     moves: [],
     items: [],
     parents: {},
@@ -838,7 +838,7 @@ export function identifierRenames(
   const names = Object.keys(renames);
   const packages = new Map<string, string[]>();
   for (const file of files) {
-    if (!file.endsWith(".rs") || file.startsWith("upstream/")) continue;
+    if (!file.endsWith(".rs") || file.startsWith(".x/upstream/")) continue;
     if (file.split("/").some((part) => ["_fixtures", "fixtures", "snapshots"].includes(part)))
       continue;
     let directory = path.posix.dirname(file);
@@ -985,7 +985,7 @@ const git = (...args: string[]) =>
   execFileSync("git", args, { cwd: repoRoot, encoding: "utf8", maxBuffer: 1 << 28 }).trim();
 
 const selfFiles = new Set([
-  "tools/commands/davinci/level-layout-move.ts",
+  ".x/commands/next/level-layout-move.ts",
   "tests/tooling/davinci-level-layout-move.test.ts",
 ]);
 

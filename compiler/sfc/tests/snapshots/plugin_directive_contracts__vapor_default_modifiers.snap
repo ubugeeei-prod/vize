@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/tests/plugin_directive_contracts.rs
+source: compiler/sfc/tests/plugin_directive_contracts.rs
 expression: "directive_calls(&result.code).join(\"\\n\")"
 ---
 _withVaporDirectives(n0, [[_directive_track, () => (_ctx.payload), undefined, { "strict": true, "passive": true }]])

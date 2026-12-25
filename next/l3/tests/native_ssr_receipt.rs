@@ -1,14 +1,14 @@
-use vize_l0::{
-    Allocator, Span,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
 };
-use vize_l2::lang::js::{NativeTemplateL2Ir, NativeTemplateOwner};
-use vize_l3::decision::ssr::{
+use vize_ir_l2::lang::js::{NativeTemplateL2Ir, NativeTemplateOwner};
+use vize_ir_l3::decision::ssr::{
     SsrPart, SsrTemplateBuildError, SsrUnsupported, build_template_ssr_decisions,
+};
+use vize_shared_lib::{
+    Allocator, Span,
+    config::{VueDialect, VueVersion},
 };
 
 fn completed<'a>(

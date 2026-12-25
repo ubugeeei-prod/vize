@@ -6,7 +6,7 @@
 
 use serde_json::Value;
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode, compile_sfc,
     compile_sfc_for_adapter, parse_sfc,
 };
@@ -67,7 +67,7 @@ fn imported_component_precedes_same_name_prop_in_complete_result() {
     let descriptor_options = SfcParseOptions::default();
     let options = SfcCompileOptions {
         script: ScriptCompileOptions {
-            props_destructure: vize_atelier_sfc::PropsDestructure::False,
+            props_destructure: vize_compiler_sfc::PropsDestructure::False,
             is_ts: true,
             ..ScriptCompileOptions::default()
         },
@@ -116,7 +116,7 @@ fn scoped_css_bind_keeps_complete_result_including_css() {
     let options = SfcCompileOptions {
         scope_id: Some("test".into()),
         script: ScriptCompileOptions {
-            props_destructure: vize_atelier_sfc::PropsDestructure::False,
+            props_destructure: vize_compiler_sfc::PropsDestructure::False,
             id: Some("src/Box.vue".into()),
             ..ScriptCompileOptions::default()
         },

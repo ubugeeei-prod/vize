@@ -7,10 +7,12 @@
 //! stay root content.
 
 use std::borrow::Cow;
-use vize_l0::{FxHashMap, String, is_void_tag};
-use vize_l1::container::Vue;
-use vize_l1::container::vue::TemplateOnlyDescriptor;
-use vize_l1::container::vue::boundary::{CompatBlock, is_setup_script, split_blocks, tag_name_eq};
+use vize_ir_l1::container::Vue;
+use vize_ir_l1::container::vue::TemplateOnlyDescriptor;
+use vize_ir_l1::container::vue::boundary::{
+    CompatBlock, is_setup_script, split_blocks, tag_name_eq,
+};
+use vize_shared_lib::{FxHashMap, String, is_void_tag};
 
 use crate::error::FormatError;
 

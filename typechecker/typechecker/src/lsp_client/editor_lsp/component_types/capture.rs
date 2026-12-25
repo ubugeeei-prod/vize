@@ -8,7 +8,7 @@ use std::{
         atomic::{AtomicU64, Ordering},
     },
 };
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 const LIMIT: usize = 16 * 1024 * 1024;
 static ROOT: OnceLock<Option<PathBuf>> = OnceLock::new();

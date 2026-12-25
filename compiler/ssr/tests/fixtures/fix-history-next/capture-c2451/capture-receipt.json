@@ -7,13 +7,13 @@
   "cargoLockSha256": "65c25b05347b3c75fd9eaeaafe3eaba48dc286c2f7a70f3f9d5ebd2c68da2f40",
   "observerSources": [
     {
-      "path": "crates/vize_atelier_ssr/examples/ssr_next_fixture_observer/main.rs",
+      "path": "compiler/ssr/examples/ssr_next_fixture_observer/main.rs",
       "sha256": "8d40dd5d64af8bb70b155e8e10c21c53451c935c34e607e1dad27a783476bc00",
       "retainedPath": "observer-main.rs.txt"
     },
     {
-      "path": "crates/vize_atelier_ssr/examples/ssr_next_fixture_observer/fixtures.rs",
-      "sha256": "96453ad1e3f14b73d767691c2e4852df8edfe704119b8e928500bdaf1994218f",
+      "path": "compiler/ssr/examples/ssr_next_fixture_observer/fixtures.rs",
+      "sha256": "62defcdabb8bfb7e2502024338fb3a3ee12be2e1cc1891a3f56d33fd95d9c014",
       "retainedPath": "observer-fixtures.rs.txt"
     }
   ],
@@ -25,7 +25,7 @@
     "--profile",
     "ci",
     "-p",
-    "vize_atelier_ssr",
+    "vize_compiler_ssr",
     "--example",
     "ssr_next_fixture_observer",
     "--message-format=json-render-diagnostics"

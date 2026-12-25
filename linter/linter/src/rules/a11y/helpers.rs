@@ -3,15 +3,18 @@
 //! These helpers are extracted from common patterns used across a11y rules
 //! to avoid code duplication.
 
-use vize_relief::{ElementNode, ElementType, ExpressionNode, PropNode};
+use vize_ast::{ElementNode, ElementType, ExpressionNode, PropNode};
 
 /// Normalize a configured component name once, outside template traversal.
-pub(crate) fn canonical_component_name(name: &str) -> vize_l0::String {
-    vize_l0::hyphenate(name).to_ascii_lowercase()
+pub(crate) fn canonical_component_name(name: &str) -> vize_shared_lib::String {
+    vize_shared_lib::hyphenate(name).to_ascii_lowercase()
 }
 
 /// Compare an authored tag with pre-normalized component names without allocating.
-pub(crate) fn matches_configured_component(tag: &str, configured: &[vize_l0::String]) -> bool {
+pub(crate) fn matches_configured_component(
+    tag: &str,
+    configured: &[vize_shared_lib::String],
+) -> bool {
     configured
         .iter()
         .any(|canonical| tag_matches_canonical_component(tag, canonical))

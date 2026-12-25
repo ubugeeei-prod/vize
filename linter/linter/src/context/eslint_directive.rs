@@ -2,7 +2,7 @@
 
 use std::cell::{Cell, RefCell};
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 #[derive(Clone, Copy)]
 pub(super) enum EslintDisableKind {

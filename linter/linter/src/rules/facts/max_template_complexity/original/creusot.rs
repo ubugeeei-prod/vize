@@ -1,7 +1,7 @@
 //! Creusot proves that the complexity rule's label window keeps exactly the
 //! first rows of the stable ranking, on its shipped source (`window.rs`).
 //! This file is the library root of `tests/formal/creusot/template-labels`
-//! and is not part of `vize_patina`'s module tree: the module below is the
+//! and is not part of `vize_linter`'s module tree: the module below is the
 //! one the product compiles, found by ordinary module discovery.
 //!
 //! The laws follow tests/formal/template-lint/Selection.lean. `insert_full`
@@ -11,7 +11,7 @@
 //! slots and `u8` scores, they hold for every capacity, every number of
 //! rows and any comparison that decides each pair: `rank` is the ghost
 //! relation the comparison computes.
-//! See docs/davinci/decisions/2026-11-17-creusot.md.
+//! See docs/next/decisions/2026-11-17-creusot.md.
 
 mod window;
 

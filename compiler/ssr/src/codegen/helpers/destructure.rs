@@ -1,7 +1,7 @@
 //! Destructuring-pattern parameter extraction for SSR codegen scopes.
 
 use vize_atelier_core::{CompoundExpressionChild, ExpressionNode, ForNode};
-use vize_l0::{FxHashSet, SmallVec, String, ToCompactString};
+use vize_shared_lib::{FxHashSet, SmallVec, String, ToCompactString};
 
 pub(crate) fn collect_for_scoped_params(for_node: &ForNode, source: &str) -> FxHashSet<String> {
     let mut params = FxHashSet::default();
@@ -146,7 +146,7 @@ fn typed_binding_name(value: &str) -> Option<&str> {
 #[cfg(test)]
 mod tests {
     use super::extract_destructure_params;
-    use vize_l0::{FxHashSet, String};
+    use vize_shared_lib::{FxHashSet, String};
 
     #[test]
     fn extracts_nested_params_and_rejects_unsplit_malformed_aliases() {

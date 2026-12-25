@@ -1,7 +1,9 @@
 /** Restore the extracting native attribute names before frozen helper custody. */
+import { recordedSource } from "./reviewed-source.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 
 import {
   beforeNativeFallthroughKeys,
@@ -55,5 +57,8 @@ export function beforeNativeAttributeNamesIn(current: string): string {
 }
 /** A repository file as this layer's predecessors certified it. */
 export function readBeforeNativeAttributeNames(root: string, path: string): string {
-  return beforeNativeAttributeNames(path, readFileSync(`${root}/${path}`, "utf8"));
+  return beforeNativeAttributeNames(
+    path,
+    readFileSync(recordedSource(path, pathToFileURL(`${root}/`)), "utf8"),
+  );
 }

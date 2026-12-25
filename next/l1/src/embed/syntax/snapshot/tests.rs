@@ -5,7 +5,7 @@ use crate::embed::{
 };
 use core::ptr;
 use oxc_ast::ast::{Expression, Statement};
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 fn source(text: &str) -> EmbedSource<'_> {
     EmbedSource::authored(text, Span::new(0, text.len() as u32)).unwrap()

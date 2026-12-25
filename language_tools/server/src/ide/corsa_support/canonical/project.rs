@@ -4,8 +4,8 @@ pub(super) use scope::same_typescript_project;
 use std::collections::VecDeque;
 
 use tower_lsp::lsp_types::Url;
-use vize_canon::{CorsaBridge, CorsaBridgeError};
-use vize_l0::{FxHashSet, String};
+use vize_shared_lib::{FxHashSet, String};
+use vize_typechecker::{CorsaBridge, CorsaBridgeError};
 
 use super::{CanonicalDependencyDocument, CanonicalVirtualDocument, location_matches_uri_cached};
 use crate::ide::IdeContext;
@@ -101,9 +101,9 @@ impl CanonicalVirtualDocument {
             })
             .map(|(index, source)| {
                 let mapping_rank = match source.mapping_kind {
-                    vize_canon::CorsaMaterializedMappingKind::Generated => 0,
-                    vize_canon::CorsaMaterializedMappingKind::AuthoredIdentity => 1,
-                    vize_canon::CorsaMaterializedMappingKind::Synthetic => 2,
+                    vize_typechecker::CorsaMaterializedMappingKind::Generated => 0,
+                    vize_typechecker::CorsaMaterializedMappingKind::AuthoredIdentity => 1,
+                    vize_typechecker::CorsaMaterializedMappingKind::Synthetic => 2,
                 };
                 (mapping_rank, source.request_uri.clone(), index)
             })

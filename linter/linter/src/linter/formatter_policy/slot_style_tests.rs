@@ -1,7 +1,7 @@
 //! Slot options preserve positional defaults and the selected-rule boundary.
 use super::*;
 use serde_json::{Value, json};
-use vize_l0::config::ConfigDocument;
+use vize_shared_lib::config::ConfigDocument;
 
 const RULE: &str = "vue/v-slot-style";
 const REASON: &str = "normalizeDirectiveShorthands=true conflicts with an active vue/v-slot-style longform policy; set formatter.normalizeDirectiveShorthands=false (CLI: --normalize-directive-shorthands=false) or use shorthand/v-slot for the affected slot positions";

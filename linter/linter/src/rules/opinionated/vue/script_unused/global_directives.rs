@@ -6,7 +6,7 @@ use oxc_ast::ast::Program;
 use oxc_semantic::Semantic;
 use oxc_span::Span;
 use oxc_syntax::identifier::{is_identifier_part, is_identifier_start};
-use vize_l0::{CompactString, FxHashSet, String, cstr};
+use vize_shared_lib::{CompactString, FxHashSet, String, cstr};
 
 use super::options::{UnusedOptions, Vars, allowance, used_allowance};
 

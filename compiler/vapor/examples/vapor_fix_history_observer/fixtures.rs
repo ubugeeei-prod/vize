@@ -1,10 +1,10 @@
 //! Complete public Vapor outputs for the next five authored history inputs.
 
 use serde_json::{Value, json};
-use vize_atelier_vapor::{
+use vize_carton::Allocator;
+use vize_compiler_vapor::{
     VaporCompileResult, VaporCompilerExperimentalOptions, VaporCompilerOptions, compile_vapor,
 };
-use vize_carton::Allocator;
 
 pub const CASES: &[(&str, &str, bool)] = &[
     (

@@ -4,7 +4,7 @@
 //! First-scalar entity callbacks, diagnostic vocabulary and live verbatim
 //! polling remain at this boundary; native sinks receive complete values.
 
-use vize_l0::ErrorCode;
+use vize_shared_lib::ErrorCode;
 
 use super::Callbacks;
 use crate::markup::entity::DecodedEntity;

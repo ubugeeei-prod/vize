@@ -1,12 +1,12 @@
 use crate::{check, equal};
-use vize_l0::{Span, id::NodeId};
-use vize_l1::markup::{ChildView, ChildrenView, ElementClose, SurfaceChild};
-use vize_l2::{
+use vize_compiler_emitter::write::EmitDocument;
+use vize_ir_l1::markup::{ChildView, ChildrenView, ElementClose, SurfaceChild};
+use vize_ir_l2::{
     lang::js::NativeTemplateL2Ir,
     op::{ElementOp, Namespace, Op},
 };
-use vize_l3::decision::{StaticLevel, dom::DomChanges, template::TemplateDomAnalysis};
-use vize_l4::write::EmitDocument;
+use vize_ir_l3::decision::{StaticLevel, dom::DomChanges, template::TemplateDomAnalysis};
+use vize_shared_lib::{Span, id::NodeId};
 
 pub(crate) fn inspect<'owner, 'a>(
     id: &str,

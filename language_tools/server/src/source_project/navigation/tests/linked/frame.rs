@@ -125,7 +125,7 @@ fn original_component_descriptor_and_frame_case_refusals_remain_whole_and_sticky
 
 #[test]
 fn original_deep_body_is_completed_before_publishing_the_frame_pair() {
-    let source = vize_l0::cstr!(
+    let source = vize_shared_lib::cstr!(
         "<template>{}x{}</template>",
         "<p>".repeat(2048),
         "</p>".repeat(2048)

@@ -17,12 +17,12 @@ function consumerDirectory(): string {
   mkdirSync(path.join(modules, "@types"));
   const link = (target: string, name: string) =>
     symlinkSync(target, path.join(modules, name), "junction");
-  link(path.join(root, "npm/plugin-sdk"), "@vizejs/plugin-sdk");
+  link(path.join(root, "linter/plugin-sdk"), "@vizejs/plugin-sdk");
   // Naming the entry makes the planner build the addon in this test's shard.
-  link(path.dirname(path.join(root, "npm/native/index.js")), "@vizejs/native");
+  link(path.dirname(path.join(root, "ffi/node/index.js")), "@vizejs/native");
   link(path.dirname(require.resolve("@types/node/package.json")), "@types/node");
   // The workspace-only devtools package runs from source instead of its unbuilt output.
-  link(path.join(root, "npm/devtools/src"), "@vizejs/devtools/src");
+  link(path.join(root, "inspector/devtools/src"), "@vizejs/devtools/src");
   writeFileSync(
     path.join(modules, "@vizejs/devtools/package.json"),
     JSON.stringify({ name: "@vizejs/devtools", type: "module", exports: "./src/index.ts" }),
@@ -34,9 +34,9 @@ const consumer = consumerDirectory();
 after(() => rmSync(consumer, { recursive: true, force: true }));
 
 const documents = [
-  "npm/plugin-sdk/README.md",
-  "npm/plugin-sdk/docs/v2.md",
-  "npm/devtools/README.md",
+  "linter/plugin-sdk/README.md",
+  "linter/plugin-sdk/docs/v2.md",
+  "inspector/devtools/README.md",
 ];
 const examples = documents.flatMap((document, documentIndex) => {
   const markdown = readFileSync(path.join(root, document), "utf8");

@@ -2,10 +2,8 @@ use super::mutation_targets::MutationTargetKind;
 use super::scope::{PropScope, expression_source, push_for_aliases, push_identifier_tokens};
 use super::{META, NoMutatingProps, handlers};
 use crate::context::LintContext;
-use vize_l0::{String, cstr};
-use vize_relief::{
-    DirectiveNode, ElementNode, ExpressionNode, ForNode, PropNode, TemplateChildNode,
-};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, ForNode, PropNode, TemplateChildNode};
+use vize_shared_lib::{String, cstr};
 
 struct TemplateMutation {
     target: String,

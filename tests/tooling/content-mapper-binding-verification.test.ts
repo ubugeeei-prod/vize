@@ -7,7 +7,7 @@ import {
   type FetchResult,
   renderBindingSummary,
   retryableFetchFailure,
-} from "../../tools/support/compat/v1/binding-verification.ts";
+} from "../../.x/support/compat/v1/binding-verification.ts";
 
 const result = (status: number, stderr = ""): FetchResult => ({
   status,
@@ -138,11 +138,11 @@ void test("the job summary lists bindings, receipts, the nearest expiry and ever
 
 void test("the performance binding replays summaries and rejects incomplete or mismatched pairs", async () => {
   const { verifyMapperPerformance } =
-    await import("../../tools/support/compat/v1/content-mapper-performance.ts");
+    await import("../../.x/support/compat/v1/content-mapper-performance.ts");
   const { summarizeEdits } =
-    await import("../../tools/benchmarks/scripts/content-mapper-pair-edits.ts");
+    await import("../../.x/benchmarks/scripts/content-mapper-pair-edits.ts");
   const { summarizeCell, balancedOrders } =
-    await import("../../tools/benchmarks/scripts/content-mapper-pair-report.ts");
+    await import("../../.x/benchmarks/scripts/content-mapper-pair-report.ts");
   const builds = ["base", "head"];
   const scales = [1000, 5000, 20000];
   const runs = 3;

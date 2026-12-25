@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { packWithPnpm } from "../../../../tools/support/compat/package-managers/pnpm-pack-provider.ts";
+import { packWithPnpm } from "../../../.x/support/compat/package-managers/pnpm-pack-provider.ts";
 
 const NUXT2_SAFE_KIT_VERSION = "3.21.8";
 const SUBPROCESS_TIMEOUT_MS = 120_000;
@@ -17,7 +17,7 @@ void test("packed Nuxt module uses a jiti-safe require entry and keeps the ESM e
 
   try {
     packWithPnpm(
-      fileURLToPath(new URL("../../../..", import.meta.url)),
+      fileURLToPath(new URL("../../..", import.meta.url)),
       packageRoot,
       packDir,
       SUBPROCESS_TIMEOUT_MS,

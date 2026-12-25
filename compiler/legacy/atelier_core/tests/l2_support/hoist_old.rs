@@ -16,9 +16,9 @@ use vize_atelier_core::codegen::is_constant_simple_expression;
 use vize_atelier_core::{
     ElementNode, ElementType, ExpressionNode, PropNode, SimpleExpressionNode, TemplateChildNode,
 };
-use vize_l0::{Allocator, Span, camelize, is_platform_tag};
-use vize_l2::analysis::constant_expression::is_self_bound_constant;
-use vize_l2::expr::ExprRef;
+use vize_ir_l2::analysis::constant_expression::is_self_bound_constant;
+use vize_ir_l2::expr::ExprRef;
+use vize_shared_lib::{Allocator, Span, camelize, is_platform_tag};
 
 use super::surface_old_help::is_excluded_builtin;
 
@@ -146,7 +146,7 @@ fn const_rule_diverges(prop: &PropNode<'_>) -> bool {
     } else if has_attr {
         prefixed('^', arg.content)
     } else {
-        vize_l0::String::from(arg.content)
+        vize_shared_lib::String::from(arg.content)
     };
     if matches!(key.as_str(), "ref" | "class") {
         return false;
@@ -157,8 +157,8 @@ fn const_rule_diverges(prop: &PropNode<'_>) -> bool {
     legacy_constant(exp) != l2_constant(exp.content)
 }
 
-fn prefixed(prefix: char, name: &str) -> vize_l0::String {
-    let mut out = vize_l0::String::with_capacity(1 + name.len());
+fn prefixed(prefix: char, name: &str) -> vize_shared_lib::String {
+    let mut out = vize_shared_lib::String::with_capacity(1 + name.len());
     out.push(prefix);
     out.push_str(name);
     out
@@ -185,7 +185,7 @@ fn l2_constant(content: &str) -> bool {
 /// the L2 lowering unwraps them. Compared byte-for-byte against
 /// [`super::hoist::shape_of_l2`]; a mismatch is the L1-scope
 /// tree-construction class (`tree_templates`), counted, never walked.
-pub fn shape_of(children: &[TemplateChildNode<'_>], out: &mut vize_l0::String) {
+pub fn shape_of(children: &[TemplateChildNode<'_>], out: &mut vize_shared_lib::String) {
     for child in children {
         match child {
             TemplateChildNode::Element(el) => {

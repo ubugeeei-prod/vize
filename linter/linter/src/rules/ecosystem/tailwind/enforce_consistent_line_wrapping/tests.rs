@@ -2,7 +2,7 @@ use super::TailwindEnforceConsistentLineWrapping;
 use crate::linter::{LintResult, Linter};
 use crate::rule::RuleRegistry;
 use crate::rules::ecosystem::tailwind::test_support::{config, config_with, fixed, found};
-use vize_l0::config::{ConfigDocument, TailwindEntry};
+use vize_shared_lib::config::{ConfigDocument, TailwindEntry};
 
 /// The rule in a project whose `linter.tailwind.entry` is `src/app.css`.
 fn wrapping(

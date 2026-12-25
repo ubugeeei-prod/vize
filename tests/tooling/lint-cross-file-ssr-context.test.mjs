@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { expectedBuildIdentity, validateBuildReceipt } from "../differential/build-receipt.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const fixtures = path.join(root, "crates/vize/tests/fixtures/issue-7908");
+const fixtures = path.join(root, "cli/vize/tests/fixtures/issue-7908");
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const originalPaths = ["HomeButton.vue", "GuardedWatch.vue", "GuardedEffect.vue"];
 const originalHashes = [

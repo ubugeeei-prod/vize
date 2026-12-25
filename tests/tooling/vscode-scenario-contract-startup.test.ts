@@ -7,8 +7,8 @@ import vm from "node:vm";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { prepareScenarioContracts } from "../../editors/vscode/test/prepare-scenario-contracts.ts";
-import { runPackagedExtensionHost } from "../../editors/vscode/test/packaged-host-contract.mjs";
+import { prepareScenarioContracts } from "../../language_tools/editors/vscode/test/prepare-scenario-contracts.ts";
+import { runPackagedExtensionHost } from "../../language_tools/editors/vscode/test/packaged-host-contract.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -17,7 +17,10 @@ await test("the client starts with both complete original contract-hover inputs 
   const workspacePath = path.join(directory, "workspace");
   const extensionsPath = path.join(directory, "extensions");
   const vsixPath = path.join(directory, "vize.vsix");
-  const source = path.join(root, "editors/vscode/test/suite/real-scenario-expected.cjs");
+  const source = path.join(
+    root,
+    "language_tools/editors/vscode/test/suite/real-scenario-expected.cjs",
+  );
   // Only read the existing input constants; this does not emulate a provider.
   const module = { exports: {} };
   vm.runInNewContext(fs.readFileSync(source, "utf8"), {
@@ -80,7 +83,10 @@ await test("the client starts with both complete original contract-hover inputs 
       {
         extensionId: "ubugeeei.vize",
         extensionsPath,
-        extensionTestsPath: path.join(root, "editors/vscode/test/suite/extension-host-real.cjs"),
+        extensionTestsPath: path.join(
+          root,
+          "language_tools/editors/vscode/test/suite/extension-host-real.cjs",
+        ),
         hostEnvironment: {},
         hostTimeoutMs: 1_000,
         installEnvironment: {},

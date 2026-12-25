@@ -1,8 +1,8 @@
-use vize_l0::{Allocator, SourceBlock, Span};
-use vize_l1::embed::syntax::{EmbedSyntax, ProgramOptions, parse_program_once};
-use vize_l1::embed::{EmbedSource, Lang};
-use vize_l2::file::L2Ir;
-use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_ir_l1::embed::syntax::{EmbedSyntax, ProgramOptions, parse_program_once};
+use vize_ir_l1::embed::{EmbedSource, Lang};
+use vize_ir_l2::file::L2Ir;
+use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_shared_lib::{Allocator, SourceBlock, Span};
 
 pub fn syntax<'a>(
     arena: &'a Allocator,
@@ -17,7 +17,7 @@ pub fn syntax<'a>(
 }
 
 pub fn file<'a>(arena: &'a Allocator, source: &'a str, lang: Lang) -> Option<L2Ir<'a>> {
-    let block = vize_l0::SourceRoot::new(source).ok()?.whole_block();
+    let block = vize_shared_lib::SourceRoot::new(source).ok()?.whole_block();
     let syntax = syntax(arena, block, lang)?;
     let mut producer = L2IrProducer::new(arena, source).ok()?;
     producer

@@ -4,13 +4,13 @@
 //! `annotate`. Annotation is an overlay: the graph page and the exported
 //! partition facts must be byte-identical before and after it.
 
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::{Allocator, String};
-use vize_l2_to_l3::lower;
-use vize_l3::dump::Page as L3Page;
-use vize_l3::placement::annotate;
-use vize_l3::placement::dump::Page as PlacementPage;
-use vize_l3::verify::verify;
+use vize_ir_l2_to_l3::lower;
+use vize_ir_l3::dump::Page as L3Page;
+use vize_ir_l3::placement::annotate;
+use vize_ir_l3::placement::dump::Page as PlacementPage;
+use vize_ir_l3::verify::verify;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::{Allocator, String};
 
 macro_rules! assert_placement_snapshot {
     ($value:expr) => {{
@@ -28,8 +28,8 @@ fn snapshot(source: &str) -> String {
 /// The graph page (when `graph_page` is set) followed by the placement page.
 fn placements(source: &str, graph_page: bool) -> String {
     let allocator = Allocator::default();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, source);
-    let s2 = vize_l1_to_l2::lower(&allocator, &tree, &errors);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, source);
+    let s2 = vize_ir_l1_to_l2::lower(&allocator, &tree, &errors);
     let mut lowered = lower(&allocator, &s2.artifact.root);
     let graph = L3Page::of(&lowered.l3ir).print_to_string(DumpMode::Full);
     let partition = lowered.partition.ops.to_vec();

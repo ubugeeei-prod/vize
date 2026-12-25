@@ -7,8 +7,8 @@
 use oxc_ast::ast::{CallExpression, Expression, ObjectPropertyKind};
 use oxc_ast_visit::{Visit, walk};
 use oxc_sourcemap::SourceMap;
-use vize_atelier_jsx::{JsxCompileConfig, JsxLang, compile_jsx, parse_module};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxCompileConfig, JsxLang, compile_jsx, parse_module};
+use vize_shared_lib::Allocator;
 
 #[derive(Default)]
 struct InputReferences(Vec<bool>);

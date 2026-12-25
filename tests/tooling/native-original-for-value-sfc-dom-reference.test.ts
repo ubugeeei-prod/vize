@@ -9,7 +9,7 @@ const ts = createRequire(new URL("../package.json", import.meta.url))("typescrip
 const pack = JSON.parse(
   fs.readFileSync(
     new URL(
-      "../../crates/vize_atelier_sfc/tests/fixtures/native_original_for_value_sfc_vue_3_5_35.json",
+      "../../compiler/sfc/tests/fixtures/native_original_for_value_sfc_vue_3_5_35.json",
       import.meta.url,
     ),
     "utf8",
@@ -31,7 +31,7 @@ test("six original mutable For value components retain pinned Vue whole JS/TS mo
     assert(captured, "hosted acceptance requires the actual source-built Rust components");
   if (captured) {
     assert.equal(captured.schema, "vize.native-sfc.original-for-value-capture");
-    assert.equal(captured.adapter, "vize_atelier_sfc::compile_native_selected_setup_sfc_dom");
+    assert.equal(captured.adapter, "vize_compiler_sfc::compile_native_selected_setup_sfc_dom");
     assert.deepEqual(
       captured.fixtures,
       pack.fixtures.map((f: any) => ({
@@ -184,7 +184,7 @@ after(() => {
     JSON.stringify(
       {
         schema: "vize.native-sfc.original-for-value-runtime-capture",
-        adapter: "vize_atelier_sfc::compile_native_selected_setup_sfc_dom",
+        adapter: "vize_compiler_sfc::compile_native_selected_setup_sfc_dom",
         runtime: pack.runtime,
         host: "vue-createRenderer-custom-host",
         sourceCaptureHash: hash(fs.readFileSync(capturePath!, "utf8")),

@@ -205,7 +205,7 @@ vize lib pull switch --with-examples
 
 同じ使用例から、ファミリーごとに 1 つのストーリー、使用例ごとに 1 つのバリアントを持つ [Musea](./musea.md) ギャラリーが
 生成されます。チェックアウトでは `examples/vite-musea` で `pnpm gallery:ui` を実行すると、ストーリーを再生成
-(`npm/ui/scripts/generate-gallery.ts`) してギャラリーを起動します。
+(`ui/ui/scripts/generate-gallery.ts`) してギャラリーを起動します。
 
 ## バージョン管理と安全な更新
 
@@ -247,9 +247,9 @@ import している間は拒否し、`--force` がない限りローカルで編
 ## レジストリの形式
 
 レジストリドキュメントは
-[`vize-lib-registry.schema.json`](https://github.com/ubugeeei-prod/vize/blob/main/npm/cli/schemas/vize-lib-registry.schema.json)、
+[`vize-lib-registry.schema.json`](https://github.com/ubugeeei-prod/vize/blob/main/cli/npm/vize/schemas/vize-lib-registry.schema.json)、
 ロックファイルは
-[`vize-lib-lock.schema.json`](https://github.com/ubugeeei-prod/vize/blob/main/npm/cli/schemas/vize-lib-lock.schema.json)
+[`vize-lib-lock.schema.json`](https://github.com/ubugeeei-prod/vize/blob/main/cli/npm/vize/schemas/vize-lib-lock.schema.json)
 で定義されています。どちらも `vize` npm パッケージの `schemas/` に同梱されています。
 
 - `registryDependencies` は、ビルド時に相対 import グラフをたどり、間接的な依存関係も含めて計算した完全な依存一覧です。共有の基盤は別アイテム

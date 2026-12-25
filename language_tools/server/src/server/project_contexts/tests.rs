@@ -10,7 +10,7 @@ use tower_lsp::{
     LspService,
     lsp_types::{FileChangeType, FileEvent, Location, Position, Url},
 };
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 const INPUT: &str = include_str!(
     "../../../../../tests/_fixtures/differential/lsp/project-navigation-cache-8371.json"

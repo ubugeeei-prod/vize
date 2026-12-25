@@ -11,9 +11,9 @@
 //! and a literal name the template never registers is an error. Only a dynamic
 //! `:ref` binding stays outside it.
 
+use vize_ast::{ElementNode, ElementType, Namespace, PropNode, RootNode, TemplateChildNode};
 use vize_carton::{FxHashSet, String, append, is_native_tag};
-use vize_croquis::Croquis;
-use vize_relief::{ElementNode, ElementType, Namespace, PropNode, RootNode, TemplateChildNode};
+use vize_semantic::Croquis;
 
 use crate::virtual_ts::{
     component_reference::{

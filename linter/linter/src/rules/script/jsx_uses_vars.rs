@@ -30,7 +30,7 @@ use oxc_ast::ast::{JSXElement, JSXElementName, JSXMemberExpressionObject, Progra
 use oxc_ast_visit::Visit;
 use oxc_ast_visit::walk::walk_jsx_element;
 use oxc_parser::ParserReturn;
-use vize_l0::{CompactString, FxHashSet};
+use vize_shared_lib::{CompactString, FxHashSet};
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "vue/jsx-uses-vars",

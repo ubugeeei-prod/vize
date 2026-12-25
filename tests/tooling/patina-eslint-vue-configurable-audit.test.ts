@@ -15,7 +15,7 @@ const ruleMap = JSON.parse(
   fs.readFileSync(path.join(repoRoot, "tests/_fixtures/patina-eslint-vue-rule-map.json"), "utf8"),
 );
 const schema = JSON.parse(
-  fs.readFileSync(path.join(repoRoot, "npm/cli/schemas/vize.config.schema.json"), "utf8"),
+  fs.readFileSync(path.join(repoRoot, "cli/npm/vize/schemas/vize.config.schema.json"), "utf8"),
 );
 
 function isStringArray(value: unknown): value is string[] {

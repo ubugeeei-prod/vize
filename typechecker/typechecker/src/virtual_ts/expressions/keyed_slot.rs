@@ -2,7 +2,7 @@
 use super::{ComponentPropSource, props_literal::append_props_literal};
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use vize_carton::{append, cstr};
-use vize_croquis::analysis::ComponentUsage;
+use vize_semantic::analysis::ComponentUsage;
 
 pub(crate) fn generate_keyed_slot_binding(
     ts: &mut crate::virtual_ts::TextBuf,

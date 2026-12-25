@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { buildScriptShim, requestsTypeAware, typeAwareOnlyConfig } from "./type-aware-vue.ts";
 
 const workspaceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../..");
-const cliEntry = path.join(workspaceRoot, "npm/linter/oxlint/dist/cli.mjs");
+const cliEntry = path.join(workspaceRoot, "linter/adapters/oxlint/dist/cli.mjs");
 
 const BODY = [
   "async function work(): Promise<number> { return 1; }",

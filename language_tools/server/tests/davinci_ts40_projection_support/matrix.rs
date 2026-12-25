@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]

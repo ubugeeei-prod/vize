@@ -4,8 +4,8 @@
 
 use davinci_harness::alloc::{self, CountingAllocator};
 use std::{hint::black_box, time::Instant};
-use vize_l0::{SourceBlock, SourceRoot, String};
-use vize_l1::css::lang::{StyleLanguage, StyleObservation};
+use vize_ir_l1::css::lang::{StyleLanguage, StyleObservation};
+use vize_shared_lib::{SourceBlock, SourceRoot, String};
 
 #[global_allocator]
 static ALLOCATOR: CountingAllocator = CountingAllocator::mimalloc();

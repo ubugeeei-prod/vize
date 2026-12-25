@@ -11,7 +11,7 @@ import { collectRustTests, customRustTestTargets } from "./rust-test-inventory.t
 import type { TestCase, TestGroup } from "./rust-test-inventory.ts";
 import type { CliArgs } from "./script-types.ts";
 import { isRecord } from "./script-types.ts";
-import { inProductRoots, inRustRoots } from "../../support/repository-layout.ts";
+import { inProductRoots, inRustRoots, productRoots } from "../../support/repository-layout.ts";
 
 type AreaSummary = { area: string; files: number; cases: number };
 type Metric = { covered: number; count: number };
@@ -29,6 +29,16 @@ export type TestInventory = {
   components: ComponentSummary[];
   coverageSource?: { headSha: string };
 };
+
+const sourceFolders = new Set([
+  ...productRoots.map((root) => root.split("/", 1)[0]),
+  "tests",
+  ".x",
+]);
+const componentPath = new RegExp(
+  `(?:^|/)((?:${[...sourceFolders].map((folder) => folder.replace(".", "\\.")).join("|")})/[^/]+)/`,
+  "u",
+);
 
 function componentFor(file: string): string {
   return file.split("/").slice(0, 2).join("/");
@@ -331,7 +341,7 @@ export function attachSourceCoverage(
       throw new Error("Invalid LLVM file summary");
     }
     const normalized = file.filename.replaceAll("\\", "/");
-    const match = /(?:^|\/)((?:crates|davinci|npm|tests|tools|vendor)\/[^/]+)\//.exec(normalized);
+    const match = componentPath.exec(normalized);
     if (!match) continue;
     const component = match[1];
     if (!components.has(component) && !inRustRoots(`${component}/`)) continue;

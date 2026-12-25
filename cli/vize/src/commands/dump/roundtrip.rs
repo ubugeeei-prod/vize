@@ -1,9 +1,9 @@
 //! Typed roundtrip bindings. Dumps never become compiler pipeline inputs.
 
-use vize_l0::dump::{Dump, Error as DumpError, Mode as DumpMode};
-use vize_l0::{Allocator, String};
-use vize_l2::dump::Page as L2Page;
-use vize_l3::dump::Page as L3Page;
+use vize_ir_l2::dump::Page as L2Page;
+use vize_ir_l3::dump::Page as L3Page;
+use vize_shared_lib::dump::{Dump, Error as DumpError, Mode as DumpMode};
+use vize_shared_lib::{Allocator, String};
 
 use super::Level;
 
@@ -11,18 +11,17 @@ pub(super) fn reprint(level: Level, input: &str) -> Result<String, DumpError> {
     match level {
         Level::L1 => {
             let allocator = Allocator::default();
-            let parsed =
-                vize_l1::markup::parse_component(&allocator, input).map_err(
-                    |error| match error {
-                        vize_l1::markup::ComponentSourceError::SourceTooLarge => {
-                            DumpError::new(0, "L1 source exceeds the u32 coordinate space".into())
-                        }
-                    },
-                )?;
+            let parsed = vize_ir_l1::markup::parse_component(&allocator, input).map_err(
+                |error| match error {
+                    vize_ir_l1::markup::ComponentSourceError::SourceTooLarge => {
+                        DumpError::new(0, "L1 source exceeds the u32 coordinate space".into())
+                    }
+                },
+            )?;
             // This command checks authored byte fidelity, including retained
             // recoveries and unsupported heads; it does not admit native syntax.
             let mut printed = String::default();
-            vize_l1::markup::htmlish::render::render(&parsed.tree, &mut |piece| {
+            vize_ir_l1::markup::htmlish::render::render(&parsed.tree, &mut |piece| {
                 printed.push_str(piece)
             });
             Ok(printed)

@@ -1,8 +1,8 @@
 use super::super::{Allocator, NoLinks, Recorded, check, owner};
-use vize_l0::id::NodeId;
-use vize_l2::lang::js::NativeInterpolationInput;
-use vize_l3::decision::{dom::DomUnsupported, template::build_template_dom_decisions};
-use vize_l4::targets::dom::{DomErrorKind, emit_template};
+use vize_compiler_emitter::targets::dom::{DomErrorKind, emit_template};
+use vize_ir_l2::lang::js::NativeInterpolationInput;
+use vize_ir_l3::decision::{dom::DomUnsupported, template::build_template_dom_decisions};
+use vize_shared_lib::id::NodeId;
 
 #[test]
 fn original_selected_legacy_and_regexp_refusals_return_no_partial_writer()

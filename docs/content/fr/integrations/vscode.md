@@ -96,12 +96,12 @@ toujours les afficher :
 ```diagram
 VS Code
   ↕ Language Server Protocol
-vize lsp (vize_maestro)
-  → vize_armature
-  → vize_croquis
-  → vize_patina
-  → vize_canon
-  → vize_glyph
+vize lsp (vize_language_server)
+  → vize_parser
+  → vize_semantic
+  → vize_linter
+  → vize_typechecker
+  → vize_formatter
 ```
 
 ### Installation depuis Source ou VSIX
@@ -111,7 +111,7 @@ Installez `vp` une fois depuis le [Vite+ install guide](https://viteplus.dev/gui
 ```bash
 git clone https://github.com/ubugeeei-prod/vize.git
 cd vize
-cd editors/vscode
+cd language_tools/editors/vscode
 vp install -- --ignore-workspace
 vp pack
 vp exec vsce package --no-dependencies --out dist/vize.vsix

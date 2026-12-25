@@ -12,7 +12,7 @@ import {
   loadCompilerProjectInputs,
   materializeCompilerProjectInputs,
 } from "../differential/compiler-project.ts";
-import { analyzeLegacyFix } from "../../tools/support/compat/github/report-legacy-fix-fixtures.ts";
+import { analyzeLegacyFix } from "../../.x/support/compat/github/report-legacy-fix-fixtures.ts";
 
 const root = "imported-props-path-alias-11794";
 const prefix = "tests/_fixtures/differential/compiler/";
@@ -90,7 +90,7 @@ function report(fixture = row, mutate?: (files: Map<string, Buffer>) => void) {
   mutate?.(data.files);
   return analyzeLegacyFix({
     title: "fix(compiler): resolve imported props paths",
-    paths: ["crates/vize_atelier_sfc/src/compile.rs"],
+    paths: ["compiler/sfc/src/compile.rs"],
     readFile: (side, file) =>
       file === prefix + "manifest.json"
         ? side === "base"

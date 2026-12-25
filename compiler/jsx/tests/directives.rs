@@ -4,7 +4,7 @@
 mod common;
 
 use common::{find_directive, lower_one, root_element, simple_content};
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn v_model_directive() {
@@ -92,7 +92,7 @@ fn directive_and_plain_attributes_coexist() {
 // what it recognizes and silently drop the rest — the exact failure mode #3421
 // is about.
 
-fn modifier_names<'a>(directive: &'a vize_relief::DirectiveNode<'a>) -> Vec<&'a str> {
+fn modifier_names<'a>(directive: &'a vize_ast::DirectiveNode<'a>) -> Vec<&'a str> {
     directive
         .modifiers
         .iter()

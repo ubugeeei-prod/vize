@@ -1,8 +1,8 @@
 //! Physical source gaps retain the original container's pre-decode boundary.
 
 use oxc_ast::ast::Expression;
-use vize_glyph::native_doc::{LineEnding, PrintOptions, native_template_document, print};
-use vize_l0::Allocator;
+use vize_formatter::native_doc::{LineEnding, PrintOptions, native_template_document, print};
+use vize_shared_lib::Allocator;
 
 use super::{format, operands, preservation::fingerprint, selected};
 
@@ -15,7 +15,7 @@ fn actual_descriptor_requires_physical_lf_after_encoded_quote_literal_slashes() 
         "obj[&#39;//x&#39;\r\n]",
     ] {
         for script in ["", "<script setup lang=ts>let a=1</script>"] {
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<!--前--><template>{}{}{}</template>{script}",
                 "{{",
                 content,
@@ -54,7 +54,7 @@ fn actual_descriptor_requires_physical_lf_after_encoded_quote_literal_slashes() 
                 let mutated = content
                     .replace("\r\n", terminator)
                     .replace('\n', terminator);
-                let mutated = vize_l0::cstr!(
+                let mutated = vize_shared_lib::cstr!(
                     "<!--前--><template>{}{}{}</template>{script}",
                     "{{",
                     mutated,
@@ -71,7 +71,7 @@ fn actual_descriptor_requires_physical_lf_after_encoded_quote_literal_slashes() 
                 );
                 assert!(descriptor.admitted().is_err(), "{mutated}");
                 assert!(descriptor.issues().iter().any(|issue| issue.code
-                    == vize_l1::container::vue::DescriptorIssueCode::UnsupportedBoundary));
+                    == vize_ir_l1::container::vue::DescriptorIssueCode::UnsupportedBoundary));
                 assert!(core::ptr::eq(descriptor.source(), mutated.as_str()));
             }
         }
@@ -87,7 +87,7 @@ fn selected_internal_authored_lf_and_crlf_keep_complete_output_at_every_width() 
         ("&quot;//x&quot;\r\n+a", "&quot;//x&quot;\r\n+\n    a"),
     ] {
         for script in ["", "<script setup lang=ts>let a=1</script>"] {
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<!--前--><template>{}{}{}</template>{script}",
                 "{{",
                 content,
@@ -102,7 +102,7 @@ fn selected_internal_authored_lf_and_crlf_keep_complete_output_at_every_width() 
                             ..PrintOptions::default()
                         }
                     ),
-                    vize_l0::cstr!("{}\n  {expected}\n{}", "{{", "}}"),
+                    vize_shared_lib::cstr!("{}\n  {expected}\n{}", "{{", "}}"),
                     "{source} / width {width}"
                 );
             }
@@ -137,7 +137,7 @@ fn internal_authored_newline_outputs_reselect_reparse_and_reach_fixed_points() {
         "a &#47;*kept\r\n*&#47; +b",
     ] {
         for script in ["", "<script setup lang=ts>let a=1</script>"] {
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<!--前--><template>{}{}{}</template>{script}",
                 "{{",
                 content,
@@ -167,7 +167,8 @@ fn internal_authored_newline_outputs_reselect_reparse_and_reach_fixed_points() {
                         ..PrintOptions::default()
                     };
                     let output = format(&source, options);
-                    let replay_source = vize_l0::cstr!("<template>{output}</template>{script}");
+                    let replay_source =
+                        vize_shared_lib::cstr!("<template>{output}</template>{script}");
                     let replay_arena = Allocator::default();
                     let replay_owner = selected(&replay_arena, &replay_source);
                     let replay_operands = operands(&replay_owner);

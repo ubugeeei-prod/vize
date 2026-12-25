@@ -16,17 +16,17 @@
   "prBase": "481c94bd55a7276339adc277edd93e30313f6ea9",
   "beforeProducerEquivalence": [
     {
-      "path": "crates/vize_canon",
+      "path": "typechecker/typechecker",
       "beforeGitObject": "dacad5e397113f26cae22898d421086d7d7d6ed9",
       "prBaseGitObject": "dacad5e397113f26cae22898d421086d7d7d6ed9"
     },
     {
-      "path": "crates/vize_croquis",
+      "path": "semantic/semantic",
       "beforeGitObject": "eeccda2fc9a4b90a85ad1fa679ceebc292f4ab78",
       "prBaseGitObject": "eeccda2fc9a4b90a85ad1fa679ceebc292f4ab78"
     },
     {
-      "path": "crates/vize_maestro",
+      "path": "language_tools/server",
       "beforeGitObject": "981fb903201e4d9a3af401a625d9cf932cb31ff0",
       "prBaseGitObject": "981fb903201e4d9a3af401a625d9cf932cb31ff0"
     },

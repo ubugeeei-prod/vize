@@ -74,7 +74,7 @@ export function assertBaselineIdentity(
 }
 
 export function resolveScorecardRuntime() {
-  const benchPackageJson = join(repoRoot, "tools", "benchmarks", "scripts", "package.json"),
+  const benchPackageJson = join(repoRoot, ".x", "benchmarks", "scripts", "package.json"),
     requireFromBench = createRequire(benchPackageJson),
     benchManifest = JSON.parse(readFileSync(benchPackageJson, "utf8")) as BenchmarkManifest,
     ruleMap = JSON.parse(

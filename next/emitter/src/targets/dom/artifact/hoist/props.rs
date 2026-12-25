@@ -1,10 +1,10 @@
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::String;
-use vize_l2::op::Attribute;
+use vize_ir_l2::op::Attribute;
+use vize_shared_lib::String;
 
 use super::super::js::escape_js_string;
-use vize_l0::general::quoted_name::{KeySpelling, key_spelling};
+use vize_shared_lib::general::quoted_name::{KeySpelling, key_spelling};
 
 /// First-occurrence static attrs as a single-line object, matching
 /// hoisted `JsChildNode::Object` emission.
@@ -84,6 +84,6 @@ fn push_pair(out: &mut String, name: &str, value: &str) {
 #[inline(never)]
 fn push_escaped_name(out: &mut String, name: &str) {
     out.push('"');
-    out.push_str(vize_l0::general::quoted_name::escaped_name_contents(name).as_str());
+    out.push_str(vize_shared_lib::general::quoted_name::escaped_name_contents(name).as_str());
     out.push('"');
 }

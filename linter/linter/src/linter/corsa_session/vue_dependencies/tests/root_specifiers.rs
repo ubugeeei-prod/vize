@@ -29,7 +29,7 @@ void required;
 "#;
     let session = project_root.join("private-session");
     let filename = project_root.join("Lazy.vue");
-    let mut cache = vize_l0::FxHashMap::default();
+    let mut cache = vize_shared_lib::FxHashMap::default();
     let prepared = prepare(
         source,
         &filename.to_string_lossy(),
@@ -37,7 +37,7 @@ void required;
         &project_root,
         &PathAliases::default(),
         &mut cache,
-        &vize_l0::FxHashSet::default(),
+        &vize_shared_lib::FxHashSet::default(),
     );
 
     assert_eq!(prepared.files.len(), 1, "the SFC keeps its private mirror");

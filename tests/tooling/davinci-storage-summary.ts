@@ -1,11 +1,11 @@
 // Derived aggregates of the reviewed per-file storage ledger
-// (docs/davinci/plan/storage-inventory.tsv). The per-file rows are the ratchet
+// (docs/next/plan/storage-inventory.tsv). The per-file rows are the ratchet
 // — the storage policy test holds them to strict equality with the measured
 // sources — and every aggregate below is a pure function of those rows, so it
-// is generated (`node tools/support/compat/davinci/storage-summary.ts
+// is generated (`node .x/support/compat/next/storage-summary.ts
 // --write`) instead of hand-copied into the plan and the test.
 
-import { formatTable } from "../../tools/support/compat/davinci/lib/markdown.ts";
+import { formatTable } from "../../.x/support/compat/next/lib/markdown.ts";
 import {
   summarizeAllocVecCategories,
   summarizeKind,
@@ -15,16 +15,16 @@ import {
 } from "./davinci-storage-inventory.ts";
 import { storageKinds, type StorageKind } from "./davinci-storage-scan.ts";
 
-export const STORAGE_INVENTORY_REL = "docs/davinci/plan/storage-inventory.tsv";
+export const STORAGE_INVENTORY_REL = "docs/next/plan/storage-inventory.tsv";
 export const STORAGE_SUMMARY_REL = "artifacts/davinci-ledgers/storage-summary.md";
-export const STORAGE_SUMMARY_REGEN = "node tools/support/compat/davinci/storage-summary.ts --write";
+export const STORAGE_SUMMARY_REGEN = "node .x/support/compat/next/storage-summary.ts --write";
 
 export const storageTypeNames: Record<StorageKind, string> = {
   allocVec: "alloc::vec::Vec",
   allocString: "alloc::string::String",
-  l0String: "vize_l0::String",
-  arenaVec: "vize_l0::Vec",
-  smallVec: "vize_l0::SmallVec",
+  l0String: "vize_shared_lib::String",
+  arenaVec: "vize_shared_lib::Vec",
+  smallVec: "vize_shared_lib::SmallVec",
 };
 
 function counts(summary: StorageSummary): string[] {
@@ -51,13 +51,13 @@ export function renderStorageSummary(rows: readonly InventoryRow[]): string {
   );
   return `<!-- GENERATED FILE - do not edit by hand.
      Regenerate: ${STORAGE_SUMMARY_REGEN}
-     Verify:     node tools/support/compat/davinci/storage-summary.ts --check
+     Verify:     node .x/support/compat/next/storage-summary.ts --check
      Source:     ${STORAGE_INVENTORY_REL} (the reviewed per-file ratchet) -->
 
 # Davinci storage summary
 
 Aggregates of the per-file \`${STORAGE_INVENTORY_REL}\`
-ledger behind \`docs/davinci/plan/storage-boundary.md\`. Every number here
+ledger behind \`docs/next/plan/storage-boundary.md\`. Every number here
 is derived from the ledger rows, so a change that moves a count updates its
 file row and regenerates this run artifact; the storage policy test holds the rows to
 strict equality with the sources and this page to byte equality with the rows.

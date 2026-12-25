@@ -6,11 +6,11 @@ use oxc_ast::ast::{
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_carton::{FxHashSet, String};
-use vize_croquis::facts::{
+use vize_semantic::facts::{
     Analysis, AnalysisConsumer, AnalysisTable, Bindings, BindingsTable, CroquisFacts, Demand,
     UndefinedRefs,
 };
-use vize_croquis::{BindingType, Croquis, OptionGroup};
+use vize_semantic::{BindingType, Croquis, OptionGroup};
 
 /// The Options API setup-spread projection input reads bindings and the
 /// template's unresolved reads through a declared demand.

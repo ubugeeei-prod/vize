@@ -10,7 +10,7 @@ import {
 import {
   TOOLING_NATIVE_SHARD_RUNNER,
   TOOLING_SHARD_RUNNER,
-} from "../../tools/support/compat/github/tooling-test-shards.ts";
+} from "../../.x/support/compat/github/tooling-test-shards.ts";
 
 type Workflow = { jobs: Record<string, Record<string, unknown>> };
 const read = (file: string) =>

@@ -4,8 +4,8 @@ use super::{SCRIPTS, WIDTHS, assert_preserved, format, newline, options};
 use crate::{operands, preservation::fingerprint, selected};
 use oxc_ast::ast::{Expression, ObjectPropertyKind, PropertyKey, PropertyKind};
 use oxc_span::GetSpan;
-use vize_glyph::native_doc::{LineEnding, native_template_document, print};
-use vize_l0::Allocator;
+use vize_formatter::native_doc::{LineEnding, native_template_document, print};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn original_key_spelling_duplicate_value_order_and_pure_call_controls_survive_reparse() {
@@ -23,8 +23,10 @@ fn original_key_spelling_duplicate_value_order_and_pure_call_controls_survive_re
     ] {
         for script in SCRIPTS {
             let arena = Allocator::default();
-            let left_source = vize_l0::cstr!("<template>{{{{{left} }}}}</template>{script}");
-            let right_source = vize_l0::cstr!("<template>{{{{{right} }}}}</template>{script}");
+            let left_source =
+                vize_shared_lib::cstr!("<template>{{{{{left} }}}}</template>{script}");
+            let right_source =
+                vize_shared_lib::cstr!("<template>{{{{{right} }}}}</template>{script}");
             let left_owner = selected(&arena, &left_source);
             let right_owner = selected(&arena, &right_source);
             let left_operands = operands(&left_owner);
@@ -45,7 +47,8 @@ fn original_key_spelling_duplicate_value_order_and_pure_call_controls_survive_re
                 for width in WIDTHS {
                     for ending in [LineEnding::Lf, LineEnding::CrLf] {
                         let output = format(source, options(width, ending));
-                        let replay = vize_l0::cstr!("<template>{output}</template>{script}");
+                        let replay =
+                            vize_shared_lib::cstr!("<template>{output}</template>{script}");
                         let second = selected(&arena, &replay);
                         let second_operands = operands(&second);
                         let syntax = second_operands.first().unwrap().syntax();
@@ -60,8 +63,8 @@ fn original_key_spelling_duplicate_value_order_and_pure_call_controls_survive_re
                 }
             }
         }
-        assert_preserved(&vize_l0::cstr!("{left} "));
-        assert_preserved(&vize_l0::cstr!("{right} "));
+        assert_preserved(&vize_shared_lib::cstr!("{left} "));
+        assert_preserved(&vize_shared_lib::cstr!("{right} "));
     }
 }
 
@@ -70,8 +73,9 @@ fn object_document_borrows_original_property_key_value_comment_map_and_content_s
     let content = "{a:/*#__PURE__*/f&#40;/*x*/b&#41;&#44;'c':obj.x}";
     for script in SCRIPTS {
         let arena = Allocator::default();
-        let source =
-            vize_l0::cstr!("<!--前--><template><p>{{{{ \t{content} \t}}}}</p></template>{script}");
+        let source = vize_shared_lib::cstr!(
+            "<!--前--><template><p>{{{{ \t{content} \t}}}}</p></template>{script}"
+        );
         let owner = selected(&arena, &source);
         let original = operands(&owner);
         let operand = original.first().unwrap();
@@ -180,9 +184,9 @@ fn object_document_borrows_original_property_key_value_comment_map_and_content_s
                 let generated = newline(ending);
                 let body = "{ a:/*#__PURE__*/f &#40;/*x*/b &#41;&#44; 'c': obj . x }";
                 let expected = if width < 80 {
-                    vize_l0::cstr!("<p>{{{{{generated}    {body}{generated}  }}}}</p>")
+                    vize_shared_lib::cstr!("<p>{{{{{generated}    {body}{generated}  }}}}</p>")
                 } else {
-                    vize_l0::cstr!("<p>{{{{ {body} }}}}</p>")
+                    vize_shared_lib::cstr!("<p>{{{{ {body} }}}}</p>")
                 };
                 let output = print(document.document(), &options(width, ending));
                 assert_eq!(output, expected, "{source} / {width} / {ending:?}");
@@ -258,10 +262,10 @@ fn object_document_borrows_original_property_key_value_comment_map_and_content_s
                 assert_eq!(operand.content_span(), content_span);
                 assert_eq!(operand.full_span(), full);
                 assert_eq!(content_span.slice(&source), operand.raw_content());
-                let replay = vize_l0::cstr!("<template>{output}</template>{script}");
+                let replay = vize_shared_lib::cstr!("<template>{output}</template>{script}");
                 assert_eq!(format(&replay, options(width, ending)), output);
             }
         }
     }
-    assert_preserved(&vize_l0::cstr!("{content} "));
+    assert_preserved(&vize_shared_lib::cstr!("{content} "));
 }

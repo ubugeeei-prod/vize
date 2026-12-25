@@ -244,7 +244,7 @@ void test("WASM conditions, target overrides and native command flags cannot byp
     assert.throws(() => verifyDocsWasmConsumers(directory), /whole Docs WASM producer changed/);
   }
   const directory = fixture(t);
-  const file = join(directory, "npm/native/scripts/formatter-history-ci-build.mjs");
+  const file = join(directory, "ffi/node/scripts/formatter-history-ci-build.mjs");
   writeFileSync(file, readFileSync(file, "utf8").replace('  "napi,legacy",', '  "wasm",'));
   assert.throws(() => verifyDocsWasmConsumers(directory), assert.AssertionError);
 });
@@ -258,7 +258,7 @@ void test("actual matrix planner and workflow producers cannot introduce new dyn
     assert.throws(() => verifyDocsWasmConsumers(directory), /matrix producer changed/);
   }
   const directory = fixture(t);
-  const file = join(directory, "tools/support/compat/github/app-e2e-plan.ts");
+  const file = join(directory, ".x/support/compat/github/app-e2e-plan.ts");
   writeFileSync(
     file,
     readFileSync(file, "utf8").replace(
@@ -270,14 +270,14 @@ void test("actual matrix planner and workflow producers cannot introduce new dyn
 });
 
 void test("package versions may advance while changed native or secondary scripts are refused", (t) => {
-  for (const file of ["npm/native/package.json", "examples/vite-musea/package.json"]) {
+  for (const file of ["ffi/node/package.json", "examples/vite-musea/package.json"]) {
     const directory = fixture(t);
     edit(directory, file, (value) => {
       value.version = "999.0.0";
     });
     verifyDocsWasmConsumers(directory);
     edit(directory, file, (value) => {
-      value.scripts[file.startsWith("npm/") ? "build:ci" : "check"] = "echo stale";
+      value.scripts[file.startsWith("ffi/") ? "build:ci" : "check"] = "echo stale";
     });
     assert.throws(() => verifyDocsWasmConsumers(directory), assert.AssertionError);
   }
@@ -338,7 +338,7 @@ void test("inherited producer environment and defaults cannot redirect the origi
 });
 
 void test("reviewed command source and its ancestors must remain physical", (t) => {
-  for (const file of ["npm/native/scripts/build-ci.mjs", "tools/ci/commands"]) {
+  for (const file of ["ffi/node/scripts/build-ci.mjs", ".x/ci/commands"]) {
     const directory = fixture(t);
     const path = join(directory, file);
     renameSync(path, path + ".original");
@@ -364,10 +364,10 @@ void test("the original app slot keys and separate NAPI inputs remain reviewed",
 
 void test("reviewed command producers reject additional source bytes", (t) => {
   for (const file of [
-    "tools/support/github/build-vitrine-wasm.ts",
-    "npm/native/scripts/build-ci.mjs",
+    ".x/support/github/build-vitrine-wasm.ts",
+    "ffi/node/scripts/build-ci.mjs",
     "examples/vite-musea/scripts/package-tasks.cjs",
-    "tools/ci/workflows/10-app-e2e/scripts/validate-target-sha.sh",
+    ".x/ci/workflows/10-app-e2e/scripts/validate-target-sha.sh",
     ".github/actions/stage-workflow-scripts/action.yml",
   ]) {
     const directory = fixture(t);

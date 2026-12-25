@@ -195,8 +195,8 @@ impl FmtPattern {
     }
 }
 
-pub(super) fn normalize_fmt_pattern(pattern: &str) -> vize_l0::String {
-    let mut normalized: vize_l0::String = pattern.replace('\\', "/").into();
+pub(super) fn normalize_fmt_pattern(pattern: &str) -> vize_shared_lib::String {
+    let mut normalized: vize_shared_lib::String = pattern.replace('\\', "/").into();
     while let Some(stripped) = normalized.strip_prefix("./") {
         normalized = stripped.into();
     }
@@ -216,7 +216,7 @@ pub(super) fn normalize_fmt_pattern(pattern: &str) -> vize_l0::String {
 }
 
 #[inline]
-fn normalize_path(path: &Path) -> vize_l0::String {
+fn normalize_path(path: &Path) -> vize_shared_lib::String {
     path.to_string_lossy().replace('\\', "/").into()
 }
 
@@ -257,7 +257,7 @@ mod files_tests {
         path::PathBuf,
         time::{SystemTime, UNIX_EPOCH},
     };
-    use vize_l0::{String, ToCompactString};
+    use vize_shared_lib::{String, ToCompactString};
 
     #[test]
     fn formatting_never_selects_git_metadata_even_when_explicitly_named() {

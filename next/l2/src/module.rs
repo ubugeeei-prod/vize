@@ -4,11 +4,11 @@
 pub use crate::component::ComponentDef;
 use crate::file::ScriptProfile;
 use alloc::vec::Vec;
-use vize_l0::{Lang, Span};
-use vize_l1::embed::{
+use vize_ir_l1::embed::{
     regions::{ModuleRegions, ModuleSurface},
     syntax::ProgramGoal,
 };
+use vize_shared_lib::{Lang, Span};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ModuleError {
@@ -112,7 +112,7 @@ impl<'a> ModuleDef<'a> {
 }
 
 #[cfg(feature = "component-sites")]
-pub use vize_l1::embed::regions::ComponentSites;
+pub use vize_ir_l1::embed::regions::ComponentSites;
 
 #[cfg(feature = "component-sites")]
 impl ModuleDef<'_> {

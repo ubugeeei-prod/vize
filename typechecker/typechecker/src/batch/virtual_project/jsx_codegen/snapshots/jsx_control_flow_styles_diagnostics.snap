@@ -1,5 +1,5 @@
 ---
-source: crates/vize_canon/src/batch/virtual_project/jsx_codegen/tests.rs
+source: typechecker/typechecker/src/batch/virtual_project/jsx_codegen/tests.rs
 expression: generated.diagnostics
 ---
 []

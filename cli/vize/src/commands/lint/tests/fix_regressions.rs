@@ -1,6 +1,6 @@
 use super::super::fix::{apply_lint_fixes, fix_until_stable, lint_source_with_optional_fix};
 use std::{fs, path::Path};
-use vize_patina::{Fix, LintDiagnostic, LintPreset, LintResult, Linter, TextEdit};
+use vize_linter::{Fix, LintDiagnostic, LintPreset, LintResult, Linter, TextEdit};
 
 #[test]
 fn apply_lint_fixes_applies_existing_rule_fixes() {
@@ -61,10 +61,10 @@ fn overlapping_binding_fixes_converge_in_one_invocation() {
 #[test]
 fn overlapping_component_shape_and_casing_fixes_converge_with_original_file_bytes() {
     let source = include_str!(
-        "../../../../../vize_patina/tests/fixtures/issue-7905-template-style/Combined.vue.txt"
+        "../../../../../../linter/linter/tests/fixtures/issue-7905-template-style/Combined.vue.txt"
     );
     let expected = include_str!(
-        "../../../../../vize_patina/tests/fixtures/issue-7905-template-style/Combined.fixed.vue.txt"
+        "../../../../../../linter/linter/tests/fixtures/issue-7905-template-style/Combined.fixed.vue.txt"
     );
     let linter = Linter::with_preset(LintPreset::Incremental).with_enabled_rules(Some(vec![
         "vue/html-self-closing".into(),

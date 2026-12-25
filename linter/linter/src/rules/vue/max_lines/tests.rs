@@ -1,7 +1,7 @@
 use crate::diagnostic::Severity;
 use crate::linter::Linter;
 use crate::preset::LintPreset;
-use vize_l0::config::ConfigLintRuleOptions;
+use vize_shared_lib::config::ConfigLintRuleOptions;
 
 const LONG: &str = "\
 <script setup lang=\"ts\">\n\

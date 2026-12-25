@@ -21,8 +21,8 @@ test("publish_npm_package normalizes workspace and catalog dependency specs befo
 
   try {
     fs.mkdirSync(packageDir, { recursive: true });
-    fs.mkdirSync(path.join(repoDir, "npm", "native"), { recursive: true });
-    fs.mkdirSync(path.join(repoDir, "npm", "cli"), { recursive: true });
+    fs.mkdirSync(path.join(repoDir, "ffi", "node"), { recursive: true });
+    fs.mkdirSync(path.join(repoDir, "cli", "npm", "vize"), { recursive: true });
     fs.mkdirSync(binDir, { recursive: true });
     writeFakeNpmRegistry(binDir);
     writeFileSync(
@@ -40,11 +40,11 @@ test("publish_npm_package normalizes workspace and catalog dependency specs befo
       ].join("\n"),
     );
     writeFileSync(
-      path.join(repoDir, "npm", "native", "package.json"),
+      path.join(repoDir, "ffi", "node", "package.json"),
       `${JSON.stringify({ name: "@vizejs/native", version: "0.57.0" }, null, 2)}\n`,
     );
     writeFileSync(
-      path.join(repoDir, "npm", "cli", "package.json"),
+      path.join(repoDir, "cli", "npm", "vize", "package.json"),
       `${JSON.stringify({ name: "vize", version: "0.57.0" }, null, 2)}\n`,
     );
     writeFileSync(
@@ -107,7 +107,7 @@ test("publish_npm_package normalizes workspace and catalog dependency specs befo
 test("prepare_npm_publish_manifest pins native binary catalog deps to the release version", () => {
   const tempDir = mkdtempSync(path.join(tmpdir(), "release-prepare-native-"));
   const repoDir = path.join(tempDir, "repo");
-  const nativeDir = path.join(repoDir, "npm", "native");
+  const nativeDir = path.join(repoDir, "ffi", "node");
 
   try {
     fs.mkdirSync(nativeDir, { recursive: true });
@@ -158,7 +158,7 @@ test("prepare_npm_publish_manifest pins native binary catalog deps to the releas
 test("prepare_npm_publish_manifest adds the Corsa platforms to the vize tarball", () => {
   const tempDir = mkdtempSync(path.join(tmpdir(), "release-prepare-vize-corsa-"));
   const repoDir = path.join(tempDir, "repo");
-  const cliDir = path.join(repoDir, "npm", "cli");
+  const cliDir = path.join(repoDir, "cli", "npm", "vize");
 
   try {
     fs.mkdirSync(cliDir, { recursive: true });

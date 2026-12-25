@@ -161,7 +161,7 @@ fn content_mapper_prints_strict_checked_props_in_authored_terms() {
 }
 
 /// `vize check --format json` rows without their `(source: …)` context.
-fn check_rows(corsa_path: &Path, strict_templates: bool) -> Vec<vize_l0::String> {
+fn check_rows(corsa_path: &Path, strict_templates: bool) -> Vec<vize_shared_lib::String> {
     let project = unique_case_dir(if strict_templates {
         "authored-prop-types-strict"
     } else {

@@ -268,11 +268,11 @@ This is checked in, applies to everyone on the project, and changes nothing on t
 | Editor  | Integration     |
 | ------- | --------------- |
 | VS Code | `ubugeeei.vize` |
-| Zed     | `editors/zed`   |
-| Neovim  | `editors/nvim`  |
-| Vim     | `editors/vim`   |
-| Helix   | `editors/helix` |
-| Emacs   | `editors/emacs` |
+| Zed     | `language_tools/editors/zed`   |
+| Neovim  | `language_tools/editors/nvim`  |
+| Vim     | `language_tools/editors/vim`   |
+| Helix   | `language_tools/editors/helix` |
+| Emacs   | `language_tools/editors/emacs` |
 
 See [VS Code and Other Editors](../integrations/vscode.md) for per-editor instructions.
 

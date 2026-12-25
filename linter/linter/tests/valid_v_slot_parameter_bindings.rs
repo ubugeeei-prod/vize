@@ -1,6 +1,6 @@
 //! Independently authored whole parameter packets; original campaigns stay intact.
 use serde_json::{Value, json};
-use vize_patina::{HelpLevel, LintPreset, LintResult, Linter};
+use vize_linter::{HelpLevel, LintPreset, LintResult, Linter};
 
 fn complete(result: &LintResult) -> Value {
     json!({

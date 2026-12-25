@@ -3,7 +3,7 @@
     "ref": "49545646fde08ade1000c4a33b38c9dd1ac4fb99",
     "files": [
       [
-        "tools/support/common.rs",
+        ".x/support/common.rs",
         "c23e55a197a410a899082875ffc34e4478573d855f3463ec8ebc6780644eb497",
         8265
       ],
@@ -23,7 +23,7 @@
     "ref": "7421901d05ac2e252636dd8ee426e8783255378d",
     "files": [
       [
-        "tools/support/common.rs",
+        ".x/support/common.rs",
         "c23e55a197a410a899082875ffc34e4478573d855f3463ec8ebc6780644eb497",
         8265
       ],

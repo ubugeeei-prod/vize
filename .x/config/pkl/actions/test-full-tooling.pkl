@@ -67,7 +67,7 @@ runs {
       name = "Prepare the pinned plugin isolation runtime for other workers"
       `if` = "${{ !cancelled() && inputs.shard != '1' }}"
       shell = "bash"
-      run = "vp exec node tools/support/compat/davinci/plugin-sandbox-image.ts"
+      run = "vp exec node .x/support/compat/next/plugin-sandbox-image.ts"
     }
     new Dynamic {
       name = "Prepare plugin runtime and test native JS setup"
@@ -98,7 +98,7 @@ runs {
     new Dynamic {
       name = "Select the exhaustive full tooling inventory"
       shell = "bash"
-      run = #"node tools/support/compat/github/plan-tooling-tests.mjs 0000000000000000000000000000000000000000 "$GITHUB_SHA" --tier merge --output "$RUNNER_TEMP/tooling-plan.json""#
+      run = #"node .x/support/compat/github/plan-tooling-tests.mjs 0000000000000000000000000000000000000000 "$GITHUB_SHA" --tier merge --output "$RUNNER_TEMP/tooling-plan.json""#
     }
     new Dynamic {
       name = "Select the worker that owns the complete instance-global host matrix"
@@ -108,7 +108,7 @@ runs {
         VIZE_TOOLING_TEST_PLAN = "${{ runner.temp }}/tooling-plan.json"
         VIZE_TOOLING_TEST_SHARD = "${{ inputs.shard }}/${{ inputs.total }}"
       }
-      run = "node tools/support/compat/github/instance-globals-source-host.ts plan"
+      run = "node .x/support/compat/github/instance-globals-source-host.ts plan"
     }
     new Dynamic {
       name = "Check out the immutable instance-global source host"
@@ -135,7 +135,7 @@ runs {
       id = "instance-globals-host"
       `if` = "${{ steps.instance-globals-host-plan.outputs.required == 'true' }}"
       shell = "bash"
-      run = "node tools/support/compat/github/instance-globals-source-host.ts build"
+      run = "node .x/support/compat/github/instance-globals-source-host.ts build"
     }
     new Dynamic {
       name = "Test release scripts"

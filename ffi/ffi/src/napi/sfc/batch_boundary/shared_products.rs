@@ -4,7 +4,7 @@ use napi::{
     Env, JsString,
     bindgen_prelude::{Array, Error, JsObjectValue, Object, Result, Status},
 };
-use vize_atelier_sfc::SharedDependencyPaths;
+use vize_compiler_sfc::SharedDependencyPaths;
 
 use super::{LastArray, RowConversion, field, fields};
 use crate::dependency_paths::Paths;

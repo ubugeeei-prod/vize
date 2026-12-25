@@ -1,5 +1,5 @@
 ---
-source: crates/vize_l1_to_l2/tests/cfg_pass_snapshot.rs
+source: crates/vize_ir_l1_to_l2/tests/cfg_pass_snapshot.rs
 expression: "folio.print_to_string(FolioMode::Full).as_str()"
 ---
 [l2-dump-v2]

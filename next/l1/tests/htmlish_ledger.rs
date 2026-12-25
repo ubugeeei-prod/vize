@@ -1,7 +1,7 @@
-//! The htmlish divergence ledger (`docs/davinci/plan/htmlish-divergences.json`)
+//! The htmlish divergence ledger (`docs/next/plan/htmlish-divergences.json`)
 //! against its oracles: every packet under `fixtures/htmlish/` holds a source and
 //! the tree its dialect's oracle builds (parse5 for `document`, `@vue/compiler-dom`
-//! for `vue`; `tools/commands/davinci/htmlish-oracle.ts` writes them). L1 parses
+//! for `vue`; `.x/commands/next/htmlish-oracle.ts` writes them). L1 parses
 //! the same source under the dialect's profile and must build the same tree, or
 //! the row must be listed below with the ledger divergence that decides it.
 
@@ -10,9 +10,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::{Value, json};
-use vize_l0::{Allocator, SourceRoot};
-use vize_l1::markup::htmlish::document::{DocumentHtmlNode, ParsedDocument};
-use vize_l1::markup::{SurfaceChild, parse_with_authored_diagnostics, render};
+use vize_ir_l1::markup::htmlish::document::{DocumentHtmlNode, ParsedDocument};
+use vize_ir_l1::markup::{SurfaceChild, parse_with_authored_diagnostics, render};
+use vize_shared_lib::{Allocator, SourceRoot};
 
 /// The ledger divergence a refused Document packet is listed under.
 const REFUSAL: &str = "document-structure-refusal";
@@ -235,7 +235,7 @@ fn every_htmlish_packet_matches_its_oracle_or_its_ledger_divergence() {
     let ledger: Value = serde_json::from_str(
         &std::fs::read_to_string(
             std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../../docs/davinci/plan/htmlish-divergences.json"),
+                .join("../../docs/next/plan/htmlish-divergences.json"),
         )
         .unwrap(),
     )

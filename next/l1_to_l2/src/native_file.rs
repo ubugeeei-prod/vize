@@ -5,8 +5,8 @@
 //! ignored-empty script policy, controls and emitted products remain unfinished.
 //! There is no legacy route, second binder or AST traversal here.
 
-use vize_l0::{Allocator, Span};
-use vize_l1::container::{Vue, vue::DescriptorOptions};
+use vize_ir_l1::container::{Vue, vue::DescriptorOptions};
+use vize_shared_lib::{Allocator, Span};
 
 mod observe;
 mod query;
@@ -33,14 +33,14 @@ pub use template::{NativeTemplateObservation, NativeTemplateOutcome};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NativeSfcIssueKind {
     Descriptor,
-    FileConstruction(vize_l2::artifact::L2TemplateError),
-    ScriptSource(vize_l1::embed::SourceError),
-    ScriptSyntax(Option<vize_l1::embed::syntax::EmbedHole>),
+    FileConstruction(vize_ir_l2::artifact::L2TemplateError),
+    ScriptSource(vize_ir_l1::embed::SourceError),
+    ScriptSyntax(Option<vize_ir_l1::embed::syntax::EmbedHole>),
     /// Structural role presence is not upstream's effective script selection.
     EmptyScriptSelection,
-    ScriptInput(vize_l2::lang::js::ProgramInputError),
+    ScriptInput(vize_ir_l2::lang::js::ProgramInputError),
     VueScript(crate::vue_file::VueL2IrIssue),
-    TemplateSource(vize_l1::markup::ComponentSourceError),
+    TemplateSource(vize_ir_l1::markup::ComponentSourceError),
     TemplateFactory(crate::vue_file::VueL2IrIssue),
     TemplateComponentSource,
     /// The original owner is parked; genuine construction custody is unfinished.

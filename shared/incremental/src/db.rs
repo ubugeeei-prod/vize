@@ -19,7 +19,7 @@
 //! moves only its `start`, which no stage query reads.
 
 use salsa::{Database as _, Durability, Setter as _};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use crate::accounting::{Accounting, Recorder, tally};
 use crate::artifact::{

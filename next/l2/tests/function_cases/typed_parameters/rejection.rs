@@ -1,6 +1,6 @@
 use super::{Allocator, DeclarationKind, Namespace, Parser, SourceType, finish};
-use vize_l0::cstr;
-use vize_l2::file::{L2IrIssueKind, ReferenceTarget};
+use vize_ir_l2::file::{L2IrIssueKind, ReferenceTarget};
+use vize_shared_lib::cstr;
 
 #[test]
 fn unsupported_original_parameter_types_keep_the_complete_original_issue_vector() {

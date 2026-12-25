@@ -4,7 +4,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-fn quoted(path: &Path) -> vize_l0::String {
+fn quoted(path: &Path) -> vize_shared_lib::String {
     cstr!("'{}'", path.to_str().unwrap().replace('\'', "'\\''"))
 }
 

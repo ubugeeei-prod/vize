@@ -70,7 +70,7 @@ fn two_targets_resolve_and_merge_imported_types_once() {
 }
 
 /// The work table for the reporter's shapes, for a pull request description:
-/// `cargo test -p vize_atelier_sfc --lib -- --ignored --nocapture
+/// `cargo test -p vize_compiler_sfc --lib -- --ignored --nocapture
 /// two_targets_work_table`.
 #[test]
 #[ignore = "prints the work of the reporter's full shapes"]

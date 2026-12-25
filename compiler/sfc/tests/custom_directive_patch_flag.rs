@@ -4,9 +4,9 @@
     reason = "tests assert by panicking; insta and fixtures use format!"
 )]
 
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
 
-fn compile(source: &str) -> vize_l0::String {
+fn compile(source: &str) -> vize_shared_lib::String {
     let descriptor = parse_sfc(source, SfcParseOptions::default()).expect("parse SFC");
     compile_sfc(&descriptor, SfcCompileOptions::default())
         .expect("compile SFC")

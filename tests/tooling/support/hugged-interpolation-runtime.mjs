@@ -6,7 +6,7 @@ import { Window } from "happy-dom";
 const window = new Window();
 for (const name of ["window", "document", "Element", "HTMLElement", "SVGElement", "Node"])
   globalThis[name] = name === "window" ? window : window[name];
-const require = createRequire(new URL("../../../npm/ui/package.json", import.meta.url));
+const require = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
 const vue = require("vue");
 const server = require("vue/server-renderer");
 assert.equal(vue.version, "3.5.35");

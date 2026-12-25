@@ -30,7 +30,7 @@ use crate::diagnostic::Severity;
 use crate::markup::{MarkupBindingKind, MarkupContext, MarkupElement, MarkupRule};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::rules::a11y::helpers::get_static_attribute_value;
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
 
 static META: RuleMeta = RuleMeta {
     name: "a11y/no-i-for-icon",

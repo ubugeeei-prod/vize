@@ -3,7 +3,7 @@
 use oxc_ast::ast::{ExportDefaultDeclarationKind, ImportDeclarationSpecifier, Program, Statement};
 use oxc_span::{GetSpan, SourceType};
 use vize_carton::{FxHashSet, String};
-use vize_croquis::script_parser::{ScriptParses, with_shared_parse};
+use vize_semantic::script_parser::{ScriptParses, with_shared_parse};
 
 use super::{
     component_options_from_program, computed::writable_computed_names, has_unresolved_extends,

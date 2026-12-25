@@ -1,5 +1,5 @@
 ---
-source: crates/vize_croquis/src/scope/chain.rs
+source: semantic/semantic/src/scope/chain.rs
 expression: output
 ---
 === Complex Nested Scopes ===

@@ -13,7 +13,7 @@
 
 use std::path::Path;
 
-use vize_canon::{BatchTypeChecker, BatchTypeCheckerTrait};
+use vize_typechecker::{BatchTypeChecker, BatchTypeCheckerTrait};
 
 /// Diagnostics for the JSX/TSX consumer, as
 /// `(relative path, code, "line:column severity message")` with 1-based

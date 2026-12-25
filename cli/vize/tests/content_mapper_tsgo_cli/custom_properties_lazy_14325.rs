@@ -43,7 +43,7 @@ fn error_packet(host: &Path, root: &Path, line: usize, column: usize) -> Output 
         .collect::<Vec<_>>();
     assert_eq!(errors.len(), 1, "{text}");
     let (location, _) = errors[0].split_once(": error ").unwrap();
-    let expected_location = vize_l0::cstr!("src/main.ts({line},{column})");
+    let expected_location = vize_shared_lib::cstr!("src/main.ts({line},{column})");
     assert_eq!(location, expected_location.as_str(), "{text}");
     output
 }
@@ -78,7 +78,7 @@ fn unused_recursive_custom_properties_preserve_instances_and_actual_read_errors(
         write(
             root,
             "src/main.ts",
-            &vize_l0::cstr!(
+            &vize_shared_lib::cstr!(
                 "{MAIN}\nimport {{ h, useTemplateRef }} from 'vue'\nexport const vnode = h(App)\nexport const reference = useTemplateRef<InstanceType<typeof App>>('app')\n"
             ),
         );
@@ -92,7 +92,7 @@ fn unused_recursive_custom_properties_preserve_instances_and_actual_read_errors(
         write(
             root,
             "src/main.ts",
-            &vize_l0::cstr!(
+            &vize_shared_lib::cstr!(
                 "{MAIN}\ndeclare const instance: Instance\ninstance.simple.toUpperCase()\n"
             ),
         );
@@ -100,7 +100,7 @@ fn unused_recursive_custom_properties_preserve_instances_and_actual_read_errors(
         write(
             root,
             "src/main.ts",
-            &vize_l0::cstr!(
+            &vize_shared_lib::cstr!(
                 "{MAIN}\ndeclare const instance: Instance\ninstance.simple.toFixed()\n"
             ),
         );
@@ -136,7 +136,9 @@ fn unused_recursive_custom_properties_preserve_instances_and_actual_read_errors(
         write(
             root,
             "src/main.ts",
-            &vize_l0::cstr!("{MAIN}\ndeclare const instance: Instance\ninstance.editorTheme\n"),
+            &vize_shared_lib::cstr!(
+                "{MAIN}\ndeclare const instance: Instance\ninstance.editorTheme\n"
+            ),
         );
         let actual = error_packet(&host, root, 6, 1);
         assert_eq!(

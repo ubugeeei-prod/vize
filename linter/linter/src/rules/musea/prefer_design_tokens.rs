@@ -21,13 +21,13 @@
 //! ```
 
 use memchr::memmem;
-use vize_l0::FxHashMap;
-use vize_l0::cstr;
+use vize_shared_lib::FxHashMap;
+use vize_shared_lib::cstr;
 
 use super::{MuseaLintResult, MuseaRuleMeta};
 use crate::diagnostic::{Fix, LintDiagnostic, Severity, TextEdit};
-use vize_l0::String;
-use vize_l0::ToCompactString;
+use vize_shared_lib::String;
+use vize_shared_lib::ToCompactString;
 
 static META: MuseaRuleMeta = MuseaRuleMeta {
     name: "musea/prefer-design-tokens",

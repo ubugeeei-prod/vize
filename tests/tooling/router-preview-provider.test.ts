@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { type TarEntry, writeTarGz } from "../../tools/support/archive/tar.ts";
+import { type TarEntry, writeTarGz } from "../../.x/support/archive/tar.ts";
 import { packageInventory } from "./support/router-preview/archive-inventory.ts";
 import { buildProvider } from "./support/router-preview/build-provider.ts";
 import { fixtureDirectory, readAuthority } from "./support/router-preview/authority.ts";

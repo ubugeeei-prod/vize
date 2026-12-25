@@ -2,14 +2,14 @@ use super::super::{TemplateNamePair, TemplateSelection};
 use super::Vue2DescriptorObservation;
 use crate::framework::vue::version::v2::surface::ComponentParse;
 use crate::markup::htmlish::parse::SurfaceParseOptions;
-use vize_l0::{SourceBlock, Span};
+use vize_shared_lib::{SourceBlock, Span};
 
 /// This original envelope's actual Component and splitter-selected frame.
 /// No body grammar, File or runtime admission is implied.
 ///
 /// All constructor fields are supplied with correct types; privacy rejects it:
 /// ```compile_fail
-/// use vize_l1::{container::vue::{Vue2DescriptorObservation, Vue2TemplateView},
+/// use vize_ir_l1::{container::vue::{Vue2DescriptorObservation, Vue2TemplateView},
 ///     dialect::vue2::surface::ComponentParse};
 /// fn forge<'o, 'a>(owner: &'o Vue2DescriptorObservation<'a>,
 ///     component: &'o ComponentParse<'a>) {
@@ -21,7 +21,7 @@ use vize_l0::{SourceBlock, Span};
 /// ```
 /// A view cannot outlive or move its normal owner:
 /// ```compile_fail
-/// use vize_l1::container::vue::Vue2DescriptorObservation;
+/// use vize_ir_l1::container::vue::Vue2DescriptorObservation;
 /// fn discard(owner: Vue2DescriptorObservation<'_>) {
 ///     let view = owner.selected().unwrap();
 ///     drop(owner);
@@ -29,7 +29,7 @@ use vize_l0::{SourceBlock, Span};
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_l1::container::vue::Vue2DescriptorObservation;
+/// use vize_ir_l1::container::vue::Vue2DescriptorObservation;
 /// fn move_owner(owner: Vue2DescriptorObservation<'_>) {
 ///     let view = owner.selected().unwrap();
 ///     let moved = owner;
@@ -39,11 +39,11 @@ use vize_l0::{SourceBlock, Span};
 /// ```
 /// No detached Clone handle or modern conversion is available:
 /// ```compile_fail
-/// use vize_l1::container::vue::Vue2TemplateView;
+/// use vize_ir_l1::container::vue::Vue2TemplateView;
 /// fn clone(view: Vue2TemplateView<'_, '_>) { let _ = view.clone(); }
 /// ```
 /// ```compile_fail
-/// use vize_l1::container::vue::{AdmittedDescriptor, Vue2TemplateView};
+/// use vize_ir_l1::container::vue::{AdmittedDescriptor, Vue2TemplateView};
 /// fn modern<'o, 'a>(view: Vue2TemplateView<'o, 'a>) -> AdmittedDescriptor<'o, 'a> {
 ///     view.into()
 /// }

@@ -20,7 +20,7 @@
 > - S0–S4 naming (now levels L0–L4)
 > - the crate layout (`vize_davinci` is removed; crates carry level names
 >   only)
-> - S4 placement (now a single `vize_l4`)
+> - S4 placement (now a single `vize_compiler_emitter`)
 > - S3 routing (L3 is the decision layer for every backend)
 >
 > Where they conflict, the record wins until this page is rewritten.
@@ -59,7 +59,7 @@ L4  Emission          structured emitters per target (what we produce)
 
 ### L0 — Source model
 
-New Davinci implementation code imports this layer as `vize_l0`; its retained
+New Davinci implementation code imports this layer as `vize_shared_lib`; its retained
 Cargo package id is `vize_carton`. The alias makes the layer position primary
 without breaking published package identity.
 
@@ -86,8 +86,8 @@ counter and a pool-focused Miri/ASan lane.
 
 One lossless syntax tree per input dialect: Vue template, oxc program for
 script/JSX, pug. Lossless means the formatter and lint autofixes can be written
-against L1 without a private re-scan — this is what retires the `vize_glyph`
-byte scanner and the `vize_musea` hand parser. Error tolerance is
+against L1 without a private re-scan — this is what retires the `vize_formatter`
+byte scanner and the `vize_gallery` hand parser. Error tolerance is
 **structural**, SwiftSyntax-style: malformed source becomes typed
 `Unexpected` nodes and absent-but-required tokens become `Missing` tokens, so
 every consumer sees one uniformly-shaped tree with holes and L1→L2 has a
@@ -105,7 +105,7 @@ and autofixes rely on. Vue 2 is an L1/L2 dialect using
 the existing `legacy` capability model (resolve once per file, feature-gated,
 zero cost when off).
 
-### L2 — semantic IR (the pivot; crate `vize_l2`, codename Disegno)
+### L2 — semantic IR (the pivot; crate `vize_ir_l2`, codename Disegno)
 
 The normalized, input-neutral representation of UI semantics, and the **primary
 consumer surface**: element/component/text/interpolation nodes, structured
@@ -187,7 +187,7 @@ Corsa/tsgo API surface (native project sessions), the existing
 host interface), and Maestro's editor features. One mapping model, three
 transports — this is what retires the current canon/maestro mapping split.
 
-### L3 — reactivity IR (package `vize_l3`)
+### L3 — reactivity IR (package `vize_ir_l3`)
 
 Named for Leonardo's concept of impetus — how motion propagates. The
 generalization of today's Vapor IR: flat, id-based operations
@@ -220,7 +220,7 @@ cache ops belong).
 A structured emitter layer replaces string-append codegen: targets build a span-
 carrying document, and source maps fall out of emission for **every** target —
 DOM, SSR, and Vapor alike — replacing the text-matching recovery in
-`vize_atelier_sfc/src/source_map.rs`. Targets are: VDOM JS, Vapor JS, SSR JS,
+`vize_compiler_sfc/src/source_map.rs`. Targets are: VDOM JS, Vapor JS, SSR JS,
 virtual TS / virtual host-language projections, `.d.ts`, and non-JS host targets
 (the Volt/Elixir pattern) through the same contract.
 
@@ -310,7 +310,7 @@ Non-negotiable, inherited from "Be Fast Above All":
 ## Portability: `no_std` core, WASI as a first-class target
 
 L1, L2, L3 and both conversion libraries retain `no_std + alloc` source
-boundaries. Their shared foundation is the real `vize_l0` package and remains
+boundaries. Their shared foundation is the real `vize_shared_lib` package and remains
 std-hosted; the retired compatibility substrate does not shield that dependency.
 TS-24 builds the five libraries and L0 for `wasm32-wasip2`, whose Rust target
 provides std. This validates those libraries and their accepted closure, rather
@@ -350,7 +350,7 @@ unattended without lowering the bar.
 ## Fit with workspace culture
 
 New crates start at the `experimental` stability tier and obey the existing
-discipline: `vize_l0` string/collection types (from the `vize_carton` package;
+discipline: `vize_shared_lib` string/collection types (from the `vize_carton` package;
 clippy bans), the 350-line
 source guard (**explicitly reaffirmed for Davinci crates** — charter #22's
 complexity license and file splitting are orthogonal; small files serve

@@ -5,7 +5,7 @@ use crate::linter::corsa_session::{
     EnumCallArgument, EnumCallAsk, EnumCheckAsk, EnumReceiver, HeritageSource, Span,
 };
 use serde_json::Value;
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 
 const ASSIGNMENT: &str = "The value assigned here does not have a shared enum type with the expected enum {{enumNames}}.";
 const ARGUMENT: &str = "The argument passed here does not have a shared enum type with the expected enum {{enumNames}}.";

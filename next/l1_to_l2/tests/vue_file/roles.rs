@@ -1,9 +1,9 @@
 use super::support::{construct, script};
-use vize_l0::Allocator;
-use vize_l1::embed::Lang;
-use vize_l1_to_l2::vue_file::{VueL2IrProducer, VueScriptRole};
-use vize_l2::file::Namespace;
-use vize_l2::lang::js::ProgramInput;
+use vize_ir_l1::embed::Lang;
+use vize_ir_l1_to_l2::vue_file::{VueL2IrProducer, VueScriptRole};
+use vize_ir_l2::file::Namespace;
+use vize_ir_l2::lang::js::ProgramInput;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn setup_only_native_template_resolves_bind_and_interpolation_at_actual_sites() {

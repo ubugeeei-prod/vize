@@ -1,5 +1,5 @@
 use crate::virtual_ts::helpers::is_reserved_identifier;
-use vize_croquis::builtins::is_js_global;
+use vize_semantic::builtins::is_js_global;
 
 pub(crate) fn is_strict_template_context_candidate(name: &str) -> bool {
     !is_reserved_identifier(name)

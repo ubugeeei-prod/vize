@@ -1,7 +1,7 @@
 use std::{fs, path::Path};
 
 use serde_json::{Map, Value};
-use vize_l0::{FxHashMap, String, ToCompactString};
+use vize_shared_lib::{FxHashMap, String, ToCompactString};
 
 use super::types::{DesignToken, TokenCategory, TokenError, TokenResult};
 

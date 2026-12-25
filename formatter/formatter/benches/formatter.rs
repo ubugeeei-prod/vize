@@ -1,11 +1,11 @@
-//! Benchmarks for vize_glyph formatter
+//! Benchmarks for vize_formatter formatter
 
 #![expect(clippy::unwrap_used, reason = "the bench unwraps known-good fixtures")]
 
 use std::hint::black_box;
 
 use criterion::{Criterion, Throughput, criterion_group, criterion_main};
-use vize_glyph::{
+use vize_formatter::{
     Allocator, FormatOptions, format_script, format_sfc, format_sfc_with_allocator, format_template,
 };
 

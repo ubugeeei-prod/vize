@@ -15,10 +15,10 @@
 use crate::support;
 
 use support::with_transformed;
-use vize_l0::Allocator;
-use vize_l4::targets::dom::artifact::{
+use vize_compiler_emitter::targets::dom::artifact::{
     DomEmitOptions, UnsupportedReason as Reason, emit_dom_source, emit_dom_with_options,
 };
+use vize_shared_lib::Allocator;
 
 fn assembled_with_options(source: &str, is_ts: bool) -> String {
     assembled_prefixed(source, false, is_ts)
@@ -51,13 +51,13 @@ fn shipped_with_options(source: &str, is_ts: bool) -> String {
 
 fn shipped_prefixed(source: &str, prefix_identifiers: bool, is_ts: bool) -> String {
     let allocator = Allocator::new();
-    let (_, errors, old) = vize_atelier_dom::compile_template_legacy_with_options(
+    let (_, errors, old) = vize_compiler_vdom::compile_template_legacy_with_options(
         &allocator,
         source,
-        vize_atelier_dom::DomCompilerOptions {
+        vize_compiler_vdom::DomCompilerOptions {
             prefix_identifiers,
             is_ts,
-            ..vize_atelier_dom::DomCompilerOptions::default()
+            ..vize_compiler_vdom::DomCompilerOptions::default()
         },
     );
     let blocking: Vec<_> = errors

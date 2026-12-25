@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/vue/no_v_for_template_key_on_child.rs
+source: linter/linter/src/rules/vue/no_v_for_template_key_on_child.rs
 expression: result.diagnostics
 ---
 [

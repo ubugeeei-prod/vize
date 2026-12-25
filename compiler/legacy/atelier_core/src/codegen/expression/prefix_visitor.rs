@@ -10,10 +10,10 @@ use oxc_ast_visit::walk::{
     walk_update_expression,
 };
 use oxc_syntax::scope::ScopeFlags;
-use vize_l0::FxHashSet;
-use vize_l0::String;
-use vize_l0::ToCompactString;
-use vize_relief::ExpressionScope;
+use vize_ast::ExpressionScope;
+use vize_shared_lib::FxHashSet;
+use vize_shared_lib::String;
+use vize_shared_lib::ToCompactString;
 
 use super::super::context::CodegenContext;
 

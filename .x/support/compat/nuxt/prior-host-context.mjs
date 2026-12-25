@@ -81,7 +81,7 @@ export function buildPriorVite(root, priorRoot, source, artifacts, run) {
     false,
     "a historical build cannot borrow a prior installation",
   );
-  fs.symlinkSync(path.join(root, "npm/builder/vite/node_modules"), modules, "dir");
+  fs.symlinkSync(path.join(root, "builders/vite/node_modules"), modules, "dir");
   try {
     run("vp", ["pack"], directory, process.env, path.join(artifacts, "prior-vite-pack.log"));
   } finally {

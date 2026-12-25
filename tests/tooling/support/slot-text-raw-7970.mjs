@@ -7,7 +7,7 @@ import { createRequire } from "node:module";
 import { Window } from "happy-dom";
 
 const root = new URL("../../../", import.meta.url);
-const fromUi = createRequire(new URL("npm/ui/package.json", root));
+const fromUi = createRequire(new URL("ui/ui/package.json", root));
 const window = new Window();
 for (const name of [
   "window",

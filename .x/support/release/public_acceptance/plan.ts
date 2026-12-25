@@ -76,13 +76,13 @@ function hasSourceBlob(root: string, head: string, path: string) {
 
 // Release workflow commands, either as the TypeScript publishers or as the
 // MoonBit packages that sources from before the TypeScript port invoked.
-const PUBLISH_NPM_PACKAGE_COMMAND = String.raw`(?:node tools\/support\/release\/publish_npm_package\/main\.ts|moon run --target native tools\/moon\/cmd\/publish_npm_package --)`;
-const PUBLISH_NPM_PACKAGE_DIRS_COMMAND = String.raw`(?:node tools\/support\/release\/publish_npm_package_dirs\/main\.ts|moon run --target native tools\/moon\/cmd\/publish_npm_package_dirs --)`;
+const PUBLISH_NPM_PACKAGE_COMMAND = String.raw`(?:node \.x\/support\/release\/publish_npm_package\/main\.ts|moon run --target native \.x\/moon\/cmd\/publish_npm_package --)`;
+const PUBLISH_NPM_PACKAGE_DIRS_COMMAND = String.raw`(?:node \.x\/support\/release\/publish_npm_package_dirs\/main\.ts|moon run --target native \.x\/moon\/cmd\/publish_npm_package_dirs --)`;
 const PUBLISH_NPM_PACKAGE =
-  /tools\/support\/release\/publish_npm_package\/main\.ts\s|tools\/moon\/cmd\/publish_npm_package\s/;
+  /\.x\/support\/release\/publish_npm_package\/main\.ts\s|\.x\/moon\/cmd\/publish_npm_package\s/;
 const PUBLISH_NPM_PACKAGE_DIRS =
-  /tools\/support\/release\/publish_npm_package_dirs\/main\.ts\s|tools\/moon\/cmd\/publish_npm_package_dirs\s/;
-const CRATE_PUBLISHER = "tools/support/release/publish_crates/main.ts";
+  /\.x\/support\/release\/publish_npm_package_dirs\/main\.ts\s|\.x\/moon\/cmd\/publish_npm_package_dirs\s/;
+const CRATE_PUBLISHER = ".x/support/release/publish_crates/main.ts";
 
 const PUBLISH_PACKAGE_ACTION = "./.github/actions/publish-release-package";
 
@@ -95,7 +95,7 @@ function sharedPublicationPaths(workflow: string, read: (path: string) => string
   const action = read(`${PUBLISH_PACKAGE_ACTION.slice(2)}/action.yml`);
   // Source acceptance recognizes this explicit three-step recipe only. Extra
   // commands, dynamic inputs, or shell suffixes require a reviewed reader update.
-  const recipe = String.raw`^runs:\n  using: composite\n  steps:\n    - uses: voidzero-dev/setup-vp@[0-9a-f]{40}(?: #[^\n]*)?\n      with: \{ node-version-file: package\.json, run-install: false \}\n    - uses: actions/download-artifact@[0-9a-f]{40}(?: #[^\n]*)?\n      with:\n        name: \$\{\{ inputs.artifact \}\}\n        path: \$\{\{ inputs.package-path \}\}\n    - name: Publish with provenance\n      shell: bash\n      env:\n        RELEASE_PACKAGE_PATH: \$\{\{ inputs.package-path \}\}\n      run: node tools/support/release/publish_npm_package/main\.ts "\$RELEASE_PACKAGE_PATH" --provenance\n?$`;
+  const recipe = String.raw`^runs:\n  using: composite\n  steps:\n    - uses: voidzero-dev/setup-vp@[0-9a-f]{40}(?: #[^\n]*)?\n      with: \{ node-version-file: package\.json, run-install: false \}\n    - uses: actions/download-artifact@[0-9a-f]{40}(?: #[^\n]*)?\n      with:\n        name: \$\{\{ inputs.artifact \}\}\n        path: \$\{\{ inputs.package-path \}\}\n    - name: Publish with provenance\n      shell: bash\n      env:\n        RELEASE_PACKAGE_PATH: \$\{\{ inputs.package-path \}\}\n      run: node .x/support/release/publish_npm_package/main\.ts "\$RELEASE_PACKAGE_PATH" --provenance\n?$`;
   requireValue(
     new RegExp(recipe).test(action.slice(action.indexOf("\nruns:") + 1)),
     "unsupported shared npm publish recipe",
@@ -182,9 +182,9 @@ export function derivePublicationPlan(root: string, head: string): PublicationPl
     );
     return { name: manifest.name, version: manifest.version };
   });
-  const nativeIndex = paths.indexOf("npm/native");
+  const nativeIndex = paths.indexOf("ffi/node");
   requireValue(nativeIndex >= 0, "native umbrella publication missing");
-  const native = JSON.parse(read("npm/native/package.json"));
+  const native = JSON.parse(read("ffi/node/package.json"));
   const workspace = read("pnpm-workspace.yaml");
   const catalogs = [...workspace.matchAll(/^  native-binaries:\s*\n((?:    [^\n]*\n|\n)*)/gm)];
   requireValue(catalogs.length === 1, "one native binary catalog required");
@@ -245,7 +245,7 @@ export function derivePublicationPlan(root: string, head: string): PublicationPl
       }),
     "crate names",
   );
-  const editor = JSON.parse(read("editors/vscode/package.json"));
+  const editor = JSON.parse(read("language_tools/editors/vscode/package.json"));
   requireValue(
     editor.version === version &&
       /^[a-z0-9-]+$/.test(editor.publisher) &&

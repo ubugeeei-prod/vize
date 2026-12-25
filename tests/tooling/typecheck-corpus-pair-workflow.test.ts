@@ -33,12 +33,12 @@ void test("the corpus pair workflow builds both SHAs and measures on the 32-vCPU
   const script = (job?.steps ?? [])
     .map((step) => (step.run ?? "").replaceAll(/ \\\n\s*/gu, " "))
     .join("\n");
-  assert.match(script, /npm ci --prefix tools\/benchmarks\/typecheck-hosts/u);
-  assert.match(script, /npm ci --prefix tools\/benchmarks\/typecheck-corpora/u);
+  assert.match(script, /npm ci --prefix \.x\/benchmarks\/typecheck-hosts/u);
+  assert.match(script, /npm ci --prefix \.x\/benchmarks\/typecheck-corpora/u);
   // vue-tsc comes from the benchmark workspace's lockfile pin.
   assert.match(
     script,
-    /vp install --frozen-lockfile --prefer-offline --filter '\.\/tools\/benchmarks\/scripts'/u,
+    /vp install --frozen-lockfile --prefer-offline --filter '\.\/\.x\/benchmarks\/scripts'/u,
   );
   assert.match(
     script,
@@ -47,7 +47,7 @@ void test("the corpus pair workflow builds both SHAs and measures on the 32-vCPU
   // The target lane's tsrs 0.23 sits beside typecheck-hosts' 0.20.1.
   assert.match(
     script,
-    /npm ci --prefix tools\/benchmarks\/typecheck-hosts-tsrs-0\.23 --ignore-scripts/u,
+    /npm ci --prefix \.x\/benchmarks\/typecheck-hosts-tsrs-0\.23 --ignore-scripts/u,
   );
   assert.equal(inputs.floors?.default, false);
   assert.equal(inputs.corpora?.default, "");
@@ -56,12 +56,12 @@ void test("the corpus pair workflow builds both SHAs and measures on the 32-vCPU
   assert.match(script, /ln -s "\$RUNNER_TEMP\/pair-head" "\$RUNNER_TEMP\/pair-base"/u);
   assert.match(script, /\[\[ "\$OWNED_PAIR" != true \|\| "\$BASE_SHA" != "\$HEAD_SHA" \]\]/u);
   assert.match(script, /build:native/u);
-  assert.match(script, /node tools\/benchmarks\/scripts\/typecheck-corpus-pair\.ts/u);
+  assert.match(script, /node \.x\/benchmarks\/scripts\/typecheck-corpus-pair\.ts/u);
   assert.match(script, /--workloads "\$OWNED_WORKLOADS"/u);
   assert.equal(inputs.attribution?.default, true);
   assert.match(
     script,
-    /node tools\/benchmarks\/scripts\/typecheck-cost-attribution\.ts --pair "\$RUNNER_TEMP\/pair-work" --out "\$RUNNER_TEMP\/pair-out"/u,
+    /node \.x\/benchmarks\/scripts\/typecheck-cost-attribution\.ts --pair "\$RUNNER_TEMP\/pair-work" --out "\$RUNNER_TEMP\/pair-out"/u,
   );
   assert.match(
     script,
@@ -77,7 +77,7 @@ void test("the corpus pair workflow builds both SHAs and measures on the 32-vCPU
   );
   assert.equal(
     planted?.run?.replaceAll(/ \\\n\s*/gu, " ").trimEnd(),
-    'node tools/benchmarks/scripts/typecheck-corpus-mutations-run.ts --base "$RUNNER_TEMP/pair-base" --head "$RUNNER_TEMP/pair-head" --work "$RUNNER_TEMP/pair-work" --out "$RUNNER_TEMP/pair-out" --corpora "$CORPORA"',
+    'node .x/benchmarks/scripts/typecheck-corpus-mutations-run.ts --base "$RUNNER_TEMP/pair-base" --head "$RUNNER_TEMP/pair-head" --work "$RUNNER_TEMP/pair-work" --out "$RUNNER_TEMP/pair-out" --corpora "$CORPORA"',
   );
   assert.match(script, /tests\/tooling\/typecheck-corpus-mutations\.test\.ts/u);
   assert.match(script, /tests\/tooling\/typecheck-corpus-pair-cold\.test\.ts/u);

@@ -1,4 +1,4 @@
-import { workspaceTaskSteps } from "../../tools/config/vite-plus/task-plan.ts";
+import { workspaceTaskSteps } from "../../.x/config/vite-plus/task-plan.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -13,9 +13,9 @@ import {
   resolveInstalledExtensionPath,
   runPackagedExtensionHost,
   runVSCodeCommandWithTimeout,
-} from "../../editors/vscode/test/packaged-host-contract.mjs";
-import { prepareRealVueWorkspace } from "../../tools/support/compat/editor-e2e/real-vue-workspace.ts";
-import { testAndBenchmarkTasks } from "../../tools/config/vite-plus/tasks/test-benchmark.ts";
+} from "../../language_tools/editors/vscode/test/packaged-host-contract.mjs";
+import { prepareRealVueWorkspace } from "../../.x/support/compat/editor-e2e/real-vue-workspace.ts";
+import { testAndBenchmarkTasks } from "../../.x/config/vite-plus/tasks/test-benchmark.ts";
 import { readRepoFile, root } from "./support/github-workflows.ts";
 
 test("packaged VS Code host smoke installs the VSIX before launching its tests", () => {
@@ -83,6 +83,7 @@ test("the real-server fixture workspace turns off the built-in AI code actions",
   // fixture workspace, never shipped, and older builds ignore unknown keys.
   const settings = JSON.parse(
     readRepoFile(
+      "language_tools",
       "editors",
       "vscode",
       "test-fixtures",
@@ -175,13 +176,13 @@ test("packaged host strips Node-only options from the VS Code app environment", 
 test("real host task packages and statically validates the same VSIX that it runs", () => {
   const recipe = workspaceTaskSteps(testAndBenchmarkTasks["test:vscode-extension:host-real"]);
   const commands = recipe.map(({ program, arguments: args }) => [program, ...(args ?? [])]);
-  assert.equal(commands[0]?.[1], "tools/commands/editors/vscode/ensure-dependencies.ts");
-  assert.ok(recipe.slice(1).every((step) => step.directory === "editors/vscode"));
+  assert.equal(commands[0]?.[1], ".x/commands/editors/vscode/ensure-dependencies.ts");
+  assert.ok(recipe.slice(1).every((step) => step.directory === "language_tools/editors/vscode"));
   assert.deepEqual(commands.slice(1), [
-    ["node", "../../tools/commands/editors/vscode/sync-typescript-plugin.ts", "stage"],
+    ["node", "../../../.x/commands/editors/vscode/sync-typescript-plugin.ts", "stage"],
     [
       "node",
-      "../../tools/commands/editors/vscode/run-package-bin.ts",
+      "../../../.x/commands/editors/vscode/run-package-bin.ts",
       "@vscode/vsce",
       "vsce",
       "package",
@@ -191,11 +192,11 @@ test("real host task packages and statically validates the same VSIX that it run
     ],
     [
       "node",
-      "../../tools/commands/editors/vscode/sync-typescript-plugin.ts",
+      "../../../.x/commands/editors/vscode/sync-typescript-plugin.ts",
       "inject",
       "dist/vize.vsix",
     ],
-    ["rust-script", "../../tools/commands/editors/vscode/assert-vsix-package.rs", "dist/vize.vsix"],
+    ["rust-script", "../../../.x/commands/editors/vscode/assert-vsix-package.rs", "dist/vize.vsix"],
     ["node", "test/run-extension-host-real.mjs"],
   ]);
 });
@@ -204,7 +205,7 @@ test("real host runner installs the VSIX and launches the host from the installe
   const profilePath = fs.mkdtempSync(path.join(os.tmpdir(), "vize-packaged-host-"));
   const extensionsPath = path.join(profilePath, "extensions");
   const userDataPath = path.join(profilePath, "user-data");
-  const sourceExtensionPath = path.join(root, "editors", "vscode");
+  const sourceExtensionPath = path.join(root, "language_tools", "editors", "vscode");
   const vsixPath = path.join(profilePath, "vize.vsix");
   fs.mkdirSync(extensionsPath);
   fs.writeFileSync(vsixPath, "");

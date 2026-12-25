@@ -7,8 +7,8 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_parser::ParserReturn;
 use oxc_span::SourceType;
 use vize_carton::{FxHashMap, FxHashSet, String, ToCompactString};
-use vize_croquis::macros::DEFINE_PROPS;
-use vize_croquis::script_parser::{ScriptParses, with_shared_parse};
+use vize_semantic::macros::DEFINE_PROPS;
+use vize_semantic::script_parser::{ScriptParses, with_shared_parse};
 
 pub(super) struct DefinePropsBooleanKeys {
     pub(super) keys: Vec<String>,

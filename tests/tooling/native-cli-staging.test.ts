@@ -19,13 +19,13 @@ import {
   stageHost,
   toolsArtifactName,
   toolsExecutableName,
-} from "../../tools/support/github/native-cli.ts";
+} from "../../.x/support/github/native-cli.ts";
 import { run } from "./support/native-loader-package.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const stagingCommand = path.join(root, "tools/support/github/native-cli.ts");
+const stagingCommand = path.join(root, ".x/support/github/native-cli.ts");
 const nativeManifest = JSON.parse(
-  fs.readFileSync(path.join(root, "npm/native/package.json"), "utf8"),
+  fs.readFileSync(path.join(root, "ffi/node/package.json"), "utf8"),
 ) as { napi: { targets: string[] }; optionalDependencies: Record<string, string> };
 
 function layout() {
@@ -329,7 +329,7 @@ test("the Windows entry links statically with the toolchain linker", () => {
     "x86_64-pc-windows-msvc",
     "-o",
     "out.exe",
-    "npm/cli/launcher/vize_content_mapper.rs",
+    "cli/npm/vize/launcher/vize_content_mapper.rs",
   ]);
   assert.ok(!launcherArguments("out", "aarch64-apple-darwin").includes("linker=rust-lld"));
 });

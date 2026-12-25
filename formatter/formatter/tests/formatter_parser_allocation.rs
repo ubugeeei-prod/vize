@@ -40,7 +40,7 @@ fn valid_formatter_generics_keep_the_original_source() {
 
 #[test]
 fn l1_formatter_profile_is_the_parse_the_printer_requires() {
-    use vize_l1::embed::syntax::format::{FORMAT_PARSE_OPTIONS, format_source_type};
+    use vize_ir_l1::embed::syntax::format::{FORMAT_PARSE_OPTIONS, format_source_type};
     assert_eq!(FORMAT_PARSE_OPTIONS, oxc_formatter::format_parse_options());
     for source in [
         "export const value = f<Array<{ name: string }>>();",
@@ -57,9 +57,9 @@ fn l1_formatter_profile_is_the_parse_the_printer_requires() {
         ] {
             let allocator = Allocator::default();
             let stock = parse_for_format(&allocator, source, source_type);
-            let arena = vize_l0::Allocator::default();
+            let arena = vize_shared_lib::Allocator::default();
             let profiled =
-                vize_l1::embed::syntax::parse_program_for_format(&arena, source, source_type);
+                vize_ir_l1::embed::syntax::parse_program_for_format(&arena, source, source_type);
             assert_eq!(
                 stock.program.source_type.is_jsx(),
                 format_source_type(source_type).is_jsx()

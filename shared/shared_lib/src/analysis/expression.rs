@@ -10,7 +10,7 @@
 //! referenced bindings in source order, whether that enumeration is exact,
 //! and whether the expression is constant.
 
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
 
 use super::{AlphaExport, Analysis, AnalysisTable, Demand, ids};
 use crate::dump::Dump;

@@ -16,12 +16,12 @@
     {
       "name": "process.json",
       "bytes": 98895,
-      "sha256": "352cc00f7c621fedafed977c4acb38443cb7bc27984630d18b7efbb4971c2f9f"
+      "sha256": "c07158f08ea01b9287012a13550c9d453789bdd2ae70d1c50752f9bad9a58bdd"
     }
   ],
   "producer": {
     "path": "tests/tooling/support/patina-attribute-ignore-tags-reference.ts",
-    "sha256": "5257f52c3684296b2d802e949e3dbc0af5f0db5ceb85a19d5365a12d5f84ae92"
+    "sha256": "5806e0f612570d3f106abb7fa97c15bb937de814c46f9cd576a841fb6cf13cfd"
   },
   "inputsSha256": "586b6b29cee1e9baa81679934a6c9ce1248ead8736f206da542748e647d96f49",
   "literalRows": 16,

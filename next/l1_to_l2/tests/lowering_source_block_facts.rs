@@ -10,14 +10,14 @@
 use crate::support;
 
 use support::{LoweringSnapshot, assert_authored_artifact};
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::id::NodeId;
-use vize_l0::side_table::SideTable;
-use vize_l0::{Allocator, SourceRoot, Span, String};
-use vize_l2::dump::Page as L2Page;
-use vize_l2::provenance::ProvenanceRecord;
-use vize_l2::scope::{ScopeAnalysis, ScopeBinding, ScopeOrigin, ScopeTag};
-use vize_l2::verify::{Rigor, Violation, verify, verify_table};
+use vize_ir_l2::dump::Page as L2Page;
+use vize_ir_l2::provenance::ProvenanceRecord;
+use vize_ir_l2::scope::{ScopeAnalysis, ScopeBinding, ScopeOrigin, ScopeTag};
+use vize_ir_l2::verify::{Rigor, Violation, verify, verify_table};
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::side_table::SideTable;
+use vize_shared_lib::{Allocator, SourceRoot, Span, String};
 
 fn authored(name: &str, start: u32, end: u32) -> ScopeBinding {
     ScopeBinding {
@@ -41,12 +41,12 @@ fn element_span(source: &str, open: &str, close: &str) -> Span {
 
 fn source_block_artifact(source: &str, block_source: &str, block_start: usize) -> LoweringSnapshot {
     let allocator = Allocator::new();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, block_source);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, block_source);
     let root = SourceRoot::new(source).expect("source is small");
     let block = root
         .block(block_source, block_start as u32)
         .expect("block is an exact root slice");
-    let lowered = vize_l1_to_l2::lower_source_block(&allocator, &tree, &errors, block);
+    let lowered = vize_ir_l1_to_l2::lower_source_block(&allocator, &tree, &errors, block);
     let folio = L2Page::of(&lowered.artifact.root.ops);
 
     assert_authored_artifact(source, &lowered);

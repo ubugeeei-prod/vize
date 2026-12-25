@@ -8,12 +8,12 @@
 //! `_filter_*(...)`. Vue 3 never enters ([`pipeline_for`]): the 3-pass
 //! table is unchanged, a single `needs_sugar()` read.
 
-use vize_l0::pass::{Fusability, PassDesc, PassKind, Pipeline, Preserved};
-use vize_l2::analysis::pass_facts::FilterAssets;
+use vize_ir_l2::analysis::pass_facts::FilterAssets;
+use vize_shared_lib::pass::{Fusability, PassDesc, PassKind, Pipeline, Preserved};
 
 use super::LegacyCaps;
 use crate::lower::Lowered;
-use vize_l2::provenance::ProvenanceSink;
+use vize_ir_l2::provenance::ProvenanceSink;
 
 mod filter;
 mod ids;
@@ -92,8 +92,8 @@ mod tests {
     use super::{DESC, LEGACY, LEGACY_PASSES, pipeline_for};
     use crate::lower::LegacyCaps;
     use crate::pass::{TRANSFORM, TRANSFORM_PASSES};
-    use vize_l0::config::VueVersion;
-    use vize_l0::pass::{Fusability, PassKind, Preserved};
+    use vize_shared_lib::config::VueVersion;
+    use vize_shared_lib::pass::{Fusability, PassKind, Preserved};
 
     #[test]
     fn vue3_keeps_the_four_pass_table() {

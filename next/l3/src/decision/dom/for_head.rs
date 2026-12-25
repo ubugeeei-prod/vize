@@ -1,7 +1,7 @@
 //! Whole original For custody joined during the existing canonical Enter event.
 
 use super::vue::VueRenderRead;
-use vize_l2::{
+use vize_ir_l2::{
     file::{BindingRef, L2IrForHead},
     op::OriginalForOp,
     resolution::ForResolution,
@@ -14,22 +14,22 @@ use vize_l2::{
 ///
 /// Caller-written combinations cannot mint this receipt:
 /// ```compile_fail
-/// use vize_l2::{file::{BindingRef, L2IrForHead}, op::OriginalForOp, resolution::ForResolution};
-/// use vize_l3::decision::dom::DomL2IrForHead;
+/// use vize_ir_l2::{file::{BindingRef, L2IrForHead}, op::OriginalForOp, resolution::ForResolution};
+/// use vize_ir_l3::decision::dom::DomL2IrForHead;
 /// fn forge<'f, 'a>(head: L2IrForHead<'f, 'a>, original: &'f OriginalForOp<'a>,
 ///     resolution: &'f ForResolution<'a>, collection: BindingRef<'f, 'a>,
-///     scope: &'f vize_l2::scope::ScopeAnalysis) {
+///     scope: &'f vize_ir_l2::scope::ScopeAnalysis) {
 ///     let _ = DomL2IrForHead { head, original, resolution, collection, scope, read: None };
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_l3::decision::dom::DomL2IrForHead;
+/// use vize_ir_l3::decision::dom::DomL2IrForHead;
 /// fn duplicate(row: DomL2IrForHead<'_, '_>) { let _ = row.clone(); }
 /// ```
 /// The actual owner must remain live:
 /// ```compile_fail
-/// use vize_l2::{file::L2Ir, op::Op};
-/// use vize_l3::decision::build_dom_file_decisions;
+/// use vize_ir_l2::{file::L2Ir, op::Op};
+/// use vize_ir_l3::decision::build_dom_file_decisions;
 /// fn discard(l2ir: L2Ir<'_>) {
 ///     let analysis = build_dom_file_decisions(&l2ir).unwrap();
 ///     let Op::OriginalFor(original) = &l2ir.artifact().root().ops[0] else { return };

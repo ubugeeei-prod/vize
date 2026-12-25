@@ -13,7 +13,7 @@
   },
   "provenance": {
     "sourceRevision": "6cd169dba2c41daef87cf2a1eabe49a2fb470858",
-    "originalTests": "crates/vize_patina/src/rules/script/define_macros_order/tests.rs",
+    "originalTests": "linter/linter/src/rules/script/define_macros_order/tests.rs",
     "originalTestFileSha256": "5569d9b8aeb6a367acdfdaf8576814590062ed062d5774f28c77e3dce563ffb0",
     "sources": [
       {

@@ -25,7 +25,7 @@ assert.equal(laws.sourceCasesSha256, hash(casesRaw));
 assert.equal(laws.lawCount, 12);
 assert.equal(process.ppid, input.producer.pid, "actual Rust observer owns this child");
 assert.equal(hash(fs.readFileSync(input.producer.executable)), input.producer.sha256);
-const fromUi = createRequire(new URL("../../../npm/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
 const entryPath = fs.realpathSync(fromUi.resolve("typescript"));
 const packagePath = fs.realpathSync(fromUi.resolve("typescript/package.json"));
 const entryBytes = fs.readFileSync(entryPath);

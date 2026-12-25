@@ -4,23 +4,23 @@
 
 use std::sync::OnceLock;
 
-use vize_canon::TypeErrorCode;
-use vize_croquis_cf::CrossFileDiagnostic;
-use vize_l0::FxHashSet;
-use vize_l0::diag::Severity as Claim;
-use vize_l3::verify::ViolationCode;
-use vize_patina::rule_contracts::contract_for;
-use vize_patina::rules::css::{
+use vize_ast::ErrorCode;
+use vize_ir_l3::verify::ViolationCode;
+use vize_linter::rule_contracts::contract_for;
+use vize_linter::rules::css::{
     CssRule, CssRuleMeta, NoDisplayNone, NoHardcodedValues, NoIdSelectors, NoImportant,
     NoUtilityClasses, NoVBindPerformance, PreferLogicalProperties, PreferNestedSelectors,
     PreferSlotted, RequireFontDisplay, StyleRule,
 };
-use vize_patina::{
+use vize_linter::{
     RuleCategory, RuleRegistry, Severity, builtin_musea_rules, builtin_script_rules,
 };
-use vize_relief::ErrorCode;
+use vize_semantic_project::CrossFileDiagnostic;
+use vize_shared_lib::FxHashSet;
+use vize_shared_lib::diag::Severity as Claim;
+use vize_typechecker::TypeErrorCode;
 
-/// A lint rule, as its metadata and its [`RuleContract`](vize_l0::diag::RuleContract)
+/// A lint rule, as its metadata and its [`RuleContract`](vize_shared_lib::diag::RuleContract)
 /// declare it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Rule {

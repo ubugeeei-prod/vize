@@ -5,17 +5,17 @@ use std::path::{Path, PathBuf};
 
 use corsa::runtime::block_on;
 use lsp_types::{DocumentDiagnosticReport, DocumentDiagnosticReportResult};
-use vize_canon::corsa_bridge::{CorsaBridge, CorsaBridgeConfig, OriginalProgramError};
-use vize_l0::{Allocator, SourceRoot, line_index::LineBreaks};
-use vize_l1::embed::{
+use vize_compiler_emitter::targets::ts::ProjectionError;
+use vize_ir_l1::embed::{
     EmbedSource, Lang,
     syntax::{ProgramOptions, parse_program_once},
 };
-use vize_l2::{
+use vize_ir_l2::{
     file::L2Ir,
     lang::js::{L2IrProducer, ProgramInput, ProgramScope},
 };
-use vize_l4::targets::ts::ProjectionError;
+use vize_shared_lib::{Allocator, SourceRoot, line_index::LineBreaks};
+use vize_typechecker::corsa_bridge::{CorsaBridge, CorsaBridgeConfig, OriginalProgramError};
 
 mod array_annotations;
 mod optional_parameters;
@@ -87,7 +87,7 @@ fn real_bridge(root: &Path) -> CorsaBridge {
 #[test]
 fn real_configured_original_programs_preserve_complete_diagnostics_and_source() {
     let fixtures: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../../davinci/vize_l4/tests/fixtures/program-checker.json"
+        "../../../../next/emitter/tests/fixtures/program-checker.json"
     ))
     .unwrap();
     for case in fixtures["cases"].as_array().unwrap() {
@@ -119,7 +119,7 @@ fn real_configured_original_programs_preserve_complete_diagnostics_and_source() 
         assert_eq!(result.source_path(), source_path.canonicalize().unwrap());
         assert_eq!(
             result.source_uri(),
-            vize_l0::cstr!("file://{}", source_path.canonicalize().unwrap().display())
+            vize_shared_lib::cstr!("file://{}", source_path.canonicalize().unwrap().display())
         );
         assert_eq!(result.source_digest().len(), 64);
         assert_eq!(
@@ -135,8 +135,8 @@ fn real_configured_original_programs_preserve_complete_diagnostics_and_source() 
         let mut expected = case["diagnostics"].as_array().unwrap().iter().map(|expected| {
             let start = u32::try_from(expected["start"].as_u64().unwrap()).unwrap();
             let end = start + u32::try_from(expected["length"].as_u64().unwrap()).unwrap();
-            let start_byte = vize_l0::line_index::utf16_offset(source,start).unwrap();
-            let end_byte = vize_l0::line_index::utf16_offset(source,end).unwrap();
+            let start_byte = vize_shared_lib::line_index::utf16_offset(source,start).unwrap();
+            let end_byte = vize_shared_lib::line_index::utf16_offset(source,end).unwrap();
             let (sl, sc) = LineBreaks::Lsp.offset_to_position(source,start_byte);
             let (el, ec) = LineBreaks::Lsp.offset_to_position(source,end_byte);
             serde_json::json!({"range":{"start":{"line":sl,"character":sc},"end":{"line":el,"character":ec}},"severity":1,"code":expected["code"],"source":"ts","message":expected["message"]})
@@ -312,7 +312,7 @@ fn actual_project_membership_inherited_options_and_relative_imports_are_retained
     block_on(bridge.shutdown()).unwrap();
 }
 
-fn assert_diagnosing_options(result: &vize_canon::OriginalProgramCheck<'_, '_>) {
+fn assert_diagnosing_options(result: &vize_typechecker::OriginalProgramCheck<'_, '_>) {
     let custody = result.diagnosing_configuration();
     assert!(!custody.session().session_id.is_empty());
     for observed in [custody.before(), custody.after()] {

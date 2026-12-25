@@ -9,13 +9,13 @@ import { test } from "node:test";
 import {
   divergenceObservers,
   parseSsrDivergences,
-} from "../../tools/support/compat/github/canonical-corpus-divergence-observers.ts";
-import { createDivergenceIssue } from "../../tools/support/compat/github/canonical-corpus-divergence-issue.mjs";
-import { createPromotionPlan } from "../../tools/support/compat/github/canonical-corpus-divergence-promotion.mjs";
+} from "../../.x/support/compat/github/canonical-corpus-divergence-observers.ts";
+import { createDivergenceIssue } from "../../.x/support/compat/github/canonical-corpus-divergence-issue.mjs";
+import { createPromotionPlan } from "../../.x/support/compat/github/canonical-corpus-divergence-promotion.mjs";
 import {
   createReductionPlan,
   runReduction,
-} from "../../tools/support/compat/github/canonical-corpus-divergence-reduction.mjs";
+} from "../../.x/support/compat/github/canonical-corpus-divergence-reduction.mjs";
 
 const { ssr } = divergenceObservers;
 const fixtureA = "tests/_fixtures/_git/airi";
@@ -32,7 +32,7 @@ const context = {
   runAttempt: "2",
   runUrl: "https://github.com/ubugeeei-prod/vize/actions/runs/1234",
 };
-const root = "/home/runner/work/vize/vize/crates/vize_atelier_ssr/../..";
+const root = "/home/runner/work/vize/vize/compiler/ssr/../..";
 
 type Shard = { counter: number | null; lines?: string[] };
 
@@ -66,7 +66,7 @@ const divergent = ssrLog([
   {
     counter: 2,
     lines: [
-      "thread '<unnamed>' panicked at crates/vize_atelier_ssr/tests/davinci_ssr_corpus/production.rs:73:5:",
+      "thread '<unnamed>' panicked at compiler/ssr/tests/davinci_ssr_corpus/production.rs:73:5:",
       "production: 2 production SFC divergences:",
       `${root}/${fixtureB}/src/B.vue ["s4", "legacy.operation"]`,
       "--- selected",

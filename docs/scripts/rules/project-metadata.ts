@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 const prefix = "vize:croquis/cf/";
 export function crossMetadata(root: string): CrossRuleMetadata[] {
-  const directory = resolve(root, "crates/vize_croquis_cf/src");
+  const directory = resolve(root, "semantic/project/src");
   const codes = [
     ...readFileSync(resolve(directory, "diagnostics/codes.rs"), "utf8").matchAll(
       /"(vize:croquis\/cf\/[a-z-]+)"/g,
@@ -38,7 +38,7 @@ export function crossMetadata(root: string): CrossRuleMetadata[] {
       }
     }
   }
-  walk("crates/vize_croquis_cf/src/rules");
+  walk("semantic/project/src/rules");
   sources.set(`${prefix}inject-without-symbol`, sources.get(`${prefix}provide-without-symbol`));
   return codes.map((code) => {
     const name = code.slice(prefix.length);
@@ -80,7 +80,7 @@ export function crossMetadata(root: string): CrossRuleMetadata[] {
 }
 export function explanation(root: string, code: string, ja: boolean) {
   const text = readFileSync(
-    resolve(root, `crates/vize/src/commands/explain/snapshots/${ja ? "ja" : "en"}.txt`),
+    resolve(root, `cli/vize/src/commands/explain/snapshots/${ja ? "ja" : "en"}.txt`),
     "utf8",
   );
   const section = text.split(`=== ${code}\n`)[1]?.split("\n=== ")[0];

@@ -61,7 +61,7 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::Visit;
 use oxc_span::Span;
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/no-deprecated-props-default-this",

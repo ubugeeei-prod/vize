@@ -39,9 +39,9 @@ pub(super) fn source_before(path: &str, current: String) -> String {
         assert_eq!(previous.matches(after).count(), 1);
         previous = previous.replacen(after, hunk["before"].as_str().unwrap(), 1);
     }
-    let frozen = fs::read_to_string(
-        support::source(format!("tests/_fixtures/byte-custody/{SOURCE}")),
-    )
+    let frozen = fs::read_to_string(support::source(format!(
+        "tests/_fixtures/byte-custody/{SOURCE}"
+    )))
     .unwrap();
     assert_eq!(previous, frozen);
     assert_eq!(json!(previous.len()), record["before"]["bytes"]);

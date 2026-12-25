@@ -2,7 +2,7 @@
 // baseline pins, for every inline `<template lang="pug">` SFC of the
 // registered corpus at its pinned revision, the sha256 of what the pinned
 // `pug@3.0.4` renders for the content `@vue/compiler-sfc` extracts. The Rust
-// corpus lane (`davinci/vize_l1_to_l2/tests/davinci_pug_corpus.rs`) holds
+// corpus lane (`next/l1_to_l2/tests/davinci_pug_corpus.rs`) holds
 // vize's derived template to those hashes and compiles each SFC against its
 // derived-HTML twin in the DOM, SSR and Vapor lanes, so together they are
 // the compile oracle over the corpus. Scope proof: for every hydrated
@@ -16,7 +16,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 
-import { loadGlyphCorpusProjects } from "../../tools/support/compat/fixtures/glyph-corpus.ts";
+import { loadGlyphCorpusProjects } from "../../.x/support/compat/fixtures/glyph-corpus.ts";
 import { parseSfc, pug, pugOptions, sha256 } from "./support/pug/oracle-runtime.ts";
 import { findStep, readCanonicalCorpusWorkflow } from "./support/real-project-matrix-workflow.ts";
 import {
@@ -24,8 +24,8 @@ import {
   observerProcesses,
   processArguments,
   processEnvironment,
-} from "../../tools/support/compat/github/canonical-corpus-shard-plan.ts";
-import type { ObserverProcess } from "../../tools/support/compat/github/canonical-corpus-shard-plan.ts";
+} from "../../.x/support/compat/github/canonical-corpus-shard-plan.ts";
+import type { ObserverProcess } from "../../.x/support/compat/github/canonical-corpus-shard-plan.ts";
 
 type Project = { id: string; fixturePath: string; fixtureDir: string; revision: string };
 type Row = { project: string; revision: string; file: string; sha256: string };
@@ -164,7 +164,7 @@ test("the real-project matrix runs the pug corpus compile oracle on the hydrated
   assert.equal(lane["continue-on-error"], undefined);
   assert.equal(
     lane.run,
-    "node tools/support/compat/github/canonical-corpus-shards.ts run ssr-pug ssr-pug.log",
+    "node .x/support/compat/github/canonical-corpus-shards.ts run ssr-pug ssr-pug.log",
   );
   // The runner builds each binary once and runs it as `cargo test` did:
   // render every planned process as the equivalent original command.
@@ -184,11 +184,11 @@ test("the real-project matrix runs the pug corpus compile oracle on the hydrated
   assert.deepEqual(
     commands.filter((line) => line.includes("davinci_pug_corpus")),
     [
-      `${corpus} cargo test -p vize_l1_to_l2 --features legacy-differential --test davinci_pug_corpus -- --nocapture`,
+      `${corpus} cargo test -p vize_ir_l1_to_l2 --features legacy-differential --test davinci_pug_corpus -- --nocapture`,
     ],
   );
   // The SSR corpus binary: every other test once, its corpus sweep in shards.
-  const ssr = `${corpus}%s cargo test -p vize_atelier_ssr --features legacy-differential --test davinci_ssr_corpus -- --exact`;
+  const ssr = `${corpus}%s cargo test -p vize_compiler_ssr --features legacy-differential --test davinci_ssr_corpus -- --exact`;
   const sweep = "ssr_lanes_agree_on_sfc_templates";
   const shards = commands.filter((line) => line.includes("_SHARD=")).length;
   assert(shards > 0);

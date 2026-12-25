@@ -1,7 +1,7 @@
 #![expect(clippy::expect_used, reason = "tests assert by panicking")]
 use std::path::Path;
 
-use vize_canon::{BatchTypeChecker, BatchTypeCheckerTrait};
+use vize_typechecker::{BatchTypeChecker, BatchTypeCheckerTrait};
 
 #[test]
 fn dynamic_component_is_before_v_for_sees_loop_alias() {
@@ -30,7 +30,7 @@ fn dynamic_component_is_before_v_for_sees_loop_alias() {
 
 #[test]
 fn conditional_dynamic_is_resolves_loop_alias_in_both_attribute_orders_with_strict_context() {
-    use vize_canon::{BatchTypeCheckerOptions, virtual_ts::VirtualTsOptions};
+    use vize_typechecker::{BatchTypeCheckerOptions, virtual_ts::VirtualTsOptions};
 
     for (label, attributes) in [
         (

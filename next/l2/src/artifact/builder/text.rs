@@ -3,7 +3,7 @@
 use super::{Builder, L2TemplateError};
 use crate::op::{Op, TextOp};
 use core::ptr::NonNull;
-use vize_l0::{Box, Span, id::NodeId};
+use vize_shared_lib::{Box, Span, id::NodeId};
 
 /// Transient receipt from the exact existing leaf allocation and mint.
 pub(crate) struct TextAllocation<'a>(NonNull<TextOp<'a>>);

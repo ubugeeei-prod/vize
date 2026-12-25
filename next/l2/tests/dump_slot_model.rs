@@ -5,8 +5,8 @@
 //! leaf bindings but did not close back into `DumpSlot::bindings`, so malformed
 //! fuzz input could panic when indentation closed a slot-owned model frame.
 
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l2::dump::Page as L2Page;
+use vize_ir_l2::dump::Page as L2Page;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
 
 const SLOT_MODEL: &str = "\
 [l2-dump-v2]

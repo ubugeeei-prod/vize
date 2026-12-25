@@ -2,7 +2,7 @@
 use oxc_ast::ast::{Expression, Program, Statement};
 
 pub(crate) struct FormattedExpression {
-    pub code: vize_l0::String,
+    pub code: vize_shared_lib::String,
     pub retained_bare_sequence: bool,
     pub owns_attribute_lines: bool,
 }

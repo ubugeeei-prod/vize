@@ -9,7 +9,7 @@
     let
       # Kache: a content-addressed rustc cache shared by every worktree and
       # target directory on the machine
-      # (docs/davinci/decisions/2026-11-25-rust-build-accelerators.md).
+      # (docs/next/decisions/2026-11-25-rust-build-accelerators.md).
       # Pinned to an exact release; the hashes are the release's own
       # `.sha256` files.
       kacheVersion = "2.3.1";

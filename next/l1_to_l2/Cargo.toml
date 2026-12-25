@@ -2,8 +2,8 @@
 #
 # A ricalco is the tracing that transfers a drawing onto a new surface.
 # This crate is that act for Davinci: it traces the lossless Vue surface
-# tree (L1, vize_l1) into the neutral semantic op family (L2,
-# vize_l2); Ricalco remains the codename. This is a total function
+# tree (L1, vize_ir_l1) into the neutral semantic op family (L2,
+# vize_ir_l2); Ricalco remains the codename. This is a total function
 # that yields ops or diagnostics, never
 # a panic and never a partial-then-abandoned state.
 #
@@ -11,7 +11,7 @@
 # depending on both stages, the MLIR conversion-library shape, so L2
 # never depends on the Vue L1 surface and L1 never learns about L2.
 [package]
-name = "vize_l1_to_l2"
+name = "vize_ir_l1_to_l2"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -24,36 +24,39 @@ metadata.vize.stability = "experimental"
 [features]
 component-text-condense = []
 lexical-arrow-initializers = [
-  "vize_l1/retained-expressions",
+  "vize_ir_l1/retained-expressions",
   "component-listener-queries",
-  "vize_l2/lexical-arrow-initializers",
+  "vize_ir_l2/lexical-arrow-initializers",
 ]
 # Original listener operations and method-reference queries for explicit tool requests.
 component-listener-queries = [
   "authored-bind-shorthand",
   "setup-component-imports",
-  "vize_l2/component-listener-queries",
+  "vize_ir_l2/component-listener-queries",
 ]
 # Native L1/L2 views for explicit layered graph consumers.
-ir-views = ["vize_l1/ir-views", "vize_l2/ir-views"]
+ir-views = ["vize_ir_l1/ir-views", "vize_ir_l2/ir-views"]
 # Retain the original L1 syntax alongside both observed L2 analyses.
-original-template-queries = ["observed-template-passes", "vize_l1/independent-template-block"]
+original-template-queries = ["observed-template-passes", "vize_ir_l1/independent-template-block"]
 # Share compiler and lint template analyses on an explicitly selected L2 owner.
-observed-template-passes = ["vize_l0/streamed-pass-groups", "vize_l2/composed-template-analysis"]
+observed-template-passes = [
+  "vize_shared_lib/streamed-pass-groups",
+  "vize_ir_l2/composed-template-analysis",
+]
 # Admit Vue 3.4+ same-name binds with an authored identifier operand.
 authored-bind-shorthand = []
 # Read authored props in source order from each resolved component operation.
-component-prop-queries = ["setup-component-imports", "vize_l2/component-prop-queries"]
-original-style-bindings = ["vize_l1/original-style-bindings"]
-setup-component-imports = ["vize_l2/setup-component-imports"]
+component-prop-queries = ["setup-component-imports", "vize_ir_l2/component-prop-queries"]
+original-style-bindings = ["vize_ir_l1/original-style-bindings"]
+setup-component-imports = ["vize_ir_l2/setup-component-imports"]
 native-navigation-products = []
-template-operand-queries = ["vize_l2/template-operand-queries"]
+template-operand-queries = ["vize_ir_l2/template-operand-queries"]
 # Retain the source Program alongside its canonical region lowering.
 retained-tsrx = []
 # Prepare input-neutral modules for explicit analysis and projection.
-module-ir = ["vize_l2/module-ir"]
+module-ir = ["vize_ir_l2/module-ir"]
 # Retain original callee and literal ranges for explicit component checks.
-component-sites = ["module-ir", "vize_l2/component-sites"]
+component-sites = ["module-ir", "vize_ir_l2/component-sites"]
 # Separate production attribution executable only; absent from timed builds.
 davinci-benchmark-profile = []
 # Arms the corpus-runnable TS-20 lane (`tests/davinci_lowering_corpus.rs`),
@@ -71,12 +74,12 @@ oxc_semantic = { workspace = true }
 oxc_span = { workspace = true }
 oxc_syntax = { workspace = true, features = ["to_js_string"] }
 smallvec = { workspace = true }
-vize_l0 = { workspace = true }
-vize_l1 = { workspace = true }
-vize_l2 = { workspace = true }
+vize_shared_lib = { workspace = true }
+vize_ir_l1 = { workspace = true }
+vize_ir_l2 = { workspace = true }
 
 [dev-dependencies]
-vize_l2 = { workspace = true, features = ["composed-template-analysis"] }
+vize_ir_l2 = { workspace = true, features = ["composed-template-analysis"] }
 serde_json = { workspace = true }
 vize_carton.workspace = true
 criterion = { workspace = true }
@@ -86,10 +89,10 @@ insta = { workspace = true }
 sha2 = { workspace = true }
 toml = { workspace = true }
 vize_atelier_core = { workspace = true }
-vize_atelier_sfc = { workspace = true }
-vize_atelier_dom = { workspace = true, features = ["legacy-differential"] }
-vize_croquis = { workspace = true }
-vize_l4 = { workspace = true, features = ["legacy-differential"] }
+vize_compiler_sfc = { workspace = true }
+vize_compiler_vdom = { workspace = true, features = ["legacy-differential"] }
+vize_semantic = { workspace = true }
+vize_compiler_emitter = { workspace = true, features = ["legacy-differential"] }
 
 [[bench]]
 name = "davinci_storage"
@@ -157,13 +160,13 @@ harness = false
 [[test]]
 name = "expression_queries"
 path = "tests/expression_queries/main.rs"
-required-features = ["vize_l2/expression-queries", "vize_l2/position-index"]
+required-features = ["vize_ir_l2/expression-queries", "vize_ir_l2/position-index"]
 
 [[test]]
 name = "expression_query_alloc"
 path = "tests/expression_queries/alloc.rs"
 harness = false
-required-features = ["vize_l2/expression-queries", "vize_l2/position-index"]
+required-features = ["vize_ir_l2/expression-queries", "vize_ir_l2/position-index"]
 
 [[test]]
 name = "cfg_complexity_oracle"

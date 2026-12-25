@@ -4,7 +4,7 @@ import {
   procEntryStillAlive,
   procStatHasAddressSpace,
   reconcilePssSnapshot,
-} from "../../tools/benchmarks/scripts/lsp-vs-volar-metrics.ts";
+} from "../../.x/benchmarks/scripts/lsp-vs-volar-metrics.ts";
 
 test("PSS snapshots drop only members that exited during the memory read", () => {
   const members = [{ pid: 1 }, { pid: 2 }, { pid: 3 }];

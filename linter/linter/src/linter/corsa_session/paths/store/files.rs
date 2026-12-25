@@ -62,7 +62,7 @@ impl<'a> ProgramRootSpelling<'a> {
     fn new(project_root: &'a Path) -> Self {
         Self {
             project_root,
-            canonical_root: vize_l0::path::canonicalize_non_verbatim(project_root),
+            canonical_root: vize_shared_lib::path::canonicalize_non_verbatim(project_root),
         }
     }
 
@@ -81,7 +81,7 @@ impl<'a> ProgramRootSpelling<'a> {
         {
             return slash_path(&self.project_root.join(relative));
         }
-        let canonical = vize_l0::path::canonicalize_non_verbatim(path);
+        let canonical = vize_shared_lib::path::canonicalize_non_verbatim(path);
         match canonical.strip_prefix(&self.canonical_root) {
             Ok(relative) => slash_path(&self.project_root.join(relative)),
             Err(_) => slash_path(&canonical),
@@ -327,7 +327,7 @@ mod tests {
         let files = ambient_program_files(&project, &project.join("tsconfig.json"));
         let mut expected = vec![
             super::slash_path(&project.join("src/env.d.ts")),
-            super::slash_path(&vize_l0::path::canonicalize_non_verbatim(&outside)),
+            super::slash_path(&vize_shared_lib::path::canonicalize_non_verbatim(&outside)),
         ];
         expected.sort();
         assert_eq!(files, expected);
@@ -351,7 +351,7 @@ mod tests {
         assert_eq!(
             files,
             vec![super::slash_path(
-                &vize_l0::path::canonicalize_non_verbatim(&outside.join("env.d.ts"),)
+                &vize_shared_lib::path::canonicalize_non_verbatim(&outside.join("env.d.ts"),)
             )]
         );
     }

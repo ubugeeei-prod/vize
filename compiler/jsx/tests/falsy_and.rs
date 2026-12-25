@@ -13,12 +13,12 @@ use std::{
     path::Path,
     process::{Command, Stdio},
 };
-use vize_atelier_jsx::{
+use vize_ast::{ExpressionNode, TemplateChildNode};
+use vize_compiler_jsx::{
     JsxCompileConfig, JsxLang, JsxOutputMode, SsrCompileOptions, VaporCompileOptions, compile_jsx,
     compile_to_ssr, compile_to_vapor, lower_source,
 };
-use vize_l0::Allocator;
-use vize_relief::{ExpressionNode, TemplateChildNode};
+use vize_shared_lib::Allocator;
 
 const FIXTURES: [(&str, &str); 4] = [
     (

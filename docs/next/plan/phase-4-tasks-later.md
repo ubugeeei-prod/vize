@@ -15,7 +15,7 @@
 
 - [x] `davinci/vize_davinci/src/diagnostic/tier.rs` and `diagnostic/witness.rs`; the existing `Diagnostic::new` stops accepting `Severity::Error`
 - [x] Two `compile_fail` doctests: a heuristic rule declaring error severity, and an error diagnostic built without a witness (the provisional "canary rule that tries error-on-unknown fails to compile")
-- [x] `docs/davinci/plan/witness-exemptions.tsv` (producer, code, exempt count) with `tests/tooling/davinci-witness-exemptions.test.ts`: counts may only fall against the base revision, proven by an injected increase
+- [x] `docs/next/plan/witness-exemptions.tsv` (producer, code, exempt count) with `tests/tooling/davinci-witness-exemptions.test.ts`: counts may only fall against the base revision, proven by an injected increase
 
 **Acceptance:** `cargo test -p vize_davinci` and `cargo test -p vize_davinci --doc` green with both `compile_fail` canaries; TS-24 builds; the exemption checker green and demonstrably failing on an injected increase; TS-1, TS-13.
 
@@ -23,7 +23,7 @@
 
 **Non-goals:** verifying witnesses (P4-6b); Patina adoption (P4-6c); rendering (P4-14a).
 
-**Landed 2026-09-22:** the witness law as types, both `compile_fail` canaries with passing twins, and a source-derived exemption inventory (5 `vize_l1_to_l2` rows) that only shrinks — see the [P4-6a record](./phase-4-records/p4-6a.md).
+**Landed 2026-09-22:** the witness law as types, both `compile_fail` canaries with passing twins, and a source-derived exemption inventory (5 `vize_ir_l1_to_l2` rows) that only shrinks — see the [P4-6a record](./phase-4-records/p4-6a.md).
 
 ## P4-6b — Witness verifier
 
@@ -52,15 +52,15 @@
 
 **Lane:** D
 
-**Deliverable:** every one of the 248 rules has a `RuleContract` (tier + domain) in one table, `crates/vize_patina/src/rule_contracts.rs` — a table rather than per-file edits, so lane F keeps sole ownership of `rules/` — and Patina diagnostics convert to `vize_davinci::Diagnostic` with file-absolute spans framed by `vize_l0::{SourceRoot, SourceBlock}`, fixing FP-1's root cause (`type/require-typed-emits` / `type/require-typed-props` report script-block offsets against whole-file lines).
+**Deliverable:** every one of the 248 rules has a `RuleContract` (tier + domain) in one table, `linter/linter/src/rule_contracts.rs` — a table rather than per-file edits, so lane F keeps sole ownership of `rules/` — and Patina diagnostics convert to `vize_davinci::Diagnostic` with file-absolute spans framed by `vize_shared_lib::{SourceRoot, SourceBlock}`, fixing FP-1's root cause (`type/require-typed-emits` / `type/require-typed-props` report script-block offsets against whole-file lines).
 
 **Steps:**
 
 - [x] Table keys == registered rule names, asserted by a test; `tools/davinci/rule-parity.ts` gains a `tier` column and fails on a rule without one
 - [x] Error-default rules (99 today) without witnesses enter `witness-exemptions.tsv`; that list is the P4-8 waves' drain queue (98 rows: `script/no-potential-component-option-typo` is heuristic, so its contract declares warning — the one `DEMOTED` rule)
-- [x] Offsets canonicalized through the L0 frame — in `crates/vize_patina/src/output/frame.rs` (`ScriptFrame`) rather than `output/shared.rs`, because the formatters only ever see file-absolute offsets: the frame is applied where a range's frame is known (the rule path and the native type-aware warnings). FP-1 [fixed](./ledger-fp.md), 17 → 0 baseline-shift pairs
+- [x] Offsets canonicalized through the L0 frame — in `linter/linter/src/output/frame.rs` (`ScriptFrame`) rather than `output/shared.rs`, because the formatters only ever see file-absolute offsets: the frame is applied where a range's frame is known (the rule path and the native type-aware warnings). FP-1 [fixed](./ledger-fp.md), 17 → 0 baseline-shift pairs
 
-**Acceptance:** [ledger-fp.md](./ledger-fp.md) FP-1 flipped to `fixed` with the layoutit-grid pairs re-measured at 0 of 17; `node tools/support/compat/davinci/rule-parity.ts --check` green with the tier column (TS-12); TS-9 snapshots unchanged except the FP-1 spans, each changed line listed in the PR; exemption inventory ≤ 99 rule entries; TS-13.
+**Acceptance:** [ledger-fp.md](./ledger-fp.md) FP-1 flipped to `fixed` with the layoutit-grid pairs re-measured at 0 of 17; `node .x/support/compat/next/rule-parity.ts --check` green with the tier column (TS-12); TS-9 snapshots unchanged except the FP-1 spans, each changed line listed in the PR; exemption inventory ≤ 99 rule entries; TS-13.
 
 **Deps:** P4-6a.
 
@@ -76,15 +76,15 @@
 
 **Lane:** E
 
-**Deliverable:** `MarkupDocument` (`crates/vize_patina/src/markup.rs`, 1,636 lines) gains a zero-copy L2 inner variant: SFC templates through the L1→L2 lowering, JSX through P2-16's L2 projection; `ui.if` regions answer `MarkupConditional`, `ui.for` answers `MarkupList`, `ui.bind`/`ui.on`/`ui.model`/`vue.directive` answer `MarkupBinding`. A TS-25 lane proves the facade observes the same document either way.
+**Deliverable:** `MarkupDocument` (`linter/linter/src/markup.rs`, 1,636 lines) gains a zero-copy L2 inner variant: SFC templates through the L1→L2 lowering, JSX through P2-16's L2 projection; `ui.if` regions answer `MarkupConditional`, `ui.for` answers `MarkupList`, `ui.bind`/`ui.on`/`ui.model`/`vue.directive` answer `MarkupBinding`. A TS-25 lane proves the facade observes the same document either way.
 
 **Steps:**
 
-- [x] `crates/vize_patina/src/markup/l2.rs`; Patina gains `vize_l1`, `vize_l2`, `vize_l1_to_l2` dependencies (publishable per the release firewall)
-- [x] `crates/vize_patina/src/markup/differential.rs` behind `davinci-differential`: the full `MarkupRule` hook trace (hook, spans, names, values, modifiers) compared exactly between the Relief/OXC and L2 projections
+- [x] `linter/linter/src/markup/l2.rs`; Patina gains `vize_ir_l1`, `vize_ir_l2`, `vize_ir_l1_to_l2` dependencies (publishable per the release firewall)
+- [x] `linter/linter/src/markup/differential.rs` behind `davinci-differential`: the full `MarkupRule` hook trace (hook, spans, names, values, modifiers) compared exactly between the Relief/OXC and L2 projections
 - [x] Corpus-runnable entry and a plain-suite witness pinning the comparison count
 
-**Acceptance:** `cargo test -p vize_patina --features davinci-differential --test davinci_markup_differential` zero divergence over the rule fixtures and a corpus shard with scope proof; `cargo bench -p vize_patina --bench davinci_markup` L2 variant `allocs` recorded in `budgets.toml` (TS-10); TS-9 unchanged (no lane switched); TS-13.
+**Acceptance:** `cargo test -p vize_linter --features davinci-differential --test davinci_markup_differential` zero divergence over the rule fixtures and a corpus shard with scope proof; `cargo bench -p vize_linter --bench davinci_markup` L2 variant `allocs` recorded in `budgets.toml` (TS-10); TS-9 unchanged (no lane switched); TS-13.
 
 **Deps:** none (phase-2 exit).
 
@@ -100,10 +100,10 @@
 
 **Steps:**
 
-- [ ] Switch both lanes in `crates/vize_patina/src/linter/engine*`, then delete the old variants
+- [ ] Switch both lanes in `linter/linter/src/linter/engine*`, then delete the old variants
 - [ ] Re-record `patina_jsx_markup_one_root` and the markup bench `allocs` (tightened or held)
 
-**Acceptance:** TS-9 lint snapshots unchanged; TS-39 SFC/JSX agreement for the 40 markup-facade rules; `grep -rn "MarkupDocumentInner::Relief\|fn from_jsx" crates/vize_patina/src` empty; TS-10 ratchet held; TS-11 lint surface empty with scope proof.
+**Acceptance:** TS-9 lint snapshots unchanged; TS-39 SFC/JSX agreement for the 40 markup-facade rules; `grep -rn "MarkupDocumentInner::Relief\|fn from_jsx" linter/linter/src` empty; TS-10 ratchet held; TS-11 lint surface empty with scope proof.
 
 **Deps:** P4-7a.
 
@@ -122,7 +122,7 @@
 **Steps:**
 
 - [ ] Template rules become `MarkupRule`s over the L2 facade; script rules also run on `.jsx`/`.tsx` programs through the script registry
-- [ ] Paired fixtures `crates/vize_patina/tests/fixtures/parity/<rule>/{sfc.vue,jsx.tsx}` with exact diagnostic snapshots
+- [ ] Paired fixtures `linter/linter/tests/fixtures/parity/<rule>/{sfc.vue,jsx.tsx}` with exact diagnostic snapshots
 - [ ] Each installment regenerates the rule-parity matrix and drains its rules from `witness-exemptions.tsv`
 
 **Acceptance:** per installment — TS-39: each rule's SFC and JSX fixtures produce the same diagnostics; TS-9 SFC snapshots unchanged; TS-35 zero undeclared; the regenerated matrix shows SFC∩JSX up by the installment's rule count and direct Croquis imports down (both ratchets); the exemption inventory shrinks.
@@ -177,11 +177,11 @@
 
 **Lane:** G
 
-**Deliverable:** the metric definition recommended in [open questions](../open-questions.md#complexity-metric-definition), written as `docs/davinci/plan/complexity-metrics.md`, and the `ComplexityAnalysis` group computed by a fusable analysis pass over L2 regions, replacing today's string counting in `vize_croquis_cf/src/rules/complexity.rs`.
+**Deliverable:** the metric definition recommended in [open questions](../open-questions.md#complexity-metric-definition), written as `docs/next/plan/complexity-metrics.md`, and the `ComplexityAnalysis` group computed by a fusable analysis pass over L2 regions, replacing today's string counting in `vize_semantic_project/src/rules/complexity.rs`.
 
 **Steps:**
 
-- [x] `davinci/vize_l1_to_l2/src/pass/cfg.rs`: `Optional`/`Fusable`, `Preserved::ALL`; per component **own cyclomatic** = 1 + decisions (each `ui.if` branch beyond the first, plus one for an `ui.if` without `v-else`; each `ui.for`; each `&&`, `||`, `??` and `?:` in a retained expression AST; an `Opaque` expression adds 0 and is counted as unknown) and **own cognitive** (+1 per structure, + nesting depth for nested `ui.if`/`ui.for`/scoped-slot regions, +1 per run of like logical operators)
+- [x] `next/l1_to_l2/src/pass/cfg.rs`: `Optional`/`Fusable`, `Preserved::ALL`; per component **own cyclomatic** = 1 + decisions (each `ui.if` branch beyond the first, plus one for an `ui.if` without `v-else`; each `ui.for`; each `&&`, `||`, `??` and `?:` in a retained expression AST; an `Opaque` expression adds 0 and is counted as unknown) and **own cognitive** (+1 per structure, + nesting depth for nested `ui.if`/`ui.for`/scoped-slot regions, +1 per run of like logical operators)
 - [x] TS-34 naive evaluator over the same definition
 - [x] Record the corpus distribution (p50/p90/p95/p99 of both metrics) with its command; pin the default thresholds at the recorded p95 (warn) in the spec
 
@@ -203,7 +203,7 @@
 
 **Steps:**
 
-- [x] Rule in lane G's own file `crates/vize_patina/src/rules/facts/max_template_complexity.rs`, registered by one line; Doctor and `crates/vize_curator/src/complexity.rs` render facts
+- [x] Rule in lane G's own file `linter/linter/src/rules/facts/max_template_complexity.rs`, registered by one line; Doctor and `inspector/inspector/src/complexity.rs` render facts
 - [x] Fixtures: a recursive component, a child shared by two parents, an aliased import
 
 **Acceptance:** TS-9 rule fixtures exact; Doctor snapshot churn documented in the PR (analysis surface, charter #23); `grep -rn "logical_operator_count" crates` empty; TS-35; TS-12.

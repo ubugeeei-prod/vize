@@ -1,10 +1,10 @@
 use super::*;
-use vize_l0::{
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1_to_l2::native_file::{NativeReferenceRef, NativeSfc, lower_sfc_native};
+use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},
 };
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-use vize_l1_to_l2::native_file::{NativeReferenceRef, NativeSfc, lower_sfc_native};
 
 pub(super) fn originals(mut read: impl FnMut(usize, &str, &str)) -> usize {
     let list = std::fs::read(std::env::var_os("VIZE_NATIVE_NAVIGATION_INPUTS").unwrap()).unwrap();
@@ -36,7 +36,7 @@ pub(super) fn options() -> DescriptorOptions {
 pub(super) fn sites(native: &NativeSfc<'_, '_>) -> Vec<u32> {
     let file = native.file().l2ir();
     let mut scalar = vec![0, file.artifact().source().len() as u32];
-    let mut add = |span: vize_l0::Span| scalar.extend([span.start, span.end]);
+    let mut add = |span: vize_shared_lib::Span| scalar.extend([span.start, span.end]);
     for binding in file.bindings() {
         if let Some(row) = binding.declaration() {
             add(row.span);
@@ -52,13 +52,13 @@ pub(super) fn sites(native: &NativeSfc<'_, '_>) -> Vec<u32> {
 }
 
 pub(super) fn position(source: &str, offset: u32) -> Position {
-    let lines = vize_l0::line_index::LineBreaks::Lsp
+    let lines = vize_shared_lib::line_index::LineBreaks::Lsp
         .line_starts(source)
         .collect::<Vec<_>>();
     crate::source_project::navigation::coordinates::range(
         source,
         &lines,
-        vize_l0::Span::new(offset, offset),
+        vize_shared_lib::Span::new(offset, offset),
     )
     .unwrap()
     .start

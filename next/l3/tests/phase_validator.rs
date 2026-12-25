@@ -1,8 +1,8 @@
-use vize_l0::{Allocator, Span, String, cstr};
-use vize_l3::op::{
+use vize_ir_l3::op::{
     EdgeKind, EffectId, EffectScope, L3Ir, Op, OpId, OpKind, Phase, Region, RegionId, StateEdge,
 };
-use vize_l3::verify::verify;
+use vize_ir_l3::verify::verify;
+use vize_shared_lib::{Allocator, Span, String, cstr};
 
 fn base<'a>(allocator: &'a Allocator, phase: Phase) -> L3Ir<'a> {
     let mut program = L3Ir::new(allocator, phase);

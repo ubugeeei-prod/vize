@@ -7,7 +7,7 @@ Support and deprecation guarantees are defined in the
 [Rust crate support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#rust-crate-support-tiers).
 
 `vize_carton` provides legacy storage compatibility and host integrations.
-Canonical storage and shared foundation contracts live in `vize_l0`.
+Canonical storage and shared foundation contracts live in `vize_shared_lib`.
 
 ## Highlights
 
@@ -26,7 +26,7 @@ Canonical storage and shared foundation contracts live in `vize_l0`.
 
 ## Related Crates
 
-Legacy products may depend on `vize_carton`. Davinci levels use `vize_l0`
+Legacy products may depend on `vize_carton`. Davinci levels use `vize_shared_lib`
 directly and do not depend back on Carton.
 
 ## License

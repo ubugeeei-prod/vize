@@ -62,12 +62,12 @@ test("the musl fresh install smoke cross-builds x64 and arm64 in Alpine", () => 
   );
 
   const prepare = steps.find((step) =>
-    step.run?.includes("node tools/support/github/stage-built-native-packages.ts npm/native"),
+    step.run?.includes("node .x/support/github/stage-built-native-packages.ts ffi/node"),
   );
   assert.ok(prepare, "musl binding must be staged in its packed platform package");
   assert.ok(
     prepare.run?.includes(
-      'test -f "npm/native/npm/$NATIVE_PLATFORM/vize-vitrine.$NATIVE_PLATFORM.node"',
+      'test -f "ffi/node/npm/$NATIVE_PLATFORM/vize-vitrine.$NATIVE_PLATFORM.node"',
     ),
     "the staged musl package must hold the cross-built binding",
   );
@@ -82,17 +82,17 @@ test("the musl fresh install smoke cross-builds x64 and arm64 in Alpine", () => 
   );
   assert.match(alpine, /sh -eux \/vize-ci-smoke\.sh/u);
   const inside = readRepoFile(
-    "tools/ci/workflows/06-native-smoke/scripts/smoke-in-alpine-container.sh",
+    ".x/ci/workflows/06-native-smoke/scripts/smoke-in-alpine-container.sh",
   );
   assert.match(
     inside,
-    /node tools\/commands\/release\/npm\/smoke-release-install\.ts[\s\\]+--prepare-manifests --runtime-checks/u,
+    /node \.x\/commands\/release\/npm\/smoke-release-install\.ts[\s\\]+--prepare-manifests --runtime-checks/u,
   );
   for (const packageDir of [
-    "npm/native",
-    '"npm/native/npm/$NATIVE_PLATFORM"',
-    "npm/cli",
-    "npm/builder/vite",
+    "ffi/node",
+    '"ffi/node/npm/$NATIVE_PLATFORM"',
+    "cli/npm/vize",
+    "builders/vite",
   ])
     assert.ok(inside.includes(packageDir), `musl smoke does not pack ${packageDir}`);
   assert.ok(

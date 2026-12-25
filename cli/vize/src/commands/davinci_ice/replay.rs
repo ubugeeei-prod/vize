@@ -11,9 +11,9 @@
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
-use vize_curator::repro::Page as ReproPage;
-use vize_l0::pass::parse_pipelines;
-use vize_l0::{Allocator, String, cstr};
+use vize_inspector::repro::Page as ReproPage;
+use vize_shared_lib::pass::parse_pipelines;
+use vize_shared_lib::{Allocator, String, cstr};
 
 use super::{
     ARTIFACT_STAGE_SOURCE, CONFIG_INJECT, CONFIG_MODE, IceFailure, mode_flags, panic_reason,
@@ -27,16 +27,16 @@ pub(crate) const CONFIG_INJECT_WHEN: &str = "inject-when";
 /// Whether `source`'s L1 surface tree holds an element named `tag`,
 /// anywhere (SFC blocks parse as markup, so this sees template content).
 pub(crate) fn has_element(source: &str, tag: &str) -> bool {
-    fn walk(children: &[vize_l1::markup::SurfaceChild<'_>], tag: &str) -> bool {
+    fn walk(children: &[vize_ir_l1::markup::SurfaceChild<'_>], tag: &str) -> bool {
         children.iter().any(|child| match child {
-            vize_l1::markup::SurfaceChild::Element(element) => {
+            vize_ir_l1::markup::SurfaceChild::Element(element) => {
                 element.tag() == tag || walk(&element.children, tag)
             }
             _ => false,
         })
     }
     let allocator = Allocator::default();
-    let (tree, _errors) = vize_l1::markup::parse(&allocator, source);
+    let (tree, _errors) = vize_ir_l1::markup::parse(&allocator, source);
     walk(&tree.children, tag)
 }
 
@@ -65,7 +65,7 @@ pub(crate) fn replay(folio: &ReproPage) -> Result<Option<IceFailure>, String> {
     let segments = parse_pipelines(folio.pipeline.as_str())
         .map_err(|error| cstr!("invalid repro pipeline: {error:?}"))?;
     let stage = segments.first().map_or("", |segment| {
-        vize_l0::stage::pipeline_wire_id(segment.stage)
+        vize_shared_lib::stage::pipeline_wire_id(segment.stage)
     });
     match catch_unwind(AssertUnwindSafe(|| {
         compile_source(folio.artifact.as_str(), ssr, vapor);
@@ -86,7 +86,7 @@ pub(crate) fn replay(folio: &ReproPage) -> Result<Option<IceFailure>, String> {
 /// are discarded alike.
 pub(crate) fn compile_source(source: &str, ssr: bool, vapor: bool) {
     use vize_atelier_core::{CodegenOptions, options::CustomElementMatcher};
-    use vize_atelier_sfc::{
+    use vize_compiler_sfc::{
         ScriptCompileOptions, SfcCompileOptions, SfcParseOptions, StyleCompileOptions,
         TemplateCompileOptions,
         compile_sfc_with_custom_elements_template_syntax_and_codegen_options, parse_sfc,

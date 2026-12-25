@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/ecosystem/nuxt_prefer_nuxt_link.rs
+source: linter/linter/src/rules/ecosystem/nuxt_prefer_nuxt_link.rs
 expression: result.diagnostics
 ---
 [

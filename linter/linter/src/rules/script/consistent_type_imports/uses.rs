@@ -9,7 +9,7 @@
 use oxc_ast::ast::{BindingIdentifier, Program};
 use oxc_semantic::{ReferenceId, Semantic, SymbolId};
 use oxc_syntax::reference::ReferenceFlags;
-use vize_l0::{CompactString, FxHashSet};
+use vize_shared_lib::{CompactString, FxHashSet};
 
 use super::metadata;
 use crate::linter::sfc_scripts::BlockSemantic;
@@ -202,7 +202,7 @@ impl<'a> ComponentUses<'a> {
             return false;
         };
         self.generic_types
-            .get_or_insert_with(|| vize_croquis::script_parser::setup_generic_reads(generic))
+            .get_or_insert_with(|| vize_semantic::script_parser::setup_generic_reads(generic))
             .as_ref()
             .is_some_and(|names| names.iter().any(|read| read == name))
     }

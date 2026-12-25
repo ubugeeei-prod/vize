@@ -4,14 +4,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { compilerFiveCaseBundles } from "../../tools/support/compat/v1/compiler-five-case-receipts.ts";
-import { sfcJsxFailureSite } from "../../tools/support/compat/v1/compiler-five-case-sfc-jsx.ts";
+import { compilerFiveCaseBundles } from "../../.x/support/compat/v1/compiler-five-case-receipts.ts";
+import { sfcJsxFailureSite } from "../../.x/support/compat/v1/compiler-five-case-sfc-jsx.ts";
 import {
   bunCompilerOracle,
   type CompilerPacket,
-} from "../../tools/support/compat/v1/compiler-five-case-validation.ts";
-import { admitV1Qualification } from "../../tools/support/compat/v1/qualification-admission.ts";
-import { compilerHostReceipts } from "../../tools/support/compat/v1/compiler-host.ts";
+} from "../../.x/support/compat/v1/compiler-five-case-validation.ts";
+import { admitV1Qualification } from "../../.x/support/compat/v1/qualification-admission.ts";
+import { compilerHostReceipts } from "../../.x/support/compat/v1/compiler-host.ts";
 import {
   attempt,
   bundle,

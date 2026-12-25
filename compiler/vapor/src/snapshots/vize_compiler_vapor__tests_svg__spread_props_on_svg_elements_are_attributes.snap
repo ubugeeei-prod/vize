@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_vapor/src/tests_svg.rs
+source: compiler/vapor/src/tests_svg.rs
 expression: "serde_json::to_string_pretty(&packets).expect(\"complete SVG prop packets\")"
 ---
 [

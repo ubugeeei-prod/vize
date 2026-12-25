@@ -29,7 +29,7 @@ void test("actual multi-document lock keeps one workspace owner and refuses dupl
   const version = require("oxfmt/package.json").version;
   const lock = qualifyReference(root, require, version);
   assert.equal(
-    lock.importers["npm/builder/vite"].devDependencies["vite-plus"].version.split("(")[0],
+    lock.importers["builders/vite"].devDependencies["vite-plus"].version.split("(")[0],
     "0.2.9",
   );
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-vite-lock-control-"));
@@ -203,10 +203,10 @@ void test("active history inputs migrate namespaces while archived inheritance r
 });
 
 void test("all migrated public snapshots keep the independently authored Vite and task oracles", async () => {
-  const { defineConfig } = await import("../../npm/builder/vite/src/vite-plus.ts");
+  const { defineConfig } = await import("../../builders/vite/src/vite-plus.ts");
   const { taskConfigKey, sourceConfigKey } =
-    await import("../../npm/builder/vite/src/vite-plus/types.ts");
-  const require = createRequire(path.join(root, "npm/builder/vite/package.json"));
+    await import("../../builders/vite/src/vite-plus/types.ts");
+  const require = createRequire(path.join(root, "builders/vite/package.json"));
   const { mergeConfig } = require("vite-plus");
   for (const fixture of viteConfigurationPlans(root)) {
     const source = fixture.base

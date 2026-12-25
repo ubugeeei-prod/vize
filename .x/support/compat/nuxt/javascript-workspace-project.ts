@@ -211,8 +211,8 @@ export function prepareProject(
   const verifyTypes = nuxt3TypeProviders(root, project, artifacts, cohort, corpus);
   const originalDist: Record<string, FilePins> = {},
     candidateDist: Record<string, FilePins> = {};
-  const packages: [string, string][] = [["@vizejs/vite-plugin", "npm/builder/vite"]];
-  if (cohort.nuxt) packages.push(["@vizejs/nuxt", "npm/framework/nuxt"]);
+  const packages: [string, string][] = [["@vizejs/vite-plugin", "builders/vite"]];
+  if (cohort.nuxt) packages.push(["@vizejs/nuxt", "builders/nuxt"]);
   for (const [name, source] of packages) {
     originalDist[name] = files(path.join(installed, name, "dist"));
     candidateDist[name] = files(path.join(root, source, "dist"));
@@ -272,7 +272,7 @@ export function prepareProject(
       NUXT_TELEMETRY_DISABLED: "1",
       VIZE_NUXT_NATIVE_CUSTODY: bindingFile,
       NODE_OPTIONS:
-        `${process.env.NODE_OPTIONS ?? ""} --require=${JSON.stringify(path.join(root, "tools/support/compat/nuxt/source-binding-preload.cjs"))}`.trim(),
+        `${process.env.NODE_OPTIONS ?? ""} --require=${JSON.stringify(path.join(root, ".x/support/compat/nuxt/source-binding-preload.cjs"))}`.trim(),
     },
     finish() {
       verifyTypes?.();

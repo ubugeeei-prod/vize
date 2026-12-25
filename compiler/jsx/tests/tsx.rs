@@ -4,10 +4,10 @@
 mod common;
 
 use common::{lower_one_tsx, root_element, simple_content};
-use vize_atelier_jsx::{JsxLang, lower_source};
-use vize_l0::Allocator;
-use vize_relief::ElementType;
-use vize_relief::TemplateChildNode;
+use vize_ast::ElementType;
+use vize_ast::TemplateChildNode;
+use vize_compiler_jsx::{JsxLang, lower_source};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn typed_arrow_component_lowers() {

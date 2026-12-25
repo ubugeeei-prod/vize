@@ -1,7 +1,7 @@
 //! Immutable JSX component values proved by the existing semantic program.
 
 use oxc_ast::ast::JSXElementName;
-use vize_l0::{FxHashSet, profiler::global_profiler};
+use vize_shared_lib::{FxHashSet, profiler::global_profiler};
 
 use super::Lowerer;
 
@@ -29,7 +29,7 @@ impl Lowerer<'_, '_, '_> {
             let mut stable = FxHashSet::default();
             let mut symbols = 0;
             let mut references = 0;
-            vize_l0::profile!("atelier.jsx.lower.component_stability", {
+            vize_shared_lib::profile!("atelier.jsx.lower.component_stability", {
                 for candidate in scoping.symbol_ids() {
                     if profiling {
                         symbols += 1;

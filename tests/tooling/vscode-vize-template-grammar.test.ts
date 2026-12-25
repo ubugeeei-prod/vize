@@ -58,7 +58,7 @@ interface GrammarPattern {
 test("vscode-vize template grammar recurses through template content", () => {
   const grammar = readJson<{
     repository?: Record<string, { patterns?: GrammarPattern[] }>;
-  }>("editors/vscode/syntaxes/vue.tmLanguage.json");
+  }>("language_tools/editors/vscode/syntaxes/vue.tmLanguage.json");
   const repository = grammar.repository ?? {};
 
   assert.deepEqual(

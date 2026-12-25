@@ -40,7 +40,7 @@ impl SourceSnapshot {
                 available
             };
             passes
-                .read(self.source_owner(), &mut vize_l0::pass::NoObserver)
+                .read(self.source_owner(), &mut vize_shared_lib::pass::NoObserver)
                 .and_then(|view| view.map(|read| read.report()).transpose())
         };
         self.check_current(&state.documents)

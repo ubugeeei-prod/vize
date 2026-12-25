@@ -3,14 +3,15 @@ import { createHash } from "node:crypto";
 import { test } from "node:test";
 import {
   readReleaseIdentity,
+  releaseFile,
   readReleaseOwnership,
-} from "../../../tools/support/release/release/quota_ownership.ts";
+} from "../../../.x/support/release/release/quota_ownership.ts";
 import {
   readProducedCandidate,
   MissingProducerAttestation,
-} from "../../../tools/support/release/release/quota/producer.ts";
-import { CRATE_INVENTORY_PATH } from "../../../tools/support/release/release/quota/inventory.ts";
-import { releaseRunning } from "../../../tools/support/release/release/cadence.ts";
+} from "../../../.x/support/release/release/quota/producer.ts";
+import { CRATE_INVENTORY_PATH } from "../../../.x/support/release/release/quota/inventory.ts";
+import { releaseRunning } from "../../../.x/support/release/release/cadence.ts";
 import { mockProducerResponse } from "./quota-fixtures.ts";
 
 const candidate = "c".repeat(40),
@@ -39,7 +40,7 @@ function facts() {
     commit: { sha: candidate, parents: [{ sha: producer }] },
     manifest: gitFile(
       JSON.stringify({ name: "@vizejs/native", version: "0.602.0" }),
-      "npm/native/package.json",
+      "ffi/node/package.json",
     ),
     inventory: gitFile(
       'export const publishedCrates: readonly string[] = ["alpha"];',
@@ -53,7 +54,7 @@ function reader(value: ReturnType<typeof facts>) {
     if (path.startsWith("actions/runs/")) return value.run;
     if (path.startsWith("git/ref/")) return value.ref;
     if (path.startsWith("git/commits/")) return value.commit;
-    if (path.includes("contents/npm/native/")) return value.manifest;
+    if (path.startsWith("contents/ffi/node/")) return value.manifest;
     if (path.startsWith("contents/")) return value.inventory;
     if (path.startsWith("compare/")) return value.compare;
     throw new Error("unexpected GitHub query");
@@ -71,6 +72,22 @@ function completeOwner(value = facts()) {
     inventoryGitBlob: value.inventory.sha,
   };
 }
+test("a release from before the role folders is read from its own folders", async () => {
+  const value = facts();
+  const read = reader(value);
+  const past = async (path: string): Promise<unknown> => {
+    if (/^contents\/(?:ffi|\.x|unmoved)/u.test(path)) throw new Error("Not Found");
+    if (path.startsWith("contents/npm/native/")) return value.manifest;
+    if (path.startsWith("contents/tools/")) return value.inventory;
+    return read(path);
+  };
+  assert.deepEqual(
+    await readReleaseIdentity("0.602.0", candidate, "42", past),
+    await readReleaseIdentity("0.602.0", candidate, "42", read),
+  );
+  assert.equal(await releaseFile(past, CRATE_INVENTORY_PATH, candidate), value.inventory);
+  await assert.rejects(releaseFile(past, "unmoved.json", candidate), /Not Found/u);
+});
 test("workflow head, requested producer and prepared tag remain separate basic identities", async () => {
   const result = await readReleaseIdentity("0.602.0", candidate, "42", reader(facts()));
   assert.equal(result.candidateSha, candidate);
@@ -110,7 +127,7 @@ test("wrong workflow/repo/branch/run/tag/manifest and producer ancestry are refu
     (f) => {
       f.manifest = gitFile(
         '{"name":"@vizejs/native","version":"0.601.0"}',
-        "npm/native/package.json",
+        "ffi/node/package.json",
       );
     },
   ];

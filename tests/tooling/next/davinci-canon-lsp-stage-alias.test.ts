@@ -7,8 +7,8 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const lspClientModule = path.join(repoRoot, "crates", "vize_canon", "src", "lsp_client.rs");
-const lspClientRoot = path.join(repoRoot, "crates", "vize_canon", "src", "lsp_client");
+const lspClientModule = path.join(repoRoot, "typechecker", "typechecker", "src", "lsp_client.rs");
+const lspClientRoot = path.join(repoRoot, "typechecker", "typechecker", "src", "lsp_client");
 const require = createRequire(import.meta.url);
 const toml = require("@iarna/toml") as { parse(source: string): unknown };
 
@@ -65,31 +65,31 @@ function cargoMetadata(): CargoMetadata {
 
 test("Canon LSP client imports L0 storage through the stage alias", () => {
   const rootManifest = readToml("Cargo.toml");
-  const canonManifest = readToml("crates", "vize_canon", "Cargo.toml");
+  const canonManifest = readToml("typechecker", "typechecker", "Cargo.toml");
   const workspaceDependencies = asRecord(asRecord(rootManifest.workspace).dependencies);
   const canonDependencies = asRecord(canonManifest.dependencies);
-  const workspaceS0 = asRecord(workspaceDependencies.vize_l0);
-  const canonS0 = asRecord(canonDependencies.vize_l0);
+  const workspaceS0 = asRecord(workspaceDependencies.vize_shared_lib);
+  const canonS0 = asRecord(canonDependencies.vize_shared_lib);
 
   assert.equal(workspaceS0.package, undefined);
-  assert.equal(workspaceS0.path, "davinci/vize_l0");
+  assert.equal(workspaceS0.path, "shared/shared_lib");
   assert.equal(canonS0.workspace, true);
   assert.equal(asRecord(canonDependencies.vize_carton).workspace, true);
   assert.doesNotMatch(
-    fs.readFileSync(path.join(repoRoot, "crates/vize_canon/src/lib.rs"), "utf8"),
-    /extern crate vize_l0 as vize_carton/u,
+    fs.readFileSync(path.join(repoRoot, "typechecker/typechecker/src/lib.rs"), "utf8"),
+    /extern crate vize_shared_lib as vize_carton/u,
   );
 
   const metadata = cargoMetadata();
-  const cartonPackage = metadata.packages.find((pkg) => pkg.name === "vize_l0");
-  const canonPackage = metadata.packages.find((pkg) => pkg.name === "vize_canon");
+  const cartonPackage = metadata.packages.find((pkg) => pkg.name === "vize_shared_lib");
+  const canonPackage = metadata.packages.find((pkg) => pkg.name === "vize_typechecker");
   assert.ok(cartonPackage);
   assert.ok(canonPackage);
   const s0Dependency = canonPackage.dependencies.find(
-    (dependency) => dependency.name === "vize_l0" && dependency.rename === null,
+    (dependency) => dependency.name === "vize_shared_lib" && dependency.rename === null,
   );
   assert.ok(s0Dependency);
-  assert.equal(s0Dependency.path, path.join(repoRoot, "davinci", "vize_l0"));
+  assert.equal(s0Dependency.path, path.join(repoRoot, "shared", "shared_lib"));
   assert.equal(s0Dependency.req, `=${cartonPackage.version}`);
   assert.equal(s0Dependency.kind, null);
   assert.equal(s0Dependency.optional, false);
@@ -99,7 +99,7 @@ test("Canon LSP client imports L0 storage through the stage alias", () => {
   assert.ok(host);
   assert.equal(host.rename, null);
   assert.equal(host.kind, null);
-  assert.equal(host.path, path.join(repoRoot, "crates", "vize_carton"));
+  assert.equal(host.path, path.join(repoRoot, "shared", "carton"));
 
   const offenders = [];
   let aliasImportCount = 0;
@@ -112,11 +112,11 @@ test("Canon LSP client imports L0 storage through the stage alias", () => {
     if (/\bvize_carton::|use vize_carton\b/u.test(storage)) {
       offenders.push(path.relative(repoRoot, file));
     }
-    if (/\bvize_l0::|use vize_l0\b/u.test(source)) {
+    if (/\bvize_shared_lib::|use vize_shared_lib\b/u.test(source)) {
       aliasImportCount += 1;
     }
   }
 
   assert.deepEqual(offenders, []);
-  assert.ok(aliasImportCount > 0, "lsp_client should use vize_l0");
+  assert.ok(aliasImportCount > 0, "lsp_client should use vize_shared_lib");
 });

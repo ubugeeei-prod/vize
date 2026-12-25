@@ -13,7 +13,7 @@ import path from "node:path";
 import type { Plugin } from "vite";
 
 import { catalogVersion, createUpstreamPlugin } from "./vite-plugin-vue-parity.ts";
-import { vize } from "../../../npm/builder/vite/src/plugin/index.ts";
+import { vize } from "../../../builders/vite/src/plugin/index.ts";
 
 type FilterApi = {
   exclude?: unknown;

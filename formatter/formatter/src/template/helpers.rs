@@ -3,7 +3,7 @@
 //! Provides byte-level helpers for tag parsing, whitespace detection,
 //! and HTML void element recognition.
 
-pub(crate) use vize_l1::markup::htmlish::lex::formatting::closing_tag as parse_closing_tag;
+pub(crate) use vize_ir_l1::markup::htmlish::lex::formatting::closing_tag as parse_closing_tag;
 
 /// Find a byte subsequence in a slice.
 pub(crate) fn find_bytes(haystack: &[u8], needle: &[u8]) -> Option<usize> {
@@ -11,7 +11,7 @@ pub(crate) fn find_bytes(haystack: &[u8], needle: &[u8]) -> Option<usize> {
 }
 
 #[cfg(test)]
-pub(crate) use vize_l1::markup::htmlish::lex::formatting::is_tag_name_char;
+pub(crate) use vize_ir_l1::markup::htmlish::lex::formatting::is_tag_name_char;
 
 /// The byte at `index`, or NUL past the end: NUL matches none of the
 /// delimiters or character classes the template scanners test for.

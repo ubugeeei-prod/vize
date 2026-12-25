@@ -1,40 +1,40 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { writeZip, zipEntries } from "../../../tools/support/archive/zip.ts";
+import { writeZip, zipEntries } from "../../../.x/support/archive/zip.ts";
 import {
   bindCapturePolicy,
   capturePolicyPath,
   decodeCapturedArchive,
   authenticateCapturedBefore,
-} from "../../../tools/support/release/human_reports_11252_11253_public/public-before-capture.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/public-before-capture.ts";
 import {
   requireCaptureJudgment,
   type CapturePolicyEntry,
-} from "../../../tools/support/release/human_reports_11252_11253_public/before-capture-record.ts";
-import { loadOriginalFixture } from "../../../tools/support/release/human_reports_11252_11253_public/fixtures.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/before-capture-record.ts";
+import { loadOriginalFixture } from "../../../.x/support/release/human_reports_11252_11253_public/fixtures.ts";
 import {
   afterPlan,
   requiredFixPaths,
-} from "../../../tools/support/release/human_reports_11252_11253_public/after-plan.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/after-plan.ts";
 import {
   requireComplete,
   requireCaptureReady,
-} from "../../../tools/support/release/human_reports_11252_11253_public/recipes.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/recipes.ts";
 import {
   gitBlob,
   sha256,
-} from "../../../tools/support/release/human_reports_11252_11253_public/value.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/value.ts";
 import type {
   Bundle,
   Request,
   ReleaseAuthority,
   UnqualifiedCapture,
-} from "../../../tools/support/release/human_reports_11252_11253_public/model.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/model.ts";
 
 const raw = readFileSync(
   new URL(
-    "../../../tools/support/release/human_reports_11252_11253_public/before-capture-policy.json.txt",
+    "../../../.x/support/release/human_reports_11252_11253_public/before-capture-policy.json.txt",
     import.meta.url,
   ),
 );

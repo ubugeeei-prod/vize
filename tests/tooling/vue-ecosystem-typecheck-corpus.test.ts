@@ -8,9 +8,9 @@ import {
   type MatrixProject,
   typecheckCorpusGlobs,
   typecheckSourceTsconfig,
-} from "../../tools/support/compat/fixtures/tool-matrix-command.ts";
-import { collectVueInputPaths } from "../../tools/support/compat/fixtures/tool-matrix-inputs.ts";
-import { typecheckUnits } from "../../tools/support/compat/fixtures/typecheck-targets.ts";
+} from "../../.x/support/compat/fixtures/tool-matrix-command.ts";
+import { collectVueInputPaths } from "../../.x/support/compat/fixtures/tool-matrix-inputs.ts";
+import { typecheckUnits } from "../../.x/support/compat/fixtures/typecheck-targets.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const registryPath = path.join(root, "tests", "_fixtures", "vue-ecosystem-fixtures.json");

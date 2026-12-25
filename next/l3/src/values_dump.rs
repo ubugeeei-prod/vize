@@ -4,9 +4,9 @@
 
 use alloc::vec::Vec;
 use core::fmt;
-use vize_l0::dump::value::DumpValue;
-use vize_l0::dump::{Dump, Error as DumpError};
-use vize_l0::{Span, String, cstr};
+use vize_shared_lib::dump::value::DumpValue;
+use vize_shared_lib::dump::{Dump, Error as DumpError};
+use vize_shared_lib::{Span, String, cstr};
 
 use crate::op::L3Ir;
 use crate::operand::{OperandRole, OperandValue, ValueKind};

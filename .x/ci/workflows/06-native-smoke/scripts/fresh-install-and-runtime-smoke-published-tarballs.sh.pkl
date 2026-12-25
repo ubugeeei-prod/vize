@@ -6,8 +6,8 @@ commands {
   #"""
   # MAPPER_LAUNCH_CHECKS is set where the packed platform package ships its vize executable.
   # shellcheck disable=SC2086
-  node tools/commands/release/npm/smoke-release-install.ts --prepare-manifests --runtime-checks --bun-runtime-checks ${MAPPER_LAUNCH_CHECKS:-} \
-    npm/native npm/native/npm/* \
-    npm/cli npm/builder/vite
+  node .x/commands/release/npm/smoke-release-install.ts --prepare-manifests --runtime-checks --bun-runtime-checks ${MAPPER_LAUNCH_CHECKS:-} \
+    ffi/node ffi/node/npm/* \
+    cli/npm/vize builders/vite
   """#
 }

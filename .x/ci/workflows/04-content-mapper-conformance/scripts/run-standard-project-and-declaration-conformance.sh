@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/ci/workflows/04-content-mapper-conformance/scripts/run-standard-project-and-declaration-conformance.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/04-content-mapper-conformance/scripts/run-standard-project-and-declaration-conformance.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 npm install --prefix "$RUNNER_TEMP/tanstack-slot-14824" --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org @tanstack/table-core@8.21.3
 export VIZE_TEST_TANSTACK_TABLE_CORE="$RUNNER_TEMP/tanstack-slot-14824/node_modules/@tanstack/table-core"
 cat "$RUNNER_TEMP/tanstack-slot-14824/package-lock.json"

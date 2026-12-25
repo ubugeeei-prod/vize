@@ -19,19 +19,19 @@ use crate::support;
 
 use std::path::{Path, PathBuf};
 
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l1_to_l2::pass::cfg::{self, print_facts};
+use vize_ir_l1_to_l2::pass::cfg::{self, print_facts};
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
 
 use support::{assert_transformed_sound, with_transformed};
 
-fn fixture(name: &str) -> vize_l0::String {
+fn fixture(name: &str) -> vize_shared_lib::String {
     let path: PathBuf = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests")
         .join("fixtures")
         .join("complexity")
         .join(name);
     let text = std::fs::read_to_string(path).expect("committed fixture reads");
-    vize_l0::String::from(text.as_str())
+    vize_shared_lib::String::from(text.as_str())
 }
 
 /// Snapshot one fixture under explicit names (`<stem>_folio`,
@@ -85,9 +85,9 @@ fn the_dashboard_fixture_snapshots_the_folio_and_the_breakdown() {
 
 #[test]
 fn empty_regions_preserve_all_facts_and_surrounding_page_order() {
-    use vize_l0::Span;
-    use vize_l0::id::NodeId;
-    use vize_l1_to_l2::pass::cfg::{ComplexityAnalysis, Contribution, DecisionKind};
+    use vize_ir_l1_to_l2::pass::cfg::{ComplexityAnalysis, Contribution, DecisionKind};
+    use vize_shared_lib::Span;
+    use vize_shared_lib::id::NodeId;
 
     support::with_lowered("", |lowered, _folio| {
         assert_eq!(lowered.op_count, 0);

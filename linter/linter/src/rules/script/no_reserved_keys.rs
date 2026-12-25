@@ -25,9 +25,9 @@ use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::linter::sfc_scripts::BlockSemantic;
 use oxc_ast::ast::Program;
 use oxc_span::Span;
-use vize_croquis::script_parser::collect_options_descriptor;
-use vize_croquis::{OptionGroup, OptionMember};
-use vize_l0::CompactString;
+use vize_semantic::script_parser::collect_options_descriptor;
+use vize_semantic::{OptionGroup, OptionMember};
+use vize_shared_lib::CompactString;
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/no-reserved-keys",

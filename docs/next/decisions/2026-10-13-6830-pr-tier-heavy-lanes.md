@@ -8,7 +8,7 @@ Three lanes ran on every eligible PR and again in the merge queue: the
 canonical corpus observers, the Oxlint original project qualification and the
 playground browser tests. The merge queue still always runs them. A PR runs
 them only when
-[`select-pr-tier.ts`](../../../tools/support/compat/github/select-pr-tier.ts)
+[`select-pr-tier.ts`](../../../.x/support/compat/github/select-pr-tier.ts)
 selects the heavy tier:
 
 - the PR carries the `full-ci` label, or

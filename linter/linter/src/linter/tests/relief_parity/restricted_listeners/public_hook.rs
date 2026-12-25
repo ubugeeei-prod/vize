@@ -1,13 +1,13 @@
 use super::{finish, policies};
 use crate::context::LintContext;
-use vize_l0::Allocator;
-use vize_relief::{ExpressionNode, PropNode, TemplateChildNode};
+use vize_ast::{ExpressionNode, PropNode, TemplateChildNode};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn supplied_relief_tag_argument_modifiers_and_span_own_public_rule_matching() {
     let source = "<div :legacy.capture=\"handler\"></div>";
     let arena = Allocator::new();
-    let (mut root, errors) = vize_armature::Parser::new(&arena, source).parse();
+    let (mut root, errors) = vize_parser::Parser::new(&arena, source).parse();
     assert!(errors.is_empty());
     let TemplateChildNode::Element(element) = &mut root.children[0] else {
         panic!("element")

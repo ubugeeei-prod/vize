@@ -2,7 +2,7 @@
 
 use serde_json::{Value, json};
 use std::{fs, path::Path};
-use vize_patina::{HelpLevel, LintPreset, Linter, Locale, OutputFormat, format_results};
+use vize_linter::{HelpLevel, LintPreset, Linter, Locale, OutputFormat, format_results};
 
 #[test]
 fn complete_sfc_id_selector_ranges_and_public_reports() {

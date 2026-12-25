@@ -1,3 +1,4 @@
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -8,17 +9,17 @@ import {
   CLASSIFICATION_CUSTODY_ROOT,
   historicalClassificationProducer,
   validateClassificationSuccessorRecord,
-} from "../../tools/support/compat/github/language-project-classification-successor.ts";
+} from "../../.x/support/compat/github/language-project-classification-successor.ts";
 import {
   CLASSIFICATION_RUNTIME_ROOT,
   authenticateClassificationRuntime,
   validateClassificationRuntimeRecord,
-} from "../../tools/support/compat/github/language-project-classification-runtime.ts";
+} from "../../.x/support/compat/github/language-project-classification-runtime.ts";
 
 type ReadFile = (side: "base" | "head", file: string) => Buffer | null;
 const root = path.resolve(import.meta.dirname, "../..");
 const read: ReadFile = (_side, file) => {
-  const source = path.join(root, file);
+  const source = recordedSource(file);
   return fs.existsSync(source) ? fs.readFileSync(source) : null;
 };
 const digest = (body: Buffer) => createHash("sha256").update(body).digest("hex");

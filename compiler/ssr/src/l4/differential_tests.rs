@@ -17,7 +17,7 @@ mod vue_align_fixtures;
 
 use vize_atelier_core::TemplateSyntaxMode;
 use vize_atelier_core::options::{BindingMetadata, BindingType, CustomElementMatcher};
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 use super::{SsrL4Request, SsrL4Selection, select_ssr_lane};
 use crate::compile::{SsrLane, compile_ssr_on_lane};

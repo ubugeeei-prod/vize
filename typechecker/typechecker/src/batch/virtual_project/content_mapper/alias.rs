@@ -1,4 +1,4 @@
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 
 pub(super) fn is_synthetic_content_mapper_identifier(text: &str) -> bool {
     text.starts_with("__vize_prop_check_")
@@ -51,7 +51,7 @@ pub(super) fn is_alias_projection(generated: &str, original: &str) -> bool {
     }
     if original_name.contains('-') && !original_name.ends_with('-') {
         let camel = vue_template_camelize(original_name);
-        if generated_name == camel || generated_name == vize_l0::capitalize(&camel) {
+        if generated_name == camel || generated_name == vize_shared_lib::capitalize(&camel) {
             return true;
         }
     }

@@ -133,8 +133,8 @@ vp run lint
 
 ## Related
 
-[Public explanation](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/src/commands/explain/snapshots/en.txt)
+[Public explanation](https://github.com/ubugeeei-prod/vize/blob/main/cli/vize/src/commands/explain/snapshots/en.txt)
 
-[Producer](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_croquis_cf/src/rules/element_id.rs)
+[Producer](https://github.com/ubugeeei-prod/vize/blob/main/semantic/project/src/rules/element_id.rs)
 
 [Cross-file index](../cross-file.md)

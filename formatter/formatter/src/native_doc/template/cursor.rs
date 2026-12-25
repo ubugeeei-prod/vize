@@ -1,7 +1,7 @@
 //! Original token custody shared by native template document consumers.
 
-use vize_l0::Vec;
-use vize_l1::markup::Token;
+use vize_ir_l1::markup::Token;
+use vize_shared_lib::Vec;
 
 use super::{Doc, TemplateRefusal};
 

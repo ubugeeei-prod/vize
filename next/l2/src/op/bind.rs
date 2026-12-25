@@ -15,7 +15,7 @@
 //! guards, event-name casing - is DOM realization (P2-11), never carried
 //! here.
 
-use vize_l0::{Span, Vec};
+use vize_shared_lib::{Span, Vec};
 
 use super::{DynamicName, OnHandlerRef};
 use crate::expr::ExprRef;

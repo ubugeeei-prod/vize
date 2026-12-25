@@ -1,12 +1,12 @@
 //! Source-phase probe; build first, then run without competing compilation.
-//! `cargo run --profile ci-opt -p vize_l2 --example jsx_markup_profile -- 64 1000`
+//! `cargo run --profile ci-opt -p vize_ir_l2 --example jsx_markup_profile -- 64 1000`
 //! VIZE_JSX_MARKUP_PROFILE=1 separately exports instrumented source buckets.
 
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use std::{hint::black_box, time::Instant};
-use vize_l0::{Allocator, SourceRoot, String, append, profiler::global_profiler};
-use vize_l2::{analysis::template_complexity, lang::js::JsxL2IrProducer};
+use vize_ir_l2::{analysis::template_complexity, lang::js::JsxL2IrProducer};
+use vize_shared_lib::{Allocator, SourceRoot, String, append, profiler::global_profiler};
 
 fn parse_us(value: u128) -> f64 {
     value as f64 / 1000.0

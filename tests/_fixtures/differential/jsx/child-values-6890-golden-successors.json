@@ -89,64 +89,64 @@
     },
     {
       "kind": "snapshot",
-      "previous": "crates/vize_atelier_jsx/src/compile/snapshots/vize_atelier_jsx__compile__tests__typed_slot_runtime_vapor.snap",
-      "previousSha256": "7de2424c2d51ea7e3a764e1f8e85af27015e60482c4d6980ed4266975d638c12",
-      "successor": "crates/vize_atelier_jsx/src/compile/snapshots/vize_atelier_jsx__compile__tests__typed_slot_runtime_vapor_child_values_6890_inert_template.snap",
-      "successorSha256": "fba32aa893df329c258497e483a7a7dec7c0ce97664d6f3e276330ed4ce9b2d0",
+      "previous": "compiler/jsx/src/compile/snapshots/vize_compiler_jsx__compile__tests__typed_slot_runtime_vapor.snap",
+      "previousSha256": "c9a580dd75e28f3b3c4adf6062523cc76fad305bc9df61cbcc22a2e4d9c496f9",
+      "successor": "compiler/jsx/src/compile/snapshots/vize_compiler_jsx__compile__tests__typed_slot_runtime_vapor_child_values_6890_inert_template.snap",
+      "successorSha256": "e21a0da3b4a3a204f85504be5ec9b56badce31e6a0bc9cd95a9ce44c1f039e2c",
       "captureMember": "vize/vize/crates/vize_atelier_jsx/src/compile/snapshots/vize_atelier_jsx__compile__tests__typed_slot_runtime_vapor_child_values_6890.snap.new",
       "runtime": false
     },
     {
       "kind": "snapshot",
-      "previous": "crates/vize_atelier_jsx/tests/snapshots/adversarial_snapshots__fragment_whitespace_text_vapor.snap",
-      "previousSha256": "7710c98f75e08c4138b6c09a52290aedf13a8618829db1efcf7fc3d8e3b4306e",
-      "successor": "crates/vize_atelier_jsx/tests/snapshots/adversarial_snapshots__fragment_whitespace_text_vapor_child_values_6890_inert_template.snap",
-      "successorSha256": "2725491c814633e18b6619c847ffe31f9daddf03d2dd4d85a903b238433f77cd",
+      "previous": "compiler/jsx/tests/snapshots/adversarial_snapshots__fragment_whitespace_text_vapor.snap",
+      "previousSha256": "8551552377420660c19179df23ee7640d265a0556c8e3556d67c847a1290461d",
+      "successor": "compiler/jsx/tests/snapshots/adversarial_snapshots__fragment_whitespace_text_vapor_child_values_6890_inert_template.snap",
+      "successorSha256": "09474ae012896813ae1a41bfee91f42e22a1829c730d24afee1ccb612c960a5e",
       "captureMember": "vize/vize/crates/vize_atelier_jsx/tests/snapshots/adversarial_snapshots__fragment_whitespace_text_vapor_child_values_6890.snap.new",
       "runtime": false
     },
     {
       "kind": "snapshot",
-      "previous": "crates/vize_atelier_jsx/tests/snapshots/adversarial_snapshots__mode_aware_multi_component_summary_authored_native_10701.snap",
-      "previousSha256": "0f24139f60d333840d7c0e8850e2229b699b6f07b544de2cee343038d8bfbfa6",
-      "successor": "crates/vize_atelier_jsx/tests/snapshots/adversarial_snapshots__mode_aware_multi_component_summary_authored_native_10701_child_values_6890_inert_template.snap",
-      "successorSha256": "e561baf17166ea5690acce87e624af8f2699629492d3dfccd7ced92c329703ae",
+      "previous": "compiler/jsx/tests/snapshots/adversarial_snapshots__mode_aware_multi_component_summary_authored_native_10701.snap",
+      "previousSha256": "5e1a7d0d6ec5c92a1c5fdaa51dcf86094444c16b8cd06beafc5cc2be7c0c796d",
+      "successor": "compiler/jsx/tests/snapshots/adversarial_snapshots__mode_aware_multi_component_summary_authored_native_10701_child_values_6890_inert_template.snap",
+      "successorSha256": "297a1b9c450cbe3ffc23d6e9bb623138596981ea38fb26cca689098898137e98",
       "captureMember": "vize/vize/crates/vize_atelier_jsx/tests/snapshots/adversarial_snapshots__mode_aware_multi_component_summary_authored_native_10701_child_values_6890.snap.new",
       "runtime": false
     },
     {
       "kind": "snapshot",
-      "previous": "crates/vize_atelier_jsx/tests/snapshots/adversarial_snapshots__stateful_destructured_component_vapor.snap",
-      "previousSha256": "6524194bb858f46661b95ed406cf7077b66757e22099a652d73aebd4b9fe2542",
-      "successor": "crates/vize_atelier_jsx/tests/snapshots/adversarial_snapshots__stateful_destructured_component_vapor_child_values_6890_inert_template.snap",
-      "successorSha256": "1ac843fc25d9147ad320957899363a9db55abe3f5dee12941eeb4945b01045da",
+      "previous": "compiler/jsx/tests/snapshots/adversarial_snapshots__stateful_destructured_component_vapor.snap",
+      "previousSha256": "10e2fc7318d628a8097514dc7ca27c7a448d3eda47dab3b402c577509594d75a",
+      "successor": "compiler/jsx/tests/snapshots/adversarial_snapshots__stateful_destructured_component_vapor_child_values_6890_inert_template.snap",
+      "successorSha256": "831bad00ecbd96b5bb92450fbd91bba720a854126bcdf2941f9610e73ebcc535",
       "captureMember": "vize/vize/crates/vize_atelier_jsx/tests/snapshots/adversarial_snapshots__stateful_destructured_component_vapor_child_values_6890.snap.new",
       "runtime": false
     },
     {
       "kind": "snapshot",
-      "previous": "crates/vize_atelier_jsx/tests/snapshots/adversarial_snapshots__tsx_syntax_edges_root_fallthrough_8625_vapor.snap",
-      "previousSha256": "2683e85e6e5e9a701f4c903d3070149121d5815d94c28ab6e6c9894f061de6e3",
-      "successor": "crates/vize_atelier_jsx/tests/snapshots/adversarial_snapshots__tsx_syntax_edges_root_fallthrough_8625_vapor_child_values_6890_inert_template.snap",
-      "successorSha256": "43eda32bab804cbbf697cc1bc0b3f08f38d5a6e3ad06ca56c286fb125a3f8590",
+      "previous": "compiler/jsx/tests/snapshots/adversarial_snapshots__tsx_syntax_edges_root_fallthrough_8625_vapor.snap",
+      "previousSha256": "ededdbf9846ea25b97a3d6a43cea1208baa4cfca9f82b50035f069661f69b73c",
+      "successor": "compiler/jsx/tests/snapshots/adversarial_snapshots__tsx_syntax_edges_root_fallthrough_8625_vapor_child_values_6890_inert_template.snap",
+      "successorSha256": "12b011260b029353a71dc1300477a4cea0b52f04b1c333ee36c517323b4ac913",
       "captureMember": "vize/vize/crates/vize_atelier_jsx/tests/snapshots/adversarial_snapshots__tsx_syntax_edges_root_fallthrough_8625_vapor_child_values_6890.snap.new",
       "runtime": false
     },
     {
       "kind": "snapshot",
-      "previous": "crates/vize_atelier_jsx/tests/snapshots/vapor_ssr__client_codegen_matrix_when_ssr_is_off.snap",
-      "previousSha256": "8bdc9f8f30afbda82f23fe9e86c798f58c755bb62b4b6cfead189db1fd5af5f1",
-      "successor": "crates/vize_atelier_jsx/tests/snapshots/vapor_ssr__client_codegen_matrix_when_ssr_is_off_child_values_6890_inert_template.snap",
-      "successorSha256": "67ba6b3bd6a97be4510562ac8d25a77a947cd5f8e7a628b155a8d957fcbdc01a",
+      "previous": "compiler/jsx/tests/snapshots/vapor_ssr__client_codegen_matrix_when_ssr_is_off.snap",
+      "previousSha256": "21a17682987864a7c5bf223c49b792954858c83d9f4fea7426cc45d631ccb3bb",
+      "successor": "compiler/jsx/tests/snapshots/vapor_ssr__client_codegen_matrix_when_ssr_is_off_child_values_6890_inert_template.snap",
+      "successorSha256": "f22a9ce20ae13ab93a0162024b6071539622846dd2c5d7e7d7611b9688a50eba",
       "captureMember": "vize/vize/crates/vize_atelier_jsx/tests/snapshots/vapor_ssr__client_codegen_matrix_when_ssr_is_off_child_values_6890.snap.new",
       "runtime": false
     },
     {
       "kind": "snapshot",
-      "previous": "crates/vize_atelier_jsx/tests/snapshots/adversarial_snapshots__mode_aware_multi_component_module_authored_native_10701.snap",
-      "previousSha256": "267d44d76083393ace89ba2a267c0255428b1bbb5bbb3509e4eb771158d174a9",
-      "successor": "crates/vize_atelier_jsx/tests/snapshots/adversarial_snapshots__mode_aware_multi_component_module_authored_native_10701_child_values_6890_inert_template.snap",
-      "successorSha256": "03b3b642700b20ea80ad252f42f65247821629519f6086b27a604ddec8e9c117",
+      "previous": "compiler/jsx/tests/snapshots/adversarial_snapshots__mode_aware_multi_component_module_authored_native_10701.snap",
+      "previousSha256": "3d90b3a96165bfd74bf3584204706c082b21d357d75e83aff9d27bc41d8dd12d",
+      "successor": "compiler/jsx/tests/snapshots/adversarial_snapshots__mode_aware_multi_component_module_authored_native_10701_child_values_6890_inert_template.snap",
+      "successorSha256": "b377730c79e55ecbc9bef710e9c2d0e5b5904ed0b4a259caedfad72daba6465f",
       "captureMember": "adversarial/mode_aware_multi_component.json#/module",
       "runtime": false
     }
@@ -154,7 +154,7 @@
   "history": [
     {
       "path": "tests/_fixtures/differential/jsx/child-values-6890-golden-successors.f7c306d.json",
-      "sha256": "8ac88305e4ad75ba58a3bddda61ceefa93a5f6ce522d7edae6df90ea6a3895f9"
+      "sha256": "f4aee1fc2501097d962ff7dd9ee1e2e88f3d788248ff4f6d780612314175e96c"
     }
   ]
 }

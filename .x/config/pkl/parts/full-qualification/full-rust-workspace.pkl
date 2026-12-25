@@ -58,17 +58,17 @@ steps = new Listing {
     uses = "taiki-e/install-action@184183c2401be73c3bf42c2e61268aa5855379c1"  // v2
     with { tool = "cargo-nextest@0.9.146" }
   }
-  ci.command("Provision the locked Full Rust native runtime", "node tools/support/compat/github/full-rust-runtime.ts")
+  ci.command("Provision the locked Full Rust native runtime", "node .x/support/compat/github/full-rust-runtime.ts")
   new Dynamic {
     name = "Run the original test profile for same-source comparison"
     `if` = "${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.compare-rust-test-profile }}"
-    run = "node tools/support/compat/github/run-rust-workspace-tests.ts --cargo-profile test --output target/nextest/full/workspace-reference-timing.json"
+    run = "node .x/support/compat/github/run-rust-workspace-tests.ts --cargo-profile test --output target/nextest/full/workspace-reference-timing.json"
   }
   new Dynamic {
     name = "Run and inventory every workspace test and doctest"
     id = "workspace"
     `if` = "${{ !cancelled() }}"
-    run = "node tools/support/compat/github/run-rust-workspace-tests.ts --cargo-profile ci --capture-typechecker-workspace"
+    run = "node .x/support/compat/github/run-rust-workspace-tests.ts --cargo-profile ci --capture-typechecker-workspace"
   }
   new Dynamic {
     name = "Preserve full-workspace test results and walltime"

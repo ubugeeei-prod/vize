@@ -56,7 +56,7 @@ fn configuration_change_and_source_edit_refuse_ready_vue_publication() {
         Ok((worker.profile(), worker.definition(position).await))
     }))
     .unwrap();
-    state.set_dialect_config(Some(vize_l0::config::VueDialect::PetiteVue));
+    state.set_dialect_config(Some(vize_shared_lib::config::VueDialect::PetiteVue));
     assert_eq!(
         ready.publish(|result| project.checked_response(result)),
         Ok(Err(NavigationRefusal::ConfigurationChanged))
@@ -156,7 +156,7 @@ fn vue_workers_share_the_bounded_mailbox_and_real_live_owner_limit() {
     resume.send(()).unwrap();
     block_on(original.drain_barrier(position)).unwrap();
     for index in 1..16 {
-        let next = Url::parse(&vize_l0::cstr!("file:///vue-capacity-{index}.vue")).unwrap();
+        let next = Url::parse(&vize_shared_lib::cstr!("file:///vue-capacity-{index}.vue")).unwrap();
         state
             .documents
             .open(next.clone(), source.into(), 1, "vue".into());

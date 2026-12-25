@@ -4,13 +4,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 
-import { scanConsumerMigrationSurfaces } from "../../tools/support/compat/davinci/lib/consumer-migration-scan.ts";
+import { scanConsumerMigrationSurfaces } from "../../.x/support/compat/next/lib/consumer-migration-scan.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const sfcTypecheckRows: [string, number][] = [
-  ["crates/vize_canon/src/sfc_typecheck/analysis.rs", 1],
-  ["crates/vize_canon/src/sfc_typecheck/checks.rs", 1],
-  ["crates/vize_canon/src/sfc_typecheck/runner.rs", 2],
+  ["typechecker/typechecker/src/sfc_typecheck/analysis.rs", 1],
+  ["typechecker/typechecker/src/sfc_typecheck/checks.rs", 1],
+  ["typechecker/typechecker/src/sfc_typecheck/runner.rs", 2],
 ];
 
 function typechecker() {
@@ -29,7 +29,7 @@ void test("Canon SFC type checking imports L0 through the preferred name", () =>
     );
     assert.ok(row, relPath);
     assert.equal(row.surfaceCounts.l0, sites, relPath);
-    assert.equal(row.surfaceNameCounts.l0.vize_l0, sites, relPath);
+    assert.equal(row.surfaceNameCounts.l0.vize_shared_lib, sites, relPath);
     assert.equal(row.surfaceNameCounts.l0.vize_carton ?? 0, 0, relPath);
 
     const source = fs.readFileSync(path.join(repoRoot, relPath), "utf8");

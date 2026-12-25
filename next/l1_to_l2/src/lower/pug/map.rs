@@ -10,7 +10,7 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Segment {

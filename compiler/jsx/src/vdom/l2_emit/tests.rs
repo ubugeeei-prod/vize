@@ -1,5 +1,5 @@
 use vize_atelier_core::lane::ScriptTables;
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 use crate::{JsxLang, JsxOutputMode, lower_source};
 

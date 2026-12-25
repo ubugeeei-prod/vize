@@ -1,5 +1,5 @@
 use super::{Evidence, NativeInterpolationFact, NativeLintHeaders, NativeTextareaMustacheFact};
-use vize_l0::{
+use vize_shared_lib::{
     Span,
     analysis::{
         Analysis, AnalysisConsumer, AnalysisProducer, AnalysisRegistry, AnalysisTable,

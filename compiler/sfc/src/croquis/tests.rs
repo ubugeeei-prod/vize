@@ -3,7 +3,7 @@ use super::{
     SfcCroquisOptions, analyze_sfc_descriptor_resolved, analyze_sfc_descriptor_with_context,
 };
 use crate::{SfcParseOptions, parse_sfc};
-use vize_croquis::ScopeKind;
+use vize_semantic::ScopeKind;
 
 #[test]
 fn split_scripts_share_one_synthetic_script_offset_space() {

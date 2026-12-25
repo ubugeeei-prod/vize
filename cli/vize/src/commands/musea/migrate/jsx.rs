@@ -10,7 +10,7 @@ use oxc_ast::ast::{
     Expression, JSXAttributeItem, JSXAttributeName, JSXAttributeValue, JSXChild, JSXElement,
     JSXElementName, JSXExpression, JSXFragment, JSXMemberExpression, JSXMemberExpressionObject,
 };
-use vize_l0::{String, append};
+use vize_shared_lib::{String, append};
 
 /// Convert a JSX expression (element or fragment) to Vue template markup.
 ///
@@ -300,7 +300,7 @@ mod tests {
     use oxc_ast::ast::{Expression, Statement};
     use oxc_parser::Parser;
     use oxc_span::SourceType;
-    use vize_l0::String;
+    use vize_shared_lib::String;
 
     use super::convert_render;
 

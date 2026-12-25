@@ -16,7 +16,7 @@ use std::path::PathBuf;
 
 use oxc_sourcemap::SourceMap;
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, compile_sfc,
     compile_sfc_with_template_syntax_and_codegen_options, parse_sfc,
 };
@@ -71,7 +71,7 @@ fn compile(source: &str, options: SfcCompileOptions) -> Result<String, String> {
         parse_sfc(source, parse).map_err(|error| String::from(error.message.as_str()))?;
     let result =
         compile_sfc(&descriptor, options).map_err(|error| String::from(error.message.as_str()))?;
-    let messages = |list: &[vize_atelier_sfc::SfcError]| {
+    let messages = |list: &[vize_compiler_sfc::SfcError]| {
         list.iter()
             .map(|error| String::from(error.message.as_str()))
             .collect::<Vec<_>>()

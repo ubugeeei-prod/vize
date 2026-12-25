@@ -108,7 +108,7 @@ fn invalid_hidden_body_never_dispatches_owner_and_a_bare_header_proves_nothing()
         ComponentTagAnalysis::parse_in(&allocator, SourceRoot::new(source).unwrap().whole_block())
             .unwrap();
     let original = root.children().next().unwrap().into_element().unwrap();
-    let view = NativeTemplateElement::new(original, vize_l0::SmallVec::new());
+    let view = NativeTemplateElement::new(original, vize_shared_lib::SmallVec::new());
     let linter = Linter::new();
     let mut context = NativeTemplateLintContext::new(&linter, &root, "Textarea.vue");
     context.current_owner_profile = Profile::ClosedSelectAndTextarea;

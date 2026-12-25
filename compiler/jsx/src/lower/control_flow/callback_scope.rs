@@ -16,7 +16,7 @@ use oxc_syntax::{
     scope::{ScopeFlags, ScopeId},
     symbol::SymbolId,
 };
-use vize_l0::ensure_sufficient_stack;
+use vize_shared_lib::ensure_sufficient_stack;
 
 #[cfg(test)]
 mod tests;
@@ -174,7 +174,7 @@ pub(super) fn supports_tag(element: &oxc_ast::ast::JSXElement<'_>) -> bool {
         oxc_ast::ast::JSXElementName::IdentifierReference(name) => name.name.as_str(),
         _ => return false,
     };
-    (vize_l0::is_html_tag(name) || vize_l0::is_svg_tag(name))
+    (vize_shared_lib::is_html_tag(name) || vize_shared_lib::is_svg_tag(name))
         && !matches!(name, "slot" | "template" | "style")
 }
 

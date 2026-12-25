@@ -7,7 +7,7 @@
 //! `compiler/sfc/tsx-normal-script-beside-setup` differential cases hold the
 //! SSR modules; `VIZE_BLESS_TSX_SCRIPT_BLOCKS=1` rewrites them.
 
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, TemplateCompileOptions, compile_sfc, parse_sfc,
 };
 

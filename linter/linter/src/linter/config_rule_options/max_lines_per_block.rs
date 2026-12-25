@@ -1,7 +1,7 @@
 //! Apply `vue/max-lines-per-block` options by replacing the registered rule.
 
 use super::super::config::Linter;
-use vize_l0::config::MaxLinesPerBlockOptions;
+use vize_shared_lib::config::MaxLinesPerBlockOptions;
 
 pub(super) fn apply(mut linter: Linter, options: &MaxLinesPerBlockOptions) -> Linter {
     linter

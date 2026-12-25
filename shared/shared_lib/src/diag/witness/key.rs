@@ -3,7 +3,7 @@
 //! group's typed key and it.
 
 use crate::id::NodeId;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// The key a [`WitnessLink`](super::WitnessLink) names its fact by.
 ///

@@ -59,7 +59,7 @@ enum TomlValue {
     Array(Vec<TomlValue>),
 }
 
-const USAGE: &str = "Usage: rust-script tools/commands/davinci/assertion-lint.rs [--list] [--root <dir>] [--allowlist <file>] [--ratchet <file>] [--write-ratchet]\n\nScans Rust test code for banned weak-assertion patterns (Davinci assurance\ndoctrine). Without flags: scans crates/** and davinci/**, applies the committed allowlist,\nexits 1 on unlisted findings. --list ignores the allowlist and exits 0.\n--root scans an alternate directory tree (self-test hook) with no default\nallowlist. Out-of-line test modules (files reached through a cfg(test) mod\ndeclaration) are held by a generated per-file count ratchet\n(docs/davinci/plan/assertion-ratchet.tsv); --write-ratchet regenerates it\nand counts may only go down.";
+const USAGE: &str = "Usage: rust-script .x/commands/next/assertion-lint.rs [--list] [--root <dir>] [--allowlist <file>] [--ratchet <file>] [--write-ratchet]\n\nScans Rust test code for banned weak-assertion patterns (Davinci assurance\ndoctrine). Without flags: scans the folders of the Rust packages, applies the committed allowlist,\nexits 1 on unlisted findings. --list ignores the allowlist and exits 0.\n--root scans an alternate directory tree (self-test hook) with no default\nallowlist. Out-of-line test modules (files reached through a cfg(test) mod\ndeclaration) are held by a generated per-file count ratchet\n(docs/next/plan/assertion-ratchet.tsv); --write-ratchet regenerates it\nand counts may only go down.";
 
 fn main() -> ExitCode {
     match run() {
@@ -116,7 +116,7 @@ fn run() -> Result<u8, (u8, String)> {
         return Ok(0);
     }
 
-    let default_allowlist = repo_root.join("docs/davinci/plan/assertion-allowlist.toml");
+    let default_allowlist = repo_root.join("docs/next/plan/assertion-allowlist.toml");
     let allowlist_path = args
         .allowlist
         .or_else(|| (default_tree && default_allowlist.exists()).then_some(default_allowlist));
@@ -223,7 +223,7 @@ fn run() -> Result<u8, (u8, String)> {
 
     if !unlisted.is_empty() {
         println!(
-            "assertion-lint: {} unlisted findings — fix the assertion (exact oracles only) or triage via docs/davinci/plan/assertion-allowlist.toml",
+            "assertion-lint: {} unlisted findings — fix the assertion (exact oracles only) or triage via docs/next/plan/assertion-allowlist.toml",
             unlisted.len()
         );
         return Ok(1);
@@ -546,8 +546,13 @@ fn is_date(value: &str) -> bool {
 fn collect_targets(root: &Path, default_tree: bool) -> Result<Vec<Target>, String> {
     let mut files = Vec::new();
     if default_tree {
-        walk_rust_files(&root.join("crates"), &mut files)?;
-        walk_rust_files(&root.join("davinci"), &mut files)?;
+        for directory in PRODUCT_ROOTS {
+            let directory = root.join(directory);
+            if !directory.is_dir() {
+                return Err(format!("missing product folder {}", directory.display()));
+            }
+            walk_rust_files(&directory, &mut files)?;
+        }
         walk_rust_files(&root.join("tests/davinci_test_support/src"), &mut files)?;
     } else {
         walk_rust_files(root, &mut files)?;
@@ -590,20 +595,44 @@ fn collect_targets(root: &Path, default_tree: bool) -> Result<Vec<Target>, Strin
     Ok(targets)
 }
 
-fn is_crate_integration_test(rel: &str) -> bool {
+/// Folders that hold the product's Rust packages, as `repository-layout.ts` lists them.
+const PRODUCT_ROOTS: &[&str] = &[
+    "shared/carton",
+    "shared/incremental",
+    "shared/shared_lib",
+    "shared/shared_lib_derive",
+    "compiler",
+    "typechecker/typechecker",
+    "linter/linter",
+    "formatter/formatter",
+    "language_tools/server",
+    "gallery/gallery",
+    "tui/tui",
+    "inspector/inspector",
+    "inspector/doctor",
+    "ffi/ffi",
+    "cli/vize",
+];
+
+/// Whether `rel` is a Rust file below `folder` of a product package.
+fn is_in_crate_folder(rel: &str, folder: &str) -> bool {
     let parts = rel.split('/').collect::<Vec<_>>();
-    parts.len() >= 4
-        && matches!(parts[0], "crates" | "davinci")
-        && parts[2] == "tests"
+    let nested = parts.len() > 2 && parts[0] == "compiler" && matches!(parts[1], "next" | "legacy");
+    let depth = if nested { 3 } else { 2 };
+    parts.len() >= depth + 2
+        && PRODUCT_ROOTS
+            .iter()
+            .any(|root| rel.strip_prefix(root).is_some_and(|rest| rest.starts_with('/')))
+        && parts[depth] == folder
         && rel.ends_with(".rs")
 }
 
+fn is_crate_integration_test(rel: &str) -> bool {
+    is_in_crate_folder(rel, "tests")
+}
+
 fn is_crate_source(rel: &str) -> bool {
-    let parts = rel.split('/').collect::<Vec<_>>();
-    parts.len() >= 4
-        && matches!(parts[0], "crates" | "davinci")
-        && parts[2] == "src"
-        && rel.ends_with(".rs")
+    is_in_crate_folder(rel, "src")
 }
 
 fn walk_rust_files(dir: &Path, files: &mut Vec<PathBuf>) -> Result<(), String> {

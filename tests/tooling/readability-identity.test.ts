@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { compareScriptFile } from "../../tools/commands/levels/ast-identity.ts";
+import { compareScriptFile } from "../../.x/commands/levels/ast-identity.ts";
 import {
   compareWithLocations,
   normalizeLocations,
-} from "../../tools/commands/levels/ir-identity-locations.ts";
-import { compareRust } from "../../tools/commands/levels/rust-token-identity.ts";
-import { lexRust } from "../../tools/support/readability/rust-tokens.ts";
+} from "../../.x/commands/levels/ir-identity-locations.ts";
+import { compareRust } from "../../.x/commands/levels/rust-token-identity.ts";
+import { lexRust } from "../../.x/support/readability/rust-tokens.ts";
 
 const rustBase = [
   "/// Walks the tree.",
@@ -42,12 +42,12 @@ test("Rust token identity reports doc, spacing, literal and position changes", (
 
 test("Rust token identity lets imports regroup only within their run", () => {
   const imports =
-    "//! Docs.\n\nuse crate::a;\nuse std::fmt;\n#[cfg(test)]\nuse vize_l0::b;\n\nfn f() {}\n";
+    "//! Docs.\n\nuse crate::a;\nuse std::fmt;\n#[cfg(test)]\nuse vize_shared_lib::b;\n\nfn f() {}\n";
   const grouped =
-    "//! Docs.\n\nuse std::fmt;\n\n#[cfg(test)]\nuse vize_l0::b;\n\nuse crate::a;\n\nfn f() {}\n";
+    "//! Docs.\n\nuse std::fmt;\n\n#[cfg(test)]\nuse vize_shared_lib::b;\n\nuse crate::a;\n\nfn f() {}\n";
   assert.equal(compareRust("a.rs", imports, grouped).verdict, "use-reordered");
   const moved =
-    "//! Docs.\n\nuse std::fmt;\n#[cfg(test)]\nuse vize_l0::b;\n\nfn f() {}\nuse crate::a;\n";
+    "//! Docs.\n\nuse std::fmt;\n#[cfg(test)]\nuse vize_shared_lib::b;\n\nfn f() {}\nuse crate::a;\n";
   assert.equal(compareRust("a.rs", imports, moved).verdict, "different");
 });
 

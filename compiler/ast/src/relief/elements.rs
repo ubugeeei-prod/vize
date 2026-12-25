@@ -3,7 +3,7 @@
 //! Contains element, attribute, directive, text, comment,
 //! and interpolation node definitions.
 
-use vize_l0::{Allocator, Box, Vec, directive::DirectiveKind};
+use vize_shared_lib::{Allocator, Box, Vec, directive::DirectiveKind};
 
 use super::{
     control_flow::ForParseResult,
@@ -229,7 +229,7 @@ pub struct InterpolationNode<'a> {
     ///
     /// Legacy-only: triple-mustache was removed in Vue 2, so this field is
     /// compiled only behind the internal `_legacy` cargo feature (enabled
-    /// transitively by `vize_atelier_core/legacy` / `vize_armature/legacy`). The
+    /// transitively by `vize_atelier_core/legacy` / `vize_parser/legacy`). The
     /// default Vue 3 build never sees it, keeping the public AST surface — and
     /// `cargo-semver-checks`, whose feature heuristic skips `_`-prefixed
     /// features — byte-identical.

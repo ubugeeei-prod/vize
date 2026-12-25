@@ -1,7 +1,7 @@
 //! Actual source language and configured server role, never filename language.
-use vize_l0::config::{VueDialect, VueVersion};
-use vize_l1::embed::syntax::ProgramOptions;
-use vize_l1::{container::vue::DescriptorOptions, markup::htmlish::parse::SurfaceParseOptions};
+use vize_ir_l1::embed::syntax::ProgramOptions;
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::htmlish::parse::SurfaceParseOptions};
+use vize_shared_lib::config::{VueDialect, VueVersion};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Profile {

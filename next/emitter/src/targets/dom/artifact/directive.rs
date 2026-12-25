@@ -6,8 +6,8 @@
 use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{
     BindingOp, ComponentOp, DynamicName, ElementOp, ModelOp, VueDirectiveOp, VueShowOp,
 };
 
@@ -22,7 +22,7 @@ use super::js::{RawJs, expr_source};
 use super::prefix::Site;
 use super::slots;
 use entry::{authored_value_padding, emit_argument, emit_show_entry};
-use vize_l2::op::vue::asset_identifier;
+use vize_ir_l2::op::vue::asset_identifier;
 
 pub(super) fn is_custom(binding: &BindingOp<'_>) -> bool {
     matches!(binding, BindingOp::VueDirective(_)) && !slots::is_slots_spread(binding)
@@ -85,9 +85,9 @@ pub(super) fn emit_resolves<L: DomLinks>(cx: &mut EmitCx<'_, L>, names: &[&str])
 }
 
 /// `imported_directive_binding_name`: `v` + PascalCase(camelize(name)).
-fn imported_directive_binding_name(name: &str) -> vize_l0::String {
-    let pascal = vize_l0::capitalize(&vize_l0::camelize(name));
-    let mut binding = vize_l0::String::with_capacity(1 + pascal.len());
+fn imported_directive_binding_name(name: &str) -> vize_shared_lib::String {
+    let pascal = vize_shared_lib::capitalize(&vize_shared_lib::camelize(name));
+    let mut binding = vize_shared_lib::String::with_capacity(1 + pascal.len());
     binding.push('v');
     binding.push_str(pascal.as_str());
     binding
@@ -273,7 +273,7 @@ fn custom_name<'a>(binding: &BindingOp<'a>) -> Option<&'a str> {
 
 fn js_expr<'a>(expr: ExprRef<'a>) -> Result<RawJs<'a>, EmitError> {
     if let ExprRef::Opaque(opaque) = expr
-        && opaque.reason == vize_l2::expr::OpaqueReason::DirectiveClause
+        && opaque.reason == vize_ir_l2::expr::OpaqueReason::DirectiveClause
     {
         return Ok(RawJs::Borrowed(opaque.source));
     }

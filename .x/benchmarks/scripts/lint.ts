@@ -4,7 +4,7 @@
  * Usage:
  *   1. Generate test files: node generate.mjs [count]
  *   2. Build CLI: vp run --workspace-root build:cli
- *   3. Run benchmark: node tools/benchmarks/scripts/lint.ts
+ *   3. Run benchmark: node .x/benchmarks/scripts/lint.ts
  */
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";

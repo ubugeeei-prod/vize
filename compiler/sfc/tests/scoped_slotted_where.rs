@@ -1,6 +1,6 @@
 //! Original #7942 full source and authored selector/declaration contracts.
 use serde_json::Value;
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     CssCompileOptions, SfcCompileOptions, SfcParseOptions, compile_css, compile_sfc, parse_sfc,
 };
 
@@ -77,7 +77,7 @@ fn original_whole_sfc_preserves_css_and_complete_repeat_output() {
     for trim in [false, true] {
         let options = SfcCompileOptions {
             scope_id: Some("1".into()),
-            style: vize_atelier_sfc::StyleCompileOptions {
+            style: vize_compiler_sfc::StyleCompileOptions {
                 trim,
                 ..Default::default()
             },

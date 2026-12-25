@@ -1,4 +1,4 @@
-import type { UserConfigExport, VueOptions } from "../../../cli/src/types/index.ts";
+import type { UserConfigExport, VueOptions } from "../../../cli/npm/vize/src/types/index.ts";
 import type { ExperimentalPluginOptions } from "./experimental-options.ts";
 import type { VizeCompatibilityOptions, VizeVueVersion } from "./compatibility-types.ts";
 import type { VizeInspectorOptions } from "./inspector-types.ts";
@@ -33,7 +33,7 @@ export type {
   LoadConfigOptions,
   ConfigEnv,
   UserConfigExport,
-} from "../../../cli/src/types/index.ts";
+} from "../../../cli/npm/vize/src/types/index.ts";
 export type { VizeCompatibilityOptions, VizeVueVersion } from "./compatibility-types.ts";
 export type {
   VitePluginVueComponentIdGenerator,

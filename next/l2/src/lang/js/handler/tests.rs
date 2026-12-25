@@ -1,11 +1,11 @@
 use alloc::borrow::ToOwned;
 use oxc_ast::ast::{Expression, Statement};
 use oxc_span::GetSpan;
-use vize_l0::{Allocator, Span};
-use vize_l1::embed::{
+use vize_ir_l1::embed::{
     Embed, EmbedSource, Grammar, Lang, Shape, SourceError, prepare_attribute_value,
     syntax::parse_once,
 };
+use vize_shared_lib::{Allocator, Span};
 
 use super::{HandlerInput, HandlerInputErrorKind};
 
@@ -265,7 +265,7 @@ fn the_original_resource_refusal_cannot_mint_l2_handler_admission() {
     let syntax = parse_once(&allocator, embed(text, Lang::Ts));
     assert_eq!(
         syntax.hole(),
-        Some(vize_l1::embed::syntax::EmbedHole::TokenBudget)
+        Some(vize_ir_l1::embed::syntax::EmbedHole::TokenBudget)
     );
     let rejected = HandlerInput::new(syntax.into_handler_body().unwrap()).unwrap_err();
     assert_eq!(rejected.kind, HandlerInputErrorKind::IncompleteSyntax);

@@ -6,9 +6,9 @@
 use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::String;
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{BindingOp, DynamicName, ElementOp, ModelOp};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{BindingOp, DynamicName, ElementOp, ModelOp};
+use vize_shared_lib::String;
 
 use super::EmitCx;
 use super::EmitError;

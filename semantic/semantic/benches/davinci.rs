@@ -1,10 +1,10 @@
 //! Davinci microbenches: descriptor-level Croquis analysis over the P0-2
 //! fixture ladder.
 //!
-//! Run with: cargo bench -p vize_croquis --bench davinci
+//! Run with: cargo bench -p vize_semantic --bench davinci
 //!
 //! The measured entry point is the exact orchestration the compiler, linter,
-//! and type checker call: `vize_atelier_sfc::croquis::analyze_sfc_descriptor`
+//! and type checker call: `vize_compiler_sfc::croquis::analyze_sfc_descriptor`
 //! in its `SfcCroquisOptions::full()` and `::for_compile()` presets. SFC block
 //! splitting and template parsing happen once per fixture outside the timed
 //! window, so the numbers isolate analysis cost (script analysis + template
@@ -17,10 +17,10 @@
 
 use criterion::{Criterion, criterion_group};
 use davinci_harness::fixtures::LADDER;
-use vize_armature::Parser;
-use vize_atelier_sfc::croquis::{SfcCroquisOptions, analyze_sfc_descriptor};
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
 use vize_carton::{Allocator, cstr};
+use vize_compiler_sfc::croquis::{SfcCroquisOptions, analyze_sfc_descriptor};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_parser::Parser;
 
 fn davinci(criterion: &mut Criterion) {
     for fixture in &LADDER {

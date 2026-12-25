@@ -3,14 +3,14 @@
 
 use alloc::vec::Vec;
 
-use vize_l0::diag::{Advisory, Diagnostic, Stage};
-use vize_l0::id::NodeId;
-use vize_l0::side_table::SideTable;
-use vize_l0::{Allocator, SourceBlock, Span, String};
-use vize_l1::markup::{Element, ElementClose, Token};
-use vize_l2::expr::ExprRef;
-use vize_l2::provenance::{ProvenanceRecord, ProvenanceSink};
-use vize_l2::scope::{ScopeAnalysis, ScopeTag};
+use vize_ir_l1::markup::{Element, ElementClose, Token};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::provenance::{ProvenanceRecord, ProvenanceSink};
+use vize_ir_l2::scope::{ScopeAnalysis, ScopeTag};
+use vize_shared_lib::diag::{Advisory, Diagnostic, Stage};
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::side_table::SideTable;
+use vize_shared_lib::{Allocator, SourceBlock, Span, String};
 
 use super::text::{Lane, TextLane, TextSource, TextWhitespace};
 
@@ -51,17 +51,17 @@ pub(crate) struct Cx<'a, P> {
     pub consumed_expressions: Vec<ExprRef<'a>>,
     pub for_facts: SideTable<super::forop::ForParts>,
     pub if_facts: SideTable<super::if_keys::IfAnalysis>,
-    pub wrappers: SideTable<vize_l2::analysis::fragment_facts::BranchFragments>,
-    pub for_wrappers: SideTable<vize_l2::analysis::fragment_facts::LoopFragment>,
+    pub wrappers: SideTable<vize_ir_l2::analysis::fragment_facts::BranchFragments>,
+    pub for_wrappers: SideTable<vize_ir_l2::analysis::fragment_facts::LoopFragment>,
     pub caps: super::caps::LegacyCaps,
     pub foreign_dialect: Option<super::foreign::ForeignDialect<'a>>,
     /// Op families this lowering built, set where the op is minted —
     /// see `lower::features`.
-    pub features: vize_l2::artifact::LoweringFeatures,
+    pub features: vize_ir_l2::artifact::LoweringFeatures,
     custom_element_patterns: Vec<String>,
     custom_element_predicate: Option<fn(&str) -> bool>,
     /// Directive contracts from `vue.plugins` (#13074); empty without a plan.
-    pub(crate) directive_contracts: vize_l0::config::DirectiveContracts,
+    pub(crate) directive_contracts: vize_shared_lib::config::DirectiveContracts,
 }
 
 impl<'a, P: ProvenanceSink> Cx<'a, P> {
@@ -103,10 +103,10 @@ impl<'a, P: ProvenanceSink> Cx<'a, P> {
             for_wrappers: SideTable::new(),
             caps,
             foreign_dialect: None,
-            features: vize_l2::artifact::LoweringFeatures::EMPTY,
+            features: vize_ir_l2::artifact::LoweringFeatures::EMPTY,
             custom_element_patterns: custom_element_patterns.to_vec(),
             custom_element_predicate,
-            directive_contracts: vize_l0::config::DirectiveContracts::EMPTY,
+            directive_contracts: vize_shared_lib::config::DirectiveContracts::EMPTY,
         }
     }
 
@@ -119,7 +119,7 @@ impl<'a, P: ProvenanceSink> Cx<'a, P> {
     /// Called where the op is minted, never from a rule name: a decision
     /// that *failed* still leaves an op behind (a malformed `v-for` keeps
     /// its `ui.for` under the escape), and the planner must see it.
-    pub(crate) fn observe(&mut self, family: vize_l2::artifact::OpFamily) {
+    pub(crate) fn observe(&mut self, family: vize_ir_l2::artifact::OpFamily) {
         self.features = self.features.observing(family);
     }
 
@@ -181,16 +181,16 @@ impl<'a, P: ProvenanceSink> Cx<'a, P> {
         span: Span,
         source: &str,
     ) {
-        self.observe(vize_l2::artifact::OpFamily::TextCompound);
+        self.observe(vize_ir_l2::artifact::OpFamily::TextCompound);
         if let Some(id) = node {
             parts.assert_compound_laws(id, span, source);
             self.record_text(
                 "lower.text-fact",
                 node,
-                || vize_l0::cstr!("parts={}", parts.parts.len()),
+                || vize_shared_lib::cstr!("parts={}", parts.parts.len()),
                 || {
                     let dynamic = parts.dynamic_count();
-                    vize_l0::cstr!(
+                    vize_shared_lib::cstr!(
                         "fact static={} dynamic={dynamic}",
                         parts.parts.len() - dynamic
                     )
@@ -206,7 +206,7 @@ impl<'a, P: ProvenanceSink> Cx<'a, P> {
     pub(crate) fn attach_wrappers(
         &mut self,
         node: Option<NodeId>,
-        keys: vize_l2::analysis::fragment_facts::BranchFragments,
+        keys: vize_ir_l2::analysis::fragment_facts::BranchFragments,
     ) {
         if let Some(id) = node {
             self.wrappers.insert(id, keys);
@@ -217,7 +217,7 @@ impl<'a, P: ProvenanceSink> Cx<'a, P> {
     pub(crate) fn attach_for_wrapper(
         &mut self,
         node: Option<NodeId>,
-        wrapper: vize_l2::analysis::fragment_facts::LoopFragment,
+        wrapper: vize_ir_l2::analysis::fragment_facts::LoopFragment,
     ) {
         if let Some(id) = node {
             self.for_wrappers.insert(id, wrapper);
@@ -267,7 +267,7 @@ impl<'a, P: ProvenanceSink> Cx<'a, P> {
     }
 
     /// Byte offset of `slice` inside the authored source. Every L1 string
-    /// is a slice of the one source (`vize_l1`'s P1-10 contract), so
+    /// is a slice of the one source (`vize_ir_l1`'s P1-10 contract), so
     /// this is pointer arithmetic, never a search.
     pub(crate) fn offset(&self, slice: &str) -> u32 {
         super::text::block_offset(self.block, slice)

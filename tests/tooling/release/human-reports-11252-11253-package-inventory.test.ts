@@ -12,13 +12,13 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { writeTarGz } from "../../../tools/support/archive/tar.ts";
-import { archiveComparison } from "../../../tools/support/release/public_install/archive.ts";
-import { observedArchiveComparison } from "../../../tools/support/release/human_reports_11252_11253_public/package-inventory.ts";
+import { writeTarGz } from "../../../.x/support/archive/tar.ts";
+import { archiveComparison } from "../../../.x/support/release/public_install/archive.ts";
+import { observedArchiveComparison } from "../../../.x/support/release/human_reports_11252_11253_public/package-inventory.ts";
 import {
   object,
   sha256,
-} from "../../../tools/support/release/human_reports_11252_11253_public/value.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/value.ts";
 
 function fixture() {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "human-payload-inventory-")));

@@ -1,11 +1,11 @@
 //! Provide/inject and race records; variant payloads remain explicit.
 #![expect(clippy::disallowed_macros, reason = "JSON uses serde macros")]
 use serde_json::{Value, json};
-use vize_croquis::facts::{ProvideInjectFact, ProvideInjectKey};
-use vize_croquis::provide::{InjectPattern, ProvideKey};
-use vize_croquis::race::{RaceConditionRisk, RaceConditionRiskKind};
+use vize_semantic::facts::{ProvideInjectFact, ProvideInjectKey};
+use vize_semantic::provide::{InjectPattern, ProvideKey};
+use vize_semantic::race::{RaceConditionRisk, RaceConditionRiskKind};
 
-fn strings(values: &[vize_l0::String]) -> Vec<&str> {
+fn strings(values: &[vize_shared_lib::String]) -> Vec<&str> {
     values.iter().map(|value| value.as_str()).collect()
 }
 fn key(value: &ProvideKey) -> Value {

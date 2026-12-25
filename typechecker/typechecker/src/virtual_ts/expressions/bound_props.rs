@@ -19,7 +19,7 @@
 //! component.
 
 use vize_carton::{String, append, cstr};
-use vize_croquis::{ScopeChain, ScopeData, croquis::ComponentUsage};
+use vize_semantic::{ScopeChain, ScopeData, croquis::ComponentUsage};
 
 /// `component_ref`'s root binding is a value import from a `.vue` module.
 fn imports_sfc(scopes: &ScopeChain, component_ref: &str) -> bool {

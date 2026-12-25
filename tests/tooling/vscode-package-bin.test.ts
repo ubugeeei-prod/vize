@@ -9,7 +9,7 @@ import {
   resolveBinPath,
   resolvePackageRoot,
   scorePackageId,
-} from "../../tools/commands/editors/vscode/run-package-bin.ts";
+} from "../../.x/commands/editors/vscode/run-package-bin.ts";
 
 test("package binary resolution accepts only exact semantic versions", () => {
   assert.equal(isExactVersion("1.2.3"), true);

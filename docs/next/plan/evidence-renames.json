@@ -9,9 +9,9 @@
         ["NativeTemplateComponent", "SelectedTemplateComponent"]
       ],
       "evidence": [
-        "crates/vize_atelier_sfc/tests/fixtures/native_attribute_values_7502/reviewed_output.json",
-        "crates/vize_atelier_sfc/tests/fixtures/native_attribute_values_7502/reviewed_output_v2.json",
-        "crates/vize_atelier_sfc/tests/fixtures/native_attribute_values_7502/reviewed_output_v3.json"
+        "compiler/sfc/tests/fixtures/native_attribute_values_7502/reviewed_output.json",
+        "compiler/sfc/tests/fixtures/native_attribute_values_7502/reviewed_output_v2.json",
+        "compiler/sfc/tests/fixtures/native_attribute_values_7502/reviewed_output_v3.json"
       ]
     }
   ]

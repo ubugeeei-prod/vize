@@ -1,7 +1,7 @@
 //! Vue's static class spelling from the retained, already decoded attribute.
 
-use vize_l0::String;
-use vize_l2::op::Attribute;
+use vize_ir_l2::op::Attribute;
+use vize_shared_lib::String;
 
 pub(super) enum Value<'a> {
     Borrowed(&'a str),

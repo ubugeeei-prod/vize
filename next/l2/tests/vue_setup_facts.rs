@@ -7,21 +7,21 @@ mod support {
 }
 
 use support::vue_setup::{corpus, observe, slice, text};
-use vize_l0::{
+use vize_ir_l1::container::{Vue, vue::DescriptorOptions};
+use vize_ir_l1::embed::{
+    EmbedSource,
+    syntax::{ProgramOptions, parse_program_once},
+};
+use vize_ir_l1::markup::SurfaceParseOptions;
+use vize_ir_l2::framework::vue::{
+    MACROS, MacroCall, MacroKind, SetupAnalysisIncomplete, SetupObserver,
+};
+use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_shared_lib::{
     Allocator, String,
     config::{VueDialect, VueVersion},
     cstr,
 };
-use vize_l1::container::{Vue, vue::DescriptorOptions};
-use vize_l1::embed::{
-    EmbedSource,
-    syntax::{ProgramOptions, parse_program_once},
-};
-use vize_l1::markup::SurfaceParseOptions;
-use vize_l2::framework::vue::{
-    MACROS, MacroCall, MacroKind, SetupAnalysisIncomplete, SetupObserver,
-};
-use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
 
 /// No known macro-call differences may be hidden by the corpus comparison.
 const CROQUIS_DEFECTS: &[&str] = &[];
@@ -56,7 +56,7 @@ fn native_rows(content: &str, base: u32, calls: &[MacroCall]) -> Vec<Row> {
 }
 
 fn croquis_rows(content: &str) -> Vec<Row> {
-    vize_croquis::script_parser::parse_script_setup(content)
+    vize_semantic::script_parser::parse_script_setup(content)
         .macros
         .all_calls()
         .iter()
@@ -237,7 +237,7 @@ fn runtime_keys(script: &str) -> Option<(Vec<String>, Vec<String>)> {
     let source = cstr!("<script setup lang=\"ts\">{script}</script>");
     let (content, base, facts) = observe(&source)?;
     let facts = facts.ok()?;
-    let slices = |spans: &[vize_l0::Span]| {
+    let slices = |spans: &[vize_shared_lib::Span]| {
         spans
             .iter()
             .map(|span| slice(&content, base, *span).unwrap_or_default())
@@ -300,7 +300,7 @@ fn every_corpus_runtime_prop_key_matches_croquis() {
         let Some((content, base, Ok(facts))) = observe(&source) else {
             continue;
         };
-        let parsed = vize_croquis::script_parser::parse_script_setup(&content);
+        let parsed = vize_semantic::script_parser::parse_script_setup(&content);
         let Some(call) = parsed.macros.define_props() else {
             continue;
         };

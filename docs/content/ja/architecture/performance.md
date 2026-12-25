@@ -20,7 +20,7 @@ README と全言語のページは、同じコミット済み成果物から生�
 | ---------------------------------------- | ------------------------ | -------- | -------------- |
 | `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-24T04:23:48.540Z | 5        | 1              |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/tool-benchmark-latest.json)
 
 以下のローカル環境での Linter・Formatter・実装プロファイルは過去の計測で、このスナップショットの結果ではありません。記録された環境は MacBook Pro M2 Max (12 コア、96 GB RAM)、macOS 15.3.2、Node v24.14.0、Vite v8.0.0、Vue v3.6.0-beta.10 です。
 
@@ -56,7 +56,7 @@ README と全言語のページは、同じコミット済み成果物から生�
 | Prettier                 | <code>3.9.10</code>                                                        | <code>fae650a932b8b2d526c2fa52584945576c9d1c7f7ced65dac4e5061c4ec575ec</code> |
 | Node.js                  | <code>v24.14.0</code>                                                      | n/a                                                                           |
 
-バックエンド: ネイティブ TypeScript エンジンのパスは <code>/home/runner/&#95;work/vize/vize/node&#95;modules/@typescript/typescript-linux-x64/lib/tsc</code> です。型検査の計測では、意図的に追加した診断が検出されることを tools/benchmarks/scripts/check-gate.mjs（.github/workflows/03-check-gate.yml）で検証します。
+バックエンド: ネイティブ TypeScript エンジンのパスは <code>/home/runner/&#95;work/vize/vize/node&#95;modules/@typescript/typescript-linux-x64/lib/tsc</code> です。型検査の計測では、意図的に追加した診断が検出されることを .x/benchmarks/scripts/check-gate.mjs（.github/workflows/03-check-gate.yml）で検証します。
 
 </details>
 
@@ -122,7 +122,7 @@ CLI は warm filesystem 上で standalone Rust バイナリの新規プロセス
 
 別の instrumented ジョブでは同じ型ワールド50個を処理し、getdents64 が 250回 → 0回になりました。直接探索の statx 増加も JSON に残しています。VM の PMU カウンタは既知のCPU処理による校正を通らず、cycles・instructions・cache-misses の速度主張には使っていません。トレース時間は通常計測に混ぜていません。
 
-[通常計測と生データ](https://github.com/ubugeeei-prod/vize/actions/runs/47659393752) · [システムコール・PMU校正](https://github.com/ubugeeei-prod/vize/actions/runs/47659437996) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/linux-directory-costs.json) · [固定した計測器](https://github.com/ubugeeei-prod/vize/blob/e7ee7d90b510642c46331df4bf732c1202d93159/tools/ci/workflows/03-xray-runtime-calibration/scripts/directory-pair.py) · [PR #14537](https://github.com/ubugeeei-prod/vize/pull/14537). 通常計測 artifact は30日、トレースは90日保持。初期候補の全結果も記録しています。
+[通常計測と生データ](https://github.com/ubugeeei-prod/vize/actions/runs/47659393752) · [システムコール・PMU校正](https://github.com/ubugeeei-prod/vize/actions/runs/47659437996) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/linux-directory-costs.json) · [固定した計測器](https://github.com/ubugeeei-prod/vize/blob/e7ee7d90b510642c46331df4bf732c1202d93159/tools/ci/workflows/03-xray-runtime-calibration/scripts/directory-pair.py) · [PR #14537](https://github.com/ubugeeei-prod/vize/pull/14537). 通常計測 artifact は30日、トレースは90日保持。初期候補の全結果も記録しています。
 
 [公開版 CLI の全 build・lint 対照](../guide/standalone-cli-directory-performance.md).
 
@@ -167,7 +167,7 @@ Linux の型ワールドは、最初の 4 回の探索を直接答え、必要�
 
 ジョブをまたいだプールや信頼区間ではありません。公開バイナリ同士の比較や LSP 全体の速度ではありません。JSON には全ペア、CLI の経過時間・ピーク子 RSS、ソース・実行ファイル・入力・artifact のハッシュを収録しています。
 
-[計測実行と生データ](https://github.com/ubugeeei-prod/vize/actions/runs/47643552995) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/linux-directory-worlds.json) · [固定した計測器](https://github.com/ubugeeei-prod/vize/blob/987174b3087cc44bd651e0d31984fe7be9b7c580/tools/ci/workflows/03-xray-runtime-calibration/scripts/directory-pair.py) · [PR #14530](https://github.com/ubugeeei-prod/vize/pull/14530). Artifact は 30 日間保持。初期の警告判定で中断した実行も記録に明示しています。
+[計測実行と生データ](https://github.com/ubugeeei-prod/vize/actions/runs/47643552995) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/linux-directory-worlds.json) · [固定した計測器](https://github.com/ubugeeei-prod/vize/blob/987174b3087cc44bd651e0d31984fe7be9b7c580/tools/ci/workflows/03-xray-runtime-calibration/scripts/directory-pair.py) · [PR #14530](https://github.com/ubugeeei-prod/vize/pull/14530). Artifact は 30 日間保持。初期の警告判定で中断した実行も記録に明示しています。
 
 <!-- benchmark:directory-worlds:end -->
 
@@ -175,7 +175,7 @@ Linux の型ワールドは、最初の 4 回の探索を直接答え、必要�
 
 ### ゼロコストの抽象化
 
-Rust の所有権モデルにより、ガベージコレクションの一時停止が不要になります。テンプレートの AST ノードはコンパイルごとのアリーナ (`vize_carton`) に置かれ、テキストはテンプレートのソースから借用します。つまりノードは純粋なデータであり、それ自身が所有するヒープ割り当てを持ちません (`crates/vize_relief/src/relief/elements.rs`)。次の特徴があります。
+Rust の所有権モデルにより、ガベージコレクションの一時停止が不要になります。テンプレートの AST ノードはコンパイルごとのアリーナ (`vize_carton`) に置かれ、テキストはテンプレートのソースから借用します。つまりノードは純粋なデータであり、それ自身が所有するヒープ割り当てを持ちません (`compiler/ast/src/relief/elements.rs`)。次の特徴があります。
 
 - **GC による停止がない** — V8 ベースのコンパイラでは、ガベージコレクションにより予測できない急な遅延が発生する可能性があります。Vize には GC オーバーヘッドがありません。
 - **JIT ウォームアップなし** — V8 の JIT コンパイラは頻繁に実行する処理を最適化するのに時間がかかります。Vize は最初の命令から全速力で実行されます。
@@ -185,20 +185,20 @@ Rust の所有権モデルにより、ガベージコレクションの一時停
 
 ### ネイティブのマルチスレッド処理
 
-Vize はデータ並列コンパイルに [Rayon](https://docs.rs/rayon) を使用します。各 SFC ファイルは独立してコンパイルできるため、並列処理に適しています。`crates/vize/src/commands/build/runner.rs` のバッチドライバーが入力をスレッドプールに振り分けます。
+Vize はデータ並列コンパイルに [Rayon](https://docs.rs/rayon) を使用します。各 SFC ファイルは独立してコンパイルできるため、並列処理に適しています。`cli/vize/src/commands/build/runner.rs` のバッチドライバーが入力をスレッドプールに振り分けます。
 
 ```rust
-// crates/vize/src/commands/build/runner.rs — バッチドライバー
+// cli/vize/src/commands/build/runner.rs — バッチドライバー
 planned_inputs
     .par_iter()
     .map(|input| compile_file_with_profile(&input.source, compile_settings, &stats))
     .collect()
 ```
 
-この処理ではアリーナを作成しません。`vize_atelier_sfc` 内でテンプレート、スクリプト、スタイルのコンパイルを開始する際に、ワーカーごとのプールから取得します。
+この処理ではアリーナを作成しません。`vize_compiler_sfc` 内でテンプレート、スクリプト、スタイルのコンパイルを開始する際に、ワーカーごとのプールから取得します。
 
 ```rust
-// 例: crates/vize_atelier_sfc/src/compile.rs
+// 例: compiler/sfc/src/compile.rs
 let allocator = vize_carton::pool::acquire();
 ```
 
@@ -206,15 +206,15 @@ let allocator = vize_carton::pool::acquire();
 
 ### 効率的なメモリレイアウト
 
-Rust の構造体レイアウトと列挙型判別子はコンパクトです。`vize_relief` の AST 表現はキャッシュに適しており、メモリ帯域幅の制約による影響を抑えます。
+Rust の構造体レイアウトと列挙型判別子はコンパクトです。`vize_ast` の AST 表現はキャッシュに適しており、メモリ帯域幅の制約による影響を抑えます。
 
-- **1 バイトの判別子** — `NodeType` は 27 個のバリアントを持つ `#[repr(u8)]` です (`crates/vize_relief/src/relief/core.rs`)。ノードの種別はヒープに割り当てられた文字列ではなく 1 バイトで済みます。
-- **固定されたノードサイズ** — すべてのテンプレートノードにサイズの `const` アサーションが付いており、フィールドの追加で規定のサイズを超えると、ビルド時に検出できます。`ElementNode` は 104 バイト、`SimpleExpressionNode` は 88、`AttributeNode` は 56、`TextNode` は 24、`SourceLocation` は 8 です (`crates/vize_relief/src/relief/{elements,expressions,control_flow,nodes}.rs`)。
+- **1 バイトの判別子** — `NodeType` は 27 個のバリアントを持つ `#[repr(u8)]` です (`compiler/ast/src/relief/core.rs`)。ノードの種別はヒープに割り当てられた文字列ではなく 1 バイトで済みます。
+- **固定されたノードサイズ** — すべてのテンプレートノードにサイズの `const` アサーションが付いており、フィールドの追加で規定のサイズを超えると、ビルド時に検出できます。`ElementNode` は 104 バイト、`SimpleExpressionNode` は 88、`AttributeNode` は 56、`TextNode` は 24、`SourceLocation` は 8 です (`compiler/ast/src/relief/{elements,expressions,control_flow,nodes}.rs`)。
 - **オブジェクトヘッダーなし** — JavaScript オブジェクト (プロトタイプチェーン、プロパティマップ、隠しクラスへのポインタを持つ) とは異なり、Rust の構造体はオーバーヘッドのない純粋なデータです。
 
 ### 実行時のオーバーヘッドなし
 
-V8 で実行される JavaScript 製コンパイラとは異なり、Vize はネイティブコードに直接コンパイルします。JIT ウォームアップ、ガベージコレクタ、イベントループの競合はありません。CLI はプラットフォームごとに自己完結型のネイティブ実行可能ファイルとして配布されます。musl Linux ターゲットでは完全に静的リンクされており、CI がそれを検証しています (`tools/ci/commands/github/verify-musl-cli-binary.ts`)。glibc、macOS、Windows の各ターゲットでは、システムの C ライブラリに動的リンクされます。Vite プラグインは、同じコンパイラを別プロセスではなくネイティブの Node アドオン (`@vizejs/native`) として読み込みます。
+V8 で実行される JavaScript 製コンパイラとは異なり、Vize はネイティブコードに直接コンパイルします。JIT ウォームアップ、ガベージコレクタ、イベントループの競合はありません。CLI はプラットフォームごとに自己完結型のネイティブ実行可能ファイルとして配布されます。musl Linux ターゲットでは完全に静的リンクされており、CI がそれを検証しています (`.x/ci/commands/github/verify-musl-cli-binary.ts`)。glibc、macOS、Windows の各ターゲットでは、システムの C ライブラリに動的リンクされます。Vite プラグインは、同じコンパイラを別プロセスではなくネイティブの Node アドオン (`@vizejs/native`) として読み込みます。
 
 <span id="パフォーマンスのためのアーキテクチャの選択"></span>
 
@@ -224,13 +224,13 @@ V8 で実行される JavaScript 製コンパイラとは異なり、Vize はネ
 
 ### アリーナによるメモリ割り当て
 
-`vize_carton::Allocator` は AST ノード用のバンプアロケータであり、[`oxc_allocator`](https://docs.rs/oxc_allocator) をラップすることで、テンプレートノードと保持された JavaScript 式が 1 つのアリーナと 1 つのライフタイムを共有します (`davinci/vize_l0/src/allocator.rs`)。次の特徴があります。
+`vize_carton::Allocator` は AST ノード用のバンプアロケータであり、[`oxc_allocator`](https://docs.rs/oxc_allocator) をラップすることで、テンプレートノードと保持された JavaScript 式が 1 つのアリーナと 1 つのライフタイムを共有します (`shared/shared_lib/src/allocator.rs`)。次の特徴があります。
 
 - **割り当ては O(1)** — ポインタを前方に移動するだけです。フリーリストの走査や断片化の管理はありません。
-- **回収も O(1) で、メモリを再利用できる** — コンパイルの終わりにアリーナは破棄されるのではなく `reset()` されます。バンプポインタはチャンクの先頭に戻り、アリーナはワーカーごとのフリーリストに返されます (`davinci/vize_l0/src/pool.rs`、ワーカーあたり最大 4 個の待機中のアリーナ)。次のファイルは OS に追加のメモリを要求せず、同じメモリを再利用します。
+- **回収も O(1) で、メモリを再利用できる** — コンパイルの終わりにアリーナは破棄されるのではなく `reset()` されます。バンプポインタはチャンクの先頭に戻り、アリーナはワーカーごとのフリーリストに返されます (`shared/shared_lib/src/pool.rs`、ワーカーあたり最大 4 個の待機中のアリーナ)。次のファイルは OS に追加のメモリを要求せず、同じメモリを再利用します。
 - **メモリの局所性が優れている** — ノードをメモリ上に連続して配置することで、ツリー走査時に L1/L2 キャッシュを効率よく利用できます。
 
-アリーナに置かれた値は、そのコンパイル処理が終わった後も存続することはできません。この制約は Rust コンパイラが検証し (`reset` は `&mut self` を取り、プールのガードは自身のアリーナを所有します)、デバッグビルドでは世代スタンプでも検証します。アリーナの再利用後に古い値を読み出すとパニックします (`davinci/vize_l0/src/allocator/generation.rs`)。
+アリーナに置かれた値は、そのコンパイル処理が終わった後も存続することはできません。この制約は Rust コンパイラが検証し (`reset` は `&mut self` を取り、プールのガードは自身のアリーナを所有します)、デバッグビルドでは世代スタンプでも検証します。アリーナの再利用後に古い値を読み出すとパニックします (`shared/shared_lib/src/allocator/generation.rs`)。
 
 AST には `Drop` を実装した型が 1 つもありません。アリーナのコンテナ型はドロップが必要なペイロードを拒否するため、これは慣習ではなくコンパイルエラーになります。
 
@@ -238,7 +238,7 @@ AST には `Drop` を実装した型が 1 つもありません。アリーナ�
 
 ### 1 回の走査で処理するトークナイザー
 
-`vize_armature` のトークナイザーは `&[u8]` 上のバイト指向ステートマシンです (`crates/vize_armature/src/tokenizer.rs`)。トークンを実体化することは一切ありません。コンパイラのどこにも `Token` 型もトークンのベクタも存在しません。代わりに `tokenize()` が入力の末尾まで 1 回走査し、パーサーが実装する `Callbacks` の実装へイベントを送ります。各イベントは生成されたその場で同期的に処理され、トークン化と構文解析を分ける設計で必要になる中間配列を作らずに済みます。
+`vize_parser` のトークナイザーは `&[u8]` 上のバイト指向ステートマシンです (`compiler/parser/src/tokenizer.rs`)。トークンを実体化することは一切ありません。コンパイラのどこにも `Token` 型もトークンのベクタも存在しません。代わりに `tokenize()` が入力の末尾まで 1 回走査し、パーサーが実装する `Callbacks` の実装へイベントを送ります。各イベントは生成されたその場で同期的に処理され、トークン化と構文解析を分ける設計で必要になる中間配列を作らずに済みます。
 
 トークナイザーからパーサーへイベントを送るプッシュ型です。パーサーが必要に応じてトークンを取り出す方式ではないため、パーサー側から走査を途中で止めることはできません。
 
@@ -249,7 +249,7 @@ AST には `Drop` を実装した型が 1 つもありません。アリーナ�
 - 繰り返される計算済みの名前は、1 つのアリーナ割り当てを共有します
 - 既知の名前の探索はコンパイル時の完全ハッシュであり、割り当てを伴いません
 
-インターンは一般的な経路ではなくフォールバックです。ほとんどの名前はそもそもコピーされません。タグ名、属性名、そして式の内容の多くは、テンプレートのソースから直接借用した `&'a str` スライスであり、通常の経路では何も割り当てません (フィールドごとの方針は `davinci/vize_l0/src/interner.rs` に記載されています)。
+インターンは一般的な経路ではなくフォールバックです。ほとんどの名前はそもそもコピーされません。タグ名、属性名、そして式の内容の多くは、テンプレートのソースから直接借用した `&'a str` スライスであり、通常の経路では何も割り当てません (フィールドごとの方針は `shared/shared_lib/src/interner.rs` に記載されています)。
 
 アトムは通常の `&'a str` であるため、名前の比較はポインタの同一性ではなく内容の比較です。インターンがもたらすのは割り当ての削減とキャッシュ局所性であり、`==` の高速化ではありません。
 
@@ -257,17 +257,17 @@ AST には `Drop` を実装した型が 1 つもありません。アリーナ�
 
 Vite プラグイン (`@vizejs/vite-plugin`) は、ファイル単位でメモリとディスクの 2 層にキャッシュします。プリコンパイル時には、別にファイルの変更も検出します。
 
-- **開発と HMR 用のメモリ内キャッシュ** — 解決済みのファイルパスをキーとします (`npm/builder/vite/src/plugin/compiled-module-cache.ts`)。ホットアップデート時に該当するエントリを明示的に破棄するため、変更されたファイルだけが再コンパイルされ、その隣接ファイルは再コンパイルされません。
-- **プリコンパイルの変更検出** — `mtime` とサイズをキーとし、比較は Rust 側で行われます (`crates/vize_atelier_sfc/src/vite_plugin/precompile.rs`)。バッチが再コンパイルするファイルを決めるのはこのゲートです。
-- **プロセスをまたいで使うディスクキャッシュ** — `node_modules/.vize/vite-precompile` に置かれ、ソースの SHA-256 ハッシュに加えて、コンパイラのバイナリの同一性と解決済みオプションを含むマニフェストキーを使います (`npm/builder/vite/src/plugin/precompile-cache-key.ts`)。ここで内容ハッシュを使うのは、`mtime` がマシンやチェックアウトをまたいで信頼できないからです。
+- **開発と HMR 用のメモリ内キャッシュ** — 解決済みのファイルパスをキーとします (`builders/vite/src/plugin/compiled-module-cache.ts`)。ホットアップデート時に該当するエントリを明示的に破棄するため、変更されたファイルだけが再コンパイルされ、その隣接ファイルは再コンパイルされません。
+- **プリコンパイルの変更検出** — `mtime` とサイズをキーとし、比較は Rust 側で行われます (`compiler/sfc/src/vite_plugin/precompile.rs`)。バッチが再コンパイルするファイルを決めるのはこのゲートです。
+- **プロセスをまたいで使うディスクキャッシュ** — `node_modules/.vize/vite-precompile` に置かれ、ソースの SHA-256 ハッシュに加えて、コンパイラのバイナリの同一性と解決済みオプションを含むマニフェストキーを使います (`builders/vite/src/plugin/precompile-cache-key.ts`)。ここで内容ハッシュを使うのは、`mtime` がマシンやチェックアウトをまたいで信頼できないからです。
 
 <span id="実測-アリーナと式の作業"></span>
 
 ## 実測: アリーナと式の処理
 
-上記のコンパイラ内部の処理は、クレートごとのマイクロベンチマーク (`cargo bench --bench davinci`) によって、規模や構造の異なる 6 つの固定フィクスチャ `tools/benchmarks/crates/davinci_harness/fixtures/{small,medium,large,stress-deep,stress-wide,stress-interp}.vue` 上で測定されます。
+上記のコンパイラ内部の処理は、クレートごとのマイクロベンチマーク (`cargo bench --bench davinci`) によって、規模や構造の異なる 6 つの固定フィクスチャ `.x/benchmarks/crates/davinci_harness/fixtures/{small,medium,large,stress-deep,stress-wide,stress-interp}.vue` 上で測定されます。
 
-**これらの数値の読み方。** 割り当て回数は決定論的でマシンに依存しないため、同じ条件で正確に比較でき、回帰の検出に使います。実行時間は共有の開発マシン上で `--quick` サンプリングにより測定されたもので、**方向性を示すだけ**です。基準とするランナー (Blacksmith) での実行時間の記録はまだありません。`docs/davinci/plan/budgets.toml` の `wall_p50_ns` と `allocs` は別々に読みます。`0` は、実行時間では基準値が未記録であることを、割り当て回数では実測で割り当てがなかったことを示します。割り当て回数の基準値は既に記録されており、実行時間の基準値の有無にかかわらず、回帰の検出に使います。実行ごとの結果ファイルは `tools/benchmarks/results/davinci/` に出力されますが、これはローカルの成果物であり、コミットされたベースラインではありません。
+**これらの数値の読み方。** 割り当て回数は決定論的でマシンに依存しないため、同じ条件で正確に比較でき、回帰の検出に使います。実行時間は共有の開発マシン上で `--quick` サンプリングにより測定されたもので、**方向性を示すだけ**です。基準とするランナー (Blacksmith) での実行時間の記録はまだありません。`docs/next/plan/budgets.toml` の `wall_p50_ns` と `allocs` は別々に読みます。`0` は、実行時間では基準値が未記録であることを、割り当て回数では実測で割り当てがなかったことを示します。割り当て回数の基準値は既に記録されており、実行時間の基準値の有無にかかわらず、回帰の検出に使います。実行ごとの結果ファイルは `.x/benchmarks/results/next/` に出力されますが、これはローカルの成果物であり、コミットされたベースラインではありません。
 
 文字列とアリーナの処理を変更する前後で、コンパイル 1 回あたりのメモリ割り当て回数を比較しました。同じフィクスチャによる正確な回数です。
 
@@ -333,7 +333,7 @@ README と全言語のページは、同じコミット済み成果物から生�
 | ---------------------------------------- | ------------------------ | -------- | -------------- |
 | `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-24T04:23:48.540Z | 5        | 1              |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/tool-benchmark-latest.json)
 
 | 対象            | ファイル数 | 比較ツール | 比較ツールの中央値 | Vize 1T | Vize max | 速度比    |
 | --------------- | ---------- | ---------- | ------------------ | ------- | -------- | --------- |
@@ -368,7 +368,7 @@ Rust 側の `virtual project` フェーズでは、ファイルごとに SFC の
 
 ### 診断が多いアプリケーションでの E2E 計測
 
-`tools/benchmarks/scripts/check.ts` は、フィクスチャが存在する場合、`tests/_fixtures/_git/npmx.dev` アプリも測定します。実際のアプリケーションを使い、診断を元のソースへ対応付ける処理も計測します。
+`.x/benchmarks/scripts/check.ts` は、フィクスチャが存在する場合、`tests/_fixtures/_git/npmx.dev` アプリも測定します。実際のアプリケーションを使い、診断を元のソースへ対応付ける処理も計測します。
 
 | フィクスチャ    | ソース SFC ファイル | 仮想ファイル | 診断  | Vize Canon |
 | --------------- | ------------------- | ------------ | ----- | ---------- |
@@ -386,7 +386,7 @@ README と全言語のページは、同じコミット済み成果物から生�
 | ---------------------------------------- | ------------------------ | -------- | -------------- |
 | `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-24T04:23:48.540Z | 5        | 1              |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/tool-benchmark-latest.json)
 
 ファイル数: **5,000**.
 
@@ -405,7 +405,7 @@ README と全言語のページは、同じコミット済み成果物から生�
 
 <!-- benchmark:vite:end -->
 
-それまでここに掲載していた `957ms` / `479ms` / `2.0x` は、#3392 以前の `tools/benchmarks/scripts/vite.ts` によるものでした。このハーネスは、ウォームアップが残した永続プリコンパイルキャッシュ付きの Vize と、ゼロからコンパイルする `@vitejs/plugin-vue` を比較していました。現在このハーネスは実行マシン上でコールドとウォームを別々に報告するため、その出力はローカルな診断値であり、公開できる速度比ではありません。`vp run --workspace-root bench:vite` は変更前後の自己比較に使ってください。
+それまでここに掲載していた `957ms` / `479ms` / `2.0x` は、#3392 以前の `.x/benchmarks/scripts/vite.ts` によるものでした。このハーネスは、ウォームアップが残した永続プリコンパイルキャッシュ付きの Vize と、ゼロからコンパイルする `@vitejs/plugin-vue` を比較していました。現在このハーネスは実行マシン上でコールドとウォームを別々に報告するため、その出力はローカルな診断値であり、公開できる速度比ではありません。`vp run --workspace-root bench:vite` は変更前後の自己比較に使ってください。
 
 <!-- benchmark:directory-layouts:start -->
 

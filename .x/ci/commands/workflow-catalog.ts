@@ -66,7 +66,7 @@ const groups = [
   },
   {
     id: "07",
-    directory: "davinci",
+    directory: "next",
     title: "Davinci, Canon, and Level",
     description:
       "Davinci migration, Canon ownership, Level lowering, and cross-file graph contracts.",
@@ -113,7 +113,7 @@ const startHere = [
 
 export function readWorkflowEntries(root: string): readonly WorkflowEntry[] {
   const directory = path.join(root, ".github/workflows");
-  const sources = path.join(root, "tools/config/pkl/workflows");
+  const sources = path.join(root, ".x/config/pkl/workflows");
   const groupByName = new Map<string, WorkflowGroupId>();
   for (const group of groups) {
     const groupSources = path.join(sources, group.directory);
@@ -124,8 +124,8 @@ export function readWorkflowEntries(root: string): readonly WorkflowEntry[] {
       groupByName.set(name, group.id);
     }
   }
-  // Moved workflows own tools/ci/workflows/<stem>/; their group comes from the name alone.
-  const moved = path.join(root, "tools/ci/workflows");
+  // Moved workflows own .x/ci/workflows/<stem>/; their group comes from the name alone.
+  const moved = path.join(root, ".x/ci/workflows");
   for (const name of existsSync(moved) ? readdirSync(moved) : []) {
     const groupId = workflowPrefixGroup(`${name}.yml`) ?? protectedWorkflows[`${name}.yml`];
     assert.ok(groupId, `${name} must be named NN-<subject>`);
@@ -189,8 +189,8 @@ export function renderWorkflowCatalog(entries: readonly WorkflowEntry[]): string
   const lines = [
     "# Workflow catalog",
     "",
-    "Edit the Pkl sources linked from each group. GitHub runs the generated YAML in this directory. Each step invokes a named program. Shell recipes live under `tools/config/pkl/scripts/` and workflow drivers under `.github/scripts/workflows/`. Jobs that qualify an older checkout stage the workflow revision’s drivers before switching source.",
-    "Run `node tools/commands/generate/repository-config.ts` to update the workflows and this catalog.",
+    "Edit the Pkl sources linked from each group. GitHub runs the generated YAML in this directory. Each step invokes a named program. Shell recipes live under `.x/config/pkl/scripts/` and workflow drivers under `.github/scripts/workflows/`. Jobs that qualify an older checkout stage the workflow revision’s drivers before switching source.",
+    "Run `node .x/commands/generate/repository-config.ts` to update the workflows and this catalog.",
     "",
     "## Start here",
     "",
@@ -222,7 +222,7 @@ export function renderWorkflowCatalog(entries: readonly WorkflowEntry[]): string
       "",
       group.description,
       "",
-      `[Edit the Pkl sources](../../tools/config/pkl/workflows/${group.directory}/)`,
+      `[Edit the Pkl sources](../../.x/config/pkl/workflows/${group.directory}/)`,
       "",
       ...markdownTable(["ID", "Workflow", "File"], rows),
     );

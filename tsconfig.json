@@ -22,10 +22,10 @@
   },
   "files": [],
   "references": [
-    { "path": "./tools" },
-    { "path": "./tools/commands/fixtures" },
+    { "path": "./.x" },
+    { "path": "./.x/commands/fixtures" },
     { "path": "./tests" },
-    { "path": "./npm" },
+    { "path": "./.x/config/packages.tsconfig.json" },
     { "path": "./docs" },
     { "path": "./.github" }
   ]

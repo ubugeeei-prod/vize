@@ -196,9 +196,9 @@ async function observe(
 
 /** The packages of the checkout that a Nuxt 2 project gets, module first. */
 const PACKAGES = {
-  "@vizejs/nuxt": "npm/framework/nuxt",
-  "@vizejs/vite-plugin": "npm/builder/vite",
-  "oxlint-plugin-vize": "npm/linter/oxlint",
+  "@vizejs/nuxt": "builders/nuxt",
+  "@vizejs/vite-plugin": "builders/vite",
+  "oxlint-plugin-vize": "linter/adapters/oxlint",
 };
 
 /** The lint plugin runs from its `bin` and takes the native package beside it. */
@@ -209,10 +209,7 @@ function installLint(checkout: string, runtime: string): void {
   });
   const native = path.join(runtime, "node_modules/@vizejs/native");
   if (!existsSync(native))
-    link(
-      realpathSync(path.join(checkout, "npm/framework/nuxt/node_modules/@vizejs/native")),
-      native,
-    );
+    link(realpathSync(path.join(checkout, "builders/nuxt/node_modules/@vizejs/native")), native);
 }
 
 /** argv: <checkout> <installed workspace> <output> [platform package] [combination] */

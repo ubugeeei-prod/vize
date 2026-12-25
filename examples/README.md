@@ -11,7 +11,7 @@ nix develop
 vp env install
 vp install
 vp run --workspace-root build:native
-vp run --filter './npm/cli' build
+vp run --filter './cli/npm/vize' build
 ```
 
 Or build directly with Cargo:
@@ -271,8 +271,8 @@ Run this from the repository root:
 
 ```bash
 vp install
-vp run --filter './npm/native' build
-vp run --filter './npm/linter/oxlint' build
+vp run --filter './ffi/node' build
+vp run --filter './linter/adapters/oxlint' build
 ```
 
 ### Run
@@ -341,7 +341,7 @@ cargo test -p poc-solid
 ```bash
 # Build the local native binding and npm package
 vp run --workspace-root build:native
-vp run --filter './npm/cli' build
+vp run --filter './cli/npm/vize' build
 
 # Or use the Rust CLI directly for CLI-only debugging
 cargo run --release -- fmt examples/cli/src/*.vue

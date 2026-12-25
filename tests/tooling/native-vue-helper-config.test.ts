@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { test } from "node:test";
-import { assertScopedVueHelperConfig } from "../../tools/support/ci/vue-helper-config.ts";
+import { assertScopedVueHelperConfig } from "../../.x/support/ci/vue-helper-config.ts";
 
 const generated = resolve("target/helper-config-contract/generated");
 const configFile = resolve(generated, "apps/web/tsconfig.json");

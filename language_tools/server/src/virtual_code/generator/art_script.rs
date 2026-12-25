@@ -57,7 +57,7 @@ pub fn analyze_art_script_setup(
     source_start: usize,
     isolate: bool,
 ) -> ArtScriptSetupParts {
-    let parsed = vize_croquis::script_parser::parse_script_setup(script);
+    let parsed = vize_semantic::script_parser::parse_script_setup(script);
     let define_art = parsed.macros.define_art();
     let component_name = define_art.map(|art| art.component_name.to_string());
     let component_source =
@@ -70,7 +70,7 @@ pub fn analyze_art_script_setup(
         .macros
         .all_calls()
         .iter()
-        .find(|call| call.name.as_str() == vize_croquis::macros::DEFINE_ART_META)
+        .find(|call| call.name.as_str() == vize_semantic::macros::DEFINE_ART_META)
         .map(|call| (call.start as usize, call.end as usize));
     let component_binding_range = component_name
         .as_ref()
@@ -123,7 +123,7 @@ pub fn analyze_art_script_setup(
 
 /// Find the component tag inferred from `defineArt(...)`.
 pub fn find_define_art_component_name(script: &str) -> Option<String> {
-    vize_croquis::script_parser::parse_script_setup(script)
+    vize_semantic::script_parser::parse_script_setup(script)
         .macros
         .define_art()
         .map(|art| art.component_name.to_string())
@@ -131,7 +131,7 @@ pub fn find_define_art_component_name(script: &str) -> Option<String> {
 
 /// Find the component target inferred from `defineArt(...)`.
 pub fn find_define_art_target_component(script: &str) -> Option<ArtTargetComponent> {
-    let parsed = vize_croquis::script_parser::parse_script_setup(script);
+    let parsed = vize_semantic::script_parser::parse_script_setup(script);
     let art = parsed.macros.define_art()?;
     let source = art.component_source.as_ref()?;
     Some(ArtTargetComponent {

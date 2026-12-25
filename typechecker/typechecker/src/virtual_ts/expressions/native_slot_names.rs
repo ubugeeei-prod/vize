@@ -13,7 +13,7 @@ use crate::virtual_ts::{
     types::{VizeMapping, VizeSubSpan},
 };
 use vize_carton::{String, cstr};
-use vize_croquis::croquis::ComponentUsage;
+use vize_semantic::croquis::ComponentUsage;
 
 pub(super) fn result_name(
     usage: &ComponentUsage,
@@ -52,7 +52,7 @@ pub(super) fn result_name(
 pub(super) fn append_capture(ts: &mut TextBuf, indent: &str, name: Option<&str>) {
     ts.push_str(indent);
     if let Some(name) = name {
-        vize_l0::emit_ts!(ts, "var {name} = ");
+        vize_shared_lib::emit_ts!(ts, "var {name} = ");
     }
 }
 
@@ -106,9 +106,9 @@ fn append_checks(
         ts.push_str(indent);
         if !declared {
             declared = true;
-            vize_l0::emit_ts!(ts, "type {result}_slots = {contract}; ");
+            vize_shared_lib::emit_ts!(ts, "type {result}_slots = {contract}; ");
         }
-        vize_l0::emit_ts!(ts, "void (undefined as unknown as {result}_slots[");
+        vize_shared_lib::emit_ts!(ts, "void (undefined as unknown as {result}_slots[");
         let start = ts.len();
         let name_range = push_ts_single_quoted_literal(ts, slot.name.as_str());
         let end = ts.len();

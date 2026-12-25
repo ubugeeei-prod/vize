@@ -9,9 +9,9 @@ import {
   inspectViteConfigPlugins,
   mergeVueConfigOptions,
   projectViteConfigSource,
-} from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
-import { definePlugin } from "../../npm/plugin-sdk/index.js";
-import { defineRule, defineVizePlugin } from "../../npm/plugin-sdk/v2.js";
+} from "../../shared/carton/src/config/loader/vite-runtime.mjs";
+import { definePlugin } from "../../linter/plugin-sdk/index.js";
+import { defineRule, defineVizePlugin } from "../../linter/plugin-sdk/v2.js";
 
 const design = defineVizePlugin<{ strict: boolean }>({
   apiVersion: 2,

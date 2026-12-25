@@ -6,7 +6,7 @@ use super::{
 };
 use crate::op::{HandlerId, OriginalForId};
 use crate::resolution::{HandlerBindingRef, HandlerLocalId, HandlerScopeId};
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 pub(super) fn visit<'f, 'a>(
     l2ir: &'f L2Ir<'a>,

@@ -90,7 +90,7 @@ impl EffectKind {
         }
     }
 
-    /// The P3-2 rule table (`docs/davinci/plan/phase-3.md`): a binding that
+    /// The P3-2 rule table (`docs/next/plan/phase-3.md`): a binding that
     /// carries this effect is at least this unstable.
     #[cfg(creusot)]
     #[logic(open)]

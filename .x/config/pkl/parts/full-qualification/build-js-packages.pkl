@@ -33,7 +33,7 @@ steps = new Listing {
     // Independent of the UI package check above; it only needs the native
     // binding that step built, so a UI failure must not hide this result.
     `if` = "${{ !cancelled() }}"
-    run = "vp run --filter './npm/compose/core' check:conformance"
+    run = "vp run --filter './ui/compose/core' check:conformance"
   }
   ci.command("Build JS packages", "vp run --workspace-root build:packages")
   new Dynamic {

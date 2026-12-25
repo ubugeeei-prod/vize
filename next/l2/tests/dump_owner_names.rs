@@ -1,10 +1,10 @@
 //! Current owner tokens preserve arbitrary names without changing historical pages.
 
-use vize_l0::dump::{Dump, Mode};
-use vize_l0::key::ArtifactKey;
-use vize_l0::{Span, String};
-use vize_l2::dump::{Attribute, Component, Element, Op, Page};
-use vize_l2::op::Namespace;
+use vize_ir_l2::dump::{Attribute, Component, Element, Op, Page};
+use vize_ir_l2::op::Namespace;
+use vize_shared_lib::dump::{Dump, Mode};
+use vize_shared_lib::key::ArtifactKey;
+use vize_shared_lib::{Span, String};
 
 fn pages(name: &str) -> Vec<Page> {
     let mut result = vec![Page {
@@ -74,14 +74,14 @@ fn ordinary_names_keep_the_existing_current_and_historical_bytes() {
         "[l2-dump-v2]\nops=1\n\n[l2-dump-v2.ops]\nui.component MyComponent\n\n"
     );
     let historical =
-        vize_l2::dump::historical::v1::Page::from_current(pages("\"Quoted\"").remove(0));
+        vize_ir_l2::dump::historical::v1::Page::from_current(pages("\"Quoted\"").remove(0));
     let printed = historical.print_to_string(Mode::Full);
     assert_eq!(
         printed.as_str(),
         "[disegno]\nops=1\n\n[disegno.ops]\nui.component \"Quoted\" @0:99\n\n"
     );
     assert_eq!(
-        vize_l2::dump::historical::v1::Page::parse(&printed).unwrap(),
+        vize_ir_l2::dump::historical::v1::Page::parse(&printed).unwrap(),
         historical
     );
 }
@@ -121,8 +121,9 @@ fn an_owner_name_cannot_collide_with_a_real_attached_attribute() {
     assert_ne!(named, attached);
     // Retain the original wire collision as evidence; historical pages have
     // no artifact-key producer. Current bytes and keys must distinguish it.
-    let historical =
-        |page| vize_l2::dump::historical::v1::Page::from_current(page).print_to_string(Mode::Full);
+    let historical = |page| {
+        vize_ir_l2::dump::historical::v1::Page::from_current(page).print_to_string(Mode::Full)
+    };
     assert_eq!(historical(named.clone()), historical(attached.clone()));
     assert_ne!(
         named.print_to_string(Mode::Full),

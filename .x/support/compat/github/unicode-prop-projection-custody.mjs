@@ -9,25 +9,28 @@ import { comparePackets, readAssets } from "../content-mapper/constructor-projec
 const root = process.cwd();
 const output = path.join(process.env.RUNNER_TEMP ?? "", "unicode-prop-parity");
 const baseline = path.join(process.env.RUNNER_TEMP ?? "", "unicode-prop-base");
-const observer = "crates/vize_canon/tests/constructor_emission_projection.rs";
+const observer = "typechecker/typechecker/tests/constructor_emission_projection.rs";
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const gitHash = (bytes) =>
   createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
 export function isProjectionSourcePath(file) {
   return (
-    file === "tools/support/compat/github/unicode-prop-projection-custody.mjs" ||
-    file === "tools/support/compat/content-mapper/constructor-projection-parity.ts" ||
-    file === "tools/support/compat/content-mapper/constructor-helper-assets.ts" ||
-    file === "tools/support/compat/content-mapper/constructor-projection-receipt.ts" ||
-    file === "tools/support/compat/content-mapper/projection-byte-relocation.ts" ||
-    file === "tools/support/compat/content-mapper/owned-emit-overload-transition.ts" ||
-    file === "tools/support/compat/content-mapper/component-constructor-transition.ts" ||
-    file === "tools/support/compat/content-mapper/component-export-transition.ts" ||
-    file === "tools/support/compat/content-mapper/canonical-helper-transition.ts" ||
-    file === "tools/support/compat/content-mapper/producer-unmapped-ignores.ts" ||
+    file === ".x/support/compat/github/unicode-prop-projection-custody.mjs" ||
+    file === ".x/support/compat/content-mapper/constructor-projection-parity.ts" ||
+    file === ".x/support/compat/content-mapper/constructor-helper-assets.ts" ||
+    file === ".x/support/compat/content-mapper/constructor-projection-receipt.ts" ||
+    file === ".x/support/compat/content-mapper/projection-byte-relocation.ts" ||
+    file === ".x/support/compat/content-mapper/owned-emit-overload-transition.ts" ||
+    file === ".x/support/compat/content-mapper/component-constructor-transition.ts" ||
+    file === ".x/support/compat/content-mapper/component-export-transition.ts" ||
+    file === ".x/support/compat/content-mapper/canonical-helper-transition.ts" ||
+    file === ".x/support/compat/content-mapper/producer-unmapped-ignores.ts" ||
     file.endsWith(".rs") ||
     file.endsWith(".d.ts.txt") ||
-    file === "crates/vize_canon/src/virtual_ts/component_prop_helpers.txt" ||
+    // A base from before the role folders names the same file under crates/.
+    /^(?:typechecker\/typechecker|crates\/vize_canon)\/src\/virtual_ts\/component_prop_helpers\.txt$/.test(
+      file,
+    ) ||
     /(^|\/)Cargo\.toml$/.test(file) ||
     file === "Cargo.lock" ||
     file.startsWith(".cargo/")
@@ -178,7 +181,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       "--profile",
       "ci",
       "-p",
-      "vize_canon",
+      "vize_typechecker",
       "--test",
       "constructor_emission_projection",
       "--no-run",
@@ -195,7 +198,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const libraries = events.filter(
       (event) =>
         event.reason === "compiler-artifact" &&
-        event.target.name === "vize_canon" &&
+        event.target.name === "vize_typechecker" &&
         event.target.kind.includes("lib"),
     );
     const observers = events.filter(

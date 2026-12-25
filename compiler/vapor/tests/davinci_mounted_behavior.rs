@@ -16,8 +16,8 @@
 
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
-use vize_atelier_vapor::{VaporCompilerOptions, compile_vapor};
 use vize_carton::Allocator;
+use vize_compiler_vapor::{VaporCompilerOptions, compile_vapor};
 
 mod davinci_mounted_behavior {
     mod artifact;

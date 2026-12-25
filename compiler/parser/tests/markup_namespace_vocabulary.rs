@@ -1,5 +1,5 @@
-use vize_l1::markup::Namespace as MarkupNamespace;
-use vize_relief::Namespace as AstNamespace;
+use vize_ast::Namespace as AstNamespace;
+use vize_ir_l1::markup::Namespace as MarkupNamespace;
 
 fn through_markup(namespace: MarkupNamespace) -> AstNamespace {
     namespace

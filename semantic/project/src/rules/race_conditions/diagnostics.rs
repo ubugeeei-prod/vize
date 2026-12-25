@@ -2,7 +2,7 @@ use super::InjectedMutation;
 use crate::diagnostics::{CrossFileDiagnostic, CrossFileDiagnosticKind, DiagnosticSeverity};
 use crate::registry::FileId;
 use vize_carton::{CompactString, FxHashMap, cstr};
-use vize_croquis::race::{RaceConditionRisk, RaceConditionRiskKind};
+use vize_semantic::race::{RaceConditionRisk, RaceConditionRiskKind};
 
 pub(super) fn local_diagnostics(
     file_id: FileId,

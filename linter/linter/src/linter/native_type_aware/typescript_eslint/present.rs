@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 
 use corsa::lint::{LintNode, TextRange};
 use serde_json::Value;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 /// A further input a rule runs on, for a check its dependency stops short of.
 pub(super) fn follow_up(rule: &str, node: &LintNode) -> Option<LintNode> {

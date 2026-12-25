@@ -217,7 +217,7 @@ const isRootSelected = ref(false)
     let descriptor = parse_sfc(source, Default::default()).unwrap();
     let script_setup = descriptor.script_setup.as_ref().unwrap();
     let template = descriptor.template.as_ref().unwrap();
-    let arena = vize_l0::Allocator::default();
+    let arena = vize_shared_lib::Allocator::default();
     let setup = crate::compile::setup_facts::SetupCompileAnalysis::new(
         &arena,
         script_setup.content.as_ref(),

@@ -11,8 +11,8 @@ import {
   EXCLUDED_FIELDS,
   HASHED_FIELDS,
   SURFACES,
-} from "../../tools/support/compat/davinci/lib/corpus-baseline-contract.ts";
-import { reduceShards } from "../../tools/support/compat/davinci/lib/corpus-baseline-run.ts";
+} from "../../.x/support/compat/next/lib/corpus-baseline-contract.ts";
+import { reduceShards } from "../../.x/support/compat/next/lib/corpus-baseline-run.ts";
 
 const projectId = "synthetic-formatter";
 

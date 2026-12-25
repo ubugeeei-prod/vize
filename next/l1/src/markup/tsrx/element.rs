@@ -2,7 +2,7 @@
 
 use oxc_ast::ast::{Expression, TSTypeParameterInstantiation};
 use oxc_parser::{Kind, MarkupSite};
-use vize_l0::{Box, Span, Vec};
+use vize_shared_lib::{Box, Span, Vec};
 
 use super::diagnostic as error;
 use super::grammar::{

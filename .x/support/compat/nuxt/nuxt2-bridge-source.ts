@@ -11,11 +11,11 @@ export function prepareNuxt2BridgeSource(
   artifacts: string,
 ): () => void {
   const sources: Record<string, string> = {
-    "@vizejs/nuxt": "npm/framework/nuxt",
-    "@vizejs/nuxt-lint-config": "npm/framework/nuxt-lint-config",
-    "@vizejs/native": "npm/native",
-    "oxlint-plugin-vize": "npm/linter/oxlint",
-    vize: "npm/cli",
+    "@vizejs/nuxt": "builders/nuxt",
+    "@vizejs/nuxt-lint-config": "linter/adapters/nuxt-lint-config",
+    "@vizejs/native": "ffi/node",
+    "oxlint-plugin-vize": "linter/adapters/oxlint",
+    vize: "cli/npm/vize",
   };
   const installed: string[] = [];
   const identities: unknown[] = [];
@@ -51,7 +51,7 @@ export function prepareNuxt2BridgeSource(
     const kit = path.join(fixture, "node_modules/@vizejs/nuxt/node_modules/@nuxt/kit");
     fs.mkdirSync(path.dirname(kit), { recursive: true });
     fs.symlinkSync(
-      path.join(root, "npm/framework/nuxt/node_modules/@nuxt/kit"),
+      path.join(root, "builders/nuxt/node_modules/@nuxt/kit"),
       kit,
       process.platform === "win32" ? "junction" : "dir",
     );

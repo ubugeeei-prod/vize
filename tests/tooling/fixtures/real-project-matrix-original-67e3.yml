@@ -118,7 +118,7 @@ jobs:
         shell: bash
         run: |
           mapfile -t fixture_paths < <(
-            rust-script tools/commands/fixtures/tool-matrix-report.rs \
+            rust-script .x/commands/fixtures/tool-matrix-report.rs \
               --list-fixture-paths \
               --shard-index "$FIXTURE_SHARD_INDEX" \
               --shard-count "$FIXTURE_SHARD_COUNT"
@@ -136,7 +136,7 @@ jobs:
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: |
-          rust-script tools/commands/fixtures/typecheck-dependency-prepare.rs \
+          rust-script .x/commands/fixtures/typecheck-dependency-prepare.rs \
             --output-dir "$FIXTURE_REPORT_DIR" \
             --shard-index "$FIXTURE_SHARD_INDEX" \
             --shard-count "$FIXTURE_SHARD_COUNT" \
@@ -149,7 +149,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          rust-script tools/commands/fixtures/glyph-corpus-waiver-audit.rs \
+          rust-script .x/commands/fixtures/glyph-corpus-waiver-audit.rs \
             --output "$FIXTURE_REPORT_DIR/glyph-waiver-issues.json"
 
       - uses: ./.github/actions/setup-moonbit
@@ -175,7 +175,7 @@ jobs:
         env:
           CORE_TOOLS_TIMEOUT_MS: ${{ inputs.core_tools_timeout_ms || '2400000' }}
         run: |
-          rust-script tools/commands/fixtures/tool-matrix-report.rs \
+          rust-script .x/commands/fixtures/tool-matrix-report.rs \
             --shard-index "$FIXTURE_SHARD_INDEX" \
             --shard-count "$FIXTURE_SHARD_COUNT" \
             --vize-bin target/ci/vize \
@@ -206,7 +206,7 @@ jobs:
         env:
           LINT_DIVERGENCE_MODE: ${{ inputs.lint_divergence_mode || 'enforce' }}
         run: |
-          rust-script tools/commands/fixtures/lint-divergence-report.rs \
+          rust-script .x/commands/fixtures/lint-divergence-report.rs \
             --shard-index "$FIXTURE_SHARD_INDEX" \
             --shard-count "$FIXTURE_SHARD_COUNT" \
             --measure-coverage-gap \
@@ -271,7 +271,7 @@ jobs:
           BUDGET_MODE: ${{ inputs.typecheck_divergence_mode || 'enforce' }}
           VIZE_TYPECHECK_DIVERGENCE_PROGRESS: "1"
         run: |
-          rust-script tools/commands/fixtures/typecheck-divergence-report.rs \
+          rust-script .x/commands/fixtures/typecheck-divergence-report.rs \
             --report-dir "$FIXTURE_REPORT_DIR" \
             --shard-index "$FIXTURE_SHARD_INDEX" \
             --shard-count "$FIXTURE_SHARD_COUNT" \
@@ -296,12 +296,12 @@ jobs:
           VIZE_SYNTAX_HIGHLIGHTER_OUTCOME: ${{ steps.syntax_highlighter.outcome }}
           VIZE_GLYPH_OUTCOME: ${{ steps.glyph.outcome }}
           VIZE_TYPECHECK_DIVERGENCE_OUTCOME: ${{ steps.typecheck_divergence.outcome }}
-        run: rust-script tools/commands/fixtures/real-project-surface-verdict.rs --from-workflow-env --output "$FIXTURE_REPORT_DIR/surface-verdict.json"
+        run: rust-script .x/commands/fixtures/real-project-surface-verdict.rs --from-workflow-env --output "$FIXTURE_REPORT_DIR/surface-verdict.json"
 
       - name: Publish shard summary
         if: ${{ always() }}
         shell: bash
-        run: rust-script tools/commands/ci/github/publish-real-project-shard-summary.rs
+        run: rust-script .x/commands/ci/github/publish-real-project-shard-summary.rs
 
       - name: Upload shard report
         if: ${{ always() }}

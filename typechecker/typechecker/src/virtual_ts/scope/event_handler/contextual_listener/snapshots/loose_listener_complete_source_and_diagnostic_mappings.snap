@@ -1,5 +1,5 @@
 ---
-source: crates/vize_canon/src/virtual_ts/scope/event_handler/contextual_listener/tests.rs
+source: typechecker/typechecker/src/virtual_ts/scope/event_handler/contextual_listener/tests.rs
 expression: "serde_json::to_string_pretty(&packets).unwrap()"
 ---
 [

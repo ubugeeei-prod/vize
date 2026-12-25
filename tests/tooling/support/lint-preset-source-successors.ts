@@ -1,5 +1,7 @@
 // Exact source-retention inverses for the frozen lint-preset audits.
 // These helpers never adapt a compiled, runtime or performance acceptance gate.
+import { recordedSource } from "../../../.x/support/compat/content-mapper/reviewed-source.ts";
+import { beforeRoleNames } from "../../../.x/support/role-move-source.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -38,6 +40,13 @@ interface ReaderOptions {
   latestSourceInverse?: (name: string, body: Buffer) => Buffer;
 }
 export const sha = (body: Uint8Array): string => createHash("sha256").update(body).digest("hex");
+/** A source these audits name, with the folder and crate names of their time. */
+export function readAuditedSource(name: string): Buffer {
+  const body = fs.readFileSync(recordedSource(name));
+  return name === "tests/_fixtures/patina-eslint-vue-rule-map.json"
+    ? Buffer.from(beforeRoleNames(body.toString()))
+    : body;
+}
 export const jsonBytes = (value: unknown): Buffer =>
   Buffer.from(JSON.stringify(value, null, 2) + "\n");
 
@@ -111,7 +120,7 @@ export function loadCurrentSourceSuccessors(
   presetSuccessors: Successor[],
 ): CurrentSources {
   const currentSourceBytes = fs.readFileSync(
-    path.join(root, directory, "current-source-successors-20261105.json"),
+    recordedSource(`${directory}/current-source-successors-20261105.json`),
   );
   assert.equal(
     sha(currentSourceBytes),
@@ -152,7 +161,7 @@ export function createSourceReader(options: ReaderOptions): (name: string) => Bu
   return (name: string): Buffer => {
     const body = latestSourceInverse(
       name,
-      fs.readFileSync(path.join(root, name === liveNextest ? reviewedNextest : name)),
+      readAuditedSource(name === liveNextest ? reviewedNextest : name),
     );
     const current = currentSources.sources.find((row) => row.path === name);
     return presetSuccessors.reduceRight(

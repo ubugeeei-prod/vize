@@ -33,8 +33,8 @@ The bridge is optimized around Oxlint's per-rule execution model:
 
 ```bash
 vp install
-vp run --filter './npm/native' build
-vp run --filter './npm/linter/oxlint' build
+vp run --filter './ffi/node' build
+vp run --filter './linter/adapters/oxlint' build
 ```
 
 Install `vp` once from the [Vite+ install guide](https://viteplus.dev/guide/install), then add it with:

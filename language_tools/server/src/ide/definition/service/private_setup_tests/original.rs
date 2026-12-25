@@ -6,7 +6,7 @@ use super::super::{
 use crate::ide::{DefinitionService, IdeContext};
 use std::sync::Arc;
 use tower_lsp::lsp_types::GotoDefinitionResponse;
-use vize_canon::CorsaBridge;
+use vize_typechecker::CorsaBridge;
 
 impl DefinitionService {
     // Complete actual-base template dispatcher; only the function name changes.

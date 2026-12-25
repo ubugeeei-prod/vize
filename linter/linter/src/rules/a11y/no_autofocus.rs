@@ -12,7 +12,7 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::markup::{MarkupBinding, MarkupBindingKind, MarkupContext, MarkupElement, MarkupRule};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::{ElementNode, ElementType, ExpressionNode, PropNode};
+use vize_ast::{ElementNode, ElementType, ExpressionNode, PropNode};
 
 mod native;
 

@@ -4,9 +4,9 @@
  * release-server cache already holds the given server, as a marketplace
  * install does after its first download.
  *
- *   node editors/vscode/test/run-startup-latency.ts generate --root <dir> \
+ *   node language_tools/editors/vscode/test/run-startup-latency.ts generate --root <dir> \
  *     [--layout root|nested] [--sfcs 2000] [--noise 30000] [--node-modules 10000]
- *   node editors/vscode/test/run-startup-latency.ts run --code <VS Code executable> \
+ *   node language_tools/editors/vscode/test/run-startup-latency.ts run --code <VS Code executable> \
  *     --server <vize> --workspace <dir> --extension base=<dir> --extension head=<dir> \
  *     [--rounds 10] [--out <dir>]
  */

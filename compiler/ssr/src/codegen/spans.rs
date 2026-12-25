@@ -9,8 +9,8 @@
 //! emitted bytes are identical either way (TS-11).
 
 use vize_atelier_core::{DirectiveNode, codegen::document::EmitDocument};
-use vize_l0::Span;
-use vize_l0::general::quoted_name::{escaped_name_contents, name_needs_escape};
+use vize_shared_lib::Span;
+use vize_shared_lib::general::quoted_name::{escaped_name_contents, name_needs_escape};
 
 use super::{SsrCodegenContext, TemplatePart};
 
@@ -162,7 +162,7 @@ mod tests {
     use super::super::SsrCodegenContext;
     use crate::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
     use vize_atelier_core::codegen::document::EmitDocument;
-    use vize_l0::{Allocator, Span};
+    use vize_shared_lib::{Allocator, Span};
 
     #[test]
     fn wrapped_fragments_keep_complete_text_links_and_maps() {

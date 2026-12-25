@@ -16,7 +16,7 @@ use std::{
     sync::mpsc,
     time::Duration,
 };
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 const SETTLE: Duration = Duration::from_secs(10);
 const DOCUMENTS: usize = 534;
@@ -52,7 +52,7 @@ struct Owner {
 }
 
 impl Owner {
-    fn query(&mut self) -> Result<Value, vize_l0::String> {
+    fn query(&mut self) -> Result<Value, vize_shared_lib::String> {
         run(&self.dirty, |uri| {
             let result = corsa::runtime::block_on(self.client.request_value(
                 "textDocument/documentSymbol",

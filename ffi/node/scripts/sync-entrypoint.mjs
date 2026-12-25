@@ -118,7 +118,7 @@ export function synchronizeNativeEntrypointFile(entrypointPath, { check = false 
   }
   if (check) {
     throw new Error(
-      `${entrypointPath} is not synchronized. Run node npm/native/scripts/sync-entrypoint.mjs.`,
+      `${entrypointPath} is not synchronized. Run node ffi/node/scripts/sync-entrypoint.mjs.`,
     );
   }
 

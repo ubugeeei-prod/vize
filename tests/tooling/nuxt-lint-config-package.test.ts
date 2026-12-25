@@ -5,10 +5,10 @@ import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { parse } from "yaml";
 
-import type * as NuxtLintConfig from "../../npm/framework/nuxt-lint-config/src/index.ts";
+import type * as NuxtLintConfig from "../../linter/adapters/nuxt-lint-config/src/index.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
-const packageDir = path.join(root, "npm/framework/nuxt-lint-config");
+const packageDir = path.join(root, "linter/adapters/nuxt-lint-config");
 
 async function loadSource<T>(file: string): Promise<T> {
   return import(pathToFileURL(path.join(root, file)).href) as Promise<T>;
@@ -16,12 +16,9 @@ async function loadSource<T>(file: string): Promise<T> {
 
 test("shareable Nuxt lint config owns the preset implementation", async () => {
   const shareable = await loadSource<typeof NuxtLintConfig>(
-    "npm/framework/nuxt-lint-config/src/index.ts",
+    "linter/adapters/nuxt-lint-config/src/index.ts",
   );
-  const nuxtIndex = fs.readFileSync(
-    path.join(root, "npm/framework/nuxt/src/lint/index.ts"),
-    "utf8",
-  );
+  const nuxtIndex = fs.readFileSync(path.join(root, "builders/nuxt/src/lint/index.ts"), "utf8");
 
   assert.match(nuxtIndex, /export \* from "@vizejs\/nuxt-lint-config";/);
   for (const name of [
@@ -35,7 +32,7 @@ test("shareable Nuxt lint config owns the preset implementation", async () => {
 
   for (const implementation of ["dirs.ts", "features.ts", "paths.ts", "plan.ts"]) {
     assert.equal(
-      fs.existsSync(path.join(root, "npm/framework/nuxt/src/lint", implementation)),
+      fs.existsSync(path.join(root, "builders/nuxt/src/lint", implementation)),
       false,
       `@vizejs/nuxt must not retain a second ${implementation}`,
     );
@@ -44,7 +41,7 @@ test("shareable Nuxt lint config owns the preset implementation", async () => {
 
 test("shareable Nuxt lint config resolves a complete standalone plan", async () => {
   const preset = await loadSource<typeof NuxtLintConfig>(
-    "npm/framework/nuxt-lint-config/src/index.ts",
+    "linter/adapters/nuxt-lint-config/src/index.ts",
   );
   const dirs = preset.resolveNuxtLintDirs(undefined);
   const features = preset.resolveNuxtLintFeatures(undefined, () => true);
@@ -115,7 +112,7 @@ test("shareable Nuxt lint config is a public dependency of the Nuxt module", () 
     scripts?: Record<string, string>;
   };
   const nuxtPackage = JSON.parse(
-    fs.readFileSync(path.join(root, "npm/framework/nuxt/package.json"), "utf8"),
+    fs.readFileSync(path.join(root, "builders/nuxt/package.json"), "utf8"),
   ) as { dependencies?: Record<string, string> };
 
   assert.equal(packageJson.name, "@vizejs/nuxt-lint-config");
@@ -131,7 +128,11 @@ test("release workflow publishes the Nuxt module with its runtime lint dependenc
     fs.readFileSync(path.join(root, ".github/workflows/release.yml"), "utf8"),
   ) as { env: Record<string, string> };
   const published = workflow.env.RELEASE_JS_PACKAGES.split(" ");
-  for (const dir of ["npm/framework/nuxt", "npm/framework/nuxt-lint-config", "npm/linter/oxlint"]) {
+  for (const dir of [
+    "builders/nuxt",
+    "linter/adapters/nuxt-lint-config",
+    "linter/adapters/oxlint",
+  ]) {
     assert.ok(published.includes(dir), `${dir} must be released`);
   }
 });

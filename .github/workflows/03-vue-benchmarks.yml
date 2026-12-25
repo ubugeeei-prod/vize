@@ -1,10 +1,10 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/03-vue-benchmarks/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/03-vue-benchmarks/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Vue Benchmarks Replay
 
 # Periodic replay of the upstream pikax/vue-benchmarks typecheck confirmation
 # corpus (#3283) against current main and the latest released vize. Outcomes
-# are pinned in tools/benchmarks/scripts/vue-benchmarks-replay-expect-{main,release}.json; any
+# are pinned in .x/benchmarks/scripts/vue-benchmarks-replay-expect-{main,release}.json; any
 # drift fails the lane. A release that fixes a known upstream failure turns
 # that entry into a stale suppression, so the release table must be refreshed
 # with the fix recorded as a required pass — external reports cannot stay
@@ -39,8 +39,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/03-vue-benchmarks/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/03-vue-benchmarks/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -100,8 +100,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/03-vue-benchmarks/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/03-vue-benchmarks/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6

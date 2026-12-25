@@ -10,7 +10,7 @@
 //!   into head, argument and modifiers, and the `v-pre` rewrite
 //!   reassembles them — which is where [`frozen_name`] comes in.
 
-use vize_l0::{Allocator, StringBuilder};
+use vize_shared_lib::{Allocator, StringBuilder};
 
 use super::super::directive::{AttrForm, Directive, classify};
 
@@ -67,4 +67,4 @@ pub fn frozen_attribute_name<'a>(allocator: &'a Allocator, authored: &'a str) ->
 }
 
 /// Correct compiler-only head projection; default/public callers keep compatibility.
-pub(super) use vize_l1::framework::vue::directive::frozen_attribute_name as literal_attribute_name;
+pub(super) use vize_ir_l1::framework::vue::directive::frozen_attribute_name as literal_attribute_name;

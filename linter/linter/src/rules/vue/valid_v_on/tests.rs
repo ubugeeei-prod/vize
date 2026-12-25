@@ -73,7 +73,7 @@ fn unsupported_modifiers_report_each_exact_range() {
         "@[event].sync.nativeish",
         "v-on.sync.nativeish",
     ] {
-        let source = vize_l0::cstr!(r#"<div {attr}="handler" />"#);
+        let source = vize_shared_lib::cstr!(r#"<div {attr}="handler" />"#);
         let result = create_linter().lint_template(&source, "test.vue");
         assert_eq!(result.error_count, 2, "{source}");
         for (diagnostic, name) in result.diagnostics.iter().zip(["sync", "nativeish"]) {
@@ -94,7 +94,7 @@ fn valid_keyboard_builtins_numeric_and_unicode_modifiers() {
         .iter()
         .chain(super::key_aliases::KEY_ALIASES)
     {
-        let source = vize_l0::cstr!(r#"<input @keyup.{modifier}="handler" />"#);
+        let source = vize_shared_lib::cstr!(r#"<input @keyup.{modifier}="handler" />"#);
         assert_eq!(
             linter.lint_template(&source, "test.vue").error_count,
             0,
@@ -110,7 +110,7 @@ fn valid_keyboard_builtins_numeric_and_unicode_modifiers() {
         "あ",
         "😀",
     ] {
-        let source = vize_l0::cstr!(r#"<input @keyup.{modifier}="handler" />"#);
+        let source = vize_shared_lib::cstr!(r#"<input @keyup.{modifier}="handler" />"#);
         assert_eq!(
             linter.lint_template(&source, "test.vue").error_count,
             0,
@@ -156,7 +156,7 @@ fn multi_codepoint_and_similarly_named_modifiers_are_invalid() {
         "😀😀",
         "e\u{301}",
     ] {
-        let source = vize_l0::cstr!(r#"<input @keyup.{modifier}="handler" />"#);
+        let source = vize_shared_lib::cstr!(r#"<input @keyup.{modifier}="handler" />"#);
         assert_eq!(
             create_linter()
                 .lint_template(&source, "test.vue")
@@ -175,7 +175,7 @@ fn only_verb_modifiers_allow_missing_handler() {
         "@click.once.stop",
         "@keyup.enter.prevent",
     ] {
-        let source = vize_l0::cstr!("<div {attr} />");
+        let source = vize_shared_lib::cstr!("<div {attr} />");
         assert_eq!(
             create_linter()
                 .lint_template(&source, "test.vue")
@@ -192,7 +192,7 @@ fn only_verb_modifiers_allow_missing_handler() {
         "@click=\"\"",
         "@click.once=\"  \"",
     ] {
-        let source = vize_l0::cstr!("<div {attr} />");
+        let source = vize_shared_lib::cstr!("<div {attr} />");
         assert_eq!(
             create_linter()
                 .lint_template(&source, "test.vue")

@@ -8,8 +8,8 @@ use crate::linter::LintResult;
 use crate::markup::{MarkupContext, MarkupDocument};
 use crate::rule::Rule;
 use crate::rules::vue::configured::NoRestrictedStaticAttribute;
-use vize_l0::{Allocator, config::ConfigLintRuleOptions};
-use vize_relief::{PropNode, TemplateChildNode};
+use vize_ast::{PropNode, TemplateChildNode};
+use vize_shared_lib::{Allocator, config::ConfigLintRuleOptions};
 
 const RULE: &str = "vue/no-restricted-static-attribute";
 
@@ -64,8 +64,8 @@ fn exact_original_static_policy_keeps_the_whole_existing_template_sfc_and_jsx_co
         );
     }
     for lang in [
-        vize_atelier_jsx::JsxLang::Jsx,
-        vize_atelier_jsx::JsxLang::Tsx,
+        vize_compiler_jsx::JsxLang::Jsx,
+        vize_compiler_jsx::JsxLang::Tsx,
     ] {
         for source in JSX {
             assert_eq!(
@@ -88,7 +88,7 @@ fn exact_original_static_policy_keeps_the_whole_existing_template_sfc_and_jsx_co
 fn a_canonicalized_relief_name_preserves_matching_message_and_original_name_or_attribute_extent() {
     let source = "<div className='x'></div>";
     let arena = Allocator::new();
-    let (mut root, errors) = vize_armature::Parser::new(&arena, source).parse();
+    let (mut root, errors) = vize_parser::Parser::new(&arena, source).parse();
     assert!(errors.is_empty());
     let TemplateChildNode::Element(element) = &mut root.children[0] else {
         panic!("element");
@@ -143,11 +143,11 @@ fn a_canonicalized_relief_name_preserves_matching_message_and_original_name_or_a
 fn projected_namespace_names_keep_their_complete_original_spelling() {
     let source = "const View = () => <div other:legacy='x'/>;";
     let arena = Allocator::new();
-    let output = vize_atelier_jsx::lower_source_with_lint_syntax(
+    let output = vize_compiler_jsx::lower_source_with_lint_syntax(
         &arena,
         arena.as_oxc(),
         source,
-        vize_atelier_jsx::JsxLang::Tsx,
+        vize_compiler_jsx::JsxLang::Tsx,
     );
     assert!(output.diagnostics().is_empty());
     let markup = crate::markup::L2Markup::from_syntax_root(output.roots().next().unwrap()).unwrap();
@@ -161,7 +161,7 @@ fn projected_namespace_names_keep_their_complete_original_spelling() {
     let expected = super::super::linter(baseline).lint_jsx(
         source,
         "Namespace.tsx",
-        vize_atelier_jsx::JsxLang::Tsx,
+        vize_compiler_jsx::JsxLang::Tsx,
     );
     assert_eq!(
         format!("{:?}", finish(context, "Namespace.tsx")),

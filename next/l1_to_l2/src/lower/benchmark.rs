@@ -1,8 +1,8 @@
 //! Attribution of kept provenance; never changes its retention or spelling.
 //! Heap capacities are retained storage, not allocation traffic or peak usage.
 
-use vize_l0::profiler::{ProfileGuard, global_profiler};
-use vize_l2::provenance::ProvenanceRecord;
+use vize_ir_l2::provenance::ProvenanceRecord;
+use vize_shared_lib::profiler::{ProfileGuard, global_profiler};
 
 /// `after` is built before this span opens, so its allocation is excluded.
 pub(super) fn record_guard() -> Option<ProfileGuard> {

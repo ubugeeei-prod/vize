@@ -5,8 +5,8 @@ use oxc_syntax::identifier::is_identifier_part;
 use vize_carton::String;
 use vize_carton::append;
 use vize_carton::cstr;
-use vize_croquis::{Scope, ScopeData};
-use vize_l0::ts;
+use vize_semantic::{Scope, ScopeData};
+use vize_shared_lib::ts;
 
 use crate::virtual_ts::expressions::{
     map_rewritten_template_binding, rewrite_reserved_template_binding,

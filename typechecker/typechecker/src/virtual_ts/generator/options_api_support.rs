@@ -6,7 +6,7 @@ use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
 use oxc_syntax::identifier::{is_identifier_name, is_identifier_part};
 use vize_carton::String;
-use vize_croquis::{Croquis, OptionGroup};
+use vize_semantic::{Croquis, OptionGroup};
 
 use super::options_api::{
     component_options_from_program, option_expression_property, source_slice,

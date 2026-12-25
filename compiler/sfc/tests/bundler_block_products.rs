@@ -5,7 +5,7 @@
 )]
 use davinci_harness::alloc;
 use std::{alloc::System, hint::black_box};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     bundler::{
         BundlerBlockProducts, extract_custom_blocks, extract_src_info, extract_style_blocks,
         has_scoped_style,
@@ -33,7 +33,7 @@ const CASES: &[(&str, &str)] = &[
     ),
     (
         "rspack",
-        include_str!("../../../npm/builder/rspack/src/test/fixtures/scoped-multi-blocks/App.vue"),
+        include_str!("../../../builders/rspack/src/test/fixtures/scoped-multi-blocks/App.vue"),
     ),
 ];
 

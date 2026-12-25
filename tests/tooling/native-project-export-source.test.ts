@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { test } from "node:test";
-import { nativeLoaderProgram } from "../../tools/support/release/human_reports_11252_11253_public/native-loader-program.ts";
+import { nativeLoaderProgram } from "../../.x/support/release/human_reports_11252_11253_public/native-loader-program.ts";
 import { originalNativeLoaderModule } from "./support/native-project-export-source.ts";
 
 for (const member of nativeLoaderProgram.modules) {
@@ -11,7 +11,7 @@ for (const member of nativeLoaderProgram.modules) {
       "show",
       `${nativeLoaderProgram.sources[0]}:npm/native/${member.name}`,
     ]);
-    const current = fs.readFileSync(new URL(`../../npm/native/${member.name}`, import.meta.url));
+    const current = fs.readFileSync(new URL(`../../ffi/node/${member.name}`, import.meta.url));
     assert.deepEqual(originalNativeLoaderModule(member.name, original), original);
     assert.deepEqual(originalNativeLoaderModule(member.name, current), original);
     assert.throws(() =>
@@ -20,7 +20,7 @@ for (const member of nativeLoaderProgram.modules) {
   });
 }
 test("unknown exports and modules cannot acquire the original loader authority", () => {
-  const body = fs.readFileSync(new URL("../../npm/native/index.js", import.meta.url));
+  const body = fs.readFileSync(new URL("../../ffi/node/index.js", import.meta.url));
   for (const change of [
     "typeProjectInputs",
     "typeProjectOwners",
@@ -42,7 +42,7 @@ test("unknown exports and modules cannot acquire the original loader authority",
 });
 
 test("relocated project API exports cannot inherit the original initialization law", () => {
-  const current = fs.readFileSync(new URL("../../npm/native/index.js", import.meta.url), "utf8");
+  const current = fs.readFileSync(new URL("../../ffi/node/index.js", import.meta.url), "utf8");
   const addition =
     "module.exports.typeProjectInputs = nativeBinding.typeProjectInputs;\n" +
     "module.exports.typeProjectOwners = nativeBinding.typeProjectOwners;\n";
@@ -58,7 +58,7 @@ test("relocated project API exports cannot inherit the original initialization l
 });
 
 test("plugin testing exports require both canonical facade slots", () => {
-  const current = fs.readFileSync(new URL("../../npm/native/index.js", import.meta.url), "utf8");
+  const current = fs.readFileSync(new URL("../../ffi/node/index.js", import.meta.url), "utf8");
   const harness = "module.exports.PluginLintHarness = nativeBinding.PluginLintHarness;\n";
   const tools = "module.exports.pluginToolsModule = nativeBinding.pluginToolsModule;\n";
   const without = current.replace(harness, "").replace(tools, "");
@@ -75,7 +75,7 @@ test("plugin testing exports require both canonical facade slots", () => {
 });
 
 test("source formatting exports require their exact canonical facade slot", () => {
-  const current = fs.readFileSync(new URL("../../npm/native/index.js", import.meta.url), "utf8");
+  const current = fs.readFileSync(new URL("../../ffi/node/index.js", import.meta.url), "utf8");
   const addition =
     "module.exports.formatFile = nativeBinding.formatFile;\n" +
     "module.exports.formatFileSync = nativeBinding.formatFileSync;\n";
@@ -105,7 +105,7 @@ test("source formatting exports require their exact canonical facade slot", () =
 });
 
 test("the Nuxt template diagnostics export requires its exact canonical facade slot", () => {
-  const current = fs.readFileSync(new URL("../../npm/native/index.js", import.meta.url), "utf8");
+  const current = fs.readFileSync(new URL("../../ffi/node/index.js", import.meta.url), "utf8");
   const addition =
     "module.exports.nuxtTemplateDiagnostics = nativeBinding.nuxtTemplateDiagnostics;\n";
   const without = current.replace(addition, "");
@@ -129,7 +129,7 @@ test("the Nuxt template diagnostics export requires its exact canonical facade s
 
 test("native-binding.js keeps its original loading law under the load diagnostics", () => {
   const current = fs.readFileSync(
-    new URL("../../npm/native/native-binding.js", import.meta.url),
+    new URL("../../ffi/node/native-binding.js", import.meta.url),
     "utf8",
   );
   for (const [from, to] of [
@@ -144,7 +144,7 @@ test("native-binding.js keeps its original loading law under the load diagnostic
 });
 
 test("TSRX selection requires its exact additive facade slot", () => {
-  const current = fs.readFileSync(new URL("../../npm/native/index.js", import.meta.url), "utf8");
+  const current = fs.readFileSync(new URL("../../ffi/node/index.js", import.meta.url), "utf8");
   const addition = "module.exports.selectOxlintTsrx = nativeBinding.selectOxlintTsrx;\n";
   const without = current.replace(addition, "");
   assert.notEqual(without, current);

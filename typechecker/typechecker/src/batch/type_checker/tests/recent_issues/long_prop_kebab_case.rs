@@ -1,7 +1,7 @@
 //! Long camel-case props must stay typed in listener-bearing components (#10423).
 
 use super::super::{resolve_test_tsgo_binary, snapshot_project_diagnostics};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 macro_rules! fixture {
     ($file:literal) => {

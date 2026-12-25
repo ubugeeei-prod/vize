@@ -4,11 +4,11 @@ use super::{
     walk,
 };
 use std::collections::BTreeSet;
-use vize_l0::Allocator;
-use vize_l0::id::NodeId;
-use vize_l1_to_l2::Lowered;
-use vize_l2::op::Op;
-use vize_l2::provenance::ProvenanceRecord;
+use vize_ir_l1_to_l2::Lowered;
+use vize_ir_l2::op::Op;
+use vize_ir_l2::provenance::ProvenanceRecord;
+use vize_shared_lib::Allocator;
+use vize_shared_lib::id::NodeId;
 
 pub(super) fn decode(json: &str) -> Result<Reply> {
     if json.len() > 1_048_576 {

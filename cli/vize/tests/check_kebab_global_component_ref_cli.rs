@@ -11,7 +11,7 @@ use crate::support::corsa_requirement;
 
 use std::{path::Path, process::Command};
 
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 /// The pinned #13237 project; `content_mapper_tsgo_cli` checks the same bytes.
 const FIXTURE: &str = "tests/_fixtures/differential/typechecker/kebab-global-component-ref-13237";

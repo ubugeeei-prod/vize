@@ -17,11 +17,11 @@ import {
   parseOldErrorReasons,
   validateCorpusEvidence,
   verdictFor,
-} from "../../tools/support/compat/fixtures/davinci-dom-corpus-workflow.ts";
+} from "../../.x/support/compat/fixtures/davinci-dom-corpus-workflow.ts";
 import { findStep, readCanonicalCorpusWorkflow } from "./support/real-project-matrix-workflow.ts";
 
 const helperSource = readFileSync(
-  "tools/support/compat/fixtures/davinci-dom-corpus-workflow.ts",
+  ".x/support/compat/fixtures/davinci-dom-corpus-workflow.ts",
   "utf8",
 );
 
@@ -55,7 +55,7 @@ test("real-project workflow carries a full-canonical L2 DOM corpus job", () => {
   const hydrate = findStep(workerSteps, "Select and hydrate full fixture corpus");
   assert.equal(
     hydrate.run?.trim(),
-    "set -o pipefail\nnode tools/support/compat/fixtures/davinci-dom-corpus-workflow.ts hydrate 2>&1 | tee real-project-davinci-dom-corpus/initial-hydration.log\nnode tools/support/compat/github/canonical-corpus-observer.mjs rehydrate",
+    "set -o pipefail\nnode .x/support/compat/fixtures/davinci-dom-corpus-workflow.ts hydrate 2>&1 | tee real-project-davinci-dom-corpus/initial-hydration.log\nnode .x/support/compat/github/canonical-corpus-observer.mjs rehydrate",
   );
   for (const pattern of [
     /runCommand\("git", \["ls-files", "--stage", "--", corpusRoot\]\)/,
@@ -72,10 +72,10 @@ test("real-project workflow carries a full-canonical L2 DOM corpus job", () => {
   const corpus = findStep(workerSteps, "Run L2 DOM differential corpus");
   assert.equal(corpus.id, "davinci_dom_corpus");
   assert.equal(corpus["continue-on-error"], true);
-  assert.equal(corpus.run, "node tools/support/compat/fixtures/davinci-dom-corpus-workflow.ts run");
+  assert.equal(corpus.run, "node .x/support/compat/fixtures/davinci-dom-corpus-workflow.ts run");
   assert.match(helperSource, /VIZE_DAVINCI_DIFFERENTIAL_CORPUS: corpusRoot/);
   assert.match(helperSource, /"cargo"/);
-  assert.match(helperSource, /"test",\s+"-p",\s+"vize_l1_to_l2"/);
+  assert.match(helperSource, /"test",\s+"-p",\s+"vize_ir_l1_to_l2"/);
   assert.match(helperSource, /"legacy-differential"/);
   assert.match(helperSource, /"davinci_dom_corpus"/);
   assert.match(helperSource, /dom-corpus\.log/);
@@ -87,7 +87,7 @@ test("real-project workflow carries a full-canonical L2 DOM corpus job", () => {
   });
   assert.equal(
     finalize.run,
-    "node tools/support/compat/fixtures/davinci-dom-corpus-workflow.ts finalize-and-dehydrate",
+    "node .x/support/compat/fixtures/davinci-dom-corpus-workflow.ts finalize-and-dehydrate",
   );
   assert.match(helperSource, /"record-only"/);
   assert.match(helperSource, /expectedDomOutputComparisons = 150/);

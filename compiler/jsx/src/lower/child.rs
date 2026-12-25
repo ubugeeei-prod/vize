@@ -2,10 +2,10 @@
 
 use oxc_ast::ast::{Expression, JSXChild, JSXExpression, JSXExpressionContainer, JSXSpreadChild};
 use oxc_span::GetSpan;
-use vize_l0::{Box, Vec};
-use vize_relief::{
+use vize_ast::{
     CompoundExpressionChild, CompoundExpressionNode, InterpolationNode, TemplateChildNode, TextNode,
 };
+use vize_shared_lib::{Box, Vec};
 
 use super::Lowerer;
 
@@ -180,7 +180,7 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
 
     pub(crate) fn interpolation(
         &self,
-        content: vize_relief::ExpressionNode<'a>,
+        content: vize_ast::ExpressionNode<'a>,
         span: oxc_span::Span,
     ) -> TemplateChildNode<'a> {
         let node = InterpolationNode {

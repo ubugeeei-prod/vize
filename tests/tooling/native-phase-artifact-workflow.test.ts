@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
-import { rawPaths } from "../../tools/support/compat/github/native-phase-artifact-files.mjs";
+import { rawPaths } from "../../.x/support/compat/github/native-phase-artifact-files.mjs";
 
 const workflow = parse(
   readAutomationPrograms(
@@ -71,7 +71,7 @@ void test("a real failed pack exports all original paths without disguising the 
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const output = join(root, "github-output");
   const script = fileURLToPath(
-    new URL("../../tools/support/compat/github/native-phase-artifact.mjs", import.meta.url),
+    new URL("../../.x/support/compat/github/native-phase-artifact.mjs", import.meta.url),
   );
   const result = spawnSync(process.execPath, [script, "pack", root, join(root, "envelope")], {
     encoding: "utf8",

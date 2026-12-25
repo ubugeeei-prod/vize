@@ -9,7 +9,7 @@ use vize_atelier_core::{
     options::{CustomElementMatcher, TemplateSyntaxMode},
     parser::Parser,
 };
-use vize_l0::{
+use vize_shared_lib::{
     Allocator, String, cstr,
     dump::capture::{CaptureOutcome, CaptureSink},
     level::Level,
@@ -477,17 +477,19 @@ fn compile_ssr_on_lane_with_runtime<'a>(
 }
 
 pub(crate) fn get_namespace(tag: &str, parent: Option<&str>) -> Namespace {
-    if vize_l0::is_svg_tag(tag) {
+    if vize_shared_lib::is_svg_tag(tag) {
         return Namespace::Svg;
     }
-    if vize_l0::is_math_ml_tag(tag) {
+    if vize_shared_lib::is_math_ml_tag(tag) {
         return Namespace::MathMl;
     }
     if let Some(parent_tag) = parent {
-        if vize_l0::is_svg_tag(parent_tag) && tag != "foreignObject" {
+        if vize_shared_lib::is_svg_tag(parent_tag) && tag != "foreignObject" {
             return Namespace::Svg;
         }
-        if vize_l0::is_math_ml_tag(parent_tag) && tag != "annotation-xml" && tag != "foreignObject"
+        if vize_shared_lib::is_math_ml_tag(parent_tag)
+            && tag != "annotation-xml"
+            && tag != "foreignObject"
         {
             return Namespace::MathMl;
         }

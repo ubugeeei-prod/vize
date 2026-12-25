@@ -2,16 +2,16 @@
 //!
 //! JSX SSR is backend-neutral: VDOM/Vapor still describe the client renderer
 //! used for hydration, while this module emits server-side `ssrRender` code via
-//! the shared `vize_atelier_ssr` pipeline.
+//! the shared `vize_compiler_ssr` pipeline.
 
 use vize_atelier_core::lane::ScriptTables;
 use vize_atelier_core::lane::transform_with_source_text;
 use vize_atelier_core::options::TransformOptions;
-use vize_atelier_ssr::{
+use vize_compiler_ssr::{
     SsrCodegenContext, SsrCodegenResult, SsrCompilerExperimentalOptions, SsrCompilerOptions,
     SsrSfcContext, compile_l2_to_ssr, compile_l2_to_ssr_with_host_context,
 };
-use vize_l0::{Allocator, String};
+use vize_shared_lib::{Allocator, String};
 
 use crate::diagnostics::JsxDiagnostic;
 use crate::forwarded_slots::{SlotsForwardingBackend, reject_forwarded_slots};
@@ -252,7 +252,7 @@ pub(crate) fn compile_root_with_origins(
 /// The legacy walker: the shipped transform, then the SSR AST codegen.
 fn legacy_ssr<'a>(
     allocator: &'a Allocator,
-    root: &mut vize_relief::RootNode<'a>,
+    root: &mut vize_ast::RootNode<'a>,
     script_tables: &'a ScriptTables,
     source: &'a str,
     ssr_options: &SsrCompilerOptions,

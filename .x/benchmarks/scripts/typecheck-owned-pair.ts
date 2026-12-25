@@ -122,16 +122,16 @@ async function main() {
     "base/head must be independently built native images",
   );
   const hosts = {
-    base: resolveMapperHosts(TYPECHECK_HOSTS_DIR, join(builds.base, "npm/cli")),
-    head: resolveMapperHosts(TYPECHECK_HOSTS_DIR, join(builds.head, "npm/cli")),
+    base: resolveMapperHosts(TYPECHECK_HOSTS_DIR, join(builds.base, "cli/npm/vize")),
+    head: resolveMapperHosts(TYPECHECK_HOSTS_DIR, join(builds.head, "cli/npm/vize")),
   };
   const providers = [
     TYPECHECK_HOSTS_DIR,
-    join(root, "tools/benchmarks/typecheck-corpora"),
-    join(root, "tools/benchmarks/nuxt-app"),
+    join(root, ".x/benchmarks/typecheck-corpora"),
+    join(root, ".x/benchmarks/nuxt-app"),
     ...Object.values(builds).flatMap((directory) => [
-      join(directory, "npm/cli"),
-      join(directory, "npm/native"),
+      join(directory, "cli/npm/vize"),
+      join(directory, "ffi/node"),
       join(directory, "Cargo.lock"),
       join(directory, "rust-toolchain.toml"),
       join(directory, "pnpm-lock.yaml"),
@@ -346,7 +346,7 @@ async function main() {
             shape.spans,
             workload.generated!.features,
             shape.mappings,
-            readFileSync(join(builds[role], "npm/cli/virtual-ts-globals.d.ts"), "utf8"),
+            readFileSync(join(builds[role], "cli/npm/vize/virtual-ts-globals.d.ts"), "utf8"),
           ),
         );
       }

@@ -1,6 +1,6 @@
 //! Runtime `defineProps` keys come from the call AST, not option text (#12510).
 
-use vize_atelier_sfc::{BindingType, SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_compiler_sfc::{BindingType, SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
 
 #[test]
 fn nested_runtime_prop_options_never_become_compile_result_bindings() {

@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, OnceLock};
 
 use tempfile::NamedTempFile;
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 /// Replace an existing file only after its successor is fully written.
 ///
@@ -55,7 +55,7 @@ fn refuse_link_out_of(path: &Path, root: &Path) -> io::Result<()> {
     }
     Err(io::Error::new(
         io::ErrorKind::PermissionDenied,
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "{} links to a file outside {}; it was left unchanged",
             path.display(),
             root.display()

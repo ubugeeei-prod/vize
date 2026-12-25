@@ -1,5 +1,5 @@
 use crate::{LintPreset, Linter};
-use vize_l0::config::ConfigLintRuleOptions;
+use vize_shared_lib::config::ConfigLintRuleOptions;
 
 const RULE: &str = "vue/component-name-in-template-casing";
 const PASCAL: &str = "Component should use PascalCase";

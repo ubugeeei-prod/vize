@@ -3,7 +3,7 @@ use super::super::checker::{Checker, flags};
 use corsa::api::{TypeHandle, TypeResponse};
 use std::future::Future;
 use std::pin::Pin;
-use vize_l0::{FxHashMap, FxHashSet, String as CompactString};
+use vize_shared_lib::{FxHashMap, FxHashSet, String as CompactString};
 
 type Boxed<'a, T> = Pin<Box<dyn Future<Output = T> + 'a>>;
 

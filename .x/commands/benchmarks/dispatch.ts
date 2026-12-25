@@ -3,19 +3,19 @@ import { spawnSync } from "node:child_process";
 import { isEntrypoint, repositoryRoot, runEntrypoint } from "../../support/command-runtime.ts";
 
 const benchmarkTasks = new Map([
-  ["run", "tools/benchmarks/scripts/run.ts"],
-  ["generate", "tools/benchmarks/scripts/generate.mjs"],
-  ["lint", "tools/benchmarks/scripts/lint.ts"],
-  ["fmt", "tools/benchmarks/scripts/fmt.ts"],
-  ["check", "tools/benchmarks/scripts/check.ts"],
-  ["vite", "tools/benchmarks/scripts/vite.ts"],
-  ["musea", "tools/benchmarks/scripts/musea.mjs"],
-  ["compare-tools", "tools/benchmarks/scripts/compare-tools.mjs"],
+  ["run", ".x/benchmarks/scripts/run.ts"],
+  ["generate", ".x/benchmarks/scripts/generate.mjs"],
+  ["lint", ".x/benchmarks/scripts/lint.ts"],
+  ["fmt", ".x/benchmarks/scripts/fmt.ts"],
+  ["check", ".x/benchmarks/scripts/check.ts"],
+  ["vite", ".x/benchmarks/scripts/vite.ts"],
+  ["musea", ".x/benchmarks/scripts/musea.mjs"],
+  ["compare-tools", ".x/benchmarks/scripts/compare-tools.mjs"],
 ]);
 
 function printUsage(): void {
   console.error(
-    `Usage: node tools/commands/benchmarks/dispatch.ts <${[...benchmarkTasks.keys()].join("|")}> [args...]`,
+    `Usage: node .x/commands/benchmarks/dispatch.ts <${[...benchmarkTasks.keys()].join("|")}> [args...]`,
   );
 }
 

@@ -7,8 +7,8 @@ import { test } from "node:test";
 import {
   importedDeclarationMembership,
   ownedNuxtImportDeclarations,
-} from "../../tools/support/compat/nuxt/javascript-workspace-owned-imports.ts";
-import type { DeclarationParser } from "../../tools/support/compat/nuxt/javascript-workspace-owned-imports.ts";
+} from "../../.x/support/compat/nuxt/javascript-workspace-owned-imports.ts";
+import type { DeclarationParser } from "../../.x/support/compat/nuxt/javascript-workspace-owned-imports.ts";
 
 const ts = createRequire(new URL("../package.json", import.meta.url))(
   "typescript",

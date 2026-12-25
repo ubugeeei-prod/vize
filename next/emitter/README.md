@@ -1,6 +1,9 @@
-# vize_l4
+# vize_compiler_emitter
 
-`vize_l4` is Davinci's L4 emission level. Every output target writes text
+> **Experimental.** This package can change in any release. See the
+> [support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#rust-crate-support-tiers).
+
+`vize_compiler_emitter` is Davinci's L4 emission level. Every output target writes text
 directly into one append-only `write::Writer`: indentation, the used runtime
 helpers, and span links that compile away when the writer does not record.
 Preambles are joined after the body, so nothing is inserted mid-text.

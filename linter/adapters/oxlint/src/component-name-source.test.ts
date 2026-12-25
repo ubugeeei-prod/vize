@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { asArray, asRecord, asString, parseJson } from "../../../../tools/support/json-value.ts";
+import { asArray, asRecord, asString, parseJson } from "../../../../.x/support/json-value.ts";
 import { componentNameSource, componentNameSuccessorPath } from "./component-name-source.ts";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
@@ -50,8 +50,8 @@ void test("the casing source keeps the complete original and its exact finite su
     },
     {
       ruleId: "real-project-rule-allowances",
-      before: "fn output_details(output: &Output) -> vize_l0::String {",
-      after: "pub(super) fn output_details(output: &Output) -> vize_l0::String {",
+      before: "fn output_details(output: &Output) -> vize_shared_lib::String {",
+      after: "pub(super) fn output_details(output: &Output) -> vize_shared_lib::String {",
       occurrences: 1,
     },
   ]);

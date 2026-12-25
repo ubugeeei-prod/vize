@@ -202,9 +202,7 @@ fn refused_pathological_script_parse_preserves_every_diagnostic() {
         "(".repeat(60_000),
         ")".repeat(60_000),
     );
-    assert!(!vize_l0::expression_guard::expression_is_safe_to_parse(
-        &script
-    ));
+    assert!(!vize_shared_lib::expression_guard::expression_is_safe_to_parse(&script));
     for source in [
         script.clone(),
         vize_carton::cstr!("<script setup lang=\"ts\">\n{script}</script>\n"),
@@ -223,15 +221,13 @@ fn refused_pathological_script_parse_preserves_every_diagnostic() {
 
 #[test]
 fn script_at_shared_nesting_limit_keeps_the_legitimate_multiline_suppression() {
-    let depth = vize_l0::expression_guard::MAX_EXPRESSION_NESTING_DEPTH - 1;
+    let depth = vize_shared_lib::expression_guard::MAX_EXPRESSION_NESTING_DEPTH - 1;
     let source = vize_carton::cstr!(
         "// @ts-ignore\nconsume(\n  {}invalidArgument{},\n)\nconst independent: number = 'wrong'\n",
         "(".repeat(depth),
         ")".repeat(depth),
     );
-    assert!(vize_l0::expression_guard::expression_is_safe_to_parse(
-        &source
-    ));
+    assert!(vize_shared_lib::expression_guard::expression_is_safe_to_parse(&source));
     let independent = diagnostic(&source, "'wrong'", Some(2322), "Type mismatch.");
     let mut diagnostics = vec![overload(&source, "invalidArgument"), independent.clone()];
     filter(&AuthoredSource::vue(&source), &mut diagnostics);

@@ -63,7 +63,7 @@ function positiveEnvironment(name: string): number {
 }
 
 export function assertGeneratedNativeProducts(files: readonly string[]): void {
-  const generated = new Set(["npm/native/index.js", "npm/native/index.d.ts"]);
+  const generated = new Set(["ffi/node/index.js", "ffi/node/index.d.ts"]);
   for (const file of files)
     assert.ok(generated.has(file), `source input changed during native build: ${file}`);
 }
@@ -103,7 +103,7 @@ function main(): void {
   if (replay) {
     assert.deepEqual(
       readFileSync(path.join(primary, "raw/source-build.json")),
-      readFileSync(path.join(root, "npm/native/.artifacts/native/build-token-receipt.json")),
+      readFileSync(path.join(root, "ffi/node/.artifacts/native/build-token-receipt.json")),
       "reuse the identical Node 24 build receipt for the replay consumer",
     );
   }
@@ -195,7 +195,7 @@ function observe(
     run: positiveEnvironment("GITHUB_RUN_ID"),
     runAttempt: positiveEnvironment("GITHUB_RUN_ATTEMPT"),
   };
-  const nativeDirectory = path.join(root, "npm/native");
+  const nativeDirectory = path.join(root, "ffi/node");
   const receiptFile = path.join(nativeDirectory, ".artifacts/native/build-token-receipt.json");
   const receipt = JSON.parse(readFileSync(receiptFile, "utf8")) as BuildReceipt;
   assert.equal(receipt.schema, "vize.native-image-build-token.v1");
@@ -211,8 +211,8 @@ function observe(
   assert.equal(path.basename(receipt.binary.filename), receipt.binary.filename);
   const binary = realpathSync(path.join(nativeDirectory, receipt.binary.filename));
   assert.equal(fileSha256(binary), receipt.binary.sha256);
-  assert.ok(Object.hasOwn(receipt.sourceFiles, "crates/vize_vitrine/build.rs"));
-  assert.ok(Object.hasOwn(receipt.sourceFiles, "npm/native/scripts/native-build-receipt.mjs"));
+  assert.ok(Object.hasOwn(receipt.sourceFiles, "ffi/ffi/build.rs"));
+  assert.ok(Object.hasOwn(receipt.sourceFiles, "ffi/node/scripts/native-build-receipt.mjs"));
   for (const [file, sha] of Object.entries(receipt.sourceFiles))
     assert.equal(fileSha256(path.join(root, file)), sha, file);
   const fixture = readCompilerOracle(root, configuration.sourceKind, configuration.backend);
@@ -240,7 +240,7 @@ function observe(
   if (bun)
     assert.equal(execFileSync(executable, ["--version"], { encoding: "utf8" }).trim(), "1.3.14");
   const attempts: CompilerAttempt[] = [];
-  const worker = path.join(root, "tools/support/compat/v1/compiler-five-case-worker.ts");
+  const worker = path.join(root, ".x/support/compat/v1/compiler-five-case-worker.ts");
   for (const lane of ["source", "candidate"]) {
     const directory = path.join(raw, lane);
     const argv = [

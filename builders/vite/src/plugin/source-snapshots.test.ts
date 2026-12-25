@@ -443,7 +443,7 @@ void test("a real build answers the same ids whether or not the host applies the
   fs.writeFileSync(path.join(root, "src/App.vue"), APP);
   fs.writeFileSync(path.join(root, "src/theme.css"), ".theme { color: green; }\n");
   fs.copyFileSync(
-    path.resolve(import.meta.dirname, "../../../../../tests/_fixtures/tsrx/mount/counter.tsrx"),
+    path.resolve(import.meta.dirname, "../../../../tests/_fixtures/tsrx/mount/counter.tsrx"),
     path.join(root, "src/Counter.tsrx"),
   );
   fs.writeFileSync(

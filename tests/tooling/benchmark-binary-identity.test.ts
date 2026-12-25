@@ -11,7 +11,7 @@ import {
   fileSha256,
   hashInPlace,
   pinExecutable,
-} from "../../tools/benchmarks/scripts/benchmark-binary.mjs";
+} from "../../.x/benchmarks/scripts/benchmark-binary.mjs";
 
 function withTempDir<T>(run: (dir: string) => T): T {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vize-bench-binary-"));

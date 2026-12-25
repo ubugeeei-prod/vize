@@ -225,7 +225,7 @@ export async function extractVerified(
       "--profile",
       "ci-opt",
       "-p",
-      "vize_vitrine",
+      "vize_ffi",
       "--features",
       "napi,legacy",
     ]);

@@ -1,8 +1,8 @@
 //! Complete authored callback traces, independent of the checked-view producer.
 
 use super::{AttributeObservation, span};
-use vize_l0::String;
-use vize_l1::markup::{ArgSyntax, DirectiveName, DirectivePrefix};
+use vize_ir_l1::markup::{ArgSyntax, DirectiveName, DirectivePrefix};
+use vize_shared_lib::String;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Event {
@@ -80,9 +80,9 @@ pub fn binding_event(
             range: span(source, authored),
             head: Some(DirectiveName {
                 prefix: DirectivePrefix::Bind,
-                name: vize_l0::Span::new(head_span.start, head_span.start),
+                name: vize_shared_lib::Span::new(head_span.start, head_span.start),
                 arg: Some(argument),
-                modifiers: vize_l0::Span::new(head_span.end, head_span.end),
+                modifiers: vize_shared_lib::Span::new(head_span.end, head_span.end),
             }),
             binding,
             argument: Some(argument_range),

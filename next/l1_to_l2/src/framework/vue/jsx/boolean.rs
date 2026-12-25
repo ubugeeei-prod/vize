@@ -6,7 +6,7 @@ use oxc_ast::ast::{
 use oxc_ast_visit::{Visit, walk};
 use oxc_semantic::Scoping;
 use oxc_syntax::symbol::SymbolId;
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 /// The `const` bindings of a module whose initializer is provably boolean.
 #[derive(Debug, Default)]

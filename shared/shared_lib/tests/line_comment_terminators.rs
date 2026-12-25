@@ -1,6 +1,6 @@
 //! ECMAScript line-comment boundaries shared by expression and SFC scanners.
 
-use vize_l0::expression_guard::scan::{line_comment_terminator, skip_line_comment};
+use vize_shared_lib::expression_guard::scan::{line_comment_terminator, skip_line_comment};
 
 #[test]
 fn every_terminator_has_its_complete_byte_range() {

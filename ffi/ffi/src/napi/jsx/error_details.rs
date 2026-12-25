@@ -2,7 +2,7 @@
 
 #[cfg(feature = "napi")]
 use napi_derive::napi;
-use vize_atelier_jsx::JsxDiagnostic;
+use vize_compiler_jsx::JsxDiagnostic;
 
 use crate::napi::source_position::position;
 

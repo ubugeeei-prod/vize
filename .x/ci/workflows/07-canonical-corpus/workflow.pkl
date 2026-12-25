@@ -30,7 +30,7 @@ jobs {
       }
     }
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/07-canonical-corpus/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/07-canonical-corpus/scripts"
       VIZE_DAVINCI_DOM_CORPUS_MODE = "${{ inputs.davinci_dom_corpus_mode || 'enforce' }}"
     }
     steps = new Listing {
@@ -78,7 +78,7 @@ jobs {
       new Dynamic {
         name = "Plan canonical corpus identity"
         id = "corpus-plan"
-        run = "node tools/support/compat/github/canonical-corpus-observer.mjs plan"
+        run = "node .x/support/compat/github/canonical-corpus-observer.mjs plan"
       }
       new Dynamic {
         name = "Restore immutable fixture objects"
@@ -107,14 +107,14 @@ jobs {
       new Dynamic {
         name = "Capture canonical corpus identity"
         id = "corpus_snapshot"
-        run = "node tools/support/compat/github/canonical-corpus-observer.mjs snapshot"
+        run = "node .x/support/compat/github/canonical-corpus-observer.mjs snapshot"
       }
       new Dynamic {
         name = "Run L2 DOM differential corpus"
         `if` = "${{ matrix.observer == 'dom' }}"
         id = "davinci_dom_corpus"
         `continue-on-error` = true
-        run = "node tools/support/compat/fixtures/davinci-dom-corpus-workflow.ts run"
+        run = "node .x/support/compat/fixtures/davinci-dom-corpus-workflow.ts run"
       }
       // One build, then concurrent processes of the same binaries: a base
       // process for the non-sweep tests, process shards of the canonical SSR
@@ -124,20 +124,20 @@ jobs {
         name = "Run L4 SSR and pug L1 differential corpora"
         id = "ssr_pug"
         `if` = "${{ matrix.observer == 'ssr-pug' }}"
-        run = "node tools/support/compat/github/canonical-corpus-shards.ts run ssr-pug ssr-pug.log"
+        run = "node .x/support/compat/github/canonical-corpus-shards.ts run ssr-pug ssr-pug.log"
       }
       new Dynamic {
         name = "Diagnose complete original corpus source IO"
         id = "corpus_io"
         `if` = "${{ always() && matrix.observer == 'ssr-pug' && steps.corpus_snapshot.outcome == 'success' }}"
         `continue-on-error` = true
-        run = "node tools/support/compat/github/canonical-corpus-io-probe.mjs"
+        run = "node .x/support/compat/github/canonical-corpus-io-probe.mjs"
       }
       new Dynamic {
         name = "Measure Davinci production reach on the hydrated corpus"
         id = "production_reach"
         `if` = "${{ matrix.observer == 'reach' }}"
-        run = "node tools/support/compat/github/canonical-corpus-shards.ts run reach reach.log"
+        run = "node .x/support/compat/github/canonical-corpus-shards.ts run reach reach.log"
       }
       new Dynamic {
         name = "Require complete source IO diagnostic success"
@@ -151,7 +151,7 @@ jobs {
           OBSERVER = "${{ matrix.observer }}"
           OBSERVER_OUTCOME = "${{ matrix.observer == 'dom' && steps.davinci_dom_corpus.outcome || matrix.observer == 'ssr-pug' && steps.ssr_pug.outcome || steps.production_reach.outcome }}"
         }
-        run = #"node tools/support/compat/github/canonical-corpus-observer.mjs record "$OBSERVER""#
+        run = #"node .x/support/compat/github/canonical-corpus-observer.mjs record "$OBSERVER""#
       }
       new Dynamic {
         name = "Upload required observer evidence"
@@ -214,7 +214,7 @@ jobs {
           GH_TOKEN = "${{ github.token }}"
           NEEDS_JSON = "${{ toJSON(needs) }}"
         }
-        run = "node tools/support/compat/github/canonical-corpus-workers.mjs select real-project-davinci-dom-corpus/selection.json"
+        run = "node .x/support/compat/github/canonical-corpus-workers.mjs select real-project-davinci-dom-corpus/selection.json"
       }
       new Dynamic {
         name = "Download current canonical worker artifacts"
@@ -233,13 +233,13 @@ jobs {
         name = "Verify complete canonical worker artifacts"
         id = "canonical_verification"
         env { GH_TOKEN = "${{ github.token }}" }
-        run = "node tools/support/compat/github/canonical-corpus-workers.mjs verify real-project-davinci-dom-corpus/selection.json .artifacts/canonical-workers"
+        run = "node .x/support/compat/github/canonical-corpus-workers.mjs verify real-project-davinci-dom-corpus/selection.json .artifacts/canonical-workers"
       }
       new Dynamic {
         name = "Finalize L2 DOM corpus evidence"
         `if` = "${{ always() }}"
         env { VIZE_DAVINCI_DOM_CORPUS_OUTCOME = "${{ steps.canonical_verification.outcome }}" }
-        run = "node tools/support/compat/fixtures/davinci-dom-corpus-workflow.ts finalize-and-dehydrate"
+        run = "node .x/support/compat/fixtures/davinci-dom-corpus-workflow.ts finalize-and-dehydrate"
       }
       new Dynamic {
         name = "Upload L2 DOM corpus evidence"

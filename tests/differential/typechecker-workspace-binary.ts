@@ -6,7 +6,7 @@ import type { WorkspaceReceipt, WorkspaceSource } from "./typechecker.ts";
 
 const legacy = /^target\/ci\/deps\/fix_history_diagnostics-[a-f0-9]+(?:\.exe)?$/;
 const cargoUnit =
-  /^target\/ci\/build\/vize_canon\/([a-f0-9]{16})\/out\/fix_history_diagnostics-\1(?:\.exe)?$/;
+  /^target\/ci\/build\/vize_typechecker\/([a-f0-9]{16})\/out\/fix_history_diagnostics-\1(?:\.exe)?$/;
 
 // Downloaded consumers authenticate the producer's path without opening its
 // executable. Preparation and completion share this exact namespace policy.

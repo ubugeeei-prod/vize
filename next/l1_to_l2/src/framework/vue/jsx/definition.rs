@@ -7,9 +7,9 @@ use super::{
 use alloc::vec::Vec;
 use oxc_parser::AdmittedProgram;
 use oxc_semantic::Scoping;
-use vize_l0::Allocator;
-use vize_l1::embed::regions::{ModuleRegions, RegionError};
-use vize_l2::module::{ComponentDef, ModuleDef, ModuleError};
+use vize_ir_l1::embed::regions::{ModuleRegions, RegionError};
+use vize_ir_l2::module::{ComponentDef, ModuleDef, ModuleError};
+use vize_shared_lib::Allocator;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ModuleLoweringError {

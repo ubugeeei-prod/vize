@@ -1,5 +1,5 @@
 use globset::{Glob, GlobBuilder, GlobMatcher, GlobSet, GlobSetBuilder};
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 use super::{DoctorFilterDimension, DoctorFilterError};
 
@@ -85,7 +85,7 @@ fn compile_pattern(
 #[cfg(test)]
 mod tests {
     use globset::{GlobBuilder, GlobMatcher};
-    use vize_l0::{String, ToCompactString, cstr};
+    use vize_shared_lib::{String, ToCompactString, cstr};
 
     use super::{DoctorFilterDimension, PatternSet};
     use crate::DoctorFilterSpec;

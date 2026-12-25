@@ -175,8 +175,8 @@ async function observe(
 
 /** The packages of the checkout that every gallery gets. */
 const PACKAGES = {
-  "@vizejs/vite-plugin": "npm/builder/vite",
-  "@vizejs/vite-plugin-musea": "npm/builder/vite-musea",
+  "@vizejs/vite-plugin": "builders/vite",
+  "@vizejs/vite-plugin-musea": "gallery/adapters/vite-plugin",
 };
 
 /** argv: <checkout> <installed workspace> <output> [platform package] [combination] */
@@ -187,7 +187,7 @@ export async function runMuseaWorker(part: MuseaPart): Promise<void> {
   const combinations = (nuxt ? integrationCombinations : museaCombinations)(buildV1SupportMatrix());
   const packages = {
     ...PACKAGES,
-    ...(nuxt ? { "@vizejs/musea-nuxt": "npm/framework/musea-nuxt" } : {}),
+    ...(nuxt ? { "@vizejs/musea-nuxt": "gallery/adapters/nuxt" } : {}),
   };
   const toolchains = new Map(
     [...new Set(combinations.map(({ vue }) => vue))].map((vue) => {

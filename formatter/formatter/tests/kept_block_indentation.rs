@@ -6,10 +6,10 @@
 //! is an opaque payload instead: it keeps every line's indentation and
 //! terminator, and only loses its blank edge lines.
 
-use vize_glyph::{EndOfLine, FormatOptions, FormatPreset, format_sfc};
+use vize_formatter::{EndOfLine, FormatOptions, FormatPreset, format_sfc};
 
 fn assert_formats(source: &str, expected: &str, options: &FormatOptions) {
-    let mut current: vize_l0::String = source.into();
+    let mut current: vize_shared_lib::String = source.into();
     for pass in 0..3 {
         let result = format_sfc(&current, options).unwrap();
         assert_eq!(result.code.as_str(), expected, "pass {pass}");

@@ -5,7 +5,7 @@
 use crate::linter::corsa_session::ExpressionFact;
 use corsa::lint::LintNode;
 use serde_json::{Value, json};
-use vize_l0::{FxHashMap, FxHashSet, String};
+use vize_shared_lib::{FxHashMap, FxHashSet, String};
 
 pub(super) fn prepare(source: &str, nodes: &mut [LintNode], program: &Value) {
     let merged = merged_owners(program);

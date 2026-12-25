@@ -3,7 +3,7 @@
 mod correlated_props;
 
 use super::super::{resolve_test_tsgo_binary, snapshot_project_diagnostics};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 const GENERIC_LIST: &str = r#"import { defineComponent, h, type VNode } from 'vue'
 

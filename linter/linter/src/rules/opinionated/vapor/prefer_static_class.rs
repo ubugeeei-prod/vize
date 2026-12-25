@@ -29,9 +29,9 @@ use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::rules::opinionated::class_values::unconditional_static_parts;
 use oxc_ast::ast::Expression;
 use oxc_span::GetSpan;
-use vize_armature::patterns::attribute_source_span;
-use vize_l0::String;
-use vize_relief::{DirectiveNode, ElementNode, ExpressionNode, PropNode};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, PropNode};
+use vize_parser::patterns::attribute_source_span;
+use vize_shared_lib::String;
 
 static META: RuleMeta = RuleMeta {
     name: "vapor/prefer-static-class",

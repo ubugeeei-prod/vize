@@ -297,4 +297,4 @@ the desired fallback expectations and fix the existing script binding handoff in
 a focused follow-up; do not claim default semantics complete. The full native,
 source and pinned TS 6.0.3/Vue 3.5.26/Node 24 observations are retained in
 `/private/tmp/vize-typed-slot-default-original943-probe-20261010/classification-audit.json`,
-SHA 256 `2f65e51977487598d93e7de0c647f54c32e04795957e41ed7176b747c5c3c34e`.
+SHA 256 `891d3f557565bd515efa8afcb02cb870538a4fbb9a275d5033c5f5bd867b9ec9`.

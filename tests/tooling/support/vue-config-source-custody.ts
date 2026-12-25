@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 
 /** Exact carrier-only inverses; the caller still authenticates the entire original SHA. */
 const migrations: Record<string, readonly (readonly [string, string])[]> = {
-  "crates/vize/tests/support/lsp_authored_rename.rs": [
+  "cli/vize/tests/support/lsp_authored_rename.rs": [
     [
       '"vizeConfig":fixture.read_file("vite.config.mjs")',
       '"vizeConfig":fixture.read_file("vize.config.json")',
     ],
   ],
-  "crates/vize/tests/support/lsp_vue_project.rs": [
+  "cli/vize/tests/support/lsp_vue_project.rs": [
     ['#[path = "vite_config.rs"]\nmod vite_config;\n\n', ""],
     ['project.path().join("vite.config.mjs")', 'project.path().join("vize.config.json")'],
     ["vite_config::source(serde_json::to_vec(&json!({", "serde_json::to_vec(&json!({"],
@@ -36,13 +36,13 @@ const migrations: Record<string, readonly (readonly [string, string])[]> = {
       '          corsaPath: "./vize-missing-corsa-for-initial-sync-diagnostics",\n        },\n      }),\n      "utf8",\n    );',
     ],
   ],
-  "crates/vize/tests/lsp_component_attribute_authority_cli/library_refusal/safe_update.rs": [
+  "cli/vize/tests/lsp_component_attribute_authority_cli/library_refusal/safe_update.rs": [
     [
       '"vizeConfig":std::fs::read_to_string(fixture.project.path().join("vite.config.mjs"))',
       '"vizeConfig":std::fs::read_to_string(fixture.project.path().join("vize.config.json"))',
     ],
   ],
-  "crates/vize/tests/lsp_component_attribute_authority_cli.rs": [
+  "cli/vize/tests/lsp_component_attribute_authority_cli.rs": [
     ['#[path = "support/vite_config.rs"]\nmod vite_config;\n\n', ""],
     [
       '            project.path().join("vite.config.mjs"),\n            vite_config::source(\n                serde_json::to_vec(&json!({\n                    // Preserve this historical SFC-only control\'s effective mode;\n                    // canonical Vite projects now enable JSX checking by default.\n                    "typeChecker": { "corsaPath": runtime, "jsxTypecheck": false },\n                    "lsp": { "lint": true, "typecheck": true, "hover": true, "crossFile": true }\n                }))\n                .unwrap(),\n            ),',

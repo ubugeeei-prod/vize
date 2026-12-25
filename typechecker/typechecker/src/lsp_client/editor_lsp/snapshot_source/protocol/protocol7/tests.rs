@@ -32,10 +32,10 @@ fn mutate(offset: usize, value: u32) -> Vec<u8> {
     bytes
 }
 
-fn hash(bytes: &[u8]) -> vize_l0::String {
+fn hash(bytes: &[u8]) -> vize_shared_lib::String {
     Sha256::digest(bytes)
         .iter()
-        .map(|byte| vize_l0::cstr!("{byte:02x}"))
+        .map(|byte| vize_shared_lib::cstr!("{byte:02x}"))
         .collect()
 }
 

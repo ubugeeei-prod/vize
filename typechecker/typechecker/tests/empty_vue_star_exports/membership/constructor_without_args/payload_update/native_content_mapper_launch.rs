@@ -4,9 +4,9 @@ use serde_json::{Value, json};
 use std::fs;
 
 fn record() -> Value {
-    let bytes = fs::read(
-        support::source("tests/_fixtures/tooling/native-content-mapper-launch-manifest.json"),
-    )
+    let bytes = fs::read(support::source(
+        "tests/_fixtures/tooling/native-content-mapper-launch-manifest.json",
+    ))
     .unwrap();
     assert_eq!(
         support::hash(&bytes),

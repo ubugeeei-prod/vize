@@ -7,9 +7,9 @@
 //! object. The VNode expression form lives in `vnode_create_slots`.
 
 use vize_atelier_core::RuntimeHelper;
-use vize_l0::{String, ToCompactString, cstr};
-use vize_l2::op::{self as l2, DynamicName};
-use vize_l4::targets::dom::artifact::TransformContent;
+use vize_compiler_emitter::targets::dom::artifact::TransformContent;
+use vize_ir_l2::op::{self as l2, DynamicName};
+use vize_shared_lib::{String, ToCompactString, cstr};
 
 use super::control::alias;
 use super::slots::{ComponentSlots, SlotSpec, slot_pattern};
@@ -144,7 +144,7 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
     ) -> Result<(
         String,
         String,
-        vize_l4::targets::dom::artifact::TransformScopeMark,
+        vize_compiler_emitter::targets::dom::artifact::TransformScopeMark,
     )> {
         let Source::For(for_op) = self.segment(at)?.source else {
             return Err(AdmissionFailure::Invalid("createSlots loop is not a v-for"));
@@ -172,7 +172,10 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
         Ok((source, list.join(", ").to_compact_string(), mark))
     }
 
-    pub(super) fn leave_loop(&mut self, mark: vize_l4::targets::dom::artifact::TransformScopeMark) {
+    pub(super) fn leave_loop(
+        &mut self,
+        mark: vize_compiler_emitter::targets::dom::artifact::TransformScopeMark,
+    ) {
         self.scoped_params.pop();
         self.exprs.leave(mark);
     }

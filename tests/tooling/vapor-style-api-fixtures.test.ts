@@ -5,11 +5,12 @@ import test from "node:test";
 import {
   newVaporStyleApiCases,
   VAPOR_STYLE_API_CASE_ID,
-} from "../../tools/support/compat/github/vapor-style-api-fixtures.ts";
+} from "../../.x/support/compat/github/vapor-style-api-fixtures.ts";
 
 import type compilerManifest from "../_fixtures/differential/compiler/manifest.json";
 import type styleAuthority from "../_fixtures/differential/compiler/vapor-literal-object-styles-10749/authority.json";
 import type admissionSourcePairs from "../_fixtures/differential/compiler/vapor-literal-object-styles-10749/admission-source-pairs.json";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 type StyleRows = typeof compilerManifest.vaporStyleApiCases;
 type MutableStyleRows = Array<StyleRows[number] & { nativeParity?: boolean }>;
@@ -58,7 +59,7 @@ for (const source of admission.sourceFiles) {
   }
 }
 for (const pin of [...row[0].inputs, ...row[0].witnesses])
-  files.set(`head:${pin.path}`, readFileSync(pin.path));
+  files.set(`head:${pin.path}`, readFileSync(recordedSource(pin.path)));
 const read: ReadFile = (side, path) => files.get(`${side}:${path}`) ?? null;
 
 await test("the admitted finite Vapor CSR source witness grants exactly its historical source closure", () => {
@@ -76,7 +77,7 @@ await test("current producer edits receive no privilege from the historical admi
   const current: ReadFile = (side, file) => {
     if (side !== "head" || !admission.sourceFiles.some((source) => source.path === file))
       return read(side, file);
-    const bytes = readFileSync(file);
+    const bytes = readFileSync(recordedSource(file));
     // Exercise a real edit even when main still equals the historical pair.
     // A later producer must never inherit a previous row's source privilege.
     return file === changedSource ? Buffer.concat([bytes, Buffer.from("\n")]) : bytes;

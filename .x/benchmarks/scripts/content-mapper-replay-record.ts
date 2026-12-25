@@ -2,8 +2,8 @@
  * Record the content-mapper request stream `tsc` sends for each real corpus,
  * for content-mapper-replay.ts.
  *
- *   node tools/benchmarks/scripts/content-mapper-replay-record.ts \
- *     --bin /tmp/vize-base --tsc tools/benchmarks/typecheck-hosts/node_modules/.bin/tsc \
+ *   node .x/benchmarks/scripts/content-mapper-replay-record.ts \
+ *     --bin /tmp/vize-base --tsc .x/benchmarks/typecheck-hosts/node_modules/.bin/tsc \
  *     --corpora misskey,n8n,reka-ui,nuxt-ui --work /tmp/replay
  *
  * Each corpus is laid out as the type-check corpus pair lays it out (sources,
@@ -147,7 +147,7 @@ export function prepareRecordingProject(
     `${JSON.stringify({ extends: "./tsconfig.json", contentMappers: [{ package: "vize", extensions: [".vue"] }] })}\n`,
   );
   cpSync(CORPUS_PACKAGES, join(dir, "node_modules"), { recursive: true, verbatimSymlinks: true });
-  const cli = join(repoRoot, "npm", "cli");
+  const cli = join(repoRoot, "cli", "npm", "vize");
   const pkg = join(dir, "node_modules", "vize");
   mkdirSync(pkg, { recursive: true });
   for (const name of readdirSync(cli)) {

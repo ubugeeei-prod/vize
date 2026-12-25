@@ -29,7 +29,7 @@ steps = new Listing {
     uses = ci.cache
     with {
       path = "playground/src/wasm/vize_vitrine*"  // outputs only; tests/tooling/github-wasm-cache.test.ts
-      key = "${{ runner.os }}-wasm-v2-${{ hashFiles(\(layout.rustHashInputs), 'Cargo.toml', 'Cargo.lock', 'tools/support/github/build-vitrine-wasm.ts', 'tools/support/tasks/build-vitrine-wasm.ts', 'tools/support/command-runtime.ts') }}"
+      key = "${{ runner.os }}-wasm-v2-${{ hashFiles(\(layout.rustHashInputs), 'Cargo.toml', 'Cargo.lock', '.x/support/github/build-vitrine-wasm.ts', '.x/support/tasks/build-vitrine-wasm.ts', '.x/support/command-runtime.ts') }}"
     }
   }
   new Dynamic {
@@ -51,11 +51,11 @@ steps = new Listing {
   new Dynamic {
     name = "Build WASM"
     `if` = "steps.cache-wasm.outputs.cache-hit != 'true'"
-    run = "node tools/support/github/build-vitrine-wasm.ts playground/src/wasm"
+    run = "node .x/support/github/build-vitrine-wasm.ts playground/src/wasm"
   }
   new Dynamic {
     name = "Install JS dependencies"
-    run = "node tools/support/github/vp-install.ts --filter './playground...' --filter './npm/builder/vite...' --filter './npm/cli...' --filter './npm/native...' --filter './npm/ui...'"
+    run = "node .x/support/github/vp-install.ts --filter './playground...' --filter './builders/vite...' --filter './cli/npm/vize...' --filter './ffi/node...' --filter './ui/ui...'"
   }
   new Dynamic {
     name = "Download shared JS build artifacts"

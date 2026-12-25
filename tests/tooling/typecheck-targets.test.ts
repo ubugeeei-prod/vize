@@ -5,12 +5,12 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { validateTypecheckPerformanceTarget } from "../../tools/support/compat/fixtures/tool-matrix-typecheck-target.ts";
+import { validateTypecheckPerformanceTarget } from "../../.x/support/compat/fixtures/tool-matrix-typecheck-target.ts";
 import {
   typecheckUnits,
   typecheckUnitTsconfigs,
-} from "../../tools/support/compat/fixtures/typecheck-targets.ts";
-import { isolationTsconfigPaths } from "../../tools/support/compat/fixtures/typecheck-dependency-prepare.mjs";
+} from "../../.x/support/compat/fixtures/typecheck-targets.ts";
+import { isolationTsconfigPaths } from "../../.x/support/compat/fixtures/typecheck-dependency-prepare.mjs";
 
 const performance = {
   enabled: true,

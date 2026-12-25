@@ -3,7 +3,7 @@
 
 use super::tests::line_col;
 use crate::{LintPreset, Linter};
-use vize_l0::config::ConfigLintRuleOptions;
+use vize_shared_lib::config::ConfigLintRuleOptions;
 
 const TEMPLATE_USES: &str = r#"<script setup lang="ts" generic="Row extends RowBase">
 import { ref } from "vue";

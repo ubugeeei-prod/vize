@@ -4,7 +4,7 @@
     reason = "regressions assert complete public output and parser failures"
 )]
 
-use vize_glyph::{FormatOptions, format_script};
+use vize_formatter::{FormatOptions, format_script};
 
 #[test]
 fn every_unicode_whitespace_script_keeps_the_complete_empty_output() {

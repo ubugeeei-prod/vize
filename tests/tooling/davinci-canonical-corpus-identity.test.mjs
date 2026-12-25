@@ -12,8 +12,8 @@ import {
   sameCorpus,
   sha256,
   validateFiles,
-} from "../../tools/support/compat/github/canonical-corpus-identity.mjs";
-import { validateObserverLog } from "../../tools/support/compat/github/canonical-corpus-observer.mjs";
+} from "../../.x/support/compat/github/canonical-corpus-identity.mjs";
+import { validateObserverLog } from "../../.x/support/compat/github/canonical-corpus-observer.mjs";
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const historicalFiles = 42998;
@@ -309,7 +309,7 @@ await test("historical raw observers are parser controls and all full counters r
   const capture = JSON.parse(readFileSync(join(root, "capture.json"), "utf8"));
   assert.equal(
     sha256(readFileSync(join(root, "capture.json"))),
-    "a3a3e72c48cf66f7935eaff1817fb26ef5a056dd6f483c3f06cc17f8b8f72cbc",
+    "8e276e95758abab56cd8bb0793f410437beeddf6dde1e02db4e9a247063d9344",
   );
   assert.equal(capture.runId, 37612234749);
   assert.equal(capture.sha, "538370a5db8f4443538145c8ae891e5e84008328");
@@ -334,7 +334,7 @@ await test("historical raw observers are parser controls and all full counters r
   const incomplete = JSON.parse(readFileSync(join(root, "incomplete-capture.json"), "utf8"));
   assert.equal(
     sha256(readFileSync(join(root, "incomplete-capture.json"))),
-    "001313a57cf595012fd507caa8e0bf0408a85119deb1f22a15628bc85defae31",
+    "5f61a73be610aa7594988b87596bfe2d963706064326f0bcb29b6b1d062c61fd",
   );
   const incompleteLog = readFileSync(join(root, "incomplete-dom.log"));
   assert.equal(incomplete.runId, 37617991549);

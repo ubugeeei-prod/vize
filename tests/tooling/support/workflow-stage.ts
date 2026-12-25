@@ -14,9 +14,9 @@ export function verifyWorkflowStage(owner: string, checkout: unknown, stage: unk
       "persist-credentials": false,
       "sparse-checkout-cone-mode": false,
       "sparse-checkout":
-        "/.github/actions/stage-workflow-scripts/\n/tools/ci/lib/scripts/\n" +
-        (existsSync(new URL(`../../../tools/ci/workflows/${owner}/`, import.meta.url))
-          ? `/tools/ci/workflows/${owner}/scripts/`
+        "/.github/actions/stage-workflow-scripts/\n/.x/ci/lib/scripts/\n" +
+        (existsSync(new URL(`../../../.x/ci/workflows/${owner}/`, import.meta.url))
+          ? `/.x/ci/workflows/${owner}/scripts/`
           : `/.github/scripts/workflows/${owner}/`),
     },
   });

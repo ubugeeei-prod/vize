@@ -83,8 +83,8 @@ for (const value of asArray(corpus.cohorts, "corpus.cohorts")) {
           fs.symlinkSync(path.join(installed, name, child), path.join(modules, name, child));
       } else fs.symlinkSync(path.join(installed, name), path.join(modules, name));
     }
-    const packages: [string, string][] = [["@vizejs/vite-plugin", "npm/builder/vite"]];
-    if (cohort.nuxt) packages.push(["@vizejs/nuxt", "npm/framework/nuxt"]);
+    const packages: [string, string][] = [["@vizejs/vite-plugin", "builders/vite"]];
+    if (cohort.nuxt) packages.push(["@vizejs/nuxt", "builders/nuxt"]);
     for (const [name, source] of packages) {
       originalDist[name] = hashes(path.join(installed, name, "dist"));
       const candidate = hashes(path.join(root, source, "dist"));

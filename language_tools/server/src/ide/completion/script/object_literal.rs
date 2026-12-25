@@ -13,8 +13,8 @@ use oxc_span::SourceType;
 use tower_lsp::lsp_types::{
     CompletionItem, CompletionItemKind, Documentation, MarkupContent, MarkupKind,
 };
-use vize_croquis::{Drawer, DrawerOptions, ScopeKind};
-use vize_l0::{FxHashSet, String};
+use vize_semantic::{Drawer, DrawerOptions, ScopeKind};
+use vize_shared_lib::{FxHashSet, String};
 
 use super::context::{member_access_receiver, script_content_and_offset_for_context};
 use crate::ide::IdeContext;
@@ -66,14 +66,14 @@ fn receiver_resolves_to_top_level(
         drawer.analyze_script_plain(script);
     }
     let summary = drawer.finish();
-    let mut facts = vize_croquis::facts::CroquisFacts::new(&summary);
+    let mut facts = vize_semantic::facts::CroquisFacts::new(&summary);
     let Ok(bindings) = facts
         .prepare::<ObjectLiteralCompletion>()
-        .get::<vize_croquis::facts::Bindings>()
+        .get::<vize_semantic::facts::Bindings>()
     else {
         return false;
     };
-    vize_croquis::facts::BindingsTable::contains_binding(bindings, receiver)
+    vize_semantic::facts::BindingsTable::contains_binding(bindings, receiver)
         && summary
             .scopes
             .bindings_visible_at(offset)
@@ -214,8 +214,8 @@ fn completion_item(receiver: &str, member: StaticMember) -> CompletionItem {
 /// `maestro/object-literal-completion`'s declared fact demand.
 struct ObjectLiteralCompletion;
 
-impl vize_croquis::facts::AnalysisConsumer for ObjectLiteralCompletion {
+impl vize_semantic::facts::AnalysisConsumer for ObjectLiteralCompletion {
     const NAME: &'static str = "maestro/object-literal-completion";
-    const DEMAND: vize_croquis::facts::Demand = vize_croquis::facts::Demand::NONE
-        .with(<vize_croquis::facts::Bindings as vize_croquis::facts::Analysis>::ID);
+    const DEMAND: vize_semantic::facts::Demand = vize_semantic::facts::Demand::NONE
+        .with(<vize_semantic::facts::Bindings as vize_semantic::facts::Analysis>::ID);
 }

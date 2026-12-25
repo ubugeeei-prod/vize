@@ -1,14 +1,14 @@
 use super::{assert_output, options, policy::empty_refusal};
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     LineEnding, NativeSfcBlockRole, NativeSfcDirectivePolicy, NativeSfcRefusal,
     NativeTemplateRefusal, NativeTemplateValuePolicy, ObservedNativeTemplateRefusal,
     native_template_document, observe_native_sfc_in, observed_native_template_document,
     observed_native_template_document_with_policy, print,
 };
-use vize_l0::config::{VueDialect, VueVersion};
-use vize_l0::{Allocator, Span};
-use vize_l1::container::vue::{DescriptorIssue, DescriptorIssueCode, ScriptRole};
-use vize_l1::markup::InterpolationError;
+use vize_ir_l1::container::vue::{DescriptorIssue, DescriptorIssueCode, ScriptRole};
+use vize_ir_l1::markup::InterpolationError;
+use vize_shared_lib::config::{VueDialect, VueVersion};
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn v_pre_and_bare_template_opaque_routes_keep_original_values_without_minting_bindings() {

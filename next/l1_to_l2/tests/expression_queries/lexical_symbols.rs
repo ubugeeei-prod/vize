@@ -2,11 +2,11 @@
 use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceBlock};
-use vize_l2::{
+use vize_ir_l2::{
     file::{L2Ir, ReferenceTarget},
     resolution::Usage,
 };
+use vize_shared_lib::{Allocator, SourceBlock};
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(super) struct Symbols {

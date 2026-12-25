@@ -2,7 +2,7 @@
 
 use super::{EndOfLineNapi, FormatOptionsNapi};
 use napi::bindgen_prelude::{Error, Result, Status};
-use vize_glyph::{
+use vize_formatter::{
     ArrowParens, AttributeSortOrder, BlockSpacing, FormatOptions, FormatPreset, ObjectWrap,
     QuoteProps, TrailingComma,
 };
@@ -104,10 +104,10 @@ pub(in crate::napi) fn apply_overrides(
     }
     if let Some(value) = opts.end_of_line {
         options.end_of_line = match value {
-            EndOfLineNapi::Lf => vize_glyph::EndOfLine::Lf,
-            EndOfLineNapi::Crlf => vize_glyph::EndOfLine::Crlf,
-            EndOfLineNapi::Cr => vize_glyph::EndOfLine::Cr,
-            EndOfLineNapi::Auto => vize_glyph::EndOfLine::Auto,
+            EndOfLineNapi::Lf => vize_formatter::EndOfLine::Lf,
+            EndOfLineNapi::Crlf => vize_formatter::EndOfLine::Crlf,
+            EndOfLineNapi::Cr => vize_formatter::EndOfLine::Cr,
+            EndOfLineNapi::Auto => vize_formatter::EndOfLine::Auto,
         };
     }
     if let Some(value) = opts.sort_attributes {
@@ -182,7 +182,7 @@ pub(in crate::napi) fn apply_overrides(
 #[cfg(test)]
 mod tests {
     use super::{BlockSpacing, FormatOptionsNapi, apply_overrides};
-    use vize_glyph::FormatOptions;
+    use vize_formatter::FormatOptions;
 
     fn apply(opts: FormatOptionsNapi) -> napi::Result<FormatOptions> {
         let mut options = FormatOptions::default();

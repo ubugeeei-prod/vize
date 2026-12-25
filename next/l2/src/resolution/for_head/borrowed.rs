@@ -2,8 +2,8 @@
 
 use alloc::boxed::Box;
 use oxc_ast::ast::{Expression, FormalParameter};
-use vize_l0::Span;
-use vize_l1::embed::{EmbedSource, Grammar, syntax::ForHeadPart};
+use vize_ir_l1::embed::{EmbedSource, Grammar, syntax::ForHeadPart};
+use vize_shared_lib::Span;
 
 use super::{ForHeadAnalysis, ForResolution, ForResolutionError, ForResolutionErrorKind, resolve};
 use crate::lang::js::NativeForInput;

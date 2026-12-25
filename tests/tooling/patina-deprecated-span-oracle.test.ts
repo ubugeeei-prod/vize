@@ -44,12 +44,12 @@ interface Eslint {
 }
 
 const root = path.resolve(import.meta.dirname, "../..");
-const directory = path.join(root, "crates/vize_patina/tests/fixtures/deprecated-diagnostic-spans");
+const directory = path.join(root, "linter/linter/tests/fixtures/deprecated-diagnostic-spans");
 const manifest = JSON.parse(
   fs.readFileSync(path.join(directory, "source.json"), "utf8"),
 ) as SpanManifest;
 const fixturePath = path.join(directory, "oracle.json");
-const requireProvider = createRequire(path.join(root, "tools/benchmarks/scripts/package.json"));
+const requireProvider = createRequire(path.join(root, ".x/benchmarks/scripts/package.json"));
 const hash = (value: Uint8Array, algorithm = "sha256") =>
   createHash(algorithm).update(value).digest("hex");
 const minimal = [

@@ -1,5 +1,5 @@
 import type { ConfigEnv, UserConfig } from "vite-plus";
-import type { UserConfigInput, VueVersion } from "../../../../cli/src/types/index.ts";
+import type { UserConfigInput, VueVersion } from "../../../../cli/npm/vize/src/types/index.ts";
 import type { VizeCompilerOptions } from "./types.ts";
 import type { UserConfigExport } from "../types.ts";
 import type { VizePlusOptions, VizeTaskConfig, VueConfig, VueConfigObject } from "./types.ts";
@@ -7,7 +7,7 @@ import { sourceConfigKey } from "./types.ts";
 import {
   projectViteConfigSource,
   vueConfigOptions,
-} from "../../../../cli/src/config/vite-runtime.mjs";
+} from "../../../../cli/npm/vize/src/config/vite-runtime.mjs";
 
 export async function resolveConfig(config: VueConfig, env: ConfigEnv): Promise<VueConfigObject> {
   if (

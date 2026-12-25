@@ -213,7 +213,7 @@ fn authored_attribute_roots_preserve_complete_native_cli_packets() {
     }
 }
 
-fn executable_hash(path: &Path) -> io::Result<vize_l0::String> {
+fn executable_hash(path: &Path) -> io::Result<vize_shared_lib::String> {
     let mut file = std::fs::File::open(path)?;
     let mut hash = Sha256::new();
     let mut buffer = [0; 64 * 1024];
@@ -227,14 +227,14 @@ fn executable_hash(path: &Path) -> io::Result<vize_l0::String> {
     Ok(hash
         .finalize()
         .iter()
-        .map(|byte| vize_l0::cstr!("{byte:02x}"))
+        .map(|byte| vize_shared_lib::cstr!("{byte:02x}"))
         .collect())
 }
 
 fn data_bytes(bytes: &[u8]) -> Value {
-    let digest: vize_l0::String = Sha256::digest(bytes)
+    let digest: vize_shared_lib::String = Sha256::digest(bytes)
         .iter()
-        .map(|byte| vize_l0::cstr!("{byte:02x}"))
+        .map(|byte| vize_shared_lib::cstr!("{byte:02x}"))
         .collect();
     json!({"bytes":bytes,"length":bytes.len(),"sha256":digest})
 }

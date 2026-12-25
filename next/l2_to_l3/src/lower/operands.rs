@@ -1,7 +1,7 @@
-use vize_l0::Span;
-use vize_l2::{expr::ExprRef, op as l2};
-use vize_l3::op::{OpId, RegionId};
-use vize_l3::operand::{Operand, OperandRole as Role, OperandValue, ValueKind};
+use vize_ir_l2::{expr::ExprRef, op as l2};
+use vize_ir_l3::op::{OpId, RegionId};
+use vize_ir_l3::operand::{Operand, OperandRole as Role, OperandValue, ValueKind};
+use vize_shared_lib::Span;
 
 use super::Cx;
 

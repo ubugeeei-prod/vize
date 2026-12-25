@@ -1,6 +1,6 @@
 //! CSS rule inputs for a file-wide tool request.
 use super::{CssLintResult, CssLinter, DisabledRules, Severity, StyleLanguage};
-use vize_l1::css::lang::OriginalStyleStructure;
+use vize_ir_l1::css::lang::OriginalStyleStructure;
 
 /// An original module structure, or a style read only by the linter.
 pub enum StyleRuleInput<'s, 'a> {

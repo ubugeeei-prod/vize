@@ -1,11 +1,11 @@
 //! Materialize the lowering's op and fact channels from one context.
 
 use super::{Lowered, cx::Cx, structural, surface_error_span};
-use vize_l0::SourceBlock;
-use vize_l1::markup::{SurfaceError, SurfaceTree};
-use vize_l2::artifact::L2TemplateParts;
-use vize_l2::op::{Namespace, Region};
-use vize_l2::provenance::ProvenanceSink;
+use vize_ir_l1::markup::{SurfaceError, SurfaceTree};
+use vize_ir_l2::artifact::L2TemplateParts;
+use vize_ir_l2::op::{Namespace, Region};
+use vize_ir_l2::provenance::ProvenanceSink;
+use vize_shared_lib::SourceBlock;
 
 pub(super) fn lower_in_context<'a, P: ProvenanceSink>(
     mut cx: Cx<'a, P>,
@@ -33,7 +33,7 @@ fn walk<'a>(
     tree: &SurfaceTree<'a>,
     errors: &[SurfaceError],
     block: SourceBlock<'a>,
-) -> vize_l0::Vec<'a, vize_l2::op::Op<'a>> {
+) -> vize_shared_lib::Vec<'a, vize_ir_l2::op::Op<'a>> {
     for error in errors {
         cx.diagnostics.push(crate::exemptions::surface_syntax(
             surface_error_span(block, error.offset),
@@ -51,7 +51,7 @@ fn walk<'a>(
 fn materialize<'a, P: ProvenanceSink>(
     cx: Cx<'a, P>,
     block: SourceBlock<'a>,
-    ops: vize_l0::Vec<'a, vize_l2::op::Op<'a>>,
+    ops: vize_shared_lib::Vec<'a, vize_ir_l2::op::Op<'a>>,
 ) -> Lowered<'a, P> {
     let op_count = cx.op_count();
     Lowered {

@@ -1,5 +1,5 @@
 use super::*;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 fn names(source: &str) -> Vec<String> {
     collect_template_asset_urls(source, None, Some("App.vue"))

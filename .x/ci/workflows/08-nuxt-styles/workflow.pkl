@@ -28,7 +28,7 @@ jobs {
     `timeout-minutes` = 3
     outputs { nuxt = "${{ steps.plan.outputs.nuxt }}" }
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/08-nuxt-styles/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/08-nuxt-styles/scripts"
     }
     steps = new Listing {
       new Dynamic {
@@ -88,23 +88,23 @@ jobs {
       }
     }
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/08-nuxt-styles/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/08-nuxt-styles/scripts"
     }
     steps = new Listing {
       ci.use(ci.checkout)
       ci.workspaceVp()
       new Dynamic {
         name = "Install adapter and browser test dependencies"
-        run = "vp install --filter './npm/builder/vite...' --filter './npm/framework/nuxt...' --filter './tests' --frozen-lockfile --prefer-offline"
+        run = "vp install --filter './builders/vite...' --filter './builders/nuxt...' --filter './tests' --frozen-lockfile --prefer-offline"
       }
       new Dynamic {
         name = "Build the candidate JavaScript adapter"
-        `working-directory` = "npm/builder/vite"
+        `working-directory` = "builders/vite"
         run = "vp pack"
       }
       new Dynamic {
         name = "Build the candidate Nuxt integration"
-        `working-directory` = "npm/framework/nuxt"
+        `working-directory` = "builders/nuxt"
         run = "vp pack"
       }
       new Dynamic {
@@ -146,7 +146,7 @@ jobs {
           REGRESSION_SCRIPT = "${{ matrix.script }}"
           PROOF = "${{ matrix.proof }}"
         }
-        run = #"node "tools/support/compat/nuxt/$REGRESSION_SCRIPT" "$RUNNER_TEMP/$PROOF""#
+        run = #"node ".x/support/compat/nuxt/$REGRESSION_SCRIPT" "$RUNNER_TEMP/$PROOF""#
       }
       new Dynamic {
         name = "Retain the exact compared JavaScript adapters"

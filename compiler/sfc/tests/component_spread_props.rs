@@ -8,8 +8,8 @@
 
 #![expect(clippy::expect_used, reason = "tests assert by panicking")]
 
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
-use vize_l0::String;
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_shared_lib::String;
 
 const NUXT_UI_ICON_SFC: &str = r#"<script setup lang="ts">
 const props = defineProps<{ name: string }>()
@@ -25,12 +25,12 @@ const iconProps = useForwardProps(props)
 fn compile_ssr_module(source: &str) -> String {
     let descriptor = parse_sfc(source, SfcParseOptions::default()).expect("parse SFC");
     let options = SfcCompileOptions {
-        template: vize_atelier_sfc::TemplateCompileOptions {
+        template: vize_compiler_sfc::TemplateCompileOptions {
             ssr: true,
             is_ts: true,
             ..Default::default()
         },
-        script: vize_atelier_sfc::ScriptCompileOptions {
+        script: vize_compiler_sfc::ScriptCompileOptions {
             is_ts: true,
             ..Default::default()
         },

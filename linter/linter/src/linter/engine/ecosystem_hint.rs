@@ -68,7 +68,7 @@ mod tests {
     use crate::diagnostic::{Fix, LintDiagnostic, Severity, TextEdit};
     use crate::rule::{Rule, RuleCategory, RuleMeta, RuleRegistry};
     use crate::{LintPreset, Linter};
-    use vize_relief::ElementNode;
+    use vize_ast::ElementNode;
 
     #[test]
     fn ecosystem_template_hint_ignores_plain_internal_anchor() {

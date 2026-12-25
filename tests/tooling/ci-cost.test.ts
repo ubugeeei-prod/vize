@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { jobFamily, renderCost, summarizeCost, type Job } from "../../tools/support/ci/ci-cost.ts";
+import { jobFamily, renderCost, summarizeCost, type Job } from "../../.x/support/ci/ci-cost.ts";
 
 const start = Date.UTC(2026, 11, 4, 12);
 const at = (minutes: number) => new Date(start + minutes * 60_000).toISOString();

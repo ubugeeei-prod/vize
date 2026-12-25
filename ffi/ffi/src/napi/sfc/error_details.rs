@@ -5,9 +5,9 @@
 //! `errorDetails` carries what it cannot: each error on its own, and the line
 //! and column a dev overlay or a terminal points at.
 
-use vize_atelier_sfc::compile_template::template_error_details;
-use vize_atelier_sfc::{SfcDescriptor, SfcError};
-use vize_l1::container::lang::is_html_template;
+use vize_compiler_sfc::compile_template::template_error_details;
+use vize_compiler_sfc::{SfcDescriptor, SfcError};
+use vize_ir_l1::container::lang::is_html_template;
 
 use super::types::SfcErrorDetailNapi;
 use crate::napi::source_position::position;
@@ -100,7 +100,7 @@ fn detail(
 
 #[cfg(test)]
 mod tests {
-    use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+    use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
 
     use super::super::types::SfcErrorDetailNapi;
     use super::error_details;

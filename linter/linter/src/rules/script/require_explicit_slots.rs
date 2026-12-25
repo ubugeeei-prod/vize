@@ -47,7 +47,7 @@ mod template;
 mod tests;
 
 use oxc_ast::ast::Program;
-use vize_l0::CompactString;
+use vize_shared_lib::CompactString;
 
 use crate::diagnostic::{LintDiagnostic, Severity};
 
@@ -123,7 +123,7 @@ impl ScriptRule for RequireExplicitSlots {
         }
         match &slots.declared {
             DeclaredSlots::Absent => {
-                check_template(&vize_l0::FxHashSet::default(), sfc, result);
+                check_template(&vize_shared_lib::FxHashSet::default(), sfc, result);
             }
             // An unresolved declaration may be imported. Treating it as an
             // empty declaration manufactures a finding for every outlet.
@@ -137,7 +137,7 @@ impl ScriptRule for RequireExplicitSlots {
 
 /// The template half: every rendered `<slot>` must be in the declared set.
 fn check_template(
-    declared: &vize_l0::FxHashSet<CompactString>,
+    declared: &vize_shared_lib::FxHashSet<CompactString>,
     sfc: SfcScriptContext<'_>,
     result: &mut ScriptLintResult,
 ) {

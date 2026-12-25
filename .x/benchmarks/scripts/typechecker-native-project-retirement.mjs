@@ -33,7 +33,7 @@ export function authenticateCopiedObserver({
   assert.equal(git("rev-parse", `${sourceSha}^{tree}`).trim(), recipe.sourceTree);
   const bytes = spawnSync(
     "git",
-    ["show", `${workflowSha}:tools/benchmarks/scripts/typechecker-native-project-retirement.mjs`],
+    ["show", `${workflowSha}:.x/benchmarks/scripts/typechecker-native-project-retirement.mjs`],
     { cwd: sourceRoot, maxBuffer: 1024 * 1024 },
   );
   assert.equal(bytes.error, undefined, bytes.error?.message);
@@ -71,7 +71,7 @@ export function qualifyNativeProjectRetirement({
         "--profile",
         "ci-opt",
         "-p",
-        "vize_canon",
+        "vize_typechecker",
         "--lib",
         TEST,
         "--config",

@@ -7,7 +7,7 @@ import {
   COMPILER_DOM_STACK_REGISTRATION as approved,
   newCompilerDomStackCases,
   onlyCompilerDomStackChanges,
-} from "../../tools/support/compat/github/compiler-dom-stack-fixtures.ts";
+} from "../../.x/support/compat/github/compiler-dom-stack-fixtures.ts";
 
 const producer = approved.sources[0].path;
 const witness = approved.witness.path;

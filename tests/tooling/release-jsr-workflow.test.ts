@@ -53,7 +53,7 @@ const runs = (step: Step, command: RegExp) => command.test(step.run ?? "");
 
 await test("every npm package manifest can trigger the JSR parity check", () => {
   const paths = workflow("jsr-package.yml").on?.pull_request?.paths ?? [];
-  assert.ok(paths.includes("npm/**/package.json"));
+  assert.ok(paths.includes("**/package.json"));
 });
 
 await test("every release runs the JSR publish dry-run, whatever the channel says", () => {
@@ -126,7 +126,7 @@ await test("the release consumer applies the shared scoped age policy only to De
   assert.equal(deno[0]?.if, "matrix.runtime == 'deno'");
   const script = deno[0]?.run ?? "";
   const copied = script.match(
-    /\bcp\s+"?(?:\$GITHUB_WORKSPACE\/)?tools\/support\/release\/jsr\/consumer-deno\.json"?\s+"?([^"\s]+)/,
+    /\bcp\s+"?(?:\$GITHUB_WORKSPACE\/)?\.x\/support\/release\/jsr\/consumer-deno\.json"?\s+"?([^"\s]+)/,
   );
   assert.ok(copied, "copy the canonical policy into the fresh consumer");
   const config = script.match(/\bdeno run\b[^\n]*--config(?:=|\s+)"?([^"\s]+)/);
@@ -144,7 +144,7 @@ await test("the hosted package check delegates staged Deno setup to typed Node",
   const staged = steps.find((step) => step.name === "Import the staged entry points under Deno");
   assert.equal(
     staged?.run,
-    'node tools/support/release/jsr/public-preview-consumers.ts staged-deno "$RUNNER_TEMP/jsr-deno-consumer" "$RUNNER_TEMP/jsr-packages/vize"',
+    'node .x/support/release/jsr/public-preview-consumers.ts staged-deno "$RUNNER_TEMP/jsr-deno-consumer" "$RUNNER_TEMP/jsr-packages/vize"',
   );
   assert.equal(staged?.env?.DENO_DIR, "${{ runner.temp }}/staged-jsr-deno");
   assert.ok(steps.every((step) => !runs(step, /--minimum-dependency-age/)));
@@ -181,7 +181,7 @@ await test("the hosted package check runs a fresh Bun preview over the public to
   );
   assert.equal(
     consumer?.run,
-    'node tools/support/release/jsr/public-preview-consumers.ts bun "$RUNNER_TEMP/jsr-bun-consumer" "$JSR_PREVIEW_VERSION"',
+    'node .x/support/release/jsr/public-preview-consumers.ts bun "$RUNNER_TEMP/jsr-bun-consumer" "$JSR_PREVIEW_VERSION"',
   );
   const upload = steps.find(
     (step) => step.name === "Preserve the fresh Bun preview install and runtime outcome",
@@ -200,7 +200,7 @@ await test("pinned Deno runtime proof retains independent fresh-cache controls a
   assert.equal(steps[deno]?.with?.["deno-version"], "2.9.7");
   assert.equal(
     steps[proof]?.run,
-    'node tools/support/release/jsr/verify-consumer-age.mjs "$RUNNER_TEMP/jsr-consumer-age"',
+    'node .x/support/release/jsr/verify-consumer-age.mjs "$RUNNER_TEMP/jsr-consumer-age"',
   );
   assert.equal(
     steps[proof]?.env?.JSR_CONSUMER_PUBLISHED_VERSION,
@@ -217,8 +217,8 @@ await test("pinned Deno runtime proof retains independent fresh-cache controls a
 });
 
 const consumerFiles = [
-  "tools/support/release/jsr/consumer.ts",
-  "tools/support/release/jsr/consumer-deno.json",
+  ".x/support/release/jsr/consumer.ts",
+  ".x/support/release/jsr/consumer-deno.json",
 ] as const;
 const digest = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 
@@ -248,8 +248,8 @@ await test("the multi-package release retains the original six consumer cells", 
   assert.deepEqual(
     [channel, { ...consumer, steps: [{ ...checkout, with: original }, ...steps] }].map(digest),
     [
-      "7ab3655958b6284a4f8b39a01bc4e45598cf2000593e4737dce3ea1f56d98a93",
-      "59d0a1e4d402aa99ea6faa370ea6231470d4eb4c5d3089f10cd8b77e77f4fb81",
+      "ce535b5e5a287109b0488be2c442aec5d0d4f2c10c2b145e5b1802c283eb5c64",
+      "9a2d3a329a8c67a91f0de0c852e034b6354a6996fecd819ae35f7b8e8658710c",
     ],
   );
   assert.deepEqual(consumer.strategy?.matrix.include, [
@@ -442,7 +442,7 @@ await test("the JSR publish job bounds the CLI poll and waits for public evidenc
   );
   assert.match(
     publication?.run ?? "",
-    /timeout --signal=INT --kill-after=30s 20m node "\$GITHUB_WORKSPACE\/tools\/support\/release\/jsr\/publish-with-fresh-provenance\.ts" -- deno publish --config jsr\.json/,
+    /timeout --signal=INT --kill-after=30s 20m node "\$GITHUB_WORKSPACE\/\.x\/support\/release\/jsr\/publish-with-fresh-provenance\.ts" -- deno publish --config jsr\.json/,
   );
   assert.doesNotMatch(publication?.run ?? "", /\b75m\b/);
   assert.match(publication?.run ?? "", /status -ne 0 && \$status -ne 124/);

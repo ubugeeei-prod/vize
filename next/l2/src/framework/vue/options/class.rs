@@ -14,7 +14,7 @@ use oxc_ast::ast::{
     Argument, Class as ClassSyntax, ClassElement, Decorator, ExportDefaultDeclarationKind,
     Expression, MethodDefinitionKind,
 };
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 /// A class component's reads.
 #[derive(Debug)]

@@ -184,7 +184,7 @@ fn style_scanner_ignores_braces_in_strings_and_comments() {
 #[test]
 fn stylus_spellings_skip_braces_in_line_comments() {
     for lang in ["stylus", "styl"] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<style lang=\"{lang}\">\n.outer {{\n  // }}\n  .inner {{\n    color red\n  }}\n}}\n</style>\n"
         );
 
@@ -235,7 +235,8 @@ fn script_and_style_internal_work_stays_linear() {
     let mut previous_style_work = None;
 
     for count in [128, 256, 512, 1024] {
-        let mut source = vize_l0::String::from("<script setup lang=\"ts\">\nconst records = [\n");
+        let mut source =
+            vize_shared_lib::String::from("<script setup lang=\"ts\">\nconst records = [\n");
         for _ in 0..count {
             source.push_str("  {\n    enabled: true,\n  },\n");
         }
@@ -246,7 +247,7 @@ fn script_and_style_internal_work_stays_linear() {
         source.push_str("</style>\n");
 
         let descriptor =
-            vize_atelier_sfc::parse_sfc(&source, vize_atelier_sfc::SfcParseOptions::default())
+            vize_compiler_sfc::parse_sfc(&source, vize_compiler_sfc::SfcParseOptions::default())
                 .unwrap();
         let authored_lines = AuthoredLineMap::new(&source);
         let script = descriptor.script_setup.as_ref().unwrap();

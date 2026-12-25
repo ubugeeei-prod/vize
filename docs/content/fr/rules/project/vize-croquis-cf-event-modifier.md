@@ -85,8 +85,8 @@ Le CLI n’émet pas ce code actuellement ; aucune configuration de règle du CL
 
 ## Voir aussi
 
-[Explication publique](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/src/commands/explain/snapshots/en.txt)
+[Explication publique](https://github.com/ubugeeei-prod/vize/blob/main/cli/vize/src/commands/explain/snapshots/en.txt)
 
-[Producteur de diagnostics](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_croquis_cf/src/rules/event_bubbling.rs)
+[Producteur de diagnostics](https://github.com/ubugeeei-prod/vize/blob/main/semantic/project/src/rules/event_bubbling.rs)
 
 [Index des règles inter-fichiers](../cross-file.md)

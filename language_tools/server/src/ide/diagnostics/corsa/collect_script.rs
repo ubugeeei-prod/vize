@@ -2,7 +2,7 @@
 
 use oxc_span::SourceType;
 use tower_lsp::lsp_types::Url;
-use vize_canon::{CorsaScriptVirtualDocumentRequest, CorsaVueVirtualDocumentOptions};
+use vize_typechecker::{CorsaScriptVirtualDocumentRequest, CorsaVueVirtualDocumentOptions};
 
 use super::super::{DiagnosticService, VirtualTsResult};
 use super::collect::{CollectFailure, classify};
@@ -64,7 +64,7 @@ impl DiagnosticService {
         state.record_typecheck_dependencies(uri, revision, &opened.resolved_dependencies);
         let mut mappings = opened.mappings;
         if mappings.is_empty() {
-            mappings.push(vize_canon::virtual_ts::VizeMapping {
+            mappings.push(vize_typechecker::virtual_ts::VizeMapping {
                 src_range: 0..content.len(),
                 gen_range: 0..content.len(),
                 sub_spans: Vec::new(),
@@ -93,7 +93,7 @@ impl DiagnosticService {
 mod tests {
     use super::*;
     use tower_lsp::lsp_types::NumberOrString;
-    use vize_l0::cstr;
+    use vize_shared_lib::cstr;
 
     #[test]
     fn only_authored_plain_scripts_take_the_corsa_script_path() {
@@ -141,7 +141,7 @@ mod tests {
         ).unwrap();
         std::fs::write(
             project.path().join("vite.config.mjs"),
-            vize_l0::cstr!(
+            vize_shared_lib::cstr!(
                 "export default {{ vue: {} }};",
                 serde_json::json!({
                     "languageServer": {"lint": false, "typecheck": true},

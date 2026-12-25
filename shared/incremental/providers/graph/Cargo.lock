@@ -342,7 +342,7 @@ dependencies = [
  "regex-lite",
  "serde_json",
  "thiserror",
- "vize_l0",
+ "vize_shared_lib",
 ]
 
 [[package]]
@@ -1563,7 +1563,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b4ac048d71ede7ee76d585517add45da530660ef4390e49b098733c6e897f254"
 
 [[package]]
-name = "vize_armature"
+name = "vize_parser"
 version = "0.474.0"
 dependencies = [
  "compact_str",
@@ -1574,10 +1574,10 @@ dependencies = [
  "oxc_syntax",
  "serde",
  "thiserror",
- "vize_l0",
- "vize_l1",
+ "vize_shared_lib",
+ "vize_ir_l1",
  "vize_oxc_parser",
- "vize_relief",
+ "vize_ast",
 ]
 
 [[package]]
@@ -1594,13 +1594,13 @@ dependencies = [
  "serde_json",
  "sha2",
  "tempfile",
- "vize_l0",
+ "vize_shared_lib",
  "vize_oxc_parser",
  "which",
 ]
 
 [[package]]
-name = "vize_croquis"
+name = "vize_semantic"
 version = "0.474.0"
 dependencies = [
  "dashmap",
@@ -1618,14 +1618,14 @@ dependencies = [
  "serde",
  "serde_json",
  "thin-vec",
- "vize_armature",
+ "vize_parser",
  "vize_carton",
- "vize_l0",
- "vize_l1",
- "vize_l2",
- "vize_l3",
+ "vize_shared_lib",
+ "vize_ir_l1",
+ "vize_ir_l2",
+ "vize_ir_l3",
  "vize_oxc_parser",
- "vize_relief",
+ "vize_ast",
 ]
 
 [[package]]
@@ -1634,15 +1634,15 @@ version = "0.474.0"
 dependencies = [
  "salsa",
  "toml",
- "vize_croquis",
- "vize_l0",
- "vize_l1",
- "vize_l1_to_l2",
- "vize_l2",
+ "vize_semantic",
+ "vize_shared_lib",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
 ]
 
 [[package]]
-name = "vize_l0"
+name = "vize_shared_lib"
 version = "0.474.0"
 dependencies = [
  "bitflags",
@@ -1658,12 +1658,12 @@ dependencies = [
  "simdutf8",
  "smallvec",
  "stacker",
- "vize_l0_derive",
+ "vize_shared_lib_derive",
  "xxhash-rust",
 ]
 
 [[package]]
-name = "vize_l0_derive"
+name = "vize_shared_lib_derive"
 version = "0.474.0"
 dependencies = [
  "proc-macro2",
@@ -1672,7 +1672,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "vize_l1"
+name = "vize_ir_l1"
 version = "0.474.0"
 dependencies = [
  "cssparser",
@@ -1683,12 +1683,12 @@ dependencies = [
  "oxc_ast_visit",
  "oxc_diagnostics",
  "oxc_span",
- "vize_l0",
+ "vize_shared_lib",
  "vize_oxc_parser",
 ]
 
 [[package]]
-name = "vize_l1_to_l2"
+name = "vize_ir_l1_to_l2"
 version = "0.474.0"
 dependencies = [
  "oxc_ast",
@@ -1697,42 +1697,42 @@ dependencies = [
  "oxc_span",
  "oxc_syntax",
  "smallvec",
- "vize_l0",
- "vize_l1",
- "vize_l2",
+ "vize_shared_lib",
+ "vize_ir_l1",
+ "vize_ir_l2",
  "vize_oxc_parser",
 ]
 
 [[package]]
-name = "vize_l2"
+name = "vize_ir_l2"
 version = "0.474.0"
 dependencies = [
  "oxc_ast",
  "oxc_ast_visit",
  "oxc_span",
  "oxc_syntax",
- "vize_l0",
- "vize_l1",
+ "vize_shared_lib",
+ "vize_ir_l1",
  "vize_oxc_parser",
 ]
 
 [[package]]
-name = "vize_l2_to_l3"
+name = "vize_ir_l2_to_l3"
 version = "0.474.0"
 dependencies = [
- "vize_l0",
- "vize_l2",
- "vize_l3",
+ "vize_shared_lib",
+ "vize_ir_l2",
+ "vize_ir_l3",
 ]
 
 [[package]]
-name = "vize_l3"
+name = "vize_ir_l3"
 version = "0.474.0"
 dependencies = [
  "oxc_ast",
  "serde_json",
- "vize_l0",
- "vize_l2",
+ "vize_shared_lib",
+ "vize_ir_l2",
 ]
 
 [[package]]
@@ -1762,7 +1762,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "vize_relief"
+name = "vize_ast"
 version = "0.474.0"
 dependencies = [
  "oxc_ast",
@@ -1772,7 +1772,7 @@ dependencies = [
  "serde",
  "thiserror",
  "vize_carton",
- "vize_l0",
+ "vize_shared_lib",
 ]
 
 [[package]]
@@ -1782,11 +1782,11 @@ dependencies = [
  "davinci_harness",
  "salsa",
  "vize_incremental",
- "vize_l0",
- "vize_l1_to_l2",
- "vize_l2",
- "vize_l2_to_l3",
- "vize_l3",
+ "vize_shared_lib",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
+ "vize_ir_l2_to_l3",
+ "vize_ir_l3",
 ]
 
 [[package]]

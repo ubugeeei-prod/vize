@@ -1,8 +1,8 @@
 use std::ops::Range;
 
 use tower_lsp::lsp_types::{DocumentChangeOperation, DocumentChanges, OneOf, WorkspaceEdit};
-use vize_croquis::{Drawer, DrawerOptions};
-use vize_l0::FxHashSet;
+use vize_semantic::{Drawer, DrawerOptions};
+use vize_shared_lib::FxHashSet;
 
 use crate::ide::IdeContext;
 pub(super) use crate::ide::corsa_support::model_declaration_ranges as declaration_ranges;
@@ -32,8 +32,8 @@ pub(super) fn usage_ranges(source: &str, filename: &str) -> Vec<Range<usize>> {
     let Some(template_source) = source.get(template.loc.start..template.loc.end) else {
         return Vec::new();
     };
-    let allocator = vize_l0::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template_source);
+    let allocator = vize_shared_lib::Allocator::new();
+    let (root, _) = vize_parser::parse(&allocator, template_source);
     let mut drawer = Drawer::with_options(DrawerOptions {
         analyze_template_scopes: true,
         track_usage: true,
@@ -41,7 +41,7 @@ pub(super) fn usage_ranges(source: &str, filename: &str) -> Vec<Range<usize>> {
     });
     drawer.draw_template(&root);
     let croquis = drawer.finish();
-    vize_croquis::facts::component_usage_list(&croquis)
+    vize_semantic::facts::component_usage_list(&croquis)
         .iter()
         .flat_map(|usage| &usage.props)
         .filter_map(|prop| {

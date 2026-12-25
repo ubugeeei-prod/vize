@@ -12,8 +12,8 @@ use napi::bindgen_prelude::{Error, Result, Status};
 use napi_derive::napi;
 use rayon::prelude::{IntoParallelRefIterator, ParallelIterator};
 use serde_json::{Value, json};
-use vize_l0::append;
-use vize_patina::Severity;
+use vize_linter::Severity;
+use vize_shared_lib::append;
 
 use super::lint_fix::{lint_file_with_optional_fix, lint_source};
 mod empty_result;
@@ -64,14 +64,14 @@ fn create_location_object(
 /// Lint a single Vue SFC with Patina and return structured diagnostics.
 #[napi(js_name = "lintPatinaSfc")]
 pub fn lint_patina_sfc(source: String, options: Option<PatinaLintOptionsNapi>) -> Result<Value> {
-    use vize_patina::{LspEmitter, Severity};
+    use vize_linter::{LspEmitter, Severity};
 
     let opts = options.unwrap_or_default();
     let filename = opts.filename.unwrap_or_else(|| "anonymous.vue".to_string());
     let vue_version = opts
         .vue_version
         .as_deref()
-        .map(vize_l0::config::VueVersion::from_config_str)
+        .map(vize_shared_lib::config::VueVersion::from_config_str)
         .transpose()
         .map_err(|error| Error::new(Status::InvalidArg, error.to_string()))?;
     let locale = patina_locale_from_option(opts.locale.as_deref());
@@ -89,7 +89,7 @@ pub fn lint_patina_sfc(source: String, options: Option<PatinaLintOptionsNapi>) -
     let rule_options = opts
         .rule_options_json
         .as_deref()
-        .map(serde_json::from_str::<vize_l0::config::ConfigLintRuleOptions>)
+        .map(serde_json::from_str::<vize_shared_lib::config::ConfigLintRuleOptions>)
         .transpose()
         .map_err(|error| {
             Error::new(
@@ -187,10 +187,10 @@ pub fn lint_patina_sfc(source: String, options: Option<PatinaLintOptionsNapi>) -
         None => linter,
     };
     let linter = if opts.run_scoped_type_sources.unwrap_or(false) {
-        static RUN_TYPE_SOURCES: std::sync::OnceLock<vize_patina::SharedTypeSources> =
+        static RUN_TYPE_SOURCES: std::sync::OnceLock<vize_linter::SharedTypeSources> =
             std::sync::OnceLock::new();
         linter.with_shared_type_sources(
-            RUN_TYPE_SOURCES.get_or_init(vize_patina::SharedTypeSources::for_current_dir),
+            RUN_TYPE_SOURCES.get_or_init(vize_linter::SharedTypeSources::for_current_dir),
         )
     } else {
         linter
@@ -272,7 +272,7 @@ pub fn get_patina_rules() -> Result<Value> {
                 "fixable": rule.fixable,
                 "defaultSeverity": rule.default_severity,
                 "presets": rule.presets,
-                "plainScripts": vize_patina::rule_runs_on_plain_scripts(rule.name),
+                "plainScripts": vize_linter::rule_runs_on_plain_scripts(rule.name),
             }))
             .collect::<Vec<_>>()
     ))
@@ -282,7 +282,7 @@ pub fn get_patina_rules() -> Result<Value> {
 #[napi]
 pub fn lint(patterns: Vec<String>, options: Option<LintOptionsNapi>) -> Result<LintResultNapi> {
     use std::time::Instant;
-    use vize_patina::{HelpLevel, OutputFormat, format_results, format_summary};
+    use vize_linter::{HelpLevel, OutputFormat, format_results, format_summary};
 
     let opts = options.unwrap_or_default();
     let start = Instant::now();
@@ -341,15 +341,15 @@ pub fn lint(patterns: Vec<String>, options: Option<LintOptionsNapi>) -> Result<L
         .sum();
 
     // Format output
-    let mut output = vize_l0::CompactString::default();
+    let mut output = vize_shared_lib::CompactString::default();
     {
         let lint_results: Vec<_> = results.iter().map(|(_, _, r)| r).cloned().collect();
         let sources: Vec<_> = results
             .iter()
             .map(|(f, s, _)| {
                 (
-                    vize_l0::CompactString::from(f.as_str()),
-                    vize_l0::CompactString::from(s.as_str()),
+                    vize_shared_lib::CompactString::from(f.as_str()),
+                    vize_shared_lib::CompactString::from(s.as_str()),
                 )
             })
             .collect();

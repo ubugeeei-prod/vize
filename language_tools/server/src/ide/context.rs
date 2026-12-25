@@ -43,7 +43,7 @@ pub struct IdeContext<'a> {
     #[cfg(feature = "native")]
     initial_canonical_document: Option<Box<initial_project::OwnedInitialDocument>>,
     #[cfg(feature = "experimental-component-props")]
-    pub(in crate::ide) nonexporting_setup: Option<vize_l0::SourceBlock<'a>>,
+    pub(in crate::ide) nonexporting_setup: Option<vize_shared_lib::SourceBlock<'a>>,
     /// Pug derivation and semantic scope are shared by this request's fallbacks.
     pub(in crate::ide) pug_scope: OnceLock<Option<Box<super::template_scope::pug::PugScope>>>,
 }
@@ -346,7 +346,7 @@ impl<'a> IdeContext<'a> {
     /// config key wins, otherwise the structural petite-vue detection memoized
     /// on the open document is used (no per-request re-scan).
     #[inline]
-    pub fn dialect(&self) -> vize_l0::dialect::VueDialect {
+    pub fn dialect(&self) -> vize_shared_lib::dialect::VueDialect {
         self.state.document_dialect(self.uri, &self.content)
     }
 
@@ -388,11 +388,11 @@ impl<'a> IdeContext<'a> {
 }
 
 fn root_match_subject_at(
-    descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
     offset: usize,
     completion: bool,
 ) -> bool {
-    use vize_relief::{ExpressionNode, PropNode, TemplateChildNode};
+    use vize_ast::{ExpressionNode, PropNode, TemplateChildNode};
     let Some(template) = descriptor.template.as_ref() else {
         return false;
     };
@@ -400,7 +400,7 @@ fn root_match_subject_at(
         || offset >= template.loc.start
         || !template.has_root_match()
         || template.src.is_some()
-        || !vize_l1::container::lang::is_html_template(template.lang.as_deref())
+        || !vize_ir_l1::container::lang::is_html_template(template.lang.as_deref())
     {
         return false;
     }
@@ -410,8 +410,8 @@ fn root_match_subject_at(
     else {
         return false;
     };
-    let allocator = vize_l0::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, header);
+    let allocator = vize_shared_lib::Allocator::new();
+    let (root, _) = vize_parser::parse(&allocator, header);
     let Some(TemplateChildNode::Element(element)) = root.children.first() else {
         return false;
     };

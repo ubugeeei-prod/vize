@@ -8,7 +8,7 @@
  * checker-count and content-mapper lanes follow, each slower than the last.
  */
 
-import { SETTING_LANE_ENGINE_CLASSES } from "../../../../tools/benchmarks/scripts/typecheck-mapper-hosts.ts";
+import { SETTING_LANE_ENGINE_CLASSES } from "../../../../.x/benchmarks/scripts/typecheck-mapper-hosts.ts";
 
 const SETTING_VARIANTS = Object.keys(SETTING_LANE_ENGINE_CLASSES).map((id, index) => ({
   id,

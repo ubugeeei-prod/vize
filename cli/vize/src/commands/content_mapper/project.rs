@@ -12,11 +12,11 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use vize_canon::{
+use vize_shared_lib::{FxHashMap, String as CompactString, cstr, hash::hash_str};
+use vize_typechecker::{
     ContentMapperProjectConfiguration, ContentMapperProjectContext, ContentMapperTransformOptions,
     CorsaError,
 };
-use vize_l0::{FxHashMap, String as CompactString, cstr, hash::hash_str};
 
 use super::mode::ProjectionMode;
 use crate::commands::check::tsconfig_inputs::{

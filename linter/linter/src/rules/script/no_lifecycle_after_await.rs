@@ -44,7 +44,7 @@ use super::{
 };
 use crate::diagnostic::{LintDiagnostic, Severity};
 use oxc_ast::ast::Program;
-use vize_l0::CompactString;
+use vize_shared_lib::CompactString;
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/no-lifecycle-after-await",

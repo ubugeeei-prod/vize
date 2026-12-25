@@ -99,7 +99,7 @@ impl ChangeTrackerState {
         if !supports_local_generations(&encoded) {
             return None;
         }
-        vize_l0::micro_count!("fs.inotify.watch_add.calls", 1);
+        vize_shared_lib::micro_count!("fs.inotify.watch_add.calls", 1);
         let watch_descriptor = inotify::add_watch(
             descriptor,
             encoded.as_c_str(),
@@ -135,7 +135,7 @@ impl ChangeTrackerState {
             let Some(descriptor) = self.descriptor.as_ref() else {
                 return;
             };
-            vize_l0::micro_count!("fs.inotify.read.calls", 1);
+            vize_shared_lib::micro_count!("fs.inotify.read.calls", 1);
             let length = match rustix::io::read(descriptor, &mut buffer) {
                 Ok(length) => length,
                 Err(error) => {
@@ -183,10 +183,10 @@ impl ChangeTrackerState {
                 return false;
             };
             bytes = remaining;
-            vize_l0::micro_count!("fs.inotify.events", 1);
+            vize_shared_lib::micro_count!("fs.inotify.events", 1);
 
             if mask & libc::IN_Q_OVERFLOW != 0 {
-                vize_l0::micro_count!("fs.inotify.queue_overflows", 1);
+                vize_shared_lib::micro_count!("fs.inotify.queue_overflows", 1);
                 self.overflows = self.overflows.wrapping_add(1);
                 continue;
             }
@@ -235,7 +235,7 @@ fn supports_local_generations(path: &std::ffi::CStr) -> bool {
     const ZFS: u64 = 0x2FC1_2FC1;
     const RAMFS: u64 = 0x8584_58F6;
 
-    vize_l0::micro_count!("fs.statfs.calls", 1);
+    vize_shared_lib::micro_count!("fs.statfs.calls", 1);
     let Ok(filesystem) = rustix::fs::statfs(path) else {
         return false;
     };
@@ -256,7 +256,7 @@ pub(super) fn directory_markers(directory: &Path) -> io::Result<DirectoryMarkers
     let mut markers = DirectoryMarkers::default();
     let mut buffer = [0_u8; 32 * 1024];
     loop {
-        vize_l0::micro_count!("fs.getdents64.calls", 1);
+        vize_shared_lib::micro_count!("fs.getdents64.calls", 1);
         // SAFETY: Linux getdents64(2) writes at most `count` bytes of records
         // into `dirp` and keeps no pointer after returning. The descriptor
         // belongs to the live `file`, and `buffer` stays exclusively borrowed
@@ -287,7 +287,7 @@ pub(super) fn directory_markers(directory: &Path) -> io::Result<DirectoryMarkers
         let bytes = buffer
             .get(..length)
             .ok_or_else(|| io::Error::from(io::ErrorKind::InvalidData))?;
-        vize_l0::micro_count!("fs.getdents64.bytes", length);
+        vize_shared_lib::micro_count!("fs.getdents64.bytes", length);
         if observe_records(bytes, &mut markers)? {
             return Ok(markers);
         }
@@ -324,7 +324,7 @@ fn observe_records(mut bytes: &[u8], markers: &mut DirectoryMarkers) -> io::Resu
         }
         // Unlike std::fs::read_dir, getdents64 also includes these two entries.
         if name != b"." && name != b".." {
-            vize_l0::micro_count!("fs.read_dir.entries", 1);
+            vize_shared_lib::micro_count!("fs.read_dir.entries", 1);
             if markers.observe(OsStr::from_bytes(name)) {
                 return Ok(true);
             }

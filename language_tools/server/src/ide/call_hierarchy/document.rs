@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 use tower_lsp::lsp_types::CallHierarchyItem;
-use vize_canon::CorsaBridge;
+use vize_typechecker::CorsaBridge;
 
 use super::CallHierarchyService;
 use crate::ide::{IdeContext, corsa_support};
@@ -45,7 +45,7 @@ pub(super) async fn refresh_item(
         .as_ref()?
         .get("vizeCallHierarchySourceHash")?
         .as_str()?;
-    if expected != vize_l0::hash::hash_str(&ctx.content).to_string() {
+    if expected != vize_shared_lib::hash::hash_str(&ctx.content).to_string() {
         return None;
     }
     let (line, character) =

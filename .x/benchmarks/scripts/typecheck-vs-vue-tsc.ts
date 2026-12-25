@@ -8,7 +8,7 @@
  * and the diagnostic set, so a faster row that lost findings is visible.
  *
  * Usage:
- *   node tools/benchmarks/scripts/typecheck-vs-vue-tsc.ts \
+ *   node .x/benchmarks/scripts/typecheck-vs-vue-tsc.ts \
  *     --project synthetic-workspace --project misskey \
  *     --vize released=/path/node_modules/.bin/vize --vize main=target/ci-opt/vize \
  *     --vue-tsc /path/node_modules/.bin/vue-tsc --runs 5 --warmups 1 --cold-runs 1 \

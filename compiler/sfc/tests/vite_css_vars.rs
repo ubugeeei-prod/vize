@@ -1,4 +1,4 @@
-use vize_atelier_sfc::vite_plugin::{
+use vize_compiler_sfc::vite_plugin::{
     transform_css_vars_for_pipeline, transform_css_vars_for_pipeline_with_context,
 };
 

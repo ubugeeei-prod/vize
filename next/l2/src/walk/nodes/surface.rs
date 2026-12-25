@@ -1,6 +1,6 @@
 //! Exhaustive borrowed node accessors, shared by producers and consumers.
 
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::NodeRef;
 use crate::expr::ExprRef;

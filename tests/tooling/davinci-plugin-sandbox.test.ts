@@ -10,7 +10,7 @@ import {
   createSandboxRunner,
   SANDBOX_IMAGE,
   SandboxRuntimeError,
-} from "../../npm/plugin-sdk/sandbox.js";
+} from "../../linter/plugin-sdk/sandbox.js";
 
 const batch = JSON.stringify({
   schema: 1,
@@ -276,7 +276,7 @@ test("stopped sandbox results retain private captured output and original cleanu
     [toolingProgram("plugins/observe-mocked-sandbox-cleanup.js")],
     {
       input: JSON.stringify({
-        moduleUrl: new URL("../../npm/plugin-sdk/sandbox.js", import.meta.url).href,
+        moduleUrl: new URL("../../linter/plugin-sdk/sandbox.js", import.meta.url).href,
       }),
       env: { ...process.env, PATH: "" },
       encoding: "utf8",

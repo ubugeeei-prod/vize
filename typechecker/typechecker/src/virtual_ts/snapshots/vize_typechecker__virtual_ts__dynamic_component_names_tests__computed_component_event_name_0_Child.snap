@@ -1,5 +1,5 @@
 ---
-source: crates/vize_canon/src/virtual_ts/dynamic_component_names_tests.rs
+source: typechecker/typechecker/src/virtual_ts/dynamic_component_names_tests.rs
 expression: code
 ---
 /// <reference lib="es2022" />

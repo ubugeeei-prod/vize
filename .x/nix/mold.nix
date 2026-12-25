@@ -3,7 +3,7 @@
     { lib, pkgs, ... }:
     let
       # Mold links development builds on Apple Silicon. Its macOS support is
-      # beta, so tools/support/launchers/mold-clang.sh keeps release builds on Apple's
+      # beta, so .x/support/launchers/mold-clang.sh keeps release builds on Apple's
       # linker. Pinned to an exact release; the hash is GitHub's asset digest.
       version = "3.1.0";
       mold = pkgs.stdenvNoCC.mkDerivation {

@@ -5,7 +5,7 @@ use crate::lane::TransformContext;
 use crate::lane::traverse::traverse_children;
 use crate::options::TransformOptions;
 use crate::parser::parse;
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 fn transform_errors(source: &str) -> std::vec::Vec<CompilerError> {
     let allocator = Allocator::new();

@@ -1,8 +1,8 @@
 //! Complete original syntax/profile/map/comment/diagnostic/source facts.
 
 use super::*;
-use vize_l0::Span;
-use vize_l1::{framework::vue::version::v2::surface::TextChildren, markup::SurfaceChild};
+use vize_ir_l1::{framework::vue::version::v2::surface::TextChildren, markup::SurfaceChild};
+use vize_shared_lib::Span;
 
 pub(super) fn facts(owner: &NativeVue2SfcObservation<'_>) -> std::vec::Vec<std::string::String> {
     let descriptor = owner.descriptor();

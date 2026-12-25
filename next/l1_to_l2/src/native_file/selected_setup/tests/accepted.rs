@@ -107,10 +107,11 @@ fn same_file_setup_declarations_reach_original_for_alias_and_handler_resolution(
         .binding(alias.declaration().id())
         .ok_or("actual File alias row")?;
     check(setup.binding(actual_alias).is_err())?;
-    let Some(vize_l2::op::Op::Element(button)) = setup.l2ir().artifact().root().ops.last() else {
+    let Some(vize_ir_l2::op::Op::Element(button)) = setup.l2ir().artifact().root().ops.last()
+    else {
         return Err("original button");
     };
-    let [vize_l2::op::BindingOp::On(on)] = button.bindings.as_slice() else {
+    let [vize_ir_l2::op::BindingOp::On(on)] = button.bindings.as_slice() else {
         return Err("original On");
     };
     let handler = setup.l2ir().handler_for(on).ok_or("same File actual On")?;
@@ -120,7 +121,7 @@ fn same_file_setup_declarations_reach_original_for_alias_and_handler_resolution(
     let [reference] = resolution.references() else {
         return Err("original outer read");
     };
-    check(reference.binding == vize_l2::resolution::HandlerBindingRef::Outer(binding.id()))?;
+    check(reference.binding == vize_ir_l2::resolution::HandlerBindingRef::Outer(binding.id()))?;
     check(setup.l2ir().units().len() == 1)?;
     Ok(())
 }
@@ -128,7 +129,7 @@ fn same_file_setup_declarations_reach_original_for_alias_and_handler_resolution(
 #[test]
 fn equal_sources_and_shared_source_keep_distinct_normal_whole_owners() -> Result<(), &'static str> {
     let arena = Allocator::default();
-    let first_source = vize_l0::String::from(
+    let first_source = vize_shared_lib::String::from(
         "<template>{{ 1 }}</template><script setup>const value='雪'</script>",
     );
     let equal_source = first_source.clone();
@@ -151,7 +152,7 @@ fn equal_sources_and_shared_source_keep_distinct_normal_whole_owners() -> Result
             .next()
             .ok_or("actual foreign setup row")?;
         check(
-            matches!(first.setup().binding(foreign_binding), Err(issue) if issue.kind == vize_l2::file::vue::ExposureIssueKind::ForeignBinding),
+            matches!(first.setup().binding(foreign_binding), Err(issue) if issue.kind == vize_ir_l2::file::vue::ExposureIssueKind::ForeignBinding),
         )?;
         check(!core::ptr::eq(first.setup().l2ir(), other.setup().l2ir()))?;
         check(first.setup().program().source() == other.setup().program().source())?;

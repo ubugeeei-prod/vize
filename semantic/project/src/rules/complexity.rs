@@ -17,7 +17,7 @@ use crate::analyzer::CrossFileResult;
 use crate::registry::{FileId, ModuleRegistry};
 use crate::rules::cross_file_reactivity::CrossFileReactivityIssueKind;
 use vize_carton::FxHashMap;
-use vize_croquis::EffectGraphSummary;
+use vize_semantic::EffectGraphSummary;
 
 pub use hotspots::ComplexityHotspot;
 pub(crate) use hotspots::summarize_complexity_hotspots_with_effect_graphs;
@@ -307,21 +307,21 @@ fn complexity_input(
         add_count(&mut input.slot_count, analysis.macros.slots().len());
         add_count(
             &mut input.slot_count,
-            vize_croquis::facts::component_usage_list(analysis)
+            vize_semantic::facts::component_usage_list(analysis)
                 .iter()
                 .map(|usage| usage.slots.len())
                 .fold(0usize, usize::saturating_add),
         );
         add_count(
             &mut input.prop_drilling_edge_count,
-            vize_croquis::facts::component_usage_list(analysis)
+            vize_semantic::facts::component_usage_list(analysis)
                 .iter()
                 .map(|usage| usage.props.len())
                 .fold(0usize, usize::saturating_add),
         );
         add_count(
             &mut input.reactive_node_count,
-            vize_croquis::facts::reactivity_count(analysis),
+            vize_semantic::facts::reactivity_count(analysis),
         );
         let effect_graph = effect_graphs.get(&entry.id).copied().unwrap_or_default();
         add_count(&mut input.reactive_edge_count, effect_graph.edge_count);

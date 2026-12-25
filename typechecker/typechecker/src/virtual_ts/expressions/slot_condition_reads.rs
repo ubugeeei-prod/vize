@@ -9,7 +9,7 @@
 use super::reserved_props::rewrite_reserved_template_binding;
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use vize_carton::{CompactString, FxHashMap, append};
-use vize_croquis::TemplateExpression;
+use vize_semantic::TemplateExpression;
 
 /// The setup binding `<slot>` outlets read declared slots through.
 const SLOTS_BINDING: &str = "slots";

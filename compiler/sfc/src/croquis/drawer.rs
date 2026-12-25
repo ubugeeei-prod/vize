@@ -2,8 +2,8 @@ use super::script_demand::{CapturedScript, ModuleExportsScript, OrdinaryScript, 
 use super::{SfcCroquisOptions, SfcScriptParses};
 use crate::types::SfcDescriptor;
 use vize_carton::profile;
-use vize_croquis::binding_occurrences::BindingOccurrences;
-use vize_croquis::{Croquis, Drawer};
+use vize_semantic::binding_occurrences::BindingOccurrences;
+use vize_semantic::{Croquis, Drawer};
 
 pub(super) fn apply_options_api_mode(
     drawer: Drawer,
@@ -47,7 +47,7 @@ pub(super) fn analyze_scripts_with_empty_module_exports(
     legacy_vue2: bool,
 ) -> (
     Croquis,
-    Option<Vec<vize_croquis::script_parser::AuthoredModuleExport>>,
+    Option<Vec<vize_semantic::script_parser::AuthoredModuleExport>>,
 ) {
     analyze_scripts_impl::<ModuleExportsScript>(
         descriptor,

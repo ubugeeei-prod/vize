@@ -1,5 +1,5 @@
 //! Issue #8828: every reachable computed getter completion must return a value.
-use vize_patina::{LintDiagnostic, LintPreset, LintResult, Linter};
+use vize_linter::{LintDiagnostic, LintPreset, LintResult, Linter};
 
 const RULE: &str = "script/return-in-computed-property";
 fn linter() -> Linter {

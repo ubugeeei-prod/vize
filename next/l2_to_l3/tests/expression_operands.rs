@@ -1,9 +1,9 @@
-use vize_l0::{Allocator, Box, Span, Vec};
-use vize_l2::expr::{ExprRef, ForeignExpr, OpaqueExpr, OpaqueReason, VueFilterExpr};
-use vize_l2::op::{InterpolationOp, Op, Region};
-use vize_l2_to_l3::lower;
-use vize_l3::operand::{OperandRole, ValueKind};
-use vize_l3::verify::verify;
+use vize_ir_l2::expr::{ExprRef, ForeignExpr, OpaqueExpr, OpaqueReason, VueFilterExpr};
+use vize_ir_l2::op::{InterpolationOp, Op, Region};
+use vize_ir_l2_to_l3::lower;
+use vize_ir_l3::operand::{OperandRole, ValueKind};
+use vize_ir_l3::verify::verify;
+use vize_shared_lib::{Allocator, Box, Span, Vec};
 
 #[test]
 fn lowering_copies_expression_classification_without_reinterpreting_source() {

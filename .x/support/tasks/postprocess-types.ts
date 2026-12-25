@@ -1,9 +1,9 @@
 /**
  * Applies Vize-specific patches to the generated config declarations.
  *
- * Usage: node tools/support/tasks/postprocess-types.ts
+ * Usage: node .x/support/tasks/postprocess-types.ts
  *
- * The command rewrites `npm/cli/src/types/generated.ts` below the repository
+ * The command rewrites `cli/npm/vize/src/types/generated.ts` below the repository
  * root. Tests can bypass the root search by setting `VIZE_REPO_ROOT` to an
  * isolated fixture workspace.
  */
@@ -40,7 +40,7 @@ export function findRepoRoot(start: string): string | undefined {
   for (;;) {
     if (
       pathExists(joinPath(current, "Cargo.toml")) &&
-      pathExists(joinPath(current, "npm/cli/package.json"))
+      pathExists(joinPath(current, "cli/npm/vize/package.json"))
     ) {
       return current;
     }
@@ -51,7 +51,7 @@ export function findRepoRoot(start: string): string | undefined {
 }
 
 export function generatedTypesPath(root: string): string {
-  return joinPath(root, "npm/cli/src/types/generated.ts");
+  return joinPath(root, "cli/npm/vize/src/types/generated.ts");
 }
 
 /**

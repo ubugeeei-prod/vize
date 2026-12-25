@@ -11,11 +11,11 @@
 //! outside it (its magnitude has no `i64`), and the mappings writer never
 //! passes it: every delta is a difference of two `u32` coordinates.
 //!
-//! `vlq.rs` is compiled exactly as shipped. The root stands in for `vize_l0`
+//! `vlq.rs` is compiled exactly as shipped. The root stands in for `vize_shared_lib`
 //! with a `String` that records the characters the writer pushes, which is
 //! all the writer does with the product's `CompactString`.
 
-extern crate self as vize_l0;
+extern crate self as vize_shared_lib;
 
 /// The pushed characters, in order.
 pub struct String {

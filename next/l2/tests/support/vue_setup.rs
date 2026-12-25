@@ -2,30 +2,43 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_l0::{
-    Allocator, String,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::container::{
+use vize_ir_l1::container::{
     Vue,
     vue::{DescriptorOptions, ScriptRole},
 };
-use vize_l1::embed::{
+use vize_ir_l1::embed::{
     EmbedSource,
     syntax::{ProgramOptions, parse_program_once},
 };
-use vize_l1::markup::SurfaceParseOptions;
-use vize_l2::framework::vue::{SetupAnalysis, SetupAnalysisIncomplete, SetupObserver};
-use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_ir_l1::markup::SurfaceParseOptions;
+use vize_ir_l2::framework::vue::{SetupAnalysis, SetupAnalysisIncomplete, SetupObserver};
+use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_shared_lib::{
+    Allocator, String,
+    config::{VueDialect, VueVersion},
+};
 
 /// Repository trees holding `.vue` files, relative to the workspace root.
 const CORPUS: &[&str] = &[
     "tests/_fixtures",
     "tests/fixtures",
-    "crates",
+    "shared",
+    "compiler",
+    "typechecker",
+    "linter",
+    "formatter",
+    "language_tools/server",
+    "gallery/gallery",
+    "gallery/adapters/nuxt",
+    "gallery/adapters/vite-plugin",
+    "tui",
+    "ui",
+    "inspector",
+    "builders",
+    "ffi",
+    "cli",
     "playground",
     "examples",
-    "npm",
 ];
 const SKIPPED_DIRECTORIES: &[&str] = &["node_modules", "target", "dist", ".git"];
 
@@ -41,11 +54,11 @@ fn collect(directory: &Path, files: &mut Vec<PathBuf>) {
             // They are generated and ignored: the CLI's registry test emits the UI and
             // composable ones into this checkout when it runs before this walk.
             let source_archive = name == "registry"
-                && (directory.ends_with("npm/ui")
-                    || directory.ends_with("npm/compose/core")
+                && (directory.ends_with("ui/ui")
+                    || directory.ends_with("ui/compose/core")
                     || directory
                         .parent()
-                        .is_some_and(|group| group.ends_with("npm/lib")));
+                        .is_some_and(|group| group.ends_with("ui/lib")));
             if !source_archive && !SKIPPED_DIRECTORIES.iter().any(|skip| name == *skip) {
                 collect(&path, files);
             }
@@ -106,7 +119,7 @@ fn repository_git(root: &Path) -> std::process::Command {
     command
 }
 
-pub fn slice(source: &str, base: u32, span: vize_l0::Span) -> Option<String> {
+pub fn slice(source: &str, base: u32, span: vize_shared_lib::Span) -> Option<String> {
     source
         .get((span.start - base) as usize..(span.end - base) as usize)
         .map(String::from)

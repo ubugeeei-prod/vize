@@ -14,7 +14,7 @@
 )]
 mod support;
 
-use vize_l0::config::VueVersion;
+use vize_shared_lib::config::VueVersion;
 
 const V2_LITERAL_BATTERY: &[(&str, &str)] = &[
     (

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/script/no_deprecated_props_default_this/tests.rs
+source: linter/linter/src/rules/script/no_deprecated_props_default_this/tests.rs
 expression: result.diagnostics
 ---
 [

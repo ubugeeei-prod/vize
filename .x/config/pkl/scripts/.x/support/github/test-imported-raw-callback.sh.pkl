@@ -17,5 +17,5 @@ commands {
   #"printf '%s\n' "$status" >"$VIZE_IMPORTED_RAW_CAPTURE/test.status""#
   #"cat "$VIZE_IMPORTED_RAW_CAPTURE/test.stdout""#
   #"cat "$VIZE_IMPORTED_RAW_CAPTURE/test.stderr" >&2"#
-  module.command("node", List("tools/support/github/test-imported-raw-callback.ts", testName))
+  module.command("node", List(".x/support/github/test-imported-raw-callback.ts", testName))
 }

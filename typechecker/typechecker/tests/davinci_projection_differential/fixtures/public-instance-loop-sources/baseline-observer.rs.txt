@@ -14,12 +14,12 @@
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 
-use vize_armature::parse;
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_canon::projection::project_template_expressions;
-use vize_canon::virtual_ts::generate_virtual_ts;
-use vize_croquis::{Analyzer, AnalyzerOptions};
-use vize_l0::Allocator;
+use vize_parser::parse;
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_typechecker::projection::project_template_expressions;
+use vize_typechecker::virtual_ts::generate_virtual_ts;
+use vize_semantic::{Analyzer, AnalyzerOptions};
+use vize_shared_lib::Allocator;
 
 mod projection_carriers;
 
@@ -130,8 +130,8 @@ fn check_diagnostics_land_inside_the_projection() {
             continue;
         }
         let base = template.loc.start;
-        let options = vize_canon::SfcTypeCheckOptions::new(path.display().to_string());
-        let checked = vize_canon::type_check_sfc(&source, &options);
+        let options = vize_typechecker::SfcTypeCheckOptions::new(path.display().to_string());
+        let checked = vize_typechecker::type_check_sfc(&source, &options);
         let (old, new) = expression_ranges(body);
         let mut additions = Vec::new();
         for diagnostic in &checked.diagnostics {
@@ -248,7 +248,7 @@ fn collect_vue(dir: &Path, out: &mut Vec<PathBuf>) {
 }
 
 fn old_authored_ranges(
-    mapping: &vize_canon::virtual_ts::ProjectionMapping,
+    mapping: &vize_typechecker::virtual_ts::ProjectionMapping,
 ) -> Vec<std::ops::Range<usize>> {
     let mut ranges = Vec::new();
     for row in mapping.spans() {

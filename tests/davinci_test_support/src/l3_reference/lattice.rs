@@ -1,6 +1,6 @@
 //! Differential between the Rust P3-2 evaluator and an independent
 //! classifier written from the declarative rule table in
-//! `docs/davinci/plan/phase-3.md`, never from Rust source. The committed
+//! `docs/next/plan/phase-3.md`, never from Rust source. The committed
 //! `[s3-reactivity-folio]` page is what Rust prints for an enumerated matrix;
 //! this parses it independently, re-enumerates the matrix and recomputes every
 //! class. The matrix is all 256 effect sets for an inert local binding, then

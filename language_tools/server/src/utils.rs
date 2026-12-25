@@ -1,4 +1,4 @@
-//! Utility modules for vize_maestro.
+//! Utility modules for vize_language_server.
 
 pub mod position;
 
@@ -10,7 +10,7 @@ pub use position::{
 /// Returns true for standalone HTML files that should be linted outside the SFC pipeline.
 #[inline]
 pub fn is_standalone_html_path(path: &str) -> bool {
-    use vize_l1::container::lang::{TemplateLang, markup_extension};
+    use vize_ir_l1::container::lang::{TemplateLang, markup_extension};
     path.rsplit_once('.')
         .and_then(|(_, extension)| markup_extension(extension))
         == Some(TemplateLang::Html)
@@ -27,8 +27,8 @@ pub fn is_jsx_path(path: &str) -> bool {
 /// A TSRX module (`.tsrx`), routed by its file kind.
 #[inline]
 pub(crate) fn is_tsrx_path(path: &str) -> bool {
-    vize_l0::dialect::FileKind::of_path(std::path::Path::new(path))
-        == Some(vize_l0::dialect::FileKind::Tsrx)
+    vize_shared_lib::dialect::FileKind::of_path(std::path::Path::new(path))
+        == Some(vize_shared_lib::dialect::FileKind::Tsrx)
 }
 
 /// Authored non-JSX scripts use their existing native script diagnostic path.

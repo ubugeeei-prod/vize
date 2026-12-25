@@ -22,9 +22,9 @@ export { validateLinterReport } from "./linter-api-report.ts";
 
 export const LINTER_OBSERVER: ObserverSpec = {
   product: "linter",
-  packageName: "vize_patina",
+  packageName: "vize_linter",
   exampleName: "lint_history_observer",
-  sourcePath: "crates/vize_patina/examples/lint_history_observer/main.rs",
+  sourcePath: "linter/linter/examples/lint_history_observer/main.rs",
   probes: [["--contract"], ["--native-contract"]],
 };
 const OPTIONS = {
@@ -55,7 +55,7 @@ function snapshotBody(bytes: Buffer) {
 }
 
 const CURRENT_REPORT_SOURCES = new Set([
-  "ced15d89731a6169a3be3ccb28cf48ff36307a47a6707e5f8eca9da972830ebe",
+  "00c6dc52fb455740ec661324f37363e668ca26baf44b165cd19368f0319904ae",
   // CLI terminal reports opt into public URLs; structured and library reports retain paths.
   "a1af296dfa8821fe2a3382c47fdfeb7daf721ab6452074d060a8d7679821dd7e",
   "a7ce0e286f170bc397974ac2900a5bbdf4ec7e15feb614132d6c633e36b9e85f",
@@ -74,21 +74,21 @@ const CURRENT_REPORT_ORACLES: Record<
   { legacySha256: string; current: { path: string; sha256: string } }
 > = {
   "linter/report/original-line-columns": {
-    legacySha256: "c87adcf0ab771ce49a82e1f581142a6f7317170a5b14021a6a70cbb4cd3ddfee",
+    legacySha256: "78a04880a199a3cf2d29d4797be14e16cbaf9e4b8661f12cbf5e31de9e3a22b0",
     current: {
       path: "tests/_fixtures/differential/linter/diagnostic-documentation-11818/original-line-columns.report.txt",
       sha256: "35c374fb355e6f67e080b0f82f1c58fce64ccd6dd018f3f39ff1728ddd94c44c",
     },
   },
   "linter/report/unicode-crlf-columns": {
-    legacySha256: "3c66954ca7ad3698fd357394ca099fd195f1d86463967689d41c6b9723544c2d",
+    legacySha256: "4dcf5af776a42be0b8f9074b3d2924a4dda651e9166b7d4841dda33a8130e7a8",
     current: {
       path: "tests/_fixtures/differential/linter/diagnostic-documentation-11818/unicode-crlf-columns.report.txt",
       sha256: "1143a16ceea5a00961894c8a962cf6a666b6c4be2f3347818410ea4e04bc238e",
     },
   },
   "linter/report/source-map-order-and-missing": {
-    legacySha256: "7c57c37c78a6010db15fb882dbf0c5926e4ff74a845d39a76f58bc29f8fb967e",
+    legacySha256: "34642933f6520de8f54ad8b5432beec347738f66aa36d9a1df0e5a6c40ff6d7b",
     current: {
       path: "tests/_fixtures/differential/linter/diagnostic-documentation-11818/source-map-order-and-missing.report.txt",
       sha256: "63f54c437cfcacda70ada192c1d07a4c3e86325556c8f3434955bd502639291c",
@@ -108,14 +108,14 @@ export function currentReportReference(
   if (!contract) return snapshotBody(legacy);
   assert.equal(api, "--report", "current documentation owns only the report selector");
   assert.equal(sha256(legacy), contract.legacySha256, "immutable historical report oracle");
-  const producer = path.join(producerRoot, "crates/vize_patina/src/output/shared.rs");
+  const producer = path.join(producerRoot, "linter/linter/src/output/shared.rs");
   // Legacy or unregistered source images retain their original reference.
   if (!existsSync(producer) || !CURRENT_REPORT_SOURCES.has(sha256(readFileSync(producer))))
     return snapshotBody(legacy);
   return readPinnedArtifact(oracleRoot, contract.current);
 }
 
-const V_IF_V_FOR_HELP_CATALOG = "crates/vize_carton/src/i18n/en.json";
+const V_IF_V_FOR_HELP_CATALOG = "shared/carton/src/i18n/en.json";
 const V_IF_V_FOR_HELP_KEY = "vue/no-use-v-if-with-v-for.help";
 const CURRENT_V_IF_V_FOR_HELP_SHA256 =
   "8ef6f704d94b7d5f9d6d263588652abdaf3875ff5f1791f0729f69fa9822514a";
@@ -124,16 +124,16 @@ const CURRENT_V_IF_V_FOR_HELP: Record<
   { legacySha256: string; current: { path: string; sha256: string } }
 > = {
   "linter/current-api/h11-v-if-with-v-for-real-identifier-reference-is-fla-982": {
-    legacySha256: "baef412d9b5a46cc8b693409cc7c567bea410a4c056eee43145a465163f44997",
+    legacySha256: "a37b1748937c8d96271ebfc47c5fca8ef9f8c50469826798a17a0d6babac62ea",
     current: {
-      path: "crates/vize_patina/tests/fixtures/v-if-v-for-help-12020/h11-v-if-with-v-for-real-identifier-reference-is-fla-982.txt",
+      path: "linter/linter/tests/fixtures/v-if-v-for-help-12020/h11-v-if-with-v-for-real-identifier-reference-is-fla-982.txt",
       sha256: "525f2fe28c3a34bd27f7ee702cba86c8e1d514b4d2fd954abf7522988f956c93",
     },
   },
   "linter/current-api/h11-v-if-with-v-for-substring-identifier-is-not-a-re-982": {
-    legacySha256: "57a75e9a5ce428f688702fe922f5640d1cbbb5fe0779d3540f4d19339b4e7e5a",
+    legacySha256: "267eb808f7219a3e02ef3e066d3fbd169866891b947fce580a9ab0077c28758e",
     current: {
-      path: "crates/vize_patina/tests/fixtures/v-if-v-for-help-12020/h11-v-if-with-v-for-substring-identifier-is-not-a-re-982.txt",
+      path: "linter/linter/tests/fixtures/v-if-v-for-help-12020/h11-v-if-with-v-for-substring-identifier-is-not-a-re-982.txt",
       sha256: "462161943132ffe03948ab916d6d9604f8246346e9b26dfb09f9bb7d68482273",
     },
   },
@@ -288,7 +288,7 @@ export function runLinterApiPack({
   // Run the standalone observer from the same directory as Cargo tests so
   // project-aware filenames resolve the fixture tsconfig instead of the
   // caller's checkout root.
-  const spawnOptions = { cwd: path.join(repoRoot, "crates/vize_patina") };
+  const spawnOptions = { cwd: path.join(repoRoot, "linter/linter") };
   const rows = loaded.cases.map((fixture: any) => {
     const row: any = {
       id: fixture.id,

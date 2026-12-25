@@ -8,16 +8,16 @@
 
 use criterion::{Criterion, criterion_group};
 use davinci_harness::stage::bench_stage_with_metrics;
-use vize_l0::cstr;
-use vize_patina::{LintPreset, Linter};
+use vize_linter::{LintPreset, Linter};
+use vize_shared_lib::cstr;
 
-const FIXTURE: &str = "fixture:tools/benchmarks/crates/davinci_harness/fixtures/large.vue";
+const FIXTURE: &str = "fixture:.x/benchmarks/crates/davinci_harness/fixtures/large.vue";
 const SOURCE: &str = match std::str::from_utf8(&LARGE.0) {
     Ok(source) => source,
     Err(_) => panic!("the fixture is UTF-8"),
 };
 const LARGE: &AlignedFixture<[u8]> = &AlignedFixture(*include_bytes!(
-    "../../../tools/benchmarks/crates/davinci_harness/fixtures/large.vue"
+    "../../../.x/benchmarks/crates/davinci_harness/fixtures/large.vue"
 ));
 
 /// Vector text searches cost more or less by where the text starts. A fixed

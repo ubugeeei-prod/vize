@@ -1,5 +1,5 @@
 //! Coordinate migration keeps the existing host-facing value identity.
-use vize_l0::line_index::{LineIndex, Position, Range, offset_to_position};
+use vize_shared_lib::line_index::{LineIndex, Position, Range, offset_to_position};
 
 #[test]
 fn indexed_positions_keep_the_legacy_host_identity_and_json() {

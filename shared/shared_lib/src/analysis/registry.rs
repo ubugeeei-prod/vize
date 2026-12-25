@@ -166,8 +166,8 @@ fn eq_erased<A: ?Sized, G: AnalysisProducer<A>>(
 /// depends on a group of its own stratum does not compile:
 ///
 /// ```compile_fail,E0080
-/// use vize_l0::analysis::{Demand, Analysis, AnalysisProducer, AnalysisRegistry, AnalysisTable, AnalysisView, ProducerEntry};
-/// use vize_l0::pass::AnalysisId;
+/// use vize_shared_lib::analysis::{Demand, Analysis, AnalysisProducer, AnalysisRegistry, AnalysisTable, AnalysisView, ProducerEntry};
+/// use vize_shared_lib::pass::AnalysisId;
 ///
 /// struct Scopes;
 /// impl Analysis for Scopes {
@@ -201,8 +201,8 @@ fn eq_erased<A: ?Sized, G: AnalysisProducer<A>>(
 /// higher stratum:
 ///
 /// ```compile_fail,E0080
-/// use vize_l0::analysis::{Demand, Analysis, AnalysisProducer, AnalysisRegistry, AnalysisTable, AnalysisView, ProducerEntry};
-/// use vize_l0::pass::AnalysisId;
+/// use vize_shared_lib::analysis::{Demand, Analysis, AnalysisProducer, AnalysisRegistry, AnalysisTable, AnalysisView, ProducerEntry};
+/// use vize_shared_lib::pass::AnalysisId;
 ///
 /// struct Low;
 /// impl Analysis for Low {

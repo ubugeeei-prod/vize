@@ -1,9 +1,9 @@
 //! #11798: complete SFC packets retain ECMAScript line-comment boundaries.
 use serde_json::json;
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, TemplateCompileOptions, compile_sfc, parse_sfc,
 };
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 fn check_packet(code: &str, ssr: bool) -> Result<(), String> {
     let source = cstr!("<script>{code}</script>");

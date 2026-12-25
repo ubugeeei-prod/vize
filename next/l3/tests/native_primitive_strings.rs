@@ -1,15 +1,15 @@
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-    cstr,
-};
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-use vize_l1_to_l2::native_file::lower_selected_setup_sfc_native;
-use vize_l2::file::{DeclarationKind, InitializerKind};
-use vize_l3::decision::{
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1_to_l2::native_file::lower_selected_setup_sfc_native;
+use vize_ir_l2::file::{DeclarationKind, InitializerKind};
+use vize_ir_l3::decision::{
     dom::{ValueKind, vue::VueReadKind},
     ssr::{SsrPart, SsrSetupReadKind, build_selected_setup_ssr_decisions},
     template::build_selected_setup_dom_decisions,
+};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
+    cstr,
 };
 
 #[test]
@@ -52,7 +52,9 @@ fn genuine_selected_dom_and_ssr_reads_preserve_all_original_primitive_classes() 
             let setup = selected.setup();
             let analysis = build_selected_setup_dom_decisions(setup).unwrap();
             assert!(analysis.dom().unwrap().unsupported().is_empty(), "{source}");
-            let expression = analysis.expression(vize_l0::id::NodeId::FIRST).unwrap();
+            let expression = analysis
+                .expression(vize_shared_lib::id::NodeId::FIRST)
+                .unwrap();
             assert_eq!(
                 expression.value(),
                 if kind == DeclarationKind::Const {

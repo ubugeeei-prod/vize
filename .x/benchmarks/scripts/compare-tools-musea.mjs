@@ -1,7 +1,7 @@
 /**
  * Musea surface for the tool comparison benchmark (#3464).
  *
- * The other surfaces in `tools/benchmarks/scripts/compare-tools.mjs` rank Vize against an
+ * The other surfaces in `.x/benchmarks/scripts/compare-tools.mjs` rank Vize against an
  * incumbent tool. This one has no incumbent: nothing else in a Vite build does
  * what `@vizejs/vite-plugin-musea` does, and Storybook — the closest thing to a
  * comparable — is a whole gallery framework with its own builder rather than a
@@ -11,7 +11,7 @@
  * with no baseline variant it reports `speedupStatus: "unavailable"` rather
  * than inventing a ratio.
  *
- * Kept out of `tools/benchmarks/scripts/compare-tools.mjs` so that file, which is long past the
+ * Kept out of `.x/benchmarks/scripts/compare-tools.mjs` so that file, which is long past the
  * repository's per-file line budget, does not grow another lane's worth.
  */
 
@@ -24,7 +24,7 @@ export const DEFAULT_MUSEA_FILE_COUNT = MUSEA_CORPUS_FILE_COUNT;
 /**
  * Throughput for one stage.
  *
- * Carries an M tier that the shared formatter in `tools/benchmarks/scripts/compare-tools.mjs`
+ * Carries an M tier that the shared formatter in `.x/benchmarks/scripts/compare-tools.mjs`
  * does not need: the musea-nuxt stage answers thousands of cheap specifier
  * lookups per pass and lands in the millions per second, which the k tier
  * alone renders as an unreadable "8640.0k".

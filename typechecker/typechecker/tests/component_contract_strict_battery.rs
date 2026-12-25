@@ -6,7 +6,7 @@
 #![expect(clippy::unwrap_used, reason = "fixture setup fails by panicking")]
 use serde_json::{Value, json};
 use std::path::Path;
-use vize_canon::{BatchTypeChecker, BatchTypeCheckerTrait};
+use vize_typechecker::{BatchTypeChecker, BatchTypeCheckerTrait};
 
 const SOURCES: [&str; 9] = [
     "ChildA",
@@ -44,8 +44,8 @@ fn strict_contract_battery_keeps_every_finding() {
     .unwrap();
     for name in SOURCES {
         std::fs::copy(
-            fixtures.join(vize_l0::cstr!("src/{name}.vue.txt").as_str()),
-            root.join(vize_l0::cstr!("src/{name}.vue").as_str()),
+            fixtures.join(vize_shared_lib::cstr!("src/{name}.vue.txt").as_str()),
+            root.join(vize_shared_lib::cstr!("src/{name}.vue").as_str()),
         )
         .unwrap();
     }

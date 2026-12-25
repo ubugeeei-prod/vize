@@ -6,7 +6,7 @@ use oxc_ast::ast::{
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use serde_json::{Map, Number, Value};
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 pub(super) struct DefaultInput<'a> {
     pub source: Option<&'a str>,

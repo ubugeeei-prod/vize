@@ -14,7 +14,7 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::{BindingPattern, Statement, TSModuleDeclarationBody, TSSignature};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
 
 use super::{config_file, optional_path, owns_an_application, read};
 
@@ -78,7 +78,7 @@ pub fn template_globals(root: &Path) -> Result<Vec<String>, PathBuf> {
 /// Why `vue/no-undefined-refs` stays off for the project at `root` until Nuxt
 /// writes `declarations`, worded once for every tool that skips it.
 pub fn missing_declarations_notice(root: &Path, declarations: &Path) -> String {
-    vize_l0::cstr!(
+    vize_shared_lib::cstr!(
         "Skipping vue/no-undefined-refs in {}: Nuxt has not generated {} yet, so auto-imported \
          names cannot be told from undefined ones. Run `nuxi prepare` to generate it.",
         root.display(),

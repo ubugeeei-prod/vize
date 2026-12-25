@@ -45,7 +45,7 @@ fn a_long_else_if_chain_keeps_flow_typing_for_later_files() {
     let Some(corsa) = corsa_requirement::required_or_skip::<PathBuf>(None) else {
         return;
     };
-    let parent = workspace_root().join("npm/cli/target/vize-tests/flow-depth-isolation");
+    let parent = workspace_root().join("cli/npm/vize/target/vize-tests/flow-depth-isolation");
     std::fs::create_dir_all(&parent).unwrap();
     let case = tempfile::tempdir_in(parent).unwrap();
     write(case.path(), "tsconfig.json", fixture!("tsconfig.json.txt"));
@@ -134,14 +134,14 @@ fn assert_project(name: &str, files: &[(&str, &str)], page_diagnostics: &[&str])
     let Some(corsa) = corsa_requirement::required_or_skip::<PathBuf>(None) else {
         return;
     };
-    let vue_path = workspace_root().join("npm/cli/node_modules/vue/package.json");
+    let vue_path = workspace_root().join("cli/npm/vize/node_modules/vue/package.json");
     let vue =
         std::fs::read(&vue_path).expect("the genuine installed CLI Vue dependency is required");
     assert_eq!(
         serde_json::from_slice::<Value>(&vue).unwrap()["name"],
         "vue"
     );
-    let parent = workspace_root().join("npm/cli/target/vize-tests/flow-depth-isolation");
+    let parent = workspace_root().join("cli/npm/vize/target/vize-tests/flow-depth-isolation");
     std::fs::create_dir_all(&parent).unwrap();
     let case = tempfile::tempdir_in(parent).unwrap();
     let root = case.path().canonicalize().unwrap();

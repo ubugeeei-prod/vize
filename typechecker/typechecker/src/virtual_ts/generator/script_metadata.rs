@@ -1,6 +1,6 @@
 //! Keep descriptor-owned script roles when analysis cannot recover an AST.
 
-use vize_croquis::{Croquis, ScopeKind};
+use vize_semantic::{Croquis, ScopeKind};
 
 use crate::virtual_ts::types::VirtualTsGenerationOptions;
 

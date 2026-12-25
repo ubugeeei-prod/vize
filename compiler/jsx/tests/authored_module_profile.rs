@@ -6,8 +6,8 @@
 )]
 use serde_json::{Value, json};
 use std::{hint::black_box, time::Instant};
-use vize_atelier_jsx::{JsxCompileConfig, JsxLang, JsxOutputMode, compile_jsx};
-use vize_l0::{Allocator, profiler::global_profiler};
+use vize_compiler_jsx::{JsxCompileConfig, JsxLang, JsxOutputMode, compile_jsx};
+use vize_shared_lib::{Allocator, profiler::global_profiler};
 
 fn emit(source: &str, ssr: bool, map: bool) -> Value {
     let allocator = Allocator::new();

@@ -1,6 +1,6 @@
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l2::expr::{ExprRef, OpaqueReason};
-use vize_l2::op::{InterpolationOp, Op};
+use vize_ir_l2::expr::{ExprRef, OpaqueReason};
+use vize_ir_l2::op::{InterpolationOp, Op};
 
 use super::super::buf::Buf;
 use super::super::children::{
@@ -13,7 +13,7 @@ use super::super::js::{escape_js_string, is_valid_js_identifier};
 use super::super::prefix::Site;
 use super::super::vnode;
 use super::super::{EmitCx, EmitError, UnsupportedReason as Reason};
-use vize_l2::analysis::fragment_facts::{FragmentAttr, FragmentClass};
+use vize_ir_l2::analysis::fragment_facts::{FragmentAttr, FragmentClass};
 
 #[derive(Clone, Copy)]
 pub(super) enum ChildMode {

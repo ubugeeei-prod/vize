@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use super::{merge_materialized_file_changes, vue_virtual_document_uris};
 use corsa::api::{DocumentIdentifier, FileChangeSummary, FileChanges};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 #[test]
 fn merges_materialized_file_change_summaries() {

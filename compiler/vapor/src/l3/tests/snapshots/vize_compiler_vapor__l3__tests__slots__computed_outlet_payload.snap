@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_vapor/src/s3/tests/slots.rs
+source: compiler/vapor/src/s3/tests/slots.rs
 expression: code
 ---
 import { createSlot as _createSlot } from 'vue';

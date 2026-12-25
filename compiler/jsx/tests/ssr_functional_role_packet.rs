@@ -5,8 +5,8 @@
     reason = "complete source qualification packets use owned JSON"
 )]
 use serde_json::json;
-use vize_atelier_jsx::{JsxCompatMode, JsxCompileConfig, JsxLang, compile_jsx};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxCompatMode, JsxCompileConfig, JsxLang, compile_jsx};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn capture_original_functional_ssr_and_stateful_control_packets() {

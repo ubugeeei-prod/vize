@@ -7,12 +7,12 @@ import { test } from "node:test";
 import {
   certifyUnaffectedProjectionPackets,
   isProjectionSourcePath,
-} from "../../tools/support/compat/github/unicode-prop-projection-custody.mjs";
+} from "../../.x/support/compat/github/unicode-prop-projection-custody.mjs";
 import {
   canonicalPaths,
   nativeAttributesPath,
-} from "../../tools/support/compat/content-mapper/constructor-projection-parity.ts";
-import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
+} from "../../.x/support/compat/content-mapper/constructor-projection-parity.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 type ByteRange = { start: number; end: number };
 type Diagnostic = { start: number; length: number; code: number; messageText: string };
@@ -274,19 +274,19 @@ for (const file of assets) {
 
 test("Unicode source custody retains the existing Rust and Cargo input authorities", () => {
   for (const file of [
-    "tools/support/compat/github/unicode-prop-projection-custody.mjs",
-    "tools/support/compat/content-mapper/constructor-projection-parity.ts",
-    "tools/support/compat/content-mapper/constructor-helper-assets.ts",
-    "tools/support/compat/content-mapper/constructor-projection-receipt.ts",
-    "tools/support/compat/content-mapper/projection-byte-relocation.ts",
-    "tools/support/compat/content-mapper/owned-emit-overload-transition.ts",
-    "tools/support/compat/content-mapper/component-constructor-transition.ts",
-    "tools/support/compat/content-mapper/component-export-transition.ts",
-    "tools/support/compat/content-mapper/canonical-helper-transition.ts",
-    "tools/support/compat/content-mapper/producer-unmapped-ignores.ts",
-    "crates/vize_canon/src/lib.rs",
+    ".x/support/compat/github/unicode-prop-projection-custody.mjs",
+    ".x/support/compat/content-mapper/constructor-projection-parity.ts",
+    ".x/support/compat/content-mapper/constructor-helper-assets.ts",
+    ".x/support/compat/content-mapper/constructor-projection-receipt.ts",
+    ".x/support/compat/content-mapper/projection-byte-relocation.ts",
+    ".x/support/compat/content-mapper/owned-emit-overload-transition.ts",
+    ".x/support/compat/content-mapper/component-constructor-transition.ts",
+    ".x/support/compat/content-mapper/component-export-transition.ts",
+    ".x/support/compat/content-mapper/canonical-helper-transition.ts",
+    ".x/support/compat/content-mapper/producer-unmapped-ignores.ts",
+    "typechecker/typechecker/src/lib.rs",
     "Cargo.toml",
-    "crates/vize_canon/Cargo.toml",
+    "typechecker/typechecker/Cargo.toml",
     "Cargo.lock",
     ".cargo/config.toml",
   ])

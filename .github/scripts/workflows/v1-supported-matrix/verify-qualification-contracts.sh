@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/.github/scripts/workflows/v1-supported-matrix/verify-qualification-contracts.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.github/scripts/workflows/v1-supported-matrix/verify-qualification-contracts.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 node --test \
   tests/tooling/v1-glyph-five-case.test.ts \
   tests/tooling/v1-patina-five-case.test.ts \
@@ -23,5 +23,5 @@ node --test \
   tests/tooling/v1-compiler-five-case.test.ts \
   tests/tooling/v1-compiler-five-case-families.test.ts \
   tests/tooling/v1-compiler-five-case-vapor.test.ts
-node tools/support/typescript/check-project.ts tools/tsconfig.json
-node tools/support/typescript/check-project.ts tests/tsconfig.json
+node .x/support/typescript/check-project.ts .x/tsconfig.json
+node .x/support/typescript/check-project.ts tests/tsconfig.json

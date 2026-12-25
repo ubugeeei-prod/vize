@@ -4,7 +4,7 @@ import { render } from "vitest-browser-vue";
 
 import { effectScope, h, nextTick, reactive, shallowRef, useTemplateRef } from "vue";
 
-import { runMuseaPlay } from "../../../../tools/support/lib/musea-browser.ts";
+import { runMuseaPlay } from "../../../../.x/support/lib/musea-browser.ts";
 import Example from "./use-event-listener-example.vue";
 import { subscription } from "./use-event-listener.play.ts";
 

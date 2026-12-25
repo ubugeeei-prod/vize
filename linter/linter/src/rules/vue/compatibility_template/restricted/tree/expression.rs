@@ -5,8 +5,8 @@ use oxc_ast::ast::Expression;
 use oxc_estree::{CompactSerializer, ESTree};
 use oxc_span::Span as OxcSpan;
 use serde_json::{Value, json};
-use vize_l1::markup::entity::EntityContext;
-use vize_relief::ExpressionNode;
+use vize_ast::ExpressionNode;
+use vize_ir_l1::markup::entity::EntityContext;
 
 pub(super) fn expression_span(expression: &ExpressionNode<'_>) -> (usize, usize) {
     span(expression.loc().span)

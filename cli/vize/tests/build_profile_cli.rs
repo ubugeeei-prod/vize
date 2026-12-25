@@ -6,7 +6,7 @@ use std::{
 };
 
 use serde_json::Value;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 fn temp_project_dir(test_name: &str) -> PathBuf {
     let nonce = std::time::SystemTime::now()

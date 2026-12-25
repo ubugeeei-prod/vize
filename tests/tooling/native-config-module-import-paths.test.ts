@@ -10,7 +10,7 @@ import { pathToFileURL } from "node:url";
 import {
   configModuleImportPath,
   importConfigModule,
-} from "../../crates/vize_carton/src/config/loader/module-runtime.mjs";
+} from "../../shared/carton/src/config/loader/module-runtime.mjs";
 
 const cases = JSON.parse(
   fs.readFileSync(

@@ -4,7 +4,7 @@ name = "Vue Benchmarks Replay"
 
 // Periodic replay of the upstream pikax/vue-benchmarks typecheck confirmation
 // corpus (#3283) against current main and the latest released vize. Outcomes
-// are pinned in tools/benchmarks/scripts/vue-benchmarks-replay-expect-{main,release}.json; any
+// are pinned in .x/benchmarks/scripts/vue-benchmarks-replay-expect-{main,release}.json; any
 // drift fails the lane. A release that fixes a known upstream failure turns
 // that entry into a stale suppression, so the release table must be refreshed
 // with the fix recorded as a required pass — external reports cannot stay

@@ -16,18 +16,18 @@ mod support {
 use serde_json::{Value, json};
 use std::path::Path;
 use support::legacy_slot_binding_handoff_8142::{compile, judge};
+use vize_ast::{AttributeNode, SimpleExpressionNode, TextNode};
 use vize_atelier_core::CodegenMode;
-use vize_l0::config::VueVersion;
-use vize_relief::{AttributeNode, SimpleExpressionNode, TextNode};
+use vize_shared_lib::config::VueVersion;
 
 #[test]
 fn complete_legacy_slot_binding_handoff() {
     let fixture: Value = serde_json::from_str(include_str!(
-        "../../../tests/_fixtures/differential/compiler/legacy-slot-binding-handoff-8142/cases.json"
+        "../../../../tests/_fixtures/differential/compiler/legacy-slot-binding-handoff-8142/cases.json"
     ))
     .expect("authored complete fixture");
     let structures: Value = serde_json::from_str(include_str!(
-        "../../../tests/_fixtures/differential/compiler/legacy-slot-binding-handoff-8142/structure.json"
+        "../../../../tests/_fixtures/differential/compiler/legacy-slot-binding-handoff-8142/structure.json"
     ))
     .expect("independent whole structural laws");
     let cases = fixture["cases"].as_array().expect("authored cases");
@@ -50,7 +50,7 @@ fn complete_legacy_slot_binding_handoff() {
         "executable": std::env::current_exe().expect("actual executable"), "githubSha": std::env::var("GITHUB_SHA").ok(),
         "layout": layout, "packetCount": packets.len(), "sourceMapPolicy": "false: original physical spans are retained separately; encoded/decoded declaration mapping is not claimed", "packets": packets});
     let output = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../target/differential/legacy-slot-binding-handoff-8142/whole-packets.json");
+        .join("../../../target/differential/legacy-slot-binding-handoff-8142/whole-packets.json");
     std::fs::create_dir_all(output.parent().expect("artifact parent")).expect("create raw output");
     std::fs::write(
         &output,

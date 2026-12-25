@@ -1,7 +1,7 @@
 // Language-owned implementation included by `expr::foreign` so the existing
 // public type identity remains stable.
 
-use vize_l0::{Span, Vec};
+use vize_shared_lib::{Span, Vec};
 
 /// One dialect-attached fact row (see [`ForeignExpr::facts`]).
 #[derive(Debug, Clone, Copy)]

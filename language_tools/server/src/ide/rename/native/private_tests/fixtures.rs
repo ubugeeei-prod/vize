@@ -6,7 +6,7 @@ use std::{
     path::{Path, PathBuf},
 };
 use tower_lsp::lsp_types::Url;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 pub(super) const LOCAL: &str = "<script setup lang=\"ts\">import { ref } from 'vue';\nconst message = ref('hello');\nconst broken: string = 42; void broken;</script>\n<template>🚀 {{ message }} {{ message }}</template>";
 const CHILD: &str = "<script setup lang=\"ts\">defineProps<{ message: string }>();</script><template>{{ message }}</template>";

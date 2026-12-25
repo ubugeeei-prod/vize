@@ -5,15 +5,15 @@
 //! holds exactly one row, keyed by `()`, with **block-relative** spans. A
 //! consumer that knows where the block sits in its file shifts the spans
 //! ([`ComplexityAnalysis::shifted`]). Consumers declare the group in their
-//! [`AnalysisConsumer::DEMAND`](vize_l0::analysis::AnalysisConsumer::DEMAND), so a
+//! [`AnalysisConsumer::DEMAND`](vize_shared_lib::analysis::AnalysisConsumer::DEMAND), so a
 //! read outside that declaration trips the TS-35 detector.
 
-use vize_l0::Allocator;
-use vize_l0::analysis::{
+use vize_shared_lib::Allocator;
+use vize_shared_lib::analysis::{
     Analysis, AnalysisProducer, AnalysisRegistry, AnalysisTable, AnalysisView, Demand,
     ProducerEntry,
 };
-use vize_l0::pass::AnalysisId;
+use vize_shared_lib::pass::AnalysisId;
 
 use super::ComplexityAnalysis;
 use crate::lower::lower;
@@ -38,7 +38,7 @@ impl Analysis for TemplateComplexityGroup {
 impl AnalysisProducer<str> for TemplateComplexityGroup {
     fn produce(template: &str, _: &AnalysisView<'_>) -> AnalysisTable<Self> {
         let allocator = Allocator::new();
-        let (tree, errors) = vize_l1::markup::parse(&allocator, template);
+        let (tree, errors) = vize_ir_l1::markup::parse(&allocator, template);
         let lowered = lower(&allocator, &tree, &errors);
         [((), super::run(&lowered))].into_iter().collect()
     }

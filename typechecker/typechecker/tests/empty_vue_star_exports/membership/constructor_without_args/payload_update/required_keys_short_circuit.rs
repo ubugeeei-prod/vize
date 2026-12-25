@@ -159,7 +159,7 @@ mod tests {
                 super::super::extra_keys_policy::source_before(file.path, body)
             );
         }
-        let preamble = vize_canon::virtual_ts::SHARED_PREAMBLE_DTS;
+        let preamble = vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS;
         assert_eq!(
             redo(preamble_before(preamble), PREAMBLE_EDITS),
             super::super::extra_keys_policy::preamble_before(preamble)

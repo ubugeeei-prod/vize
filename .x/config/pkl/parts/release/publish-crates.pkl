@@ -49,7 +49,7 @@ steps = new Listing {
   new Dynamic {
     name = "Publish to crates.io"
     env { CARGO_REGISTRY_TOKEN = "${{ steps.crates-io-auth.outputs.token }}" }
-    run = "node tools/support/release/publish_crates/main.ts"
+    run = "node .x/support/release/publish_crates/main.ts"
   }
   new Dynamic {
     name = "Retain the crate write admission receipt"

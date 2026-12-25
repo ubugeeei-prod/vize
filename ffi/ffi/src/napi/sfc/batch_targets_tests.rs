@@ -206,7 +206,8 @@ fn assert_same(
     for (together, apart) in together.results.iter().zip(&apart.results) {
         // One field at a time names the field that differs.
         let file = &apart.path;
-        let at = |field: &str| vize_l0::cstr!("{} target {target}: {file}: {field}", build.name);
+        let at =
+            |field: &str| vize_shared_lib::cstr!("{} target {target}: {file}: {field}", build.name);
         assert_eq!(together.path, apart.path, "{}", at("path"));
         assert_eq!(together.code, apart.code, "{}", at("code"));
         assert_eq!(together.map, apart.map, "{}", at("map"));
@@ -298,7 +299,7 @@ fn collect_vue_fixtures(dir: &Path, files: &mut Vec<(String, String)>) {
             continue;
         };
         let source = std::fs::read_to_string(&path).expect("fixture source");
-        let file = path.with_file_name(vize_l0::cstr!("{stem}.vue").as_str());
+        let file = path.with_file_name(vize_shared_lib::cstr!("{stem}.vue").as_str());
         files.push((file.to_string_lossy().into_owned(), source));
     }
 }
@@ -316,7 +317,7 @@ fn every_target_of_the_compiler_fixture_corpus_compiles_as_it_does_apart() {
 
 fn case(name: &str, source: &str) -> (String, String) {
     (
-        vize_l0::cstr!("/virtual/cases/{name}.vue").into(),
+        vize_shared_lib::cstr!("/virtual/cases/{name}.vue").into(),
         source.into(),
     )
 }
@@ -373,14 +374,16 @@ fn typed_project(root: &Path) -> Vec<(String, String)> {
     );
     for index in 0..8 {
         write(
-            &vize_l0::cstr!("src/models/Model{index}.ts"),
-            &vize_l0::cstr!("export interface Model{index} {{\n  field{index}: string;\n}}\n"),
+            &vize_shared_lib::cstr!("src/models/Model{index}.ts"),
+            &vize_shared_lib::cstr!(
+                "export interface Model{index} {{\n  field{index}: string;\n}}\n"
+            ),
         );
     }
     write(
         "src/models/index.ts",
         &(0..8)
-            .map(|index| vize_l0::cstr!("export * from \"./Model{index}\";\n"))
+            .map(|index| vize_shared_lib::cstr!("export * from \"./Model{index}\";\n"))
             .collect::<Vec<_>>()
             .concat(),
     );
@@ -407,9 +410,10 @@ fn typed_project(root: &Path) -> Vec<(String, String)> {
         } else {
             "<template><div>{{ props.label }}</div></template>"
         };
-        let path = root.join(vize_l0::cstr!("src/components/Item{index}.vue").as_str());
-        let source =
-            vize_l0::cstr!("<script setup lang=\"ts\">\n{script}\n</script>\n\n{template}\n");
+        let path = root.join(vize_shared_lib::cstr!("src/components/Item{index}.vue").as_str());
+        let source = vize_shared_lib::cstr!(
+            "<script setup lang=\"ts\">\n{script}\n</script>\n\n{template}\n"
+        );
         std::fs::write(&path, source.as_str()).expect("write component");
         files.push((path.to_string_lossy().into_owned(), source.into()));
     }

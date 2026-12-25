@@ -4,7 +4,7 @@
 
 use serde::Serialize;
 use serde_json::Value;
-use vize_l0::{
+use vize_shared_lib::{
     Span,
     dump::capture::{CaptureArgValue, CaptureOutcome, StageCapture},
 };
@@ -30,7 +30,7 @@ pub struct ProductCaptureSource<'a> {
 /// the value exactly as authored for a lang no in-tree grammar reads.
 #[must_use]
 pub fn sfc_authored_syntax(lang: Option<&str>) -> &str {
-    use vize_l1::container::lang::{is_html_template, template_spelling};
+    use vize_ir_l1::container::lang::{is_html_template, template_spelling};
     if is_html_template(lang) {
         return "vue-template";
     }
@@ -197,7 +197,7 @@ pub fn product_capture_value(
 mod tests {
     use super::*;
     use davinci_test_support::schema;
-    use vize_l0::{String, dump::capture::CaptureSink, level::Level};
+    use vize_shared_lib::{String, dump::capture::CaptureSink, level::Level};
 
     fn source() -> ProductCaptureSource<'static> {
         ProductCaptureSource {
@@ -239,7 +239,7 @@ mod tests {
         let mut capture = StageCapture::new("dom");
         capture
             .pages
-            .push(vize_l0::dump::capture::StageCapturePage {
+            .push(vize_shared_lib::dump::capture::StageCapturePage {
                 level: Level::L1,
                 step: "parse",
                 text: String::from("attempted"),
@@ -272,7 +272,7 @@ mod tests {
         capture.finish(|| CaptureOutcome::Accepted);
         let value = product_capture_value("vize-dump", source(), &capture);
         let schema_value: Value = serde_json::from_str(include_str!(
-            "../../../../docs/davinci/plan/product-stage-feed.schema.json"
+            "../../../../docs/next/plan/product-stage-feed.schema.json"
         ))
         .unwrap();
         assert_eq!(schema::validate(&schema_value, &value, "$"), Ok(()));

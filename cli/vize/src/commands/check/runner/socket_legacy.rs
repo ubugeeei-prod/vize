@@ -5,7 +5,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use vize_l0::{String, cstr, profile, profiler::global_profiler};
+use vize_shared_lib::{String, cstr, profile, profiler::global_profiler};
 
 use super::{
     collect::collect_vue_files, display_path, output::save_virtual_ts_targets_or_exit,
@@ -18,7 +18,9 @@ use crate::{
     },
     profile_support,
 };
-use vize_curator::profile::{ProfilePhase, ProfilePhaseKind, ProfileReport, print_profile_report};
+use vize_inspector::profile::{
+    ProfilePhase, ProfilePhaseKind, ProfileReport, print_profile_report,
+};
 
 pub(crate) fn run_legacy_with_socket(args: &CheckArgs, socket_path: &str) {
     let start = Instant::now();
@@ -157,9 +159,9 @@ pub(crate) fn run_legacy_with_socket(args: &CheckArgs, socket_path: &str) {
             if args.show_virtual_ts && !shown_shared_helpers {
                 eprintln!(
                     "\n=== {} ===",
-                    vize_canon::virtual_ts::SHARED_PREAMBLE_FILE_NAME
+                    vize_typechecker::virtual_ts::SHARED_PREAMBLE_FILE_NAME
                 );
-                eprintln!("{}", vize_canon::virtual_ts::SHARED_PREAMBLE_DTS);
+                eprintln!("{}", vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS);
                 shown_shared_helpers = true;
             }
             if args.show_virtual_ts {

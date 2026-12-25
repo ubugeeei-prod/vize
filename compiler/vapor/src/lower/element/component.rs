@@ -45,7 +45,7 @@ pub(super) fn transform_component<'a>(
             ComponentKind::Dynamic
         }
         "component"
-            if vize_l0::general::is_authored_tag(ctx.source, el.loc.span, tag)
+            if vize_shared_lib::general::is_authored_tag(ctx.source, el.loc.span, tag)
                 || el.props.iter().any(|prop| {
                     matches!(prop, PropNode::Directive(dir)
                         if dir.name == "bind"

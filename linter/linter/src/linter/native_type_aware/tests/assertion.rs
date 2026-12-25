@@ -7,7 +7,7 @@
 //! and it does not fail a negative control for a different rule.
 
 use crate::{LintDiagnostic, LintResult, Severity};
-use vize_l0::{String, append, cstr};
+use vize_shared_lib::{String, append, cstr};
 
 const RUNTIME_RULE: &str = "type/corsa-runtime";
 const RUNTIME_HELP: &str = "Requested type-aware lint could not initialize its native runtime.";

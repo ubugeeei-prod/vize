@@ -16,7 +16,7 @@ use oxc_ast::ast::{
     BindingIdentifier, BindingPattern, CallExpression, Declaration, Expression, ImportDeclaration,
     ImportDeclarationSpecifier, Statement, VariableDeclarationKind, VariableDeclarator,
 };
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 /// How a template reads a `<script setup>` binding.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

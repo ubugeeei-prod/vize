@@ -2,8 +2,8 @@
 
 use serde_json::json;
 use vize_atelier_core::{WhitespaceStrategy, parser::with_whitespace_strategy};
-use vize_atelier_vapor::{VaporCompilerOptions, compile_vapor};
 use vize_carton::Allocator;
+use vize_compiler_vapor::{VaporCompilerOptions, compile_vapor};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let source = include_str!("../tests/fixtures/static-style-merged-binding.input.txt");

@@ -19,7 +19,7 @@ use oxc_ast::ast::{
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
-use vize_l0::{Allocator, String, cstr};
+use vize_shared_lib::{Allocator, String, cstr};
 
 use super::literal::string_literal;
 use super::ops::{binary_value, is_array_index, property};
@@ -246,7 +246,7 @@ impl Evaluator<'_, '_> {
     }
 
     fn eval(&mut self, expression: &Expression<'_>) -> Result<Value, Refusal> {
-        vize_l0::ensure_sufficient_stack(|| self.eval_inner(expression))
+        vize_shared_lib::ensure_sufficient_stack(|| self.eval_inner(expression))
     }
 
     fn eval_inner(&mut self, expression: &Expression<'_>) -> Result<Value, Refusal> {

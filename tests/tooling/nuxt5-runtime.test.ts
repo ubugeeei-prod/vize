@@ -30,8 +30,8 @@ type Workflow = {
   >;
 };
 const root = new URL("../../", import.meta.url);
-const workflowScripts = fileURLToPath(new URL("tools/ci/workflows/08-nuxt3-module/scripts/", root));
-const fixture = new URL("tools/support/compat/nuxt/fixtures/nuxt5-runtime-build/", root);
+const workflowScripts = fileURLToPath(new URL(".x/ci/workflows/08-nuxt3-module/scripts/", root));
+const fixture = new URL(".x/support/compat/nuxt/fixtures/nuxt5-runtime-build/", root);
 const workflow = parse(
   readAutomationPrograms(new URL(".github/workflows/08-nuxt3-module.yml", root)),
 ) as Workflow;
@@ -70,7 +70,7 @@ void test("Nuxt 5 production fixture retains the reporter's complete three sourc
   };
   const formatConfig = fs.readFileSync(new URL("vite.config.ts", root), "utf8");
   assert.ok(
-    formatConfig.includes('"tools/support/compat/nuxt/fixtures/nuxt5-runtime-build/package.json"'),
+    formatConfig.includes('".x/support/compat/nuxt/fixtures/nuxt5-runtime-build/package.json"'),
   );
   for (const [name, version] of [
     ["nuxt", "5.0.0-2611031025-9496b7e"],
@@ -111,7 +111,7 @@ void test("#11802 Nuxt 5 lazy hydration inputs and runtime oracle stay pinned", 
   }
 
   const harness = fs.readFileSync(
-    new URL("tools/support/compat/nuxt/nuxt5-runtime-build.ts", root),
+    new URL(".x/support/compat/nuxt/nuxt5-runtime-build.ts", root),
     "utf8",
   );
   assert.match(harness, /assert\.doesNotMatch\(lazyHtml, \/\\bhydrate-/);
@@ -124,10 +124,10 @@ void test("Nuxt runtime ownership and frozen consumer inputs trigger the existin
   assert.equal(workflow.on.pull_request, undefined);
   for (const trigger of [workflow.on.push]) {
     for (const file of [
-      "npm/framework/nuxt/src/ssr-runtime.ts",
-      "npm/framework/nuxt/src/ssr-runtime.test.ts",
-      "tools/support/compat/nuxt/nuxt5-runtime-build.ts",
-      "tools/support/compat/nuxt/fixtures/nuxt5-runtime-build/package-lock.json",
+      "builders/nuxt/src/ssr-runtime.ts",
+      "builders/nuxt/src/ssr-runtime.test.ts",
+      ".x/support/compat/nuxt/nuxt5-runtime-build.ts",
+      ".x/support/compat/nuxt/fixtures/nuxt5-runtime-build/package-lock.json",
       "tests/tooling/nuxt5-runtime.test.ts",
     ])
       assert.ok(
@@ -150,17 +150,17 @@ void test("the additional Node 26 consumer follows the unchanged source pack and
   for (const [name, run] of [
     [
       "Build and capture the actual source native compiler",
-      "vp run --no-cache --filter './npm/native' build:debug",
+      "vp run --no-cache --filter './ffi/node' build:debug",
     ],
     ["Build the candidate Vite adapter", "vp pack"],
     ["Build the candidate Nuxt integration", "vp pack"],
     [
       "Verify candidate build and SSR routes",
-      'vp env exec node tools/support/compat/nuxt/nuxt3-module-build.ts "$RUNNER_TEMP/nuxt3-module-proof"',
+      'vp env exec node .x/support/compat/nuxt/nuxt3-module-build.ts "$RUNNER_TEMP/nuxt3-module-proof"',
     ],
     [
       "Verify real JavaScript Nuxt and Vite workspace products",
-      'vp env exec node tools/ci/lib/scripts/temp-leak-gate.ts --label nuxt-vite-workspace -- node tools/support/compat/nuxt/javascript-workspace-build.ts "$RUNNER_TEMP/javascript-workspace-proof" "$RUNNER_TEMP/nuxt3-module-proof/source-native/custody.json"',
+      'vp env exec node .x/ci/lib/scripts/temp-leak-gate.ts --label nuxt-vite-workspace -- node .x/support/compat/nuxt/javascript-workspace-build.ts "$RUNNER_TEMP/javascript-workspace-proof" "$RUNNER_TEMP/nuxt3-module-proof/source-native/custody.json"',
     ],
   ]) {
     const original = step(name);
@@ -171,7 +171,7 @@ void test("the additional Node 26 consumer follows the unchanged source pack and
   const consumer = step("Verify source-bound Nuxt 5 browser and isolated server output");
   assert.equal(
     consumer.run,
-    '"$VIZE_NUXT_SOURCE_NODE" tools/support/compat/nuxt/nuxt5-runtime-build.ts "$RUNNER_TEMP/nuxt5-runtime-proof/acceptance" "$(command -v node)"',
+    '"$VIZE_NUXT_SOURCE_NODE" .x/support/compat/nuxt/nuxt5-runtime-build.ts "$RUNNER_TEMP/nuxt5-runtime-proof/acceptance" "$(command -v node)"',
   );
   assert.deepEqual(consumer.env, {
     VIZE_NUXT_SOURCE_NODE: "${{ steps.nuxt-source-runtime.outputs.path }}",
@@ -289,7 +289,7 @@ void test("the Nuxt controller uses the source runtime while forwarding the cons
       values.sha256,
       createHash("sha256").update(fs.readFileSync(process.execPath)).digest("hex"),
     );
-    const probe = path.join(directory, "tools/support/compat/nuxt/nuxt5-runtime-build.ts");
+    const probe = path.join(directory, ".x/support/compat/nuxt/nuxt5-runtime-build.ts");
     fs.mkdirSync(path.dirname(probe), { recursive: true });
     fs.copyFileSync(toolingProgram("workflow/record-nuxt-producer.cjs"), probe);
     const current = step("Verify source-bound Nuxt 5 browser and isolated server output").run;
@@ -299,7 +299,7 @@ void test("the Nuxt controller uses the source runtime while forwarding the cons
         "ambient-node-before",
         "node",
         [
-          "tools/support/compat/nuxt/nuxt5-runtime-build.ts",
+          ".x/support/compat/nuxt/nuxt5-runtime-build.ts",
           path.join(directory, "nuxt5-runtime-proof/acceptance"),
         ],
       ],

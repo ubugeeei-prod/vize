@@ -3,7 +3,7 @@ use crate::embed::{DecodeSegmentKind, syntax::EmbedHole};
 use crate::markup::{AttributeBindingExpression, AttributeOperandError};
 use alloc::vec::Vec;
 use oxc_ast::ast::CommentKind;
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn sibling_nested_same_buffer_and_equal_byte_copy_attributes_cannot_join_the_original_binding() {
@@ -25,7 +25,7 @@ fn sibling_nested_same_buffer_and_equal_byte_copy_attributes_cannot_join_the_ori
             .is_none()
     );
     let other = selected(&arena, source);
-    let copy = vize_l0::String::from(source);
+    let copy = vize_shared_lib::String::from(source);
     let copied = selected(&arena, copy.as_str());
     assert!(!core::ptr::eq(copy.as_str(), source));
     for foreign in [&other, &copied] {

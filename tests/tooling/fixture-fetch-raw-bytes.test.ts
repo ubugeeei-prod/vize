@@ -20,7 +20,7 @@ import {
   fetchFixture,
   inspectFixture,
   type PinnedFixture,
-} from "../../tools/support/compat/fixtures/fixture-fetch.ts";
+} from "../../.x/support/compat/fixtures/fixture-fetch.ts";
 import { git, initializeUpstream } from "./support/fixture-fetch-test.ts";
 
 function rawFixture(t: TestContext) {

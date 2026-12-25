@@ -1,9 +1,5 @@
 use super::*;
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     embed::{
         EmbedSource,
@@ -11,9 +7,13 @@ use vize_l1::{
     },
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
 };
-use vize_l2::{
+use vize_ir_l2::{
     lang::js::{NativeTemplateL2Ir, NativeTemplateOwner},
     op::Op,
+};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
 };
 
 fn completed<'a>(arena: &'a Allocator, source: &'a str) -> NativeTemplateL2Ir<'a> {
@@ -147,7 +147,7 @@ fn canonical_alias_rejects_changed_name_range_and_synthesized_origin() {
     assert!(!canonical_alias(&wrong_name, &declaration));
     let mut wrong_span = binding.clone();
     wrong_span.origin = ScopeOrigin::Authored {
-        span: vize_l0::Span::new(0, 1),
+        span: vize_shared_lib::Span::new(0, 1),
     };
     assert!(!canonical_alias(&wrong_span, &declaration));
     let mut synthesized = binding.clone();

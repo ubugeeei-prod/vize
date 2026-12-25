@@ -2,7 +2,7 @@
 
 use std::ops::Range as OffsetRange;
 
-use vize_canon::virtual_ts::{VizeSemanticLink, VizeSemanticLinkKind};
+use vize_typechecker::virtual_ts::{VizeSemanticLink, VizeSemanticLinkKind};
 
 use crate::ide::{diagnostics::VirtualTsResult, offset_to_position};
 
@@ -38,7 +38,7 @@ pub(super) fn instantiated_source_position(
     if !source.is_char_boundary(offset) {
         return None;
     }
-    let generated = vize_canon::virtual_ts::instantiated_component_prop_key_offset(
+    let generated = vize_typechecker::virtual_ts::instantiated_component_prop_key_offset(
         &result.code,
         &result.source_mappings,
         &result.semantic_links,

@@ -9,51 +9,65 @@ export const TEST_AREAS: ReadonlyArray<{
   {
     area: "Compiler",
     paths: [
-      "crates/vize_armature",
-      "crates/vize_relief",
-      "crates/vize_carton",
-      "crates/vize_croquis",
-      "crates/vize_atelier_core",
-      "crates/vize_atelier_dom",
-      "crates/vize_atelier_jsx",
-      "crates/vize_atelier_sfc",
-      "crates/vize_incremental",
-      "davinci",
-      "upstream/forks/oxc_parser",
-      "upstream/forks/lightningcss",
-      "upstream/forks/parcel_sourcemap",
+      "compiler/parser",
+      "compiler/ast",
+      "shared/carton",
+      "semantic/semantic",
+      "compiler/legacy/atelier_core",
+      "compiler/vdom",
+      "compiler/jsx",
+      "compiler/sfc",
+      "shared/incremental",
+      "next",
+      "shared/shared_lib",
+      "shared/shared_lib_derive",
+      ".x/upstream/forks/oxc_parser",
+      ".x/upstream/forks/lightningcss",
+      ".x/upstream/forks/parcel_sourcemap",
     ],
   },
-  { area: "Vapor", paths: ["crates/vize_atelier_vapor"] },
-  { area: "SSR", paths: ["crates/vize_atelier_ssr"] },
-  { area: "Type checker", paths: ["crates/vize_canon", "crates/vize_croquis_cf"] },
+  { area: "Vapor", paths: ["compiler/vapor"] },
+  { area: "SSR", paths: ["compiler/ssr"] },
+  {
+    area: "Type checker",
+    paths: ["typechecker/typechecker", "semantic/project"],
+  },
   {
     area: "Linter",
-    paths: ["crates/vize_patina", "upstream/forks/oxlint_html_renderer186", "npm/linter/oxlint"],
+    paths: ["linter/linter", ".x/upstream/forks/oxlint_html_renderer186", "linter/adapters/oxlint"],
   },
   {
     area: "Formatter",
     paths: [
-      "crates/vize_glyph",
-      "upstream/forks/oxc_formatter",
-      "upstream/forks/oxc_formatter_core",
+      "formatter/formatter",
+      ".x/upstream/forks/oxc_formatter",
+      ".x/upstream/forks/oxc_formatter_core",
     ],
   },
-  { area: "LSP", paths: ["crates/vize_maestro", "editors"] },
-  { area: "CLI", paths: ["crates/vize", "crates/vize_doctor", "crates/vize_curator", "npm/cli"] },
+  { area: "LSP", paths: ["language_tools/server", "language_tools/editors"] },
+  { area: "CLI", paths: ["cli/vize", "inspector/doctor", "inspector/inspector", "cli/npm/vize"] },
   {
     area: "Builders and plugins",
-    paths: ["crates/vize_vitrine", "npm/builder", "npm/framework", "npm/native", "npm/wasm"],
+    paths: ["ffi/ffi", "integrations", "ffi/node", "ffi/wasm"],
   },
-  { area: "Musea", paths: ["crates/vize_musea", "npm/mcp-musea"] },
-  { area: "Fresco", paths: ["crates/vize_fresco", "npm/fresco", "npm/fresco-native"] },
-  { area: "UI", paths: ["npm/ui", "npm/compose", "npm/lib"] },
+  {
+    area: "Musea",
+    paths: [
+      "gallery/gallery",
+      "gallery/mcp",
+      "gallery/adapters/nuxt",
+      "gallery/adapters/vite-plugin",
+      "gallery/adapters/vscode-art",
+    ],
+  },
+  { area: "Fresco", paths: ["tui/tui", "tui/fresco", "tui/native"] },
+  { area: "UI", paths: ["ui/ui", "ui/compose", "ui/lib"] },
   { area: "Playground", paths: ["playground"] },
   { area: "Examples", paths: ["examples"] },
   { area: "Docs", paths: ["docs"] },
   {
     area: "Tooling",
-    paths: ["tests/tooling", "tests/davinci_test_support", "tests/vize_test_runner", "tools"],
+    paths: ["tests/tooling", "tests/davinci_test_support", "tests/vize_test_runner", ".x"],
   },
 ];
 
@@ -72,14 +86,15 @@ function owns(owner: string, path: string): boolean {
 
 /** The area of one case; a path no area owns is reported under its own name. */
 export function areaFor(path: string, name: string): string {
-  if (path === "crates/vize") {
+  if (path === "cli/vize") {
     const feature = CLI_INTEGRATION.find(([, pattern]) => pattern.test(name));
     if (feature) return feature[0];
   }
-  const matches = TEST_AREAS.filter(({ paths }) => paths.some((owner) => owns(owner, path)));
-  // Owners never nest across areas, so a path has at most one.
-  if (matches.length > 1) throw new Error(`${path} belongs to ${matches.length} test areas`);
-  return matches[0]?.area ?? `Other (${path.split("/").slice(0, 2).join("/")})`;
+  // The tools folder also holds forks that belong to a product: the closest owner wins.
+  const [closest] = TEST_AREAS.flatMap(({ area, paths }) =>
+    paths.filter((owner) => owns(owner, path)).map((owner) => ({ area, owner })),
+  ).sort((left, right) => right.owner.length - left.owner.length);
+  return closest?.area ?? `Other (${path.split("/").slice(0, 2).join("/")})`;
 }
 
 export function areaRank(area: string): number {

@@ -1,7 +1,7 @@
 use super::NoRestrictedSyntax;
 use crate::linter::Linter;
 use crate::rule::RuleRegistry;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 fn diagnostics(
     entries: &[(&str, Option<&str>)],
@@ -45,7 +45,7 @@ fn issue_conventions_report_with_their_own_messages() {
         } else {
             "MemberExpression.left"
         };
-        vize_l0::cstr!("LogicalExpression[operator='{operator}'] > {middle}{ts}")
+        vize_shared_lib::cstr!("LogicalExpression[operator='{operator}'] > {middle}{ts}")
     };
     let selectors = [
         (String::from("TSAsExpression"), CAST),
@@ -245,10 +245,10 @@ fn self_closing_html_elements_end_at_their_start_tag() {
 #[test]
 fn a_slash_in_an_unquoted_attribute_value_does_not_close_the_element() {
     for value in ["/", "foo/", "/foo/"] {
-        let template = vize_l0::cstr!("<div a={value}> text</div>");
+        let template = vize_shared_lib::cstr!("<div a={value}> text</div>");
         assert_eq!(found("VElement[name='div']", &template), [template.clone()]);
         assert_eq!(found("VElement[name='div'] > VText", &template), [" text"]);
-        let nested = vize_l0::cstr!("<div>{template}</div>");
+        let nested = vize_shared_lib::cstr!("<div>{template}</div>");
         assert_eq!(
             found("VElement[name='div']", &nested),
             [nested.clone(), template]

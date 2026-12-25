@@ -5,24 +5,24 @@
 //!
 //! A *ricalco* is the tracing that transfers a drawing onto a new
 //! surface. This crate traces the lossless Vue surface tree (L1,
-//! [`vize_l1`]) into the neutral semantic op family (L2,
-//! [`vize_l2`]): [`lower`] is a **total function** — every input
+//! [`vize_ir_l1`]) into the neutral semantic op family (L2,
+//! [`vize_ir_l2`]): [`lower`] is a **total function** — every input
 //! yields L2 ops and/or [`Diagnostic`]s, never a panic and never a
 //! partial-then-abandoned state (the MLIR one-shot import,
-//! `docs/davinci/prior-art.md`).
+//! `docs/next/prior-art.md`).
 //!
 //! # The home decision (dependency direction)
 //!
 //! The lowering is its own crate — the MLIR conversion-library shape —
 //! because both alternative homes point a stage at the other stage's
-//! internals: inside `vize_l2` the neutral pivot would depend on the
-//! Vue L1 surface (and drag `vize_armature`/`vize_relief` into the
-//! required TS-24 wasm lane); inside `vize_l1` the lossless record
+//! internals: inside `vize_ir_l2` the neutral pivot would depend on the
+//! Vue L1 surface (and drag `vize_parser`/`vize_ast` into the
+//! required TS-24 wasm lane); inside `vize_ir_l1` the lossless record
 //! crate would grow semantic decisions and an oxc parser edge. Here the
 //! conversion depends downward on both and neither learns of the other;
 //! `cargo tree -i` on either stage names only this experimental,
 //! `publish = false` crate, so no shipped compile path can observe any of
-//! it. Full reasoning in `docs/davinci/plan/phase-2-records/p2-8.md`.
+//! it. Full reasoning in `docs/next/plan/phase-2-records/p2-8.md`.
 //!
 //! # What lowering means here
 //!
@@ -43,17 +43,17 @@
 //!   [`Diagnostic`] plus a kept fragment. Adding op variants is P2-9's
 //!   decision, not this crate's.
 //! - **Facts beside the tree**: hygiene scope tags on every
-//!   binding-introducing op ([`vize_l2::scope`]) and before/after
-//!   provenance ([`vize_l2::provenance`]), kept for the consumers that
+//!   binding-introducing op ([`vize_ir_l2::scope`]) and before/after
+//!   provenance ([`vize_ir_l2::provenance`]), kept for the consumers that
 //!   read it; both survive failure, Lean-InfoTree style.
 //!
-//! [`Diagnostic`]: vize_l0::diag::Diagnostic
-//! [`SurfaceError`]: vize_l1::markup::SurfaceError
-//! [`IfOp`]: vize_l2::op::IfOp
-//! [`ForOp`]: vize_l2::op::ForOp
-//! [`SlotOp`]: vize_l2::op::SlotOp
-//! [`ModelOp`]: vize_l2::op::ModelOp
-//! [`VueDirectiveOp`]: vize_l2::op::VueDirectiveOp
+//! [`Diagnostic`]: vize_shared_lib::diag::Diagnostic
+//! [`SurfaceError`]: vize_ir_l1::markup::SurfaceError
+//! [`IfOp`]: vize_ir_l2::op::IfOp
+//! [`ForOp`]: vize_ir_l2::op::ForOp
+//! [`SlotOp`]: vize_ir_l2::op::SlotOp
+//! [`ModelOp`]: vize_ir_l2::op::ModelOp
+//! [`VueDirectiveOp`]: vize_ir_l2::op::VueDirectiveOp
 
 #![no_std]
 

@@ -7,7 +7,7 @@
 //! emitter silently assumes — it is production surface the series has
 
 use alloc::vec::Vec as StdVec;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// Which module form the render function is emitted in — the shipped
 /// lane's `CodegenMode`.

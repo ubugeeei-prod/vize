@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { test } from "node:test";
 const require = createRequire(import.meta.url);
-const provider = require("../../editors/vscode/test/suite/classification-provider.cjs");
+const provider = require("../../language_tools/editors/vscode/test/suite/classification-provider.cjs");
 const input = {
   source: "a\r\n𐐀変数",
   data: [0, 0, 1, 7, 1, 1, 0, 4, 7, 33],

@@ -8,7 +8,7 @@ use super::*;
 /// untyped inherited fallback.
 #[test]
 fn test_options_api_unresolved_extends_declares_template_refs_from_the_instance() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"import BaseButton from './BaseButton.vue'
 
@@ -22,7 +22,7 @@ export default {
 </component>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full()).with_options_api();
     analyzer.analyze_script_plain(script);
@@ -86,7 +86,7 @@ export default {
 #[test]
 fn test_options_api_unresolved_extends_keeps_the_fallback_when_the_script_has_parse_errors() {
     use crate::virtual_ts::scope::authored_instance_declares_unknown_names;
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     assert!(authored_instance_declares_unknown_names(None, None));
     assert!(authored_instance_declares_unknown_names(
@@ -113,7 +113,7 @@ export default {
     let template = r#"<span v-if="label">{{ label }}</span>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full()).with_options_api();
     analyzer.analyze_script_plain(script);

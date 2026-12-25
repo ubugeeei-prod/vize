@@ -2,7 +2,7 @@
 //! dialect (P4-12c) selector for SFC linting.
 //!
 //! The pug block is swapped for its derived Vue template
-//! (`vize_l1_to_l2::lower::pug::PugBlockView`), the SFC lints through the
+//! (`vize_ir_l1_to_l2::lower::pug::PugBlockView`), the SFC lints through the
 //! one template lane exactly as an HTML template would, and every range
 //! maps back onto the authored pug. Autofixes computed on the derived
 //! template have no pug spelling, so a fix that edits the block is dropped
@@ -10,8 +10,8 @@
 //! authored diagnostics and never enter the HTML template lane; neither does
 //! a template whose lang the block-language registry does not resolve.
 
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_l1_to_l2::lower::pug::PugBlockView;
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_ir_l1_to_l2::lower::pug::PugBlockView;
 
 use crate::diagnostic::LintDiagnostic;
 use crate::linter::PendingLintResult;
@@ -52,7 +52,7 @@ impl Linter {
         source: &str,
         filename: &str,
     ) -> Option<PugRoute> {
-        use vize_l1::container::lang::{TemplateLang, sfc_template_lang, template_lang};
+        use vize_ir_l1::container::lang::{TemplateLang, sfc_template_lang, template_lang};
         // The registry reads the template's `lang` from the L1 container walk
         // (stopping at the template), so only pug SFCs and templates in an
         // unsupported lang pay for the descriptor here.
@@ -85,7 +85,7 @@ impl Linter {
                 )));
             }
         };
-        let view = match vize_l0::profile!(
+        let view = match vize_shared_lib::profile!(
             "patina.sfc.pug.lower",
             PugBlockView::new_profiled(source, template.loc.start..template.loc.end, profile)
         ) {
@@ -118,8 +118,8 @@ impl Linter {
         &self,
         source: &str,
         filename: &str,
-        descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
-        template_errors: &[vize_l0::diag::Diagnostic],
+        descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
+        template_errors: &[vize_shared_lib::diag::Diagnostic],
     ) -> PendingLintResult {
         let script_allocator = oxc_allocator::Allocator::default();
         let parses = crate::linter::sfc_scripts::lint_scripts(&script_allocator, descriptor);
@@ -158,7 +158,7 @@ impl Linter {
         }
         // Rejected `v-bind()` expressions in styles do not depend on the
         // template grammar.
-        let style_allocator = vize_l0::Allocator::default();
+        let style_allocator = vize_shared_lib::Allocator::default();
         self.append_pending_style_parse_diagnostics(
             &mut result,
             &style_allocator,
@@ -169,7 +169,7 @@ impl Linter {
             .as_ref()
             .map_or(0, |template| template.loc.start as u32);
         for error in template_errors {
-            if error.severity() != vize_l0::diag::Severity::Error {
+            if error.severity() != vize_shared_lib::diag::Severity::Error {
                 continue;
             }
             result.diagnostics.append_rules(vec![LintDiagnostic::error(

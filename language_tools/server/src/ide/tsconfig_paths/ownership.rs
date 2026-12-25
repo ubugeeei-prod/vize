@@ -3,7 +3,7 @@
 //! A solution-style `tsconfig.json` gives each source the options of the
 //! referenced project whose effective `files` / `include` / `exclude` admits
 //! it, exactly as the compiler, linter and checker select it through the
-//! shared `vize_l0::typescript_ownership` authority.
+//! shared `vize_shared_lib::typescript_ownership` authority.
 //!
 //! `project_paths` runs for every non-relative import of a document, so the
 //! reference graph is captured once per solution and each importer's owner
@@ -20,11 +20,11 @@ use std::sync::{Arc, LazyLock, Mutex};
 use std::time::SystemTime;
 
 use serde_json::Value;
-use vize_l0::FxHashMap;
-use vize_l0::typescript_ownership::{
+use vize_shared_lib::FxHashMap;
+use vize_shared_lib::typescript_ownership::{
     ProjectReferenceGraph, TsconfigSourceKind, normalize_path, source_spellings,
 };
-use vize_l0::typescript_project::{CompilerConfigHost, parse_jsonc_value};
+use vize_shared_lib::typescript_project::{CompilerConfigHost, parse_jsonc_value};
 
 type Stamp = Option<(Option<SystemTime>, u64)>;
 
@@ -52,12 +52,12 @@ impl CompilerConfigHost for FileHost {
     fn read_extends_package(
         &self,
         path: &Path,
-    ) -> Option<vize_l0::typescript_project::ConfigPackage> {
+    ) -> Option<vize_shared_lib::typescript_project::ConfigPackage> {
         self.observe(path);
-        vize_l0::typescript_project::ConfigPackage::read(path)
+        vize_shared_lib::typescript_project::ConfigPackage::read(path)
     }
 
-    fn configuration_error(&self, _message: vize_l0::String) {}
+    fn configuration_error(&self, _message: vize_shared_lib::String) {}
 
     fn observe(&self, path: &Path) {
         self.observed.borrow_mut().push(path.to_path_buf());

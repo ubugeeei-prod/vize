@@ -45,7 +45,7 @@ release allowed by the peer range. The test uses an isolated dependency director
 so the workspace's Rspack version cannot replace the selected major:
 
 ```sh
-# Run from npm/builder/rspack after building the workspace native package.
+# Run from builders/rspack after building the workspace native package.
 hmr_runtime=$(mktemp -d)
 npm install --prefix "$hmr_runtime" --legacy-peer-deps \
   @rspack/core@2.2.2 @rspack/dev-server@2.2.1 \

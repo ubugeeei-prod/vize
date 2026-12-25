@@ -56,7 +56,7 @@ test("every workspace Cargo target has a source and explicit targets are registe
 });
 
 test("the renamed DOM filter target retains its legacy oracle feature gate", () => {
-  const pkg = metadata.packages.find((pkg) => pkg.name === "vize_atelier_dom");
+  const pkg = metadata.packages.find((pkg) => pkg.name === "vize_compiler_vdom");
   assert.ok(pkg);
   const target = pkg.targets.find((target) => target.name === "l2_filters");
   assert.ok(target);

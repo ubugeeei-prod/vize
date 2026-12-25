@@ -1,5 +1,5 @@
 use super::generate_virtual_ts;
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 mod direct_emit_resolver;
 mod listener_projection;
@@ -15,11 +15,11 @@ fn interrupted_sibling_chain_keeps_exclusions_outside_the_remaining_branches() {
     let source = fixture["originals"][0]["files"]["App.vue"]
         .as_str()
         .unwrap();
-    let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap();
+    let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap();
     let script = descriptor.script_setup.as_ref().unwrap().content.as_ref();
     let template = descriptor.template.as_ref().unwrap().content.as_ref();
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, template);
+    let (root, errors) = vize_parser::parse(&allocator, template);
     // The original Vue SFC uses two self-closing non-void HTML elements.
     // Standard parsing retains their exact compatibility notices; no other
     // notice or error may pass this admission check.
@@ -36,13 +36,13 @@ fn interrupted_sibling_chain_keeps_exclusions_outside_the_remaining_branches() {
             .collect::<Vec<_>>(),
         [
             (
-                vize_armature::ErrorCode::ExtendPoint,
+                vize_parser::ErrorCode::ExtendPoint,
                 notice,
                 Some((33, 50)),
                 true
             ),
             (
-                vize_armature::ErrorCode::ExtendPoint,
+                vize_parser::ErrorCode::ExtendPoint,
                 notice,
                 Some((64, 96)),
                 true
@@ -104,7 +104,7 @@ const navItems: Item[] = []
 </div>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -153,7 +153,7 @@ const aimAtReports: AimAtReport[] = []
 </template>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -188,7 +188,7 @@ fn same_element_v_if_does_not_see_v_for_alias() {
 </section>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
@@ -228,7 +228,7 @@ const items: ViewItem[] = []
 </template>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
@@ -256,7 +256,7 @@ const rows = [[1, 2]]
   </tr>
 </table>"#;
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, template);
+    let (root, errors) = vize_parser::parse(&allocator, template);
     assert!(errors.is_empty(), "{errors:?}");
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -296,7 +296,7 @@ const rows = [[1, 2]]
 </table>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, template);
+    let (root, errors) = vize_parser::parse(&allocator, template);
     assert!(errors.is_empty(), "{errors:?}");
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -357,7 +357,7 @@ const onSubmit = (value: number) => value
     template.push_str("  <span v-else>none</span>\n</div>");
 
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, template.as_str());
+    let (root, errors) = vize_parser::parse(&allocator, template.as_str());
     assert!(errors.is_empty(), "{errors:?}");
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -444,7 +444,7 @@ const save = () => undefined
   </MyMenu>
 </div>"#;
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, template);
+    let (root, errors) = vize_parser::parse(&allocator, template);
     assert!(errors.is_empty(), "{errors:?}");
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);

@@ -63,7 +63,7 @@ export default {
 </template>"#;
 
     let descriptor = parse_sfc(source, SfcParseOptions::default()).expect("Failed to parse SFC");
-    let compiler_options = vize_atelier_dom::DomCompilerOptions {
+    let compiler_options = vize_compiler_vdom::DomCompilerOptions {
         cache_handlers: true,
         ..Default::default()
     };

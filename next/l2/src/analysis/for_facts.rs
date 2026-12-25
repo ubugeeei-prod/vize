@@ -3,7 +3,7 @@
 //! Lowerings retain their own grammar-specific name discovery. Consumers share
 //! these owned facts without depending on a particular input's lowering crate.
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use crate::scope::ScopeTag;
 

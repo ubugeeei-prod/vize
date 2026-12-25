@@ -9,8 +9,8 @@ use super::tokenizer_authored_structure_witness as authored;
 use super::tokenizer_empty_value_witness as empty_value;
 use super::tokenizer_first_newline_witness as correction;
 use super::{Parser, WhitespaceStrategy};
-use vize_l0::{Allocator, config::VueVersion, cstr, hash::StableHasher128};
-use vize_relief::options::ParserOptions;
+use vize_ast::options::ParserOptions;
+use vize_shared_lib::{Allocator, config::VueVersion, cstr, hash::StableHasher128};
 
 struct Oracle {
     expected: &'static [u8],

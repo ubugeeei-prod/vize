@@ -4,7 +4,7 @@ import { readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { nativePreparationIsActive } from "../../../native/scripts/test-preparation.mjs";
+import { nativePreparationIsActive } from "../../../ffi/node/scripts/test-preparation.mjs";
 
 const packageDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
@@ -31,7 +31,7 @@ export function runViteTests(prepared: boolean, run: typeof spawnSync = spawnSyn
     shell: process.platform === "win32",
   };
   if (!prepared) {
-    const build = run("pnpm", ["--dir", "../../native", "build:debug"], options);
+    const build = run("pnpm", ["--dir", "../../ffi/node", "build:debug"], options);
     if (build.status !== 0) return build.status ?? 1;
   }
   return run("pnpm", ["run", "test:prepared"], options).status ?? 1;
@@ -40,9 +40,9 @@ export function runViteTests(prepared: boolean, run: typeof spawnSync = spawnSyn
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   if (args.length === 1 && args[0] === "--require-prepared") {
-    requirePreparedNative(resolve(packageDir, "../../native"));
+    requirePreparedNative(resolve(packageDir, "../../ffi/node"));
   } else if (args.length === 0) {
-    const prepared = nativePreparationIsActive(resolve(packageDir, "../../native"));
+    const prepared = nativePreparationIsActive(resolve(packageDir, "../../ffi/node"));
     if (prepared) console.log("Vite tests reuse the active root native preparation.");
     process.exitCode = runViteTests(prepared);
   } else {

@@ -114,7 +114,7 @@ function writeJson(file, value) {
 
 async function collect(out, registry, formatter, sfc) {
   const selectedSuites = sfc
-    ? [["vize_atelier_sfc", "sfc_parse_instructions"]]
+    ? [["vize_compiler_sfc", "sfc_parse_instructions"]]
     : formatter
       ? formatterInstructionSuites()
       : suites;
@@ -348,7 +348,7 @@ try {
     !sfc || (!formatter && modes[0] === "--collect"),
     "--sfc-parsing requires --collect without --formatter",
   );
-  const plan = path.join(root, "docs/davinci/plan");
+  const plan = path.join(root, "docs/next/plan");
   const budgetFile = path.join(
     plan,
     formatter ? "formatter-instruction-budgets.toml" : "instruction-budgets.toml",

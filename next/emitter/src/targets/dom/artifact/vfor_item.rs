@@ -1,8 +1,8 @@
 //! Native element v-for item wrappers.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::id::NodeId;
-use vize_l2::op::{BindingOp, DynamicName, ElementOp};
+use vize_ir_l2::op::{BindingOp, DynamicName, ElementOp};
+use vize_shared_lib::id::NodeId;
 
 use super::buf::Buf;
 use super::props_static::PropHoistPosition;

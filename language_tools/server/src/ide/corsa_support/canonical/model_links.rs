@@ -2,7 +2,7 @@
 
 use std::ops::Range;
 
-use vize_croquis::{Drawer, DrawerOptions};
+use vize_semantic::{Drawer, DrawerOptions};
 
 use super::{CanonicalSemanticPosition, CanonicalVirtualDocument};
 use crate::ide::IdeContext;
@@ -12,7 +12,7 @@ pub(crate) fn model_linked_semantic_positions(
     ctx: &IdeContext<'_>,
     document: &CanonicalVirtualDocument,
     uri: &str,
-    range: &vize_canon::LspRange,
+    range: &vize_typechecker::LspRange,
 ) -> Vec<CanonicalSemanticPosition> {
     let Some((request_uri, source_uri, source, result)) = virtual_source(ctx, document, uri) else {
         return Vec::new();
@@ -71,7 +71,7 @@ fn direct_model_position(
     // A template local now has its real model anchor, but remains a binding
     // alias. Only the prop and update declarations are model-native endpoints.
     if result.semantic_links.iter().any(|link| {
-        link.kind == vize_canon::virtual_ts::VizeSemanticLinkKind::VueTemplatePropBinding
+        link.kind == vize_typechecker::virtual_ts::VizeSemanticLinkKind::VueTemplatePropBinding
             && link.source_range.contains(&post)
     }) {
         return false;
@@ -130,7 +130,7 @@ fn virtual_source<'a>(
     document: &'a CanonicalVirtualDocument,
     uri: &str,
 ) -> Option<(
-    &'a vize_l0::String,
+    &'a vize_shared_lib::String,
     &'a tower_lsp::lsp_types::Url,
     &'a str,
     &'a VirtualTsResult,
@@ -162,7 +162,7 @@ fn virtual_source<'a>(
                 .find(|source| {
                     uri == source.request_uri
                         && source.mapping_kind
-                            == vize_canon::CorsaMaterializedMappingKind::Generated
+                            == vize_typechecker::CorsaMaterializedMappingKind::Generated
                 })
                 .map(|source| {
                     (
@@ -253,7 +253,7 @@ mod tests {
             "defineModel<string>();",
             "defineModel<string>('save\\u0049tem');",
         ] {
-            let source = vize_l0::cstr!("<script setup lang=\"ts\">{script}</script>");
+            let source = vize_shared_lib::cstr!("<script setup lang=\"ts\">{script}</script>");
             assert!(model_declaration_ranges(&source, "Child.vue").is_empty());
         }
     }
@@ -282,7 +282,7 @@ mod tests {
                 .iter()
                 .map(move |quote| (name.as_str().unwrap(), quote.as_str().unwrap()))
         }) {
-            let literal = vize_l0::cstr!("{quote}{name}{quote}");
+            let literal = vize_shared_lib::cstr!("{quote}{name}{quote}");
             let source = source_template.replace("__VIZE_MODEL_LITERAL__", literal.as_str());
             let uri = Url::parse("file:///workspace/Child.vue").unwrap();
             let state = ServerState::new();
@@ -305,7 +305,7 @@ mod tests {
                 .iter()
                 .find(|link| {
                     link.kind
-                        == vize_canon::virtual_ts::VizeSemanticLinkKind::VueTemplatePropBinding
+                        == vize_typechecker::virtual_ts::VizeSemanticLinkKind::VueTemplatePropBinding
                         && result.code.get(link.source_range.clone()) == Some(name)
                         && result.code.get(link.target_range.clone()) == Some(name)
                 })
@@ -321,26 +321,26 @@ mod tests {
             ));
             let prop = result
                 .code
-                .find(vize_l0::cstr!("  \"{name}\"").as_str())
+                .find(vize_shared_lib::cstr!("  \"{name}\"").as_str())
                 .unwrap()
                 + 2;
             let event = result
                 .code
-                .find(vize_l0::cstr!("/* __vize_model_event */ \"update:{name}\"").as_str())
+                .find(vize_shared_lib::cstr!("/* __vize_model_event */ \"update:{name}\"").as_str())
                 .unwrap()
                 + "/* __vize_model_event */ \"update:".len();
             let model_argument = result
                 .code
-                .find(vize_l0::cstr!("defineModel<string>({literal}").as_str())
+                .find(vize_shared_lib::cstr!("defineModel<string>({literal}").as_str())
                 .unwrap()
                 + "defineModel<string>(".len()
                 + quote.len();
             let (line, character) = crate::ide::offset_to_position(&result.code, prop);
             let (end_line, end_character) =
                 crate::ide::offset_to_position(&result.code, prop + name.len() + 2);
-            let range = vize_canon::LspRange {
-                start: vize_canon::LspPosition { line, character },
-                end: vize_canon::LspPosition {
+            let range = vize_typechecker::LspRange {
+                start: vize_typechecker::LspPosition { line, character },
+                end: vize_typechecker::LspPosition {
                     line: end_line,
                     character: end_character,
                 },
@@ -410,7 +410,7 @@ mod tests {
                 .virtual_result
                 .import_source_map
                 .get_original_offset(generated as u32) as usize;
-            let broad = vize_canon::virtual_ts::VizeMapping::new(
+            let broad = vize_typechecker::virtual_ts::VizeMapping::new(
                 pre..pre + script.len(),
                 script_start..script_end,
             );

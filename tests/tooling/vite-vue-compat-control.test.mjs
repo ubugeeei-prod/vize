@@ -121,7 +121,7 @@ void test("every API field, descriptor and exact compatibility version is requir
 
 void test("the finite test-only successor retains archived producers and every original build control", () => {
   const packetBody = fs.readFileSync(path.join(fixture, "source.json"));
-  assert.equal(sha(packetBody), "fc588f115cdba252e9b045a3aa1f1f357feaf21364a25a6a104179ce0888ad15");
+  assert.equal(sha(packetBody), "02bfb52c7e767af91ce364179fa44ea1f6cfad332b0e8418bf36c2ddd9699f1c");
   const packet = JSON.parse(packetBody);
   assert.equal(packet.source, "01aef925a6e9ca8ff3624843a12d34428b87377b");
   assert.deepEqual(packet.credit, { compiled: false, native: false, performance: false });

@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/07-reference-backends/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/07-reference-backends/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Davinci reference backends
 
 # The independent L3 reference (`davinci_test_support::l3_reference`) against
@@ -47,18 +47,18 @@ jobs:
       - name: Install mounted runtime dependencies
         run: vp install --frozen-lockfile --prefer-offline
       - name: Run P3-15 reactivity lattice differential
-        run: cargo test -p vize_l3 --test lattice_reference_fixture
+        run: cargo test -p vize_ir_l3 --test lattice_reference_fixture
       - name: Run TS-28 reference, P3-15 schedule and C-23 checker differentials
-        run: cargo test -p vize_l2_to_l3 --test l3_reference_fixture
+        run: cargo test -p vize_ir_l2_to_l3 --test l3_reference_fixture
       - name: Run TS-28 compiled backend trace
-        run: cargo test -p vize_atelier_vapor --test davinci_l3_compiled_trace
+        run: cargo test -p vize_compiler_vapor --test davinci_l3_compiled_trace
       - name: Run TS-30 mounted backend behavior
-        run: cargo test -p vize_atelier_vapor --test davinci_mounted_behavior
+        run: cargo test -p vize_compiler_vapor --test davinci_mounted_behavior
       - name: Run TS-33 upstream Vapor behavioral parity
-        run: cargo test -p vize_atelier_vapor --test davinci_vapor_upstream_parity --test davinci_keep_alive_parity --test davinci_suspense_parity --test davinci_structural_slots_parity --test davinci_transition_parity
+        run: cargo test -p vize_compiler_vapor --test davinci_vapor_upstream_parity --test davinci_keep_alive_parity --test davinci_suspense_parity --test davinci_structural_slots_parity --test davinci_transition_parity
       - uses: ./.github/actions/setup-ubuntu-archive
       - name: Install Chromium for the event contract
         working-directory: tests
         run: vize-ci-apt-retry vp exec playwright install --with-deps chromium
       - name: Run TS-30 event scope and delivery in Chromium
-        run: cargo test -p vize_atelier_vapor --test davinci_event_handlers -- --ignored --nocapture
+        run: cargo test -p vize_compiler_vapor --test davinci_event_handlers -- --ignored --nocapture

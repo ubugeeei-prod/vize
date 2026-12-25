@@ -2,18 +2,26 @@ import type { CargoMetadata, CargoPackage } from "./directory-dependencies.ts";
 
 /** Direct level roles. Conversion packages consume both sides of their boundary. */
 export const stageDependencies: Readonly<Record<string, readonly string[]>> = {
-  vize_l0_derive: [],
-  vize_l0: ["vize_l0_derive"],
-  vize_l1: ["vize_l0"],
-  vize_l2: ["vize_l0", "vize_l1"],
-  vize_l3: ["vize_l0", "vize_l2"],
-  vize_l1_to_l2: ["vize_l0", "vize_l1", "vize_l2"],
-  vize_l2_to_l3: ["vize_l0", "vize_l2", "vize_l3"],
-  vize_l4: ["vize_l0", "vize_l1", "vize_l1_to_l2", "vize_l2", "vize_l3"],
-  vize_carton: ["vize_l0"],
+  vize_shared_lib_derive: [],
+  vize_shared_lib: ["vize_shared_lib_derive"],
+  vize_ir_l1: ["vize_shared_lib"],
+  vize_ir_l2: ["vize_ir_l1", "vize_shared_lib"],
+  vize_ir_l3: ["vize_ir_l2", "vize_shared_lib"],
+  vize_ir_l1_to_l2: ["vize_ir_l1", "vize_ir_l2", "vize_shared_lib"],
+  vize_ir_l2_to_l3: ["vize_ir_l2", "vize_ir_l3", "vize_shared_lib"],
+  vize_compiler_emitter: [
+    "vize_ir_l1",
+    "vize_ir_l1_to_l2",
+    "vize_ir_l2",
+    "vize_ir_l3",
+    "vize_shared_lib",
+  ],
+  vize_carton: ["vize_shared_lib"],
 };
 
-const levelName = /^vize_l[0-9]+(?:_to_l[0-9]+|_derive)?$/u;
+/** The level packages: L0 is the shared library, L1 to L3 are the IRs, L4 is the emitter. */
+const levelName =
+  /^vize_(?:shared_lib(?:_derive)?|ir_l[0-9]+(?:_to_l[0-9]+|_derive)?|compiler_emitter)$/u;
 
 /** Cargo retains package/rename spellings; Rust crate identifiers use underscores. */
 export const cargoIdentifier = (name: string): string => name.replaceAll("-", "_");

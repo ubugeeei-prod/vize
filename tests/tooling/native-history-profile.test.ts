@@ -13,7 +13,7 @@ import {
   nativeHistoryCargoOptions,
   nativeHistorySource,
   validateNativeHistoryBuild,
-} from "../../npm/native/scripts/formatter-history-build.mts";
+} from "../../ffi/node/scripts/formatter-history-build.mts";
 
 // Pure synthetic admission controls: Git/source/filesystem custody is real;
 // addon bytes and toolchain replies are authored fixtures, never executed.
@@ -57,7 +57,7 @@ function profileRefusal(action: () => unknown, wrong: (typeof wrongProfiles)[num
 function fixture(context: TestContext) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "native-profile-admission-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const nativeDir = path.join(root, "npm/native");
+  const nativeDir = path.join(root, "ffi/node");
   function write(name: string, value: string | Buffer) {
     const file = path.join(root, name);
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -66,14 +66,14 @@ function fixture(context: TestContext) {
   write(".gitignore", "node_modules/\n.artifacts/\n");
   write("Cargo.lock", "# synthetic source identity\n");
   write("pnpm-lock.yaml", "# synthetic source identity\n");
-  write("npm/native/package.json", '{"name":"synthetic-native-fixture"}\n');
-  write("crates/vize_vitrine/src/lib.rs", "// synthetic source identity; never compiled\n");
-  write("crates/vize_glyph/src/lib.rs", "// synthetic source identity; never compiled\n");
+  write("ffi/node/package.json", '{"name":"synthetic-native-fixture"}\n');
+  write("ffi/ffi/src/lib.rs", "// synthetic source identity; never compiled\n");
+  write("formatter/formatter/src/lib.rs", "// synthetic source identity; never compiled\n");
   write(
-    "npm/native/node_modules/@napi-rs/cli/package.json",
+    "ffi/node/node_modules/@napi-rs/cli/package.json",
     '{"name":"@napi-rs/cli","version":"0.0.0-fixture","main":"dist/cli.js"}\n',
   );
-  write("npm/native/node_modules/@napi-rs/cli/dist/cli.js", "// identity only; never executed\n");
+  write("ffi/node/node_modules/@napi-rs/cli/dist/cli.js", "// identity only; never executed\n");
   const actualExec = childProcess.execFileSync;
   const git = (...args: string[]) => actualExec("git", args, { cwd: root });
   git("init", "--quiet");
@@ -107,8 +107,8 @@ function fixture(context: TestContext) {
   });
   const output = path.join(nativeDir, ".artifacts/native");
   const image = Buffer.from("synthetic addon image; never dlopen\0\xff", "utf8");
-  write("npm/native/.artifacts/native/emitted.so", image);
-  write("npm/native/.artifacts/native/vize-vitrine.synthetic.node", image);
+  write("ffi/node/.artifacts/native/emitted.so", image);
+  write("ffi/node/.artifacts/native/vize-vitrine.synthetic.node", image);
   const command = [
     "pnpm",
     "exec",
@@ -116,9 +116,9 @@ function fixture(context: TestContext) {
     "build",
     "--platform",
     "--manifest-path",
-    "../../crates/vize_vitrine/Cargo.toml",
+    "../ffi/Cargo.toml",
     "-p",
-    "vize_vitrine",
+    "vize_ffi",
     "--features",
     "napi,legacy",
     "--output-dir",
@@ -140,9 +140,9 @@ function fixture(context: TestContext) {
         JSON.stringify({
           reason: "compiler-artifact",
           target: {
-            name: "vize_vitrine",
+            name: "vize_ffi",
             kind: ["cdylib", "rlib"],
-            src_path: path.join(root, "crates/vize_vitrine/src/lib.rs"),
+            src_path: path.join(root, "ffi/ffi/src/lib.rs"),
           },
           profile: actualProfile,
           features: ["napi", "legacy"],
@@ -242,7 +242,7 @@ void test("capture and revalidation refuse changed invocation with otherwise com
 void test("typed Cargo admission retains complete objects and never drops a malformed matching candidate", () => {
   const artifact = {
     reason: "compiler-artifact",
-    target: { name: "vize_vitrine", kind: ["cdylib"], src_path: "/authored/source.rs" },
+    target: { name: "vize_ffi", kind: ["cdylib"], src_path: "/authored/source.rs" },
     profile,
     features: ["napi", "legacy"],
     filenames: ["/authored/image.so"],
@@ -254,8 +254,8 @@ void test("typed Cargo admission retains complete objects and never drops a malf
   assert.deepEqual(emittedNativeArtifact(stream([artifact, finished])).cargo, artifact);
   for (const malformed of [
     null,
-    { reason: "compiler-artifact", target: { name: "vize_vitrine", kind: null } },
-    { reason: "compiler-artifact", target: { name: "vize_vitrine" } },
+    { reason: "compiler-artifact", target: { name: "vize_ffi", kind: null } },
+    { reason: "compiler-artifact", target: { name: "vize_ffi" } },
   ]) {
     assert.throws(() => emittedNativeArtifact(stream([artifact, malformed, finished])));
   }

@@ -1,9 +1,9 @@
 //! `v-for` item `:key` sources and the keyed-fragment decision.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::String;
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{Attribute, BindingOp, HostFor, Op};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{Attribute, BindingOp, HostFor, Op};
+use vize_shared_lib::String;
 
 use super::super::js::{escape_js_string, js_expr_source};
 use super::super::prefix::Site;

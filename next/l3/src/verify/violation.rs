@@ -2,7 +2,7 @@
 
 use core::fmt;
 
-use vize_l0::{Span, String};
+use vize_shared_lib::{Span, String};
 
 /// Which invariant a [`Violation`] reports.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

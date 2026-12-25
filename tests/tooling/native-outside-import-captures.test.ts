@@ -7,7 +7,7 @@ import { test } from "node:test";
 import {
   originalNativeBinary,
   outsideImportCaptures,
-} from "../../tools/ci/workflows/04-typechecker-native-phases/scripts/outside-import-captures.ts";
+} from "../../.x/ci/workflows/04-typechecker-native-phases/scripts/outside-import-captures.ts";
 
 test("native qualification reads all four module-qualified Linux CLI captures", (t) => {
   const root = mkdtempSync(join(tmpdir(), "outside-import-"));

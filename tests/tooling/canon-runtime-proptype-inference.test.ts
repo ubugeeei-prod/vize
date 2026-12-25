@@ -6,9 +6,9 @@ import ts from "typescript";
 
 const root = new URL("../../", import.meta.url);
 const assets = [
-  "crates/vize_canon/src/virtual_ts/helpers/declarations/core-types.d.ts.txt",
-  "npm/cli/virtual-ts-globals.d.ts",
-  "npm/cli/generated/content-mapper-types.d.ts",
+  "typechecker/typechecker/src/virtual_ts/helpers/declarations/core-types.d.ts.txt",
+  "cli/npm/vize/virtual-ts-globals.d.ts",
+  "cli/npm/vize/generated/content-mapper-types.d.ts",
 ];
 
 function runtimeHelpers(asset: string): string {

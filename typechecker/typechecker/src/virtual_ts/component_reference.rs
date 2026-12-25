@@ -1,5 +1,5 @@
 use vize_carton::{CompactString, FxHashSet, String, camelize, capitalize};
-use vize_croquis::{BindingType, Croquis};
+use vize_semantic::{BindingType, Croquis};
 
 use super::{
     helpers::{is_reserved_identifier, to_safe_identifier},
@@ -445,18 +445,18 @@ fn options_api_reserved_binding_local_with_bindings(
 /// (`Teleport`, `Suspense`, `KeepAlive`, `BaseTransition`, `Transition`,
 /// `TransitionGroup`, each also in kebab case) are Vue's own. A setup binding
 /// spelled like one of these tags never owns it.
-pub(crate) fn resolves_before_setup_bindings(element: &vize_relief::ElementNode<'_>) -> bool {
-    if vize_croquis::builtins::is_runtime_builtin_component(element.tag) {
+pub(crate) fn resolves_before_setup_bindings(element: &vize_ast::ElementNode<'_>) -> bool {
+    if vize_semantic::builtins::is_runtime_builtin_component(element.tag) {
         return true;
     }
     matches!(element.tag, "component" | "Component")
         && element.props.iter().any(|prop| match prop {
-            vize_relief::PropNode::Attribute(attribute) => attribute.name == "is",
-            vize_relief::PropNode::Directive(directive) => {
+            vize_ast::PropNode::Attribute(attribute) => attribute.name == "is",
+            vize_ast::PropNode::Directive(directive) => {
                 directive.name == "bind"
                     && matches!(
                         &directive.arg,
-                        Some(vize_relief::ExpressionNode::Simple(arg))
+                        Some(vize_ast::ExpressionNode::Simple(arg))
                             if arg.is_static && arg.content == "is"
                     )
             }

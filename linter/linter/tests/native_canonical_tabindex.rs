@@ -3,7 +3,7 @@ mod support;
 mod timing;
 
 use support::{Dialect, parity};
-use vize_patina::Locale;
+use vize_linter::Locale;
 
 #[test]
 fn actual_vue_and_jsx_owners_match_complete_registered_rule_packets() {
@@ -11,7 +11,7 @@ fn actual_vue_and_jsx_owners_match_complete_registered_rule_packets() {
         for newline in ["\n", "\r\n"] {
             for quote in ['\'', '"'] {
                 for locale in [Locale::En, Locale::Ja, Locale::Zh] {
-                    let body = vize_l0::cstr!(
+                    let body = vize_shared_lib::cstr!(
                         "<section title={quote}作者😀{quote}><p tabindex={quote}1{quote}/><p tabIndex={quote}+002{quote}/><p tabindex={quote}-1{quote}/></section>"
                     );
                     let output = parity(dialect, &body, newline, locale);
@@ -40,7 +40,7 @@ fn every_native_input_uses_the_same_javascript_numeric_coercion() {
             "1e1",
             "0x1",
         ] {
-            let body = vize_l0::cstr!("<div tabindex='{value}'/>");
+            let body = vize_shared_lib::cstr!("<div tabindex='{value}'/>");
             assert_eq!(parity(dialect, &body, "\n", Locale::En).len(), 1);
         }
         for value in [
@@ -56,7 +56,7 @@ fn every_native_input_uses_the_same_javascript_numeric_coercion() {
             "１",
             "١",
         ] {
-            let body = vize_l0::cstr!("<div tabindex='{value}'/>");
+            let body = vize_shared_lib::cstr!("<div tabindex='{value}'/>");
             assert!(
                 parity(dialect, &body, "\n", Locale::En).is_empty(),
                 "{value:?}"
@@ -82,7 +82,7 @@ fn only_the_actual_vue_producer_admits_its_decoded_entity_values() {
         ("&fjlig;", 0),
         ("2&#49;47483648", 1),
     ] {
-        let body = vize_l0::cstr!("<div tabindex='{value}'/>");
+        let body = vize_shared_lib::cstr!("<div tabindex='{value}'/>");
         assert_eq!(
             parity(Dialect::Vue, &body, "\r\n", Locale::Ja).len(),
             count,

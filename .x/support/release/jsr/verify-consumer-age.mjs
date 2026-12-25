@@ -21,7 +21,7 @@ const source = fileURLToPath(new URL("../../../../", import.meta.url));
 const output = resolve(process.argv[2] ?? "artifacts/jsr-consumer-age");
 mkdirSync(output, { recursive: true });
 const root = realpathSync(mkdtempSync(join(tmpdir(), "vize-jsr-consumer-age-")));
-const policy = readFileSync(join(source, "tools/support/release/jsr/consumer-deno.json"), "utf8");
+const policy = readFileSync(join(source, ".x/support/release/jsr/consumer-deno.json"), "utf8");
 const evidence = {
   schema: "vize.jsr.consumer-age",
   proof: "controlled-registry",
@@ -33,7 +33,7 @@ const evidence = {
   policy: JSON.parse(policy),
   policySha256: createHash("sha256").update(policy).digest("hex"),
   consumerSha256: createHash("sha256")
-    .update(readFileSync(join(source, "tools/support/release/jsr/consumer.ts")))
+    .update(readFileSync(join(source, ".x/support/release/jsr/consumer.ts")))
     .digest("hex"),
   fixtures: [],
   commands: [],
@@ -196,10 +196,7 @@ try {
     assert.match(version, /^0\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/);
     const consumer = join(root, "published-consumer");
     mkdirSync(consumer);
-    copyFileSync(
-      join(source, "tools/support/release/jsr/consumer.ts"),
-      join(consumer, "consumer.ts"),
-    );
+    copyFileSync(join(source, ".x/support/release/jsr/consumer.ts"), join(consumer, "consumer.ts"));
     writeFileSync(
       join(consumer, "package.json"),
       '{"name":"vize-jsr-consumer","private":true,"type":"module"}\n',

@@ -1,5 +1,5 @@
 {
-  "$comment": "Crates whose test, bench and example targets stay clean under `cargo clippy --all-targets -- -D warnings`. PR CI lints the listed crates a PR touches; `node tools/support/compat/github/clippy-test-targets.ts all` lints all of them. The list only grows: add a crate in the change that makes it clean.",
+  "$comment": "Crates whose test, bench and example targets stay clean under `cargo clippy --all-targets -- -D warnings`. PR CI lints the listed crates a PR touches; `node .x/support/compat/github/clippy-test-targets.ts all` lints all of them. The list only grows: add a crate in the change that makes it clean.",
   "crates": [
     "davinci_harness",
     "poc-angular",
@@ -10,20 +10,20 @@
     "poc-solid",
     "poc-support",
     "poc-svelte",
-    "vize_atelier_vapor",
+    "vize_ast",
     "vize_benchmarks",
     "vize_carton",
-    "vize_croquis",
-    "vize_croquis_cf",
-    "vize_curator",
+    "vize_compiler_vapor",
     "vize_doctor",
-    "vize_fresco",
+    "vize_gallery",
     "vize_incremental",
-    "vize_l0_derive",
-    "vize_maestro",
-    "vize_musea",
+    "vize_inspector",
+    "vize_language_server",
     "vize_oxc_formatter",
     "vize_oxc_formatter_core",
-    "vize_relief"
+    "vize_semantic",
+    "vize_semantic_project",
+    "vize_shared_lib_derive",
+    "vize_tui"
   ]
 }

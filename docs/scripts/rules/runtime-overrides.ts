@@ -18,7 +18,7 @@ export const runtimeOverrides: Record<string, RuleExample> = {
   "a11y/anchor-has-content": pair(
     template('<a href="/app"></a>'),
     template('<a href="/app"><img src="/badge.png" alt="Get the app" /></a>'),
-    "crates/vize_patina/src/rules/a11y/anchor_has_content.rs",
+    "linter/linter/src/rules/a11y/anchor_has_content.rs",
     {
       ruleOptions: { accessibleChildren: ["RetryImage"] },
       note: "List component names whose rendered subtree always supplies accessible anchor content. PascalCase and kebab-case spellings are equivalent. Options do not enable the rule; later config layers replace the complete list, and [] clears inherited names.",
@@ -29,7 +29,7 @@ export const runtimeOverrides: Record<string, RuleExample> = {
   "a11y/label-has-for": pair(
     template("<label>Name</label>"),
     template('<label>Name <input v-model="name" /></label>'),
-    "crates/vize_patina/src/rules/a11y/label_has_for.rs",
+    "linter/linter/src/rules/a11y/label_has_for.rs",
     {
       ruleOptions: { controlComponents: ["CInputField"] },
       note: "List component names that render a native form control and therefore satisfy label nesting. PascalCase and kebab-case spellings are equivalent. Options do not enable the rule; later config layers replace the complete list, and [] clears inherited names.",
@@ -40,7 +40,7 @@ export const runtimeOverrides: Record<string, RuleExample> = {
   "vue/require-component-registration": pair(
     template("<MissingWidget />"),
     template("<MyButton />"),
-    "crates/vize_patina/tests/global_component_registration.rs",
+    "linter/linter/tests/global_component_registration.rs",
     {
       ruleOptions: { globals: ["MyButton", "MyIcon"] },
       note: "List explicit component names supplied by application plugins or Musea previewSetup. PascalCase and kebab-case spellings are accepted; globals are names, not regular expressions. ignorePatterns takes regular expressions, as eslint-plugin-vue vue/no-undef-components does. A static `is` attribute names a component on `<component>` or with a `vue:` prefix; on another element it is a customized built-in element and is not checked. Options do not enable the rule. Later layers replace the list; an empty list clears inherited names.",
@@ -51,7 +51,7 @@ export const runtimeOverrides: Record<string, RuleExample> = {
   "vue/no-bare-strings-in-template": pair(
     template("<p>Translate me</p>"),
     template('<kbd>{{ $t("keyboard.forward") }}</kbd>'),
-    "crates/vize_patina/src/rules/vue/no_bare_strings_in_template.rs",
+    "linter/linter/src/rules/vue/no_bare_strings_in_template.rs",
     {
       ruleOptions: { allowlist: ["/^[DRWXYmvx]$/u"] },
       note: "The allowlist replaces eslint-plugin-vue's punctuation defaults when present. Entries are literal substrings or `/pattern/flags` values using Rust regex syntax and are removed before the remaining text is checked; patterns that do not compile remain literals. Omit allowlist to retain the defaults; [] clears them. Options do not enable the rule. As in eslint-plugin-vue, attributes maps an element name or `/pattern/flags` to the static attributes checked on it (a kebab-case element also reads its PascalCase entry), and directives lists the `v-` directives whose string literal is checked; each replaces its default when present.",
@@ -62,7 +62,7 @@ export const runtimeOverrides: Record<string, RuleExample> = {
   "vue/warn-custom-directive": pair(
     template('<button type="button" v-focus>Focus</button>'),
     template('<button type="button" v-show="visible">Copy</button>'),
-    "crates/vize_patina/src/rules/opinionated/vue/warn_custom_directive.rs",
+    "linter/linter/src/rules/opinionated/vue/warn_custom_directive.rs",
     {
       ruleOptions: { ignore: ["hover-tooltip"] },
       note: "List exact globally registered directive names without the v- prefix. Local script-setup vName bindings are still discovered automatically. Options do not enable the rule; later config layers replace the complete list, and [] clears inherited names.",
@@ -73,7 +73,7 @@ export const runtimeOverrides: Record<string, RuleExample> = {
   "a11y/click-events-have-key-events": pair(
     template('<div @click="activate">Activate</div>'),
     template('<button @click="activate">Activate</button>'),
-    "crates/vize_patina/src/rules/a11y/click_events_have_key_events.rs",
+    "linter/linter/src/rules/a11y/click_events_have_key_events.rs",
     {
       note: 'Checks native elements with a click handler, including those with an interactive ARIA role. Natively interactive elements such as buttons, inputs and links with `href` are outside this rule\'s finding. `:aria-hidden="false"` does not hide the element.',
       noteJa:
@@ -83,12 +83,12 @@ export const runtimeOverrides: Record<string, RuleExample> = {
   "css/prefer-slotted": pair(
     vue("<style scoped>\nslot { color: red; }\n</style>"),
     vue("<style scoped>\n:slotted(.label) { color: red; }\n</style>"),
-    "crates/vize_patina/src/rules/css/prefer_slotted.rs",
+    "linter/linter/src/rules/css/prefer_slotted.rs",
   ),
   "ecosystem/router-link-require-to": pair(
     template("<nav><RouterLink>Settings</RouterLink></nav>"),
     template('<nav><RouterLink to="/settings">Settings</RouterLink></nav>'),
-    "crates/vize_patina/src/rules/ecosystem/router_link_require_to.rs",
+    "linter/linter/src/rules/ecosystem/router_link_require_to.rs",
     {
       note: "A single SFC root link may inherit its target from parent attributes. This example uses a nested link, whose target must be explicit.",
       noteJa:
@@ -100,14 +100,14 @@ export const runtimeOverrides: Record<string, RuleExample> = {
     vue(
       '<template><p class="notice">Notice</p></template>\n<style scoped>.notice { text-align: center; }</style>',
     ),
-    "crates/vize_patina/src/attribute_policy.rs",
+    "linter/linter/src/attribute_policy.rs",
   ),
   "script/prefer-use-attrs": pair(
     script("export default { setup(_props, { attrs }) { console.log(attrs.class); } };"),
     script(
       'import { useAttrs } from "vue";\nexport default { setup() { const attrs = useAttrs(); console.log(attrs.class); } };',
     ),
-    "crates/vize_patina/src/rules/script/prefer_use_attrs.rs",
+    "linter/linter/src/rules/script/prefer_use_attrs.rs",
   ),
   "script/return-in-emits-validator": pair(
     script(
@@ -116,7 +116,7 @@ export const runtimeOverrides: Record<string, RuleExample> = {
     script(
       "export default { emits: { submit: (payload: unknown) => { return payload != null; } } };",
     ),
-    "crates/vize_patina/src/rules/script/props_emits/return_in_emits_validator/tests.rs",
+    "linter/linter/src/rules/script/props_emits/return_in_emits_validator/tests.rs",
     {
       note: "Use a block-body arrow for the currently supported SFC filter. The underlying validator also handles method shorthand, but the current SFC prefilter does not reliably dispatch that shape.",
       noteJa:
@@ -130,7 +130,7 @@ export const runtimeOverrides: Record<string, RuleExample> = {
     template(
       '<div v-for="item in items" :key="item.id"><span v-for="child in item.children" :key="child.id">{{ child.name }}</span></div>',
     ),
-    "crates/vize_patina/src/rules/opinionated/vue/no_template_shadow.rs",
+    "linter/linter/src/rules/opinionated/vue/no_template_shadow.rs",
     {
       note: "The check compares `v-for`, `v-slot` (including `#name`), and legacy scoped-slot bindings within the template. It reports the identifier that hides an earlier binding, including declarations on the same element in attribute order. Sibling elements have independent scopes. Property keys and default-value references are not declarations, and `v-pre` makes its subtree inert.\n\nScript and component property names are outside the current check: a single template binding does not produce a warning merely because a script binding has the same name. Diagnostic ranges cover the authored identifier, including escaped spellings and HTML entities.",
       noteJa:
@@ -140,7 +140,7 @@ export const runtimeOverrides: Record<string, RuleExample> = {
   "vue/no-useless-template-attributes": pair(
     template('<section><template v-if="ready" class="notice"><p>Ready</p></template></section>'),
     template('<section><template v-if="ready"><p class="notice">Ready</p></template></section>'),
-    "crates/vize_patina/src/rules/vue/no_useless_template_attributes.rs",
+    "linter/linter/src/rules/vue/no_useless_template_attributes.rs",
   ),
   "vue/prop-name-casing": pair(
     vue(
@@ -149,7 +149,7 @@ export const runtimeOverrides: Record<string, RuleExample> = {
     vue(
       '<script setup lang="ts">\ndefineProps<{ userName: string }>();\n</script>\n<template><p>{{ userName }}</p></template>',
     ),
-    "crates/vize_patina/src/rules/vue/prop_name_casing/tests.rs",
+    "linter/linter/src/rules/vue/prop_name_casing/tests.rs",
     {
       note: "Checks declared prop names, not the casing of attributes passed to a child.",
       noteJa:
@@ -159,7 +159,7 @@ export const runtimeOverrides: Record<string, RuleExample> = {
   "vue/slot-name-casing": pair(
     template('<MyCard><slot name="my-slot" /></MyCard>'),
     template('<MyCard><slot name="mySlot" /></MyCard>'),
-    "crates/vize_patina/src/rules/opinionated/vue/slot_name_casing.rs",
+    "linter/linter/src/rules/opinionated/vue/slot_name_casing.rs",
     {
       ruleOptions: "camelCase",
       note: "Checks the static name of a rendered slot outlet. The parent-side v-slot and #name provider syntax is outside this rule.",
@@ -170,7 +170,7 @@ export const runtimeOverrides: Record<string, RuleExample> = {
   "vue/valid-attribute-name": pair(
     template('<div my"attr="value"></div>'),
     template('<div my-attr="value"></div>'),
-    "crates/vize_patina/src/rules/vue/valid_attribute_name.rs",
+    "linter/linter/src/rules/vue/valid_attribute_name.rs",
     {
       badDiagnostic: "parser/template",
       note: "Malformed attribute spelling is diagnosed by parser/template before this defensive rule sees an attribute. Bad therefore reports parser/template; it does not promise a separate vue/valid-attribute-name finding.",
@@ -181,24 +181,24 @@ export const runtimeOverrides: Record<string, RuleExample> = {
   "vue/no-template-lang": pair(
     vue('<template lang="pug">\np Notice\n</template>'),
     template("<p>Notice</p>"),
-    "crates/vize_patina/src/rules/opinionated/vue/no_template_lang.rs",
+    "linter/linter/src/rules/opinionated/vue/no_template_lang.rs",
   ),
   "vue/prefer-pug-lang": pair(
     vue('<template lang="jade">\nul\n  - each item in [1, 2]\n    li= item\n</template>'),
     vue('<template lang="pug">\nul\n  each item in [1, 2]\n    li= item\n</template>'),
-    "crates/vize_patina/src/rules/vue/prefer_pug_lang.rs",
+    "linter/linter/src/rules/vue/prefer_pug_lang.rs",
   ),
   "vue/no-preprocessor-lang": pair(
     vue(
       '<template><p>Notice</p></template>\n<style lang="scss">\n.notice { color: red; }\n</style>',
     ),
     vue("<template><p>Notice</p></template>\n<style>\n.notice { color: red; }\n</style>"),
-    "crates/vize_patina/src/rules/opinionated/vue/no_preprocessor_lang.rs",
+    "linter/linter/src/rules/opinionated/vue/no_preprocessor_lang.rs",
   ),
   "vue/no-script-non-standard-lang": pair(
     vue('<script lang="coffee">\ncount = 0\n</script>\n<template><p>Notice</p></template>'),
     vue('<script lang="ts">\nconst count = 0;\n</script>\n<template><p>Notice</p></template>'),
-    "crates/vize_patina/src/rules/opinionated/vue/no_script_non_standard_lang.rs",
+    "linter/linter/src/rules/opinionated/vue/no_script_non_standard_lang.rs",
     noSfcFinding,
   ),
   "vapor/require-vapor-attribute": pair(
@@ -206,7 +206,7 @@ export const runtimeOverrides: Record<string, RuleExample> = {
     vue(
       "<script setup vapor>\nconst count = 0;\n</script>\n<template><p>{{ count }}</p></template>",
     ),
-    "crates/vize_patina/src/rules/opinionated/vapor/require_vapor_attribute.rs",
+    "linter/linter/src/rules/opinionated/vapor/require_vapor_attribute.rs",
     {
       ...noSfcFinding,
       note: "This rule is a placeholder with an empty callback. Adding vapor selects Vapor compilation; the current linter does not report this catalog ID for its absence.",

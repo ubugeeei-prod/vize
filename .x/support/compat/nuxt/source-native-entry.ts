@@ -9,7 +9,7 @@ const hash = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("h
 // Pair the source binary with its static CommonJS export declarations. Node
 // derives an ESM namespace from these declarations before loading the binary.
 export function stageSourceNativeEntrypoint(root: string, fixture: string, artifacts: string) {
-  const source = path.join(root, "npm/native");
+  const source = path.join(root, "ffi/node");
   const requirePlugin = createRequire(
     path.join(fixture, "node_modules/@vizejs/vite-plugin/package.json"),
   );

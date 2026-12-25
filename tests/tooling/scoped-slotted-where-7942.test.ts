@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { test } from "node:test";
-import { compileCss, compileSfc } from "../../npm/native/index.js";
-import { scopeCssForPipeline } from "../../npm/builder/vite/src/utils/css.ts";
+import { compileCss, compileSfc } from "../../ffi/node/index.js";
+import { scopeCssForPipeline } from "../../builders/vite/src/utils/css.ts";
 
 const root = new URL(
   "../_fixtures/differential/compiler/scoped-slotted-where-7942/",

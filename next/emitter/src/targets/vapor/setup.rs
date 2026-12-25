@@ -6,17 +6,17 @@ use crate::module::setup::write_selected_setup_runtime_segments;
 use crate::module::{ModuleParts, ScriptPart, assemble};
 use crate::runtime::{Runtime, Vocabulary};
 use crate::write::{Emitted, LinkSink, Writer};
-use vize_l0::Span;
-use vize_l2::resolution::{Occurrence, Usage};
-use vize_l3::decision::vapor::{SelectedSetupVaporAnalysis, VaporPart, VaporValueKind};
+use vize_ir_l2::resolution::{Occurrence, Usage};
+use vize_ir_l3::decision::vapor::{SelectedSetupVaporAnalysis, VaporPart, VaporValueKind};
+use vize_shared_lib::Span;
 
 /// Keep original pure declarations inside actual Vapor setup in authored order.
 /// Only certified annotations are erased. This bounded placement preserves
 /// runtime semantics; it does not claim stock compiler const-hoisting bytes.
 /// There is no synthetic expose, public state object or separate render.
 /// ```compile_fail
-/// use vize_l3::decision::vapor::TemplateVaporAnalysis;
-/// use vize_l4::{targets::vapor::emit_selected_setup_component, write::NoLinks};
+/// use vize_ir_l3::decision::vapor::TemplateVaporAnalysis;
+/// use vize_compiler_emitter::{targets::vapor::emit_selected_setup_component, write::NoLinks};
 /// fn substitute(analysis: &TemplateVaporAnalysis<'_, '_>) {
 ///     let _ = emit_selected_setup_component::<NoLinks>(analysis, "3.6.0-rc.9");
 /// }

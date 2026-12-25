@@ -6,7 +6,7 @@
 //! - CSS properties and Vue-specific selectors
 //! - Real completions from Corsa (when available)
 //!
-//! Uses vize_croquis for accurate scope analysis and type information.
+//! Uses vize_semantic for accurate scope analysis and type information.
 #![expect(
     clippy::disallowed_methods,
     reason = "completion items are tower-lsp payloads built from std `String` text"

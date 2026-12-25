@@ -2,9 +2,9 @@
 
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
-use vize_canon::CorsaBridge;
-use vize_croquis::{Drawer, DrawerOptions};
-use vize_relief::BindingType;
+use vize_ast::BindingType;
+use vize_semantic::{Drawer, DrawerOptions};
+use vize_typechecker::CorsaBridge;
 
 use super::semantic_links::{
     CanonicalSemanticPosition, ComponentPropNavigationMatches, materialized_semantic_positions,
@@ -52,7 +52,7 @@ fn may_query_component_prop(ctx: &IdeContext<'_>) -> bool {
         script.lang.as_deref().map(str::trim),
         Some("tsx" | "jsx")
     ));
-    let parsed = vize_croquis::script_parser::parse_program_for_analysis(
+    let parsed = vize_semantic::script_parser::parse_program_for_analysis(
         &allocator,
         &script.content,
         source_type,
@@ -75,7 +75,7 @@ fn may_query_component_prop(ctx: &IdeContext<'_>) -> bool {
     if event_candidate && parsed.diagnostics.is_empty() {
         let built = SemanticBuilder::new().build(&parsed.program);
         if built.diagnostics.is_empty()
-            && vize_canon::virtual_ts::owned_emit_navigation_source_ranges(
+            && vize_typechecker::virtual_ts::owned_emit_navigation_source_ranges(
                 &parsed.program,
                 built.semantic.scoping(),
                 &script.content,

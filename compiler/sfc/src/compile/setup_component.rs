@@ -13,7 +13,7 @@ mod template_parts;
 
 use vize_atelier_core::lane::ScriptTables;
 use vize_carton::{String, profile};
-use vize_l0::dump::capture::StageCapture;
+use vize_shared_lib::dump::capture::StageCapture;
 
 use crate::compile_script::lazy_hydration::LazyHydrationTransform;
 use crate::compile_script::props::{is_valid_identifier, validate_macro_scope_for_descriptor};
@@ -99,7 +99,7 @@ pub(super) struct AnalyzedSetup<'a> {
 
 /// Analyze the setup. `is_vapor` holds for every target that emits from it.
 pub(super) fn analyze<'a>(
-    setup_arena: &'a vize_l0::Allocator,
+    setup_arena: &'a vize_shared_lib::Allocator,
     prelude: &Prelude<'_>,
     script_setup: &SfcScriptBlock<'_>,
     content: &'a str,

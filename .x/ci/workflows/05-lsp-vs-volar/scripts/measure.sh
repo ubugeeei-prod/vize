@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/ci/workflows/05-lsp-vs-volar/scripts/measure.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/05-lsp-vs-volar/scripts/measure.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 tools="$RUNNER_TEMP/tools/node_modules"
 rounds="$ROUNDS"
 cycles="$CYCLES"
@@ -50,7 +50,7 @@ while read -r name version; do args+=(--meta "$name=$version"); done < "$RUNNER_
 # Below 16 GiB available the session is killed and reported, so no server takes the runner down.
 args+=(--memory-reserve-gib 16 --meta "memory-reserve=16GiB")
 free -g; df -h /tmp "$RUNNER_TEMP"
-taskset -c "0-$((CPUS - 1))" node tools/benchmarks/scripts/lsp-vs-volar.ts "${args[@]}" \
+taskset -c "0-$((CPUS - 1))" node .x/benchmarks/scripts/lsp-vs-volar.ts "${args[@]}" \
   --tsgo "$tools/@typescript/typescript-linux-x64/lib/tsc" --volar-root "$RUNNER_TEMP/tools" \
   --fixtures-dir "$RUNNER_TEMP/projects" --rounds "$rounds" --cycles "$cycles" \
   --meta "head=$(git rev-parse HEAD)" --meta "cpus=$CPUS" \
@@ -58,6 +58,6 @@ taskset -c "0-$((CPUS - 1))" node tools/benchmarks/scripts/lsp-vs-volar.ts "${ar
   --out "lsp-vs-volar-$JOB.md" --json "lsp-vs-volar-$JOB.json" --logs "lsp-vs-volar-logs-$JOB"
 cat "lsp-vs-volar-$JOB.md" >> "$GITHUB_STEP_SUMMARY"
 if [[ " $FIXTURE_IDS " == *" scale-5k "* ]]; then
-  node tools/benchmarks/scripts/lsp-vs-volar-convergence.ts \
+  node .x/benchmarks/scripts/lsp-vs-volar-convergence.ts \
     --json "lsp-vs-volar-$JOB.json" --fixture scale-5k
 fi

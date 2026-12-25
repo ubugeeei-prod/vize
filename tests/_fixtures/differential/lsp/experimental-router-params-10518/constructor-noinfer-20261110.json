@@ -97,6 +97,6 @@
   ],
   "setupVerbatim": {
     "pullRequest": 12550,
-    "certifier": "tools/support/compat/content-mapper/verbatim-setup-relocation.ts"
+    "certifier": ".x/support/compat/content-mapper/verbatim-setup-relocation.ts"
   }
 }

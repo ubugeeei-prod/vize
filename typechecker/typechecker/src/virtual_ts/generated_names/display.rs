@@ -65,7 +65,7 @@ const PUBLIC_SLOTS: &str = "Slots";
 /// itself (`import type { Slots } from 'vue'`), the contract is named after
 /// the file instead (`Child.vue` → `ChildSlots`). Without a file it keeps
 /// the `$Slots` spelling.
-pub(crate) fn name_slots(stem: Option<&str>, summary: &vize_croquis::Croquis) {
+pub(crate) fn name_slots(stem: Option<&str>, summary: &vize_semantic::Croquis) {
     name_slots_with(stem, |name| {
         crate::virtual_ts::helpers::hygiene::authored_binding(summary, name)
     });

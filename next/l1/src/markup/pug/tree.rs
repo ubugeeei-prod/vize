@@ -6,7 +6,7 @@
 //! [`Token`] slice of the authored source, so the in-order render is the
 //! source bytes (see [`super::render`]).
 
-use vize_l0::{Box, Vec};
+use vize_shared_lib::{Box, Vec};
 
 use crate::markup::htmlish::surface::Token;
 

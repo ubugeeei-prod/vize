@@ -2,15 +2,15 @@
 //! bodies. Its result can be published while a script or template is incomplete.
 use super::{NativeScssSession, NativeSfcCompileError, NativeSfcCompileOptions, scope, styles};
 use crate::scss::ScssProducts;
-use vize_l0::String;
-use vize_l1::{
-    container::vue::{DescriptorIssueCode, L1Ir},
-    css::StyleSyntax,
-};
-use vize_l4::{
+use vize_compiler_emitter::{
     module::ScopeId,
     write::{EmitDocument, NoLinks, Recorded},
 };
+use vize_ir_l1::{
+    container::vue::{DescriptorIssueCode, L1Ir},
+    css::StyleSyntax,
+};
+use vize_shared_lib::String;
 
 #[derive(Debug, Clone, Copy)]
 pub struct NativeStyleOptions<'a> {

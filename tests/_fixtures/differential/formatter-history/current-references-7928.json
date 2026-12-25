@@ -13,7 +13,7 @@
         "internalOverrides": {}
       },
       "witness": {
-        "path": "crates/vize_glyph/src/json/tests.rs",
+        "path": "formatter/formatter/src/json/tests.rs",
         "function": "empty_collections_stay_compact",
         "sourceSha256": "6eab822e3e37f81798f1e4254c4a3438f9ee80eead89bd6618fe966e1ecb5f49"
       },
@@ -36,7 +36,7 @@
         "internalOverrides": {}
       },
       "witness": {
-        "path": "crates/vize_glyph/src/json/tests.rs",
+        "path": "formatter/formatter/src/json/tests.rs",
         "function": "honors_custom_indent_width",
         "sourceSha256": "6eab822e3e37f81798f1e4254c4a3438f9ee80eead89bd6618fe966e1ecb5f49"
       },
@@ -57,7 +57,7 @@
         "internalOverrides": {}
       },
       "witness": {
-        "path": "crates/vize_glyph/src/json/tests.rs",
+        "path": "formatter/formatter/src/json/tests.rs",
         "function": "jsonc_drops_trailing_comma",
         "sourceSha256": "6eab822e3e37f81798f1e4254c4a3438f9ee80eead89bd6618fe966e1ecb5f49"
       },
@@ -78,7 +78,7 @@
         "internalOverrides": {}
       },
       "witness": {
-        "path": "crates/vize_glyph/src/json/tests.rs",
+        "path": "formatter/formatter/src/json/tests.rs",
         "function": "preserves_key_order_from_source",
         "sourceSha256": "6eab822e3e37f81798f1e4254c4a3438f9ee80eead89bd6618fe966e1ecb5f49"
       },
@@ -99,7 +99,7 @@
         "internalOverrides": {}
       },
       "witness": {
-        "path": "crates/vize_glyph/src/json/tests.rs",
+        "path": "formatter/formatter/src/json/tests.rs",
         "function": "preserves_valid_number_tokens",
         "sourceSha256": "6eab822e3e37f81798f1e4254c4a3438f9ee80eead89bd6618fe966e1ecb5f49"
       },
@@ -120,7 +120,7 @@
         "internalOverrides": {}
       },
       "witness": {
-        "path": "crates/vize_glyph/src/json/tests.rs",
+        "path": "formatter/formatter/src/json/tests.rs",
         "function": "pretty_prints_minified_object",
         "sourceSha256": "6eab822e3e37f81798f1e4254c4a3438f9ee80eead89bd6618fe966e1ecb5f49"
       },

@@ -25,7 +25,7 @@ mod scan;
 
 use tower_lsp::lsp_types::{Color, ColorInformation, ColorPresentation, Position, Range};
 
-use vize_l0::line_index::PositionCursor;
+use vize_shared_lib::line_index::PositionCursor;
 
 pub(super) struct DocumentColorService;
 
@@ -33,20 +33,20 @@ impl DocumentColorService {
     /// Every colour literal in the document's CSS, in document order.
     pub(super) fn colors(
         content: &str,
-        descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+        descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
     ) -> Vec<ColorInformation> {
         let mut colors = Vec::new();
         let mut positions = PositionCursor::new(content);
-        let regions = vize_l0::profile!(
+        let regions = vize_shared_lib::profile!(
             "maestro.document_color.regions",
             css_regions(content, descriptor)
         );
         for region in regions {
-            let literals = vize_l0::profile!(
+            let literals = vize_shared_lib::profile!(
                 "maestro.document_color.scan",
                 scan::colors_in(content, region.range, region.mode)
             );
-            vize_l0::profile!(
+            vize_shared_lib::profile!(
                 "maestro.document_color.positions",
                 for literal in literals {
                     let start = positions.position(literal.start);
@@ -72,7 +72,7 @@ impl DocumentColorService {
                 }
             );
         }
-        vize_l0::profiler::global_profiler()
+        vize_shared_lib::profiler::global_profiler()
             .record_counter("maestro.document_color.colors", colors.len() as u64);
         colors
     }
@@ -137,7 +137,7 @@ struct CssRegion {
 }
 
 /// Byte regions of the document that hold CSS.
-fn css_regions(content: &str, descriptor: &vize_atelier_sfc::SfcDescriptor<'_>) -> Vec<CssRegion> {
+fn css_regions(content: &str, descriptor: &vize_compiler_sfc::SfcDescriptor<'_>) -> Vec<CssRegion> {
     let mut regions: Vec<CssRegion> = descriptor
         .styles
         .iter()
@@ -145,7 +145,7 @@ fn css_regions(content: &str, descriptor: &vize_atelier_sfc::SfcDescriptor<'_>) 
             range: (block.loc.start, block.loc.end),
             // A lang the registry does not know still gets the broad
             // preprocessor scan for color literals.
-            mode: vize_l1::container::lang::style_lang(block.lang.as_deref())
+            mode: vize_ir_l1::container::lang::style_lang(block.lang.as_deref())
                 .map_or(scan::CssMode::Preprocessor, scan::CssMode::of),
         })
         .collect();

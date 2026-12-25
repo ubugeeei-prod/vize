@@ -3,7 +3,7 @@
 //! form or its PascalCase form.
 
 use regex::Regex;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// Compile the configured patterns. A pattern that is not a valid regular
 /// expression matches nothing.
@@ -80,7 +80,7 @@ fn is_pascal_case(name: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{compile, kebab_case, matches_any, pascal_case};
-    use vize_l0::String;
+    use vize_shared_lib::String;
 
     #[test]
     fn casing_matches_eslint_plugin_vue() {

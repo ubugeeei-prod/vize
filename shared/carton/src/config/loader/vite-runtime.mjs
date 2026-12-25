@@ -2,7 +2,7 @@
 import { resolve } from "node:path";
 import { createVueOptionValidator } from "./vite-runtime-validation.js";
 
-// Generated validation subset of npm/cli/schemas/vize.config.schema.json.
+// Generated validation subset of cli/npm/vize/schemas/vize.config.schema.json.
 // The canonical Vue options reuse every existing native section except retired config inheritance.
 // The source law compares every retained schema rule with the authoritative native schema.
 const vueOptionSchema = JSON.parse(

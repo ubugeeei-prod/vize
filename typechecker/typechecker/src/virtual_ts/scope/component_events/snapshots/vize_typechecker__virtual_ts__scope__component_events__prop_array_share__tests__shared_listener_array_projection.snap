@@ -1,5 +1,5 @@
 ---
-source: crates/vize_canon/src/virtual_ts/scope/component_events/prop_array_share.rs
+source: typechecker/typechecker/src/virtual_ts/scope/component_events/prop_array_share.rs
 expression: code
 ---
 /// <reference lib="es2022" />

@@ -17,8 +17,8 @@ mod trace;
 
 use serde_json::{Value, json};
 use vize_atelier_core::{expr_parse_probe, walk_probe::WalkCounts};
-use vize_atelier_vapor::{VaporCompilerOptions, compile_vapor};
 use vize_carton::Allocator;
+use vize_compiler_vapor::{VaporCompilerOptions, compile_vapor};
 
 const SOURCE: &str = r##"<main data-id="root"><div id="target-a" data-id="a"></div><div id="target-b" data-id="b"></div><Teleport to="#target-a" :[flag]="enabled"><button data-id="button" @click="record(label)">{{ label }}</button></Teleport><i data-id="tail">tail</i></main>"##;
 

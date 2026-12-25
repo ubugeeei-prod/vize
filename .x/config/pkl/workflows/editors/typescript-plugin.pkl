@@ -6,21 +6,21 @@ on {
     paths = new Listing {
       ".github/workflows/typescript-plugin.yml"
       ".github/scripts/workflows/typescript-plugin/**"
-      "npm/typescript-plugin/**"
-      "npm/native/index.*"
-      "npm/native/language-projection.*"
-      "npm/native/package.json"
-      "crates/vize_canon/**"
-      "crates/vize_vitrine/src/napi/language_code.rs"
-      "editors/vscode/package.json"
-      "editors/vscode/.vscodeignore"
+      "typechecker/adapters/typescript-plugin/**"
+      "ffi/node/index.*"
+      "ffi/node/language-projection.*"
+      "ffi/node/package.json"
+      "typechecker/typechecker/**"
+      "ffi/ffi/src/napi/language_code.rs"
+      "language_tools/editors/vscode/package.json"
+      "language_tools/editors/vscode/.vscodeignore"
       "tests/typescript-plugin/**"
       "tests/_fixtures/tooling/typescript-classification-runtime-11664/**"
       "tests/tooling/vscode-typescript*"
       "tests/tooling/cargo-metadata-observer.test.ts"
-      "tools/support/ci/cargo-metadata-observer.ts"
-      "tools/commands/editors/vscode/assert-vsix-package.rs"
-      "tools/commands/editors/vscode/sync-typescript-plugin.rs"
+      ".x/support/ci/cargo-metadata-observer.ts"
+      ".x/commands/editors/vscode/assert-vsix-package.rs"
+      ".x/commands/editors/vscode/sync-typescript-plugin.rs"
     }
   }
   // Not a required check, so a queue run gated nothing while it competed with
@@ -55,7 +55,7 @@ jobs {
       ci.use("./.github/actions/setup-rust-script")
       new Dynamic {
         name = "Exercise plugin boundaries and canonical staging"
-        run = "vp node --test npm/native/test/language-projection.test.cjs tests/typescript-plugin/mapped-language-service.test.cjs tests/typescript-plugin/project-configuration.test.cjs tests/typescript-plugin/package-options.test.cjs tests/typescript-plugin/host-boundaries.test.cjs tests/tooling/vscode-typescript-vue-plugin.test.ts tests/tooling/vscode-typescript-vue-plugin-types.test.ts tests/tooling/vscode-typescript-vue-plugin-module-resolution.test.ts tests/tooling/vscode-typescript-plugin-staging.test.ts tests/tooling/vscode-vsix-policy.test.ts tests/tooling/cargo-metadata-observer.test.ts"
+        run = "vp node --test ffi/node/test/language-projection.test.cjs tests/typescript-plugin/mapped-language-service.test.cjs tests/typescript-plugin/project-configuration.test.cjs tests/typescript-plugin/package-options.test.cjs tests/typescript-plugin/host-boundaries.test.cjs tests/tooling/vscode-typescript-vue-plugin.test.ts tests/tooling/vscode-typescript-vue-plugin-types.test.ts tests/tooling/vscode-typescript-vue-plugin-module-resolution.test.ts tests/tooling/vscode-typescript-plugin-staging.test.ts tests/tooling/vscode-vsix-policy.test.ts tests/tooling/cargo-metadata-observer.test.ts"
       }
       new Dynamic {
         name = "Build the exact-source native producer"
@@ -87,7 +87,7 @@ jobs {
           path = """
           ${{ runner.temp }}/typescript-plugin
           ${{ runner.temp }}/typescript-plugin-5
-          editors/vscode/dist/vize.vsix
+          language_tools/editors/vscode/dist/vize.vsix
 
           """
           `if-no-files-found` = "error"
@@ -97,7 +97,7 @@ jobs {
       new Dynamic {
         name = "Validate complete Cargo metadata capture packets"
         `if` = "always()"
-        run = #"vp node tools/support/ci/cargo-metadata-observer.ts --validate-dir "$RUNNER_TEMP/typescript-plugin-cargo-metadata""#
+        run = #"vp node .x/support/ci/cargo-metadata-observer.ts --validate-dir "$RUNNER_TEMP/typescript-plugin-cargo-metadata""#
       }
       new Dynamic {
         name = "Preserve actual Cargo metadata child streams and exit state"

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { missingFromRegistry } from "../../../tools/support/release/verify_published/main.ts";
+import { missingFromRegistry } from "../../../.x/support/release/verify_published/main.ts";
 import { writeFakeCommand } from "../support/fake-command.ts";
 import { fakeRegistryArchivePath } from "../support/fake-npm-registry.ts";
 

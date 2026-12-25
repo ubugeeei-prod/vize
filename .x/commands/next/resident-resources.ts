@@ -4,7 +4,7 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
-import { parseTomlLite } from "../../support/compat/davinci/toml-lite.ts";
+import { parseTomlLite } from "../../support/compat/next/toml-lite.ts";
 
 interface TreeSample {
   rssBytes: number;
@@ -185,7 +185,7 @@ async function main(): Promise<void> {
   const edits = positive(args, "--edits", 32);
   const runs = positive(args, "--runs", 3);
   const budgets = parseTomlLite(
-    fs.readFileSync(path.join(root, "docs/davinci/plan/budgets.toml"), "utf8"),
+    fs.readFileSync(path.join(root, "docs/next/plan/budgets.toml"), "utf8"),
   ) as BudgetFile;
   const preset = "linux-x64-ci";
   const peakCap = ceiling(budgets, preset, "rss_peak_mib");

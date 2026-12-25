@@ -13,8 +13,8 @@
 //! every component and each declared prop read reported `TS2339`.
 
 use vize_carton::{FxHashSet, String, append, cstr};
-use vize_croquis::Croquis;
-use vize_croquis::macros::MacroKind;
+use vize_semantic::Croquis;
+use vize_semantic::macros::MacroKind;
 
 use super::keyed_template_names::collect_keyed_template_prop_names;
 use super::mappings::PropBindingMappings;

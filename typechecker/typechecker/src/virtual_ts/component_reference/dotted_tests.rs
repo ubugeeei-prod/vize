@@ -2,7 +2,7 @@
 use super::{component_binding_reference_with_provider, dotted_component_root};
 use crate::virtual_ts::types::VirtualTsOptions;
 use vize_carton::{CompactString, FxHashSet};
-use vize_croquis::{BindingType, Croquis};
+use vize_semantic::{BindingType, Croquis};
 
 #[test]
 fn dotted_component_uses_exact_root_value_without_case_or_property_enumeration() {

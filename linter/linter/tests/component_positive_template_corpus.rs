@@ -2,7 +2,7 @@
 
 use serde_json::{Value, json};
 use std::path::Path;
-use vize_patina::Linter;
+use vize_linter::Linter;
 
 const RULE: &str = "vue/no-unused-components";
 const ROOT: &str = concat!(
@@ -66,8 +66,8 @@ fn all_27_whole_sources_remove_72_false_positives_and_keep_six_unread_warnings()
     );
 }
 
-fn whole_packet(result: &vize_patina::LintResult) -> Value {
-    let vize_patina::LintResult {
+fn whole_packet(result: &vize_linter::LintResult) -> Value {
+    let vize_linter::LintResult {
         filename,
         diagnostics,
         error_count,
@@ -76,7 +76,7 @@ fn whole_packet(result: &vize_patina::LintResult) -> Value {
     json!({
         "filename": filename,
         "diagnostics": diagnostics.iter().map(|diagnostic| {
-            let vize_patina::LintDiagnostic {
+            let vize_linter::LintDiagnostic {
                 rule_name, severity, message, start, end, help, labels, fix,
             } = diagnostic;
             json!({

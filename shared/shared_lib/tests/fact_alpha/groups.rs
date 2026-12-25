@@ -1,13 +1,13 @@
 //! Fixture groups with α forms over a word list: a keyed number table, a
 //! keyed text table and a single scalar.
 
-use vize_l0::analysis::{
+use vize_shared_lib::analysis::{
     AlphaExport, Analysis, AnalysisConsumer, AnalysisProducer, AnalysisRegistry, AnalysisTable,
     AnalysisView, Demand, ProducerEntry,
 };
-use vize_l0::dump::Dump;
-use vize_l0::pass::AnalysisId;
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::dump::Dump;
+use vize_shared_lib::pass::AnalysisId;
+use vize_shared_lib::{FxHashMap, String};
 
 pub type Words = [&'static str];
 

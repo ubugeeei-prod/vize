@@ -11,10 +11,7 @@ const CASE = "native_lane_stays_within_its_allocation_ceilings";
 test("Vapor allocation harness separates nextest discovery, selection and callback failure", () => {
   const source = readFileSync(
     fileURLToPath(
-      new URL(
-        "../../crates/vize_atelier_vapor/tests/davinci_vapor_native_budget.rs",
-        import.meta.url,
-      ),
+      new URL("../../compiler/vapor/tests/davinci_vapor_native_budget.rs", import.meta.url),
     ),
     "utf8",
   );
@@ -100,7 +97,7 @@ test("Vapor allocation harness separates nextest discovery, selection and callba
 
 test("Vapor budget remains one mandatory, output-retained nextest case", () => {
   const manifest = readFileSync(
-    fileURLToPath(new URL("../../crates/vize_atelier_vapor/Cargo.toml", import.meta.url)),
+    fileURLToPath(new URL("../../compiler/vapor/Cargo.toml", import.meta.url)),
     "utf8",
   );
   const config = readFileSync(
@@ -114,7 +111,7 @@ test("Vapor budget remains one mandatory, output-retained nextest case", () => {
   const registration = target.split(/\n\s*\n/u)[0];
   assert.match(registration ?? "", /harness = false/u);
   assert.doesNotMatch(registration ?? "", /required-features|test = false/u);
-  const expected = `package(=vize_atelier_vapor) & binary(=davinci_vapor_native_budget) & test(=${CASE})`;
+  const expected = `package(=vize_compiler_vapor) & binary(=davinci_vapor_native_budget) & test(=${CASE})`;
   const override = config
     .split("[[profile.default.overrides]]")
     .find((entry) => entry.split(/\n\s*\n/u)[0]?.includes(`filter = '${expected}'`));

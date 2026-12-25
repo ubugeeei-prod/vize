@@ -1,8 +1,8 @@
 //! Exact producer-owned binding graph traversal for the existing native batch.
 
-use vize_canon::LspRange;
-use vize_canon::virtual_ts::VizeSemanticLinkKind;
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
+use vize_typechecker::LspRange;
+use vize_typechecker::virtual_ts::VizeSemanticLinkKind;
 
 use super::{CanonicalSemanticPosition, CanonicalVirtualDocument};
 
@@ -35,7 +35,7 @@ pub(crate) fn indexed_linked_semantic_positions(
 }
 
 fn positions(
-    request_uri: &vize_l0::String,
+    request_uri: &vize_shared_lib::String,
     result: &crate::ide::diagnostics::VirtualTsResult,
     range: &LspRange,
 ) -> Vec<CanonicalSemanticPosition> {
@@ -68,8 +68,8 @@ fn positions(
 }
 
 fn linked_offsets(
-    links: &[vize_canon::virtual_ts::VizeSemanticLink],
-    prop_default_key_links: &[vize_canon::virtual_ts::VizeSemanticLink],
+    links: &[vize_typechecker::virtual_ts::VizeSemanticLink],
+    prop_default_key_links: &[vize_typechecker::virtual_ts::VizeSemanticLink],
     start: usize,
     end: usize,
 ) -> Vec<usize> {
@@ -128,8 +128,8 @@ fn is_binding_link(kind: VizeSemanticLinkKind) -> bool {
 #[cfg(test)]
 mod tests {
     use tower_lsp::lsp_types::Url;
-    use vize_canon::virtual_ts::{VizeSemanticLink, VizeSemanticLinkKind};
-    use vize_canon::{ImportSourceMap, LspPosition, LspRange};
+    use vize_typechecker::virtual_ts::{VizeSemanticLink, VizeSemanticLinkKind};
+    use vize_typechecker::{ImportSourceMap, LspPosition, LspRange};
 
     use super::{CanonicalVirtualDocument, linked_offsets, linked_semantic_positions};
     use crate::ide::diagnostics::VirtualTsResult;

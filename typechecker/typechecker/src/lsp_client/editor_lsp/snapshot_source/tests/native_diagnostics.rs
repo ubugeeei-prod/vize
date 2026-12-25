@@ -16,7 +16,7 @@ use corsa::{
 };
 use lsp_types::Diagnostic;
 use serde_json::{Value, json};
-use vize_l0::{FxHashMap, String, cstr};
+use vize_shared_lib::{FxHashMap, String, cstr};
 
 use super::diagnostic_response::{NativeDiagnostic, SnapshotText, missing_method};
 use crate::{

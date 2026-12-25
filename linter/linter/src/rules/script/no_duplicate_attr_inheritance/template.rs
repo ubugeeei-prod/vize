@@ -9,8 +9,8 @@ use oxc_ast_visit::{Visit, walk::walk_arrow_function_expression};
 use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
-use vize_l0::cstr;
-use vize_l1::markup::{Element, SurfaceChild, SurfaceTree};
+use vize_ir_l1::markup::{Element, SurfaceChild, SurfaceTree};
+use vize_shared_lib::cstr;
 
 use crate::markup::surface_source::{
     directive, element_verbatim, has_directive as element_has_directive,
@@ -109,7 +109,7 @@ fn for_shadows_attrs(source: &str) -> bool {
     // The cached raw template may not carry structural for aliases yet.
     // Reuse the shared scope parser so escaped names are bindings while the
     // iterable source remains a read; unknown bindings stay conservative.
-    vize_croquis::drawer::parse_v_for_scope_expression(source).is_none_or(|aliases| {
+    vize_semantic::drawer::parse_v_for_scope_expression(source).is_none_or(|aliases| {
         aliases
             .value_bindings
             .iter()

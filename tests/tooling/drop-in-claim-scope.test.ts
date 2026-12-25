@@ -122,7 +122,7 @@ test("release notes retain the evergreen drop-in scope before the explicit versi
     "the uploader must not request another implicitly selected historical range",
   );
 
-  const generator = readRepoFile("tools", "support", "release", "github_release_notes.ts");
+  const generator = readRepoFile(".x", "support", "release", "github_release_notes.ts");
   const releaseSections = [
     "scope.trim(),",
     "crates,",

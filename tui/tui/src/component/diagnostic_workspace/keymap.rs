@@ -10,7 +10,7 @@ use std::fmt;
 use rustc_hash::FxHashMap;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 use super::DiagnosticWorkspaceCommand;
 use crate::input::{Key, KeyEvent, KeyEventKind, KeyModifiers};
@@ -181,7 +181,7 @@ pub enum DiagnosticKeymapError {
 /// ```
 /// # #[cfg(not(feature = "napi"))]
 /// # {
-/// use vize_fresco::{DiagnosticWorkspaceCommand, DiagnosticWorkspaceKeymap, KeyEvent};
+/// use vize_tui::{DiagnosticWorkspaceCommand, DiagnosticWorkspaceKeymap, KeyEvent};
 ///
 /// let keymap = DiagnosticWorkspaceKeymap::default();
 /// assert_eq!(

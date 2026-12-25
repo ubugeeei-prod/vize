@@ -1,7 +1,7 @@
 //! One original style structure for structural rules and class-name queries.
 
 use super::{AuthoredClasses, StyleLanguage, StyleSheet, css, indented, nested};
-use vize_l0::SourceBlock;
+use vize_shared_lib::SourceBlock;
 
 /// A style block shared by tools needing both its authored structure and its
 /// class names. All spans use the original block's file coordinates.

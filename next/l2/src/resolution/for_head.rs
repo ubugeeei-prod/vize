@@ -1,8 +1,8 @@
 //! Bounded original For semantics; File and canonical body attachment are separate.
 
 use alloc::boxed::Box;
-use vize_l0::Span;
-use vize_l1::embed::syntax::ForHeadPart;
+use vize_ir_l1::embed::syntax::ForHeadPart;
+use vize_shared_lib::Span;
 
 use super::{BindingId, BindingLookup, Occurrence, ResolutionErrorKind, walk};
 use crate::lang::js::NativeForInput;
@@ -56,10 +56,10 @@ impl<'a> RejectedForResolution<'a> {
 ///
 /// Caller-written facts cannot replace the original source owner:
 /// ```compile_fail
-/// use vize_l0::Span;
+/// use vize_shared_lib::Span;
 /// use oxc_ast::ast::FormalParameter;
-/// use vize_l2::lang::js::NativeForInput;
-/// use vize_l2::resolution::{ForAlias, ForResolution, Occurrence};
+/// use vize_ir_l2::lang::js::NativeForInput;
+/// use vize_ir_l2::resolution::{ForAlias, ForResolution, Occurrence};
 /// fn substitute<'a>(input: NativeForInput<'a>, collection: Occurrence<'a>,
 ///     collection_authored: Span, value: ForAlias<'a>, key: Option<ForAlias<'a>>,
 ///     value_parameter: &'a FormalParameter<'a>, key_parameter: Option<&'a FormalParameter<'a>>) {
@@ -69,7 +69,7 @@ impl<'a> RejectedForResolution<'a> {
 /// ```
 /// The whole normal owner is not cloneable:
 /// ```compile_fail
-/// use vize_l2::resolution::ForResolution;
+/// use vize_ir_l2::resolution::ForResolution;
 /// fn duplicate(table: ForResolution<'_>) { let _ = table.clone(); }
 /// ```
 #[derive(Debug)]

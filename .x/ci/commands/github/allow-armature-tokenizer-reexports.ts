@@ -63,7 +63,7 @@ export function expectedEntries(): Entries {
   const both = (kind: string, names: readonly string[]): Counter =>
     count(
       names.flatMap((name) =>
-        ["tokenizer::", ""].map((prefix) => `${kind} vize_armature::${prefix}${name}`),
+        ["tokenizer::", ""].map((prefix) => `${kind} vize_parser::${prefix}${name}`),
       ),
     );
   return new Map([
@@ -181,7 +181,7 @@ export function verdict(rawLog: string): Verdict {
   return {
     status: 0,
     stdout: [
-      "Only the documented vize_armature tokenizer cross-crate re-export false positives remain.",
+      "Only the documented vize_parser tokenizer cross-crate re-export false positives remain.",
     ],
     stderr: [],
   };

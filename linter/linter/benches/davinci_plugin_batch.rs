@@ -17,12 +17,12 @@ use criterion::{Criterion, criterion_group};
 use davinci_harness::stage::bench_stage_with_metrics;
 use serde_json::{Value, json};
 use vize_carton::config::plugin_plan::verify_plugin_plan;
-use vize_l0::{FxHashMap, cstr};
-use vize_patina::plugin_batch::lint::{LoweredDocument, PluginLintJobs};
+use vize_linter::plugin_batch::lint::{LoweredDocument, PluginLintJobs};
+use vize_shared_lib::{FxHashMap, cstr};
 
-const FIXTURE: &str = "fixture:tools/benchmarks/crates/davinci_harness/fixtures/large.vue";
+const FIXTURE: &str = "fixture:.x/benchmarks/crates/davinci_harness/fixtures/large.vue";
 const SOURCE: &str =
-    include_str!("../../../tools/benchmarks/crates/davinci_harness/fixtures/large.vue");
+    include_str!("../../../.x/benchmarks/crates/davinci_harness/fixtures/large.vue");
 
 /// One `bench/rule` v2 rule visiting `visit`, enabled at its default level.
 fn jobs(visit: &[&str]) -> PluginLintJobs {

@@ -5,8 +5,8 @@
 //! neither a Component nor caller-built token vectors can mint them. Browser
 //! tree policies belong to the bounded [`DocumentHtmlStructure`] provider.
 
-use vize_l0::config::VueDialect;
-use vize_l0::{Allocator, FileDialect, Lang, SourceRoot, Span, TemplateSyntaxMode, Vec};
+use vize_shared_lib::config::VueDialect;
+use vize_shared_lib::{Allocator, FileDialect, Lang, SourceRoot, Span, TemplateSyntaxMode, Vec};
 
 use crate::markup::entity::DecodedEntity;
 use crate::markup::{Document, LexErrorCode, LexOptions, Lexer, ProfileKind, QuoteType};
@@ -101,13 +101,13 @@ pub struct DocumentLexicalError {
 /// default delimiters and no dialect-controlled verbatim scopes.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::htmlish::document::ParsedDocument;
+/// use vize_ir_l1::markup::htmlish::document::ParsedDocument;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<ParsedDocument<'static>>();
 /// ```
 ///
 /// ```compile_fail
-/// use vize_l1::markup::htmlish::document::ParsedDocument;
+/// use vize_ir_l1::markup::htmlish::document::ParsedDocument;
 /// fn forge<'a>(original: ParsedDocument<'a>) -> ParsedDocument<'a> {
 ///     ParsedDocument { ..original }
 /// }
@@ -264,7 +264,7 @@ pub enum DocumentLexicalRefusal {
 /// This provides no browser tree, dialect or semantic completion capability.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::htmlish::document::DocumentLexicalCompletion;
+/// use vize_ir_l1::markup::htmlish::document::DocumentLexicalCompletion;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<DocumentLexicalCompletion<'static, 'static>>();
 /// ```

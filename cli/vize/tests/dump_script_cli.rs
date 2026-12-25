@@ -1,6 +1,6 @@
 //! Complete source-built native Program output and authored-byte fidelity laws.
 use std::{fs, path::Path, process::Command};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 fn expected_stdout(captured: &[u8], name: &str, path: &Path) -> String {
     let text = std::str::from_utf8(captured).unwrap();

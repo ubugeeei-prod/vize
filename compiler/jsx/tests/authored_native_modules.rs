@@ -10,8 +10,8 @@ use oxc_ast::ast::{Expression, VariableDeclarator};
 use oxc_ast_visit::{Visit, walk};
 use oxc_sourcemap::SourceMap;
 use serde_json::json;
-use vize_atelier_jsx::{JsxCompileConfig, JsxLang, JsxOutputMode, compile_jsx, parse_module};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxCompileConfig, JsxLang, JsxOutputMode, compile_jsx, parse_module};
+use vize_shared_lib::Allocator;
 
 fn position(source: &str, offset: usize) -> (u32, u32) {
     let before = source.get(..offset).expect("UTF-8 boundary");
@@ -424,7 +424,7 @@ fn legacy_vapor_server_option_uses_the_same_genuine_ssr_component_role() {
             actual
                 .components
                 .iter()
-                .all(|component| matches!(component, vize_atelier_jsx::JsxComponent::Ssr(_)))
+                .all(|component| matches!(component, vize_compiler_jsx::JsxComponent::Ssr(_)))
         );
     }
 }
@@ -432,7 +432,7 @@ fn legacy_vapor_server_option_uses_the_same_genuine_ssr_component_role() {
 fn full_packet(
     source: &str,
     ssr: bool,
-    output: &vize_atelier_jsx::JsxCompileOutput,
+    output: &vize_compiler_jsx::JsxCompileOutput,
 ) -> serde_json::Value {
     json!({"source":source,"ssr":ssr,"module":output.module_code().as_str(),"moduleMap":output.source_map().map(|map|serde_json::from_str::<serde_json::Value>(map).expect("valid map")),"components":output.components.iter().map(|component| json!({"name":component.component_name(),"mode":component.mode().as_config_str(),"code":component.code(),"preamble":component.preamble(),"map":component.map().map(|map|serde_json::from_str::<serde_json::Value>(map).expect("valid component map")),"setup":format!("{:?}",component.component_setup()),"style":format!("{:?}",component.scoped_style())})).collect::<Vec<_>>(),"diagnostics":output.diagnostics.iter().map(|diagnostic|json!({"error":diagnostic.is_error(),"message":diagnostic.message.as_str(),"start":diagnostic.start,"end":diagnostic.end})).collect::<Vec<_>>()})
 }

@@ -8,11 +8,13 @@
 //! `.` starts modifiers. The legacy lexer instead balances JS delimiters and
 //! quotes. SFC mode does not make those two grammars equivalent.
 
-use vize_armature::{
+use vize_ir_l1::markup::{
+    ArgSyntax, DirectiveName, DirectivePrefix, DirectiveSyntax, VueDirectives,
+};
+use vize_parser::{
     ExpressionNode, ParseMode, ParserOptions, PropNode, TemplateChildNode, parse_with_options,
 };
-use vize_l0::{Allocator, ErrorCode, Span, cstr};
-use vize_l1::markup::{ArgSyntax, DirectiveName, DirectivePrefix, DirectiveSyntax, VueDirectives};
+use vize_shared_lib::{Allocator, ErrorCode, Span, cstr};
 
 fn shifted(span: Span, offset: u32) -> Span {
     Span::new(span.start + offset, span.end + offset)

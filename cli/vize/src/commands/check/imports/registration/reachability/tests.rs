@@ -4,7 +4,7 @@ use super::{
     CanonicalPathCache, ImportFileOptions, PathAliasResolver, resolve_local,
     scan_route_reachability,
 };
-use vize_canon::batch::{ReachabilityOutcome, ReachabilitySources};
+use vize_typechecker::batch::{ReachabilityOutcome, ReachabilitySources};
 
 fn write(root: &Path, name: &str, content: &str) -> PathBuf {
     let path = root.join(name);
@@ -17,8 +17,8 @@ fn options() -> ImportFileOptions {
     ImportFileOptions::from(false)
 }
 
-fn route(root: &Path, entry: PathBuf) -> vize_canon::PackageRoute {
-    vize_canon::PackageRoute {
+fn route(root: &Path, entry: PathBuf) -> vize_typechecker::PackageRoute {
+    vize_typechecker::PackageRoute {
         source_paths: vec![entry],
         dependency_paths: Vec::new(),
         source_targets: Vec::new(),
@@ -167,7 +167,7 @@ fn untracked_graphs_keep_exact_work_cycles_and_fresh_missing_to_created_inputs()
             &mut CanonicalPathCache::default(),
             options(),
             Some(&aliases),
-            &mut vize_canon::PackageRouteResolver::default(),
+            &mut vize_typechecker::PackageRouteResolver::default(),
         );
         let untracked = scan_route_reachability::<false>(
             &package,
@@ -175,7 +175,7 @@ fn untracked_graphs_keep_exact_work_cycles_and_fresh_missing_to_created_inputs()
             &mut CanonicalPathCache::default(),
             options(),
             Some(&aliases),
-            &mut vize_canon::PackageRouteResolver::default(),
+            &mut vize_typechecker::PackageRouteResolver::default(),
         );
         assert_eq!(untracked.outcome, legacy.outcome);
         assert_eq!(untracked.work, legacy.work);
@@ -213,7 +213,7 @@ fn tracked_graph_control_still_retains_missing_candidates_and_real_sources() {
         &mut CanonicalPathCache::default(),
         options(),
         None,
-        &mut vize_canon::PackageRouteResolver::default(),
+        &mut vize_typechecker::PackageRouteResolver::default(),
     );
     assert_eq!(tracked.outcome, ReachabilityOutcome::DoesNotReachVue);
     assert!(tracked.inputs.iter().any(|path| path == &model));
@@ -252,7 +252,7 @@ fn cross_program_alias_agreement_keeps_equal_winners_with_distinct_proof_paths_a
     ];
     let package = route(&root, entry);
     fn history<const RECORD_INPUTS: bool>(
-        package: &vize_canon::PackageRoute,
+        package: &vize_typechecker::PackageRoute,
         aliases: &[PathAliasResolver; 2],
     ) -> Vec<usize> {
         let mut sources = ReachabilitySources::untracked();
@@ -265,7 +265,7 @@ fn cross_program_alias_agreement_keeps_equal_winners_with_distinct_proof_paths_a
                 &mut CanonicalPathCache::default(),
                 options(),
                 Some(&aliases[index]),
-                &mut vize_canon::PackageRouteResolver::default(),
+                &mut vize_typechecker::PackageRouteResolver::default(),
             );
             assert_eq!(result.outcome, ReachabilityOutcome::ReachesVue);
             assert!(result.inputs.is_empty());

@@ -4,7 +4,7 @@ use super::VOnHandlerStyle;
 use crate::linter::Linter;
 use crate::rule::RuleRegistry;
 use crate::{LintPreset, Locale};
-use vize_l0::config::ConfigLintRuleOptions;
+use vize_shared_lib::config::ConfigLintRuleOptions;
 
 fn linter(options: serde_json::Value) -> Linter {
     let mut registry = RuleRegistry::new();
@@ -15,7 +15,10 @@ fn linter(options: serde_json::Value) -> Linter {
 }
 
 /// Each report as the handler text and its message.
-fn reports(options: serde_json::Value, template: &str) -> Vec<(vize_l0::String, vize_l0::String)> {
+fn reports(
+    options: serde_json::Value,
+    template: &str,
+) -> Vec<(vize_shared_lib::String, vize_shared_lib::String)> {
     let result = linter(options).lint_template(template, "App.vue");
     result
         .diagnostics
@@ -32,7 +35,7 @@ fn reports(options: serde_json::Value, template: &str) -> Vec<(vize_l0::String, 
         .collect()
 }
 
-fn handlers(options: serde_json::Value, template: &str) -> Vec<vize_l0::String> {
+fn handlers(options: serde_json::Value, template: &str) -> Vec<vize_shared_lib::String> {
     reports(options, template)
         .into_iter()
         .map(|(handler, _)| handler)

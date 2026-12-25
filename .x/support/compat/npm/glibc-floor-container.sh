@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/tools/support/compat/npm/glibc-floor-container.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.x/support/compat/npm/glibc-floor-container.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set -euo pipefail
 . /etc/os-release
 echo "container: ${PRETTY_NAME}; $(ldd --version 2>&1 | head -n 1)"
@@ -17,10 +17,10 @@ fi
 export PATH=/opt/vize-node/bin:/tmp/vize-global/bin:$PATH npm_config_prefix=/tmp/vize-global
 echo "node $(node --version)"
 if [[ "$mode" == binding ]]; then
-  exec node /work/tools/support/compat/npm/glibc-floor-binding.cjs "/work/npm/native/npm/$platform/vize-vitrine.$platform.node"
+  exec node /work/.x/support/compat/npm/glibc-floor-binding.cjs "/work/ffi/node/npm/$platform/vize-vitrine.$platform.node"
 fi
 
 mkdir -p /tmp/vize-global/bin
 corepack enable --install-directory /tmp/vize-global/bin
 npm install --global --allow-scripts=bun bun@1.3.14 vite-plus@0.1.24
-exec node tools/commands/release/npm/smoke-release-install.ts --prepare-manifests --runtime-checks npm/native npm/native/npm/* npm/cli npm/builder/unplugin npm/builder/vite
+exec node .x/commands/release/npm/smoke-release-install.ts --prepare-manifests --runtime-checks ffi/node ffi/node/npm/* cli/npm/vize builders/unplugin builders/vite

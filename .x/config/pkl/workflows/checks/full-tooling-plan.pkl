@@ -29,7 +29,7 @@ jobs {
       new Dynamic {
         name = "Plan the timed shard matrix"
         id = "plan"
-        run = #"node tools/support/compat/github/plan-tooling-tests.mjs 0000000000000000000000000000000000000000 "$GITHUB_SHA" --tier merge --output "$RUNNER_TEMP/tooling-plan.json" --github-output"#
+        run = #"node .x/support/compat/github/plan-tooling-tests.mjs 0000000000000000000000000000000000000000 "$GITHUB_SHA" --tier merge --output "$RUNNER_TEMP/tooling-plan.json" --github-output"#
       }
     }
   }

@@ -27,8 +27,8 @@ use crate::diagnostic::Severity;
 use crate::markup::{MarkupContext, MarkupElement, MarkupRule};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::rules::name_patterns::NameMatcher;
-use vize_l0::config::DeprecatedElementOptions;
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
+use vize_shared_lib::config::DeprecatedElementOptions;
 
 use super::helpers::DEPRECATED_ELEMENTS;
 

@@ -1,4 +1,4 @@
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 use crate::virtual_ts::generate_virtual_ts;
 
@@ -10,7 +10,7 @@ let text = "hello"
     let template = r#"<Child v-model.trim.capitalize="text" v-model:title.lazy="text" />"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
@@ -54,7 +54,7 @@ fn generated_model_modifier_keys_map_to_exact_authored_bytes() {
     let template = "<!-- 日本語 -->\r\n<Child v-model.trim.bogus=\"text\" v-model:title.upper.修飾=\"text\" />";
     let offset = 57;
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, template);
+    let (root, errors) = vize_parser::parse(&allocator, template);
     assert!(errors.is_empty(), "{errors:?}");
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);

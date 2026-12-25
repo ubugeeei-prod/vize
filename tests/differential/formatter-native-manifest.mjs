@@ -42,7 +42,7 @@ const napiCaptureSha256 = "a0abcb393a9b87cf0757e59f81d56483388f81b6bb86fd7a87db1
 // The authored test that owns the reference stays an immutable historical law.
 const napiHistoricalLaw = "native_sfc_sorting_uses_the_authored_full_reference";
 function nativeFormatterWitness(root, witness) {
-  assert.equal(witness.path, "crates/vize_vitrine/src/napi/format.rs");
+  assert.equal(witness.path, "ffi/ffi/src/napi/format.rs");
   assert.equal(witness.sourceSha256, napiCaptureSha256);
   return fs.readFileSync(path.join(root, witness.path));
 }
@@ -57,7 +57,7 @@ export function loadPublicNativeManifest(root, manifestPath = NATIVE_FORMATTER_M
   assert.deepEqual(manifest.runtimePolicy, { errorStackTraceLimit: 0 });
   nativeManifestAsset(root, manifest.apiManifest);
   const api = loadFormatterApiManifest(path.join(root, manifest.apiManifest.path), root);
-  assert.equal(manifest.napiWitness.path, "crates/vize_vitrine/src/napi/format.rs");
+  assert.equal(manifest.napiWitness.path, "ffi/ffi/src/napi/format.rs");
   const napi = nativeFormatterWitness(root, manifest.napiWitness);
   assert.deepEqual(
     manifest.napiWitness.functions.map(({ name }) => name),
@@ -67,7 +67,7 @@ export function loadPublicNativeManifest(root, manifestPath = NATIVE_FORMATTER_M
     const body = nativeFunction(napi, witness.name);
     if (witness.name === napiHistoricalLaw) assert.equal(sha256(body), witness.sha256);
   }
-  assert.equal(manifest.viteWitness.path, "npm/builder/vite/src/vite-plus/import-sorting.test.ts");
+  assert.equal(manifest.viteWitness.path, "builders/vite/src/vite-plus/import-sorting.test.ts");
   // Read the archived original Vite test so live edits to it never change this input.
   const vite = nativeManifestAsset(root, {
     path: originalViteArchives[manifest.viteWitness.path],

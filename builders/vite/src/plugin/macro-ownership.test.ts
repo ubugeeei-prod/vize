@@ -9,7 +9,7 @@ import { compileFile } from "../compiler.ts";
 import { loadHook, transformHook } from "./load.ts";
 import { DevRequestFacts } from "./request-facts.ts";
 import type { VizePluginState } from "./state.ts";
-import { createNuxtPageMetaModulePlugin } from "../../../../framework/nuxt/src/page-meta-module.ts";
+import { createNuxtPageMetaModulePlugin } from "../../../nuxt/src/page-meta-module.ts";
 
 function state(): VizePluginState {
   return {

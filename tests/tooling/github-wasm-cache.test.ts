@@ -7,7 +7,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { gitTrackedFiles } from "../../tools/support/git-tracked-files.ts";
+import { gitTrackedFiles } from "../../.x/support/git-tracked-files.ts";
+import { rustRoots } from "../../.x/support/repository-layout.ts";
 import { checkWorkflowJobSources, readRepoFile, root } from "./support/github-workflows.ts";
 
 type Step = { name?: string; uses?: string; with?: Record<string, string> };
@@ -19,7 +20,7 @@ const CACHES = [
 ] as const;
 
 /** Every cached path is a directory's wasm-bindgen output glob. */
-const OUTPUT_GLOB = /^(?:npm\/wasm|playground\/src\/wasm)\/vize_vitrine\*$/;
+const OUTPUT_GLOB = /^(?:ffi\/wasm|playground\/src\/wasm)\/vize_vitrine\*$/;
 
 function wasmCacheStep(workflow: string, job: string): Step {
   const parsed = parse(
@@ -66,13 +67,12 @@ test("WASM cache keys follow every input of the build", () => {
   for (const { workflow, job } of CACHES) {
     const key = wasmCacheStep(workflow, job).with?.key ?? "";
     for (const input of [
-      "'crates/**/*.rs'",
-      "'crates/**/Cargo.toml'",
+      ...rustRoots.flatMap((folder) => [`'${folder}/**/*.rs'`, `'${folder}/**/Cargo.toml'`]),
       "'Cargo.toml'",
       "'Cargo.lock'",
-      "'tools/support/github/build-vitrine-wasm.ts'",
-      "'tools/support/tasks/build-vitrine-wasm.ts'",
-      "'tools/support/command-runtime.ts'",
+      "'.x/support/github/build-vitrine-wasm.ts'",
+      "'.x/support/tasks/build-vitrine-wasm.ts'",
+      "'.x/support/command-runtime.ts'",
     ]) {
       assert.ok(key.includes(input), `${workflow} ${job}: cache key hashes ${input}`);
     }

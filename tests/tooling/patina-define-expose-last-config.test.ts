@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { vueConfigOptions } from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
+import { vueConfigOptions } from "../../shared/carton/src/config/loader/vite-runtime.mjs";
 
 const rule = "script/define-macros-order";
 test("the generated canonical graph accepts only boolean defineExposeLast options", () => {
@@ -30,7 +30,7 @@ test("the generated canonical graph accepts only boolean defineExposeLast option
 test("public schema and Pkl retain the default-off option alongside the original order", () => {
   const root = new URL("../../", import.meta.url);
   const schema = JSON.parse(
-    fs.readFileSync(new URL("npm/cli/schemas/vize.config.schema.json", root), "utf8"),
+    fs.readFileSync(new URL("cli/npm/vize/schemas/vize.config.schema.json", root), "utf8"),
   ) as {
     definitions: {
       LintRuleOptions: {
@@ -55,7 +55,7 @@ test("public schema and Pkl retain the default-off option alongside the original
     additionalProperties: false,
   });
   for (const file of ["LinterConfig.pkl", "vize.pkl"]) {
-    const source = fs.readFileSync(new URL("npm/cli/pkl/" + file, root), "utf8");
+    const source = fs.readFileSync(new URL("cli/npm/vize/pkl/" + file, root), "utf8");
     const declaration = /^class DefineMacrosOrderOptions \{([\s\S]*?)^\}/mu.exec(source);
     assert.ok(declaration);
     assert.match(declaration[1]!, /defineExposeLast: Boolean = false/u);

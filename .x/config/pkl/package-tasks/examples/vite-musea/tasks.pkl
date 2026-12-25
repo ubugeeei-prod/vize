@@ -6,11 +6,11 @@ tasks {
     module.run("vp", List("build", "--config", "vite.app.config.ts"))
   }
   ["gallery:ui"] {
-    module.run("node", List("../../npm/ui/scripts/generate-gallery.ts"))
+    module.run("node", List("../../ui/ui/scripts/generate-gallery.ts"))
     module.run("vp", List("dev", "--config", "vite.ui-gallery.config.ts"))
   }
   ["gallery:ui:build"] {
-    module.run("node", List("../../npm/ui/scripts/generate-gallery.ts"))
+    module.run("node", List("../../ui/ui/scripts/generate-gallery.ts"))
     module.run("vp", List("build", "--config", "vite.ui-gallery.config.ts"))
   }
   ["check"] {

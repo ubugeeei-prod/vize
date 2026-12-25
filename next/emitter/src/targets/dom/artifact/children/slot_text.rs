@@ -1,7 +1,7 @@
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::id::NodeId;
-use vize_l2::expr::{ExprRef, OpaqueReason};
-use vize_l2::op::{InterpolationOp, Op};
+use vize_ir_l2::expr::{ExprRef, OpaqueReason};
+use vize_ir_l2::op::{InterpolationOp, Op};
+use vize_shared_lib::id::NodeId;
 
 use super::super::buf::Buf;
 use super::super::js::escape_js_string;

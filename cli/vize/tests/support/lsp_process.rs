@@ -18,7 +18,7 @@ use std::{
 
 use serde_json::Value;
 use vize_carton::path::canonicalize_non_verbatim;
-use vize_l0::{String as CompactString, cstr};
+use vize_shared_lib::{String as CompactString, cstr};
 
 mod capture;
 use capture::Capture;

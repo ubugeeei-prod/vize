@@ -6,13 +6,13 @@
 )]
 
 use serde_json::{Value, json};
-use vize_atelier_jsx::{
+use vize_compiler_jsx::{
     JsxCompileConfig, JsxLang, JsxOutputMode, VaporCompileOptions, compile_jsx, compile_to_vapor,
 };
-use vize_atelier_vapor::{
+use vize_compiler_vapor::{
     VaporCompilerExperimentalOptions, VaporCompilerOptions, compile_vapor_with_experimental_options,
 };
-use vize_l0::{Allocator, profiler::global_profiler};
+use vize_shared_lib::{Allocator, profiler::global_profiler};
 
 fn jsx(source: &str, mode: JsxOutputMode, ssr: bool, standalone: bool) -> (Value, usize, u64) {
     let before = vize_atelier_core::expr_parse_probe::expr_parse_count();

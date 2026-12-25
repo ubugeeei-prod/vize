@@ -1,9 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import {
-  commentStyle,
-  withoutGeneratedHeader,
-} from "../../../tools/support/ci/generated-header.ts";
+import { commentStyle, withoutGeneratedHeader } from "../../../.x/support/ci/generated-header.ts";
 
 export function toolingProgram(name: string): string {
   return fileURLToPath(new URL("../programs/" + name, import.meta.url));

@@ -41,8 +41,8 @@ jobs {
           `sparse-checkout-cone-mode` = false
           `sparse-checkout` = """
           /package.json
-          /tools/support/compat/github/plan-product-integrations.ts
-          /tools/support/repository-layout.ts
+          /.x/support/compat/github/plan-product-integrations.ts
+          /.x/support/repository-layout.ts
 
           """
         }
@@ -70,7 +70,7 @@ jobs {
     `runs-on` = ci.linux
     `timeout-minutes` = 25
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/10-musea-browser/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/10-musea-browser/scripts"
     }
     steps = new Listing {
       ci.use(ci.checkout)
@@ -90,7 +90,7 @@ jobs {
       ci.use("./.github/actions/setup-rust-script")
       new Dynamic {
         name = "Install source-native browser dependencies"
-        run = "vp install --filter './npm/native...' --filter './npm/builder/vite...' --filter './npm/builder/vite-musea...' --frozen-lockfile --prefer-offline"
+        run = "vp install --filter './ffi/node...' --filter './builders/vite...' --filter './gallery/adapters/vite-plugin...' --frozen-lockfile --prefer-offline"
       }
       new Dynamic {
         uses = ci.cache
@@ -102,7 +102,7 @@ jobs {
       ci.use("./.github/actions/setup-ubuntu-archive")
       new Dynamic {
         name = "Install Chromium and its system dependencies"
-        run = "vize-ci-apt-retry vp exec --filter './npm/builder/vite-musea' -- playwright install --with-deps chromium"
+        run = "vize-ci-apt-retry vp exec --filter './gallery/adapters/vite-plugin' -- playwright install --with-deps chromium"
       }
       new Dynamic {
         name = "Build the exact source native binding and gallery"
@@ -110,13 +110,13 @@ jobs {
       }
       new Dynamic {
         name = "Verify actual native inline component rendering and globals"
-        `working-directory` = "npm/builder/vite-musea"
+        `working-directory` = "gallery/adapters/vite-plugin"
         env { VIZE_MUSEA_NATIVE_BROWSER_TESTS = "1" }
         run = ci.workflowScript("verify-actual-native-inline-component-rendering-and-globals.sh")
       }
       new Dynamic {
         name = "Verify hosted CLI capture and snapshot identities with the exact source packages"
-        `working-directory` = "npm/builder/vite-musea"
+        `working-directory` = "gallery/adapters/vite-plugin"
         env { VIZE_MUSEA_BROWSER_TESTS = "1" }
         run = ci.workflowScript("verify-hosted-cli-capture-and-snapshot-identities-with-the-exact-source.sh")
       }
@@ -176,7 +176,7 @@ jobs {
     `runs-on` = ci.linuxLight
     `timeout-minutes` = 5
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/10-musea-browser/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/10-musea-browser/scripts"
     }
     steps = new Listing {
       ci.use(ci.checkout)
@@ -184,7 +184,7 @@ jobs {
       ci.workspaceVp()
       new Dynamic {
         name = "Install Musea test dependencies"
-        run = "vp install --filter './npm/builder/vite-musea...' --frozen-lockfile --prefer-offline"
+        run = "vp install --filter './gallery/adapters/vite-plugin...' --frozen-lockfile --prefer-offline"
       }
       new Dynamic {
         uses = ci.cache
@@ -200,7 +200,7 @@ jobs {
       }
       new Dynamic {
         name = "Verify real accessibility and deterministic screenshots"
-        `working-directory` = "npm/builder/vite-musea"
+        `working-directory` = "gallery/adapters/vite-plugin"
         env { VIZE_MUSEA_BROWSER_TESTS = "1" }
         run = ci.workflowScript("verify-real-accessibility-and-deterministic-screenshots.sh")
       }

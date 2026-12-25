@@ -1,6 +1,6 @@
 use super::{ChildView, TextValueError};
 use crate::markup::{SurfaceChild, Token};
-use vize_l0::{SourceBlock, Span};
+use vize_shared_lib::{SourceBlock, Span};
 
 /// Owned typed preparation refusal with the actual child's full source/token.
 /// The selected Component continues to own its surface and parser diagnostics.

@@ -3,13 +3,13 @@
 //!
 //! Each rule here lacks a [`MarkupRule`](crate::markup::MarkupRule) projection
 //! today, so the JSX path must still drive them over the relief AST produced
-//! by `vize_atelier_jsx::lower_source`. The IR-pass tests live in the sibling
+//! by `vize_compiler_jsx::lower_source`. The IR-pass tests live in the sibling
 //! `jsx` module.
 
 use crate::linter::{LintResult, Linter};
 use crate::rule::{Rule, RuleRegistry};
 use crate::rules::vue::{HtmlSelfClosing, NoDuplicateAttributes, NoUnsafeUrl};
-use vize_atelier_jsx::JsxLang;
+use vize_compiler_jsx::JsxLang;
 
 fn linter_with(rule: Box<dyn Rule>) -> Linter {
     let mut registry = RuleRegistry::new();

@@ -9,7 +9,7 @@
 //! template-position interpolations; this is the script-block half.
 
 use crate::template::helpers::template_literal_state_after_line_from;
-use vize_l0::string_builder::TextBuf;
+use vize_shared_lib::string_builder::TextBuf;
 
 /// Write `content` into `output`, indenting each line with `indent` except
 /// lines that continue a multi-line template literal, which are emitted
@@ -68,7 +68,7 @@ fn write_indented_body(
 ///
 /// The body is read as JavaScript: lines that continue a template literal
 /// neither count toward the shared indentation nor lose it.
-pub(super) fn kept_block_body(content: &str, newline: &str) -> vize_l0::String {
+pub(super) fn kept_block_body(content: &str, newline: &str) -> vize_shared_lib::String {
     rebased_body(content, newline, true)
 }
 
@@ -78,7 +78,7 @@ pub(super) fn kept_block_body(content: &str, newline: &str) -> vize_l0::String {
 /// Only the indentation all lines share is removed. Trimming the body instead
 /// dedents its first line alone, which re-nests indentation-based languages
 /// (Sass, Stylus).
-pub(super) fn kept_plain_body(content: &str, newline: &str) -> vize_l0::String {
+pub(super) fn kept_plain_body(content: &str, newline: &str) -> vize_shared_lib::String {
     rebased_body(content, newline, false)
 }
 
@@ -104,7 +104,7 @@ fn first_line_start(content: &str) -> usize {
         .map_or(0, |terminator| terminator + 1)
 }
 
-fn rebased_body(content: &str, newline: &str, template_literals: bool) -> vize_l0::String {
+fn rebased_body(content: &str, newline: &str, template_literals: bool) -> vize_shared_lib::String {
     let body = content
         .get(first_line_start(content)..)
         .unwrap_or_default()
@@ -132,7 +132,7 @@ fn rebased_body(content: &str, newline: &str, template_literals: bool) -> vize_l
             && template_literal_state_after_line_from(inside_template_literal, line);
     }
     let shared = shared.unwrap_or_default();
-    let mut output = vize_l0::String::with_capacity(body.len());
+    let mut output = vize_shared_lib::String::with_capacity(body.len());
     let mut inside_template_literal = false;
     for (index, line) in lines().enumerate() {
         if index > 0 {
@@ -153,12 +153,12 @@ fn rebased_body(content: &str, newline: &str, template_literals: bool) -> vize_l
 mod tests {
     use super::{kept_block_body, write_indented_block};
 
-    fn indent(content: &str) -> vize_l0::String {
+    fn indent(content: &str) -> vize_shared_lib::String {
         indent_with(content, b"\n")
     }
 
-    fn indent_with(content: &str, newline: &[u8]) -> vize_l0::String {
-        let mut output = vize_l0::string_builder::TextBuf::new();
+    fn indent_with(content: &str, newline: &[u8]) -> vize_shared_lib::String {
+        let mut output = vize_shared_lib::string_builder::TextBuf::new();
         let newline = core::str::from_utf8(newline).unwrap();
         write_indented_block(&mut output, content, "  ", newline);
         output.into_compact()

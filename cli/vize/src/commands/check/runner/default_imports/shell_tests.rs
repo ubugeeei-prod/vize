@@ -29,7 +29,7 @@ fn collect(root: &Path, cwd: &Path, tsconfig: &Path) -> super::CollectedRoots {
         },
         &mut super::TsconfigInputCache::default(),
         &mut super::CanonicalPathCache::default(),
-        &mut vize_canon::PackageRouteResolver::default(),
+        &mut vize_typechecker::PackageRouteResolver::default(),
     )
 }
 

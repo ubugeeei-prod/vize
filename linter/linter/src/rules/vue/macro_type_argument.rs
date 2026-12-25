@@ -14,7 +14,7 @@ fn inner_offset(authored_call: &str, type_args: &str) -> Option<usize> {
 
 pub(super) fn macro_type_argument_span(
     source: &str,
-    call: &vize_croquis::macros::MacroCall,
+    call: &vize_semantic::macros::MacroCall,
     setup_shift: u32,
 ) -> Option<(u32, u32)> {
     let type_args = call.type_args.as_deref()?;

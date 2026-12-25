@@ -224,7 +224,7 @@ impl Drop for OwnedChild {
 #[cfg(test)]
 fn test_program(name: &str) -> PathBuf {
     super::super::root()
-        .join("tools/commands/fixtures/project_deadline/programs")
+        .join(".x/commands/fixtures/project_deadline/programs")
         .join(name)
 }
 

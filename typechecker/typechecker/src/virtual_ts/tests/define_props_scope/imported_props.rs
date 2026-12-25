@@ -1,7 +1,7 @@
 #![expect(clippy::disallowed_types, reason = "fixtures use std strings")]
 use super::super::generate_virtual_ts_with_offsets_options_api;
 use crate::virtual_ts::generate_virtual_ts_with_offsets;
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 #[test]
 fn imported_props_type_is_not_redeclared_when_models_extend_it() {
@@ -97,7 +97,7 @@ defineModel<string>();
 
 fn options_api_code(script: &str, template: &str) -> std::string::String {
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full()).with_options_api();
     analyzer.analyze_script_plain(script);
     analyzer.analyze_template(&root);

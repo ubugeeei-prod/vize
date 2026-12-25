@@ -15,7 +15,7 @@ export async function packageTaskRuntime(root: string): Promise<string> {
       write: false,
       minify: false,
       reportCompressedSize: false,
-      lib: { entry: path.join(root, "tools/support/tasks/package-task.ts"), formats: ["cjs"] },
+      lib: { entry: path.join(root, ".x/support/tasks/package-task.ts"), formats: ["cjs"] },
       rolldownOptions: {
         platform: "node",
         external: [/^node:/u],
@@ -76,7 +76,7 @@ export function renderPackageTasks(
     }
   }
   validatePackageScripts(root, directory, Object.keys(tasks));
-  const source = `tools/config/pkl/package-tasks/${directory}/tasks.pkl`;
+  const source = `.x/config/pkl/package-tasks/${directory}/tasks.pkl`;
   return withGeneratedHeader(
     runtime +
       "\n\nconst tasks = " +

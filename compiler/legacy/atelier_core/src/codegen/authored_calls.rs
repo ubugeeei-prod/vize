@@ -7,7 +7,7 @@
 use std::fmt;
 
 use crate::{ElementNode, ElementType, RootNode, options::CodegenOptions};
-use vize_l0::{FxHashMap, Span};
+use vize_shared_lib::{FxHashMap, Span};
 
 use super::{CodegenContext, CodegenResult, emit::generate_with_context};
 
@@ -281,7 +281,7 @@ impl CodegenContext {
     pub(in crate::codegen) fn source_map_with_authored_calls(
         &mut self,
         source: &str,
-    ) -> Option<vize_l0::String> {
+    ) -> Option<vize_shared_lib::String> {
         if !self.out.is_recording() {
             return None;
         }

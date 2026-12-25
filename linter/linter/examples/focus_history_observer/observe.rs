@@ -1,8 +1,8 @@
 //! Complete actual results/metadata and independent original-input edit queries.
 
 use serde::Serialize;
-use vize_l0::String;
-use vize_patina::{LintResult, Linter, native::template::NativeTemplateLintRefusal};
+use vize_linter::{LintResult, Linter, native::template::NativeTemplateLintRefusal};
+use vize_shared_lib::String;
 
 use super::case::{Case, configured};
 

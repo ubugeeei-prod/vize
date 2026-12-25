@@ -6,7 +6,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { toolingProgram } from "./support/program-path.ts";
-import { stageSourceNativeEntrypoint } from "../../tools/support/compat/nuxt/source-native-entry.ts";
+import { stageSourceNativeEntrypoint } from "../../.x/support/compat/nuxt/source-native-entry.ts";
 
 const published =
   'const native = require("./native-binding"); module.exports = native; module.exports.compileSfc = native.compileSfc;\n';
@@ -16,7 +16,7 @@ const binding =
 
 function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "source-native-entry-"));
-  const source = path.join(root, "npm/native");
+  const source = path.join(root, "ffi/node");
   const app = path.join(root, "fixture");
   const installed = path.join(app, "node_modules/@vizejs/native");
   const plugin = path.join(app, "node_modules/@vizejs/vite-plugin");

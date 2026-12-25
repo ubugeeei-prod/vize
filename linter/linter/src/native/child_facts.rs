@@ -3,14 +3,14 @@
 //! This artifact does not walk siblings, parse expressions, or certify that a
 //! whole body has no markers. Its sealed constructor retains original custody.
 
-use vize_l0::{
+use vize_ir_l1::markup::ChildView;
+use vize_shared_lib::{
     analysis::{AnalysisConsumer, AnalysisError, AnalysisManager, AnalysisTable, AnalysisView},
     diag::{
         WitnessChain, WitnessLink,
         verify::{WitnessError, verify_chain},
     },
 };
-use vize_l1::markup::ChildView;
 
 use super::{
     NativeLintRefusal,
@@ -62,7 +62,7 @@ struct Evidence {
 /// Empty tables say only that this child has no admitted interpolation marker.
 ///
 /// ```compile_fail
-/// use vize_patina::native::child_facts::NativeChildFacts;
+/// use vize_linter::native::child_facts::NativeChildFacts;
 /// fn cloneable<T: Clone>() {}
 /// cloneable::<NativeChildFacts<'static, 'static, 'static>>();
 /// ```

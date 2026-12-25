@@ -36,10 +36,10 @@ const runtime = [
     "test-cases",
     "test-report-markdown",
     "test-areas",
-  ].map((name) => `tools/support/compat/github/${name}.ts`),
-  "tools/support/compat/github/canonical-corpus-selection.mjs",
-  "tools/support/json-value.ts",
-  "tools/support/repository-layout.ts",
+  ].map((name) => `.x/support/compat/github/${name}.ts`),
+  ".x/support/compat/github/canonical-corpus-selection.mjs",
+  ".x/support/json-value.ts",
+  ".x/support/repository-layout.ts",
 ].sort();
 const gateArgs = job.steps
   .find((step: { id?: string }) => step.id === "gate")
@@ -207,7 +207,7 @@ await test("the required report runs from its actual checkout closure without pr
       job: "Compiler",
       attempt: 1,
       cases: ["passed", "failed", "skipped"].map((outcome) => ({
-        path: "crates/vize_armature",
+        path: "compiler/parser",
         name: `${outcome} case`,
         outcome,
       })),
@@ -249,7 +249,7 @@ await test("the required report runs from its actual checkout closure without pr
               attempt: 1,
               cases: ["passed", gate === "failure" ? "failed" : "passed", "skipped"].map(
                 (outcome) => ({
-                  path: "crates/vize_armature",
+                  path: "compiler/parser",
                   name: `${outcome} case`,
                   outcome,
                 }),
@@ -292,7 +292,7 @@ await test("the required report runs from its actual checkout closure without pr
     assert.ok(files(full).includes("Cargo.toml"));
   });
   await t.test("a missing report helper fails before summary or API requests", async () => {
-    rmSync(join(selected, "tools/support/json-value.ts"));
+    rmSync(join(selected, ".x/support/json-value.ts"));
     const summary = join(scratch, "missing-helper.md"),
       before = requests;
     const result = await execute(selected, reportArgs, env(summary, "success", "7"));

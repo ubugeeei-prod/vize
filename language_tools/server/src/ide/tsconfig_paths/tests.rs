@@ -144,7 +144,7 @@ fn editor_aliases_follow_the_export_and_recover_when_it_returns() {
     let paths = super::project_paths(&src).unwrap();
     assert_eq!(
         paths.anchor,
-        vize_l0::path::canonicalize_non_verbatim(&configs)
+        vize_shared_lib::path::canonicalize_non_verbatim(&configs)
     );
     assert_eq!(
         paths.entries,

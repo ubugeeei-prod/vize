@@ -11,10 +11,10 @@ use std::{
     path::Path,
     process::{Command, Stdio},
 };
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, StyleCompileOptions, compile_sfc, parse_sfc,
 };
-use vize_l0::String;
+use vize_shared_lib::String;
 
 const ORIGINAL: &str = include_str!(
     "../../../tests/_fixtures/differential/compiler/benchmark-mixed-style-scope/original.vue.txt"
@@ -98,7 +98,7 @@ fn standalone_style_keeps_its_explicit_scoped_option() {
     let source = "<style>.tail{color:green}</style>";
     let descriptor = parse_sfc(source, SfcParseOptions::default()).expect("parse ordinary style");
     let block = descriptor.styles.first().expect("original style");
-    let css = vize_atelier_sfc::style::compile_style(
+    let css = vize_compiler_sfc::style::compile_style(
         block,
         &StyleCompileOptions {
             id: "data-v-abc12345".into(),

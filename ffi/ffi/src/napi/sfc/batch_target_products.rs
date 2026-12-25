@@ -1,8 +1,8 @@
 //! Keep the public owned target reference beside call-scoped native products.
 
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_atelier_sfc::script::SfcTypeProject;
-use vize_atelier_sfc::{
+use vize_compiler_sfc::script::SfcTypeProject;
+use vize_compiler_sfc::{
     SfcCompileExperimentalOptions, SfcCompileOptions, SfcCompileTarget, SfcDescriptor,
     SfcTargetsCompileResult, SharedDependencyPaths, compile_sfc_for_adapter_targets_with_project,
     compile_sfc_for_adapter_targets_with_shared_dependencies,

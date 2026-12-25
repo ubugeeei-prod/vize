@@ -22,7 +22,7 @@ interface Linter {
 }
 
 test("event ignore retains thirteen whole pinned reference outcomes and ten whole schema refusals", () => {
-  const require = createRequire(path.join(root, "tools/benchmarks/scripts/package.json"));
+  const require = createRequire(path.join(root, ".x/benchmarks/scripts/package.json"));
   assert.deepEqual(corpus.provider, {
     eslint: "10.4.1",
     "eslint-plugin-vue": "10.9.2",

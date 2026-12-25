@@ -8,7 +8,7 @@ use oxc_ast::ast::{
     ExportAllDeclaration, ExportDefaultDeclaration, ExportNamedDeclaration, Expression,
 };
 use oxc_span::GetSpan;
-use vize_l0::{Span, String};
+use vize_shared_lib::{Span, String};
 
 impl<'a, O: L2IrObserver<'a>> Walk<'_, '_, 'a, O> {
     pub(super) fn push_export(

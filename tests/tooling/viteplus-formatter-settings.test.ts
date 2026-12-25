@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { resolveViteConfigExport } from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
+import { resolveViteConfigExport } from "../../shared/carton/src/config/loader/vite-runtime.mjs";
 
 test("top-level formatter controls are fallbacks beneath Vue settings without mutating the source", async () => {
   const source = {

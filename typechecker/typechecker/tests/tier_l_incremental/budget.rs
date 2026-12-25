@@ -1,7 +1,7 @@
 #![expect(clippy::expect_used, reason = "tests assert by panicking")]
 #![expect(clippy::panic, reason = "tests assert by panicking")]
 use super::artifact::BatchIncrementalBudget;
-use vize_canon::IncrementalCheckMetrics;
+use vize_typechecker::IncrementalCheckMetrics;
 const BUDGET_SCALE_ENV: &str = "VIZE_TIER_L_BUDGET_SCALE";
 
 pub(super) fn budget_scale() -> f64 {
@@ -24,7 +24,7 @@ pub(super) fn budget_scale() -> f64 {
     }
 }
 
-pub(super) fn assert_no_injected_diagnostics(result: &vize_canon::BatchTypeCheckResult) {
+pub(super) fn assert_no_injected_diagnostics(result: &vize_typechecker::BatchTypeCheckResult) {
     assert!(
         result.diagnostics.iter().all(|diagnostic| {
             diagnostic.file.file_name().and_then(|name| name.to_str())

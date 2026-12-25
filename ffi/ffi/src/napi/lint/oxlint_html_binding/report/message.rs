@@ -1,6 +1,6 @@
 //! The existing plugin's message/help contract, applied only at final conversion.
 use std::sync::LazyLock;
-use vize_patina::LintDiagnostic;
+use vize_linter::LintDiagnostic;
 
 pub(super) fn format(finding: &LintDiagnostic, help_level: &str) -> Result<String, String> {
     let message = finding.message.as_str();

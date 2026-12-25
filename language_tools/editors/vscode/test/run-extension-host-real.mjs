@@ -8,12 +8,12 @@ import { runVSCodeCommand } from "@vscode/test-electron";
 import {
   prepareRealVueWorkspace,
   resolveRealServerPath,
-} from "../../../tools/support/compat/editor-e2e/real-vue-workspace.ts";
+} from "../../../../.x/support/compat/editor-e2e/real-vue-workspace.ts";
 import {
   createVueTypecheckAppPath,
   materializeCreateVueTypecheckSource,
-} from "../../../tests/_helpers/create-vue-typecheck-patch.ts";
-import { withPinnedFixtureWorkspace } from "../../../tests/_helpers/realworld-patch.ts";
+} from "../../../../tests/_helpers/create-vue-typecheck-patch.ts";
+import { withPinnedFixtureWorkspace } from "../../../../tests/_helpers/realworld-patch.ts";
 import { createRealHostEnvironment, runPackagedExtensionHost } from "./packaged-host-contract.mjs";
 import { readPinnedCreateVueHostResult } from "./pinned-create-vue-host-result.ts";
 import { runTsxHostScenarios } from "./run-tsx-host-scenarios.mjs";

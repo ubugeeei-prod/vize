@@ -5,11 +5,11 @@
 use super::l2_range;
 use crate::ir::ByteRange;
 use memchr::memchr;
-use vize_l1::framework::vue::directive::{
+use vize_ir_l1::framework::vue::directive::{
     ArgSyntax, DirectiveName, DirectiveSyntax, VueDirectives,
 };
-use vize_l1::markup::Attribute;
-use vize_l1::markup::entity::{EntityContext, decode_one};
+use vize_ir_l1::markup::Attribute;
+use vize_ir_l1::markup::entity::{EntityContext, decode_one};
 
 /// Decompose `attr`'s name, whose first byte sits at absolute `offset`.
 fn decompose(attr: &Attribute<'_>, offset: u32) -> Option<DirectiveName> {

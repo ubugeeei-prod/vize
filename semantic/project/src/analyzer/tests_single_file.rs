@@ -1,7 +1,7 @@
 use super::{CrossFileAnalyzer, CrossFileOptions};
 use crate::diagnostics::CrossFileDiagnosticKind;
 use std::path::Path;
-use vize_croquis::AnalyzerOptions;
+use vize_semantic::AnalyzerOptions;
 
 mod nested_callbacks;
 
@@ -24,7 +24,7 @@ fn project_ssr_capability_preserves_the_public_boundary_group_switch() {
             CrossFileOptions::minimal().with_server_client_boundary(group_enabled),
         );
         analyzer.set_ssr_enabled(ssr_enabled);
-        let mut single = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+        let mut single = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
         single.analyze_script_setup("await Promise.resolve(); window.innerWidth;");
         let mut analysis = single.finish();
         // Supply the macro fact directly: this checks group/context policy,
@@ -42,8 +42,8 @@ fn project_ssr_capability_preserves_the_public_boundary_group_switch() {
         codes.sort_unstable();
         assert_eq!(codes, expected);
         if !group_enabled {
-            assert_eq!(vize_l0::cstr!("{:?}", result.diagnostics), "[]");
-            assert_eq!(vize_l0::cstr!("{:?}", result.boundaries), "[]");
+            assert_eq!(vize_shared_lib::cstr!("{:?}", result.diagnostics), "[]");
+            assert_eq!(vize_shared_lib::cstr!("{:?}", result.boundaries), "[]");
         }
     }
 }
@@ -69,19 +69,19 @@ const nameRef = toRef(props, 'item')"#,
         .unwrap();
 
     // Check reactivity tracking
-    assert!(vize_croquis::facts::reactivity_is_reactive(
+    assert!(vize_semantic::facts::reactivity_is_reactive(
         analysis, "count"
     ));
-    assert!(vize_croquis::facts::reactivity_is_reactive(
+    assert!(vize_semantic::facts::reactivity_is_reactive(
         analysis, "doubled"
     ));
-    assert!(vize_croquis::facts::reactivity_is_reactive(
+    assert!(vize_semantic::facts::reactivity_is_reactive(
         analysis, "state"
     ));
-    assert!(vize_croquis::facts::reactivity_is_reactive(
+    assert!(vize_semantic::facts::reactivity_is_reactive(
         analysis, "shallow"
     ));
-    assert!(vize_croquis::facts::reactivity_is_reactive(
+    assert!(vize_semantic::facts::reactivity_is_reactive(
         analysis, "nameRef"
     ));
 }
@@ -151,7 +151,7 @@ fn test_invalid_exports_in_script_setup() {
     let _analyzer = CrossFileAnalyzer::new(CrossFileOptions::minimal());
 
     // Use Analyzer directly for script setup context
-    let mut single_analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut single_analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     single_analyzer.analyze_script_setup(
         r#"export const foo = 'bar'
 export function hello() {}
@@ -168,7 +168,7 @@ fn test_type_exports_allowed() {
     let _analyzer = CrossFileAnalyzer::new(CrossFileOptions::minimal());
 
     // Use Analyzer directly for script setup context
-    let mut single_analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut single_analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     single_analyzer.analyze_script_setup(
         r#"export type Props = { msg: string }
 export interface Emits {
@@ -188,7 +188,7 @@ fn test_scope_tracking_lifecycle_hooks() {
     let _analyzer = CrossFileAnalyzer::new(CrossFileOptions::minimal());
 
     // Use Analyzer directly for script setup context
-    let mut single_analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut single_analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     single_analyzer.analyze_script_setup(
         r#"import { onMounted, onUnmounted, ref } from 'vue'
 
@@ -209,7 +209,7 @@ onUnmounted(() => {
     let client_only_scopes: Vec<_> = analysis
         .scopes
         .iter()
-        .filter(|s| s.kind == vize_croquis::ScopeKind::ClientOnly)
+        .filter(|s| s.kind == vize_semantic::ScopeKind::ClientOnly)
         .collect();
 
     assert_eq!(
@@ -363,12 +363,12 @@ const prompt = ref("");
   <p>{{ location.href }}</p>
 "#;
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, template);
+    let (root, errors) = vize_parser::parse(&allocator, template);
     assert!(
         errors.is_empty(),
         "template should parse cleanly: {errors:?}"
     );
-    let mut single = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut single = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     single.analyze_script_setup(script);
     single.analyze_template(&root);
     analyzer.add_file_with_analysis(Path::new("MyAddress.vue"), script, single.finish());

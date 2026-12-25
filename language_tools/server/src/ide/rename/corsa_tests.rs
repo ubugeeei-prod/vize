@@ -2,7 +2,7 @@
 use std::{fs, sync::Arc};
 
 use tower_lsp::lsp_types::{PrepareRenameResponse, Range, TextEdit, Url};
-use vize_canon::{CorsaBridge, CorsaBridgeConfig};
+use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
 
 use crate::{
     ide::{IdeContext, ReferencesService, rename::RenameService},

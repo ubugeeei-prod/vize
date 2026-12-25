@@ -3,11 +3,11 @@
 use super::{SCRIPTS, assert_preserved, format, options};
 use crate::{operands, selected};
 use oxc_ast::ast::{BigintBase, Expression};
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     ExpressionRefusal, LineEnding, NativeTemplateRefusal, native_template_document,
 };
-use vize_l0::Allocator;
-use vize_l1::embed::syntax::EmbedHole;
+use vize_ir_l1::embed::syntax::EmbedHole;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn unsupported_bigint_descendants_or_keys_refuse_the_complete_selected_document() {
@@ -33,7 +33,7 @@ fn unsupported_bigint_descendants_or_keys_refuse_the_complete_selected_document(
                 continue;
             }
             let arena = Allocator::default();
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<template>{{{{1n}}}}<p>{{{{/*原*/ {content} }}}}</p></template>{script}"
             );
             let owner = selected(&arena, &source);
@@ -97,7 +97,7 @@ fn malformed_bigint_tokens_keep_original_holes_and_complete_source_after_a_suppo
     ] {
         for script in SCRIPTS {
             let arena = Allocator::default();
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<template>{{{{1n}}}}<p>{{{{/*keep*/ {content} }}}}</p></template>{script}"
             );
             let owner = selected(&arena, &source);
@@ -148,7 +148,7 @@ fn bigint_non_ascii_gaps_have_no_plain_whitespace_formatting_authority() {
     ] {
         for script in SCRIPTS {
             let arena = Allocator::default();
-            let source = vize_l0::cstr!("<template>{{{{{content} }}}}</template>{script}");
+            let source = vize_shared_lib::cstr!("<template>{{{{{content} }}}}</template>{script}");
             let owner = selected(&arena, &source);
             let original = operands(&owner);
             let operand = original.first().unwrap();
@@ -187,7 +187,8 @@ fn bigint_non_ascii_gaps_have_no_plain_whitespace_formatting_authority() {
 fn bigint_operands_cannot_be_foreign_missing_extra_reversed_or_duplicated() {
     for script in SCRIPTS {
         let arena = Allocator::default();
-        let source = vize_l0::cstr!("<template>{{{{1n}}}}<p>{{{{0x2An}}}}</p></template>{script}");
+        let source =
+            vize_shared_lib::cstr!("<template>{{{{1n}}}}<p>{{{{0x2An}}}}</p></template>{script}");
         let owner = selected(&arena, &source);
         let original = operands(&owner);
         let a = original.first().unwrap();
@@ -234,19 +235,19 @@ fn bigint_operands_cannot_be_foreign_missing_extra_reversed_or_duplicated() {
 
 #[test]
 fn bigint_leaf_depth_and_whole_wrapper_unit_budgets_remain_independent_and_immutable() {
-    let supported = vize_l0::cstr!("{}1n", "!".repeat(16));
-    let refused = vize_l0::cstr!("{}1n", "!".repeat(17));
+    let supported = vize_shared_lib::cstr!("{}1n", "!".repeat(16));
+    let refused = vize_shared_lib::cstr!("{}1n", "!".repeat(17));
     let sequence = std::iter::repeat_n("1n", 15)
         .collect::<std::vec::Vec<_>>()
         .join(",");
     for script in SCRIPTS {
-        let source = vize_l0::cstr!("<template>{{{{{supported}}}}}</template>{script}");
+        let source = vize_shared_lib::cstr!("<template>{{{{{supported}}}}}</template>{script}");
         assert_eq!(
             format(&source, options(200, LineEnding::Lf)),
-            vize_l0::cstr!("{{{{ {}1n }}}}", "! ".repeat(16))
+            vize_shared_lib::cstr!("{{{{ {}1n }}}}", "! ".repeat(16))
         );
         let arena = Allocator::default();
-        let source = vize_l0::cstr!("<template>{{{{{refused}}}}}</template>{script}");
+        let source = vize_shared_lib::cstr!("<template>{{{{{refused}}}}}</template>{script}");
         let owner = selected(&arena, &source);
         let original = operands(&owner);
         let operand = original.first().unwrap();
@@ -285,11 +286,11 @@ fn bigint_leaf_depth_and_whole_wrapper_unit_budgets_remain_independent_and_immut
         for (content, hole) in [
             (sequence.clone(), None),
             (
-                vize_l0::cstr!("!{sequence}").to_string(),
+                vize_shared_lib::cstr!("!{sequence}").to_string(),
                 Some(EmbedHole::TokenBudget),
             ),
         ] {
-            let source = vize_l0::cstr!("<template>{{{{{content}}}}}</template>{script}");
+            let source = vize_shared_lib::cstr!("<template>{{{{{content}}}}}</template>{script}");
             let owner = selected(&arena, &source);
             let original = operands(&owner);
             let operand = original.first().unwrap();

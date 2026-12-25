@@ -22,7 +22,7 @@ mod tests;
 use tower_lsp::lsp_types::{Location, Position, Range, SymbolInformation, SymbolKind, Url};
 
 use crate::server::ServerState;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 pub(crate) use cache::CachedDocumentSymbols;
 
@@ -73,7 +73,7 @@ impl WorkspaceSymbolsService {
     )]
     fn collect_symbols_from_descriptor(
         uri: &Url,
-        descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+        descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
         query: &str,
         symbols: &mut Vec<SymbolInformation>,
     ) {
@@ -153,7 +153,7 @@ impl WorkspaceSymbolsService {
     )]
     fn collect_vue_specific_symbols(
         uri: &Url,
-        descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+        descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
         query: &str,
         symbols: &mut Vec<SymbolInformation>,
     ) {
@@ -161,7 +161,7 @@ impl WorkspaceSymbolsService {
             return;
         };
 
-        let mut analyzer = vize_croquis::Drawer::with_options(vize_croquis::DrawerOptions {
+        let mut analyzer = vize_semantic::Drawer::with_options(vize_semantic::DrawerOptions {
             analyze_script: true,
             ..Default::default()
         });

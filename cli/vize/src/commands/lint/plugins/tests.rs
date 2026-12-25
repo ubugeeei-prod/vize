@@ -1,10 +1,10 @@
 use std::path::PathBuf;
 
 use serde_json::json;
-use vize_l0::FxHashMap;
-use vize_patina::plugin_batch::directives::DIRECTIVE_CONTRACT_RULE;
-use vize_patina::plugin_batch::lint::host::{PluginLintHost, PluginLintOutcome};
-use vize_patina::{LintDiagnostic, LintResult};
+use vize_linter::plugin_batch::directives::DIRECTIVE_CONTRACT_RULE;
+use vize_linter::plugin_batch::lint::host::{PluginLintHost, PluginLintOutcome};
+use vize_linter::{LintDiagnostic, LintResult};
+use vize_shared_lib::FxHashMap;
 
 use super::PluginLint;
 use crate::config::plugin_plan::{VerifiedPluginPlan, verify_plugin_plan};

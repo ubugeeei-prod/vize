@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/tools/support/compat/github/native-lexical-dollar.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.x/support/compat/github/native-lexical-dollar.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 # Reuse the Canon ci-opt library compiled immediately before this step.
 set -euo pipefail
 unset VIZE_TEST_DISABLE_TSGO
@@ -11,7 +11,7 @@ packet_root="$RUNNER_TEMP/native-source-recipe-lexical-dollar"
 mkdir -p "$packet_root"
 git --no-replace-objects rev-parse HEAD > "$packet_root/source.sha"
 cp -R tests/_fixtures/differential/typechecker/lexical-dollar-slot-6879 "$packet_root/corpus"
-cargo_args=(test --locked --profile ci-opt -p vize_canon --lib --no-run --message-format=json
+cargo_args=(test --locked --profile ci-opt -p vize_typechecker --lib --no-run --message-format=json
   --config 'profile.ci-opt.inherits="release"'
   --config 'profile.ci-opt.lto="thin"'
   --config 'profile.ci-opt.codegen-units=16')
@@ -22,8 +22,8 @@ actual_status=$?
 set -e
 printf '%s\n' "$actual_status" > "$packet_root/cargo.status"
 if [[ "$actual_status" != 0 ]]; then cat "$packet_root/cargo.stdout" "$packet_root/cargo.stderr"; exit "$actual_status"; fi
-node tools/support/compat/github/native-lexical-dollar-metadata.mjs "$packet_root"
-test_binary="$(node tools/support/compat/github/native-lexical-dollar-binary.ts "$packet_root/metadata.json")"
+node .x/support/compat/github/native-lexical-dollar-metadata.mjs "$packet_root"
+test_binary="$(node .x/support/compat/github/native-lexical-dollar-binary.ts "$packet_root/metadata.json")"
 phase_status=0
 for phase in producer native; do
   case "$phase" in
@@ -42,5 +42,5 @@ for phase in producer native; do
   if [[ "$actual_status" != 0 ]]; then phase_status=1; fi
 done
 unset VIZE_LEXICAL_DOLLAR_CAPTURE_DIR
-node tools/support/compat/github/native-lexical-dollar-receipt.mjs "$packet_root"
+node .x/support/compat/github/native-lexical-dollar-receipt.mjs "$packet_root"
 exit "$phase_status"

@@ -3,14 +3,14 @@ import { test } from "node:test";
 import {
   fixtureSource,
   hoverCases as historicalCases,
-} from "../../editors/vscode/test/css-hover-visual-contract.mjs";
+} from "../../language_tools/editors/vscode/test/css-hover-visual-contract.mjs";
 import {
   assertLiteralRenderedCss,
   literalCurrentHoverPackets,
   literalExampleDomText,
   literalHoverCases,
   literalVisualPhases,
-} from "../../editors/vscode/test/css-hover-literal-current-packets.mjs";
+} from "../../language_tools/editors/vscode/test/css-hover-literal-current-packets.mjs";
 
 await test("live literal packets are complete positives at authored ranges; only strict endpoints are null", () => {
   assert.deepEqual(literalCurrentHoverPackets.literal.range, {

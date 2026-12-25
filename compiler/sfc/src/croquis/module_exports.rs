@@ -6,7 +6,7 @@ use super::analysis::{
 use super::{SfcCroquisAnalysis, SfcCroquisOptions, SfcScriptParses};
 use crate::SfcDescriptor;
 use vize_atelier_core::RootNode;
-use vize_croquis::script_parser::{AuthoredModuleExport, ScriptParses};
+use vize_semantic::script_parser::{AuthoredModuleExport, ScriptParses};
 
 /// Analyze the same original blocks and return separate empty-export metadata.
 /// Existing public option/result models and their serialized forms are unchanged.
@@ -104,11 +104,11 @@ mod tests {
         analyze_sfc_descriptor_with_context_options_api,
     };
     use crate::{SfcParseOptions, parse_sfc};
-    use vize_l0::Allocator;
+    use vize_shared_lib::Allocator;
 
     /// Setup bindings for each `(first, second)` capture mode of the mixed SFC.
-    fn expected_bindings(mode: (bool, bool)) -> Vec<(&'static str, vize_croquis::BindingType)> {
-        use vize_croquis::BindingType::{
+    fn expected_bindings(mode: (bool, bool)) -> Vec<(&'static str, vize_semantic::BindingType)> {
+        use vize_semantic::BindingType::{
             Data, Props, SetupConst, SetupMaybeRef, SetupReactiveConst, SetupRef, VueGlobal,
         };
         let globals = [
@@ -145,7 +145,7 @@ mod tests {
         let descriptor = parse_sfc(source, SfcParseOptions::default()).unwrap();
         let allocator = Allocator::default();
         let root = descriptor.template.as_ref().map(|template| {
-            let (root, errors) = vize_armature::parse(&allocator, &template.content);
+            let (root, errors) = vize_parser::parse(&allocator, &template.content);
             assert!(errors.is_empty());
             root
         });

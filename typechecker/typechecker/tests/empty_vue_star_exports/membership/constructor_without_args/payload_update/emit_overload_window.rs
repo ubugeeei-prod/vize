@@ -267,7 +267,7 @@ mod tests {
             let body = prior.replacen(file.before, file.after, 1);
             assert_eq!(source_before(file.path, body), prior);
         }
-        let physical = vize_canon::virtual_ts::SHARED_PREAMBLE_DTS;
+        let physical = vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS;
         let integrated = super::super::integrated_source::preamble_before(physical);
         let prior = super::super::current_loose_emit::preamble_before(&integrated);
         let preamble = prior.replacen(super::ASSET_BEFORE, super::ASSET_AFTER, 1);

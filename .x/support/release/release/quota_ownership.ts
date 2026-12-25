@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { Buffer } from "node:buffer";
+import { beforeRoleFolders } from "../../repository-layout.ts";
 import type { ReleaseOwnership, ProducedCandidateProof } from "./quota/types.ts";
 import { readProducedCandidate } from "./quota/producer.ts";
 import { CRATE_INVENTORY_PATH, decodeCrateInventoryFile } from "./quota/inventory.ts";
@@ -23,6 +24,21 @@ function sha(value: unknown): string {
   return value;
 }
 
+/** A file of a release, also where releases from before the role folders keep it. */
+export async function releaseFile(
+  github: GithubRead,
+  file: string,
+  candidate: string,
+): Promise<unknown> {
+  try {
+    return await github(`contents/${file}?ref=${candidate}`);
+  } catch (error) {
+    const before = beforeRoleFolders(file);
+    if (before === file) throw error;
+    return github(`contents/${before}?ref=${candidate}`);
+  }
+}
+
 /** Bind recovery to the immutable tag and the genuine original Release workflow. */
 export async function readReleaseIdentity(
   version: string,
@@ -37,7 +53,7 @@ export async function readReleaseIdentity(
     github(`actions/runs/${originalRun}`),
     github(`git/ref/tags/v${version}`),
     github(`git/commits/${candidate}`),
-    github(`contents/npm/native/package.json?ref=${candidate}`),
+    releaseFile(github, "ffi/node/package.json", candidate),
   ]);
   const run = object(runValue),
     repository = object(run.repository),
@@ -108,7 +124,7 @@ export async function readReleaseOwnership(
 ): Promise<ReleaseOwnership & { produced: ProducedCandidateProof }> {
   const identity = await readReleaseIdentity(version, candidate, originalRun, github);
   const inventory = decodeCrateInventoryFile(
-    await github(`contents/${CRATE_INVENTORY_PATH}?ref=${candidate}`),
+    await releaseFile(github, CRATE_INVENTORY_PATH, candidate),
   );
   const owned = { ...identity, inventoryGitBlob: inventory.gitBlob };
   return { ...owned, produced: await readProducedCandidate(owned, fetchImpl) };

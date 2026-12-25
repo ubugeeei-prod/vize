@@ -4,7 +4,7 @@ use super::{transform, transform_with_template_syntax_quirks};
 use crate::codegen::generate;
 use crate::options::{CodegenOptions, TransformOptions};
 use crate::parser::parse;
-use vize_l0::{Allocator, FxHashMap, Span, cstr};
+use vize_shared_lib::{Allocator, FxHashMap, Span, cstr};
 
 #[test]
 fn test_transform_simple_element() {

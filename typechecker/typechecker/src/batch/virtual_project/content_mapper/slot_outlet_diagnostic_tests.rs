@@ -8,7 +8,7 @@ use crate::batch::ContentMapperSpan;
 #[test]
 fn payload_opening_braces_keep_their_tag_owner_beside_attribute_mappings() {
     for attributes in [":item=\"item\"", "v-bind=\"{ item }\"", ":key=\"item\""] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<script setup lang=\"ts\">\ndefineSlots<{{ default(props: {{ item: number; index: number }}): unknown }}>()\nconst item = 1\n</script>\n<template><slot {attributes} /></template>\n"
         );
         let result = generate_vue_content_mapper_transform(Path::new("Outlet.vue"), &source)

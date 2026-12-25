@@ -22,7 +22,7 @@ pub(crate) fn failure(errors: &[CompilerError], source: &str) -> Option<String> 
         .cloned()
         .collect();
     Some(
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "Parse errors: {:?}",
             CompilerErrorWithSource::list(&fatal, source)
         )
@@ -35,7 +35,7 @@ mod tests {
     use super::failure;
     use vize_atelier_core::options::{CustomElementMatcher, ParserOptions, TemplateSyntaxMode};
     use vize_atelier_core::parser::parse_with_options_custom_elements_and_template_syntax;
-    use vize_l0::Allocator;
+    use vize_shared_lib::Allocator;
 
     /// `parseTemplate`'s outcome under the parser options both bindings use,
     /// in the default `standard` template syntax.

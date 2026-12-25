@@ -1,6 +1,6 @@
 use oxc_ast::ast::Expression;
 use oxc_parser::ParseOptions;
-use vize_l0::{Allocator, SourceFrameError, SourceRoot, Span};
+use vize_shared_lib::{Allocator, SourceFrameError, SourceRoot, Span};
 
 use super::{ForHead, ForInput, ForInputError, ForRefusal};
 use crate::embed::{Embed, EmbedSource, Grammar, Lang, Shape};
@@ -94,7 +94,7 @@ fn foreign_equal_bytes_and_outside_block_values_keep_the_original_rejection() {
     let value = text.get(..13).unwrap();
     let root = SourceRoot::new(text).unwrap();
     let block = root.block(value, 0).unwrap();
-    let equal = vize_l0::String::from(value);
+    let equal = vize_shared_lib::String::from(value);
     let outside = text.get(14..).unwrap();
     let bytes = arena.allocated_bytes();
     for raw in [equal.as_str(), outside] {

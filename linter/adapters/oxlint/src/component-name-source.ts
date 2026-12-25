@@ -9,11 +9,11 @@ import {
   asString,
   parseJson,
   type JsonRecord,
-} from "../../../../tools/support/json-value.ts";
+} from "../../../../.x/support/json-value.ts";
 
 export const componentNameSuccessorPath =
-  "npm/linter/oxlint/src/component-name-source-successor.json";
-const successorSha256 = "4370a7472aa136dbf9718505036c28bc1ee2d4f0d328dd71178c618fc5a1602d";
+  "linter/adapters/oxlint/src/component-name-source-successor.json";
+const successorSha256 = "f55481c6c8da5d79b3d1f8d47b19a9fa10a6c18136aca749674358559c508616";
 const hash = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
 export function componentNameSource(
@@ -24,7 +24,7 @@ export function componentNameSource(
   assert.equal(hash(metadata), successorSha256);
   const successor = asRecord(parseJson(metadata.toString("utf8")));
   assert.equal(successor.schema, "vize.component-name-eslint.source-successor.v1");
-  assert.equal(successor.path, "crates/vize/tests/lint_rule_options_casing_cli.rs");
+  assert.equal(successor.path, "cli/vize/tests/lint_rule_options_casing_cli.rs");
   const descriptor = asRecord(successor.originalDescriptor);
   const descriptorBytes = read(asString(descriptor.path));
   assert.equal(descriptorBytes.length, descriptor.bytes);

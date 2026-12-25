@@ -21,7 +21,7 @@
 //! names the component's binding (and could narrow it) keeps the direct call.
 
 use vize_carton::append;
-use vize_croquis::{Croquis, ScopeData};
+use vize_semantic::{Croquis, ScopeData};
 
 /// `{emit_props_factory}` is the shared `$EmitPropsFactory` reference.
 /// `__vize_emit_input` mirrors that factory's branches: `true` marks a route
@@ -114,7 +114,7 @@ fn has_gated_candidate(summary: &Croquis) -> bool {
         |scope| matches!(scope.data(), ScopeData::EventHandler(data) if data.target_component.is_some()),
     );
     has_component_listener
-        && vize_croquis::facts::component_usage_slice(summary)
+        && vize_semantic::facts::component_usage_slice(summary)
             .iter()
             .any(|usage| {
                 usage.spread_props.is_empty()

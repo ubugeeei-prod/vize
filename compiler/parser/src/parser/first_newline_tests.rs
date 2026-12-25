@@ -1,7 +1,7 @@
 //! A preserved comment is a first child; a dropped comment is not.
 use super::{ParserOptions, parse_with_options};
-use vize_l0::Allocator;
-use vize_relief::{TemplateChildNode, options::WhitespaceStrategy};
+use vize_ast::{TemplateChildNode, options::WhitespaceStrategy};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn first_visible_child_respects_comments_in_both_whitespace_modes() {

@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-use vize_l0::{FxHashMap, FxHashSet};
+use vize_shared_lib::{FxHashMap, FxHashSet};
 
 use super::jsonc::parse_jsonc_value;
 
@@ -87,7 +87,7 @@ fn reference_types_attribute(line: &str) -> Option<&str> {
 }
 
 fn attribute_value<'a>(line: &'a str, name: &str) -> Option<&'a str> {
-    let needle = vize_l0::cstr!("{name}=");
+    let needle = vize_shared_lib::cstr!("{name}=");
     let start = line.find(needle.as_str())? + needle.len();
     let quote = line.get(start..).unwrap_or_default().chars().next()?;
     if quote != '"' && quote != '\'' {
@@ -177,9 +177,9 @@ fn fallback_types_package_name(package: &str) -> Option<std::string::String> {
         let mut parts = scoped.split('/');
         let scope = parts.next()?;
         let name = parts.next()?;
-        return Some(vize_l0::cstr!("@types/{scope}__{name}").into());
+        return Some(vize_shared_lib::cstr!("@types/{scope}__{name}").into());
     }
-    Some(vize_l0::cstr!("@types/{package}").into())
+    Some(vize_shared_lib::cstr!("@types/{package}").into())
 }
 
 fn package_declaration_files(
@@ -256,7 +256,7 @@ fn collect_subpath_export_type_entries(
     let Some(exports) = package_json.get("exports") else {
         return;
     };
-    let key = vize_l0::cstr!("./{subpath}");
+    let key = vize_shared_lib::cstr!("./{subpath}");
     if let Some(export) = exports.get(key.as_str()) {
         collect_export_type_entries(export, package_root, candidates);
     }

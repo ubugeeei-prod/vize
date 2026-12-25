@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use super::CorsaProjectClient;
 use super::shared_text::RetainedText;
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
 
 /// The caller retains a replaced value through its existing insertion scope.
 #[must_use]

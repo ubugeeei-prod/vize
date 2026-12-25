@@ -33,7 +33,7 @@ use oxc_ast_visit::{
     walk::{walk_call_expression, walk_import_declaration, walk_variable_declarator},
 };
 use oxc_span::Span;
-use vize_l0::{CompactString, FxHashSet};
+use vize_shared_lib::{CompactString, FxHashSet};
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/no-deprecated-delete-set",

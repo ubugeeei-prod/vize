@@ -1,9 +1,9 @@
 use super::{CrossFileAnalyzer, CrossFileOptions};
 use crate::diagnostics::{CrossFileDiagnosticKind, DiagnosticSeverity};
 use std::path::Path;
-use vize_armature::parse;
 use vize_carton::Allocator;
-use vize_croquis::{Analyzer, AnalyzerOptions, Croquis};
+use vize_parser::parse;
+use vize_semantic::{Analyzer, AnalyzerOptions, Croquis};
 
 fn analyze_template(template: &str) -> Croquis {
     let allocator = Allocator::new();

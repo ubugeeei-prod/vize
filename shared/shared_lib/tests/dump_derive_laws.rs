@@ -12,9 +12,9 @@
 
 #![expect(clippy::expect_used, reason = "tests assert by panicking")]
 
-use vize_l0::dump::{Dump, Error as DumpError, Mode as DumpMode};
-use vize_l0::pass::BudgetObserver;
-use vize_l0::{FxHashMap, String, cstr};
+use vize_shared_lib::dump::{Dump, Error as DumpError, Mode as DumpMode};
+use vize_shared_lib::pass::BudgetObserver;
+use vize_shared_lib::{FxHashMap, String, cstr};
 
 /// Every supported field kind on one page.
 #[derive(Debug, Default, PartialEq, Dump)]

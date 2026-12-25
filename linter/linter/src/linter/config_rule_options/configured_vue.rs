@@ -11,7 +11,7 @@ use crate::rules::vue::configured::{
     NoRestrictedHtmlElements, NoRestrictedProps, NoRestrictedStaticAttribute, NoRestrictedVOn,
     NoUnsupportedFeatures,
 };
-use vize_l0::config::{BooleanDefaultPolicy, ConfiguredVueRuleOptions};
+use vize_shared_lib::config::{BooleanDefaultPolicy, ConfiguredVueRuleOptions};
 
 impl Linter {
     /// Configure Boolean defaults without enabling an unselected script rule.

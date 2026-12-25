@@ -2,7 +2,7 @@ use super::super::{ScriptCompileContext, TypeSourceSnapshot};
 use std::path::Path;
 use std::sync::{Arc, Barrier};
 use vize_carton::cstr;
-use vize_croquis::types::{ResolvedTypeWorld, TypeLookup};
+use vize_semantic::types::{ResolvedTypeWorld, TypeLookup};
 
 /// A barrel chain seven levels deep, eight models per level: every walk
 /// reaches the same 64 modules in the same order.

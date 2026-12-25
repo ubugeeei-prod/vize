@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { asArray, asRecord, readJsonRecord } from "../../tools/support/json-value.ts";
+import { asArray, asRecord, readJsonRecord } from "../../.x/support/json-value.ts";
 import { currentCliExpectation } from "./support/n8n-cli-current-expectation.ts";
 
 const fixture = (name: string) =>

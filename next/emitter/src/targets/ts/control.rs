@@ -6,8 +6,8 @@
 //! was authored. An element region becomes the array of its items, and a
 //! nested `ui.if` / `ui.for` is projected the same way in place.
 
-use vize_l0::Span;
-use vize_l2::op::{Op, Region};
+use vize_ir_l2::op::{Op, Region};
+use vize_shared_lib::Span;
 
 use super::module::{Cx, JsxModuleRefusal};
 use super::ops::{self, Items};

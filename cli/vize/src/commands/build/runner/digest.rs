@@ -11,10 +11,10 @@ use std::fs;
 
 use rayon::iter::{IntoParallelRefIterator, ParallelIterator};
 
-use vize_atelier_sfc::compile_template::template_error_details;
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_l0::String;
-use vize_l0::diag::Severity;
+use vize_compiler_sfc::compile_template::template_error_details;
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_shared_lib::String;
+use vize_shared_lib::diag::Severity;
 
 use super::super::config::{CompileError, ErrorPhase};
 use crate::render::digest::{DigestOptions, Finding, Representative, render_digest};
@@ -113,7 +113,7 @@ fn locate(error: &CompileError) -> Option<Located> {
     let source = String::from(fs::read_to_string(&error.path).ok()?);
     let descriptor = parse_sfc(&source, SfcParseOptions::default()).ok()?;
     let template = descriptor.template.as_ref()?;
-    let html = vize_l1::container::lang::is_html_template(template.lang.as_deref());
+    let html = vize_ir_l1::container::lang::is_html_template(template.lang.as_deref());
     let base = template.loc.start;
     let authored = source.get(base..template.loc.end) == Some(&*template.content);
     if !html || template.src.is_some() || !authored || details.is_empty() {

@@ -7,7 +7,7 @@ use oxc_ast::ast::{
     BindingIdentifier, Declaration, ExportDefaultDeclarationKind, ImportDeclarationSpecifier,
     Statement, TSModuleDeclarationName, VariableDeclarationKind,
 };
-use vize_l0::{SourceBlock, Span};
+use vize_shared_lib::{SourceBlock, Span};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DeclarationSyntaxError {

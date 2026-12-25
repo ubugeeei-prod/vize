@@ -3,13 +3,13 @@ use super::{BindingOp, Box, DynamicName, ExprRef, L2TemplateError, check};
 use crate::artifact::RegionBuilder;
 use crate::expr::JsExpr;
 use crate::op::{OnHandlerRef, OnOp};
-use vize_l0::{SourceRoot, Span, id::NodeId};
+use vize_shared_lib::{SourceRoot, Span, id::NodeId};
 
 impl<'a> RegionBuilder<'_, 'a> {
     pub(crate) fn attach_event_reference(
         &mut self,
         name_span: Span,
-        modifiers: vize_l0::Vec<'a, &'a str>,
+        modifiers: vize_shared_lib::Vec<'a, &'a str>,
         handler: Option<&'a JsExpr<'a>>,
         span: Span,
     ) -> Result<NodeId, L2TemplateError> {

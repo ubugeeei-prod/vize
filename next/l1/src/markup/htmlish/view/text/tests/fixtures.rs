@@ -1,6 +1,6 @@
 use super::{Allocator, SurfaceChild, selected};
 use serde_json::Value;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 #[test]
 fn every_pinned_original_root_text_matches_whole_source_qualified_golden_windows()

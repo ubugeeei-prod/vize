@@ -5,7 +5,7 @@ use super::{
 };
 use crate::codegen::{CodegenContext, generate_with_vnode_factory_and_child_values};
 use crate::{ElementNode, ElementType, Namespace, RootNode, SourceLocation, TemplateChildNode};
-use vize_l0::{Allocator, Box, Span};
+use vize_shared_lib::{Allocator, Box, Span};
 
 const PREFIX: &str = "rows.map(function owner(item) {\nreturn ";
 const SOURCE: &str = "rows.map(function owner(item) {\nreturn <i/>;\n})";

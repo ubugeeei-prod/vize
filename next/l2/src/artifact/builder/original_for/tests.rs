@@ -6,11 +6,11 @@ use crate::artifact::{Builder, L2Template, L2TemplateError};
 use crate::lang::js::NativeForInput;
 use crate::resolution::{BindingId, BindingLookup, ForResolution, resolve_for_head};
 use crate::scope::{ScopeOrigin, ScopeTag};
-use vize_l0::{Allocator, Span, String, id::NodeId};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
 };
+use vize_shared_lib::{Allocator, Span, String, id::NodeId};
 
 struct Enclosing;
 
@@ -25,8 +25,8 @@ fn original<'a>(arena: &'a Allocator, source: &'a str) -> (ForResolution<'a>, Sp
         arena,
         source,
         DescriptorOptions {
-            version: vize_l0::config::VueVersion::V3,
-            dialect: vize_l0::config::VueDialect::Vue,
+            version: vize_shared_lib::config::VueVersion::V3,
+            dialect: vize_shared_lib::config::VueDialect::Vue,
             template: SurfaceParseOptions::default(),
         },
     );

@@ -18,7 +18,8 @@ fn state(configured: bool, typecheck: bool) -> (tempfile::TempDir, ServerState, 
         "typecheck": typecheck, "ecosystem": true, "lint": false,
     })));
     *state.project_contexts.compiler_configuration.write() = Some(Arc::new(
-        vize_canon::CompilerConfigurationSnapshot::capture(root.path(), Some(&config)).unwrap(),
+        vize_typechecker::CompilerConfigurationSnapshot::capture(root.path(), Some(&config))
+            .unwrap(),
     ));
     let uri = Url::from_file_path(root.path().join("src/pages/products/[id=int].vue")).unwrap();
     (root, state, uri)

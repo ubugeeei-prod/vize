@@ -1,6 +1,6 @@
 use super::Parser;
-use vize_l0::{Allocator, Vec, interner::Interner};
-use vize_relief::options::{CustomElementMatcher, ParserOptions, TemplateSyntaxMode};
+use vize_ast::options::{CustomElementMatcher, ParserOptions, TemplateSyntaxMode};
+use vize_shared_lib::{Allocator, Vec, interner::Interner};
 
 impl<'a> Parser<'a> {
     /// Create a new parser.

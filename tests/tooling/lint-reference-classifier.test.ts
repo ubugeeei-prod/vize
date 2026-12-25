@@ -6,7 +6,7 @@ import {
   eligibleReferenceCoverage as eligible,
   referenceCoverageCases,
   type Json,
-} from "../../tools/support/fixtures/lint_reference_coverage.ts";
+} from "../../.x/support/fixtures/lint_reference_coverage.ts";
 
 function fixture(index: number) {
   const entry = referenceCoverageCases()[index];

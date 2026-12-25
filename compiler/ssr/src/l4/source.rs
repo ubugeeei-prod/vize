@@ -40,7 +40,7 @@ pub(crate) fn select_ssr_lane(
     if let Some((root, carrier)) = request.frozen
         && let Err(message) = FrozenTemplate::new(root, source, carrier)
     {
-        return SsrL4Selection::Rejected(std::vec![vize_l0::cstr!("{message}")]);
+        return SsrL4Selection::Rejected(std::vec![vize_shared_lib::cstr!("{message}")]);
     }
     let selection = if bridge_supported(request) {
         profile!(
@@ -59,7 +59,7 @@ fn lower_and_emit_plain(
     source: &str,
     request: &SsrL4Request<'_>,
 ) -> SsrL4Selection {
-    let (tree, surface_errors) = vize_l1::markup::parse_with_options(
+    let (tree, surface_errors) = vize_ir_l1::markup::parse_with_options(
         allocator,
         source,
         SurfaceParseOptions {
@@ -71,7 +71,7 @@ fn lower_and_emit_plain(
     let s2 = match lowered {
         Ok(lowered) => lowered,
         Err(message) => {
-            return SsrL4Selection::Rejected(std::vec![vize_l0::cstr!("{message}")]);
+            return SsrL4Selection::Rejected(std::vec![vize_shared_lib::cstr!("{message}")]);
         }
     };
     let frozen_slots = match request.frozen {
@@ -81,7 +81,9 @@ fn lower_and_emit_plain(
             match facts {
                 Ok(facts) => Some(facts),
                 Err(message) => {
-                    return SsrL4Selection::Rejected(std::vec![vize_l0::cstr!("{message}")]);
+                    return SsrL4Selection::Rejected(std::vec![vize_shared_lib::cstr!(
+                        "{message}"
+                    )]);
                 }
             }
         }
@@ -177,7 +179,7 @@ fn lower_and_emit_direct(
     request: &SsrL4Request<'_>,
 ) -> SsrL4Selection {
     let (tree, _html_tree, surface_errors) =
-        vize_l1::markup::parse_with_authored_diagnostics(allocator, source);
+        vize_ir_l1::markup::parse_with_authored_diagnostics(allocator, source);
     if !surface_errors.is_empty() {
         return SsrL4Selection::Legacy(LegacyReason::SurfaceSemantics);
     }
@@ -186,7 +188,7 @@ fn lower_and_emit_direct(
     let mut s2 = match unfrozen.lower(allocator, &tree, &surface_errors, contracts) {
         Ok(lowered) => lowered,
         Err(message) => {
-            return SsrL4Selection::Rejected(std::vec![vize_l0::cstr!("{message}")]);
+            return SsrL4Selection::Rejected(std::vec![vize_shared_lib::cstr!("{message}")]);
         }
     };
     if !s2.diagnostics.is_empty() {
@@ -195,7 +197,7 @@ fn lower_and_emit_direct(
     let frozen_slots = match FrozenSlotFacts::new(unfrozen, source, &s2.artifact.root) {
         Ok(facts) => facts,
         Err(message) => {
-            return SsrL4Selection::Rejected(std::vec![vize_l0::cstr!("{message}")]);
+            return SsrL4Selection::Rejected(std::vec![vize_shared_lib::cstr!("{message}")]);
         }
     };
     let artifact = select::L2Artifact {
@@ -264,15 +266,15 @@ fn lower_and_emit_direct(
 /// slot props). The plan emitter does not, so the direct lane, which runs no
 /// legacy transform, asks the passes and the check that own those
 /// diagnostics on the DOM route.
-fn slot_and_model_passes_are_silent(s2: &mut vize_l1_to_l2::Lowered<'_>, is_ts: bool) -> bool {
+fn slot_and_model_passes_are_silent(s2: &mut vize_ir_l1_to_l2::Lowered<'_>, is_ts: bool) -> bool {
     if s2.artifact.features.has_slot_carriers() {
-        let slot_facts = vize_l1_to_l2::pass::vslot::run(s2);
+        let slot_facts = vize_ir_l1_to_l2::pass::vslot::run(s2);
         let malformed = slot_facts.iter().any(|(_, facts)| {
             facts.groups.iter().any(|group| match &group.params {
-                vize_l1_to_l2::pass::SlotParams::Scoped { text, .. } => {
+                vize_ir_l1_to_l2::pass::SlotParams::Scoped { text, .. } => {
                     !TransformExpressions::slot_params_are_valid(text.as_str(), is_ts)
                 }
-                vize_l1_to_l2::pass::SlotParams::Absent => false,
+                vize_ir_l1_to_l2::pass::SlotParams::Absent => false,
             })
         });
         if malformed {
@@ -280,7 +282,7 @@ fn slot_and_model_passes_are_silent(s2: &mut vize_l1_to_l2::Lowered<'_>, is_ts: 
         }
     }
     if s2.artifact.features.has_model_bindings() {
-        let _model_facts = vize_l1_to_l2::pass::vmodel::run(s2);
+        let _model_facts = vize_ir_l1_to_l2::pass::vmodel::run(s2);
     }
     s2.diagnostics.is_empty()
 }
@@ -294,7 +296,7 @@ pub(crate) fn select_ssr_lane_captured<C: CaptureSink>(
     if let Some((root, carrier)) = request.frozen
         && let Err(message) = FrozenTemplate::new(root, source, carrier)
     {
-        return SsrL4Selection::Rejected(std::vec![vize_l0::cstr!("{message}")]);
+        return SsrL4Selection::Rejected(std::vec![vize_shared_lib::cstr!("{message}")]);
     }
     let selection = if bridge_supported(request) {
         profile!(
@@ -314,7 +316,7 @@ fn lower_and_emit<C: CaptureSink>(
     request: &SsrL4Request<'_>,
     capture: &mut C,
 ) -> SsrL4Selection {
-    let (tree, surface_errors) = vize_l1::markup::parse_with_options(
+    let (tree, surface_errors) = vize_ir_l1::markup::parse_with_options(
         allocator,
         source,
         SurfaceParseOptions {
@@ -324,21 +326,22 @@ fn lower_and_emit<C: CaptureSink>(
     );
     capture.page(Level::L1, "parse", || {
         let mut text = String::default();
-        vize_l1::markup::htmlish::render::render(&tree, &mut |part| text.push_str(part));
+        vize_ir_l1::markup::htmlish::render::render(&tree, &mut |part| text.push_str(part));
         text
     });
     let lowered = lower_request(allocator, source, &tree, &surface_errors, request);
     let s2 = match lowered {
         Ok(lowered) => lowered,
         Err(message) => {
-            return SsrL4Selection::Rejected(std::vec![vize_l0::cstr!("{message}")]);
+            return SsrL4Selection::Rejected(std::vec![vize_shared_lib::cstr!("{message}")]);
         }
     };
     capture.page(Level::L2, "lower", || {
-        vize_l2::dump::Page::of(&s2.artifact.root.ops).print_to_string(DumpMode::Full)
+        vize_ir_l2::dump::Page::of(&s2.artifact.root.ops).print_to_string(DumpMode::Full)
     });
     capture.page(Level::L2, "provenance", || {
-        vize_l2::dump::ProvenancePage::of(&s2.artifact.provenance).print_to_string(DumpMode::Full)
+        vize_ir_l2::dump::ProvenancePage::of(&s2.artifact.provenance)
+            .print_to_string(DumpMode::Full)
     });
     let frozen_slots = match request.frozen {
         Some((root, carrier)) => {
@@ -347,7 +350,9 @@ fn lower_and_emit<C: CaptureSink>(
             match facts {
                 Ok(facts) => Some(facts),
                 Err(message) => {
-                    return SsrL4Selection::Rejected(std::vec![vize_l0::cstr!("{message}")]);
+                    return SsrL4Selection::Rejected(std::vec![vize_shared_lib::cstr!(
+                        "{message}"
+                    )]);
                 }
             }
         }
@@ -414,16 +419,16 @@ fn lower_and_emit<C: CaptureSink>(
 fn lower_request<'a>(
     allocator: &'a Allocator,
     source: &'a str,
-    tree: &vize_l1::markup::SurfaceTree<'a>,
-    errors: &[vize_l1::markup::SurfaceError],
+    tree: &vize_ir_l1::markup::SurfaceTree<'a>,
+    errors: &[vize_ir_l1::markup::SurfaceError],
     request: &SsrL4Request<'a>,
-) -> Result<vize_l1_to_l2::Lowered<'a>, &'static str> {
+) -> Result<vize_ir_l1_to_l2::Lowered<'a>, &'static str> {
     let contracts = &request.options.directive_contracts;
     match request.frozen {
         Some((root, carrier)) => FrozenTemplate::new(root, source, carrier)
             .and_then(|template| template.lower(allocator, tree, errors, contracts)),
-        None if contracts.is_empty() => Ok(vize_l1_to_l2::lower(allocator, tree, errors)),
-        None => Ok(vize_l1_to_l2::lower_with_directives(
+        None if contracts.is_empty() => Ok(vize_ir_l1_to_l2::lower(allocator, tree, errors)),
+        None => Ok(vize_ir_l1_to_l2::lower_with_directives(
             allocator, tree, errors, contracts,
         )),
     }

@@ -32,7 +32,7 @@ use super::{
     },
     v_once::generate_v_once_element,
 };
-use vize_l0::ToCompactString;
+use vize_shared_lib::ToCompactString;
 
 /// Generate element as a block
 pub fn generate_element_block(ctx: &mut CodegenContext, el: &ElementNode<'_>) {

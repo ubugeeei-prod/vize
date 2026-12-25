@@ -3,13 +3,13 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import type { CargoMetadata } from "../../tools/support/compat/github/plan-affected-rust.ts";
+import type { CargoMetadata } from "../../.x/support/compat/github/plan-affected-rust.ts";
 import {
   isRustTestCohort,
   RUST_TEST_COHORT_IDS,
   RUST_TEST_COHORTS,
   rustTestMatrix,
-} from "../../tools/support/compat/github/rust-test-cohorts.ts";
+} from "../../.x/support/compat/github/rust-test-cohorts.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -73,7 +73,7 @@ test("every current workspace package has one owner and future test names remain
 });
 
 test("every existing CLI integration module belongs to exactly one semantic cohort", () => {
-  const modules = readdirSync(join(root, "crates/vize/tests"))
+  const modules = readdirSync(join(root, "cli/vize/tests"))
     .filter((name) => name.endsWith(".rs") && name !== "main.rs")
     .map((name) => name.slice(0, -3));
   assert.ok(modules.length > 0);
@@ -95,8 +95,8 @@ test("every existing CLI integration module belongs to exactly one semantic coho
   }
   // The library and binary unit tests are not integration modules.
   assert.deepEqual(owners("vize", "vize", "lsp_new::case"), ["cli-and-integrations"]);
-  assert.deepEqual(owners("vize_canon", "lsp_new_request"), ["typechecker"]);
-  assert.deepEqual(owners("vize_maestro", "check_new_project"), ["language-server"]);
+  assert.deepEqual(owners("vize_typechecker", "lsp_new_request"), ["typechecker"]);
+  assert.deepEqual(owners("vize_language_server", "check_new_project"), ["language-server"]);
   assert.deepEqual(owners("vize_canon_extra", "check_new_project"), []);
 });
 
@@ -104,13 +104,13 @@ test("affected selection starts only cohorts that contain selected packages", ()
   const metadata = workspaceMetadata();
   const selected = (...packages: string[]) =>
     rustTestMatrix(metadata, packages).include.map((cohort) => cohort.cohort);
-  assert.deepEqual(selected("vize_relief"), ["compiler"]);
-  assert.deepEqual(selected("vize_atelier_sfc"), ["sfc-compiler"]);
-  assert.deepEqual(selected("vize_atelier_vapor"), ["vapor-compiler"]);
-  assert.deepEqual(selected("vize_canon"), ["typechecker"]);
-  assert.deepEqual(selected("vize_maestro"), ["language-server"]);
-  assert.deepEqual(selected("vize_patina", "vize_glyph"), ["lint-and-format"]);
-  assert.deepEqual(selected("vize_vitrine"), ["cli-and-integrations"]);
+  assert.deepEqual(selected("vize_ast"), ["compiler"]);
+  assert.deepEqual(selected("vize_compiler_sfc"), ["sfc-compiler"]);
+  assert.deepEqual(selected("vize_compiler_vapor"), ["vapor-compiler"]);
+  assert.deepEqual(selected("vize_typechecker"), ["typechecker"]);
+  assert.deepEqual(selected("vize_language_server"), ["language-server"]);
+  assert.deepEqual(selected("vize_linter", "vize_formatter"), ["lint-and-format"]);
+  assert.deepEqual(selected("vize_ffi"), ["cli-and-integrations"]);
   assert.deepEqual(selected("vize"), [
     "typechecker",
     "language-server",
@@ -119,7 +119,7 @@ test("affected selection starts only cohorts that contain selected packages", ()
     "cli-and-integrations",
   ]);
   assert.deepEqual(
-    selected("vize", "vize_relief", "vize_atelier_sfc", "vize_atelier_vapor"),
+    selected("vize", "vize_ast", "vize_compiler_sfc", "vize_compiler_vapor"),
     RUST_TEST_COHORT_IDS,
   );
 });
@@ -140,7 +140,7 @@ test("unknown packages and empty selections fail closed, even outside the affect
           workspace_members: [...metadata.workspace_members, unknown.id],
           packages: [...metadata.packages, unknown],
         },
-        ["vize_relief"],
+        ["vize_ast"],
       ),
     /exactly one Rust test cohort: new_product/,
   );

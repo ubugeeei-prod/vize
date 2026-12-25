@@ -3,7 +3,7 @@
 //! (`\n` renders a newline, `\x` fails to parse) and would cancel the escape
 //! of a backtick or `${` that follows it.
 
-use vize_atelier_ssr::{Allocator, compile_ssr};
+use vize_compiler_ssr::{Allocator, compile_ssr};
 
 /// Compile `source` and require its render body to be one `_push` of exactly
 /// `template_literal`.

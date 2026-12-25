@@ -3,7 +3,7 @@ use crate::sfc::types::{
     SfcStyleBlock, SfcTemplateBlock,
 };
 use std::borrow::Cow;
-use vize_l1::container::vue::boundary::{
+use vize_ir_l1::container::vue::boundary::{
     BlockAttrs, CompatBlock, CompatBlockLocation, CompatSplitError, is_setup_script, split_blocks,
     tag_name_eq,
 };

@@ -1,9 +1,9 @@
 //! Native element spelling from checked semantic L3 facts.
 
-use vize_l0::id::NodeId;
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{BindingOp, DynamicName, ElementOp};
-use vize_l3::decision::dom::{DomChildren, DomNode, PropertyRole};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{BindingOp, DynamicName, ElementOp};
+use vize_ir_l3::decision::dom::{DomChildren, DomNode, PropertyRole};
+use vize_shared_lib::id::NodeId;
 
 use super::write::{number, property, quoted, spell};
 use super::{DomError, DomErrorKind, Emitter, ExpressionWriter, LinkSink};

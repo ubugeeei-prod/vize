@@ -5,11 +5,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { createTypecheckToolVariants } from "../../tools/benchmarks/scripts/compare-tools-typecheck.mjs";
-import { runVizeCheck } from "../../tools/benchmarks/scripts/check-gate.mjs";
-import { runCommand as runPrCommand } from "../../tools/benchmarks/scripts/compare-pr.ts";
-import { runCheck as runWorkspaceCheck } from "../../tools/benchmarks/scripts/check-workspace.ts";
-import { withEmptyUserCache } from "../../tools/benchmarks/scripts/empty-user-cache.ts";
+import { createTypecheckToolVariants } from "../../.x/benchmarks/scripts/compare-tools-typecheck.mjs";
+import { runVizeCheck } from "../../.x/benchmarks/scripts/check-gate.mjs";
+import { runCommand as runPrCommand } from "../../.x/benchmarks/scripts/compare-pr.ts";
+import { runCheck as runWorkspaceCheck } from "../../.x/benchmarks/scripts/check-workspace.ts";
+import { withEmptyUserCache } from "../../.x/benchmarks/scripts/empty-user-cache.ts";
 
 void test("each call gets its own empty cache, removed afterwards even when the run throws", () => {
   const seen: string[] = [];

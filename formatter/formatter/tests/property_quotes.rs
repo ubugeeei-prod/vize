@@ -3,7 +3,7 @@
     clippy::disallowed_macros,
     reason = "regressions construct complete independent expected output"
 )]
-use vize_glyph::{
+use vize_formatter::{
     Allocator, FormatOptions, QuoteProps, VueVersion, format_script,
     format_script_with_source_type, format_sfc_with_vue_version,
 };

@@ -3,12 +3,12 @@
 // Exercises both FP/FN pilot tools over the COMMITTED miniature fixture set
 // (tests/_fixtures/davinci-fpfn) so CI proves the identity assertion without
 // corpus hydration; the corpus-shard run stays a local/nightly concern
-// (docs/davinci/plan/phase-0.md, P0-13).
+// (docs/next/plan/phase-0.md, P0-13).
 //
 // The committed expected/assert-report.json pins the MEASURED current
 // toolchain behavior: class-(a) recall is 3/3 now that
 // vue/no-undefined-refs is part of the default preset. The exact identity
-// oracle keeps that FN-1 closure from regressing (docs/davinci/plan/ledger-fn.md).
+// oracle keeps that FN-1 closure from regressing (docs/next/plan/ledger-fn.md).
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -21,8 +21,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const fixtures = path.join(root, "tests/_fixtures/davinci-fpfn");
 const expectedDir = path.join(fixtures, "expected");
-const seedTool = path.join(root, "tools/commands/davinci/seed-defects.rs");
-const suppressionTool = path.join(root, "tools/commands/davinci/suppression-telemetry.ts");
+const seedTool = path.join(root, ".x/commands/next/seed-defects.rs");
+const suppressionTool = path.join(root, ".x/commands/next/suppression-telemetry.ts");
 
 function runTool(tool: string, args: string[]) {
   const stableNode = tool.endsWith(".ts");
@@ -332,8 +332,7 @@ test("suppression telemetry reports the mapped FP candidate and the unmapped nam
 // This exercises the JavaScript compatibility writer with synthetic diagnostic
 // hooks. The real current-recall oracle above retains its 3/3 + 4/4 law.
 test("compatibility seeded assertion carries the same opt-in policy through canonical Vite", async () => {
-  const { assertSeededTree } =
-    await import("../../tools/support/compat/davinci/lib/fpfn-seed-assert.ts");
+  const { assertSeededTree } = await import("../../.x/support/compat/next/lib/fpfn-seed-assert.ts");
   const { baseline, seeded } = syntheticTrees();
   const baselineLintJson = path.join(seedOut, "compatibility-baseline.json");
   const seededLintJson = path.join(seedOut, "compatibility-seeded.json");

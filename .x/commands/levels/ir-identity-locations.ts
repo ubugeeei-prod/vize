@@ -1,11 +1,11 @@
 // IR identity with panic locations normalized, for comment-, whitespace- and
 // split-only changes (maintainer decision, 2026-11-24).
 //
-//   node tools/commands/levels/ir-identity-locations.ts --base <rev> [--head <rev>]
+//   node .x/commands/levels/ir-identity-locations.ts --base <rev> [--head <rev>]
 //     [--crate <package>]... [--ignore-location-files]
 //     [--rename-path <base::path>=<head::path>]... [--rename <ident>=<ident>]...
 //     [--target-dir <dir>] [--work <dir>] [--keep] [--json] [--diff <lines>] [--save <dir>]
-//   node tools/commands/levels/ir-identity-locations.ts --ir <base.ll> <head.ll> [options]
+//   node .x/commands/levels/ir-identity-locations.ts --ir <base.ll> <head.ll> [options]
 //
 // rustc materializes a `core::panic::Location { file, line, col }` constant for
 // every `#[track_caller]` call and compiler-inserted panic. Deleting a comment

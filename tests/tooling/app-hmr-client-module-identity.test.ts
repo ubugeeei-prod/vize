@@ -16,7 +16,7 @@ const suffixes = [
 ];
 
 test("App HMR observers consume the actual Vite-visible module producer", async () => {
-  const { toPluginVisibleVirtualId } = await import("../../npm/builder/vite/src/virtual.ts");
+  const { toPluginVisibleVirtualId } = await import("../../builders/vite/src/virtual.ts");
   for (const suffix of suffixes) {
     const moduleId = toPluginVisibleVirtualId(`/authored${suffix}`);
     assert.equal(moduleId, `/authored${suffix}`);

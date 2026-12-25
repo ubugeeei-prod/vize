@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_vapor/src/tests_setup_components.rs
+source: compiler/vapor/src/tests_setup_components.rs
 expression: result.code.as_str()
 ---
 import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, setClass as _setClass, setProp as _setProp, renderEffect as _renderEffect, template as _template } from 'vue';

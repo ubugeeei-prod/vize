@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { collectVueInputPaths } from "../../../tools/support/compat/fixtures/tool-matrix-inputs.ts";
+import { collectVueInputPaths } from "../../../.x/support/compat/fixtures/tool-matrix-inputs.ts";
 import { auditEmbeddedScript } from "./real-project-embedded-script.ts";
 import { scriptInput } from "./real-project-script-input.ts";
 import { writeStructuralEvidence, type ProjectEvidence } from "./real-project-syntax-report.ts";

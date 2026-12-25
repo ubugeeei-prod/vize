@@ -28,7 +28,7 @@ test("Zig musl wrappers use rust-lld for final links and normalize cc-rs flags",
   const fakeZig = path.join(binDir, "zig");
   const commandPath = path.join(
     root,
-    "tools",
+    ".x",
     "ci",
     "commands",
     "github",
@@ -86,7 +86,7 @@ test("musl CLI verifier rejects dynamic interpreters and glibc symbol requiremen
   const binary = path.join(tempDir, "target", target, "release", "vize");
   const commandPath = path.join(
     root,
-    "tools",
+    ".x",
     "ci",
     "commands",
     "github",

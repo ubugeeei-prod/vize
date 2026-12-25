@@ -10,7 +10,7 @@ import {
   cliHandoffNames,
   createCliPublishHandoff,
   type HandoffInput,
-} from "../../../tools/support/release/npm_bootstrap/handoff.ts";
+} from "../../../.x/support/release/npm_bootstrap/handoff.ts";
 import {
   bootstrapPackages,
   validateArtifactInventory,
@@ -20,7 +20,7 @@ import {
   validateReleaseJobs,
   validateRequest,
   type BootstrapRequest,
-} from "../../../tools/support/release/npm_bootstrap/policy.ts";
+} from "../../../.x/support/release/npm_bootstrap/policy.ts";
 import { readRepoFile } from "../support/github-workflows.ts";
 
 interface Step {
@@ -56,7 +56,7 @@ const sha = (character: string) => character.repeat(40);
 
 function request(): BootstrapRequest {
   return validateRequest({
-    packagePath: "npm/framework/nuxt-lint-config",
+    packagePath: "linter/adapters/nuxt-lint-config",
     releaseRunId: "42",
     tagName: "v1.0.0-alpha.1",
     version: "1.0.0-alpha.1",
@@ -188,7 +188,7 @@ test("supply-chain guide hands the exact tarball to a local owner before npm tru
 test("request policy requires strict version, matching tag, main and the explicit allowlist", () => {
   assert.equal(request().packageName, "@vizejs/nuxt-lint-config");
   const base = {
-    packagePath: "npm/plugin-sdk",
+    packagePath: "linter/plugin-sdk",
     releaseRunId: "42",
     tagName: "v1.2.3",
     version: "1.2.3",
@@ -314,7 +314,7 @@ function handoffFixture(t: TestContext) {
     originalManifestSha512: "e".repeat(128),
     outputRoot: path.join(temporary, "handoff"),
     packageName: "@vizejs/nuxt-lint-config",
-    packagePath: "npm/framework/nuxt-lint-config",
+    packagePath: "linter/adapters/nuxt-lint-config",
     packageRoot,
     parentSha: sha("a"),
     releaseRunId: "42",

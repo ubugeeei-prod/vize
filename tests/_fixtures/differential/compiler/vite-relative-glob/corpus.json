@@ -101,14 +101,14 @@
   "cohorts": [
     {
       "id": "reported-vite",
-      "path": "tools/support/compat/nuxt/fixtures/vite-relative-glob",
+      "path": ".x/support/compat/nuxt/fixtures/vite-relative-glob",
       "vite": "8.2.2",
       "vue": "3.5.43",
       "pluginVue": "6.0.8"
     },
     {
       "id": "nuxt3",
-      "path": "tools/support/compat/nuxt/fixtures/nuxt3-module-build",
+      "path": ".x/support/compat/nuxt/fixtures/nuxt3-module-build",
       "nuxt": "3.19.3",
       "vite": "8.3.1",
       "vue": "3.5.43",

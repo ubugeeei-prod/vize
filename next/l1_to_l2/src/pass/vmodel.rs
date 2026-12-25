@@ -1,6 +1,6 @@
 //! The `v-model` pass: the P2-9 port of the element family's one
 //! remaining transform-time behaviour — the live lane's model
-//! validation in `crates/vize_atelier_core/src/lane/element.rs`
+//! validation in `compiler/legacy/atelier_core/src/lane/element.rs`
 //! (`process_element_props`; the old step files of the family measured
 //! **dead** in the shipped lane, the installment-4 pattern again).
 //!
@@ -78,19 +78,19 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::Allocator;
-use vize_l0::diag::Diagnostic;
-use vize_l0::pass::{Fusability, PassDesc, PassKind, Preserved};
-use vize_l0::side_table::SideTable;
-use vize_l0::{String, ensure_sufficient_stack};
-pub use vize_l2::analysis::model_facts::{ModelAnalysis, ModelFault};
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{BindingOp, Op};
-use vize_l2::provenance::ProvenanceSink;
+pub use vize_ir_l2::analysis::model_facts::{ModelAnalysis, ModelFault};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{BindingOp, Op};
+use vize_ir_l2::provenance::ProvenanceSink;
+use vize_shared_lib::Allocator;
+use vize_shared_lib::diag::Diagnostic;
+use vize_shared_lib::pass::{Fusability, PassDesc, PassKind, Preserved};
+use vize_shared_lib::side_table::SideTable;
+use vize_shared_lib::{String, ensure_sufficient_stack};
 
 use super::walk::{PageWalk, assert_accounting};
 use crate::lower::Lowered;
-use vize_l2::artifact::L2TemplateParts;
+use vize_ir_l2::artifact::L2TemplateParts;
 
 mod check;
 use check::check_model;

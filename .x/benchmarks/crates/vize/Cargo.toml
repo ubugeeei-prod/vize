@@ -11,11 +11,11 @@ autobenches = false
 [dev-dependencies]
 criterion.workspace = true
 serde_json.workspace = true
-vize = { path = "../../../../crates/vize", features = ["profiling"] }
-vize_canon = { workspace = true, features = ["native"] }
+vize = { path = "../../../../cli/vize", features = ["profiling"] }
+vize_typechecker = { workspace = true, features = ["native"] }
 vize_doctor.workspace = true
-vize_fresco.workspace = true
-vize_l0.workspace = true
+vize_tui.workspace = true
+vize_shared_lib.workspace = true
 
 [[bench]]
 name = "doctor_tui"

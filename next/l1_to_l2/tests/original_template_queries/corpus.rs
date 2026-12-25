@@ -31,7 +31,7 @@ fn original_spans_and_complete_results() {
         }
         let Ok(Some(view)) = candidate else { continue };
         let span = view.block().span();
-        if let Ok(descriptor) = vize_atelier_sfc::parse_sfc(&source, Default::default())
+        if let Ok(descriptor) = vize_compiler_sfc::parse_sfc(&source, Default::default())
             && let Some(template) = descriptor.template
         {
             assert_eq!(

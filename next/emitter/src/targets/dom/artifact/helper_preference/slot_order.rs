@@ -1,4 +1,4 @@
-use vize_l2::op::{BindingOp, Op, Region};
+use vize_ir_l2::op::{BindingOp, Op, Region};
 
 use super::super::buf::Buf;
 use super::super::create_slots_walk::first_slot_template;

@@ -3,8 +3,9 @@ use crate::virtual_ts::generate_virtual_ts;
 /// The virtual TS of a component without a script block.
 fn generate(template: &str) -> vize_carton::String {
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
-    let mut analyzer = vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+    let (root, _) = vize_parser::parse(&allocator, template);
+    let mut analyzer =
+        vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full());
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();
     generate_virtual_ts(&summary, None, Some(&root), 0).code

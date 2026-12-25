@@ -1,10 +1,10 @@
 // The readability ratchet: shrink-only counts of the house-style debts that a
 // formatter cannot fix, plus the byte-custody registry check.
 //
-//   node tools/ci/commands/readability-ratchet.ts --check       (part of `vp run check`)
-//   node tools/ci/commands/readability-ratchet.ts --write       lower the baseline
-//   node tools/ci/commands/readability-ratchet.ts --summary     totals per area
-//   node tools/ci/commands/readability-ratchet.ts --files <path>...
+//   node .x/ci/commands/readability-ratchet.ts --check       (part of `vp run check`)
+//   node .x/ci/commands/readability-ratchet.ts --write       lower the baseline
+//   node .x/ci/commands/readability-ratchet.ts --summary     totals per area
+//   node .x/ci/commands/readability-ratchet.ts --files <path>...
 //
 // Options: `--root <dir>` scans another checkout, `--baseline <file>` reads or
 // writes another baseline, `--no-custody` skips the registry, and `--reseed`
@@ -34,7 +34,7 @@ import {
   type Counts,
 } from "./readability/counters.ts";
 
-export const baselinePath = "tools/config/readability-baseline.tsv";
+export const baselinePath = ".x/config/readability-baseline.tsv";
 
 const excludedSegments = new Set([
   "node_modules",
@@ -60,9 +60,9 @@ const excludedSegments = new Set([
   ".vscode-test",
 ]);
 const excludedPrefixes = [
-  "upstream/",
+  ".x/upstream/",
   ".github/",
-  "tools/benchmarks/results/",
+  ".x/benchmarks/results/",
   "tests/expected/",
   "tests/fuzz/regressions/",
   "docs/content/ja/",
@@ -71,15 +71,15 @@ const excludedPrefixes = [
   "docs/content/fr/",
 ];
 const excludedFiles = new Set([
-  "npm/cli/src/types/generated.ts",
-  "npm/native/index.js",
-  "npm/native/index.d.ts",
-  "npm/fresco-native/index.js",
-  "npm/fresco-native/index.d.ts",
+  "cli/npm/vize/src/types/generated.ts",
+  "ffi/node/index.js",
+  "ffi/node/index.d.ts",
+  "tui/native/index.js",
+  "tui/native/index.d.ts",
 ]);
 // `source-file-lengths.ts` exempts these from the length limit until the tools
 // move lands; the `lines` counter follows it so the two gates agree.
-const lengthExemptPrefixes = ["tools/commands/", "tools/support/"];
+const lengthExemptPrefixes = [".x/commands/", ".x/support/"];
 // A generated file says so in its first lines.
 const headerLength = 400;
 const leadingComments =
@@ -139,7 +139,7 @@ export function describe(findings: Comparison["findings"]): string[] {
 }
 
 const advice = [
-  "The readability ratchet only lets these counts fall (tools/ci/commands/readability/counters.ts).",
+  "The readability ratchet only lets these counts fall (.x/ci/commands/readability/counters.ts).",
   "Drop the issue number from the comment or name: the issue lives in the fixture manifest or",
   "ledger row, or in `TODO(#n)` for open work. Split a file that would pass 500 lines.",
 ];

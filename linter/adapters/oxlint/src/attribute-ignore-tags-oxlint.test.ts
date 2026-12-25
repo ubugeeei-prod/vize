@@ -7,8 +7,8 @@ import {
   nativeHistoryDirectory,
   nativeHistoryReceipt,
   validateNativeHistoryBuild,
-} from "../../../native/scripts/formatter-history-build.mts";
-import { asArray, asRecord, asString, parseJson } from "../../../../tools/support/json-value.ts";
+} from "../../../../ffi/node/scripts/formatter-history-build.mts";
+import { asArray, asRecord, asString, parseJson } from "../../../../.x/support/json-value.ts";
 import { presentation } from "../../../../tests/tooling/support/patina-attribute-ignore-contract.ts";
 import {
   hash,
@@ -21,7 +21,7 @@ import {
 } from "../../../../tests/tooling/support/patina-attribute-ignore-tags-contract.ts";
 import { resetFixtureDir } from "./test-support/fixture-dir.ts";
 
-const nativeDir = path.join(root, "npm/native");
+const nativeDir = path.join(root, "ffi/node");
 const receiptBytes = fs.readFileSync(nativeHistoryReceipt(nativeDir));
 const receipt = asRecord(parseJson(receiptBytes.toString()));
 validateNativeHistoryBuild(nativeDir, receipt);
@@ -34,7 +34,7 @@ assert.equal(path.dirname(generated), fs.realpathSync(nativeDir));
 // its own engine; Vize's existing workspace loader selects this local image.
 const hostEnvironment: NodeJS.ProcessEnv = { ...process.env, VIZE_PREFER_WORKSPACE_BINDING: "1" };
 delete hostEnvironment.NAPI_RS_NATIVE_LIBRARY_PATH;
-const require = createRequire(path.join(root, "npm/linter/oxlint/package.json"));
+const require = createRequire(path.join(root, "linter/adapters/oxlint/package.json"));
 assert.equal(asRecord(require("oxlint/package.json")).version, "1.78.0");
 const binary = path.join(path.dirname(require.resolve("oxlint/package.json")), "bin/oxlint");
 const directory = path.join(root, "target/vize-tests/attribute-ignore-tags-oxlint");
@@ -53,7 +53,7 @@ const custody = {
     selectedNapiOverride: hostEnvironment.NAPI_RS_NATIVE_LIBRARY_PATH ?? null,
     preferWorkspace: hostEnvironment.VIZE_PREFER_WORKSPACE_BINDING,
   },
-  pluginSha256: hash(fs.readFileSync(path.join(root, "npm/linter/oxlint/dist/index.mjs"))),
+  pluginSha256: hash(fs.readFileSync(path.join(root, "linter/adapters/oxlint/dist/index.mjs"))),
 };
 const proofPath = path.join(nativeHistoryDirectory(nativeDir), "attribute-ignore-tags-oxlint.json");
 function persist(complete = false) {
@@ -78,7 +78,7 @@ function observe(row: ReferenceTagRow, options: unknown[]) {
     configPath = path.join(directory, ".oxlintrc.json");
   const config = {
     plugins: ["vue"],
-    jsPlugins: [path.join(root, "npm/linter/oxlint/dist/index.mjs")],
+    jsPlugins: [path.join(root, "linter/adapters/oxlint/dist/index.mjs")],
     settings: { vize: { helpLevel: "none", preset: "incremental" } },
     rules: { "no-unused-vars": "off", ["vize/" + rule]: ["warn", ...options] },
   };

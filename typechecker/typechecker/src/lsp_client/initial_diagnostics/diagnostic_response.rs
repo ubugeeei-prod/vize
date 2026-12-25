@@ -15,7 +15,7 @@ use lsp_types::{
     Position, Range, Uri,
 };
 use serde::Deserialize;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 use crate::file_uri::path_to_file_uri;
 

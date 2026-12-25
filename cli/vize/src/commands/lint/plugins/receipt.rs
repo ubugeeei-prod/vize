@@ -2,7 +2,7 @@
 
 use std::time::{Duration, Instant};
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 #[derive(Default)]
 struct JobCost {

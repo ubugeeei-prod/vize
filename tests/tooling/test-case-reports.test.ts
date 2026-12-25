@@ -8,14 +8,14 @@ import {
   plainNodeTestCase,
   vitestArguments,
   wrappedNodeArguments,
-} from "../../tools/support/compat/github/js-test-cases.ts";
-import { TEST_AREAS, areaFor } from "../../tools/support/compat/github/test-areas.ts";
+} from "../../.x/support/compat/github/js-test-cases.ts";
+import { TEST_AREAS, areaFor } from "../../.x/support/compat/github/test-areas.ts";
 import {
   nextestCases,
   nodeTestCases,
   vitestCases,
   workspaceCrates,
-} from "../../tools/support/compat/github/test-cases.ts";
+} from "../../.x/support/compat/github/test-cases.ts";
 import { root } from "./support/github-workflows.ts";
 
 const crates = workspaceCrates(root);
@@ -23,26 +23,26 @@ const crates = workspaceCrates(root);
 test("nextest cases keep their final outcome, crate path and decoded name", () => {
   const junit = `<?xml version="1.0" encoding="UTF-8"?>
 <testsuites name="nextest-run" tests="6">
-  <testsuite name="vize_canon" tests="5">
-    <testcase name="passes" classname="vize_canon" time="0.1"/>
-    <testcase name="fails" classname="vize_canon" time="0.1"><failure type="test failure"><![CDATA[
-      <testcase name="ghost" classname="vize_canon"/>]]></failure><system-out><![CDATA[out]]></system-out></testcase>
-    <testcase name="errors" classname="vize_canon"><error type="timeout"/></testcase>
-    <testcase name="ignored" classname="vize_canon"><skipped/></testcase>
-    <testcase name="retried&lt;T&gt;" classname="vize_canon"><flakyFailure type="test failure"/></testcase>
+  <testsuite name="vize_typechecker" tests="5">
+    <testcase name="passes" classname="vize_typechecker" time="0.1"/>
+    <testcase name="fails" classname="vize_typechecker" time="0.1"><failure type="test failure"><![CDATA[
+      <testcase name="ghost" classname="vize_typechecker"/>]]></failure><system-out><![CDATA[out]]></system-out></testcase>
+    <testcase name="errors" classname="vize_typechecker"><error type="timeout"/></testcase>
+    <testcase name="ignored" classname="vize_typechecker"><skipped/></testcase>
+    <testcase name="retried&lt;T&gt;" classname="vize_typechecker"><flakyFailure type="test failure"/></testcase>
   </testsuite>
   <testsuite name="vize::integration" tests="1">
     <testcase name="lint_x::y" classname="vize::integration"/>
   </testsuite>
 </testsuites>`;
   assert.deepEqual(nextestCases(junit, crates), [
-    { path: "crates/vize_canon", name: "vize_canon passes", outcome: "passed" },
-    { path: "crates/vize_canon", name: "vize_canon fails", outcome: "failed" },
-    { path: "crates/vize_canon", name: "vize_canon errors", outcome: "failed" },
-    { path: "crates/vize_canon", name: "vize_canon ignored", outcome: "skipped" },
+    { path: "typechecker/typechecker", name: "vize_typechecker passes", outcome: "passed" },
+    { path: "typechecker/typechecker", name: "vize_typechecker fails", outcome: "failed" },
+    { path: "typechecker/typechecker", name: "vize_typechecker errors", outcome: "failed" },
+    { path: "typechecker/typechecker", name: "vize_typechecker ignored", outcome: "skipped" },
     // A retried pass stays passed.
-    { path: "crates/vize_canon", name: "vize_canon retried<T>", outcome: "passed" },
-    { path: "crates/vize", name: "vize::integration lint_x::y", outcome: "passed" },
+    { path: "typechecker/typechecker", name: "vize_typechecker retried<T>", outcome: "passed" },
+    { path: "cli/vize", name: "vize::integration lint_x::y", outcome: "passed" },
   ]);
   assert.throws(
     () => nextestCases(`<testcase name="x" classname="not_a_member"/>`, crates),
@@ -54,7 +54,7 @@ test("nextest cases keep their final outcome, crate path and decoded name", () =
 test("node and vitest reports use the same case packet", () => {
   assert.equal(jsPackageRoot({}), root);
   assert.equal(jsPackageRoot({ VIZE_TEST_CASES_ROOT: "/tmp/cases/" }), "/tmp/cases");
-  const ui = path.join(root, "npm/ui/src/one.test.ts");
+  const ui = path.join(root, "ui/ui/src/one.test.ts");
   assert.deepEqual(
     nodeTestCases(
       [
@@ -72,11 +72,11 @@ test("node and vitest reports use the same case packet", () => {
     ),
     [
       {
-        path: "npm/ui/src/one.test.ts",
-        name: "npm/ui/src/one.test.ts › passes",
+        path: "ui/ui/src/one.test.ts",
+        name: "ui/ui/src/one.test.ts › passes",
         outcome: "passed",
       },
-      { path: "npm/ui/src/one.test.ts", name: "npm/ui/src/one.test.ts", outcome: "failed" },
+      { path: "ui/ui/src/one.test.ts", name: "ui/ui/src/one.test.ts", outcome: "failed" },
     ],
   );
   assert.deepEqual(
@@ -98,7 +98,7 @@ test("node and vitest reports use the same case packet", () => {
             ],
           },
           {
-            name: path.join(root, "npm/builder/vite/src/load.test.ts"),
+            name: path.join(root, "builders/vite/src/load.test.ts"),
             status: "failed",
             assertionResults: [],
           },
@@ -108,24 +108,24 @@ test("node and vitest reports use the same case packet", () => {
     ),
     [
       {
-        path: "npm/ui/src/one.test.ts",
-        name: "npm/ui/src/one.test.ts › group › passes",
+        path: "ui/ui/src/one.test.ts",
+        name: "ui/ui/src/one.test.ts › group › passes",
         outcome: "passed",
       },
-      { path: "npm/ui/src/one.test.ts", name: "npm/ui/src/one.test.ts › fails", outcome: "failed" },
+      { path: "ui/ui/src/one.test.ts", name: "ui/ui/src/one.test.ts › fails", outcome: "failed" },
       {
-        path: "npm/ui/src/one.test.ts",
-        name: "npm/ui/src/one.test.ts › group › later",
+        path: "ui/ui/src/one.test.ts",
+        name: "ui/ui/src/one.test.ts › group › later",
         outcome: "skipped",
       },
       {
-        path: "npm/ui/src/one.test.ts",
-        name: "npm/ui/src/one.test.ts › group › holds",
+        path: "ui/ui/src/one.test.ts",
+        name: "ui/ui/src/one.test.ts › group › holds",
         outcome: "skipped",
       },
       {
-        path: "npm/builder/vite/src/load.test.ts",
-        name: "npm/builder/vite/src/load.test.ts",
+        path: "builders/vite/src/load.test.ts",
+        name: "builders/vite/src/load.test.ts",
         outcome: "failed",
       },
     ],
@@ -142,7 +142,7 @@ test("node and vitest reports use the same case packet", () => {
       ),
     /status unknown/,
   );
-  const reporter = path.join(root, "tools/support/compat/github/test-case-reporter.ts");
+  const reporter = path.join(root, ".x/support/compat/github/test-case-reporter.ts");
   assert.deepEqual(nodeTestArguments(["--test", "a.test.ts"], reporter, "/tmp/out.json"), [
     "--test",
     "--test-reporter=spec",
@@ -266,7 +266,7 @@ test("plain Node assertion scripts produce command-level cases", () => {
     name: "npm/oxlint/src/html-binding.test.mjs › plain test command",
     outcome: "passed",
   });
-  assert.equal(plainNodeTestCase(["npm/native/scripts/build-ci.mjs"], root, 0), null);
+  assert.equal(plainNodeTestCase(["ffi/node/scripts/build-ci.mjs"], root, 0), null);
   assert.equal(plainNodeTestCase(["node_modules/dependency/src/hidden.test.ts"], root, 0), null);
   assert.equal(
     plainNodeTestCase(["tests/tooling/support/native-attribute-values-7502-judge.ts"], root, 0)
@@ -282,25 +282,25 @@ test("plain Node assertion scripts produce command-level cases", () => {
 });
 
 test("every workspace crate belongs to a named product area", () => {
-  assert.equal(crates.get("vize"), "crates/vize");
-  assert.equal(crates.get("vize_benchmarks"), "tools/benchmarks/crates/vize");
+  assert.equal(crates.get("vize"), "cli/vize");
+  assert.equal(crates.get("vize_benchmarks"), ".x/benchmarks/crates/vize");
   for (const [crate, member] of crates)
     assert.doesNotMatch(areaFor(member, `${crate} t`), /^Other/, `${crate} at ${member}`);
   assert.equal(areaFor("tests/tooling/github-comments.test.ts", "t"), "Tooling");
-  assert.equal(areaFor("crates/vize_croquis", "t"), "Compiler");
-  assert.equal(areaFor("crates/vize_croquis_cf", "t"), "Type checker");
+  assert.equal(areaFor("semantic/semantic", "t"), "Compiler");
+  assert.equal(areaFor("semantic/project", "t"), "Type checker");
   assert.equal(areaFor("tests/native/css.mjs", "t"), "Other (tests/native)");
   // CLI integration modules follow the product they exercise.
-  const cli = (name: string) => areaFor("crates/vize", `vize::integration ${name}`);
+  const cli = (name: string) => areaFor("cli/vize", `vize::integration ${name}`);
   assert.deepEqual(
     ["check_a::b", "typecheck_a", "lsp_a", "lint_a", "fmt_a", "format_a", "build_a"].map(cli),
     ["Type checker", "Type checker", "LSP", "Linter", "Formatter", "Formatter", "CLI"],
   );
-  assert.equal(areaFor("crates/vize", "vize commands::lint::tests::x"), "CLI");
+  assert.equal(areaFor("cli/vize", "vize commands::lint::tests::x"), "CLI");
   const owners = TEST_AREAS.flatMap(({ paths }) => paths);
-  for (const owner of owners)
-    for (const other of owners)
-      assert.ok(owner === other || !other.startsWith(`${owner}/`), `${other} nests in ${owner}`);
+  // The nearest named folder owns a test, wherever its area is listed.
+  for (const { area, paths } of TEST_AREAS)
+    for (const owner of paths) assert.equal(areaFor(owner, "t"), area, owner);
   assert.equal(new Set(owners).size, owners.length);
 });
 

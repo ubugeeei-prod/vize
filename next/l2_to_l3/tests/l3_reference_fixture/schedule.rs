@@ -17,9 +17,9 @@
 use std::path::Path;
 
 use davinci_test_support::l3_reference::{fixtures, schedule_fixture::schedule_contract};
-use vize_l0::Allocator;
-use vize_l3::op::{EdgeKind, EffectId, L3Ir, OpId, Phase, StateEdge};
-use vize_l3::verify::verify;
+use vize_ir_l3::op::{EdgeKind, EffectId, L3Ir, OpId, Phase, StateEdge};
+use vize_ir_l3::verify::verify;
+use vize_shared_lib::Allocator;
 
 const STEMS: [&str; 5] = [
     "rust-lowered-static-dynamic",
@@ -125,10 +125,10 @@ fn schedule_contract_codes_match_the_independent_reference() {
         let source = source(stem);
         for scenario in SCENARIOS {
             let allocator = Allocator::default();
-            let (tree, errors) = vize_l1::markup::parse(&allocator, source.trim_end());
+            let (tree, errors) = vize_ir_l1::markup::parse(&allocator, source.trim_end());
             assert!(errors.is_empty(), "{errors:?}");
-            let s2 = vize_l1_to_l2::lower(&allocator, &tree, &errors);
-            let mut program = vize_l2_to_l3::lower(&allocator, &s2.artifact.root).l3ir;
+            let s2 = vize_ir_l1_to_l2::lower(&allocator, &tree, &errors);
+            let mut program = vize_ir_l2_to_l3::lower(&allocator, &s2.artifact.root).l3ir;
             assert_eq!(verify(&program), [], "{stem} must lower to valid L3");
             if !mutate(&mut program, scenario) {
                 continue;

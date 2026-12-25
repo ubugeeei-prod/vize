@@ -4,7 +4,7 @@
 use alloc::borrow::Cow;
 
 use memchr::{memchr2, memchr3, memmem};
-use vize_l0::expression_guard::scan::line_comment_terminator;
+use vize_shared_lib::expression_guard::scan::line_comment_terminator;
 
 use super::literals::{can_start_regex_literal, script_regex_end, skip_script_string_literal};
 use super::{

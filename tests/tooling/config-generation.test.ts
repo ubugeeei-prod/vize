@@ -7,7 +7,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 
-import { generationAndCliTasks } from "../../tools/config/vite-plus/tasks/generation-cli.ts";
+import { generationAndCliTasks } from "../../.x/config/vite-plus/tasks/generation-cli.ts";
 import { repoRoot, runToolCommand } from "./_helpers/tool-commands.ts";
 
 const root = repoRoot;
@@ -24,14 +24,15 @@ function runWorkspaceBinary(name: string, args: string[], cwd = root): SpawnSync
 }
 
 /**
- * `pkl` is declared by `npm/cli`, so pnpm links its bin only into that package.
+ * `pkl` is declared by `cli/npm/vize`, so pnpm links its bin only into that package.
  * `pnpm exec pkl` from the repository root cannot resolve it, hence the direct path.
  */
 function runPkl(args: string[]): SpawnSyncReturns<string> {
   const pkl = path.join(
     root,
-    "npm",
     "cli",
+    "npm",
+    "vize",
     "node_modules",
     ".bin",
     process.platform === "win32" ? "pkl.cmd" : "pkl",
@@ -55,12 +56,12 @@ test("root config generation resolves and reproduces checked-in artifacts", () =
   const schemaTask = generationAndCliTasks["gen:schema"] as TaskShape;
   assert.equal(
     schemaTask.command,
-    "pnpm --dir npm/cli exec pkl eval --project-dir pkl -f json pkl/jsonschema/generate.pkl -o schemas/vize.config.schema.json",
+    "pnpm --dir cli/npm/vize exec pkl eval --project-dir pkl -f json pkl/jsonschema/generate.pkl -o schemas/vize.config.schema.json",
   );
 
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "vize-config-generation-"));
-  const schemaPath = path.join(tempDir, "npm", "cli", "schemas", "vize.config.schema.json");
-  const typesPath = path.join(tempDir, "npm", "cli", "src", "types", "generated.ts");
+  const schemaPath = path.join(tempDir, "cli", "npm", "vize", "schemas", "vize.config.schema.json");
+  const typesPath = path.join(tempDir, "cli", "npm", "vize", "src", "types", "generated.ts");
   const evidence = process.env.RUNNER_TEMP
     ? path.join(process.env.RUNNER_TEMP, "vize-config-generation")
     : undefined;
@@ -131,10 +132,10 @@ test("root config generation resolves and reproduces checked-in artifacts", () =
     const pklArgs = [
       "eval",
       "--project-dir",
-      "npm/cli/pkl",
+      "cli/npm/vize/pkl",
       "-f",
       "json",
-      "npm/cli/pkl/jsonschema/generate.pkl",
+      "cli/npm/vize/pkl/jsonschema/generate.pkl",
       "-o",
       schemaPath,
     ];
@@ -145,7 +146,7 @@ test("root config generation resolves and reproduces checked-in artifacts", () =
       [
         path.join(
           root,
-          "npm/cli/node_modules/.bin",
+          "cli/npm/vize/node_modules/.bin",
           process.platform === "win32" ? "pkl.cmd" : "pkl",
         ),
         ...(cache ? [pklArgs[0], "--cache-dir", cache, ...pklArgs.slice(1)] : pklArgs),
@@ -157,14 +158,14 @@ test("root config generation resolves and reproduces checked-in artifacts", () =
     const json2tsResult = runWorkspaceBinary(
       "json2ts",
       ["-i", schemaPath, "-o", typesPath],
-      path.join(root, "npm/cli"),
+      path.join(root, "cli/npm/vize"),
     );
     retain(
       "json2ts",
       [
         process.platform === "win32" ? "pnpm.cmd" : "pnpm",
         "--dir",
-        "npm/cli",
+        "cli/npm/vize",
         "exec",
         "json2ts",
         "-i",
@@ -176,12 +177,12 @@ test("root config generation resolves and reproduces checked-in artifacts", () =
     );
     assertCommandSucceeded(json2tsResult, "TypeScript declaration generation failed");
 
-    const postprocessResult = runToolCommand("tools/support/tasks/postprocess-types.ts", [], {
+    const postprocessResult = runToolCommand(".x/support/tasks/postprocess-types.ts", [], {
       env: { VIZE_REPO_ROOT: tempDir },
     });
     retain(
       "postprocess",
-      [process.execPath, path.join(root, "tools/support/tasks/postprocess-types.ts")],
+      [process.execPath, path.join(root, ".x/support/tasks/postprocess-types.ts")],
       postprocessResult,
     );
     assertCommandSucceeded(postprocessResult, "Generated declaration post-processing failed");
@@ -189,14 +190,14 @@ test("root config generation resolves and reproduces checked-in artifacts", () =
     const formatResult = runWorkspaceBinary(
       "oxfmt",
       ["--write", schemaPath, typesPath],
-      path.join(root, "npm/cli"),
+      path.join(root, "cli/npm/vize"),
     );
     retain(
       "format",
       [
         process.platform === "win32" ? "pnpm.cmd" : "pnpm",
         "--dir",
-        "npm/cli",
+        "cli/npm/vize",
         "exec",
         "oxfmt",
         "--write",
@@ -209,12 +210,12 @@ test("root config generation resolves and reproduces checked-in artifacts", () =
 
     assert.equal(
       fs.readFileSync(schemaPath, "utf8"),
-      fs.readFileSync(path.join(root, "npm/cli/schemas/vize.config.schema.json"), "utf8"),
+      fs.readFileSync(path.join(root, "cli/npm/vize/schemas/vize.config.schema.json"), "utf8"),
       "generated schema is stale",
     );
     assert.equal(
       fs.readFileSync(typesPath, "utf8"),
-      fs.readFileSync(path.join(root, "npm/cli/src/types/generated.ts"), "utf8"),
+      fs.readFileSync(path.join(root, "cli/npm/vize/src/types/generated.ts"), "utf8"),
       "generated TypeScript declarations are stale",
     );
   } finally {
@@ -244,8 +245,8 @@ test("both public Pkl entrypoints validate declared prop casing policies", () =>
       for (const policy of policies) {
         const input = path.join(directory, `${entrypoint}-${policy.name}.pkl`);
         const source = [
-          `amends ${JSON.stringify(pathToFileURL(path.join(root, "npm/cli/pkl", entrypoint)).href)}`,
-          `import ${JSON.stringify(pathToFileURL(path.join(root, "npm/cli/pkl", types)).href)} as Types`,
+          `amends ${JSON.stringify(pathToFileURL(path.join(root, "cli/npm/vize/pkl", entrypoint)).href)}`,
+          `import ${JSON.stringify(pathToFileURL(path.join(root, "cli/npm/vize/pkl", types)).href)} as Types`,
           "linter = new Types.LinterConfig {",
           "  ruleOptions = new Types.LintRuleOptions {",
           "    `vue/prop-name-casing` = new Types.PropNameCasingOptions {",
@@ -259,7 +260,7 @@ test("both public Pkl entrypoints validate declared prop casing policies", () =>
           "",
         ].join("\n");
         fs.writeFileSync(input, source);
-        const result = runPkl(["eval", "--project-dir", "npm/cli/pkl", "-f", "json", input]);
+        const result = runPkl(["eval", "--project-dir", "cli/npm/vize/pkl", "-f", "json", input]);
         console.log(
           "vize-prop-casing-pkl-packet",
           JSON.stringify({

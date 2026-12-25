@@ -6,16 +6,16 @@
 //! value of a wrong type is still an error, and so is `undefined` for a prop
 //! that every member declares.
 
+use vize_ast::BindingType;
 use vize_carton::{String, cstr};
-use vize_croquis::{Croquis, ScopeData, analysis::ComponentUsage};
-use vize_relief::BindingType;
+use vize_semantic::{Croquis, ScopeData, analysis::ComponentUsage};
 
 use crate::virtual_ts::script_facts;
 
 /// Whether the component of `usage` can be a union: a dynamic target or a
 /// script value that is not itself an import.
 pub(super) fn may_be_union(summary: &Croquis, usage: &ComponentUsage, reference: &str) -> bool {
-    if vize_croquis::drawer::is_dynamic_component_alias(usage.name.as_str()) {
+    if vize_semantic::drawer::is_dynamic_component_alias(usage.name.as_str()) {
         return true;
     }
     let root = reference

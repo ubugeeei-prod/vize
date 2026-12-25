@@ -17,7 +17,7 @@ void test("rolldown-plugin-dts drops the unused constructor emit helper", async 
       cwd: root,
       deps: { neverBundle: [/^vue$/u] },
       dts: { emitDtsOnly: true },
-      entry: ["npm/cli/virtual-ts-emits.d.ts"],
+      entry: ["cli/npm/vize/virtual-ts-emits.d.ts"],
       format: "esm",
       logLevel: "silent",
       outDir,

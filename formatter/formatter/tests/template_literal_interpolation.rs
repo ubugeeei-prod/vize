@@ -2,7 +2,7 @@
 //! verbatim so its semantically significant value is not corrupted and
 //! formatting stays a fixed point. (#3247)
 
-use vize_glyph::{FormatOptions, format_sfc, format_template};
+use vize_formatter::{FormatOptions, format_sfc, format_template};
 
 #[test]
 fn multiline_template_literal_in_interpolation_is_idempotent() {
@@ -123,7 +123,7 @@ fn literal_open_delimiters_keep_their_complete_authored_values() {
 #[test]
 fn multiline_literal_open_delimiters_preserve_crlf_and_quote_policy() {
     let options = FormatOptions {
-        end_of_line: vize_glyph::EndOfLine::Crlf,
+        end_of_line: vize_formatter::EndOfLine::Crlf,
         single_quote: true,
         ..FormatOptions::default()
     };

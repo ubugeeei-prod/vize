@@ -7,7 +7,7 @@ import {
   buildV1ExactCandidateHostPlan,
   type V1ExactCandidateReceipt,
   type V1ExactCandidateReceiptBundle,
-} from "../../tools/support/compat/v1/exact-candidate.ts";
+} from "../../.x/support/compat/v1/exact-candidate.ts";
 import {
   candidate,
   completeBundle,

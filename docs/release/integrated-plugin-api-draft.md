@@ -62,10 +62,10 @@ still uses this one resolved plan across all Vize products.
 
 This proposal unifies shipped pieces instead of introducing a parallel stack:
 
-- `npm/plugin-sdk` already defines deterministic lint rules, fact providers,
+- `linter/plugin-sdk` already defines deterministic lint rules, fact providers,
   bounded native transforms, formatter/output hooks, visitor descriptors,
   fingerprints, and sandbox contracts.
-- `crates/vize_vitrine/src/napi/plugin_sdk*` already batches selected native
+- `ffi/ffi/src/napi/plugin_sdk*` already batches selected native
   facts and attributes cache/callback costs.
 - the SFC parser, native/Wasm bindings, formatter, linter, type checker, and LSP
   already preserve custom-block ranges; `route`, `i18n`, and `art` have useful

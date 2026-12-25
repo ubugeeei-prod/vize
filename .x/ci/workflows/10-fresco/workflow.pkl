@@ -63,10 +63,10 @@ jobs {
       }
       ci.use(ci.checkout)
       ci.workspaceVp()
-      ci.command("Install Fresco JS dependencies", "vp install --frozen-lockfile --prefer-offline --filter './npm/fresco...'")
-      ci.command("Check Fresco JS", "vp run --filter './npm/fresco' check")
-      ci.command("Build Fresco JS", "vp run --filter './npm/fresco' build")
-      ci.command("Test Fresco JS", "vp run --filter './npm/fresco' test")
+      ci.command("Install Fresco JS dependencies", "vp install --frozen-lockfile --prefer-offline --filter './tui/fresco...'")
+      ci.command("Check Fresco JS", "vp run --filter './tui/fresco' check")
+      ci.command("Build Fresco JS", "vp run --filter './tui/fresco' build")
+      ci.command("Test Fresco JS", "vp run --filter './tui/fresco' test")
     }
   }
 
@@ -129,7 +129,7 @@ jobs {
           `cache-workspace-crates` = "true"
         }
       }
-      ci.command("Test vize_fresco", "cargo test -p vize_fresco")
+      ci.command("Test vize_tui", "cargo test -p vize_tui")
     }
   }
 }

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/tests/custom_directive_patch_flag.rs
+source: compiler/sfc/tests/custom_directive_patch_flag.rs
 expression: code
 ---
 import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"

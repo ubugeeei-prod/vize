@@ -54,7 +54,7 @@ await test("slot-validity controls keep complete pinned official Vue-base 51-rul
   assert.equal(new Set(Object.values(config.oracleRules)).size, 51);
   const manifest =
     process.env.VIZE_SLOT_VALIDITY_ORACLE_MANIFEST ??
-    path.join(root, "tools/benchmarks/scripts/package.json");
+    path.join(root, ".x/benchmarks/scripts/package.json");
   const req = createRequire(manifest);
   const artifact = path.join(root, "target/differential/slot-validity-oracle.json");
   mkdirSync(path.dirname(artifact), { recursive: true });

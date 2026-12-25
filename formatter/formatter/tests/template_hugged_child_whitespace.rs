@@ -2,7 +2,7 @@
 //! Whitespace a hugged child prints with decides the opening-tag break the
 //! same way on every pass. Shapes reduced from real-project idempotence
 //! failures (nutui, vue-flow, gogocode, vue-netcore, elk).
-use vize_glyph::{FormatOptions, format_sfc};
+use vize_formatter::{FormatOptions, format_sfc};
 
 fn assert_fixed_point(input: &str, expected: &str, options: &FormatOptions) {
     let first = format_sfc(input, options).expect("first pass");

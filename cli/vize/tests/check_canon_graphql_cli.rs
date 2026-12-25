@@ -8,7 +8,7 @@ use std::{
     path::{Path, PathBuf},
     process::Command,
 };
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 fn workspace_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -72,7 +72,7 @@ fn workspace_vue_package() -> Option<PathBuf> {
         root.join("playground/node_modules/vue"),
         root.join("examples/vite-musea/node_modules/vue"),
         root.join("examples/jsx-tsx/node_modules/vue"),
-        root.join("npm/framework/nuxt/node_modules/vue"),
+        root.join("builders/nuxt/node_modules/vue"),
     ]
     .into_iter()
     .find(|candidate| candidate.exists())
@@ -211,12 +211,12 @@ void childComponents
 
     run_check_json(project_root, &corsa_path);
     assert!(
-        vize_canon::project_virtual_root(project_root)
+        vize_typechecker::project_virtual_root(project_root)
             .join("pages/_studyInfoId.vue.ts")
             .exists()
     );
     assert!(
-        !vize_canon::project_virtual_root(project_root)
+        !vize_typechecker::project_virtual_root(project_root)
             .join("types/codegen/schema.d.ts")
             .exists()
     );
@@ -332,7 +332,7 @@ void childComponents
         "generated GraphQL symbols should keep one type identity:\n{stdout}"
     );
     assert!(
-        !vize_canon::project_virtual_root(project_root)
+        !vize_typechecker::project_virtual_root(project_root)
             .join("types/codegen/schema.d.ts")
             .exists()
     );

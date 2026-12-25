@@ -39,22 +39,22 @@ fn rule_docs_path_exists_for_every_published_rule() {
 
     let rules_dir =
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/content/rules");
-    let mut missing = vize_l0::String::new("");
+    let mut missing = vize_shared_lib::String::new("");
     for (id, relative) in pages {
         let path = rule_docs_path(id);
         // This operational check retains its established guide authority. The
         // generated rule page supplies examples and links back to that guide.
         let expected = if id == "vue/comment-directive" {
-            vize_l0::String::from("docs/content/guide/lint-execution.md")
+            vize_shared_lib::String::from("docs/content/guide/lint-execution.md")
         } else {
-            vize_l0::cstr!("docs/content/rules/{relative}")
+            vize_shared_lib::cstr!("docs/content/rules/{relative}")
         };
         assert_eq!(path, expected, "{id}");
         if !rules_dir.join(relative).is_file() {
             if !missing.is_empty() {
                 missing.push('\n');
             }
-            vize_l0::append!(missing, "{id} -> {path}");
+            vize_shared_lib::append!(missing, "{id} -> {path}");
         }
     }
     assert!(
@@ -83,10 +83,10 @@ fn synthetic_diagnostic_routes_keep_their_owned_documentation() {
     for route in routes {
         let id = route["id"].as_str().unwrap();
         let page = route["page"].as_str().unwrap();
-        let expected = vize_l0::cstr!("docs/content/rules/{page}");
+        let expected = vize_shared_lib::cstr!("docs/content/rules/{page}");
         assert_eq!(rule_docs_path(id), expected, "{id}");
         for locale in ["", "ja/"] {
-            let path = vize_l0::cstr!("docs/content/{locale}rules/{page}");
+            let path = vize_shared_lib::cstr!("docs/content/{locale}rules/{page}");
             assert!(root.join(path.as_str()).is_file(), "{id}: {path}");
         }
     }
@@ -94,7 +94,7 @@ fn synthetic_diagnostic_routes_keep_their_owned_documentation() {
         rule_docs_path(input["unknown"]["id"].as_str().unwrap()).as_str(),
         input["unknown"]["path"].as_str().unwrap()
     );
-    let filename = vize_l0::String::from("DocumentationControl.vue");
+    let filename = vize_shared_lib::String::from("DocumentationControl.vue");
     let actual = format_results(
         &[Linter::new().lint_sfc(CONTROL, &filename)],
         &[(filename, CONTROL.into())],

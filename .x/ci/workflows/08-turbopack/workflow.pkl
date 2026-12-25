@@ -6,15 +6,15 @@ on {
   workflow_dispatch = null
   pull_request {
     paths = new Listing {
-      "npm/builder/turbopack/**"
-      "npm/builder/shared/**"
-      "npm/builder/rspack/**"
-      "npm/native/**"
-      "crates/vize_atelier_sfc/**"
-      "crates/vize_vitrine/**"
+      "builders/turbopack/**"
+      "builders/shared/**"
+      "builders/rspack/**"
+      "ffi/node/**"
+      "compiler/sfc/**"
+      "ffi/ffi/**"
       "tests/tooling/turbopack-workflow.test.ts"
       ".github/workflows/08-turbopack.yml"
-      "tools/ci/workflows/08-turbopack/scripts/**"
+      ".x/ci/workflows/08-turbopack/scripts/**"
     }
   }
 }
@@ -31,7 +31,7 @@ jobs {
     `runs-on` = ci.linux
     `timeout-minutes` = 30
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/08-turbopack/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/08-turbopack/scripts"
       VIZE_TURBOPACK_ARTIFACTS = "target/turbopack-consumers/${{ github.run_id }}-${{ github.run_attempt }}"
     }
     steps = new Listing {
@@ -54,7 +54,7 @@ jobs {
         run = ci.workflowScript("install-consumer-dependencies.sh")
       }
       ci.command("Build the actual source native image", "vp run --filter @vizejs/native build:ci")
-      ci.command("Seal native image and source identity", "node npm/native/scripts/native-build-receipt.mjs")
+      ci.command("Seal native image and source identity", "node ffi/node/scripts/native-build-receipt.mjs")
       new Dynamic {
         name = "Check authored positions and existing Rspack behavior"
         run = ci.workflowScript("check-authored-positions-and-existing-rspack-behavior.sh")
@@ -65,12 +65,12 @@ jobs {
       }
       new Dynamic {
         name = "Prepare the actual browser"
-        `working-directory` = "npm/builder/turbopack"
+        `working-directory` = "builders/turbopack"
         run = "vp exec playwright install --with-deps chromium"
       }
       new Dynamic {
         name = "Check fresh packed consumer, SSR, hydration, updates and production"
-        run = "node npm/builder/turbopack/test/run-host.mjs"
+        run = "node builders/turbopack/test/run-host.mjs"
       }
       new Dynamic {
         uses = ci.uploadArtifact
@@ -94,7 +94,7 @@ jobs {
           target/turbopack-consumers/${{ github.run_id }}-${{ github.run_attempt }}/strict-consumer/package.json
           target/turbopack-consumers/${{ github.run_id }}-${{ github.run_attempt }}/strict-consumer/pnpm-workspace.yaml
           target/turbopack-consumers/${{ github.run_id }}-${{ github.run_attempt }}/strict-consumer/pnpm-lock.yaml
-          npm/native/.artifacts/native/build-token-receipt.json
+          ffi/node/.artifacts/native/build-token-receipt.json
 
           """
         }

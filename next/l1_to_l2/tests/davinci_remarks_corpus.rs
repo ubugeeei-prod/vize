@@ -22,7 +22,7 @@
 //! Run:
 //!
 //! ```text
-//! cargo test -p vize_l1_to_l2 --features legacy-differential \
+//! cargo test -p vize_ir_l1_to_l2 --features legacy-differential \
 //!     --test davinci_remarks_corpus -- --nocapture
 //! ```
 
@@ -34,16 +34,16 @@ use davinci_remarks_corpus_support as support;
 
 use std::path::{Path, PathBuf};
 
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_l0::dump::remarks::corpus::{CorpusRemark, RemarkCorpus};
-use vize_l0::dump::remarks::diff::{ChangeKind, RemarkChange, diff_corpus};
-use vize_l0::dump::remarks::entry_line;
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::pass::{RemarkCollector, RemarkKind};
-use vize_l0::{Allocator, Span, String, cstr};
-use vize_l1::markup::parse;
-use vize_l1_to_l2::pass::run_transform;
-use vize_l1_to_l2::{LegacyCaps, lower_with_caps};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_ir_l1::markup::parse;
+use vize_ir_l1_to_l2::pass::run_transform;
+use vize_ir_l1_to_l2::{LegacyCaps, lower_with_caps};
+use vize_shared_lib::dump::remarks::corpus::{CorpusRemark, RemarkCorpus};
+use vize_shared_lib::dump::remarks::diff::{ChangeKind, RemarkChange, diff_corpus};
+use vize_shared_lib::dump::remarks::entry_line;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::pass::{RemarkCollector, RemarkKind};
+use vize_shared_lib::{Allocator, Span, String, cstr};
 
 const CORPUS_REL: &str = "tests/_fixtures";
 const BASELINE_REL: &str = "tests/_fixtures/davinci-remarks-baseline.folio";
@@ -95,7 +95,7 @@ fn file_remarks(path: &str, source: &str, out: &mut Vec<CorpusRemark>) {
     let Some(template) = descriptor.template.as_ref() else {
         return;
     };
-    let html = vize_l1::container::lang::is_html_template(template.lang.as_deref());
+    let html = vize_ir_l1::container::lang::is_html_template(template.lang.as_deref());
     if template.src.is_some() || !html {
         return;
     }
@@ -129,7 +129,7 @@ fn current_corpus(root: &Path) -> RemarkCorpus {
 }
 
 fn describe(change: &RemarkChange) -> String {
-    let side = |remark: Option<&vize_l0::pass::observer::RecordedRemark>| {
+    let side = |remark: Option<&vize_shared_lib::pass::observer::RecordedRemark>| {
         remark.map_or_else(|| String::from("-"), entry_line)
     };
     cstr!(

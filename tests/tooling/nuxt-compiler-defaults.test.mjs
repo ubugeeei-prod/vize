@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { test } from "node:test";
 import { inlineVuePluginFixtureOptions } from "./support/vue-config-fixture.ts";
-import { projectViteConfigSource } from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
+import { projectViteConfigSource } from "../../shared/carton/src/config/loader/vite-runtime.mjs";
 
 const directory = new URL(
   "../_fixtures/differential/compiler/nuxt-compiler-defaults/",
@@ -110,7 +110,7 @@ await test("the current Nuxt probe carries every authored scoped compiler policy
   assert.deepEqual(original, frozen);
   assert.deepEqual(bytes("vize.config.json.txt"), frozen);
   const activeProbe = fs.readFileSync(
-    new URL("../../tools/support/compat/nuxt/compiler-defaults-probe.ts", import.meta.url),
+    new URL("../../.x/support/compat/nuxt/compiler-defaults-probe.ts", import.meta.url),
     "utf8",
   );
   assert.ok(activeProbe.includes("inlineVuePluginFixtureOptions(scenario.module, shared)"));

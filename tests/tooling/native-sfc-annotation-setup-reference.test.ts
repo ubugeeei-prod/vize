@@ -14,7 +14,7 @@ const ts = createRequire(new URL("../package.json", import.meta.url))("typescrip
 const pack = JSON.parse(
   fs.readFileSync(
     new URL(
-      "../../crates/vize_atelier_sfc/tests/fixtures/native_sfc_ts_annotation_setup_vue_3_5_35.json",
+      "../../compiler/sfc/tests/fixtures/native_sfc_ts_annotation_setup_vue_3_5_35.json",
       import.meta.url,
     ),
     "utf8",
@@ -87,7 +87,7 @@ test(
   { skip: !captured },
   () => {
     assert.equal(captured.schema, "vize.native-sfc.ts_annotation-setup-capture");
-    assert.equal(captured.adapter, "vize_atelier_sfc::compile_native_sfc");
+    assert.equal(captured.adapter, "vize_compiler_sfc::compile_native_sfc");
     assert.equal(captured.fixtures.length, 3);
     for (const [index, row] of captured.fixtures.entries()) {
       const fixture = pack.fixtures[index];

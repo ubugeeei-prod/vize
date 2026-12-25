@@ -1,20 +1,20 @@
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-    id::NodeId,
+use vize_compiler_emitter::{
+    targets::ssr::{SsrErrorKind, emit_file},
+    write::Recorded,
 };
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
 };
-use vize_l2::{
+use vize_ir_l2::{
     lang::js::NativeTemplateOwner,
     op::{Namespace, Op},
 };
-use vize_l3::decision::ssr::{SsrUnsupported, build_ssr_file_decisions};
-use vize_l4::{
-    targets::ssr::{SsrErrorKind, emit_file},
-    write::Recorded,
+use vize_ir_l3::decision::ssr::{SsrUnsupported, build_ssr_file_decisions};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
+    id::NodeId,
 };
 
 #[test]
@@ -91,7 +91,7 @@ fn original_selected_search_elements_keep_neutral_structure_but_refuse_vue_ssr_r
         captured.push(serde_json::json!({"id":id,"source":source,"template":template,"outcome":"component_role_refusal","reason":"ElementSemantics","node":error.node.map(NodeId::index),"span":{"start":error.span.start,"end":error.span.end}}));
     }
     if let Ok(path) = std::env::var("VIZE_L4_SSR_NATIVE_CAPTURE") {
-        let path = vize_l0::cstr!("{path}.refusals.json");
+        let path = vize_shared_lib::cstr!("{path}.refusals.json");
         std::fs::write(path.as_str(), serde_json::to_vec_pretty(&captured).unwrap()).unwrap();
     }
 }

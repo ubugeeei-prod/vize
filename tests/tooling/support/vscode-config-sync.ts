@@ -15,7 +15,10 @@ const body = [
   "extension.ts",
 ]
   .map((file) => {
-    const source = fs.readFileSync(path.join(root, "editors/vscode/src", file), "utf8");
+    const source = fs.readFileSync(
+      path.join(root, "language_tools/editors/vscode/src", file),
+      "utf8",
+    );
     return stripTypeScriptTypes(source, { mode: "transform" })
       .replace(/^import[\s\S]*?;\n/gm, "")
       .replace(/^export /gm, "");
@@ -180,7 +183,10 @@ export function createSync(
   });
   if (policy.actualOptions) {
     const core = stripTypeScriptTypes(
-      fs.readFileSync(path.join(root, "editors/vscode/src/extension-core.ts"), "utf8"),
+      fs.readFileSync(
+        path.join(root, "language_tools/editors/vscode/src/extension-core.ts"),
+        "utf8",
+      ),
       { mode: "transform" },
     ).replace(/^export /gm, "");
     const coreContext = vm.createContext({});

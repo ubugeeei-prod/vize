@@ -45,7 +45,7 @@ pub(in crate::commands::check) struct TransitiveLocalImports {
     pub(in crate::commands::check) authored: Vec<PathBuf>,
     /// Importer-scoped package routes that Canon materializes as native package
     /// topology. They must never collapse into an exact-specifier map.
-    pub(in crate::commands::check) package_routes: Vec<vize_canon::PackageRouteBinding>,
+    pub(in crate::commands::check) package_routes: Vec<vize_typechecker::PackageRouteBinding>,
 }
 
 impl From<bool> for ImportFileOptions {

@@ -2,12 +2,12 @@ use super::{
     NativeComponent, NativeVueConstructionError, NativeWalkState, PendingNativeComponent,
     VueL2IrProducer,
 };
-use vize_l0::{Allocator, SourceRoot};
-use vize_l1::embed::{
+use vize_ir_l1::embed::{
     EmbedSource, Lang,
     syntax::{ProgramOptions, parse_program_once},
 };
-use vize_l2::lang::js::ProgramInput;
+use vize_ir_l2::lang::js::ProgramInput;
+use vize_shared_lib::{Allocator, SourceRoot};
 
 #[test]
 fn ready_only_transfer_keeps_original_carrier_before_any_driver() {
@@ -77,7 +77,7 @@ fn forgotten_real_walk_refuses_second_entry_and_cannot_issue_native_output() {
         assert_eq!(
             pending.construct_vue_file_in(&mut region),
             Err(NativeVueConstructionError::Artifact(
-                vize_l2::artifact::L2TemplateError::InvalidSpan { node: None, span }
+                vize_ir_l2::artifact::L2TemplateError::InvalidSpan { node: None, span }
             ))
         );
     }
@@ -93,10 +93,10 @@ fn forgotten_real_walk_refuses_second_entry_and_cannot_issue_native_output() {
     assert_eq!(file.artifact().node_count(), 0);
     assert_eq!(
         file.template_issues(),
-        &[vize_l2::file::TemplateIssue {
+        &[vize_ir_l2::file::TemplateIssue {
             node: None,
             span,
-            kind: vize_l2::file::L2IrIssueKind::ActiveTemplateWalk
+            kind: vize_ir_l2::file::L2IrIssueKind::ActiveTemplateWalk
         }]
     );
 }

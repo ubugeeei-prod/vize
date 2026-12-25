@@ -3,7 +3,7 @@
   "id": "lsp/fix-history/on-type-crlf",
   "provenance": {
     "fixCommit": "4d04bc3e53acfddf835f2db70e613abe85ce8df4",
-    "witnessPath": "crates/vize_maestro/src/server/format/on_type/tests.rs",
+    "witnessPath": "language_tools/server/src/server/format/on_type/tests.rs",
     "witnessTest": "a_crlf_document_is_re_indented_like_an_lf_one",
     "inputOrigin": "exact SOURCE literal and LF-to-CRLF transform from the original fix test",
     "contractOrigin": "original CRLF script edit plus complete CSS, no-op and out-of-range controls from the existing LF stdio regression"

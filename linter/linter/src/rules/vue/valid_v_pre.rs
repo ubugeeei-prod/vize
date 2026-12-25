@@ -27,7 +27,7 @@ use crate::ir::ByteRange;
 use crate::markup::{MarkupContext, MarkupElement, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use open_tag::{AuthoredAttribute, authored_attribute, authored_attributes};
-use vize_relief::{ElementNode, RootNode, TemplateChildNode};
+use vize_ast::{ElementNode, RootNode, TemplateChildNode};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/valid-v-pre",

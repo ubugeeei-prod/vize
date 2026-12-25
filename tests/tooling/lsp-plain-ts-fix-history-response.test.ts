@@ -18,7 +18,7 @@ import {
 
 const fixtureDir = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../../tests/_fixtures/differential/lsp/plain-ts-typecheck",
+  "../_fixtures/differential/lsp/plain-ts-typecheck",
 );
 
 type FixtureCase = {

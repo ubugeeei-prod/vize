@@ -13,7 +13,7 @@ pub use targets::{
     SfcCompileTarget, SfcTargetsCompileResult, compile_sfc_for_adapter_targets_with_project,
 };
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_l0::dump::capture::{CaptureClock, StageCapture};
+use vize_shared_lib::dump::capture::{CaptureClock, StageCapture};
 
 /// Compile with dependency data scoped to the caller's native batch.
 #[doc(hidden)]

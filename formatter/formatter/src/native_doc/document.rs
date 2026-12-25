@@ -1,6 +1,6 @@
 //! Arena-resident formatting vocabulary, independent of syntax and layout.
 
-use vize_l0::{Allocator, Box, Vec};
+use vize_shared_lib::{Allocator, Box, Vec};
 
 /// What a breakable line becomes when its enclosing group fits.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

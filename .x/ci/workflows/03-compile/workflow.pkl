@@ -52,7 +52,7 @@ env {
   COMPILE_BENCH_PROFILE_VERSIONS = "${{ inputs.profile_versions || '0.424.10 0.661.0' }}"
   COMPILE_BENCH_BASE = "${{ inputs.base || '' }}"
   // Crates the verify job tests and lints.
-  COMPILE_BENCH_VERIFY = "-p vize_atelier_sfc"
+  COMPILE_BENCH_VERIFY = "-p vize_compiler_sfc"
 }
 
 jobs {
@@ -63,13 +63,13 @@ jobs {
     `timeout-minutes` = 60
     permissions { contents = "read" }
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/03-compile/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/03-compile/scripts"
     }
     steps = new Listing {
       ci.use(ci.checkout)
       ci.workspaceVp()
       ci.command("Install JS dependencies", "vp install --frozen-lockfile --prefer-offline")
-      ci.command("Generate benchmark corpus", #"node tools/benchmarks/scripts/generate.mjs "$COMPILE_BENCH_FILES""#)
+      ci.command("Generate benchmark corpus", #"node .x/benchmarks/scripts/generate.mjs "$COMPILE_BENCH_FILES""#)
       new Dynamic {
         name = "Fetch published natives"
         run = ci.workflowScript("fetch-published-natives.sh")
@@ -106,7 +106,7 @@ jobs {
     `timeout-minutes` = 60
     permissions { contents = "read" }
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/03-compile/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/03-compile/scripts"
     }
     steps = new Listing {
       ci.use(ci.checkout)
@@ -131,7 +131,7 @@ jobs {
         }
         run = ci.workflowScript("build-native-with-symbols.sh")
       }
-      ci.command("Generate benchmark corpus", #"node tools/benchmarks/scripts/generate.mjs "$COMPILE_BENCH_FILES""#)
+      ci.command("Generate benchmark corpus", #"node .x/benchmarks/scripts/generate.mjs "$COMPILE_BENCH_FILES""#)
       new Dynamic {
         name = "Fetch latest published native"
         run = ci.workflowScript("fetch-latest-published-native.sh")
@@ -168,7 +168,7 @@ jobs {
     `timeout-minutes` = 60
     permissions { contents = "read" }
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/03-compile/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/03-compile/scripts"
     }
     steps = new Listing {
       new Dynamic {
@@ -188,7 +188,7 @@ jobs {
         name = "Build base and head natives"
         run = ci.workflowScript("build-base-and-head-natives.sh")
       }
-      ci.command("Generate benchmark corpus", #"node tools/benchmarks/scripts/generate.mjs "$COMPILE_BENCH_FILES""#)
+      ci.command("Generate benchmark corpus", #"node .x/benchmarks/scripts/generate.mjs "$COMPILE_BENCH_FILES""#)
       new Dynamic {
         name = "Measure base against head"
         run = ci.workflowScript("measure-base-against-head.sh")

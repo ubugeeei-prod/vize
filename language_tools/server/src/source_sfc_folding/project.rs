@@ -2,9 +2,9 @@
 
 // This module is exposed only with both experimental source features.
 use tower_lsp::lsp_types::FoldingRange;
-use vize_l0::Allocator;
-use vize_l1::container::vue::DescriptorOptions;
-use vize_l1_to_l2::native_file::{NativeSfcIssue, lower_sfc_native};
+use vize_ir_l1::container::vue::DescriptorOptions;
+use vize_ir_l1_to_l2::native_file::{NativeSfcIssue, lower_sfc_native};
+use vize_shared_lib::Allocator;
 
 use crate::source_project::{ProjectQuery, ProjectQueryResult, SnapshotRefusal};
 

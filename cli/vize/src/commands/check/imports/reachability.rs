@@ -2,8 +2,8 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_canon::PackageRouteBinding;
-use vize_l0::{FxHashMap, FxHashSet};
+use vize_shared_lib::{FxHashMap, FxHashSet};
+use vize_typechecker::PackageRouteBinding;
 
 use super::is_declaration_file;
 

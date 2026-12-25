@@ -2,11 +2,11 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::id::NodeId;
-use vize_l0::side_table::SideTable;
-use vize_l0::{Allocator, Span, String};
-use vize_l2::expr::{ExprRef, OpaqueExpr, OpaqueReason, VueFilterExpr};
-use vize_l2::op::InterpolationOp;
+use vize_ir_l2::expr::{ExprRef, OpaqueExpr, OpaqueReason, VueFilterExpr};
+use vize_ir_l2::op::InterpolationOp;
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::side_table::SideTable;
+use vize_shared_lib::{Allocator, Span, String};
 
 use crate::lower::{TextPart, TextParts, rebuild_source};
 

@@ -24,8 +24,8 @@
 use crate::context::LintContext;
 use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::dialect::VueDialect;
-use vize_relief::{DirectiveNode, ElementNode, ExpressionNode, Namespace};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, Namespace};
+use vize_shared_lib::dialect::VueDialect;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/valid-v-is",
@@ -93,7 +93,7 @@ impl Rule for ValidVIs {
 
         // SVG and MathML owners are accepted; an HTML-namespace owner must be
         // a well-known HTML element rather than a component or custom element.
-        if element.ns == Namespace::Html && !vize_l0::is_html_tag(element.tag) {
+        if element.ns == Namespace::Html && !vize_shared_lib::is_html_tag(element.tag) {
             let message = ctx.t_fmt(
                 "vue/valid-v-is.owner_must_be_html_element",
                 &[("name", element.tag)],

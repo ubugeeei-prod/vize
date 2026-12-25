@@ -44,8 +44,8 @@ impl Drop for ComposedScope {
 
 /// The map pass of a composing compile: keep the links for the scope, and
 /// report no map of its own.
-fn hand_over(doc: &EmitDocument, source: &str) -> vize_l0::String {
+fn hand_over(doc: &EmitDocument, source: &str) -> vize_shared_lib::String {
     let points = composed_points(doc, source);
     POINTS.with(|handed| handed.set(Some(points)));
-    vize_l0::String::default()
+    vize_shared_lib::String::default()
 }

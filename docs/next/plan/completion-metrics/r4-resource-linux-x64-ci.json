@@ -44,7 +44,7 @@
     }
   },
   "preset": "linux-x64-ci",
-  "project": "editors/vscode/test-fixtures/extension-host/real-vue (src/Scenario.vue, the TS-45 fixture)",
+  "project": "language_tools/editors/vscode/test-fixtures/extension-host/real-vue (src/Scenario.vue, the TS-45 fixture)",
   "runs": 3,
   "sampler": "linux /proc/<pid>/stat over the server process tree",
   "server": "/home/runner/_work/vize/vize/target/ci-opt/vize"

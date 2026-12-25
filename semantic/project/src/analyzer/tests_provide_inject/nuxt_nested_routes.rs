@@ -2,7 +2,7 @@ use super::*;
 use crate::{NuxtRenderDirs, PropsValidationIssueKind};
 use std::path::PathBuf;
 use vize_carton::{CompactString, smallvec};
-use vize_croquis::{
+use vize_semantic::{
     ScopeId,
     analysis::{ComponentUsage, PassedProp, SpreadProp},
 };
@@ -23,7 +23,7 @@ fn analyzer(options: CrossFileOptions) -> CrossFileAnalyzer {
     analyzer
 }
 
-fn with_nuxt_page(script: &str, spread: bool, start: u32) -> vize_croquis::Croquis {
+fn with_nuxt_page(script: &str, spread: bool, start: u32) -> vize_semantic::Croquis {
     with_nuxt_page_props(script, &[], spread, start)
 }
 
@@ -32,7 +32,7 @@ fn with_nuxt_page_props(
     props: &[PassedProp],
     spread: bool,
     start: u32,
-) -> vize_croquis::Croquis {
+) -> vize_semantic::Croquis {
     let mut analysis = script_analysis(script, &[]);
     analysis.note_used_component(CompactString::new("NuxtPage"));
     analysis.note_component_usage(ComponentUsage {
@@ -69,7 +69,7 @@ fn passed_prop(name: &str, value: Option<&str>, is_dynamic: bool) -> PassedProp 
     }
 }
 
-fn app_analysis(layout: bool) -> vize_croquis::Croquis {
+fn app_analysis(layout: bool) -> vize_semantic::Croquis {
     let mut analysis = with_nuxt_page("", false, 16);
     if layout {
         analysis.note_used_component(CompactString::new("NuxtLayout"));

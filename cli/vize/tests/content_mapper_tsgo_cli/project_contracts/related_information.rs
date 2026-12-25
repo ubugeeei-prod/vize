@@ -119,7 +119,7 @@ fn related_information_names_authored_files_and_ranges() {
             .filter(|(related, ..)| *related)
             .map(|(_, location, message)| {
                 let message = message.split(" on type ").next().unwrap();
-                vize_l0::cstr!("{location} - {message}")
+                vize_shared_lib::cstr!("{location} - {message}")
             })
             .collect::<Vec<_>>();
         related.sort();
@@ -132,7 +132,7 @@ fn related_information_names_authored_files_and_ranges() {
                     .and_then(|message| message.split_once(':'))
                     .map_or("related", |(code, _)| code);
                 assert_eq!(*related, code == "related", "{report}");
-                vize_l0::cstr!("{location} {code}")
+                vize_shared_lib::cstr!("{location} {code}")
             })
             .collect::<Vec<_>>();
         locations.sort();

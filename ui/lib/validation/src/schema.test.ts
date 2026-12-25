@@ -2,7 +2,7 @@ import { effectScope } from "vue";
 import { expect, it } from "vitest";
 import { render } from "vitest-browser-vue";
 
-import { runMuseaPlay, runMuseaPreviewPlay } from "../../../../tools/support/lib/musea-browser.ts";
+import { runMuseaPlay, runMuseaPreviewPlay } from "../../../../.x/support/lib/musea-browser.ts";
 import {
   issuePath,
   parse,

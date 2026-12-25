@@ -5,9 +5,9 @@ use crate::{
     targets::dom::{DomError, DomErrorKind},
     write::{LinkSink, Writer},
 };
-use vize_l0::id::NodeId;
-use vize_l2::op::OriginalForOp;
-use vize_l3::decision::dom::vue::VueReadKind;
+use vize_ir_l2::op::OriginalForOp;
+use vize_ir_l3::decision::dom::vue::VueReadKind;
+use vize_shared_lib::id::NodeId;
 
 pub(super) fn write<L: LinkSink>(
     rows: &VueRows<'_, '_, '_, '_, '_, '_>,

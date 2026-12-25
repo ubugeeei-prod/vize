@@ -6,7 +6,7 @@ import { combinedCompilerSuccessor } from "../differential/compiler-api-manifest
 const archived = JSON.parse(
   fs.readFileSync(
     new URL(
-      "../../crates/vize_atelier_sfc/tests/fixtures/fix-history/props-default-type-diagnostic.expected.json",
+      "../../compiler/sfc/tests/fixtures/fix-history/props-default-type-diagnostic.expected.json",
       import.meta.url,
     ),
     "utf8",
@@ -51,7 +51,7 @@ void test("pinned official Vue accepts the False JavaScript default and rejects 
   );
   const source = fs.readFileSync(
     new URL(
-      "../../crates/vize_atelier_sfc/tests/fixtures/fix-history/props-default-type-diagnostic.input.txt",
+      "../../compiler/sfc/tests/fixtures/fix-history/props-default-type-diagnostic.input.txt",
       import.meta.url,
     ),
     "utf8",

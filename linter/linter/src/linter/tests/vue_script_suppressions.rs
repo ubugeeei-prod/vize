@@ -1,7 +1,7 @@
 //! Vue compatibility IDs must suppress only their registered script counterpart.
 
 use super::Linter;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 const CASES: [(&str, &str, &str, &str); 5] = [
     (

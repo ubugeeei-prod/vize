@@ -2,8 +2,8 @@
 
 use super::super::super::css_rules;
 use super::{LintResult, Linter};
-use vize_atelier_sfc::SfcDescriptor;
-use vize_l1::markup::SurfaceTree;
+use vize_compiler_sfc::SfcDescriptor;
+use vize_ir_l1::markup::SurfaceTree;
 
 pub(super) fn finish(
     linter: &Linter,
@@ -14,7 +14,7 @@ pub(super) fn finish(
     if css_rules::has_active_builtin_css_rules(linter) {
         let owned_template = descriptor.template.as_ref().is_some_and(|template| {
             template.src.is_none()
-                && vize_l1::container::lang::is_html_template(template.lang.as_deref())
+                && vize_ir_l1::container::lang::is_html_template(template.lang.as_deref())
         });
         css_rules::append_builtin_css_diagnostics(
             linter,

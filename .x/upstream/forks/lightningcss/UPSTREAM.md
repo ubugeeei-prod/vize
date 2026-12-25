@@ -18,13 +18,13 @@ no selected Rust source or original test is omitted.
 Reproduce the source-only import from both authenticated archives with:
 
 ```sh
-vp node tools/support/dependencies/upstream-css-engines.ts \
+vp node .x/support/dependencies/upstream-css-engines.ts \
   lightningcss-1.0.0-alpha.72.crate parcel_sourcemap-2.1.1.crate
 ```
 
 The following changes are deliberately separate from that import:
 
-- A bounded [import-order candidate](../../docs/davinci/decisions/2026-10-12-css-import-order-repair.md)
+- A bounded [import-order candidate](../../docs/next/decisions/2026-10-12-css-import-order-repair.md)
   retains parallel physical loading and replays conditions/owned errors in the
   existing ordering phase. Same-owner emission edges are pruned after context
   validation; original `SourceIndex` printer semantics remain. All original
@@ -67,6 +67,6 @@ copy `UPSTREAM-Cargo.toml` ships in the package because Cargo reserves and
 generates `Cargo.toml.orig` for the effective fork manifest. The unreleased
 upstream NonNegative restructuring is not imported. Published dependency identity changes
 can affect Rust consumers accepting upstream LightningCSS types; the paired
-[decision](../../docs/davinci/decisions/2026-10-12-css-engine-vendor-exit.md)
+[decision](../../docs/next/decisions/2026-10-12-css-engine-vendor-exit.md)
 records qualification and publication blockers. This source candidate grants no
 installed or published acceptance.

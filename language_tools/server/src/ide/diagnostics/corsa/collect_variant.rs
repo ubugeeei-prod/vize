@@ -7,26 +7,26 @@ use super::collect_virtual::{CorsaDocument, CorsaFinished, fetch_finished_diagno
 /// regular Vue and script documents. Relative-only in-memory mirrors cannot
 /// participate in native TypeScript module resolution.
 pub(super) struct VariantProjectContext<'a> {
-    pub options: vize_canon::CorsaVueVirtualDocumentOptions,
+    pub options: vize_typechecker::CorsaVueVirtualDocumentOptions,
     pub overlays: &'a [(std::path::PathBuf, &'a str)],
-    pub virtual_ts_options: &'a vize_canon::virtual_ts::VirtualTsOptions,
+    pub virtual_ts_options: &'a vize_typechecker::virtual_ts::VirtualTsOptions,
 }
 
 /// Sync one art variant document and fetch its finished diagnostics; the
 /// caller assembles every document of the SFC together.
 pub(super) async fn collect_virtual_result_diagnostics(
-    bridge: &std::sync::Arc<vize_canon::CorsaBridge>,
+    bridge: &std::sync::Arc<vize_typechecker::CorsaBridge>,
     virtual_name: String,
     mut virtual_result: VirtualTsResult,
     project: VariantProjectContext<'_>,
     index: usize,
 ) -> Result<
     (CorsaDocument, Vec<CorsaFinished>, Vec<std::path::PathBuf>),
-    vize_canon::CorsaBridgeError,
+    vize_typechecker::CorsaBridgeError,
 > {
     let opened = bridge
         .open_script_virtual_document_with_vue_dependencies(
-            vize_canon::CorsaScriptVirtualDocumentRequest {
+            vize_typechecker::CorsaScriptVirtualDocumentRequest {
                 source_path: std::path::Path::new(&virtual_name),
                 request_path: &virtual_name,
                 code: &virtual_result.code,

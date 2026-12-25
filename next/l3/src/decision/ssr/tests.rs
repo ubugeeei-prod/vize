@@ -1,12 +1,12 @@
 use super::{SsrPart, SsrUnsupported, build_ssr_file_decisions};
 use crate::decision::{DecisionBuildError, build_decisions, policy::TargetPolicy};
-use vize_l0::{Allocator, Span, Vec, id::NodeId};
-use vize_l2::{
+use vize_ir_l2::{
     artifact::{Builder, ComponentFactory},
     file::{TemplatePolicy, TemplateScope},
     lang::js::L2IrProducer,
     op::Namespace,
 };
+use vize_shared_lib::{Allocator, Span, Vec, id::NodeId};
 
 #[test]
 fn sole_walk_retains_original_nodes_root_inheritance_and_void_content() {
@@ -51,7 +51,7 @@ fn sole_walk_retains_original_nodes_root_inheritance_and_void_content() {
     };
     assert_eq!(node, element);
     assert!(!void);
-    let vize_l2::op::Op::Element(original) = &artifact.root().ops[1] else {
+    let vize_ir_l2::op::Op::Element(original) = &artifact.root().ops[1] else {
         panic!("original element")
     };
     assert!(core::ptr::eq(admitted, original.as_ref()));
@@ -146,7 +146,7 @@ fn file_entry_refuses_interrupted_template_and_keeps_sole_owner() {
     #[derive(Clone, Copy)]
     struct Visible;
     impl TemplatePolicy for Visible {
-        fn visible(self, _: &vize_l2::file::Declaration) -> bool {
+        fn visible(self, _: &vize_ir_l2::file::Declaration) -> bool {
             false
         }
     }

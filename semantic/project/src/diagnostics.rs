@@ -346,7 +346,7 @@ pub enum CrossFileDiagnosticKind {
     /// Vue API called outside of setup context (module-level in non-setup script).
     /// Wraps SetupContextViolationKind for unified handling.
     SetupContextViolation {
-        kind: vize_croquis::setup_context::SetupContextViolationKind,
+        kind: vize_semantic::setup_context::SetupContextViolationKind,
         api_name: CompactString,
     },
 }

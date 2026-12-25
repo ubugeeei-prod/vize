@@ -1,7 +1,7 @@
 /**
  * Builds one N-API package for a release target.
  *
- * Usage: node tools/support/github/build-napi-package.ts
+ * Usage: node .x/support/github/build-napi-package.ts
  *   <package-dir> <manifest-path> <package-name> <target> [--cross-compile]
  *
  * Apple targets build the dynamic library with Cargo and copy it to the
@@ -15,7 +15,11 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 
 import { glibcFloorTarget } from "./glibc-floor.ts";
-import { beginNativeBuildReceipt, finishNativeBuildReceipt } from "./native-build-receipt.ts";
+import {
+  beginNativeBuildReceipt,
+  binaryName,
+  finishNativeBuildReceipt,
+} from "./native-build-receipt.ts";
 
 import {
   type CommandEnvironment,
@@ -30,16 +34,12 @@ import {
 } from "../command-runtime.ts";
 
 const usage =
-  "Usage: node tools/support/github/build-napi-package.ts <package-dir> <manifest-path> <package-name> <target> [--cross-compile]";
+  "Usage: node .x/support/github/build-napi-package.ts <package-dir> <manifest-path> <package-name> <target> [--cross-compile]";
 
 export type EntropySource = (size: number) => Uint8Array | undefined;
 
-export function binaryName(crateName: string): string {
-  return crateName.split("_").join("-");
-}
-
 export function napiFeatures(crateName: string): string {
-  return crateName === "vize_vitrine" ? "napi,legacy" : "napi";
+  return crateName === "vize_ffi" ? "napi,legacy" : "napi";
 }
 
 export function isAppleTarget(target: string): boolean {

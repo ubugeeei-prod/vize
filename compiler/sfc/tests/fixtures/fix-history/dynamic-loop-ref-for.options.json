@@ -76,47 +76,47 @@
   "optionReferences": [
     {
       "revision": "9e203108c7b77b8a0bf6243d5db1f2c09c878eac",
-      "path": "crates/vize_atelier_sfc/src/types.rs",
+      "path": "compiler/sfc/src/types.rs",
       "sha256": "32c9667db989725b21f1beb215640392e52ea23733010c59ba853cb90bbbb952"
     },
     {
       "revision": "9e203108c7b77b8a0bf6243d5db1f2c09c878eac",
-      "path": "crates/vize_atelier_sfc/src/compile/entry.rs",
+      "path": "compiler/sfc/src/compile/entry.rs",
       "sha256": "f183aff0cb2f28f4def39e4635a766df8c7bfcaee23d99006713181a0bbbc3d6"
     },
     {
       "revision": "9e203108c7b77b8a0bf6243d5db1f2c09c878eac",
-      "path": "crates/vize_croquis/src/sfc/types.rs",
-      "sha256": "bf6e08b04df948189eecddd8686479dfe1a87fa762ddb420f5b7d37156ba2e6d"
+      "path": "semantic/semantic/src/sfc/types.rs",
+      "sha256": "7d56cc3cb6cef714615654221b7b47d115cd0721e5f2e358d8f74fc7fa4d8b3c"
     },
     {
       "revision": "9e203108c7b77b8a0bf6243d5db1f2c09c878eac",
-      "path": "crates/vize_relief/src/options.rs",
+      "path": "compiler/ast/src/options.rs",
       "sha256": "2ce579b56bc312d8e8154412a80dab3b9734216bd5d9b6a15c0aa567171eb001"
     },
     {
       "revision": "9e203108c7b77b8a0bf6243d5db1f2c09c878eac",
-      "path": "crates/vize_relief/src/options/bindings.rs",
-      "sha256": "8f4a4b77acec3e892bfbf062d1e4e86f7e68402635bf2a2bb61b74bc502dd8e2"
+      "path": "compiler/ast/src/options/bindings.rs",
+      "sha256": "bc8417d6a5e7c3a4687d2debde1b15be2f1e3c14019d6aa60757e6a60a05eec8"
     },
     {
       "revision": "9e203108c7b77b8a0bf6243d5db1f2c09c878eac",
-      "path": "crates/vize_carton/src/config/model/vue.rs",
+      "path": "shared/carton/src/config/model/vue.rs",
       "sha256": "1b6fabdeb232236734afb7b18c78f0ed9ffcc7a7072505368d18285a7a31792b"
     },
     {
       "revision": "9e203108c7b77b8a0bf6243d5db1f2c09c878eac",
-      "path": "crates/vize_relief/src/options/custom_elements.rs",
-      "sha256": "ce5a45ac99baaa034a157e988f5ba7bf1a06686c0ef7fd7af340cb132cfe9124"
+      "path": "compiler/ast/src/options/custom_elements.rs",
+      "sha256": "02a823e02e2bf055b4549d52b3f9575ac94b6e4c49dfa7a876f3cfcd51c792ee"
     }
   ],
   "execution": "not-run; strict profile preparation only; actual full output pending a new source-bound observer build",
   "note": "Descriptor parser defaults are distinct from compileOptions.parse. No imported auxiliary modules or filesystem context supplied by current executable witness.",
   "authoredWitness": {
     "revision": "9e203108c7b77b8a0bf6243d5db1f2c09c878eac",
-    "path": "crates/vize_atelier_sfc/tests/dynamic_template_ref.rs",
+    "path": "compiler/sfc/tests/dynamic_template_ref.rs",
     "symbol": "module_mode_marks_dynamic_refs_in_v_for_as_ref_for",
-    "sourceFileSha256": "45cda608d7304405dede37c25dd0bfa1b81c40bb30fc38b7cd2e7091c6aa64c3",
+    "sourceFileSha256": "d93af76bf5eea5f14cbcbce7a3bb5909127170baa1b11ac7350c52dae0e1bf30",
     "inputSha256": "773403e04457abaab20df73a514c74e83a5b66d6900ddb82c28f67838bcfc527"
   }
 }

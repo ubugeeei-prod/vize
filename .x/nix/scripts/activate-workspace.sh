@@ -1,17 +1,17 @@
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/tools/nix/scripts/activate-workspace.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.x/nix/scripts/activate-workspace.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 @CLEAR_TESTBOX@
 export VIZE_WORKSPACE_ROOT="$PWD"
 export PATH="@VP@/bin:$VIZE_WORKSPACE_ROOT/node_modules/.bin:$PATH"
 export PLAYWRIGHT_BROWSERS_PATH="$PWD/.cache/ms-playwright"
 export WASM_PACK_CACHE="$PWD/.cache/wasm-pack"
 @DARWIN@
-# Rust build accelerators (docs/davinci/decisions/2026-11-25-rust-build-accelerators.md):
+# Rust build accelerators (docs/next/decisions/2026-11-25-rust-build-accelerators.md):
 # kache shares compiled crates across worktrees and target directories, and
 # workspace crates compile with rustc's parallel frontend. Enter the shell
 # with VIZE_KACHE= or VIZE_RUSTC_FRONTEND_JOBS=1 to turn either off.
 case "${RUSTC_WRAPPER:-}" in
-  '' | */tools/support/launchers/rustc.sh) export RUSTC_WRAPPER="$VIZE_WORKSPACE_ROOT/tools/support/launchers/rustc.sh" ;;
+  '' | */.x/support/launchers/rustc.sh) export RUSTC_WRAPPER="$VIZE_WORKSPACE_ROOT/.x/support/launchers/rustc.sh" ;;
 esac
 export VIZE_KACHE="${VIZE_KACHE-@KACHE@/bin/kache}"
 export VIZE_RUSTC_FRONTEND_JOBS="${VIZE_RUSTC_FRONTEND_JOBS:-8}"

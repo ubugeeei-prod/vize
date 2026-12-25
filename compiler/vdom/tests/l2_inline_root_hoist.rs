@@ -17,8 +17,8 @@
 use crate::support;
 
 use vize_atelier_core::options::{BindingMetadata, BindingType, CodegenMode, CodegenOptions};
-use vize_atelier_dom::DomCompilerOptions;
-use vize_l4::targets::dom::artifact::{BindingTable, DomEmitMode, DomEmitOptions};
+use vize_compiler_emitter::targets::dom::artifact::{BindingTable, DomEmitMode, DomEmitOptions};
+use vize_compiler_vdom::DomCompilerOptions;
 
 const BATTERY: &[(&str, &str)] = &[
     (
@@ -249,12 +249,12 @@ fn the_same_battery_keeps_its_root_props_inline_without_the_option() {
 fn the_arm_is_what_moves_the_root_props_into_the_preamble() {
     let metadata = metadata();
     let table = support::bindings::binding_table(&metadata);
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let emit = |src: &str, inline: bool| {
-        vize_l4::targets::dom::artifact::emit_dom_source_with_options(
+        vize_compiler_emitter::targets::dom::artifact::emit_dom_source_with_options(
             &allocator,
             src,
-            vize_l1_to_l2::LegacyCaps::VUE3,
+            vize_ir_l1_to_l2::LegacyCaps::VUE3,
             &emit_options(&table, inline),
         )
         .expect("inline root hoist witness must emit")

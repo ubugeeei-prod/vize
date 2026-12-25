@@ -1,4 +1,4 @@
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub(crate) fn repeated(n: usize) -> String {
     let mut source = String::from("<script setup>const value=1;</script><template><div>");

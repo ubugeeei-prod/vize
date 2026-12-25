@@ -15,7 +15,7 @@
 //! ([`RuleContract::clamp`]), and the drain belongs to its P4-8 wave.
 //!
 //! Every error-severity rule reports without a witness today, so each one's
-//! [`Exemption`] is counted by `docs/davinci/plan/witness-exemptions.tsv`
+//! [`Exemption`] is counted by `docs/next/plan/witness-exemptions.tsv`
 //! (one row per `Error` row below) — the P4-8 waves' drain queue.
 //!
 //! Tiers are the initial P4-6c declaration: a structural check the file's
@@ -24,7 +24,7 @@
 //! not resolve is `Complete`; a pattern that guesses intent is `Heuristic`.
 //! Narrowing a domain or weakening a tier is a breaking change reviewed here.
 
-use vize_l0::diag::{Exemption, RuleContract, Severity};
+use vize_shared_lib::diag::{Exemption, RuleContract, Severity};
 
 macro_rules! row {
     ($name:literal, $tier:ident, $domain:ident, $severity:ident) => {

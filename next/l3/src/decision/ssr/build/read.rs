@@ -4,13 +4,13 @@ use super::super::{
     SsrSetupAccess, SsrSetupExpression, SsrSetupRead, SsrSetupReadKind, SsrUnsupported,
 };
 use oxc_ast::ast::Expression;
-use vize_l0::id::NodeId;
-use vize_l2::{
+use vize_ir_l2::{
     expr::JsExpr,
     file::{DeclarationKind, Namespace},
     lang::js::NativeSelectedSetup,
     resolution::Usage,
 };
+use vize_shared_lib::id::NodeId;
 
 pub(super) fn classify<'owner, 'arena>(
     setup: &NativeSelectedSetup<'owner, 'arena>,

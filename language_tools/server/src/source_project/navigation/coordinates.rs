@@ -1,7 +1,7 @@
 //! Strict original UTF-8 span to LSP UTF-16 conversion, including CRLF.
 use super::NavigationRefusal;
 use tower_lsp::lsp_types::{Position, Range};
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 pub(super) fn offset(
     source: &str,

@@ -52,7 +52,7 @@ struct Case {
     expected_root: Option<String>,
     files: BTreeMap<String, String>,
     #[serde(default)]
-    cli: Vec<vize_l0::String>,
+    cli: Vec<vize_shared_lib::String>,
     #[serde(default)]
     no_ignore: bool,
     selected: Vec<ExpectedFile>,
@@ -71,14 +71,14 @@ fn ledger() -> Corpus {
             Locale::Ja,
             include_str!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../vize_carton/src/i18n/ja.json"
+                "/../../shared/carton/src/i18n/ja.json"
             )),
         ),
         (
             Locale::Zh,
             include_str!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../vize_carton/src/i18n/zh.json"
+                "/../../shared/carton/src/i18n/zh.json"
             )),
         ),
     ] {
@@ -258,13 +258,13 @@ fn operation_sources_and_original_copies_keep_fixed_identity() {
     .unwrap();
     for (name, expected) in ledger["sha256"].as_object().unwrap() {
         let bytes = fs::read(Path::new(CORPUS).join(name)).unwrap();
-        let hex =
-            Sha256::digest(&bytes)
-                .iter()
-                .fold(vize_l0::String::default(), |mut value, byte| {
-                    value.push_str(&vize_l0::cstr!("{byte:02x}"));
-                    value
-                });
+        let hex = Sha256::digest(&bytes).iter().fold(
+            vize_shared_lib::String::default(),
+            |mut value, byte| {
+                value.push_str(&vize_shared_lib::cstr!("{byte:02x}"));
+                value
+            },
+        );
         assert_eq!(hex.as_str(), expected.as_str().unwrap());
     }
     for (copy, original) in ledger["copies"].as_object().unwrap() {

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/tests/template_expression_entities.rs
+source: compiler/sfc/tests/template_expression_entities.rs
 expression: result.code.as_str()
 ---
 import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment } from "vue"

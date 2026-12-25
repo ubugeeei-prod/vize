@@ -5,7 +5,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-use vize_l0::{FxHashMap, String, profiler::global_profiler};
+use vize_shared_lib::{FxHashMap, String, profiler::global_profiler};
 
 pub(crate) const MAX_MANIFEST_BYTES: u64 = 64 * 1024;
 const MAX_DIRECTORY_ENTRIES: usize = 4096;

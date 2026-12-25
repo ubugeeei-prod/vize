@@ -2,7 +2,7 @@ use super::JsxL2Ir;
 use crate::file::{Reference, ScopeId, ScriptUnitId};
 use crate::resolution::SyntaxKind;
 use core::ops::Range;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 pub(super) struct Record<'a> {
     pub kind: SyntaxKind<'a>,
@@ -17,7 +17,7 @@ pub(super) struct Record<'a> {
 /// A node query always borrows the actual owning source, File and syntax.
 ///
 /// ```compile_fail
-/// use vize_l2::lang::js::{JsxL2Ir, JsxNode};
+/// use vize_ir_l2::lang::js::{JsxL2Ir, JsxNode};
 /// fn forge<'f, 'a>(owner: &'f JsxL2Ir<'a>) { let _ = JsxNode { owner, index: 0 }; }
 /// ```
 #[derive(Clone, Copy)]

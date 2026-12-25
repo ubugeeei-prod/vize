@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/release/pkg-pr-new.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/release/pkg-pr-new.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: pkg.pr.new
 
 on:
@@ -38,7 +38,7 @@ jobs:
         run: . "${{ env.VIZE_CI_FILES }}/install-rust-script.sh"
 
       - name: Install package build dependencies
-        run: node tools/support/github/vp-install.ts --filter 'vize-workspace' --filter './npm/cli...' --filter './npm/create-fresco...' --filter './npm/builder/vite...' --filter './npm/linter/oxlint...' --filter './npm/builder/unplugin...' --filter './npm/fresco...' --filter './npm/mcp-musea...' --filter './npm/builder/vite-musea...' --filter './npm/builder/rspack...' --filter './npm/framework/musea-nuxt...' --filter './npm/framework/nuxt-lint-config...' --filter './npm/framework/nuxt...' --filter './npm/ui...' --filter './npm/lib/*' --filter './tools...'
+        run: node .x/support/github/vp-install.ts --filter 'vize-workspace' --filter './cli/npm/vize...' --filter './tui/create...' --filter './builders/vite...' --filter './linter/adapters/oxlint...' --filter './builders/unplugin...' --filter './tui/fresco...' --filter './gallery/mcp...' --filter './gallery/adapters/vite-plugin...' --filter './builders/rspack...' --filter './gallery/adapters/nuxt...' --filter './linter/adapters/nuxt-lint-config...' --filter './builders/nuxt...' --filter './ui/ui...' --filter './ui/lib/*' --filter './tools...'
 
       - name: Build preview packages
         run: vp run --workspace-root build:packages

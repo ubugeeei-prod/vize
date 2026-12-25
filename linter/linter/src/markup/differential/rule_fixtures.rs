@@ -11,7 +11,7 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 use super::fixture_syntax;
 

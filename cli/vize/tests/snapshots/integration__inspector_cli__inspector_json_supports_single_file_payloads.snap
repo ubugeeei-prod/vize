@@ -1,5 +1,5 @@
 ---
-source: crates/vize/tests/inspector_cli.rs
+source: cli/vize/tests/inspector_cli.rs
 expression: "serde_json::to_string_pretty(&snapshot).unwrap()"
 ---
 {

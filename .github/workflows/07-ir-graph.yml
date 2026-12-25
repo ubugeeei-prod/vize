@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/07-ir-graph/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/07-ir-graph/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Davinci IR graph queries
 on:
   pull_request:
@@ -7,11 +7,11 @@ on:
       - ".github/workflows/07-ir-graph.yml"
       - "tests/formal/ir-graph/**"
       - tests/formal/position-index/**
-      - tools/ci/workflows/07-ir-graph/scripts/**
-      - crates/vize_maestro/src/document/store.rs
-      - crates/vize_maestro/src/source_project/query.rs
-      - crates/vize_maestro/src/source_project/scoped_component.rs
-      - crates/vize_maestro/src/source_project/snapshot.rs
+      - .x/ci/workflows/07-ir-graph/scripts/**
+      - language_tools/server/src/document/store.rs
+      - language_tools/server/src/source_project/query.rs
+      - language_tools/server/src/source_project/scoped_component.rs
+      - language_tools/server/src/source_project/snapshot.rs
   workflow_dispatch:
 permissions: { contents: read }
 concurrency:
@@ -32,8 +32,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/07-ir-graph/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/07-ir-graph/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd

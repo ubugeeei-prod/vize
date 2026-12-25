@@ -3,7 +3,7 @@ use crate::support::vite_config;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 pub struct CheckOutput {
     pub success: bool,
@@ -117,7 +117,7 @@ fn workspace_vue_package() -> Option<PathBuf> {
         root.join("playground/node_modules/vue"),
         root.join("examples/vite-musea/node_modules/vue"),
         root.join("examples/jsx-tsx/node_modules/vue"),
-        root.join("npm/framework/nuxt/node_modules/vue"),
+        root.join("builders/nuxt/node_modules/vue"),
     ]
     .into_iter()
     .find(|candidate| candidate.exists())

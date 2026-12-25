@@ -1,5 +1,5 @@
 use super::ServerState;
-use vize_l0::config::TypeCheckerConfig;
+use vize_shared_lib::config::TypeCheckerConfig;
 
 #[test]
 fn native_checker_snapshot_retains_one_project_model_on_reload() {

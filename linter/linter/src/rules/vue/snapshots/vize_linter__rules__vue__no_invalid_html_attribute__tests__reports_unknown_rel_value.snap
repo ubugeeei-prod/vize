@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/vue/no_invalid_html_attribute.rs
+source: linter/linter/src/rules/vue/no_invalid_html_attribute.rs
 expression: result.diagnostics
 ---
 [

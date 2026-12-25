@@ -128,10 +128,10 @@ fn component_fields(
     let source = component_source(ctx, resolved_path)?;
     let filename = resolved_path.to_string_lossy();
     let descriptor = ctx.state.component_descriptor(resolved_path, &source)?;
-    let analysis = vize_atelier_sfc::croquis::analyze_sfc_descriptor_resolved(
+    let analysis = vize_compiler_sfc::croquis::analyze_sfc_descriptor_resolved(
         &descriptor,
         None,
-        vize_atelier_sfc::croquis::SfcCroquisOptions::full(),
+        vize_compiler_sfc::croquis::SfcCroquisOptions::full(),
         ctx.state.options_api_enabled(),
         ctx.state.legacy_vue2_enabled(),
         &filename,
@@ -176,7 +176,7 @@ fn component_source(ctx: &IdeContext<'_>, path: &Path) -> Option<String> {
     std::fs::read_to_string(path).ok()
 }
 
-fn props_contract(macros: &vize_croquis::macros::MacroTracker) -> Option<String> {
+fn props_contract(macros: &vize_semantic::macros::MacroTracker) -> Option<String> {
     if let Some(type_args) = macros
         .define_props()
         .and_then(|call| call.type_args.as_ref())
@@ -201,7 +201,7 @@ fn props_contract(macros: &vize_croquis::macros::MacroTracker) -> Option<String>
     Some(format!("{{ {fields} }}"))
 }
 
-fn emits_contract(macros: &vize_croquis::macros::MacroTracker) -> Option<String> {
+fn emits_contract(macros: &vize_semantic::macros::MacroTracker) -> Option<String> {
     if let Some(type_args) = macros
         .define_emits()
         .and_then(|call| call.type_args.as_ref())
@@ -225,7 +225,7 @@ fn emits_contract(macros: &vize_croquis::macros::MacroTracker) -> Option<String>
     Some(format!("{{ {fields} }}"))
 }
 
-fn slots_contract(macros: &vize_croquis::macros::MacroTracker) -> Option<String> {
+fn slots_contract(macros: &vize_semantic::macros::MacroTracker) -> Option<String> {
     if let Some(type_args) = macros
         .define_slots()
         .and_then(|call| call.type_args.as_ref())
@@ -253,7 +253,7 @@ fn slots_contract(macros: &vize_croquis::macros::MacroTracker) -> Option<String>
     Some(format!("{{ {fields} }}"))
 }
 
-fn model_contract(macros: &vize_croquis::macros::MacroTracker) -> Option<String> {
+fn model_contract(macros: &vize_semantic::macros::MacroTracker) -> Option<String> {
     let models = macros.models();
     if models.is_empty() {
         return None;

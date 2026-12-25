@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/musea/prefer_design_tokens.rs
+source: linter/linter/src/rules/musea/prefer_design_tokens.rs
 expression: result.diagnostics
 ---
 [

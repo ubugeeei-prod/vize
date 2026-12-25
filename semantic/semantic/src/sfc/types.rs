@@ -4,7 +4,7 @@ mod errors;
 mod template;
 
 pub use errors::SfcError;
-pub use vize_relief::options::{BindingMetadata, BindingType};
+pub use vize_ast::options::{BindingMetadata, BindingType};
 
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
@@ -301,7 +301,7 @@ pub struct SfcParseOptions {
     /// Whether empty blocks should be ignored.
     pub ignore_empty: bool,
     /// Template parser options.
-    pub template_parse_options: Option<vize_relief::options::ParserOptions>,
+    pub template_parse_options: Option<vize_ast::options::ParserOptions>,
 }
 
 /// Padding option for source-map alignment.

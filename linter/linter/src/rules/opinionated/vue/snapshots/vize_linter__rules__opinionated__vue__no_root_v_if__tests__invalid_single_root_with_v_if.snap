@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/opinionated/vue/no_root_v_if.rs
+source: linter/linter/src/rules/opinionated/vue/no_root_v_if.rs
 expression: result.diagnostics
 ---
 [

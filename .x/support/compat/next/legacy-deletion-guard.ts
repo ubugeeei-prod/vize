@@ -3,7 +3,7 @@ import { pathToFileURL } from "node:url";
 import { rustRoots } from "../../repository-layout.ts";
 
 const legacyManifest =
-  /^crates\/(?:vize_armature|vize_relief|vize_croquis(?:_cf)?|vize_atelier_[^/]+)\/Cargo\.toml$/;
+  /^compiler\/(?:parser|ast|semantic(?:_project_analyzer)?|sfc_compiler|jsx_compiler|vdom|vapor|ssr|legacy\/[^/]+)\/Cargo\.toml$/;
 const auditWorkflow = ".github/workflows/level-deletion-readiness.yml";
 const shaPattern = /^[0-9a-f]{40}$/;
 
@@ -16,37 +16,37 @@ interface LegacyRouteWitness {
 const legacyRouteWitnesses: readonly LegacyRouteWitness[] = [
   {
     route: "CLI build compatibility compiler",
-    path: "crates/vize/src/commands/build/runner/compile.rs",
+    path: "cli/vize/src/commands/build/runner/compile.rs",
     marker: "compile_sfc_with_custom_elements_template_syntax_codegen_and_experimental_options(",
   },
   {
     route: "CLI build stats compatibility compiler",
-    path: "crates/vize/src/commands/build/runner/compile_stats.rs",
+    path: "cli/vize/src/commands/build/runner/compile_stats.rs",
     marker: "compile_sfc_with_custom_elements_template_syntax_codegen_and_experimental_options(",
   },
   {
     route: "DOM compatibility emitter",
-    path: "crates/vize_atelier_dom/src/compile/inner.rs",
+    path: "compiler/vdom/src/compile/inner.rs",
     marker: "generate_with_sections_and_experimental_options_slot_scope_and_environment(",
   },
   {
     route: "DOM SFC compatibility selection",
-    path: "crates/vize_atelier_dom/src/compile/sfc.rs",
+    path: "compiler/vdom/src/compile/sfc.rs",
     marker: "DomCompilePipelineOptions::after_refusal_with_experimental_options(",
   },
   {
     route: "SSR compatibility emitter",
-    path: "crates/vize_atelier_ssr/src/compile.rs",
+    path: "compiler/ssr/src/compile.rs",
     marker: "codegen_ctx.generate(&root)",
   },
   {
     route: "Vapor compatibility transform",
-    path: "crates/vize_atelier_vapor/src/compile/inner.rs",
+    path: "compiler/vapor/src/compile/inner.rs",
     marker: "transform_with_custom_elements_and_template_syntax_quirks_and_hoisted_scope_id(",
   },
   {
     route: "Vapor compatibility emitter",
-    path: "crates/vize_atelier_vapor/src/compile/inner.rs",
+    path: "compiler/vapor/src/compile/inner.rs",
     marker: "vapor_lower::transform_to_ir_with_spans(",
   },
 ];
@@ -101,7 +101,11 @@ export function hasExactSuccessfulAudit(response: unknown, sha: string): boolean
 }
 
 function command(binary: string, args: readonly string[]): string {
-  return execFileSync(binary, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  return execFileSync(binary, args, {
+    encoding: "utf8",
+    maxBuffer: 256 * 1024 * 1024,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
 }
 
 function ensureCommit(sha: string): void {

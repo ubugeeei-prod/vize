@@ -2,13 +2,13 @@
 
 use super::attribute_entity_sink::OriginalFirstScalarSink;
 use super::{Parser, callbacks::ParserCallbacks, current_whitespace_strategy};
-use vize_l0::{Allocator, Vec};
-use vize_l1::markup::{Component, Delimiters, Document, LexOptions, Lexer};
-use vize_relief::{
+use vize_ast::{
     RootNode,
     errors::CompilerError,
     options::{ParserOptions, WhitespaceStrategy},
 };
+use vize_ir_l1::markup::{Component, Delimiters, Document, LexOptions, Lexer};
+use vize_shared_lib::{Allocator, Vec};
 
 pub(super) fn parse_with_compat<'a>(
     mut parser: Parser<'a>,

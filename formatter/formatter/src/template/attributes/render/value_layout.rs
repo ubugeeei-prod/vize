@@ -5,7 +5,7 @@ use crate::template::directives::should_format_expression;
 use crate::template::literal_lines::Representation;
 use crate::template::literal_spans::ValueLines;
 use unicode_width::UnicodeWidthStr;
-use vize_l0::string_builder::TextBuf;
+use vize_shared_lib::string_builder::TextBuf;
 
 pub(super) fn write_overflowing_value(
     output: &mut TextBuf,

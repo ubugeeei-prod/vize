@@ -17,12 +17,12 @@ use std::{
 use vize_atelier_core::{
     CodegenMode, CodegenOptions, ParserOptions, TransformOptions, codegen, parser, transform,
 };
-use vize_l0::{Allocator, config::VueVersion};
+use vize_shared_lib::{Allocator, config::VueVersion};
 
 #[test]
 fn raw_slot_numeric_values_keep_the_original_implicit_and_explicit_coercion() {
     let rows: Vec<Value> = serde_json::from_str(include_str!(
-        "../../../tests/_fixtures/differential/compiler/component-slot-text-7970/raw-cases.json"
+        "../../../../tests/_fixtures/differential/compiler/component-slot-text-7970/raw-cases.json"
     ))
     .expect("whole authored raw controls");
     let mut observations = Vec::new();
@@ -34,7 +34,7 @@ fn raw_slot_numeric_values_keep_the_original_implicit_and_explicit_coercion() {
             source,
             ParserOptions {
                 dialect: VueVersion::V1,
-                is_native_tag: Some(vize_l0::is_platform_tag),
+                is_native_tag: Some(vize_shared_lib::is_platform_tag),
                 ..Default::default()
             },
         );
@@ -76,7 +76,7 @@ fn raw_slot_numeric_values_keep_the_original_implicit_and_explicit_coercion() {
     }
     assert_eq!(observations.len(), 5);
     let runner = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../tests/tooling/support/slot-text-raw-7970.mjs");
+        .join("../../../tests/tooling/support/slot-text-raw-7970.mjs");
     let mut child = Command::new("node")
         .arg(runner)
         .env("NODE_ENV", "production")

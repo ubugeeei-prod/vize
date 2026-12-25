@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/ci/workflows/03-check-gate/scripts/run-the-fail-closed-check-benchmark-gate.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-node tools/benchmarks/scripts/check-gate.mjs \
-  --input tools/benchmarks/scripts/__in__ \
+# DO NOT EDIT. Generated from .x/ci/workflows/03-check-gate/scripts/run-the-fail-closed-check-benchmark-gate.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
+node .x/benchmarks/scripts/check-gate.mjs \
+  --input .x/benchmarks/scripts/__in__ \
   --vize-bin target/ci-opt/vize \
   --check-file-count "$VIZE_CHECK_BENCH_FILE_COUNT" \
   --runs "$VIZE_CHECK_BENCH_RUNS" \

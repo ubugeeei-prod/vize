@@ -987,10 +987,10 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.21",
  "valgrind-requests",
- "vize_l0",
- "vize_l1",
- "vize_l1_to_l2",
- "vize_l2",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
+ "vize_shared_lib",
 ]
 
 [[package]]
@@ -1003,13 +1003,13 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.21",
  "vize_atelier_core",
- "vize_atelier_ssr",
- "vize_canon",
  "vize_carton",
- "vize_l0",
- "vize_l1",
- "vize_l1_to_l2",
- "vize_l2",
+ "vize_compiler_ssr",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
+ "vize_shared_lib",
+ "vize_typechecker",
 ]
 
 [[package]]
@@ -2934,12 +2934,12 @@ dependencies = [
  "oxc_ast_visit",
  "oxc_span",
  "poc-support",
- "vize_l0",
- "vize_l1",
- "vize_l2",
- "vize_l3",
- "vize_l4",
+ "vize_compiler_emitter",
+ "vize_ir_l1",
+ "vize_ir_l2",
+ "vize_ir_l3",
  "vize_oxc_parser",
+ "vize_shared_lib",
 ]
 
 [[package]]
@@ -2950,12 +2950,12 @@ dependencies = [
  "oxc_ast_visit",
  "oxc_span",
  "poc-support",
- "vize_l0",
- "vize_l1",
- "vize_l2",
- "vize_l3",
- "vize_l4",
+ "vize_compiler_emitter",
+ "vize_ir_l1",
+ "vize_ir_l2",
+ "vize_ir_l3",
  "vize_oxc_parser",
+ "vize_shared_lib",
 ]
 
 [[package]]
@@ -2963,8 +2963,8 @@ name = "poc-coffeescript"
 version = "0.474.0"
 dependencies = [
  "poc-support",
- "vize_l0",
- "vize_l2",
+ "vize_ir_l2",
+ "vize_shared_lib",
 ]
 
 [[package]]
@@ -2972,8 +2972,8 @@ name = "poc-moonbit"
 version = "0.474.0"
 dependencies = [
  "poc-support",
- "vize_l0",
- "vize_l2",
+ "vize_ir_l2",
+ "vize_shared_lib",
 ]
 
 [[package]]
@@ -2984,8 +2984,8 @@ dependencies = [
  "rustpython-ruff_python_ast",
  "rustpython-ruff_python_parser",
  "rustpython-ruff_text_size",
- "vize_l0",
- "vize_l2",
+ "vize_ir_l2",
+ "vize_shared_lib",
 ]
 
 [[package]]
@@ -2996,11 +2996,11 @@ dependencies = [
  "oxc_ast_visit",
  "oxc_span",
  "poc-support",
- "vize_l0",
- "vize_l2",
- "vize_l3",
- "vize_l4",
+ "vize_compiler_emitter",
+ "vize_ir_l2",
+ "vize_ir_l3",
  "vize_oxc_parser",
+ "vize_shared_lib",
 ]
 
 [[package]]
@@ -3010,13 +3010,13 @@ dependencies = [
  "oxc_ast",
  "oxc_ast_visit",
  "oxc_span",
- "vize_l0",
- "vize_l1",
- "vize_l1_to_l2",
- "vize_l2",
- "vize_l2_to_l3",
- "vize_l3",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
+ "vize_ir_l2_to_l3",
+ "vize_ir_l3",
  "vize_oxc_parser",
+ "vize_shared_lib",
 ]
 
 [[package]]
@@ -3027,12 +3027,12 @@ dependencies = [
  "oxc_ast_visit",
  "oxc_span",
  "poc-support",
- "vize_l0",
- "vize_l1",
- "vize_l2",
- "vize_l3",
- "vize_l4",
+ "vize_compiler_emitter",
+ "vize_ir_l1",
+ "vize_ir_l2",
+ "vize_ir_l3",
  "vize_oxc_parser",
+ "vize_shared_lib",
 ]
 
 [[package]]
@@ -4479,52 +4479,45 @@ dependencies = [
  "tempfile",
  "unicode-width",
  "url",
- "vize_armature",
+ "vize_ast",
  "vize_atelier_core",
- "vize_atelier_dom",
- "vize_atelier_sfc",
- "vize_atelier_vapor",
- "vize_canon",
  "vize_carton",
- "vize_croquis",
- "vize_croquis_cf",
- "vize_curator",
+ "vize_compiler_emitter",
+ "vize_compiler_vapor",
+ "vize_compiler_vdom",
  "vize_doctor",
- "vize_fresco",
- "vize_glyph",
- "vize_l0",
- "vize_l1",
- "vize_l1_to_l2",
- "vize_l2",
- "vize_l3",
- "vize_l4",
- "vize_maestro",
- "vize_musea",
+ "vize_formatter",
+ "vize_gallery",
+ "vize_inspector",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
+ "vize_ir_l3",
+ "vize_language_server",
+ "vize_linter",
  "vize_oxc_parser",
- "vize_patina",
- "vize_relief",
+ "vize_parser",
+ "vize_semantic",
+ "vize_semantic_project",
+ "vize_compiler_sfc",
+ "vize_shared_lib",
+ "vize_tui",
+ "vize_typechecker",
 ]
 
 [[package]]
-name = "vize_armature"
+name = "vize_ast"
 version = "0.474.0"
 dependencies = [
- "compact_str",
- "criterion",
- "davinci_harness",
- "davinci_test_support",
- "htmlize",
- "insta",
- "oxc_allocator",
  "oxc_ast",
- "oxc_span",
+ "oxc_ast_visit",
+ "oxc_diagnostics",
  "oxc_syntax",
  "serde",
+ "serde_json",
  "thiserror 2.0.21",
- "vize_l0",
- "vize_l1",
- "vize_oxc_parser",
- "vize_relief",
+ "vize_carton",
+ "vize_shared_lib",
 ]
 
 [[package]]
@@ -4549,172 +4542,14 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.21",
- "vize_armature",
- "vize_croquis",
- "vize_l0",
- "vize_l1",
- "vize_l1_to_l2",
- "vize_l2",
+ "vize_ast",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
  "vize_oxc_parser",
- "vize_relief",
-]
-
-[[package]]
-name = "vize_atelier_dom"
-version = "0.474.0"
-dependencies = [
- "criterion",
- "davinci_harness",
- "insta",
- "oxc_allocator",
- "oxc_span",
- "phf 0.13.1",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "toml",
- "vize_atelier_core",
- "vize_curator",
- "vize_l0",
- "vize_l1_to_l2",
- "vize_l4",
- "vize_oxc_parser",
-]
-
-[[package]]
-name = "vize_atelier_jsx"
-version = "0.474.0"
-dependencies = [
- "criterion",
- "davinci_harness",
- "insta",
- "oxc_allocator",
- "oxc_ast",
- "oxc_ast_visit",
- "oxc_diagnostics",
- "oxc_semantic",
- "oxc_sourcemap",
- "oxc_span",
- "oxc_syntax",
- "serde",
- "serde_json",
- "sha2",
- "vize_atelier_core",
- "vize_atelier_sfc",
- "vize_atelier_ssr",
- "vize_atelier_vapor",
- "vize_croquis",
- "vize_l0",
- "vize_l1",
- "vize_l1_to_l2",
- "vize_l2",
- "vize_l4",
- "vize_oxc_parser",
- "vize_relief",
-]
-
-[[package]]
-name = "vize_atelier_sfc"
-version = "0.474.0"
-dependencies = [
- "criterion",
- "davinci_harness",
- "davinci_test_support",
- "insta",
- "libc",
- "memchr",
- "mimalloc",
- "oxc_allocator",
- "oxc_ast",
- "oxc_ast_visit",
- "oxc_codegen",
- "oxc_semantic",
- "oxc_sourcemap",
- "oxc_span",
- "oxc_syntax",
- "oxc_transformer",
- "parcel_selectors",
- "pklrust",
- "regex",
- "serde",
- "serde_json",
- "sha2",
- "tempfile",
- "thiserror 2.0.21",
- "toml",
- "vize_armature",
- "vize_atelier_core",
- "vize_atelier_dom",
- "vize_atelier_ssr",
- "vize_atelier_vapor",
- "vize_carton",
- "vize_croquis",
- "vize_l0",
- "vize_l1",
- "vize_l1_to_l2",
- "vize_l2",
- "vize_l3",
- "vize_l4",
- "vize_lightningcss",
- "vize_oxc_parser",
- "vize_parcel_sourcemap",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "vize_atelier_ssr"
-version = "0.474.0"
-dependencies = [
- "criterion",
- "davinci_harness",
- "davinci_test_support",
- "insta",
- "serde",
- "serde_json",
- "vize_armature",
- "vize_atelier_core",
- "vize_atelier_sfc",
- "vize_curator",
- "vize_l0",
- "vize_l1",
- "vize_l1_to_l2",
- "vize_l2",
- "vize_l2_to_l3",
- "vize_l3",
- "vize_l4",
- "vize_relief",
-]
-
-[[package]]
-name = "vize_atelier_vapor"
-version = "0.474.0"
-dependencies = [
- "criterion",
- "davinci_harness",
- "insta",
- "oxc_allocator",
- "oxc_ast",
- "oxc_ast_visit",
- "oxc_semantic",
- "oxc_span",
- "oxc_syntax",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "vize_atelier_core",
- "vize_atelier_dom",
- "vize_atelier_ssr",
- "vize_carton",
- "vize_croquis",
- "vize_curator",
- "vize_l0",
- "vize_l1",
- "vize_l1_to_l2",
- "vize_l2",
- "vize_l2_to_l3",
- "vize_l3",
- "vize_l4",
- "vize_oxc_parser",
+ "vize_parser",
+ "vize_semantic",
+ "vize_shared_lib",
 ]
 
 [[package]]
@@ -4724,60 +4559,10 @@ dependencies = [
  "criterion",
  "serde_json",
  "vize",
- "vize_canon",
  "vize_doctor",
- "vize_fresco",
- "vize_l0",
-]
-
-[[package]]
-name = "vize_canon"
-version = "0.474.0"
-dependencies = [
- "corsa",
- "corsa_lsp",
- "criterion",
- "dashmap 6.2.1",
- "davinci_harness",
- "davinci_test_support",
- "dirs",
- "futures",
- "glob",
- "insta",
- "junction",
- "libc",
- "lsp-types 0.97.0",
- "memchr",
- "oxc_allocator",
- "oxc_ast",
- "oxc_ast_visit",
- "oxc_diagnostics",
- "oxc_semantic",
- "oxc_sourcemap",
- "oxc_span",
- "oxc_syntax",
- "rayon",
- "serde",
- "serde_json",
- "sha2",
- "tempfile",
- "thiserror 2.0.21",
- "tracing",
- "vize_armature",
- "vize_atelier_core",
- "vize_atelier_jsx",
- "vize_atelier_sfc",
- "vize_carton",
- "vize_croquis",
- "vize_l0",
- "vize_l1",
- "vize_l1_to_l2",
- "vize_l2",
- "vize_l4",
- "vize_oxc_parser",
- "vize_relief",
- "walkdir",
- "xxhash-rust",
+ "vize_shared_lib",
+ "vize_tui",
+ "vize_typechecker",
 ]
 
 [[package]]
@@ -4797,325 +4582,13 @@ dependencies = [
  "serde_json",
  "sha2",
  "tempfile",
- "vize_l0",
  "vize_oxc_parser",
+ "vize_shared_lib",
  "which",
 ]
 
 [[package]]
-name = "vize_croquis"
-version = "0.474.0"
-dependencies = [
- "criterion",
- "dashmap 6.2.1",
- "davinci_harness",
- "davinci_test_support",
- "index_vec",
- "insta",
- "memchr",
- "once_cell",
- "oxc_allocator",
- "oxc_ast",
- "oxc_ast_visit",
- "oxc_semantic",
- "oxc_span",
- "oxc_syntax",
- "regex",
- "rustc-hash",
- "serde",
- "serde_json",
- "tempfile",
- "thin-vec",
- "vize_armature",
- "vize_atelier_sfc",
- "vize_carton",
- "vize_l0",
- "vize_l1",
- "vize_l1_to_l2",
- "vize_l2",
- "vize_l3",
- "vize_l4",
- "vize_oxc_parser",
- "vize_relief",
-]
-
-[[package]]
-name = "vize_croquis_cf"
-version = "0.474.0"
-dependencies = [
- "criterion",
- "davinci_harness",
- "ecow",
- "fixedbitset",
- "insta",
- "lasso",
- "oxc_allocator",
- "oxc_ast",
- "oxc_ast_visit",
- "oxc_semantic",
- "oxc_span",
- "rustc-hash",
- "serde",
- "serde_json",
- "vize_armature",
- "vize_carton",
- "vize_croquis",
- "vize_l0",
- "vize_l1",
- "vize_l1_to_l2",
- "vize_oxc_parser",
-]
-
-[[package]]
-name = "vize_curator"
-version = "0.474.0"
-dependencies = [
- "davinci_test_support",
- "insta",
- "oxc_allocator",
- "oxc_ast",
- "oxc_ast_visit",
- "oxc_span",
- "serde",
- "serde_json",
- "vize_atelier_core",
- "vize_atelier_sfc",
- "vize_croquis",
- "vize_croquis_cf",
- "vize_l0",
- "vize_l1",
- "vize_l1_to_l2",
- "vize_oxc_parser",
-]
-
-[[package]]
-name = "vize_doctor"
-version = "0.474.0"
-dependencies = [
- "criterion",
- "globset",
- "serde",
- "serde_json",
- "sha2",
- "tempfile",
- "vize_armature",
- "vize_croquis",
- "vize_croquis_cf",
- "vize_l0",
-]
-
-[[package]]
-name = "vize_fresco"
-version = "0.474.0"
-dependencies = [
- "compact_str",
- "criterion",
- "crossterm",
- "errno",
- "fast-float2",
- "insta",
- "libc",
- "napi",
- "napi-build",
- "napi-derive",
- "rustc-hash",
- "rustix",
- "serde",
- "serde_json",
- "smallvec",
- "taffy",
- "thiserror 2.0.21",
- "unicode-segmentation",
- "unicode-width",
- "vize_l0",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "vize_glyph"
-version = "0.474.0"
-dependencies = [
- "criterion",
- "davinci_harness",
- "davinci_test_support",
- "insta",
- "memchr",
- "oxc_allocator",
- "oxc_ast",
- "oxc_span",
- "serde",
- "serde_json",
- "sha2",
- "thiserror 2.0.21",
- "unicode-width",
- "vize_l0",
- "vize_l1",
- "vize_l2",
- "vize_lightningcss",
- "vize_oxc_formatter",
- "vize_oxc_formatter_core",
-]
-
-[[package]]
-name = "vize_incremental"
-version = "0.474.0"
-dependencies = [
- "davinci_harness",
- "salsa",
- "toml",
- "vize_croquis",
- "vize_l0",
- "vize_l1",
- "vize_l1_to_l2",
- "vize_l2",
-]
-
-[[package]]
-name = "vize_l0"
-version = "0.474.0"
-dependencies = [
- "bitflags 2.13.2",
- "compact_str",
- "criterion",
- "davinci_harness",
- "davinci_test_support",
- "insta",
- "memchr",
- "once_cell",
- "oxc_allocator",
- "oxc_syntax",
- "phf 0.13.1",
- "rustc-hash",
- "serde",
- "serde_json",
- "simdutf8",
- "smallvec",
- "stacker",
- "str_indices",
- "tempfile",
- "vize_atelier_sfc",
- "vize_carton",
- "vize_croquis",
- "vize_l0_derive",
- "vize_l1",
- "vize_l1_to_l2",
- "vize_l2",
- "xxhash-rust",
-]
-
-[[package]]
-name = "vize_l0_derive"
-version = "0.474.0"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.117",
-]
-
-[[package]]
-name = "vize_l1"
-version = "0.474.0"
-dependencies = [
- "cssparser",
- "davinci_harness",
- "davinci_test_support",
- "htmlize",
- "memchr",
- "oxc_allocator",
- "oxc_ast",
- "oxc_ast_visit",
- "oxc_diagnostics",
- "oxc_span",
- "serde_json",
- "vize_armature",
- "vize_l0",
- "vize_oxc_parser",
-]
-
-[[package]]
-name = "vize_l1_to_l2"
-version = "0.474.0"
-dependencies = [
- "criterion",
- "davinci_harness",
- "davinci_test_support",
- "insta",
- "oxc_ast",
- "oxc_ast_visit",
- "oxc_semantic",
- "oxc_span",
- "oxc_syntax",
- "serde_json",
- "sha2",
- "smallvec",
- "toml",
- "vize_atelier_core",
- "vize_atelier_dom",
- "vize_atelier_sfc",
- "vize_carton",
- "vize_croquis",
- "vize_l0",
- "vize_l1",
- "vize_l2",
- "vize_l4",
- "vize_oxc_parser",
-]
-
-[[package]]
-name = "vize_l2"
-version = "0.474.0"
-dependencies = [
- "davinci_test_support",
- "oxc_ast",
- "oxc_ast_visit",
- "oxc_semantic",
- "oxc_span",
- "oxc_syntax",
- "serde",
- "serde_json",
- "sha2",
- "vize_armature",
- "vize_croquis",
- "vize_l0",
- "vize_l1",
- "vize_oxc_parser",
- "vize_relief",
-]
-
-[[package]]
-name = "vize_l2_to_l3"
-version = "0.474.0"
-dependencies = [
- "davinci_test_support",
- "insta",
- "serde_json",
- "vize_atelier_sfc",
- "vize_l0",
- "vize_l1",
- "vize_l1_to_l2",
- "vize_l2",
- "vize_l3",
-]
-
-[[package]]
-name = "vize_l3"
-version = "0.474.0"
-dependencies = [
- "davinci_harness",
- "davinci_test_support",
- "oxc_ast",
- "oxc_span",
- "serde_json",
- "toml",
- "vize_l0",
- "vize_l1",
- "vize_l1_to_l2",
- "vize_l2",
- "vize_oxc_parser",
-]
-
-[[package]]
-name = "vize_l4"
+name = "vize_compiler_emitter"
 version = "0.474.0"
 dependencies = [
  "davinci_test_support",
@@ -5129,12 +4602,420 @@ dependencies = [
  "oxc_syntax",
  "oxc_transformer",
  "serde_json",
- "vize_l0",
- "vize_l1",
- "vize_l1_to_l2",
- "vize_l2",
- "vize_l3",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
+ "vize_ir_l3",
  "vize_oxc_parser",
+ "vize_shared_lib",
+]
+
+[[package]]
+name = "vize_compiler_ssr"
+version = "0.474.0"
+dependencies = [
+ "criterion",
+ "davinci_harness",
+ "davinci_test_support",
+ "insta",
+ "serde",
+ "serde_json",
+ "vize_ast",
+ "vize_atelier_core",
+ "vize_compiler_emitter",
+ "vize_inspector",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
+ "vize_ir_l2_to_l3",
+ "vize_ir_l3",
+ "vize_parser",
+ "vize_compiler_sfc",
+ "vize_shared_lib",
+]
+
+[[package]]
+name = "vize_compiler_vapor"
+version = "0.474.0"
+dependencies = [
+ "criterion",
+ "davinci_harness",
+ "insta",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_semantic",
+ "oxc_span",
+ "oxc_syntax",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "vize_atelier_core",
+ "vize_carton",
+ "vize_compiler_emitter",
+ "vize_compiler_ssr",
+ "vize_compiler_vdom",
+ "vize_inspector",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
+ "vize_ir_l2_to_l3",
+ "vize_ir_l3",
+ "vize_oxc_parser",
+ "vize_semantic",
+ "vize_shared_lib",
+]
+
+[[package]]
+name = "vize_compiler_vdom"
+version = "0.474.0"
+dependencies = [
+ "criterion",
+ "davinci_harness",
+ "insta",
+ "oxc_allocator",
+ "oxc_span",
+ "phf 0.13.1",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "toml",
+ "vize_atelier_core",
+ "vize_compiler_emitter",
+ "vize_inspector",
+ "vize_ir_l1_to_l2",
+ "vize_oxc_parser",
+ "vize_shared_lib",
+]
+
+[[package]]
+name = "vize_doctor"
+version = "0.474.0"
+dependencies = [
+ "criterion",
+ "globset",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "vize_parser",
+ "vize_semantic",
+ "vize_semantic_project",
+ "vize_shared_lib",
+]
+
+[[package]]
+name = "vize_ffi"
+version = "0.474.0"
+dependencies = [
+ "getrandom 0.3.4",
+ "glob",
+ "ignore",
+ "insta",
+ "js-sys",
+ "napi",
+ "napi-build",
+ "napi-derive",
+ "oxc-miette 4.0.0",
+ "oxc_ast",
+ "oxc_codegen",
+ "oxc_sourcemap",
+ "oxc_span",
+ "oxlint_html_renderer186",
+ "rayon",
+ "regex",
+ "serde",
+ "serde-wasm-bindgen",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "vize",
+ "vize_ast",
+ "vize_atelier_core",
+ "vize_carton",
+ "vize_compiler_emitter",
+ "vize_compiler_ssr",
+ "vize_compiler_vapor",
+ "vize_compiler_vdom",
+ "vize_formatter",
+ "vize_gallery",
+ "vize_inspector",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
+ "vize_ir_l3",
+ "vize_compiler_jsx",
+ "vize_language_server",
+ "vize_linter",
+ "vize_oxc_parser",
+ "vize_semantic",
+ "vize_semantic_project",
+ "vize_compiler_sfc",
+ "vize_shared_lib",
+ "vize_typechecker",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
+name = "vize_formatter"
+version = "0.474.0"
+dependencies = [
+ "criterion",
+ "davinci_harness",
+ "davinci_test_support",
+ "insta",
+ "memchr",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_span",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror 2.0.21",
+ "unicode-width",
+ "vize_ir_l1",
+ "vize_ir_l2",
+ "vize_lightningcss",
+ "vize_oxc_formatter",
+ "vize_oxc_formatter_core",
+ "vize_shared_lib",
+]
+
+[[package]]
+name = "vize_gallery"
+version = "0.474.0"
+dependencies = [
+ "criterion",
+ "davinci_harness",
+ "insta",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "vize_ir_l1",
+ "vize_semantic",
+ "vize_shared_lib",
+]
+
+[[package]]
+name = "vize_incremental"
+version = "0.474.0"
+dependencies = [
+ "davinci_harness",
+ "salsa",
+ "toml",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
+ "vize_semantic",
+ "vize_shared_lib",
+]
+
+[[package]]
+name = "vize_inspector"
+version = "0.474.0"
+dependencies = [
+ "davinci_test_support",
+ "insta",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_span",
+ "serde",
+ "serde_json",
+ "vize_atelier_core",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_oxc_parser",
+ "vize_semantic",
+ "vize_semantic_project",
+ "vize_compiler_sfc",
+ "vize_shared_lib",
+]
+
+[[package]]
+name = "vize_ir_l1"
+version = "0.474.0"
+dependencies = [
+ "cssparser",
+ "davinci_harness",
+ "davinci_test_support",
+ "htmlize",
+ "memchr",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_diagnostics",
+ "oxc_span",
+ "serde_json",
+ "vize_oxc_parser",
+ "vize_parser",
+ "vize_shared_lib",
+]
+
+[[package]]
+name = "vize_ir_l1_to_l2"
+version = "0.474.0"
+dependencies = [
+ "criterion",
+ "davinci_harness",
+ "davinci_test_support",
+ "insta",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_semantic",
+ "oxc_span",
+ "oxc_syntax",
+ "serde_json",
+ "sha2",
+ "smallvec",
+ "toml",
+ "vize_atelier_core",
+ "vize_carton",
+ "vize_compiler_emitter",
+ "vize_compiler_vdom",
+ "vize_ir_l1",
+ "vize_ir_l2",
+ "vize_oxc_parser",
+ "vize_semantic",
+ "vize_compiler_sfc",
+ "vize_shared_lib",
+]
+
+[[package]]
+name = "vize_ir_l2"
+version = "0.474.0"
+dependencies = [
+ "davinci_test_support",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_semantic",
+ "oxc_span",
+ "oxc_syntax",
+ "serde",
+ "serde_json",
+ "sha2",
+ "vize_ast",
+ "vize_ir_l1",
+ "vize_oxc_parser",
+ "vize_parser",
+ "vize_semantic",
+ "vize_shared_lib",
+]
+
+[[package]]
+name = "vize_ir_l2_to_l3"
+version = "0.474.0"
+dependencies = [
+ "davinci_test_support",
+ "insta",
+ "serde_json",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
+ "vize_ir_l3",
+ "vize_compiler_sfc",
+ "vize_shared_lib",
+]
+
+[[package]]
+name = "vize_ir_l3"
+version = "0.474.0"
+dependencies = [
+ "davinci_harness",
+ "davinci_test_support",
+ "oxc_ast",
+ "oxc_span",
+ "serde_json",
+ "toml",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
+ "vize_oxc_parser",
+ "vize_shared_lib",
+]
+
+[[package]]
+name = "vize_compiler_jsx"
+version = "0.474.0"
+dependencies = [
+ "criterion",
+ "davinci_harness",
+ "insta",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_diagnostics",
+ "oxc_semantic",
+ "oxc_sourcemap",
+ "oxc_span",
+ "oxc_syntax",
+ "serde",
+ "serde_json",
+ "sha2",
+ "vize_ast",
+ "vize_atelier_core",
+ "vize_compiler_emitter",
+ "vize_compiler_ssr",
+ "vize_compiler_vapor",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
+ "vize_oxc_parser",
+ "vize_semantic",
+ "vize_compiler_sfc",
+ "vize_shared_lib",
+]
+
+[[package]]
+name = "vize_language_server"
+version = "0.474.0"
+dependencies = [
+ "async-trait",
+ "dashmap 6.2.1",
+ "davinci_harness",
+ "davinci_test_support",
+ "dirs",
+ "futures",
+ "htmlize",
+ "ignore",
+ "insta",
+ "libc",
+ "memchr",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_diagnostics",
+ "oxc_semantic",
+ "oxc_span",
+ "oxc_syntax",
+ "parking_lot",
+ "ropey",
+ "rustix",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "tower",
+ "tower-lsp",
+ "tracing",
+ "tracing-subscriber",
+ "vize_ast",
+ "vize_carton",
+ "vize_formatter",
+ "vize_gallery",
+ "vize_incremental",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
+ "vize_compiler_jsx",
+ "vize_linter",
+ "vize_oxc_parser",
+ "vize_parser",
+ "vize_semantic",
+ "vize_compiler_sfc",
+ "vize_shared_lib",
+ "vize_typechecker",
 ]
 
 [[package]]
@@ -5171,69 +5052,51 @@ dependencies = [
 ]
 
 [[package]]
-name = "vize_maestro"
+name = "vize_linter"
 version = "0.474.0"
 dependencies = [
- "async-trait",
- "dashmap 6.2.1",
+ "corsa",
+ "criterion",
+ "cssparser",
  "davinci_harness",
  "davinci_test_support",
- "dirs",
- "futures",
- "htmlize",
- "ignore",
+ "globset",
  "insta",
- "libc",
  "memchr",
+ "oxc-miette 3.0.1",
  "oxc_allocator",
  "oxc_ast",
  "oxc_ast_visit",
  "oxc_diagnostics",
+ "oxc_ecmascript",
+ "oxc_estree",
  "oxc_semantic",
  "oxc_span",
  "oxc_syntax",
- "parking_lot",
- "ropey",
+ "rayon",
+ "regex",
  "rustix",
  "serde",
  "serde_json",
- "sha2",
  "tempfile",
- "tower",
- "tower-lsp",
- "tracing",
- "tracing-subscriber",
- "vize_armature",
- "vize_atelier_jsx",
- "vize_atelier_sfc",
- "vize_canon",
- "vize_carton",
- "vize_croquis",
- "vize_glyph",
- "vize_incremental",
- "vize_l0",
- "vize_l1",
- "vize_l1_to_l2",
- "vize_l2",
- "vize_musea",
- "vize_oxc_parser",
- "vize_patina",
- "vize_relief",
-]
-
-[[package]]
-name = "vize_musea"
-version = "0.474.0"
-dependencies = [
- "criterion",
- "davinci_harness",
- "insta",
- "serde",
- "serde_json",
  "thiserror 2.0.21",
- "vize_croquis",
- "vize_l0",
- "vize_l1",
+ "vize_ast",
+ "vize_carton",
+ "vize_compiler_emitter",
+ "vize_formatter",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
+ "vize_ir_l3",
+ "vize_compiler_jsx",
+ "vize_lightningcss",
+ "vize_oxc_parser",
+ "vize_parser",
+ "vize_semantic",
+ "vize_compiler_sfc",
+ "vize_shared_lib",
+ "vize_typechecker",
+ "which",
 ]
 
 [[package]]
@@ -5322,72 +5185,185 @@ dependencies = [
  "serde",
  "serde_json",
  "vize_atelier_core",
- "vize_atelier_dom",
- "vize_atelier_sfc",
  "vize_carton",
+ "vize_compiler_vdom",
+ "vize_compiler_sfc",
 ]
 
 [[package]]
-name = "vize_patina"
+name = "vize_parser"
 version = "0.474.0"
 dependencies = [
- "corsa",
+ "compact_str",
  "criterion",
- "cssparser",
  "davinci_harness",
  "davinci_test_support",
- "globset",
+ "htmlize",
+ "insta",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_span",
+ "oxc_syntax",
+ "serde",
+ "thiserror 2.0.21",
+ "vize_ast",
+ "vize_ir_l1",
+ "vize_oxc_parser",
+ "vize_shared_lib",
+]
+
+[[package]]
+name = "vize_semantic"
+version = "0.474.0"
+dependencies = [
+ "criterion",
+ "dashmap 6.2.1",
+ "davinci_harness",
+ "davinci_test_support",
+ "index_vec",
  "insta",
  "memchr",
- "oxc-miette 3.0.1",
+ "once_cell",
  "oxc_allocator",
  "oxc_ast",
  "oxc_ast_visit",
- "oxc_diagnostics",
- "oxc_ecmascript",
- "oxc_estree",
  "oxc_semantic",
  "oxc_span",
  "oxc_syntax",
- "rayon",
  "regex",
- "rustix",
+ "rustc-hash",
  "serde",
  "serde_json",
  "tempfile",
- "thiserror 2.0.21",
- "vize_armature",
- "vize_atelier_jsx",
- "vize_atelier_sfc",
- "vize_canon",
+ "thin-vec",
+ "vize_ast",
  "vize_carton",
- "vize_croquis",
- "vize_glyph",
- "vize_l0",
- "vize_l1",
- "vize_l1_to_l2",
- "vize_l2",
- "vize_l3",
- "vize_l4",
- "vize_lightningcss",
+ "vize_compiler_emitter",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
+ "vize_ir_l3",
  "vize_oxc_parser",
- "vize_relief",
- "which",
+ "vize_parser",
+ "vize_compiler_sfc",
+ "vize_shared_lib",
 ]
 
 [[package]]
-name = "vize_relief"
+name = "vize_semantic_project"
 version = "0.474.0"
 dependencies = [
+ "criterion",
+ "davinci_harness",
+ "ecow",
+ "fixedbitset",
+ "insta",
+ "lasso",
+ "oxc_allocator",
  "oxc_ast",
  "oxc_ast_visit",
- "oxc_diagnostics",
- "oxc_syntax",
+ "oxc_semantic",
+ "oxc_span",
+ "rustc-hash",
  "serde",
  "serde_json",
- "thiserror 2.0.21",
  "vize_carton",
- "vize_l0",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_oxc_parser",
+ "vize_parser",
+ "vize_semantic",
+ "vize_shared_lib",
+]
+
+[[package]]
+name = "vize_compiler_sfc"
+version = "0.474.0"
+dependencies = [
+ "criterion",
+ "davinci_harness",
+ "davinci_test_support",
+ "insta",
+ "libc",
+ "memchr",
+ "mimalloc",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_codegen",
+ "oxc_semantic",
+ "oxc_sourcemap",
+ "oxc_span",
+ "oxc_syntax",
+ "oxc_transformer",
+ "parcel_selectors",
+ "pklrust",
+ "regex",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "thiserror 2.0.21",
+ "toml",
+ "vize_atelier_core",
+ "vize_carton",
+ "vize_compiler_emitter",
+ "vize_compiler_ssr",
+ "vize_compiler_vapor",
+ "vize_compiler_vdom",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
+ "vize_ir_l3",
+ "vize_lightningcss",
+ "vize_oxc_parser",
+ "vize_parcel_sourcemap",
+ "vize_parser",
+ "vize_semantic",
+ "vize_shared_lib",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "vize_shared_lib"
+version = "0.474.0"
+dependencies = [
+ "bitflags 2.13.2",
+ "compact_str",
+ "criterion",
+ "davinci_harness",
+ "davinci_test_support",
+ "insta",
+ "memchr",
+ "once_cell",
+ "oxc_allocator",
+ "oxc_syntax",
+ "phf 0.13.1",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+ "simdutf8",
+ "smallvec",
+ "stacker",
+ "str_indices",
+ "tempfile",
+ "vize_carton",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
+ "vize_semantic",
+ "vize_compiler_sfc",
+ "vize_shared_lib_derive",
+ "xxhash-rust",
+]
+
+[[package]]
+name = "vize_shared_lib_derive"
+version = "0.474.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.117",
 ]
 
 [[package]]
@@ -5398,63 +5374,87 @@ dependencies = [
  "serde",
  "toml",
  "vize_atelier_core",
- "vize_atelier_sfc",
- "vize_atelier_vapor",
- "vize_canon",
- "vize_l0",
+ "vize_compiler_vapor",
+ "vize_compiler_sfc",
+ "vize_shared_lib",
+ "vize_typechecker",
 ]
 
 [[package]]
-name = "vize_vitrine"
+name = "vize_tui"
 version = "0.474.0"
 dependencies = [
- "getrandom 0.3.4",
- "glob",
- "ignore",
+ "compact_str",
+ "criterion",
+ "crossterm",
+ "errno",
+ "fast-float2",
  "insta",
- "js-sys",
+ "libc",
  "napi",
  "napi-build",
  "napi-derive",
- "oxc-miette 4.0.0",
+ "rustc-hash",
+ "rustix",
+ "serde",
+ "serde_json",
+ "smallvec",
+ "taffy",
+ "thiserror 2.0.21",
+ "unicode-segmentation",
+ "unicode-width",
+ "vize_shared_lib",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "vize_typechecker"
+version = "0.474.0"
+dependencies = [
+ "corsa",
+ "corsa_lsp",
+ "criterion",
+ "dashmap 6.2.1",
+ "davinci_harness",
+ "davinci_test_support",
+ "dirs",
+ "futures",
+ "glob",
+ "insta",
+ "junction",
+ "libc",
+ "lsp-types 0.97.0",
+ "memchr",
+ "oxc_allocator",
  "oxc_ast",
- "oxc_codegen",
+ "oxc_ast_visit",
+ "oxc_diagnostics",
+ "oxc_semantic",
  "oxc_sourcemap",
  "oxc_span",
- "oxlint_html_renderer186",
+ "oxc_syntax",
  "rayon",
- "regex",
  "serde",
- "serde-wasm-bindgen",
  "serde_json",
  "sha2",
  "tempfile",
- "vize",
+ "thiserror 2.0.21",
+ "tracing",
+ "vize_ast",
  "vize_atelier_core",
- "vize_atelier_dom",
- "vize_atelier_jsx",
- "vize_atelier_sfc",
- "vize_atelier_ssr",
- "vize_atelier_vapor",
- "vize_canon",
  "vize_carton",
- "vize_croquis",
- "vize_croquis_cf",
- "vize_curator",
- "vize_glyph",
- "vize_l0",
- "vize_l1",
- "vize_l1_to_l2",
- "vize_l2",
- "vize_l3",
- "vize_l4",
- "vize_maestro",
- "vize_musea",
+ "vize_compiler_emitter",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
+ "vize_compiler_jsx",
  "vize_oxc_parser",
- "vize_patina",
- "vize_relief",
- "wasm-bindgen",
- "web-sys",
+ "vize_parser",
+ "vize_semantic",
+ "vize_compiler_sfc",
+ "vize_shared_lib",
+ "walkdir",
+ "xxhash-rust",
 ]
 
 [[package]]

@@ -11,8 +11,8 @@ use oxc_ast_visit::Visit;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use vize_atelier_core::{CodegenResult, TemplateSyntaxMode};
-use vize_atelier_dom::{DomCompilerOptions, compile_template_with_template_syntax};
-use vize_atelier_sfc::{SfcCompileOptions, compile_sfc_with_template_syntax, parse_sfc};
+use vize_compiler_sfc::{SfcCompileOptions, compile_sfc_with_template_syntax, parse_sfc};
+use vize_compiler_vdom::{DomCompilerOptions, compile_template_with_template_syntax};
 
 const INPUT: &str = include_str!("fixtures/ideographic_if_whitespace.json");
 const INPUT_SHA: &str = "12f5aa7b64146f3a9dc753b37060f2b82721553599bf8a79a39859954d43acd5";
@@ -138,7 +138,7 @@ fn invalid_ideographic_condition_retains_the_whole_original_byte_span() {
         TemplateSyntaxMode::Strict,
         TemplateSyntaxMode::Quirks,
     ] {
-        let allocator = vize_l0::Allocator::default();
+        let allocator = vize_shared_lib::Allocator::default();
         let options = DomCompilerOptions {
             prefix_identifiers: true,
             ..Default::default()

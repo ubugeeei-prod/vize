@@ -3,7 +3,7 @@ import "../../lib/Actions.pkl" as ci
 name = "Benchmark - scoped CSS"
 on {
   pull_request {
-    paths = List("crates/vize_atelier_sfc/src/style.rs", "crates/vize_atelier_sfc/src/style/**", "tools/benchmarks/src/scoped_css.rs", "tools/benchmarks/scripts/scoped-css-paired.ts", "tools/ci/workflows/03-scoped-css/**", ".github/workflows/03-scoped-css.yml")
+    paths = List("compiler/sfc/src/style.rs", "compiler/sfc/src/style/**", ".x/benchmarks/src/scoped_css.rs", ".x/benchmarks/scripts/scoped-css-paired.ts", ".x/ci/workflows/03-scoped-css/**", ".github/workflows/03-scoped-css.yml")
   }
   workflow_dispatch {
     inputs {
@@ -49,8 +49,8 @@ jobs {
         }
       }
       ci.rust("1.100.0")
-      ci.command("Build authentic source consumers and separate allocation observers", "node tools/benchmarks/scripts/scoped-css-paired.ts prepare")
-      ci.command("Require equal full outputs, first-call and warm CPU pairs, allocation witnesses", "node tools/benchmarks/scripts/scoped-css-paired.ts measure")
+      ci.command("Build authentic source consumers and separate allocation observers", "node .x/benchmarks/scripts/scoped-css-paired.ts prepare")
+      ci.command("Require equal full outputs, first-call and warm CPU pairs, allocation witnesses", "node .x/benchmarks/scripts/scoped-css-paired.ts measure")
       new Dynamic {
         name = "Retain every source identity, sample, observer and raw profile"
         `if` = "always()"

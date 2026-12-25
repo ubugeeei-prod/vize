@@ -8,7 +8,7 @@ import type {
   ComponentOptions,
   ComponentPublicInstance,
   VueRuntime,
-} from "../../../../../npm/devtools/tests/options-binding-runtime-types.ts";
+} from "../../../../../inspector/devtools/tests/options-binding-runtime-types.ts";
 
 type Context = "root" | "child";
 interface HostNode {
@@ -73,7 +73,7 @@ const spec: FixturePack = JSON.parse(
   fs.readFileSync(new URL("./cases.json", import.meta.url), "utf8"),
 );
 const packets: PacketPack = JSON.parse(fs.readFileSync(packetsPath, "utf8"));
-const require = createRequire(path.join(repository, "npm/devtools/package.json"));
+const require = createRequire(path.join(repository, "inspector/devtools/package.json"));
 const vueUrl = pathToFileURL(require.resolve("vue/dist/vue.runtime.esm-bundler.js")).href;
 const vue: VueRuntime = await import(vueUrl);
 assert.equal(vue.version, spec.vueVersion);

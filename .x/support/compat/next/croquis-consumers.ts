@@ -1,6 +1,6 @@
 // Croquis consumption matrix generator (Davinci P0-7).
 //
-// Enumerates the public analysis products of crates/vize_croquis
+// Enumerates the public analysis products of semantic/semantic
 // (the `pub` fields of the `Croquis` struct in src/croquis.rs, the
 // tracker/product types those fields reference, the types re-exported by
 // croquis.rs, and the crate-root `pub use` groups in src/lib.rs), then
@@ -12,7 +12,7 @@
 //
 // This file is the CLI; the stages live in ./lib:
 //   rust-source.ts         comment/string stripping + `use`-tree parsing
-//   croquis-products.ts    product enumeration from vize_croquis sources
+//   croquis-products.ts    product enumeration from vize_semantic sources
 //   crates.ts              workspace crate + .rs discovery
 //   croquis-producers.ts   workspace table of croquis-value producers
 //   croquis-file-index.ts  per-file alias tables (pub-use fixpoint)
@@ -21,17 +21,17 @@
 //   croquis-shards.ts      committed index + one shard per consuming crate
 //   artifact-set.ts        byte-exact --write/--check of the shard set
 //
-// The committed matrix is sharded: docs/davinci/plan/croquis-consumption.md
-// (method + product set, which depend only on vize_croquis) and
-// docs/davinci/plan/croquis-consumption/<crate>.md (resolved consumption and
+// The committed matrix is sharded: docs/next/plan/croquis-consumption.md
+// (method + product set, which depend only on vize_semantic) and
+// docs/next/plan/croquis-consumption/<crate>.md (resolved consumption and
 // non-product imports). Cross-crate totals and naive-grep diagnostics change
 // on independent source edits; every --check prints their fresh report and
 // --summary prints the same source-qualified report on demand.
 //
 // Usage:
-//   node tools/support/compat/davinci/croquis-consumers.ts --write     # regenerate index + shards
-//   node tools/support/compat/davinci/croquis-consumers.ts --check     # byte-compare against committed
-//   node tools/support/compat/davinci/croquis-consumers.ts --summary   # print cross-crate totals
+//   node .x/support/compat/next/croquis-consumers.ts --write     # regenerate index + shards
+//   node .x/support/compat/next/croquis-consumers.ts --check     # byte-compare against committed
+//   node .x/support/compat/next/croquis-consumers.ts --summary   # print cross-crate totals
 //
 // Node builtins only. Output is deterministic (stable sort everywhere,
 // no timestamps, no absolute paths).
@@ -64,7 +64,7 @@ function main() {
   const mode = process.argv[2];
   if (mode !== "--write" && mode !== "--check" && mode !== "--summary") {
     console.error(
-      "usage: node tools/support/compat/davinci/croquis-consumers.ts --write | --check | --summary",
+      "usage: node .x/support/compat/next/croquis-consumers.ts --write | --check | --summary",
     );
     process.exit(2);
   }

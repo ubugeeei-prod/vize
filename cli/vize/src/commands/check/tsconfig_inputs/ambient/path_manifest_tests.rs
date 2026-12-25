@@ -27,7 +27,8 @@ fn hidden_path_manifests_keep_module_and_missing_reference_roots() {
     for reference in ["types/builder-env.d.ts", "types/missing.d.ts"] {
         std::fs::write(
             root.join(".nuxt/env.d.ts"),
-            vize_l0::cstr!("/// <reference path=\"{reference}\" />\nexport {{}};\n").as_bytes(),
+            vize_shared_lib::cstr!("/// <reference path=\"{reference}\" />\nexport {{}};\n")
+                .as_bytes(),
         )
         .unwrap();
         let files = collect_hidden_ambient_declaration_files(

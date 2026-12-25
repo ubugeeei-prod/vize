@@ -6,7 +6,7 @@ import { cargoArtifacts } from "./cargo-artifacts.ts";
 const carrierName = process.argv[2];
 assert.ok(carrierName);
 const root = "evidence",
-  carrierFile = "davinci/vize_l0/examples/" + carrierName + ".rs";
+  carrierFile = "shared/shared_lib/examples/" + carrierName + ".rs";
 const read = (name: string) => textFile(join(root, name)).trim();
 const base = read("base.sha"),
   firstParent = read("first-parent.sha");
@@ -25,9 +25,9 @@ function roleBuild(role: string) {
     assert.equal(result.length, 1, name);
     return result[0]!;
   }
-  const croquis = select("vize_croquis", "lib"),
+  const croquis = select("vize_semantic", "lib"),
     carrier = select(carrierName!, "example");
-  assert.equal(croquis.manifest_path, join(sourceRoot, "crates/vize_croquis/Cargo.toml"));
+  assert.equal(croquis.manifest_path, join(sourceRoot, "semantic/semantic/Cargo.toml"));
   assert.equal(carrier.target.src_path, join(sourceRoot, carrierFile));
   const binarySha256 = fileSha256(carrier.executable);
   assert.equal(binarySha256, fileSha256(join(root, "normal-" + role)));
@@ -44,9 +44,7 @@ function roleBuild(role: string) {
   );
   return {
     sourceRoot,
-    recoverySha256: fileSha256(
-      join(sourceRoot, "crates/vize_croquis/src/script_parser/recovery.rs"),
-    ),
+    recoverySha256: fileSha256(join(sourceRoot, "semantic/semantic/src/script_parser/recovery.rs")),
     lockSha256: fileSha256(join(sourceRoot, "Cargo.lock")),
     carrierSha256: fileSha256(join(sourceRoot, carrierFile)),
     binarySha256,

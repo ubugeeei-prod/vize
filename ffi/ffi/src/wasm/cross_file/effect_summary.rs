@@ -1,7 +1,7 @@
 //! Build effect facts from original block grammar and binding ownership.
 
-use vize_atelier_sfc::SfcDescriptor;
-use vize_croquis::{EffectGraphScript, EffectGraphSummary, build_effect_graph_from_sfc_scripts};
+use vize_compiler_sfc::SfcDescriptor;
+use vize_semantic::{EffectGraphScript, EffectGraphSummary, build_effect_graph_from_sfc_scripts};
 
 pub(super) fn from_descriptor(descriptor: &SfcDescriptor<'_>) -> EffectGraphSummary {
     let script = descriptor

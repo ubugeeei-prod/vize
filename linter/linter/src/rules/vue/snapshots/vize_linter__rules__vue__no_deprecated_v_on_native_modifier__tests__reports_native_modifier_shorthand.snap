@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/vue/no_deprecated_v_on_native_modifier.rs
+source: linter/linter/src/rules/vue/no_deprecated_v_on_native_modifier.rs
 expression: result.diagnostics
 ---
 [

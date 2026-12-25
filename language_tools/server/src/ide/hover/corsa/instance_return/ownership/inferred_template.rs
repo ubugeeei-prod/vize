@@ -8,8 +8,8 @@ use oxc_ast::{
 use oxc_parser::Parser;
 use oxc_semantic::{Semantic, SemanticBuilder};
 use oxc_span::SourceType;
-use vize_l0::{String, ToCompactString};
-use vize_relief::{ElementType, ExpressionNode, PropNode, TemplateChildNode};
+use vize_ast::{ElementType, ExpressionNode, PropNode, TemplateChildNode};
+use vize_shared_lib::{String, ToCompactString};
 
 pub(super) fn at_context(ctx: &IdeContext<'_>) -> bool {
     let Some(descriptor) = ctx.descriptor() else {
@@ -21,7 +21,7 @@ pub(super) fn at_context(ctx: &IdeContext<'_>) -> bool {
     let Some(template) = descriptor.template.as_ref() else {
         return false;
     };
-    if !vize_l1::container::lang::is_html_template(template.lang.as_deref())
+    if !vize_ir_l1::container::lang::is_html_template(template.lang.as_deref())
         || template.attrs.keys().any(|name| name.as_ref() != "lang")
     {
         return false;
@@ -106,7 +106,7 @@ fn inferred_key<'a>(semantic: &Semantic<'a>, name: &str) -> Option<&'a str> {
 
 fn vue_component(semantic: &Semantic<'_>, name: &str) -> bool {
     // Canon resolves these tags to runtime built-ins before setup imports.
-    if vize_croquis::builtins::is_runtime_builtin_component(name)
+    if vize_semantic::builtins::is_runtime_builtin_component(name)
         || matches!(name, "Component" | "component")
     {
         return false;
@@ -128,8 +128,8 @@ fn vue_component(semantic: &Semantic<'_>, name: &str) -> bool {
 type Ref = (String, String, bool);
 
 fn template_binding(source: &str, cursor: usize) -> Option<(String, Vec<Ref>)> {
-    let allocator = vize_l0::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, source);
+    let allocator = vize_shared_lib::Allocator::new();
+    let (root, errors) = vize_parser::parse(&allocator, source);
     if !errors.is_empty() {
         return None;
     }

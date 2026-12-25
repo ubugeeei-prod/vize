@@ -9,7 +9,7 @@ const root = path.resolve(import.meta.dirname, "../..");
 test("the child-value summary retains exact complete A/B and A/A measurements", () => {
   const summary = JSON.parse(
     fs.readFileSync(
-      path.join(root, "docs/davinci/plan/jsx-mixed-child-values-performance-20261202.json"),
+      path.join(root, "docs/next/plan/jsx-mixed-child-values-performance-20261202.json"),
       "utf8",
     ),
   );

@@ -1,7 +1,7 @@
 // Language-owned implementation included by `dump::owned::expr` so the
 // existing public type identity remains stable.
 
-use vize_l0::{Span, String};
+use vize_shared_lib::{Span, String};
 
 use crate::expr::{ExprRef, OpaqueReason};
 

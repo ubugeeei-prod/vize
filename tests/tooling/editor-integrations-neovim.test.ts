@@ -11,7 +11,7 @@ function readRepoFile(relativePath: string): string {
 }
 
 test("nvim ftdetect maps .vue -> vue and .art.vue -> art-vue", () => {
-  const ftdetect = readRepoFile("editors/nvim/ftdetect/vize.lua");
+  const ftdetect = readRepoFile("language_tools/editors/nvim/ftdetect/vize.lua");
 
   // *.vue files are detected as the "vue" filetype.
   assert.match(ftdetect, /pattern\s*=\s*["']\*\.vue["']/);
@@ -19,7 +19,7 @@ test("nvim ftdetect maps .vue -> vue and .art.vue -> art-vue", () => {
 
   // *.art.vue files override to the "art-vue" filetype. The resulting buffer
   // syntax and tree-sitter parser resolution are observable behavior and are
-  // asserted against a real editor in editors/nvim/test/vize_spec.lua, so they
+  // asserted against a real editor in language_tools/editors/nvim/test/vize_spec.lua, so they
   // are deliberately not re-asserted here as ftdetect source text.
   assert.match(ftdetect, /pattern\s*=\s*["']\*\.art\.vue["']/);
   assert.match(ftdetect, /vim\.bo\.filetype\s*=\s*["']art-vue["']/);
@@ -32,7 +32,7 @@ test("nvim ftdetect maps .vue -> vue and .art.vue -> art-vue", () => {
 });
 
 test("nvim config default cmd, filetypes and root_markers declare the canonical LSP wiring", () => {
-  const config = readRepoFile("editors/nvim/lua/vize/config.lua");
+  const config = readRepoFile("language_tools/editors/nvim/lua/vize/config.lua");
 
   // Default launch command is `vize lsp`.
   assert.match(config, /cmd\s*=\s*\{\s*["']vize["']\s*,\s*["']lsp["']\s*\}/);
@@ -58,7 +58,7 @@ test("nvim config default cmd, filetypes and root_markers declare the canonical 
 });
 
 test("nvim config defines profiles and leaves feature defaults to the server", () => {
-  const config = readRepoFile("editors/nvim/lua/vize/config.lua");
+  const config = readRepoFile("language_tools/editors/nvim/lua/vize/config.lua");
 
   // All three named profiles are defined inside the profiles table.
   assert.match(config, /\blint\s*=\s*exclusive_profile\(true\)/);
@@ -70,7 +70,7 @@ test("nvim config defines profiles and leaves feature defaults to the server", (
 });
 
 test("nvim plugin entrypoint wires the plugin via guard + setup command", () => {
-  const plugin = readRepoFile("editors/nvim/plugin/vize.lua");
+  const plugin = readRepoFile("language_tools/editors/nvim/plugin/vize.lua");
 
   // Load-guard prevents double sourcing.
   assert.match(plugin, /vim\.g\.loaded_vize/);

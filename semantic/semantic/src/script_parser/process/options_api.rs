@@ -24,8 +24,8 @@ use crate::croquis::{
     ComponentRegistration, OptionGroup, OptionKey, OptionMember, OptionsDescriptor,
     normalize_options_template_binding_name,
 };
+use vize_ast::BindingType;
 use vize_carton::{CompactString, FxHashMap, FxHashSet};
-use vize_relief::BindingType;
 
 use super::super::ScriptParseResult;
 

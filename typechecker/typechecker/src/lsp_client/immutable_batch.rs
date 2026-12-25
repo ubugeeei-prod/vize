@@ -12,7 +12,7 @@ use corsa::api::{FileChangeSummary, FileChanges};
 use std::path::PathBuf;
 use std::sync::{Arc, Weak};
 use std::time::SystemTime;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 /// Native inputs share immutable URI/code payloads without carrying source
 /// mappings or a catalog into the native worker.
@@ -57,7 +57,7 @@ impl CorsaNativeDocumentBatch {
     /// which also dissociates weak receipts of the old base.
     pub(crate) fn replace_texts(
         &mut self,
-        replacements: &vize_l0::FxHashMap<String, String>,
+        replacements: &vize_shared_lib::FxHashMap<String, String>,
         payloads: &[std::sync::Arc<(String, String)>],
     ) {
         if self

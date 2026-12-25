@@ -1,8 +1,8 @@
 //! Cyclomatic and cognitive complexity over canonical L2 control regions.
 //!
-//! The metric definition is `docs/davinci/plan/complexity-metrics.md`; this
+//! The metric definition is `docs/next/plan/complexity-metrics.md`; this
 //! module is its production implementation and the TS-34 naive evaluator
-//! (`vize_l1_to_l2/tests/cfg_complexity_oracle.rs`) is the independent one.
+//! (`vize_ir_l1_to_l2/tests/cfg_complexity_oracle.rs`) is the independent one.
 //!
 //! # The control-flow graph, and why it is not materialized
 //!
@@ -38,9 +38,9 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::Span;
-use vize_l0::id::NodeId;
-use vize_l0::pass::{Fusability, PassDesc, PassKind, Preserved};
+use vize_shared_lib::Span;
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::pass::{Fusability, PassDesc, PassKind, Preserved};
 
 use crate::op::Region;
 use crate::walk::{PageWalk, assert_accounting};

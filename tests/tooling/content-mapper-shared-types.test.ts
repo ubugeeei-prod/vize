@@ -12,7 +12,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 test("shared mapper types are generated from the canonical standalone helper bodies", () => {
   const checked = spawnSync(
     process.execPath,
-    ["npm/cli/scripts/generate-content-mapper-types.ts", "--check"],
+    ["cli/npm/vize/scripts/generate-content-mapper-types.ts", "--check"],
     {
       cwd: root,
       encoding: "utf8",
@@ -21,11 +21,13 @@ test("shared mapper types are generated from the canonical standalone helper bod
   );
   assert.equal(checked.status, 0, `${checked.stdout}${checked.stderr}`);
   const generated = readFileSync(
-    path.join(root, "npm/cli/generated/content-mapper-types.d.ts"),
+    path.join(root, "cli/npm/vize/generated/content-mapper-types.d.ts"),
     "utf8",
   );
   assert.doesNotMatch(generated, /declare\s+(global|namespace|function|var|const)/u);
-  const manifest = JSON.parse(readFileSync(path.join(root, "npm/cli/package.json"), "utf8")) as {
+  const manifest = JSON.parse(
+    readFileSync(path.join(root, "cli/npm/vize/package.json"), "utf8"),
+  ) as {
     files: string[];
   };
   assert.ok(manifest.files.includes("generated/content-mapper-types.d.ts"));
@@ -33,13 +35,13 @@ test("shared mapper types are generated from the canonical standalone helper bod
 
 test("ESM and CommonJS share exact helper types and observe the consumer Vue augmentation", () => {
   for (const input of [
-    "npm/cli/tests/content-mapper-input.test-d.ts",
-    "npm/cli/tests/content-mapper-input.test-d.cts",
+    "cli/npm/vize/tests/content-mapper-input.test-d.ts",
+    "cli/npm/vize/tests/content-mapper-input.test-d.cts",
   ]) {
     const checked = spawnSync(
       process.execPath,
       [
-        path.join(root, "npm/cli/node_modules/typescript/bin/tsc"),
+        path.join(root, "cli/npm/vize/node_modules/typescript/bin/tsc"),
         "--ignoreConfig",
         "--noEmit",
         "--strict",
@@ -58,11 +60,14 @@ test("ESM and CommonJS share exact helper types and observe the consumer Vue aug
 });
 
 const slotAlias = "$SlotConstructorWithoutArguments";
-const publicFiles = ["ts", "mts", "cts"].map((extension) => `npm/cli/virtual-ts.d.${extension}`);
-const slotFile = "npm/cli/virtual-ts-slots.d.ts";
-const embedded = "crates/vize_canon/src/virtual_ts/helpers/declarations/slot-resolver.d.ts.txt";
+const publicFiles = ["ts", "mts", "cts"].map(
+  (extension) => `cli/npm/vize/virtual-ts.d.${extension}`,
+);
+const slotFile = "cli/npm/vize/virtual-ts-slots.d.ts";
+const embedded =
+  "typechecker/typechecker/src/virtual_ts/helpers/declarations/slot-resolver.d.ts.txt";
 const shared =
-  "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-slot-resolver.d.ts.txt";
+  "typechecker/typechecker/src/virtual_ts/helpers/declarations/shared-slot-resolver.d.ts.txt";
 
 function publicAlias(source: string, replacement: string) {
   const start = source.indexOf(`export type ${slotAlias}<`);
@@ -338,9 +343,9 @@ test("public Instance retains complete before/after consumer laws in all three m
   t.diagnostic(JSON.stringify(receipt));
 });
 
-const payload = "crates/vize_canon/src/virtual_ts/helpers/declarations/slot-payload.d.ts.txt";
+const payload = "typechecker/typechecker/src/virtual_ts/helpers/declarations/slot-payload.d.ts.txt";
 const sharedPayload =
-  "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-slot-payload.d.ts.txt";
+  "typechecker/typechecker/src/virtual_ts/helpers/declarations/shared-slot-payload.d.ts.txt";
 // Each earlier payload family (unregistered, then intersecting) regenerates.
 const intersecting = `type $NamedSlotPayload<S, N> = { [K in keyof S & N]-?: NonNullable<S[K]> extends (props: infer P, ...args: any[]) => any ? P : never }[keyof S & N] extends infer P ? ([P] extends [never] ? any : P) : any;`;
 for (const [name, family] of Object.entries({

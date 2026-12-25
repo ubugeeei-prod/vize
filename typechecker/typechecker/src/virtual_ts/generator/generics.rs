@@ -4,7 +4,7 @@
 use std::collections::VecDeque;
 
 use vize_carton::{CompactString, FxHashMap, FxHashSet, String, append, cstr};
-use vize_croquis::{Croquis, ScopeData, ScopeKind};
+use vize_semantic::{Croquis, ScopeData, ScopeKind};
 
 use crate::text_scan::{byte_before, starts_with_at};
 use crate::virtual_ts::generic_parameters::GenericParameters;
@@ -342,7 +342,7 @@ mod tests {
     fn setup_keeps_transitive_local_types_without_capturing_shadowed_parameters() {
         let script = "import type { External } from './types';\ntype Value = T extends 'number' ? number : string;\nexport type Alias = Value;\nexport interface Payload { value: Alias }\ntype Shadow<Value> = Value;\ntype Imported = External;";
         let mut analyzer =
-            vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+            vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full());
         analyzer.analyze_script_setup_with_generic(script, Some("T extends 'number' | 'text'"));
         let summary = analyzer.finish();
         let generic = super::GenericParameters::parse("T extends 'number' | 'text'");
@@ -364,7 +364,7 @@ mod tests {
     fn terminal_local_dependents_keep_their_original_setup_scope() {
         let script = "type Foo = { value: T }; type Baz = Foo[]; interface Bar { items: Baz } defineProps<Bar>();";
         let mut analyzer =
-            vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+            vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full());
         analyzer.analyze_script_setup_with_generic(script, Some("T"));
         let summary = analyzer.finish();
         let generic = super::GenericParameters::parse("T");
@@ -395,7 +395,7 @@ mod tests {
         let script =
             "type Foo = { value: T }; type Baz = Foo[]; export interface Bar { items: Baz }";
         let mut analyzer =
-            vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+            vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full());
         analyzer.analyze_script_setup_with_generic(script, Some("T"));
         let summary = analyzer.finish();
         let generic = super::GenericParameters::parse("T");

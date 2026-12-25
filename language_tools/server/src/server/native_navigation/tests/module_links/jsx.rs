@@ -78,7 +78,7 @@ fn module_link_rpc_original_jsx_and_tsx_keep_complete_frames_and_standard_route(
                 "Native module target unavailable",
             ),
         ] {
-            let complete = vize_l0::cstr!("{source}\r\n{suffix}");
+            let complete = vize_shared_lib::cstr!("{source}\r\n{suffix}");
             open_at(&mut service, &uri, complete.as_str(), language);
             assert_eq!(
                 send(&mut service, links(id, &uri)),

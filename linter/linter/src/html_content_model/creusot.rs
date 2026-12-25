@@ -2,7 +2,7 @@
 //! its shipped source: the three-valued facts (`tri.rs`) and the
 //! stack-of-open-elements walk every scope and loop scan is built from
 //! (`walk.rs`). This file is the library root of
-//! `tests/formal/creusot/content-model` and is not part of `vize_patina`'s
+//! `tests/formal/creusot/content-model` and is not part of `vize_linter`'s
 //! module tree: the modules below are the ones the product compiles, found by
 //! ordinary module discovery.
 //!
@@ -11,7 +11,7 @@
 //! after the Kani harness it replaces. Unlike the harnesses, it holds without
 //! a bound: for chains of every length, frames with any number of possible
 //! namespaces, any number of ancestors a truncated context reveals, and any
-//! number of dispatches. See docs/davinci/decisions/2026-11-17-creusot.md.
+//! number of dispatches. See docs/next/decisions/2026-11-17-creusot.md.
 
 mod tri;
 mod walk;

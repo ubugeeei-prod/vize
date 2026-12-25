@@ -274,7 +274,7 @@ function main() {
     tier,
     entries: readBundles([bundleDir]),
     sourceRun,
-    policyBytes: fs.readFileSync("docs/davinci/plan/deletion-readiness-policy.json"),
+    policyBytes: fs.readFileSync("docs/next/plan/deletion-readiness-policy.json"),
     registryBytes: fs.readFileSync("tests/_fixtures/vue-ecosystem-fixtures.json"),
     out: path.resolve(output),
   });

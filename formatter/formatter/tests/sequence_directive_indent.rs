@@ -5,7 +5,7 @@
     reason = "fixture formatting failures must fail tests"
 )]
 
-use vize_glyph::{FormatOptions, format_sfc};
+use vize_formatter::{FormatOptions, format_sfc};
 
 fn assert_whole_sfc_fixed_point(id: &str, source: &str) {
     let options = FormatOptions::default();

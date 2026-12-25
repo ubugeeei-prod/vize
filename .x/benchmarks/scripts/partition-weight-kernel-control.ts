@@ -11,7 +11,7 @@ import {
   partitionSourcePath,
 } from "./partition-weight-control.ts";
 const header =
-  "use super::Bins;\nuse vize_canon::batch::VirtualFile;\nuse vize_carton::FxHashMap;\n\npub(super) fn pack(partitioned: &[&VirtualFile], component_files: FxHashMap<usize, Vec<usize>>, servers: usize) -> Option<Bins> {\n";
+  "use super::Bins;\nuse vize_typechecker::batch::VirtualFile;\nuse vize_carton::FxHashMap;\n\npub(super) fn pack(partitioned: &[&VirtualFile], component_files: FxHashMap<usize, Vec<usize>>, servers: usize) -> Option<Bins> {\n";
 function one(body: string, needle: string, replacement: string) {
   assert.equal(body.split(needle).length, 2);
   return body.replace(needle, replacement);
@@ -85,8 +85,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   assert.equal(run.error, undefined);
   assert.equal(run.status, 0, run.stderr);
   const current = readFileSync(partitionSourcePath, "utf8"),
-    baseline = readFileSync("crates/vize_canon/benches/partition_weight/baseline.rs", "utf8"),
-    candidate = readFileSync("crates/vize_canon/benches/partition_weight/candidate.rs", "utf8");
+    baseline = readFileSync("typechecker/typechecker/benches/partition_weight/baseline.rs", "utf8"),
+    candidate = readFileSync(
+      "typechecker/typechecker/benches/partition_weight/candidate.rs",
+      "utf8",
+    );
   const receipt = verifyPartitionNormalKernels(run.stdout, current, baseline, candidate);
   assert.throws(() =>
     verifyPartitionNormalKernels(

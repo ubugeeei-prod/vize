@@ -170,6 +170,6 @@ switch (command) {
     break;
   default:
     throw new Error(
-      "Usage: node tools/commands/release/v1-exact-candidate.ts <plan|validate-host|admit|admit-run> [options]",
+      "Usage: node .x/commands/release/v1-exact-candidate.ts <plan|validate-host|admit|admit-run> [options]",
     );
 }

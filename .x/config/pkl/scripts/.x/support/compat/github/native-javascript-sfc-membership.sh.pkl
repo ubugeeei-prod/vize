@@ -27,7 +27,7 @@ commands {
     filter="${specification%:*}"
     expected="${specification##*:}"
     packet="$VIZE_UNKNOWN_COMPAT_CAPTURE/${filter//:/_}.log"
-    cargo test --locked --profile ci-opt -p vize_canon --lib "$filter" \
+    cargo test --locked --profile ci-opt -p vize_typechecker --lib "$filter" \
       --config 'profile.ci-opt.inherits="release"' \
       --config 'profile.ci-opt.lto="thin"' \
       --config 'profile.ci-opt.codegen-units=16' -- --nocapture --test-threads=1 2>&1 | tee "$packet"

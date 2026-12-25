@@ -5,7 +5,7 @@
 //! - IR: [`L1Ir`], one original file: its source, container segments,
 //!   selected blocks and recovery issues.
 //! - Entry: `container::Vue.observe_descriptor(allocator, source, options)`.
-//! - Next level: `vize_l1_to_l2::lower_sfc_native` builds a `vize_l2::L2Ir`.
+//! - Next level: `vize_ir_l1_to_l2::lower_sfc_native` builds a `vize_ir_l2::L2Ir`.
 //!
 //! **Experimental:** the stage API may change in any alpha release; record
 //! intentional breaking changes in the release notes.
@@ -17,7 +17,7 @@
 //! whose in-order render is the **exact source bytes**, malformed input
 //! included, and a debug verifier asserts that on every construction
 //! (`render(tree) == source`, the SwiftSyntax import recorded in
-//! `docs/davinci/prior-art-toolchains.md`).
+//! `docs/next/prior-art-toolchains.md`).
 //!
 //! The tree is emitted by the shared native profile lexer. The generic parse
 //! entry reuses the Vue namespace owner with a neutral syntax policy: its
@@ -61,7 +61,7 @@
 //! # Strings and residency
 //!
 //! Every string in the tree is a `&'a str` slice of the input (P1-10: no
-//! owned strings in nodes, ever). Containers are `vize_l0::{Box, Vec}`,
+//! owned strings in nodes, ever). Containers are `vize_shared_lib::{Box, Vec}`,
 //! whose const assertion rejects `Drop` payloads, so the tree is Drop-free
 //! and arena-resident by construction. Node footprints are pinned by
 //! `#[cfg(target_pointer_width = "64")]`-guarded const asserts in

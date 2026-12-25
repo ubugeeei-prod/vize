@@ -1,8 +1,8 @@
 //! Independently authored complete outputs, including outer continuation layout.
 
 use super::{assert_fixed, assert_original, newline, options};
-use vize_glyph::native_doc::{LineEnding, observe_native_sfc_in};
-use vize_l0::Allocator;
+use vize_formatter::native_doc::{LineEnding, observe_native_sfc_in};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn empty_and_zero_operand_whole_sources_preserve_bom_prologue_tags_tail_and_unchanged() {

@@ -20,8 +20,8 @@
  * workflow's fixed-baseline schedule, with the JS package stack built at both
  * commits, not behind a mechanism invented here.
  *
- *   node tools/benchmarks/scripts/musea.mjs
- *   node tools/benchmarks/scripts/musea.mjs --files 480 --runs 7 --warmups 2
+ *   node .x/benchmarks/scripts/musea.mjs
+ *   node .x/benchmarks/scripts/musea.mjs --files 480 --runs 7 --warmups 2
  *
  * Prerequisites, because the lane measures the published entry points rather
  * than the sources behind them:
@@ -30,7 +30,7 @@
  *   vp run --workspace-root build:vite-plugin
  *   vp run --workspace-root build:nuxt-stack
  *
- * Reproducibility: the corpus is generated from `tools/benchmarks/scripts/musea-corpus.mjs` at a
+ * Reproducibility: the corpus is generated from `.x/benchmarks/scripts/musea-corpus.mjs` at a
  * pinned size into a fixed path under `target/`, never a `mkdtemp` root — the
  * plugin derives virtual module ids from absolute file names, so a moving root
  * changes the generated modules and defeats the output check below. Every stage
@@ -79,7 +79,7 @@ function parseArgs(argv) {
     if (argv[i] === "--files") options.files = Number(argv[++i]);
     else if (argv[i] === "--runs") options.runs = Number(argv[++i]);
     else if (argv[i] === "--warmups") options.warmups = Number(argv[++i]);
-    else throw new Error(`tools/benchmarks/scripts/musea.mjs: unknown argument ${argv[i]}`);
+    else throw new Error(`.x/benchmarks/scripts/musea.mjs: unknown argument ${argv[i]}`);
   }
   return options;
 }
@@ -100,7 +100,7 @@ async function observableDigest(stage, output) {
   const digest = stage.observe ? await stage.observe(output) : output;
   if (typeof digest !== "string" || digest.length === 0) {
     throw new Error(
-      `tools/benchmarks/scripts/musea.mjs: ${stage.id} produced no deterministic digest; every measured stage must prove equivalent output`,
+      `.x/benchmarks/scripts/musea.mjs: ${stage.id} produced no deterministic digest; every measured stage must prove equivalent output`,
     );
   }
   return digest;
@@ -108,7 +108,7 @@ async function observableDigest(stage, output) {
 
 /**
  * Measure every stage: warmups first, then `runs` measured passes whose order
- * alternates, matching `measureVariants` in tools/benchmarks/scripts/compare-tools.mjs so a stage
+ * alternates, matching `measureVariants` in .x/benchmarks/scripts/compare-tools.mjs so a stage
  * is not systematically favoured by always running while the heap is cold.
  *
  * A stage's `prepare` is re-run before every pass and is never timed.
@@ -122,7 +122,7 @@ export async function runMuseaStages(stages, { runs, warmups }) {
       digests.set(stage.id, digest);
     } else if (seen !== digest) {
       throw new Error(
-        `tools/benchmarks/scripts/musea.mjs: ${stage.id} produced different output between passes (${seen} -> ${digest}); refusing to report a median over two workloads`,
+        `.x/benchmarks/scripts/musea.mjs: ${stage.id} produced different output between passes (${seen} -> ${digest}); refusing to report a median over two workloads`,
       );
     }
   };
@@ -233,7 +233,7 @@ export async function measureMusea(options = {}) {
         reject(
           new Error(
             stderr.trim() ||
-              `tools/benchmarks/scripts/musea.mjs: isolated worker exited with ${signal ?? `status ${code}`}`,
+              `.x/benchmarks/scripts/musea.mjs: isolated worker exited with ${signal ?? `status ${code}`}`,
           ),
         );
         return;
@@ -243,7 +243,7 @@ export async function measureMusea(options = {}) {
       } catch (error) {
         reject(
           new Error(
-            `tools/benchmarks/scripts/musea.mjs: isolated worker returned invalid JSON: ${error instanceof Error ? error.message : String(error)}`,
+            `.x/benchmarks/scripts/musea.mjs: isolated worker returned invalid JSON: ${error instanceof Error ? error.message : String(error)}`,
           ),
         );
       }
@@ -264,7 +264,7 @@ export function renderMuseaReport(data, { runs, warmups }) {
   );
   lines.push(`Median of ${runs} measured pass(es) after ${warmups} warmup pass(es).`);
   lines.push(
-    `Work directory: \`${data.workDir}\` (fixed path, see tools/benchmarks/scripts/musea.mjs).`,
+    `Work directory: \`${data.workDir}\` (fixed path, see .x/benchmarks/scripts/musea.mjs).`,
   );
   lines.push("");
   lines.push("| Stage | Units | Median | Per unit | Measured passes |");

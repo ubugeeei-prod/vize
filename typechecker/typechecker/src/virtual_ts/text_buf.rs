@@ -111,7 +111,7 @@ impl PartialEq<&str> for TextBuf {
     }
 }
 
-impl vize_l0::ts_emit::TsBuf for TextBuf {
+impl vize_shared_lib::ts_emit::TsBuf for TextBuf {
     #[inline]
     fn reserve_ts(&mut self, additional: usize) {
         self.0.reserve(additional);
@@ -172,14 +172,14 @@ impl PartialEq<vize_carton::String> for TextBuf {
     }
 }
 
-impl vize_l0::ts_emit::EmitLen for TextBuf {
+impl vize_shared_lib::ts_emit::EmitLen for TextBuf {
     #[inline]
     fn hole_len(&self) -> usize {
         self.0.len()
     }
 }
 
-impl<B: vize_l0::ts_emit::TsBuf> vize_l0::ts_emit::EmitHole<B> for TextBuf {
+impl<B: vize_shared_lib::ts_emit::TsBuf> vize_shared_lib::ts_emit::EmitHole<B> for TextBuf {
     #[inline]
     fn emit_hole(&self, buffer: &mut B) {
         buffer.push_ts_str(&self.0);

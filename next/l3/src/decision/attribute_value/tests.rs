@@ -1,16 +1,16 @@
 use super::*;
 use crate::decision::{policy::TargetPolicy, ssr, template, vapor};
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
 };
-use vize_l2::{
+use vize_ir_l2::{
     lang::js::{NativeTemplateL2Ir, NativeTemplateOwner},
     op::Op,
+};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
 };
 
 mod refusal;
@@ -97,7 +97,7 @@ fn original_title_family_keeps_same_file_full_preparation_in_each_sole_target_wa
     ];
     for (template, expected) in cases {
         let arena = Allocator::default();
-        let source = vize_l0::cstr!("<template>{template}</template>");
+        let source = vize_shared_lib::cstr!("<template>{template}</template>");
         let original = completed(&arena, &source)?;
         let file = original.file().ok_or("normal File")?;
         let actual = element(file, 0)?;

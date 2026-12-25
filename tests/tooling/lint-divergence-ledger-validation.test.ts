@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
 
-import { compareLintFindings as compareCompatibleLintFindings } from "../../tools/support/compat/fixtures/lint-divergence.ts";
-import { compareLintFindings as compareCurrentLintFindingsRaw } from "../../tools/support/fixtures/lint_divergence/compare.ts";
-import { readRuleMap } from "../../tools/support/compat/fixtures/patina-rule-map.ts";
+import { compareLintFindings as compareCompatibleLintFindings } from "../../.x/support/compat/fixtures/lint-divergence.ts";
+import { compareLintFindings as compareCurrentLintFindingsRaw } from "../../.x/support/fixtures/lint_divergence/compare.ts";
+import { readRuleMap } from "../../.x/support/compat/fixtures/patina-rule-map.ts";
 import {
   compare,
   currentContext,

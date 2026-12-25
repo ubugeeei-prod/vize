@@ -1,4 +1,4 @@
-use vize_croquis::script_parser::{self, ScriptParseResult, ScriptParserOptions};
+use vize_semantic::script_parser::{self, ScriptParseResult, ScriptParserOptions};
 
 pub(super) fn parse_plain_script_for_type_aware(source: &str) -> ScriptParseResult {
     script_parser::parse_script_with_options(

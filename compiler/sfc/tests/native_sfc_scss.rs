@@ -10,11 +10,11 @@ use std::{
     path::Path,
     process::{Command, Stdio},
 };
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     NativeSfcCompileError, NativeSfcCompileOptions, compile_native_sfc,
     native::compile_native_sfc_with_scss,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 mod component_scss;
 
@@ -196,7 +196,7 @@ fn complete_styles_and_authored_map_segments_match_upstream() {
         if !source.to_ascii_lowercase().contains("scss") {
             continue;
         }
-        let Ok(stock) = vize_atelier_sfc::parse_sfc(&source, Default::default()) else {
+        let Ok(stock) = vize_compiler_sfc::parse_sfc(&source, Default::default()) else {
             continue;
         };
         let mut styles = stock
@@ -241,7 +241,7 @@ fn complete_styles_and_authored_map_segments_match_upstream() {
         }
     }
     let mut child = Command::new("node")
-        .arg(root.join("crates/vize_atelier_sfc/tests/component_scss/oracle.ts"))
+        .arg(root.join("compiler/sfc/tests/component_scss/oracle.ts"))
         .stdin(Stdio::piped())
         .stdout(Stdio::inherit())
         .spawn()

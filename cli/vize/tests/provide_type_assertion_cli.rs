@@ -5,10 +5,10 @@
 )]
 #![expect(clippy::disallowed_macros, reason = "fixture packet formatting")]
 use std::{fs, path::Path, process::Command, time::Instant};
-use vize_croquis::{
+use vize_semantic::{
     Analyzer, AnalyzerOptions, EffectGraphScript, build_effect_graph_from_sfc_scripts,
 };
-use vize_croquis_cf::{CrossFileAnalyzer, CrossFileOptions};
+use vize_semantic_project::{CrossFileAnalyzer, CrossFileOptions};
 
 const KEYS: &str = "import type { InjectionKey, Ref } from \"vue\";\nexport const PlainKey: InjectionKey<Ref<string | null>> = Symbol(\"plain\");\nexport const CastKey: InjectionKey<Ref<string>> = Symbol(\"cast\");\n";
 const ORIGINAL: &str = "import { computed, provide, ref } from \"vue\";\nimport type { Ref } from \"vue\";\nimport MyChild from \"./components/MyChild.vue\";\nimport { CastKey, PlainKey } from \"./composables/keys\";\n\nconst source = ref<string | null>(\"a\");\nconst value = computed(() => source.value);\nprovide(PlainKey, value);\n// the same computed ref, narrowed with a type assertion\nprovide(CastKey, value as Ref<string>);\n";
@@ -255,7 +255,7 @@ fn add_script(analyzer: &mut CrossFileAnalyzer, path: &str, script: &str, used: 
     for component in used {
         local
             .croquis_mut()
-            .note_used_component(vize_l0::CompactString::new(*component));
+            .note_used_component(vize_shared_lib::CompactString::new(*component));
     }
     let summary =
         build_effect_graph_from_sfc_scripts(None, Some(EffectGraphScript::new(script, Some("ts"))))

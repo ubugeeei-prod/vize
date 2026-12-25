@@ -1,8 +1,8 @@
 use super::{lower, observe};
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot};
-use vize_l2::file::L2IrIssueKind;
-use vize_l2::lang::js::{L2IrProducer, ModuleSourceErrorKind, ProgramInput, ProgramScope};
+use vize_ir_l2::file::L2IrIssueKind;
+use vize_ir_l2::lang::js::{L2IrProducer, ModuleSourceErrorKind, ProgramInput, ProgramScope};
+use vize_shared_lib::{Allocator, SourceRoot};
 
 #[test]
 fn equal_text_foreign_allocations_and_same_buffer_reparses_cannot_replace_original_body() {

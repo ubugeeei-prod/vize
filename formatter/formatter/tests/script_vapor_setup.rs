@@ -1,7 +1,7 @@
 //! `<script vapor>` without `setup` is the SFC's setup block, as
 //! `@vue/compiler-sfc` reads it: it formats beside a normal `<script>`, which
 //! sorts before it, and a second setup block is a duplicate.
-use vize_glyph::{FormatOptions, format_sfc};
+use vize_formatter::{FormatOptions, format_sfc};
 
 const INPUT: &str = include_str!(
     "../../../tests/_fixtures/differential/formatter/sfc-script-vapor-setup/App.vue.txt"
@@ -11,7 +11,7 @@ const EXPECTED: &str = include_str!(
 );
 
 fn assert_fixed_point(input: &str, expected: &str, options: &FormatOptions) {
-    let mut current: vize_l0::String = input.into();
+    let mut current: vize_shared_lib::String = input.into();
     for pass in 0..3 {
         let result = format_sfc(&current, options).expect("format");
         assert_eq!(result.code.as_str(), expected, "pass {pass}");

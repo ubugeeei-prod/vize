@@ -68,17 +68,17 @@ mod tests {
             "/../../tests/_fixtures/differential/typechecker/component-export-navigation-features/Probe.vue.txt"
         ));
         let descriptor =
-            vize_atelier_sfc::parse_sfc(source, vize_atelier_sfc::SfcParseOptions::default())
+            vize_compiler_sfc::parse_sfc(source, vize_compiler_sfc::SfcParseOptions::default())
                 .expect("pinned SFC");
         let template = descriptor.template.as_ref().expect("template");
         let script = descriptor.script_setup.as_ref().expect("setup script");
         let allocator = vize_carton::Allocator::new();
-        let (root, errors) = vize_armature::parse(&allocator, &template.content);
+        let (root, errors) = vize_parser::parse(&allocator, &template.content);
         assert_eq!(errors.len(), 0);
-        let summary = vize_atelier_sfc::croquis::analyze_sfc_descriptor(
+        let summary = vize_compiler_sfc::croquis::analyze_sfc_descriptor(
             &descriptor,
             Some(&root),
-            vize_atelier_sfc::croquis::SfcCroquisOptions::full(),
+            vize_compiler_sfc::croquis::SfcCroquisOptions::full(),
         );
         let output = super::super::generate_virtual_ts_with_offsets_and_checks(
             &summary,

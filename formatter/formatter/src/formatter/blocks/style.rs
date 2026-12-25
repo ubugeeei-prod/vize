@@ -5,8 +5,8 @@ use crate::{
     formatter::{FormatResult, GlyphFormatter, style_block},
 };
 use std::borrow::Cow;
-use vize_l0::string_builder::TextBuf;
-use vize_l1::container::vue::StyleView;
+use vize_ir_l1::container::vue::StyleView;
+use vize_shared_lib::string_builder::TextBuf;
 
 impl GlyphFormatter<'_> {
     /// The replacement covers the selected authored tag and its body. The

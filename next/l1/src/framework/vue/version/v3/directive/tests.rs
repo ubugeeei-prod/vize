@@ -2,7 +2,7 @@
 
 use super::{VueDirectives, frozen_attribute_name};
 use crate::framework::vue::directive::{ArgSyntax, DirectiveSyntax};
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn directive_argument_boundaries_match_vue_tokenizer_states() {
@@ -27,7 +27,7 @@ fn directive_argument_boundaries_match_vue_tokenizer_states() {
     ] {
         let offset = 17;
         let decomposed = VueDirectives.decompose(authored, offset).unwrap().unwrap();
-        let content = |span: vize_l0::Span| {
+        let content = |span: vize_shared_lib::Span| {
             authored
                 .get((span.start - offset) as usize..(span.end - offset) as usize)
                 .unwrap()

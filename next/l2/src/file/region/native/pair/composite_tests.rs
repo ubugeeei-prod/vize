@@ -19,8 +19,8 @@ use crate::lang::js::NativeTemplateL2Ir;
 use crate::op::Op;
 use crate::resolution::Usage;
 use crate::walk::NodeRef;
-use vize_l0::{Allocator, id::NodeId};
-use vize_l1::markup::SurfaceChild;
+use vize_ir_l1::markup::SurfaceChild;
+use vize_shared_lib::{Allocator, id::NodeId};
 
 mod refusal;
 

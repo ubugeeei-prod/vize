@@ -10,7 +10,7 @@ use oxc_ast::ast::{Expression, Program};
 use oxc_diagnostics::Diagnostics;
 use oxc_parser::{AdmittedProgram, EmbeddingObservation, ProgramObservation};
 use oxc_span::SourceType;
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 use super::{Embed, EmbedSource, Grammar, Lang, Shape, SourceError};
 

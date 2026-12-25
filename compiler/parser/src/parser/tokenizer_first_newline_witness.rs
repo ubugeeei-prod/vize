@@ -1,8 +1,8 @@
 //! Two reviewed #7889 corrections to the immutable pre-retirement witness.
 //! Authority: first_newline_parser_witness.json and the exact whole AST files.
 
-use vize_l0::hash::StableHasher128;
-use vize_relief::options::{ParseMode, ParserOptions, WhitespaceStrategy};
+use vize_ast::options::{ParseMode, ParserOptions, WhitespaceStrategy};
+use vize_shared_lib::hash::StableHasher128;
 
 const BEFORE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),

@@ -16,8 +16,8 @@ use oxc_ast_visit::{
     walk::{walk_await_expression, walk_call_expression},
 };
 use oxc_syntax::scope::ScopeFlags;
-use vize_l0::config::{CallAfterAwaitOptions, CallAfterAwaitSpec};
-use vize_l0::{CompactString, String, cstr};
+use vize_shared_lib::config::{CallAfterAwaitOptions, CallAfterAwaitSpec};
+use vize_shared_lib::{CompactString, String, cstr};
 
 use super::await_ast::{callee_name, callee_path, object_of_export, property_key};
 use super::{each_program, report};

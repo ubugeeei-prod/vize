@@ -4,9 +4,9 @@ use super::{
     Position, Range, ServerState, Url, component_metadata, prop_names_match,
     required_props_message, sources, vue_props_code_description,
 };
-use vize_l0::SmallVec;
-use vize_l1_to_l2::native_file::SetupComponentImports;
-use vize_l2::query::ComponentPropIssue;
+use vize_ir_l1_to_l2::native_file::SetupComponentImports;
+use vize_ir_l2::query::ComponentPropIssue;
+use vize_shared_lib::SmallVec;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ComponentPropDiagnosticIssue {

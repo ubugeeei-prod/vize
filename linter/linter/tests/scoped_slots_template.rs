@@ -1,7 +1,7 @@
 //! Removed instance slots use the existing canonical template ownership packet.
 
 use serde_json::{Value, json};
-use vize_patina::{LintPreset, LintResult, Linter};
+use vize_linter::{LintPreset, LintResult, Linter};
 
 const RULE: &str = "script/no-deprecated-dollar-scopedslots-api";
 
@@ -86,7 +86,7 @@ fn used_template_pragmas_share_actual_capability_usage() {
                 "<script>export default {}</script>\r\n",
                 "<script setup>const value = 1;</script>\r\n",
             ] {
-                let source = vize_l0::cstr!(
+                let source = vize_shared_lib::cstr!(
                     "{script}<template>\r\n<!-- {marker}-disable-next-line{rules} -->\r\n<div>{{{{ $scopedSlots }}}}</div>\r\n</template>\r\n"
                 );
                 assert_eq!(
@@ -115,8 +115,8 @@ fn unused_template_capabilities_report_only_the_unused_active_rule_with_whole_ra
             "vue/no-v-html",
         ),
     ] {
-        let directive = vize_l0::cstr!("eslint-disable-next-line {rules}");
-        let source = vize_l0::cstr!(
+        let directive = vize_shared_lib::cstr!("eslint-disable-next-line {rules}");
+        let source = vize_shared_lib::cstr!(
             "<script>export default {{}}</script>\r\n<template>\r\n<!-- {directive} -->\r\n{body}\r\n</template>\r\n"
         );
         let start = source.find(directive.as_str()).unwrap();
@@ -128,7 +128,7 @@ fn unused_template_capabilities_report_only_the_unused_active_rule_with_whole_ra
                 "filename":"Unused.vue", "error_count":1, "warning_count":0,
                 "diagnostics":[{
                     "rule_name":"vue/comment-directive", "severity":"error",
-                    "message":vize_l0::cstr!("Unused eslint-disable directive (no problems were reported from '{unused}')."),
+                    "message":vize_shared_lib::cstr!("Unused eslint-disable directive (no problems were reported from '{unused}')."),
                     "start":start, "end":start+directive.len(), "help":null, "fix":null, "labels":[]
                 }]
             }),
@@ -158,7 +158,7 @@ fn template_capability_reporting_preserves_the_complete_configured_warning_packe
     let mut diagnostics = case["nativeDiagnostics"].clone();
     diagnostics[0]["severity"] = json!("warning");
     let linter = reporting_linter()
-        .with_rule_severity_overrides(vec![(RULE.into(), vize_patina::Severity::Warning)]);
+        .with_rule_severity_overrides(vec![(RULE.into(), vize_linter::Severity::Warning)]);
     assert_eq!(
         whole(&linter.lint_sfc(
             case["source"].as_str().unwrap(),

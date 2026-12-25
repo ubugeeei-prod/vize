@@ -79,13 +79,13 @@ steps = new Listing {
   new Dynamic {
     name = "Install native runtime oracle dependencies"
     `if` = "${{ matrix.lane != 'none' }}"
-    run = "node tools/support/github/vp-install.ts --filter vize-workspace --filter './npm/native...' --filter './npm/ui...' --filter './tests...'"
+    run = "node .x/support/github/vp-install.ts --filter vize-workspace --filter './ffi/node...' --filter './ui/ui...' --filter './tests...'"
   }
   new Dynamic {
     name = "Prepare native runtime test case capture"
     `if` = "${{ matrix.lane != 'none' }}"
     env { VIZE_NATIVE_CASE_GROUP = groupSuffix }
-    run = #"node tools/support/compat/github/job-test-cases.ts setup "$RUNNER_TEMP/native-test-cases-${{ matrix.lane }}$VIZE_NATIVE_CASE_GROUP""#
+    run = #"node .x/support/compat/github/job-test-cases.ts setup "$RUNNER_TEMP/native-test-cases-${{ matrix.lane }}$VIZE_NATIVE_CASE_GROUP""#
   }
   new Dynamic {
     name = "Test native typechecker ownership and projection laws"

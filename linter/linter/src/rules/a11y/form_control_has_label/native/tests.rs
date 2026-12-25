@@ -6,7 +6,7 @@ mod textarea;
 use crate::native::template::NativeTemplateLintRefusal as Refusal;
 use crate::{HelpLevel, Locale, Severity};
 use support::*;
-use vize_l0::{Span, config::VueVersion};
+use vize_shared_lib::{Span, config::VueVersion};
 
 #[test]
 fn four_original_input_packets_preserve_all_fields_fix_absence_and_unchanged_requery() {

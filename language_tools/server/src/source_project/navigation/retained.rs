@@ -7,16 +7,16 @@
 use std::sync::{Arc, mpsc::Receiver};
 
 use tower_lsp::lsp_types::{Location, Position};
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1::embed::{
+use vize_ir_l1::embed::{
     EmbedSource,
     syntax::{ProgramOptions, parse_program_once},
 };
-use vize_l2::{
+use vize_ir_l2::{
     file::L2Ir,
     lang::js::{L2IrProducer, ProgramInput, ProgramScope},
     query::{BindingRef, Model},
 };
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 mod highlights;
 mod intrinsic;
@@ -57,8 +57,8 @@ pub(super) fn run(
     control
         .parses
         .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    vize_l0::profiler::global_profiler().record_counter("maestro.native_program.parses", 1);
-    let syntax = vize_l0::profile!(
+    vize_shared_lib::profiler::global_profiler().record_counter("maestro.native_program.parses", 1);
+    let syntax = vize_shared_lib::profile!(
         "maestro.native_program.parse",
         parse_program_once(&arena, input, options)
     );
@@ -94,8 +94,8 @@ pub(super) fn run(
     control
         .walks
         .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    vize_l0::profiler::global_profiler().record_counter("maestro.native_program.walks", 1);
-    if vize_l0::profile!(
+    vize_shared_lib::profiler::global_profiler().record_counter("maestro.native_program.walks", 1);
+    if vize_shared_lib::profile!(
         "maestro.native_program.walk",
         producer.program_observed(program, ProgramScope::Module, &mut intrinsic_tags)
     )
@@ -116,13 +116,13 @@ pub(super) fn run(
         issues.extend(file.interrupted_programs());
         return refused(receiver, &control, NavigationRefusal::Producer(issues));
     }
-    vize_l0::profile!(
+    vize_shared_lib::profile!(
         "maestro.native_program.intrinsic_index",
         intrinsic_tags
             .0
             .sort_unstable_by_key(|(_, span)| span.start)
     );
-    vize_l0::profiler::global_profiler().record_counter(
+    vize_shared_lib::profiler::global_profiler().record_counter(
         "maestro.native_program.intrinsic_entries",
         intrinsic_tags.0.len() as u64,
     );
@@ -130,7 +130,7 @@ pub(super) fn run(
     control
         .intrinsic_entries
         .store(intrinsic_tags.0.len(), std::sync::atomic::Ordering::Relaxed);
-    let lines = vize_l0::line_index::LineBreaks::Lsp
+    let lines = vize_shared_lib::line_index::LineBreaks::Lsp
         .line_starts(snapshot.source())
         .collect::<Vec<_>>();
     {
@@ -175,9 +175,9 @@ fn serve(
                     control
                         .queries
                         .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                    vize_l0::profiler::global_profiler()
+                    vize_shared_lib::profiler::global_profiler()
                         .record_counter("maestro.native_program.intrinsic_queries", 1);
-                    let _ = request.reply.send(vize_l0::profile!(
+                    let _ = request.reply.send(vize_shared_lib::profile!(
                         "maestro.native_program.intrinsic_query",
                         query.intrinsic_tag(request.position)
                     ));
@@ -275,7 +275,7 @@ struct RetainedNavigation<'file, 'arena> {
     snapshot: &'file SourceSnapshot,
     l2ir: &'file L2Ir<'arena>,
     lines: &'file [usize],
-    native: Option<vize_l1_to_l2::native_file::NativeSfc<'file, 'arena>>,
+    native: Option<vize_ir_l1_to_l2::native_file::NativeSfc<'file, 'arena>>,
     intrinsic_tags: &'file [(&'arena str, Span)],
     #[cfg(test)]
     original: Original,

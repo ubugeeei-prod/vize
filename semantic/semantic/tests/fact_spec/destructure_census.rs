@@ -1,11 +1,11 @@
 //! Exact added relations exposed by authored destructuring identifier spans.
 
-use vize_armature::Parser;
-use vize_atelier_sfc::croquis::{SfcCroquisOptions, analyze_sfc_descriptor};
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
 use vize_carton::{Allocator, CompactString, cstr};
-use vize_croquis::Croquis;
-use vize_croquis::facts::{
+use vize_compiler_sfc::croquis::{SfcCroquisOptions, analyze_sfc_descriptor};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_parser::Parser;
+use vize_semantic::Croquis;
+use vize_semantic::facts::{
     Analysis, AnalysisConsumer, BindingFact, BindingKey, Bindings, BindingsTable, CroquisFacts,
     Demand, UnusedBindings,
 };

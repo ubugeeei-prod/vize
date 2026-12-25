@@ -34,14 +34,14 @@ export function verifyNuxt2Typecheck(fixture: string, artifacts: string): void {
     sha256: hash(fs.readFileSync(corsa)),
     version: providerVersion.stdout.trim(),
   };
-  const native = path.join(root, "npm/native/index.js");
+  const native = path.join(root, "ffi/node/index.js");
   const sourceHead = spawnSync("git", ["rev-parse", "HEAD"], {
     cwd: root,
     encoding: "utf8",
   }).stdout.trim();
   const identity = path.join(artifacts, "typecheck-source-binding.json");
   const valid = fs.readFileSync(
-    path.join(root, "tools/support/compat/nuxt/fixtures/nuxt2-typecheck/App.vue.txt"),
+    path.join(root, ".x/support/compat/nuxt/fixtures/nuxt2-typecheck/App.vue.txt"),
     "utf8",
   );
   const rows: unknown[] = [];
@@ -132,7 +132,7 @@ export function verifyNuxt2Typecheck(fixture: string, artifacts: string): void {
         readJson(
           path.join(
             root,
-            "tools/support/compat/nuxt/fixtures/nuxt2-typecheck",
+            ".x/support/compat/nuxt/fixtures/nuxt2-typecheck",
             `${name}.expected.json`,
           ),
         ),

@@ -8,7 +8,7 @@ import { test } from "node:test";
 
 import { repoRoot } from "./_helpers/tool-commands.ts";
 
-const commandPath = "tools/support/github/clean-node-binaries.ts";
+const commandPath = ".x/support/github/clean-node-binaries.ts";
 
 function runCleanNodeBinaries(args: readonly string[]) {
   return spawnSync(process.execPath, [path.join(repoRoot, commandPath), ...args], {
@@ -47,11 +47,11 @@ test("release recipes clean native binaries with Node type stripping", () => {
   const workflow = readAutomationPrograms(".github", "workflows", "release.yml");
   assert.match(
     readAutomationPrograms(".github", "actions", "build-release-native", "action.yml"),
-    /run: node tools\/support\/github\/clean-node-binaries\.ts npm\/native npm\/fresco-native$/m,
+    /run: node \.x\/support\/github\/clean-node-binaries\.ts ffi\/node tui\/native$/m,
   );
   assert.match(
     readAutomationPrograms(".github", "actions", "release-npm-artifacts", "action.yml"),
-    /node tools\/support\/github\/clean-node-binaries\.ts npm\/fresco-native$/m,
+    /node \.x\/support\/github\/clean-node-binaries\.ts tui\/native$/m,
   );
-  assert.doesNotMatch(workflow, /tools\/moon\/cmd\/github\/clean_node_binaries/);
+  assert.doesNotMatch(workflow, /\.x\/moon\/cmd\/github\/clean_node_binaries/);
 });

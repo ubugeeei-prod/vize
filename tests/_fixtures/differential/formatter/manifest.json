@@ -38,7 +38,7 @@
             "sha": "d8fa267d8039f7f782d55887550e4abaa931a4dc",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/template/formatter/text_wrap.rs"
+              "formatter/formatter/src/template/formatter/text_wrap.rs"
             ]
           }
         ],
@@ -46,14 +46,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 10908,
-            "path": "crates/vize_glyph/src/template/tests/print_width.rs",
+            "path": "formatter/formatter/src/template/tests/print_width.rs",
             "symbol": "adjacent_interpolation_expansion_is_included_in_closing_tag_width"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/src/template/tests/print_width.rs",
+          "path": "formatter/formatter/src/template/tests/print_width.rs",
           "symbol": "adjacent_interpolation_expansion_is_included_in_closing_tag_width",
           "executor": "rust-test",
           "asserts": [
@@ -100,7 +100,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 10908,
-                "path": "crates/vize_glyph/src/template/tests/print_width.rs",
+                "path": "formatter/formatter/src/template/tests/print_width.rs",
                 "symbol": "adjacent_interpolation_expansion_is_included_in_closing_tag_width",
                 "assertion": "First-pass complete output uses the formatted adjacent interpolation width and remains idempotent."
               },
@@ -170,9 +170,9 @@
             "sha": "0e4909756e345fce0d6b98c6a1d29a3a378bd261",
             "role": "pre-fix-source",
             "paths": [
-              "crates/vize_glyph/src/template/directives.rs",
-              "crates/vize_glyph/src/template/attributes.rs",
-              "crates/vize_glyph/src/template/directives/normalize.rs"
+              "formatter/formatter/src/template/directives.rs",
+              "formatter/formatter/src/template/attributes.rs",
+              "formatter/formatter/src/template/directives/normalize.rs"
             ]
           }
         ],
@@ -180,14 +180,14 @@
           {
             "kind": "source-authored-boundary-control",
             "issue": 6098,
-            "path": "crates/vize/tests/fmt_attribute_group_order_cli.rs",
+            "path": "cli/vize/tests/fmt_attribute_group_order_cli.rs",
             "symbol": "canonical_config_keeps_wide_group_order_and_complete_cli_fixed_points"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize/tests/fmt_attribute_group_order_cli.rs",
+          "path": "cli/vize/tests/fmt_attribute_group_order_cli.rs",
           "symbol": "canonical_config_keeps_wide_group_order_and_complete_cli_fixed_points",
           "executor": "rust-test",
           "asserts": [
@@ -234,7 +234,7 @@
               "role": "source-authored-complete-output",
               "provenance": {
                 "issue": 6098,
-                "path": "crates/vize/tests/fmt_attribute_group_order_cli.rs",
+                "path": "cli/vize/tests/fmt_attribute_group_order_cli.rs",
                 "symbol": "canonical_config_keeps_wide_group_order_and_complete_cli_fixed_points",
                 "assertion": "Uncapped group ordinal0 precedes ordinal256; unmatched fallback follows all groups."
               },
@@ -298,8 +298,8 @@
             "sha": "ddfd83fcea818a8bdfb95d13d2ab2efc44eebd3c",
             "role": "pre-fix-base",
             "paths": [
-              "davinci/vize_l1/src/container/vue/boundary/block.rs",
-              "crates/vize_glyph/src/formatter/opening_tag.rs"
+              "next/l1/src/container/vue/boundary/block.rs",
+              "formatter/formatter/src/formatter/opening_tag.rs"
             ]
           }
         ],
@@ -307,14 +307,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 6847,
-            "path": "crates/vize_glyph/tests/sfc_block_attributes.rs",
+            "path": "formatter/formatter/tests/sfc_block_attributes.rs",
             "symbol": "line_terminators_around_root_attribute_values_are_whitespace"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/sfc_block_attributes.rs",
+          "path": "formatter/formatter/tests/sfc_block_attributes.rs",
           "symbol": "line_terminators_around_root_attribute_values_are_whitespace",
           "executor": "rust-test",
           "asserts": [
@@ -359,7 +359,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 6847,
-                "path": "crates/vize_glyph/tests/sfc_block_attributes.rs",
+                "path": "formatter/formatter/tests/sfc_block_attributes.rs",
                 "symbol": "line_terminators_around_root_attribute_values_are_whitespace",
                 "assertion": "assert_eq!(first.code, expected) with default sortAttributes"
               },
@@ -423,8 +423,8 @@
             "sha": "7800003e2df4bb412809a5118c0d7763d92f1225",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/template/attributes/render.rs",
-              "crates/vize_glyph/src/template/attributes/render/value_layout.rs"
+              "formatter/formatter/src/template/attributes/render.rs",
+              "formatter/formatter/src/template/attributes/render/value_layout.rs"
             ]
           }
         ],
@@ -432,14 +432,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 13714,
-            "path": "crates/vize_glyph/tests/attribute_value_blank_lines.rs",
+            "path": "formatter/formatter/tests/attribute_value_blank_lines.rs",
             "symbol": "sfc_handler_blank_line_is_written_empty"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/attribute_value_blank_lines.rs",
+          "path": "formatter/formatter/tests/attribute_value_blank_lines.rs",
           "symbol": "sfc_handler_blank_line_is_written_empty",
           "executor": "rust-test",
           "asserts": [
@@ -488,7 +488,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 13714,
-                "path": "crates/vize_glyph/tests/attribute_value_blank_lines.rs",
+                "path": "formatter/formatter/tests/attribute_value_blank_lines.rs",
                 "symbol": "sfc_handler_blank_line_is_written_empty",
                 "assertion": "A blank line inside a multi-line handler value is written empty and the output is byte-stable."
               },
@@ -548,21 +548,21 @@
             "sha": "9fde78771d23c5322bd76541c48e87fd07386536",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/template/attributes.rs"
+              "formatter/formatter/src/template/attributes.rs"
             ]
           }
         ],
         "sources": [
           {
             "kind": "actions-corpus-regression",
-            "path": "crates/vize_glyph/src/template/attribute_segment_tests.rs",
+            "path": "formatter/formatter/src/template/attribute_segment_tests.rs",
             "symbol": "static_event_directives_preserve_authored_order"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/src/template/attribute_segment_tests.rs",
+          "path": "formatter/formatter/src/template/attribute_segment_tests.rs",
           "symbol": "static_event_directives_preserve_authored_order",
           "executor": "rust-test",
           "asserts": [
@@ -607,7 +607,7 @@
               "sha256": "bcd864528638b62f31b43a7e9a590cb4f0676e57344c7184bde1efe7abcfc928",
               "role": "source-authored-complete-output",
               "provenance": {
-                "path": "crates/vize_glyph/src/template/attribute_segment_tests.rs",
+                "path": "formatter/formatter/src/template/attribute_segment_tests.rs",
                 "symbol": "static_event_directives_preserve_authored_order",
                 "assertion": "Event directives remain in authored order while neighboring literal attributes retain their positions."
               },
@@ -678,7 +678,7 @@
             "sha": "0fb70c5868db50221aa8c39f192e82c05559ce7a",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/options.rs"
+              "formatter/formatter/src/options.rs"
             ]
           }
         ],
@@ -686,14 +686,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 7704,
-            "path": "crates/vize_glyph/tests/auto_line_endings.rs",
+            "path": "formatter/formatter/tests/auto_line_endings.rs",
             "symbol": "sfc_resolves_whole_document_before_each_embedded_language"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/auto_line_endings.rs",
+          "path": "formatter/formatter/tests/auto_line_endings.rs",
           "symbol": "sfc_resolves_whole_document_before_each_embedded_language",
           "executor": "rust-test",
           "asserts": [
@@ -739,7 +739,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 7704,
-                "path": "crates/vize_glyph/tests/auto_line_endings.rs",
+                "path": "formatter/formatter/tests/auto_line_endings.rs",
                 "symbol": "sfc_resolves_whole_document_before_each_embedded_language",
                 "assertion": "independently authored full output resolves original first newline and stays stable"
               },
@@ -810,7 +810,7 @@
             "sha": "0fb70c5868db50221aa8c39f192e82c05559ce7a",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/options.rs"
+              "formatter/formatter/src/options.rs"
             ]
           }
         ],
@@ -818,14 +818,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 7704,
-            "path": "crates/vize_glyph/tests/auto_line_endings.rs",
+            "path": "formatter/formatter/tests/auto_line_endings.rs",
             "symbol": "sfc_resolves_whole_document_before_each_embedded_language"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/auto_line_endings.rs",
+          "path": "formatter/formatter/tests/auto_line_endings.rs",
           "symbol": "sfc_resolves_whole_document_before_each_embedded_language",
           "executor": "rust-test",
           "asserts": [
@@ -871,7 +871,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 7704,
-                "path": "crates/vize_glyph/tests/auto_line_endings.rs",
+                "path": "formatter/formatter/tests/auto_line_endings.rs",
                 "symbol": "sfc_resolves_whole_document_before_each_embedded_language",
                 "assertion": "independently authored full output resolves original first newline and stays stable"
               },
@@ -935,7 +935,7 @@
             "sha": "ab81c571613a88f7e59ebe2b7369391bec17d7e8",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/template/attributes.rs"
+              "formatter/formatter/src/template/attributes.rs"
             ]
           }
         ],
@@ -943,14 +943,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 12030,
-            "path": "crates/vize_glyph/src/template/tests.rs",
+            "path": "formatter/formatter/src/template/tests.rs",
             "symbol": "test_native_button_type_precedes_ordinary_attributes"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/src/template/tests.rs",
+          "path": "formatter/formatter/src/template/tests.rs",
           "symbol": "test_native_button_type_precedes_ordinary_attributes",
           "executor": "rust-test",
           "asserts": [
@@ -999,7 +999,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 12030,
-                "path": "crates/vize_glyph/src/template/semantic_attribute_order_tests.rs",
+                "path": "formatter/formatter/src/template/semantic_attribute_order_tests.rs",
                 "symbol": "native_button_type_precedes_ordinary_attributes",
                 "assertion": "Native button type precedes ordinary attributes while component props and dynamic barriers retain their contracts."
               },
@@ -1061,7 +1061,7 @@
             "sha": "a96e28727c7b268b1a8f4410ef8f9168243ae6f9",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/template/attributes.rs"
+              "formatter/formatter/src/template/attributes.rs"
             ]
           }
         ],
@@ -1069,14 +1069,14 @@
           {
             "kind": "repository-authored",
             "revision": "39fa5e4255b47ef18dac433435032d88d38273bf",
-            "path": "crates/vize_glyph/src/template/attribute_segment_tests.rs",
+            "path": "formatter/formatter/src/template/attribute_segment_tests.rs",
             "symbol": "event_directives_keep_their_authored_slots_and_reach_a_fixed_point"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/src/template/attribute_segment_tests.rs",
+          "path": "formatter/formatter/src/template/attribute_segment_tests.rs",
           "symbol": "event_directives_keep_their_authored_slots_and_reach_a_fixed_point",
           "executor": "rust-test",
           "asserts": [
@@ -1124,7 +1124,7 @@
               "role": "repository-authored-regression-reference",
               "provenance": {
                 "revision": "39fa5e4255b47ef18dac433435032d88d38273bf",
-                "path": "crates/vize_glyph/src/template/attribute_segment_tests.rs",
+                "path": "formatter/formatter/src/template/attribute_segment_tests.rs",
                 "symbol": "event_directives_keep_their_authored_slots_and_reach_a_fixed_point",
                 "assertion": "Event directive slots remain byte-stable across repeated formatting."
               },
@@ -1195,7 +1195,7 @@
             "sha": "bd905e766c37ad5bacabaacbec02c90def36726e",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/script/expression.rs"
+              "formatter/formatter/src/script/expression.rs"
             ]
           }
         ],
@@ -1203,14 +1203,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 10609,
-            "path": "crates/vize_glyph/tests/canonical_directive_layout.rs",
+            "path": "formatter/formatter/tests/canonical_directive_layout.rs",
             "symbol": "directive_layout_uses_ast_and_final_indentation"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/canonical_directive_layout.rs",
+          "path": "formatter/formatter/tests/canonical_directive_layout.rs",
           "symbol": "directive_layout_uses_ast_and_final_indentation",
           "executor": "rust-test",
           "asserts": [
@@ -1257,7 +1257,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 10609,
-                "path": "crates/vize_glyph/tests/canonical_directive_layout.rs",
+                "path": "formatter/formatter/tests/canonical_directive_layout.rs",
                 "symbol": "directive_layout_uses_ast_and_final_indentation",
                 "assertion": "Equivalent conditional expressions reach one standalone quote layout."
               },
@@ -1321,9 +1321,9 @@
             "sha": "f81ae30e7eed4fa919a7e803c833db4c0b21a7eb",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/template/formatter.rs",
-              "crates/vize_glyph/src/template/formatter/opening_attributes.rs",
-              "crates/vize_glyph/src/template/formatter/suppression.rs"
+              "formatter/formatter/src/template/formatter.rs",
+              "formatter/formatter/src/template/formatter/opening_attributes.rs",
+              "formatter/formatter/src/template/formatter/suppression.rs"
             ]
           }
         ],
@@ -1331,14 +1331,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 13797,
-            "path": "crates/vize_glyph/tests/continued_tag_parent_bracket.rs",
+            "path": "formatter/formatter/tests/continued_tag_parent_bracket.rs",
             "symbol": "continued_tag_moves_the_parent_bracket_instead_of_wrapping"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/continued_tag_parent_bracket.rs",
+          "path": "formatter/formatter/tests/continued_tag_parent_bracket.rs",
           "symbol": "continued_tag_moves_the_parent_bracket_instead_of_wrapping",
           "executor": "rust-test",
           "asserts": [
@@ -1384,7 +1384,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 13797,
-                "path": "crates/vize_glyph/tests/continued_tag_parent_bracket.rs",
+                "path": "formatter/formatter/tests/continued_tag_parent_bracket.rs",
                 "symbol": "continued_tag_moves_the_parent_bracket_instead_of_wrapping",
                 "assertion": "An overflowing tag hugged after its parent's > stays whole; the parent's > moves to the next line."
               },
@@ -1453,7 +1453,7 @@
             "sha": "da66dc241cb7e6ad25fc52fbb4a1b2c1effec9e5",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/formatter/template_indent.rs"
+              "formatter/formatter/src/formatter/template_indent.rs"
             ]
           }
         ],
@@ -1461,14 +1461,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 7697,
-            "path": "crates/vize_glyph/tests/sfc_crlf_template.rs",
+            "path": "formatter/formatter/tests/sfc_crlf_template.rs",
             "symbol": "crlf_template_corpus_has_exact_bytes_and_fixed_point"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/sfc_crlf_template.rs",
+          "path": "formatter/formatter/tests/sfc_crlf_template.rs",
           "symbol": "crlf_template_corpus_has_exact_bytes_and_fixed_point",
           "executor": "rust-test",
           "asserts": [
@@ -1514,7 +1514,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 7697,
-                "path": "crates/vize_glyph/tests/sfc_crlf_template.rs",
+                "path": "formatter/formatter/tests/sfc_crlf_template.rs",
                 "symbol": "crlf_template_corpus_has_exact_bytes_and_fixed_point",
                 "assertion": "complete CRLF source equals the authored reference over three passes with changed=false"
               },
@@ -1581,22 +1581,22 @@
             "sha": "465e604411c54d92b847beaa51a907d5c1cac334",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/formatter/style_block.rs",
-              "crates/vize_glyph/src/formatter/block_indent.rs"
+              "formatter/formatter/src/formatter/style_block.rs",
+              "formatter/formatter/src/formatter/block_indent.rs"
             ]
           }
         ],
         "sources": [
           {
             "kind": "repository-authored-regression",
-            "path": "crates/vize_glyph/tests/css_literal_body_indent.rs",
+            "path": "formatter/formatter/tests/css_literal_body_indent.rs",
             "symbol": "declined_css_keeps_literal_bytes_with_either_indentation_option"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/css_literal_body_indent.rs",
+          "path": "formatter/formatter/tests/css_literal_body_indent.rs",
           "symbol": "declined_css_keeps_literal_bytes_with_either_indentation_option",
           "executor": "rust-test",
           "asserts": [
@@ -1640,7 +1640,7 @@
               "sha256": "513f24412a46703f6bccad012a99869dbcd02a30ca3c31a6a762aad08da4f1e2",
               "role": "repository-authored-regression-reference",
               "provenance": {
-                "path": "crates/vize_glyph/tests/css_literal_body_indent.rs",
+                "path": "formatter/formatter/tests/css_literal_body_indent.rs",
                 "symbol": "declined_css_keeps_literal_bytes_with_either_indentation_option",
                 "assertion": "Remove shared program indentation without removing two literal spaces from a continued token line; assert all three complete outputs and changed verdicts."
               },
@@ -1707,22 +1707,22 @@
             "sha": "465e604411c54d92b847beaa51a907d5c1cac334",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/formatter/style_block.rs",
-              "crates/vize_glyph/src/formatter/block_indent.rs"
+              "formatter/formatter/src/formatter/style_block.rs",
+              "formatter/formatter/src/formatter/block_indent.rs"
             ]
           }
         ],
         "sources": [
           {
             "kind": "repository-authored-regression",
-            "path": "crates/vize_glyph/tests/css_literal_body_indent.rs",
+            "path": "formatter/formatter/tests/css_literal_body_indent.rs",
             "symbol": "escaped_newline_value_keeps_its_authored_continuation_bytes"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/css_literal_body_indent.rs",
+          "path": "formatter/formatter/tests/css_literal_body_indent.rs",
           "symbol": "escaped_newline_value_keeps_its_authored_continuation_bytes",
           "executor": "rust-test",
           "asserts": [
@@ -1766,7 +1766,7 @@
               "sha256": "fa0b40dc2eb481e8fd445769263b4615fdab93235c56f7c13e5466b1e3bc7cd1",
               "role": "repository-authored-regression-reference",
               "provenance": {
-                "path": "crates/vize_glyph/tests/css_literal_body_indent.rs",
+                "path": "formatter/formatter/tests/css_literal_body_indent.rs",
                 "symbol": "escaped_newline_value_keeps_its_authored_continuation_bytes",
                 "assertion": "Program indentation changes while bytes on a continued token line stay as authored."
               },
@@ -1834,9 +1834,9 @@
             "sha": "dd8521354b82f41c19706b9332f118af3a4b095b",
             "role": "fix-and-public-api-regression",
             "paths": [
-              "crates/vize_glyph/src/style.rs",
-              "crates/vize_glyph/src/style/comment_scan.rs",
-              "crates/vize_glyph/tests/css_comment_boundaries.rs"
+              "formatter/formatter/src/style.rs",
+              "formatter/formatter/src/style/comment_scan.rs",
+              "formatter/formatter/tests/css_comment_boundaries.rs"
             ]
           }
         ],
@@ -1844,14 +1844,14 @@
           {
             "kind": "repository-authored",
             "revision": "dd8521354b82f41c19706b9332f118af3a4b095b",
-            "path": "crates/vize_glyph/tests/css_comment_boundaries.rs",
+            "path": "formatter/formatter/tests/css_comment_boundaries.rs",
             "symbol": "sfc_style_comments_keep_selector_adjacency"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/css_comment_boundaries.rs",
+          "path": "formatter/formatter/tests/css_comment_boundaries.rs",
           "symbol": "sfc_style_comments_keep_selector_adjacency",
           "executor": "rust-test",
           "asserts": [
@@ -1895,7 +1895,7 @@
               "role": "existing-test-reference",
               "provenance": {
                 "revision": "dd8521354b82f41c19706b9332f118af3a4b095b",
-                "path": "crates/vize_glyph/tests/css_comment_boundaries.rs",
+                "path": "formatter/formatter/tests/css_comment_boundaries.rs",
                 "symbol": "sfc_style_comments_keep_selector_adjacency",
                 "assertion": "assert_eq!(formatted.as_str(), source);"
               },
@@ -1955,21 +1955,21 @@
             "sha": "8ae166bb8e662ed122f7112937dfe116bb5a1bb2",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/style/blank_lines.rs"
+              "formatter/formatter/src/style/blank_lines.rs"
             ]
           }
         ],
         "sources": [
           {
             "kind": "repository-authored-regression",
-            "path": "crates/vize_glyph/tests/css_statement_gaps.rs",
+            "path": "formatter/formatter/tests/css_statement_gaps.rs",
             "symbol": "style_block_keeps_authored_statement_gaps"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/css_statement_gaps.rs",
+          "path": "formatter/formatter/tests/css_statement_gaps.rs",
           "symbol": "style_block_keeps_authored_statement_gaps",
           "executor": "rust-test",
           "asserts": [
@@ -2014,7 +2014,7 @@
               "sha256": "6585ab36841dda91be71e4cd347d3b50d7776dafc17aa85a250ea835766a70d5",
               "role": "repository-authored-regression-reference",
               "provenance": {
-                "path": "crates/vize_glyph/tests/css_statement_gaps.rs",
+                "path": "formatter/formatter/tests/css_statement_gaps.rs",
                 "symbol": "style_block_keeps_authored_statement_gaps",
                 "assertion": "The gap between two statements follows the source: an authored blank line stays one and none adds none."
               },
@@ -2075,22 +2075,22 @@
             "sha": "a77893eab692fdb0f45c0c9ce99e883538f1f5b9",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/formatter/block_indent.rs",
-              "crates/vize_glyph/src/formatter/custom_block.rs"
+              "formatter/formatter/src/formatter/block_indent.rs",
+              "formatter/formatter/src/formatter/custom_block.rs"
             ]
           }
         ],
         "sources": [
           {
             "kind": "repository-authored-regression",
-            "path": "crates/vize_glyph/tests/custom_block_opaque_body.rs",
+            "path": "formatter/formatter/tests/custom_block_opaque_body.rs",
             "symbol": "crlf_custom_block_payload_keeps_its_terminators"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/custom_block_opaque_body.rs",
+          "path": "formatter/formatter/tests/custom_block_opaque_body.rs",
           "symbol": "crlf_custom_block_payload_keeps_its_terminators",
           "executor": "rust-test",
           "asserts": [
@@ -2134,7 +2134,7 @@
               "sha256": "a7e7221dd372e1da85a916921d01b40160048416e69c683fabaea0a65470955f",
               "role": "repository-authored-regression-reference",
               "provenance": {
-                "path": "crates/vize_glyph/tests/custom_block_opaque_body.rs",
+                "path": "formatter/formatter/tests/custom_block_opaque_body.rs",
                 "symbol": "crlf_custom_block_payload_keeps_its_terminators",
                 "assertion": "The custom block payload keeps its CRLF terminators while the layout ends its own lines with LF."
               },
@@ -2195,22 +2195,22 @@
             "sha": "a77893eab692fdb0f45c0c9ce99e883538f1f5b9",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/formatter/block_indent.rs",
-              "crates/vize_glyph/src/formatter/custom_block.rs"
+              "formatter/formatter/src/formatter/block_indent.rs",
+              "formatter/formatter/src/formatter/custom_block.rs"
             ]
           }
         ],
         "sources": [
           {
             "kind": "repository-authored-regression",
-            "path": "crates/vize_glyph/tests/custom_block_opaque_body.rs",
+            "path": "formatter/formatter/tests/custom_block_opaque_body.rs",
             "symbol": "indented_custom_block_payloads_keep_every_line"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/custom_block_opaque_body.rs",
+          "path": "formatter/formatter/tests/custom_block_opaque_body.rs",
           "symbol": "indented_custom_block_payloads_keep_every_line",
           "executor": "rust-test",
           "asserts": [
@@ -2254,7 +2254,7 @@
               "sha256": "55d4535870dc4659d7869bb901498ff893e71361313c13f118e0defcfd2ef00e",
               "role": "repository-authored-regression-reference",
               "provenance": {
-                "path": "crates/vize_glyph/tests/custom_block_opaque_body.rs",
+                "path": "formatter/formatter/tests/custom_block_opaque_body.rs",
                 "symbol": "indented_custom_block_payloads_keep_every_line",
                 "assertion": "Every custom block body line keeps its indentation; only blank edge lines and the closing tag's indentation move."
               },
@@ -2318,7 +2318,7 @@
             "sha": "f2a700c2008ece9a949bb5fb19c24d9e6e4f4619",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/script/expression.rs",
+              "formatter/formatter/src/script/expression.rs",
               "vendor/oxc_formatter/src/lib.rs"
             ]
           }
@@ -2327,14 +2327,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 9892,
-            "path": "crates/vize_glyph/tests/template_expression_print_width.rs",
+            "path": "formatter/formatter/tests/template_expression_print_width.rs",
             "symbol": "standalone_directive_expressions_observe_their_actual_indentation"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/template_expression_print_width.rs",
+          "path": "formatter/formatter/tests/template_expression_print_width.rs",
           "symbol": "standalone_directive_expressions_observe_their_actual_indentation",
           "executor": "rust-test",
           "asserts": [
@@ -2380,7 +2380,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 9892,
-                "path": "crates/vize_glyph/tests/template_expression_print_width.rs",
+                "path": "formatter/formatter/tests/template_expression_print_width.rs",
                 "symbol": "standalone_directive_expressions_observe_their_actual_indentation",
                 "assertion": "Directive expressions keep their authored line breaks when their actual indented columns exceed printWidth."
               },
@@ -2444,8 +2444,8 @@
             "sha": "eed471b4424b922b878bc35cac765dc7274e5736",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/template/formatter.rs",
-              "crates/vize_glyph/src/template/attributes.rs"
+              "formatter/formatter/src/template/formatter.rs",
+              "formatter/formatter/src/template/attributes.rs"
             ]
           }
         ],
@@ -2460,7 +2460,7 @@
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/template_attribute_print_width.rs",
+          "path": "formatter/formatter/tests/template_attribute_print_width.rs",
           "symbol": "original_and_boundary_outputs_are_complete_three_pass_fixed_points",
           "executor": "rust-test",
           "asserts": [
@@ -2474,7 +2474,7 @@
           ]
         },
         {
-          "path": "crates/vize/tests/fmt_template_attribute_print_width_cli.rs",
+          "path": "cli/vize/tests/fmt_template_attribute_print_width_cli.rs",
           "symbol": "configured_check_write_and_second_check_match_complete_reference_bytes",
           "executor": "rust-test",
           "asserts": [
@@ -2587,8 +2587,8 @@
             "sha": "e82d9a3789ab964ff9a5ff37e87243b021acf6d8",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/template/formatter.rs",
-              "crates/vize_glyph/src/template/formatter/tags.rs"
+              "formatter/formatter/src/template/formatter.rs",
+              "formatter/formatter/src/template/formatter/tags.rs"
             ]
           }
         ],
@@ -2596,14 +2596,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 13797,
-            "path": "crates/vize_glyph/tests/empty_element_closing_width.rs",
+            "path": "formatter/formatter/tests/empty_element_closing_width.rs",
             "symbol": "empty_element_wraps_attributes_when_its_closing_tag_overflows"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/empty_element_closing_width.rs",
+          "path": "formatter/formatter/tests/empty_element_closing_width.rs",
           "symbol": "empty_element_wraps_attributes_when_its_closing_tag_overflows",
           "executor": "rust-test",
           "asserts": [
@@ -2650,7 +2650,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 13797,
-                "path": "crates/vize_glyph/tests/empty_element_closing_width.rs",
+                "path": "formatter/formatter/tests/empty_element_closing_width.rs",
                 "symbol": "empty_element_wraps_attributes_when_its_closing_tag_overflows",
                 "assertion": "An empty element wraps its attributes when the start tag plus its closing tag would cross print width."
               },
@@ -2718,7 +2718,7 @@
             "sha": "df8d87e276b425a148868c1ec2f017d06b9dfa06",
             "role": "genuine-pre-fix-hosted-public-formatter-capture",
             "paths": [
-              "crates/vize_glyph/src/template/directives.rs",
+              "formatter/formatter/src/template/directives.rs",
               "tests/tooling/glyph-ampersand-native.test.ts"
             ]
           }
@@ -2726,14 +2726,14 @@
         "sources": [
           {
             "kind": "authored-round-trip-control",
-            "path": "crates/vize_glyph/tests/directive_ampersand_data.rs",
+            "path": "formatter/formatter/tests/directive_ampersand_data.rs",
             "symbol": "complete_encoded_ampersand_outputs_retain_data_and_reach_fixed_points"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/directive_ampersand_data.rs",
+          "path": "formatter/formatter/tests/directive_ampersand_data.rs",
           "symbol": "complete_encoded_ampersand_outputs_retain_data_and_reach_fixed_points",
           "executor": "rust-test",
           "asserts": [
@@ -2841,8 +2841,8 @@
             "sha": "b3858ac9b7d886c07e8c2f1075e13d4fa19bcb57",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/template/formatter.rs",
-              "crates/vize_glyph/src/template/formatter/child_width.rs"
+              "formatter/formatter/src/template/formatter.rs",
+              "formatter/formatter/src/template/formatter/child_width.rs"
             ]
           }
         ],
@@ -2850,14 +2850,14 @@
           {
             "kind": "repository-authored",
             "revision": "fb43a8ba1883dfd64114b610fe314ed8ce86b777",
-            "path": "crates/vize_glyph/tests/template_hugged_child_whitespace.rs",
+            "path": "formatter/formatter/tests/template_hugged_child_whitespace.rs",
             "symbol": "whitespace_only_child_measures_like_an_empty_child"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/template_hugged_child_whitespace.rs",
+          "path": "formatter/formatter/tests/template_hugged_child_whitespace.rs",
           "symbol": "whitespace_only_child_measures_like_an_empty_child",
           "executor": "rust-test",
           "asserts": [
@@ -2906,7 +2906,7 @@
               "role": "repository-authored-regression-reference",
               "provenance": {
                 "revision": "fb43a8ba1883dfd64114b610fe314ed8ce86b777",
-                "path": "crates/vize_glyph/tests/template_hugged_child_whitespace.rs",
+                "path": "formatter/formatter/tests/template_hugged_child_whitespace.rs",
                 "symbol": "whitespace_only_child_measures_like_an_empty_child",
                 "assertion": "Hugged whitespace children print like empty ones, count their closing tag toward print width, keep a continued tag whole by moving the parent's >, and stay byte-stable."
               },
@@ -2977,7 +2977,7 @@
             "sha": "d1e6e8e70ebd15ef43a1a5e7eea550faeecdd219",
             "role": "fix",
             "paths": [
-              "crates/vize_glyph/src/template/formatter/child_width.rs"
+              "formatter/formatter/src/template/formatter/child_width.rs"
             ]
           }
         ],
@@ -2985,14 +2985,14 @@
           {
             "kind": "repository-authored",
             "revision": "d1e6e8e70ebd15ef43a1a5e7eea550faeecdd219",
-            "path": "crates/vize_glyph/benches/formatter_instructions.rs",
+            "path": "formatter/formatter/benches/formatter_instructions.rs",
             "symbol": "original_sfc"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/benches/formatter_instructions.rs",
+          "path": "formatter/formatter/benches/formatter_instructions.rs",
           "symbol": "original_sfc",
           "executor": "callgrind-stage",
           "asserts": [
@@ -3051,7 +3051,7 @@
               "role": "source-built-regression-reference",
               "provenance": {
                 "revision": "d1e6e8e70ebd15ef43a1a5e7eea550faeecdd219",
-                "path": "crates/vize_glyph/benches/fixtures/formatter/simple-sfc.txt",
+                "path": "formatter/formatter/benches/fixtures/formatter/simple-sfc.txt",
                 "symbol": "formatter_sfc_simple",
                 "assertion": "The exact benchmark SFC reaches this full byte output and a fixed point while exercising sole, mixed and brace-free hugged children."
               },
@@ -3122,9 +3122,9 @@
             "sha": "a89b0206d362e61db80bcba778a39ff253a564a9",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/template/formatter.rs",
-              "crates/vize_glyph/src/template/formatter/child_width.rs",
-              "crates/vize_glyph/src/template/formatter/text.rs"
+              "formatter/formatter/src/template/formatter.rs",
+              "formatter/formatter/src/template/formatter/child_width.rs",
+              "formatter/formatter/src/template/formatter/text.rs"
             ]
           }
         ],
@@ -3247,24 +3247,24 @@
             "sha": "9c51bffef517f75d4cc92010781a633377960fc6",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/formatter/block_indent.rs",
-              "crates/vize_glyph/src/formatter/custom_block.rs",
-              "crates/vize_glyph/src/formatter/script_block.rs",
-              "crates/vize_glyph/src/formatter/style_block.rs"
+              "formatter/formatter/src/formatter/block_indent.rs",
+              "formatter/formatter/src/formatter/custom_block.rs",
+              "formatter/formatter/src/formatter/script_block.rs",
+              "formatter/formatter/src/formatter/style_block.rs"
             ]
           }
         ],
         "sources": [
           {
             "kind": "repository-authored-regression",
-            "path": "crates/vize_glyph/tests/kept_block_indentation.rs",
+            "path": "formatter/formatter/tests/kept_block_indentation.rs",
             "symbol": "kept_bodies_keep_their_relative_indentation"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/kept_block_indentation.rs",
+          "path": "formatter/formatter/tests/kept_block_indentation.rs",
           "symbol": "kept_bodies_keep_their_relative_indentation",
           "executor": "rust-test",
           "asserts": [
@@ -3310,7 +3310,7 @@
               "sha256": "db2b480d4a273a85dea65437082403f23c13cf34607502f68c51b1efa9f955d7",
               "role": "repository-authored-regression-reference",
               "provenance": {
-                "path": "crates/vize_glyph/tests/kept_block_indentation.rs",
+                "path": "formatter/formatter/tests/kept_block_indentation.rs",
                 "symbol": "kept_bodies_keep_their_relative_indentation",
                 "assertion": "A kept script or style body is rebased by the indentation its lines share; a custom block body keeps every line as written."
               },
@@ -3374,8 +3374,8 @@
             "sha": "5a7a93cbd616629283d16a648636657e597ede14",
             "role": "fix",
             "paths": [
-              "crates/vize_glyph/src/template/directives.rs",
-              "crates/vize_glyph/src/template/attributes.rs"
+              "formatter/formatter/src/template/directives.rs",
+              "formatter/formatter/src/template/attributes.rs"
             ]
           }
         ],
@@ -3383,20 +3383,20 @@
           {
             "kind": "issue-authored-regression",
             "issue": 6847,
-            "path": "crates/vize_glyph/tests/template_directive_attributes.rs",
+            "path": "formatter/formatter/tests/template_directive_attributes.rs",
             "symbol": "custom_directive_prefixes_remain_opaque"
           },
           {
             "kind": "issue-authored-regression",
             "issue": 6847,
-            "path": "crates/vize_glyph/tests/template_directive_attributes.rs",
+            "path": "formatter/formatter/tests/template_directive_attributes.rs",
             "symbol": "property_shorthand_value_uses_the_l1_bind_expression_role"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/template_directive_attributes.rs",
+          "path": "formatter/formatter/tests/template_directive_attributes.rs",
           "symbol": "custom_directive_prefixes_remain_opaque",
           "executor": "rust-test",
           "asserts": [
@@ -3443,7 +3443,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 6847,
-                "path": "crates/vize_glyph/tests/template_directive_attributes.rs",
+                "path": "formatter/formatter/tests/template_directive_attributes.rs",
                 "symbol": "custom_directive_prefixes_remain_opaque",
                 "assertion": "The property shorthand formats its expression while the custom directive remains opaque."
               },
@@ -3513,8 +3513,8 @@
             "sha": "08c8248cc5c477ad93a03826746e90a85f74b728",
             "role": "genuine-hosted-unchecked-width-baseline",
             "paths": [
-              "crates/vize_glyph/tests/print_width_conversion.rs",
-              "crates/vize/tests/fmt_print_width_conversion_cli.rs",
+              "formatter/formatter/tests/print_width_conversion.rs",
+              "cli/vize/tests/fmt_print_width_conversion_cli.rs",
               "tests/_fixtures/differential/formatter-history/sfc-signature/input.vue.txt"
             ]
           }
@@ -3522,14 +3522,14 @@
         "sources": [
           {
             "kind": "original-historical-input-and-whole-output",
-            "path": "crates/vize_glyph/tests/fix_history_script.rs",
+            "path": "formatter/formatter/tests/fix_history_script.rs",
             "symbol": "sfc_signature_reaches_the_pinned_fixed_point"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/print_width_conversion.rs",
+          "path": "formatter/formatter/tests/print_width_conversion.rs",
           "symbol": "whole_historical_outputs_and_all_width_boundaries_are_retained_before_verdicts",
           "executor": "rust-test",
           "asserts": [
@@ -3573,7 +3573,7 @@
               "role": "immutable-history-output-and-hosted-existing-fallback-control",
               "provenance": {
                 "issue": 6098,
-                "path": "crates/vize_glyph/tests/snapshots/history_sfc_signature.snap.txt",
+                "path": "formatter/formatter/tests/snapshots/history_sfc_signature.snap.txt",
                 "symbol": "sfc_signature_reaches_the_pinned_fixed_point",
                 "assertion": "Frozen full output, also observed whole at widths100 and65535 in Check41310233004/job124859173249 before either source conversion changed."
               },
@@ -3639,7 +3639,7 @@
             "sha": "627898616bb35517cc19b6531beba5ffaae8caf0",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/template/directives.rs"
+              "formatter/formatter/src/template/directives.rs"
             ]
           }
         ],
@@ -3647,14 +3647,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 7924,
-            "path": "crates/vize_glyph/tests/leading_line_comment_directive.rs",
+            "path": "formatter/formatter/tests/leading_line_comment_directive.rs",
             "symbol": "whole_original_leading_comment_reaches_one_fixed_point"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/leading_line_comment_directive.rs",
+          "path": "formatter/formatter/tests/leading_line_comment_directive.rs",
           "symbol": "whole_original_leading_comment_reaches_one_fixed_point",
           "executor": "rust-test",
           "asserts": [
@@ -3668,7 +3668,7 @@
           ]
         },
         {
-          "path": "crates/vize/tests/fmt_leading_line_comment_cli.rs",
+          "path": "cli/vize/tests/fmt_leading_line_comment_cli.rs",
           "symbol": "original_write_write_write_check_is_stable_without_project_configuration",
           "executor": "rust-test",
           "asserts": [
@@ -3716,7 +3716,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 7924,
-                "path": "crates/vize_glyph/tests/leading_line_comment_directive.rs",
+                "path": "formatter/formatter/tests/leading_line_comment_directive.rs",
                 "symbol": "whole_original_leading_comment_reaches_one_fixed_point",
                 "assertion": "independently authored complete 72-byte SFC uses existing attribute depth; all three passes retain full bytes and second/third changed=false"
               },
@@ -3788,7 +3788,7 @@
             "sha": "c34b3d7a9881c10d8ceedff25f7f850df5a6698d",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/formatter/template_indent.rs"
+              "formatter/formatter/src/formatter/template_indent.rs"
             ]
           }
         ],
@@ -3796,14 +3796,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 7745,
-            "path": "crates/vize_glyph/tests/raw_template_line_endings.rs",
+            "path": "formatter/formatter/tests/raw_template_line_endings.rs",
             "symbol": "mixed_raw_line_ending_corpus_preserves_every_byte_and_reaches_a_fixed_point"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/raw_template_line_endings.rs",
+          "path": "formatter/formatter/tests/raw_template_line_endings.rs",
           "symbol": "mixed_raw_line_ending_corpus_preserves_every_byte_and_reaches_a_fixed_point",
           "executor": "rust-test",
           "asserts": [
@@ -3853,7 +3853,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 7745,
-                "path": "crates/vize_glyph/tests/raw_template_line_endings.rs",
+                "path": "formatter/formatter/tests/raw_template_line_endings.rs",
                 "symbol": "mixed_raw_line_ending_corpus_preserves_every_byte_and_reaches_a_fixed_point",
                 "assertion": "complete independent SFC reference retains authored LF raw body within explicit CRLF layout; exact second/third bytes plus changed=false"
               },
@@ -3915,8 +3915,8 @@
             "sha": "b3858ac9b7d886c07e8c2f1075e13d4fa19bcb57",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/script/expression.rs",
-              "crates/vize_glyph/src/template/directives.rs"
+              "formatter/formatter/src/script/expression.rs",
+              "formatter/formatter/src/template/directives.rs"
             ]
           }
         ],
@@ -3924,14 +3924,14 @@
           {
             "kind": "repository-authored",
             "revision": "abbc494fe69a319f678c1bf3040147f65344f92d",
-            "path": "crates/vize_glyph/tests/template_attribute_value_budget.rs",
+            "path": "formatter/formatter/tests/template_attribute_value_budget.rs",
             "symbol": "multiline_logical_value_breaks_on_its_own_line"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/template_attribute_value_budget.rs",
+          "path": "formatter/formatter/tests/template_attribute_value_budget.rs",
           "symbol": "multiline_logical_value_breaks_on_its_own_line",
           "executor": "rust-test",
           "asserts": [
@@ -3978,7 +3978,7 @@
               "role": "repository-authored-regression-reference",
               "provenance": {
                 "revision": "abbc494fe69a319f678c1bf3040147f65344f92d",
-                "path": "crates/vize_glyph/tests/template_attribute_value_budget.rs",
+                "path": "formatter/formatter/tests/template_attribute_value_budget.rs",
                 "symbol": "multiline_logical_value_breaks_on_its_own_line",
                 "assertion": "A multiline logical directive value prints its standalone layout on the first pass and stays byte-stable."
               },
@@ -4042,8 +4042,8 @@
             "sha": "0af8335ff512d35bca773d9a47622fa540668e3d",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/style/chunk.rs",
-              "crates/vize_glyph/src/style/authored.rs"
+              "formatter/formatter/src/style/chunk.rs",
+              "formatter/formatter/src/style/authored.rs"
             ]
           }
         ],
@@ -4051,14 +4051,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 13666,
-            "path": "crates/vize_glyph/tests/css_function_argument_breaks.rs",
+            "path": "formatter/formatter/tests/css_function_argument_breaks.rs",
             "symbol": "sfc_style_keeps_multiline_function_arguments"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/css_function_argument_breaks.rs",
+          "path": "formatter/formatter/tests/css_function_argument_breaks.rs",
           "symbol": "sfc_style_keeps_multiline_function_arguments",
           "executor": "rust-test",
           "asserts": [
@@ -4104,7 +4104,7 @@
               "role": "repository-authored-regression-reference",
               "provenance": {
                 "revision": "0af8335ff512d35bca773d9a47622fa540668e3d",
-                "path": "crates/vize_glyph/tests/css_function_argument_breaks.rs",
+                "path": "formatter/formatter/tests/css_function_argument_breaks.rs",
                 "symbol": "sfc_style_keeps_multiline_function_arguments",
                 "assertion": "A function argument list authored one argument per line keeps the breaks at both parentheses and stays byte-stable."
               },
@@ -4170,28 +4170,28 @@
             "sha": "4c29e3e1ca0cadf1ec9a064a8dec6cbaf0c95c86",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/script/expression.rs",
-              "crates/vize_glyph/src/style/chunk.rs",
-              "crates/vize_glyph/src/style/authored.rs"
+              "formatter/formatter/src/script/expression.rs",
+              "formatter/formatter/src/style/chunk.rs",
+              "formatter/formatter/src/style/authored.rs"
             ]
           }
         ],
         "sources": [
           {
             "kind": "repository-authored",
-            "path": "crates/vize_glyph/src/formatter/nesting_tests.rs",
+            "path": "formatter/formatter/src/formatter/nesting_tests.rs",
             "symbol": "style_nested_past_the_limit_stays_as_authored"
           },
           {
             "kind": "repository-authored",
-            "path": "crates/vize_glyph/src/template/nesting_tests.rs",
+            "path": "formatter/formatter/src/template/nesting_tests.rs",
             "symbol": "expression_nested_past_the_guard_limit_stays_as_authored"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/src/formatter/nesting_tests.rs",
+          "path": "formatter/formatter/src/formatter/nesting_tests.rs",
           "symbol": "style_nested_past_the_limit_stays_as_authored",
           "executor": "rust-test",
           "asserts": [
@@ -4204,7 +4204,7 @@
           ]
         },
         {
-          "path": "crates/vize_glyph/src/template/nesting_tests.rs",
+          "path": "formatter/formatter/src/template/nesting_tests.rs",
           "symbol": "expression_nested_past_the_guard_limit_stays_as_authored",
           "executor": "rust-test",
           "asserts": [
@@ -4248,7 +4248,7 @@
               "sha256": "2309657a888313dc0d90ac0a435eaa092d57a54d381d1ea0b88605f41526b25d",
               "role": "current-cli-output-reference",
               "provenance": {
-                "path": "crates/vize_glyph/src/formatter/nesting_tests.rs",
+                "path": "formatter/formatter/src/formatter/nesting_tests.rs",
                 "symbol": "style_nested_past_the_limit_stays_as_authored",
                 "assertion": "Written by `vize fmt --config vize.config.json --write App.vue` built from the fix; the deeper expressions and style rule keep their authored bytes, the controls and the script are formatted, and passes two and three change nothing."
               },
@@ -4318,7 +4318,7 @@
             "sha": "3bfc85d3c959f9d7479f6c63c1ca8d4ba25dded2",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/options.rs"
+              "formatter/formatter/src/options.rs"
             ]
           }
         ],
@@ -4326,14 +4326,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 13666,
-            "path": "crates/vize_glyph/tests/object_wrap.rs",
+            "path": "formatter/formatter/tests/object_wrap.rs",
             "symbol": "object_wrap_matches_the_recorded_oxfmt_outputs_and_fixed_points"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/object_wrap.rs",
+          "path": "formatter/formatter/tests/object_wrap.rs",
           "symbol": "object_wrap_matches_the_recorded_oxfmt_outputs_and_fixed_points",
           "executor": "rust-test",
           "asserts": [
@@ -4445,22 +4445,22 @@
             "sha": "ae7d2462076f49fdfed946c9ecc96b727e0111ae",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/script.rs",
-              "crates/vize_glyph/src/formatter/script_block.rs"
+              "formatter/formatter/src/script.rs",
+              "formatter/formatter/src/formatter/script_block.rs"
             ]
           }
         ],
         "sources": [
           {
             "kind": "repository-authored-regression",
-            "path": "crates/vize_glyph/tests/sfc_opaque_script_language.rs",
+            "path": "formatter/formatter/tests/sfc_opaque_script_language.rs",
             "symbol": "coffee_strings_keep_their_authored_interpolation_semantics"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/sfc_opaque_script_language.rs",
+          "path": "formatter/formatter/tests/sfc_opaque_script_language.rs",
           "symbol": "coffee_strings_keep_their_authored_interpolation_semantics",
           "executor": "rust-test",
           "asserts": [
@@ -4504,7 +4504,7 @@
               "sha256": "2366ec05d6f9d3e77b7e66b3f8ad28eff4e1c6cc76db6890b976869712cbaace",
               "role": "repository-authored-regression-reference",
               "provenance": {
-                "path": "crates/vize_glyph/tests/sfc_opaque_script_language.rs",
+                "path": "formatter/formatter/tests/sfc_opaque_script_language.rs",
                 "symbol": "coffee_strings_keep_their_authored_interpolation_semantics",
                 "assertion": "Unknown script languages retain their syntax instead of entering the TypeScript formatter."
               },
@@ -4567,9 +4567,9 @@
             "sha": "2f0217ef47c3d3c3330d7b4049e5feb2e25791b8",
             "role": "fix",
             "paths": [
-              "crates/vize_glyph/src/style.rs",
-              "crates/vize_glyph/src/style/comment_scan.rs",
-              "crates/vize_glyph/tests/sfc_plain_style_comments.rs"
+              "formatter/formatter/src/style.rs",
+              "formatter/formatter/src/style/comment_scan.rs",
+              "formatter/formatter/tests/sfc_plain_style_comments.rs"
             ]
           }
         ],
@@ -4577,14 +4577,14 @@
           {
             "kind": "repository-authored",
             "revision": "9e203108c7b77b8a0bf6243d5db1f2c09c878eac",
-            "path": "crates/vize_glyph/tests/sfc_plain_style_comments.rs",
+            "path": "formatter/formatter/tests/sfc_plain_style_comments.rs",
             "symbol": "plain_style_preserves_nested_comments"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/sfc_plain_style_comments.rs",
+          "path": "formatter/formatter/tests/sfc_plain_style_comments.rs",
           "symbol": "plain_style_preserves_nested_comments",
           "line": 4,
           "executor": "rust-test",
@@ -4630,7 +4630,7 @@
               "role": "existing-test-reference",
               "provenance": {
                 "revision": "9e203108c7b77b8a0bf6243d5db1f2c09c878eac",
-                "path": "crates/vize_glyph/tests/sfc_plain_style_comments.rs",
+                "path": "formatter/formatter/tests/sfc_plain_style_comments.rs",
                 "symbol": "plain_style_preserves_nested_comments",
                 "assertion": "assert_eq!(first.code, source);"
               },
@@ -4701,7 +4701,7 @@
             "sha": "6987c523ecd2bee6e8489e2973e4b7499ce25018",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/options.rs"
+              "formatter/formatter/src/options.rs"
             ]
           }
         ],
@@ -4709,14 +4709,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 7753,
-            "path": "crates/vize_glyph/tests/property_quotes.rs",
+            "path": "formatter/formatter/tests/property_quotes.rs",
             "symbol": "configured_property_quotes_preserve_complete_corpus_output_and_fixed_points"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/property_quotes.rs",
+          "path": "formatter/formatter/tests/property_quotes.rs",
           "symbol": "configured_property_quotes_preserve_complete_corpus_output_and_fixed_points",
           "executor": "rust-test",
           "asserts": [
@@ -4765,7 +4765,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 7753,
-                "path": "crates/vize_glyph/tests/property_quotes.rs",
+                "path": "formatter/formatter/tests/property_quotes.rs",
                 "symbol": "configured_property_quotes_preserve_complete_corpus_output_and_fixed_points",
                 "assertion": "independently authored complete SFC output retains optional authored property quotes; exact second/third bytes and changed=false"
               },
@@ -4835,7 +4835,7 @@
             "sha": "adf4d26d8a37fba461da9d7c9b3b5b2563ab65ab",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/formatter.rs"
+              "formatter/formatter/src/formatter.rs"
             ]
           }
         ],
@@ -4843,14 +4843,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 13798,
-            "path": "crates/vize_glyph/tests/block_spacing.rs",
+            "path": "formatter/formatter/tests/block_spacing.rs",
             "symbol": "prettier_preset_keeps_authored_block_spacing"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/block_spacing.rs",
+          "path": "formatter/formatter/tests/block_spacing.rs",
           "symbol": "prettier_preset_keeps_authored_block_spacing",
           "executor": "rust-test",
           "asserts": [
@@ -4897,7 +4897,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 13798,
-                "path": "crates/vize_glyph/tests/block_spacing.rs",
+                "path": "formatter/formatter/tests/block_spacing.rs",
                 "symbol": "prettier_preset_keeps_authored_block_spacing",
                 "assertion": "Prettier 3.10.1 output: no blank line is added between SFC blocks and a run of blank lines becomes one."
               },
@@ -4967,9 +4967,9 @@
             "sha": "f81ae30e7eed4fa919a7e803c833db4c0b21a7eb",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/template/formatter.rs",
-              "crates/vize_glyph/src/template/formatter/opening_attributes.rs",
-              "crates/vize_glyph/src/template/formatter/suppression.rs"
+              "formatter/formatter/src/template/formatter.rs",
+              "formatter/formatter/src/template/formatter/opening_attributes.rs",
+              "formatter/formatter/src/template/formatter/suppression.rs"
             ]
           }
         ],
@@ -4977,14 +4977,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 13797,
-            "path": "crates/vize_glyph/tests/continued_tag_parent_bracket.rs",
+            "path": "formatter/formatter/tests/continued_tag_parent_bracket.rs",
             "symbol": "prettier_continued_tag_matches_prettier"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/continued_tag_parent_bracket.rs",
+          "path": "formatter/formatter/tests/continued_tag_parent_bracket.rs",
           "symbol": "prettier_continued_tag_matches_prettier",
           "executor": "rust-test",
           "asserts": [
@@ -5029,7 +5029,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 13797,
-                "path": "crates/vize_glyph/tests/continued_tag_parent_bracket.rs",
+                "path": "formatter/formatter/tests/continued_tag_parent_bracket.rs",
                 "symbol": "prettier_continued_tag_matches_prettier",
                 "assertion": "Prettier 3.10.1 output: the parent's opening and closing > move to their own lines and the hugged tag stays whole."
               },
@@ -5099,8 +5099,8 @@
             "sha": "e82d9a3789ab964ff9a5ff37e87243b021acf6d8",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/template/formatter.rs",
-              "crates/vize_glyph/src/template/formatter/tags.rs"
+              "formatter/formatter/src/template/formatter.rs",
+              "formatter/formatter/src/template/formatter/tags.rs"
             ]
           }
         ],
@@ -5108,14 +5108,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 13797,
-            "path": "crates/vize_glyph/tests/empty_element_closing_width.rs",
+            "path": "formatter/formatter/tests/empty_element_closing_width.rs",
             "symbol": "prettier_output_with_wrapped_empty_elements_is_unchanged"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/empty_element_closing_width.rs",
+          "path": "formatter/formatter/tests/empty_element_closing_width.rs",
           "symbol": "prettier_output_with_wrapped_empty_elements_is_unchanged",
           "executor": "rust-test",
           "asserts": [
@@ -5161,7 +5161,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 13797,
-                "path": "crates/vize_glyph/tests/empty_element_closing_width.rs",
+                "path": "formatter/formatter/tests/empty_element_closing_width.rs",
                 "symbol": "prettier_output_with_wrapped_empty_elements_is_unchanged",
                 "assertion": "Prettier 3.10.1 output: wrapped empty elements stay wrapped and the file is unchanged."
               },
@@ -5231,8 +5231,8 @@
             "sha": "a92a2dfaf9d6b62e567c61edb12c6e4f9196c3ea",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/script/expression.rs",
-              "crates/vize_glyph/src/template/formatter.rs"
+              "formatter/formatter/src/script/expression.rs",
+              "formatter/formatter/src/template/formatter.rs"
             ]
           }
         ],
@@ -5240,14 +5240,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 10771,
-            "path": "crates/vize_glyph/tests/prettier_preserved_layout.rs",
+            "path": "formatter/formatter/tests/prettier_preserved_layout.rs",
             "symbol": "prettier_preset_keeps_authored_layouts_prettier_keeps"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/prettier_preserved_layout.rs",
+          "path": "formatter/formatter/tests/prettier_preserved_layout.rs",
           "symbol": "prettier_preset_keeps_authored_layouts_prettier_keeps",
           "executor": "rust-test",
           "asserts": [
@@ -5293,7 +5293,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 10771,
-                "path": "crates/vize_glyph/tests/prettier_preserved_layout.rs",
+                "path": "formatter/formatter/tests/prettier_preserved_layout.rs",
                 "symbol": "prettier_preset_keeps_authored_layouts_prettier_keeps",
                 "assertion": "Prettier 3.8.3 output: authored object expansion and inline nodes on their own lines stay."
               },
@@ -5355,7 +5355,7 @@
             "sha": "8c83f43291eeec881a47e42ffcc34c85faf5e050",
             "role": "native admission boundary",
             "paths": [
-              "crates/vize_glyph/src/native_doc/directive.rs"
+              "formatter/formatter/src/native_doc/directive.rs"
             ]
           }
         ],
@@ -5363,14 +5363,14 @@
           {
             "kind": "repository-authored",
             "revision": "8c83f43291eeec881a47e42ffcc34c85faf5e050",
-            "path": "crates/vize_glyph/tests/native_template_full.rs",
+            "path": "formatter/formatter/tests/native_template_full.rs",
             "symbol": "malformed_or_recovered_heads_keep_original_parse_observations_on_refusal"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/native_template_full.rs",
+          "path": "formatter/formatter/tests/native_template_full.rs",
           "symbol": "malformed_or_recovered_heads_keep_original_parse_observations_on_refusal",
           "executor": "rust-test",
           "asserts": [
@@ -5485,7 +5485,7 @@
             "sha": "bd905e766c37ad5bacabaacbec02c90def36726e",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/template/formatter.rs"
+              "formatter/formatter/src/template/formatter.rs"
             ]
           }
         ],
@@ -5493,14 +5493,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 10609,
-            "path": "crates/vize_glyph/tests/template_text_canonical_layout.rs",
+            "path": "formatter/formatter/tests/template_text_canonical_layout.rs",
             "symbol": "text_wraps_only_at_existing_whitespace_and_reaches_one_fixed_point"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/template_text_canonical_layout.rs",
+          "path": "formatter/formatter/tests/template_text_canonical_layout.rs",
           "symbol": "text_wraps_only_at_existing_whitespace_and_reaches_one_fixed_point",
           "executor": "rust-test",
           "asserts": [
@@ -5547,7 +5547,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 10609,
-                "path": "crates/vize_glyph/tests/template_text_canonical_layout.rs",
+                "path": "formatter/formatter/tests/template_text_canonical_layout.rs",
                 "symbol": "text_wraps_only_at_existing_whitespace_and_reaches_one_fixed_point",
                 "assertion": "The complete mixed-text consumer packet wraps at existing whitespace without adding rendered whitespace."
               },
@@ -5611,7 +5611,7 @@
             "sha": "eed471b4424b922b878bc35cac765dc7274e5736",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/script/format.rs"
+              "formatter/formatter/src/script/format.rs"
             ]
           }
         ],
@@ -5619,14 +5619,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 7929,
-            "path": "crates/vize_glyph/tests/trailing_line_comment_parens.rs",
+            "path": "formatter/formatter/tests/trailing_line_comment_parens.rs",
             "symbol": "script_block_keeps_original_comment_grouping_and_changed_flag"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/trailing_line_comment_parens.rs",
+          "path": "formatter/formatter/tests/trailing_line_comment_parens.rs",
           "symbol": "script_block_keeps_original_comment_grouping_and_changed_flag",
           "executor": "rust-test",
           "asserts": [
@@ -5639,7 +5639,7 @@
           ]
         },
         {
-          "path": "crates/vize/tests/fmt_trailing_line_comment_cli.rs",
+          "path": "cli/vize/tests/fmt_trailing_line_comment_cli.rs",
           "symbol": "both_original_conditions_write_three_times_then_check_without_redundant_parens",
           "executor": "rust-test",
           "asserts": [
@@ -5688,7 +5688,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 7929,
-                "path": "crates/vize_glyph/tests/trailing_line_comment_parens.rs",
+                "path": "formatter/formatter/tests/trailing_line_comment_parens.rs",
                 "symbol": "script_block_keeps_original_comment_grouping_and_changed_flag",
                 "assertion": "The expected SFC retains every original b.ts byte, including comment grouping and final LF; all three outputs are identical and changed=false."
               },
@@ -5752,7 +5752,7 @@
             "sha": "7c868fc07770f0e552375c4d348e09103a5a2150",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/formatter/blocks.rs"
+              "formatter/formatter/src/formatter/blocks.rs"
             ]
           }
         ],
@@ -5760,14 +5760,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 13981,
-            "path": "crates/vize_glyph/tests/script_vapor_setup.rs",
+            "path": "formatter/formatter/tests/script_vapor_setup.rs",
             "symbol": "script_vapor_formats_beside_a_normal_script"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/script_vapor_setup.rs",
+          "path": "formatter/formatter/tests/script_vapor_setup.rs",
           "symbol": "script_vapor_formats_beside_a_normal_script",
           "executor": "rust-test",
           "asserts": [
@@ -5813,7 +5813,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 13981,
-                "path": "crates/vize_glyph/tests/script_vapor_setup.rs",
+                "path": "formatter/formatter/tests/script_vapor_setup.rs",
                 "symbol": "script_vapor_formats_beside_a_normal_script",
                 "assertion": "<script vapor> is the setup block, as @vue/compiler-sfc reads it: the SFC formats beside a normal <script> instead of failing as a duplicate <script>, and the output is byte-stable."
               },
@@ -5882,7 +5882,7 @@
             "sha": "da8638a8acb087fd0ffb6ccd3de4b1034a833d9a",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/options.rs"
+              "formatter/formatter/src/options.rs"
             ]
           }
         ],
@@ -5890,14 +5890,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 7763,
-            "path": "crates/vize_glyph/tests/jsx_quotes.rs",
+            "path": "formatter/formatter/tests/jsx_quotes.rs",
             "symbol": "configured_jsx_quotes_preserve_complete_sfc_corpus_and_fixed_points"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/jsx_quotes.rs",
+          "path": "formatter/formatter/tests/jsx_quotes.rs",
           "symbol": "configured_jsx_quotes_preserve_complete_sfc_corpus_and_fixed_points",
           "executor": "rust-test",
           "asserts": [
@@ -5945,7 +5945,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 7763,
-                "path": "crates/vize_glyph/tests/jsx_quotes.rs",
+                "path": "formatter/formatter/tests/jsx_quotes.rs",
                 "symbol": "configured_jsx_quotes_preserve_complete_sfc_corpus_and_fixed_points",
                 "assertion": "independently authored complete SFC keeps JS-string policy and HTML attributes while preferring single JSX quotes only when escaping permits; exact second/third bytes and changed=false"
               },
@@ -6008,8 +6008,8 @@
             "sha": "b963c08c70f501fd15905f69bfdc3ded6ccbfd3a",
             "role": "fix",
             "paths": [
-              "crates/vize_glyph/src/formatter.rs",
-              "crates/vize_glyph/tests/sfc_v_pre_idempotence.rs"
+              "formatter/formatter/src/formatter.rs",
+              "formatter/formatter/tests/sfc_v_pre_idempotence.rs"
             ]
           }
         ],
@@ -6017,14 +6017,14 @@
           {
             "kind": "repository-authored",
             "revision": "9e203108c7b77b8a0bf6243d5db1f2c09c878eac",
-            "path": "crates/vize_glyph/tests/sfc_v_pre_idempotence.rs",
+            "path": "formatter/formatter/tests/sfc_v_pre_idempotence.rs",
             "symbol": "v_pre_on_a_split_opening_tag_keeps_its_indentation"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/sfc_v_pre_idempotence.rs",
+          "path": "formatter/formatter/tests/sfc_v_pre_idempotence.rs",
           "symbol": "v_pre_on_a_split_opening_tag_keeps_its_indentation",
           "line": 38,
           "executor": "rust-test",
@@ -6070,7 +6070,7 @@
               "role": "existing-test-reference",
               "provenance": {
                 "revision": "9e203108c7b77b8a0bf6243d5db1f2c09c878eac",
-                "path": "crates/vize_glyph/tests/sfc_v_pre_idempotence.rs",
+                "path": "formatter/formatter/tests/sfc_v_pre_idempotence.rs",
                 "symbol": "v_pre_on_a_split_opening_tag_keeps_its_indentation",
                 "assertion": "assert_stable(source, expected); helper assert_eq!(first.code.as_str(), expected, \"pass 1 output\");"
               },
@@ -6140,8 +6140,8 @@
             "sha": "c69f916d617c9a5036023194305ba8c3faf58c25",
             "role": "fix",
             "paths": [
-              "crates/vize_glyph/src/template/formatter/child_width.rs",
-              "crates/vize_glyph/src/template/formatter/text.rs"
+              "formatter/formatter/src/template/formatter/child_width.rs",
+              "formatter/formatter/src/template/formatter/text.rs"
             ]
           }
         ],
@@ -6273,7 +6273,7 @@
             "sha": "caee1656927e1232f4aaabff2328246decb8bc58",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/options.rs"
+              "formatter/formatter/src/options.rs"
             ]
           }
         ],
@@ -6281,14 +6281,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 7793,
-            "path": "crates/vize_glyph/tests/indent_width.rs",
+            "path": "formatter/formatter/tests/indent_width.rs",
             "symbol": "configured_three_space_corpus_keeps_original_input_and_complete_reference"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/indent_width.rs",
+          "path": "formatter/formatter/tests/indent_width.rs",
           "symbol": "configured_three_space_corpus_keeps_original_input_and_complete_reference",
           "executor": "rust-test",
           "asserts": [
@@ -6335,7 +6335,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 7793,
-                "path": "crates/vize_glyph/tests/indent_width.rs",
+                "path": "formatter/formatter/tests/indent_width.rs",
                 "symbol": "configured_three_space_corpus_keeps_original_input_and_complete_reference",
                 "assertion": "independently authored complete 39-byte SFC retains three configured spaces; full second/third bytes and changed=false"
               },
@@ -6407,14 +6407,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 7868,
-            "path": "crates/vize_glyph/tests/typed_arrow_last_argument.rs",
+            "path": "formatter/formatter/tests/typed_arrow_last_argument.rs",
             "symbol": "complete_script_and_setup_carriers_keep_whole_outputs_and_changed_flags"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/typed_arrow_last_argument.rs",
+          "path": "formatter/formatter/tests/typed_arrow_last_argument.rs",
           "symbol": "complete_script_and_setup_carriers_keep_whole_outputs_and_changed_flags",
           "executor": "rust-test",
           "asserts": [
@@ -6427,7 +6427,7 @@
           ]
         },
         {
-          "path": "crates/vize/tests/fmt_typed_arrow_last_argument_cli.rs",
+          "path": "cli/vize/tests/fmt_typed_arrow_last_argument_cli.rs",
           "symbol": "original_ts_and_sfc_hug_after_one_write_and_remain_stable_through_check",
           "executor": "rust-test",
           "asserts": [
@@ -6476,7 +6476,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 7868,
-                "path": "crates/vize_glyph/tests/typed_arrow_last_argument.rs",
+                "path": "formatter/formatter/tests/typed_arrow_last_argument.rs",
                 "symbol": "complete_script_and_setup_carriers_keep_whole_outputs_and_changed_flags",
                 "assertion": "Whole expected SFC retains every original token and expands only the typed object arrow body while hugging it to the call. Independently verified with Prettier 3.9.6 at width 100. Three public outputs agree; changed=true initially and false thereafter."
               },
@@ -6537,21 +6537,21 @@
             "sha": "ec062b5343ba8ce917b3c621124f6516ae05a0cb",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/template/formatter/tags.rs"
+              "formatter/formatter/src/template/formatter/tags.rs"
             ]
           }
         ],
         "sources": [
           {
             "kind": "repository-authored-regression",
-            "path": "crates/vize/tests/fmt_unquoted_slashes_cli.rs",
+            "path": "cli/vize/tests/fmt_unquoted_slashes_cli.rs",
             "symbol": "formatting_unquoted_slashes_preserves_complete_compiled_modules"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize/tests/fmt_unquoted_slashes_cli.rs",
+          "path": "cli/vize/tests/fmt_unquoted_slashes_cli.rs",
           "symbol": "formatting_unquoted_slashes_preserves_complete_compiled_modules",
           "executor": "rust-test",
           "asserts": [
@@ -6597,7 +6597,7 @@
               "sha256": "37b80c2c197494612b91f99d8c337e1c3cf41aa2e967b0a14806ad6fb60e2628",
               "role": "repository-authored-regression-reference",
               "provenance": {
-                "path": "crates/vize/tests/fmt_unquoted_slashes_cli.rs",
+                "path": "cli/vize/tests/fmt_unquoted_slashes_cli.rs",
                 "symbol": "formatting_unquoted_slashes_preserves_complete_compiled_modules",
                 "assertion": "Slash remains in the href value; the complete formatted SFC and compiled module are preserved."
               },
@@ -6668,8 +6668,8 @@
             "sha": "07ac185bac5ce8b6a99191be10c24a1dac854a78",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/template/formatter.rs",
-              "crates/vize_glyph/src/template/directives.rs"
+              "formatter/formatter/src/template/formatter.rs",
+              "formatter/formatter/src/template/directives.rs"
             ]
           }
         ],
@@ -6677,14 +6677,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 6845,
-            "path": "crates/vize_glyph/tests/vue2_filters.rs",
+            "path": "formatter/formatter/tests/vue2_filters.rs",
             "symbol": "configured_sfc_filter_corpus_preserves_every_byte_and_reaches_a_fixed_point"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/vue2_filters.rs",
+          "path": "formatter/formatter/tests/vue2_filters.rs",
           "symbol": "configured_sfc_filter_corpus_preserves_every_byte_and_reaches_a_fixed_point",
           "executor": "rust-test",
           "asserts": [
@@ -6729,7 +6729,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 6845,
-                "path": "crates/vize_glyph/tests/vue2_filters.rs",
+                "path": "formatter/formatter/tests/vue2_filters.rs",
                 "symbol": "configured_sfc_filter_corpus_preserves_every_byte_and_reaches_a_fixed_point",
                 "assertion": "assert_eq!(first.code.as_bytes(), expected); exact second and third bytes plus changed=false"
               },
@@ -6801,8 +6801,8 @@
             "sha": "07ac185bac5ce8b6a99191be10c24a1dac854a78",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/template/formatter.rs",
-              "crates/vize_glyph/src/template/directives.rs"
+              "formatter/formatter/src/template/formatter.rs",
+              "formatter/formatter/src/template/directives.rs"
             ]
           }
         ],
@@ -6810,14 +6810,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 6845,
-            "path": "crates/vize_glyph/tests/vue2_filters.rs",
+            "path": "formatter/formatter/tests/vue2_filters.rs",
             "symbol": "configured_sfc_filter_corpus_preserves_every_byte_and_reaches_a_fixed_point"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/vue2_filters.rs",
+          "path": "formatter/formatter/tests/vue2_filters.rs",
           "symbol": "configured_sfc_filter_corpus_preserves_every_byte_and_reaches_a_fixed_point",
           "executor": "rust-test",
           "asserts": [
@@ -6862,7 +6862,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 6845,
-                "path": "crates/vize_glyph/tests/vue2_filters.rs",
+                "path": "formatter/formatter/tests/vue2_filters.rs",
                 "symbol": "configured_sfc_filter_corpus_preserves_every_byte_and_reaches_a_fixed_point",
                 "assertion": "assert_eq!(first.code.as_bytes(), expected); exact second and third bytes plus changed=false"
               },
@@ -6933,8 +6933,8 @@
             "sha": "07ac185bac5ce8b6a99191be10c24a1dac854a78",
             "role": "pre-fix-base",
             "paths": [
-              "crates/vize_glyph/src/template/formatter.rs",
-              "crates/vize_glyph/src/template/directives.rs"
+              "formatter/formatter/src/template/formatter.rs",
+              "formatter/formatter/src/template/directives.rs"
             ]
           }
         ],
@@ -6942,14 +6942,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 6845,
-            "path": "crates/vize_glyph/tests/vue2_filters.rs",
+            "path": "formatter/formatter/tests/vue2_filters.rs",
             "symbol": "configured_sfc_filter_corpus_preserves_every_byte_and_reaches_a_fixed_point"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/vue2_filters.rs",
+          "path": "formatter/formatter/tests/vue2_filters.rs",
           "symbol": "configured_sfc_filter_corpus_preserves_every_byte_and_reaches_a_fixed_point",
           "executor": "rust-test",
           "asserts": [
@@ -6994,7 +6994,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 6845,
-                "path": "crates/vize_glyph/tests/vue2_filters.rs",
+                "path": "formatter/formatter/tests/vue2_filters.rs",
                 "symbol": "configured_sfc_filter_corpus_preserves_every_byte_and_reaches_a_fixed_point",
                 "assertion": "assert_eq!(first.code.as_bytes(), expected); exact second and third bytes plus changed=false"
               },
@@ -7042,7 +7042,7 @@
   },
   "configurationReference": {
     "path": "format-options-reference.json",
-    "sha256": "9475d618d39ad19dc44bd3c971209bab5091932c6df4481671d5cdd60cc378e7",
+    "sha256": "760a60700b6f3c8f7f1265c37c8653ee3b316a99daf2219c17c80e2a4a66bccb",
     "role": "existing-test-defaults-reference; actual CLI mapping pending"
   },
   "baselineCapture": {

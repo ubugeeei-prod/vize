@@ -132,7 +132,7 @@ impl OptionsApiScript {
                     result.add_diagnostic(
                         crate::diagnostic::LintDiagnostic::error(
                             META.name,
-                            vize_l0::cstr!(
+                            vize_shared_lib::cstr!(
                                 "Unexpected mutation of prop '{}'{}",
                                 mutation.target,
                                 context_suffix

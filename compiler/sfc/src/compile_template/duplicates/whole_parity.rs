@@ -164,7 +164,7 @@ fn complete_original_dom_inline_module_maps_and_ssr_vapor_controls_match_retaine
                 options.script.inline_template = shape == "dom-inline";
                 options.template.ssr = shape == "ssr";
                 options.vapor = shape == "vapor";
-                options.template.compiler_options = Some(vize_atelier_dom::DomCompilerOptions {
+                options.template.compiler_options = Some(vize_compiler_vdom::DomCompilerOptions {
                     experimental_in_tag_comments: comments,
                     ..Default::default()
                 });
@@ -252,7 +252,7 @@ fn empty_modifier_default_and_forced_legacy_remain_an_explicit_existing_frontier
         serde_json::to_value(compile()).unwrap(),
         serde_json::to_value(&original).unwrap()
     );
-    let legacy = vize_atelier_dom::differential::with_legacy_lane(compile);
+    let legacy = vize_compiler_vdom::differential::with_legacy_lane(compile);
     let error = legacy.expect_err("the existing compatibility parser rejects empty modifiers");
     assert!(error.message.contains("MissingDirectiveModifier"));
     // This records compatibility, not Vue correctness: pinned official Vue
@@ -265,12 +265,12 @@ fn actual_post_parse_refusal_preserves_complete_results_and_checks_only_once() {
     use super::Preflight;
     use crate::SfcTemplateBlock;
     use vize_atelier_core::{CodegenExperimentalOptions, options::CodegenMode};
-    use vize_atelier_dom::{
+    use vize_compiler_emitter::targets::dom::artifact::{EmitError, UnsupportedReason};
+    use vize_compiler_vdom::{
         DomCompilerOptions,
         differential::{take_emit_refusal, with_legacy_lane},
     };
-    use vize_l0::dump::capture::{CaptureOutcome, StageCapture};
-    use vize_l4::targets::dom::artifact::{EmitError, UnsupportedReason};
+    use vize_shared_lib::dump::capture::{CaptureOutcome, StageCapture};
     let source = LATE_REFUSAL_SFC
         .strip_prefix("<template>")
         .unwrap()
@@ -278,7 +278,7 @@ fn actual_post_parse_refusal_preserves_complete_results_and_checks_only_once() {
         .unwrap();
     let descriptor = parse_sfc(LATE_REFUSAL_SFC, SfcParseOptions::default()).unwrap();
     for captured in [false, true] {
-        let arena = vize_l0::Allocator::default();
+        let arena = vize_shared_lib::Allocator::default();
         let template = SfcTemplateBlock {
             content: std::borrow::Cow::Borrowed(source),
             loc: Default::default(),
@@ -292,14 +292,14 @@ fn actual_post_parse_refusal_preserves_complete_results_and_checks_only_once() {
             ..Default::default()
         };
         let (old_errors, old) = with_legacy_lane(|| {
-            vize_atelier_dom::compile_sfc_template_with_custom_elements_template_syntax_hoisted_scope_id_sections_codegen_and_experimental_options_and_slot_scope(
+            vize_compiler_vdom::compile_sfc_template_with_custom_elements_template_syntax_hoisted_scope_id_sections_codegen_and_experimental_options_and_slot_scope(
             &arena, source, options.clone(), TemplateSyntaxMode::Standard, None, CustomElementMatcher::default(), CodegenOptions::default(), CodegenExperimentalOptions::default(), false,
         )
         });
         let _ = take_emit_refusal();
         let mut preflight = Preflight::new(&template, true, false);
         let mut capture = StageCapture::new("dom");
-        let (errors, actual) = vize_atelier_dom::compile_sfc_template_with_preflight(
+        let (errors, actual) = vize_compiler_vdom::compile_sfc_template_with_preflight(
             &arena,
             source,
             options,

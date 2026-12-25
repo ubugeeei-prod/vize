@@ -4,7 +4,7 @@
 use crate::support::vite_config;
 use std::{path::Path, process::Command};
 
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use crate::support::corsa_requirement;
 
@@ -30,7 +30,7 @@ fn check_legacy_vue2_show_virtual_ts_omits_shared_helpers() {
         "stdout:\n{stdout}\nstderr:\n{stderr}"
     );
     assert!(
-        !stderr.contains(vize_canon::virtual_ts::SHARED_PREAMBLE_FILE_NAME),
+        !stderr.contains(vize_typechecker::virtual_ts::SHARED_PREAMBLE_FILE_NAME),
         "legacy Vue 2 should not show a shared helpers preamble:\n{stderr}"
     );
     assert!(

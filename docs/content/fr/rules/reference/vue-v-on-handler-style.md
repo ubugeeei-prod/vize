@@ -58,4 +58,4 @@ Lancez ensuite `vp run lint`.
 - [Règles Vue](../vue.md)
 - [Options des règles](/rules/options.md)
 - [Toutes les règles](../all.md)
-- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/rules/opinionated/vue/v_on_handler_style.rs)
+- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/opinionated/vue/v_on_handler_style.rs)

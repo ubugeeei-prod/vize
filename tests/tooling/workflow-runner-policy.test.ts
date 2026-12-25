@@ -3,7 +3,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { parse, parseDocument } from "yaml";
 
-import { readWorkflowEntries } from "../../tools/ci/commands/workflow-catalog.ts";
+import { readWorkflowEntries } from "../../.x/ci/commands/workflow-catalog.ts";
 import { readRepoFile, root } from "./support/github-workflows.ts";
 import { plannedBusyRunner, plannedRunnerCondition } from "./support/planned-runner.ts";
 import { sourceRunnerChanges } from "./support/source-validation-runners.ts";

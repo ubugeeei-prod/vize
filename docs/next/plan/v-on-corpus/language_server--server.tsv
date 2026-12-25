@@ -1,0 +1,10 @@
+file	spelling
+language_tools/server/src/ide/diagnostics/linter_options/rule_options_tests.rs	@click.custom
+language_tools/server/src/ide/diagnostics/linter_options/rule_options_tests.rs	@click.unknown
+language_tools/server/src/ide/hover/tests/directives.rs	@submit.prevent
+language_tools/server/src/ide/hover/tests/directives.rs	@click.once
+language_tools/server/src/ide/rename/canonical/event_rename/rewrite/listeners/tests.rs	@saveResult.once
+language_tools/server/src/source_project/template_products/tests/families.rs	@click.once
+language_tools/server/src/source_project/template_products/tests/families.rs	@click.once
+language_tools/server/src/virtual_code/generator/template_products/tests.rs	@click.once
+language_tools/server/src/virtual_code/generator/template_products/tests/profile.rs	@click.once

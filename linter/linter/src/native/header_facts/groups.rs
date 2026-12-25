@@ -1,4 +1,5 @@
-use vize_l0::{
+use vize_ir_l1::markup::TagAnalysisKind;
+use vize_shared_lib::{
     Span,
     analysis::{
         Analysis, AnalysisConsumer, AnalysisProducer, AnalysisRegistry, AnalysisTable,
@@ -7,7 +8,6 @@ use vize_l0::{
     diag::verify::{WitnessCheck, WitnessChecks, WitnessGroup},
     pass::AnalysisId,
 };
-use vize_l1::markup::TagAnalysisKind;
 
 use crate::rules::a11y::helpers::ARIA_UNSUPPORTED_ELEMENTS;
 

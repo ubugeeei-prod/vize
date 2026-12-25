@@ -2,8 +2,8 @@
 // the configured cohort: presets, rule sets, severity and category overrides,
 // and typed rule options (the same `linter.ruleOptions` JSON the CLI reads).
 //
-//   node tools/commands/fixtures/linter-config-history-case.ts register [--counts FILE] SPEC.json...
-//   node tools/commands/fixtures/linter-config-history-case.ts finalize
+//   node .x/commands/fixtures/linter-config-history-case.ts register [--counts FILE] SPEC.json...
+//   node .x/commands/fixtures/linter-config-history-case.ts finalize
 //
 // A SPEC.json names one historical fix and its cases:
 //   { commit, cases: [{ id, source, filename, entry, preset, enabled_rules?, disabled_rules?,
@@ -11,7 +11,7 @@
 // `register` writes each source beside the cohort, the case wire (diagnostic
 // and fix counts come from --counts, a { id: { diagnostics, fixes } } map, else
 // the existing case, else 0), the runner's count pin and the ledger row. Then run
-//   VIZE_CONFIG_HISTORY_UPDATE=1 cargo test -p vize_patina --test integration config_history
+//   VIZE_CONFIG_HISTORY_UPDATE=1 cargo test -p vize_linter --test integration config_history
 // so the complete observations exist, and `finalize` pins every cohort file in
 // the shared linter manifest.
 import assert from "node:assert/strict";
@@ -26,9 +26,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.
 export const CONFIG_COHORT = "config-history-6881";
 const cohortRoot = path.join(root, "tests/_fixtures/differential/linter", CONFIG_COHORT);
 const casesPath = path.join(cohortRoot, "cases.json");
-const testPath = path.join(root, "crates/vize_patina/tests/config_history.rs");
+const testPath = path.join(root, "linter/linter/tests/config_history.rs");
 const manifestPath = path.join(root, "tests/_fixtures/differential/linter/manifest.json");
-const ledgerPath = path.join(root, "docs/davinci/plan/linter-fix-history.tsv");
+const ledgerPath = path.join(root, "docs/next/plan/linter-fix-history.tsv");
 const ENTRY_EXTENSION = { template: "html", script: "ts", sfc: "vue" } as const;
 
 type Entry = keyof typeof ENTRY_EXTENSION;

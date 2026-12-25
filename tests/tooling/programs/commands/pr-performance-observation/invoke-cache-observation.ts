@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import {
   observationEnvironment,
   runObservation,
-} from "../../../../../tools/benchmarks/scripts/pr-performance-observation-evidence.ts";
+} from "../../../../../.x/benchmarks/scripts/pr-performance-observation-evidence.ts";
 
 const [cwd, rawDir] = process.argv.slice(2);
 if (!cwd || !rawDir) throw new Error("expected cwd and raw evidence directory");

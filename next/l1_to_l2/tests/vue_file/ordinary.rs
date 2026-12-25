@@ -1,11 +1,11 @@
 use super::support::{block, script};
-use vize_l0::{Allocator, Vec};
-use vize_l1::embed::Lang;
-use vize_l1_to_l2::native::NativeComponent;
-use vize_l1_to_l2::vue_file::{VueL2IrIssueKind, VueL2IrProducer};
-use vize_l2::artifact::{ComponentBody, ComponentFactory};
-use vize_l2::lang::js::ProgramInput;
-use vize_l2::op::Namespace;
+use vize_ir_l1::embed::Lang;
+use vize_ir_l1_to_l2::native::NativeComponent;
+use vize_ir_l1_to_l2::vue_file::{VueL2IrIssueKind, VueL2IrProducer};
+use vize_ir_l2::artifact::{ComponentBody, ComponentFactory};
+use vize_ir_l2::lang::js::ProgramInput;
+use vize_ir_l2::op::Namespace;
+use vize_shared_lib::{Allocator, Vec};
 
 #[test]
 fn original_js_and_ts_empty_default_complete_with_directives_comments_and_zero_bindings() {
@@ -200,7 +200,7 @@ fn mixed_setup_never_resolves_the_ordinary_empty_default_options_issue() {
 
 struct Unwind;
 impl<'a> ComponentBody<'a> for Unwind {
-    fn run<R: ComponentFactory<'a>>(self, _: &mut R, _: vize_l0::id::NodeId) {
+    fn run<R: ComponentFactory<'a>>(self, _: &mut R, _: vize_shared_lib::id::NodeId) {
         std::panic::resume_unwind(Box::new("ordinary template interruption"));
     }
 }

@@ -9,8 +9,8 @@ use oxc_ast_visit::{
     walk::{walk_call_expression, walk_ts_as_expression},
 };
 use oxc_span::GetSpan;
-use vize_croquis::types::ResolvedTypeWorld;
-use vize_l0::{CompactString, FxHashSet};
+use vize_semantic::types::ResolvedTypeWorld;
+use vize_shared_lib::{CompactString, FxHashSet};
 
 /// The slot contract the script states.
 pub(super) enum DeclaredSlots {

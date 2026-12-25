@@ -647,9 +647,9 @@
       },
       {
         "path": "npm/builder/vite-musea/src/variant-navigation-browser.mutant.ts",
-        "entry": "100644 blob 567f48b845f00761c1dc0496340ae8499e99ff71\tnpm/builder/vite-musea/src/variant-navigation-browser.mutant.ts",
-        "bytes": 5628,
-        "sha256": "f728540bca9b714f6ba57e03577178071ce480cd41dc8035a4f0d5535d0e939b"
+        "entry": "100644 blob 9cfcc7eab0be2f892ed961fc5cbaa7e510d1c841\tnpm/builder/vite-musea/src/variant-navigation-browser.mutant.ts",
+        "bytes": 5625,
+        "sha256": "6237c5a9785d8e3553593d665f90a29256b27a17b7150c1c1ff1600ab00e8b20"
       },
       {
         "path": "npm/builder/vite-musea/src/variant-navigation-browser.observer.ts",
@@ -665,9 +665,9 @@
       },
       {
         "path": "npm/builder/vite-musea/src/variant-navigation-owner.browser.test.ts",
-        "entry": "100644 blob 1ce4473e848c1e9ccccab949937e18220197bc79\tnpm/builder/vite-musea/src/variant-navigation-owner.browser.test.ts",
-        "bytes": 13479,
-        "sha256": "dd64f97508078497166a20a8ec68e93a9e74405bbfb321cf9cb7649912dd18d5"
+        "entry": "100644 blob e09cd0d12e12bb1832ec8525568b426b2a967e6c\tnpm/builder/vite-musea/src/variant-navigation-owner.browser.test.ts",
+        "bytes": 13471,
+        "sha256": "59525a061786430e7432f2105678ddb6cdd20ab7fec6c5f07439030fb410d729"
       },
       {
         "path": "npm/builder/vite-musea/src/variant-navigation-owner.test.ts",
@@ -689,9 +689,9 @@
       },
       {
         "path": "tests/_fixtures/differential/musea/variant-navigation/manifest.json",
-        "entry": "100644 blob 4837a87312740aee81778a1010d4d3f449a00d66\ttests/_fixtures/differential/musea/variant-navigation/manifest.json",
-        "bytes": 1224,
-        "sha256": "49afbcce543c35ee836928e5cd48dfb30561c8e87e1edf43aafb89856536b91c"
+        "entry": "100644 blob 2f8df04cbc05950b8d106d49c281dd6154767866\ttests/_fixtures/differential/musea/variant-navigation/manifest.json",
+        "bytes": 1221,
+        "sha256": "3634f27c4b8dd734bd15c1c11ec02cc9940186d97f56f92c8c0f946f9e6bf2e3"
       },
       {
         "path": "tests/_fixtures/differential/musea/variant-navigation/original-failure.json",

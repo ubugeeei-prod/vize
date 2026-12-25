@@ -117,9 +117,12 @@ test("release editor hosts install the supplied CLI and VSIX without rebuilding 
   assert.match(editorHostAction, /target\/ci\/vize --version[\s\S]*vize \$EXPECTED_VERSION/);
   assert.match(
     editorHostAction,
-    /install -m 0644 "\$PREBUILT_VSIX" editors\/vscode\/dist\/vize\.vsix/,
+    /install -m 0644 "\$PREBUILT_VSIX" language_tools\/editors\/vscode\/dist\/vize\.vsix/,
   );
-  assert.match(editorHostAction, /vp node editors\/vscode\/test\/run-extension-host-real\.mjs/);
+  assert.match(
+    editorHostAction,
+    /vp node language_tools\/editors\/vscode\/test\/run-extension-host-real\.mjs/,
+  );
   assert.match(editorHostAction, /zed-linux-x86_64\.tar\.gz/);
   assert.match(editorHostAction, /node tests\/editor-conformance\/release-zed\.ts/);
   const zed = action.runs.steps.find(
@@ -185,7 +188,7 @@ test("release Zed profile changes run in the actual pinned editor before merge",
     jobs: Record<string, Job>;
   };
   assert.ok("workflow_dispatch" in host.on);
-  assert.ok(host.on.pull_request.paths.includes("editors/zed/**"));
+  assert.ok(host.on.pull_request.paths.includes("language_tools/editors/zed/**"));
   assert.ok(host.on.pull_request.paths.includes("tests/editor-conformance/release-zed*"));
   const steps = host.jobs.zed.steps ?? [];
   const build = steps.findIndex((step) => step.name === "Build the candidate server");

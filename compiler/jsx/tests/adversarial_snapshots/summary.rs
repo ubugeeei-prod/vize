@@ -3,12 +3,12 @@
 use std::fmt::Write as _;
 use std::ops::Range;
 
-use vize_atelier_jsx::{
-    JsxCompileOutput, JsxComponent, JsxDiagnostic, LowerOutput, VaporOutput, VdomOutput,
-};
-use vize_relief::{
+use vize_ast::{
     ExpressionNode, PropNode, RootNode, TemplateChildNode, TextCallContent,
     expressions::CompoundExpressionChild,
+};
+use vize_compiler_jsx::{
+    JsxCompileOutput, JsxComponent, JsxDiagnostic, LowerOutput, VaporOutput, VdomOutput,
 };
 
 pub(crate) fn lower_summary<'a>(source: &'a str, output: &'a LowerOutput<'a>) -> LowerSummary<'a> {
@@ -136,7 +136,7 @@ fn expression_summary(expression: &ExpressionNode<'_>) -> String {
     }
 }
 
-fn compound_summary(compound: &vize_relief::CompoundExpressionNode<'_>) -> String {
+fn compound_summary(compound: &vize_ast::CompoundExpressionNode<'_>) -> String {
     let mut out = String::new();
     out.push_str("compound:[");
     for (index, child) in compound.children.iter().enumerate() {
@@ -288,8 +288,8 @@ fn source_slice(source: &str, range: Range<u32>) -> &str {
         .unwrap_or_default()
 }
 
-impl<'a> From<&'a vize_atelier_jsx::ScopedStyle> for ScopedStyleSummary<'a> {
-    fn from(style: &'a vize_atelier_jsx::ScopedStyle) -> Self {
+impl<'a> From<&'a vize_compiler_jsx::ScopedStyle> for ScopedStyleSummary<'a> {
+    fn from(style: &'a vize_compiler_jsx::ScopedStyle) -> Self {
         Self {
             scope_id: style.scope_id.as_str(),
             css: style.css.as_str(),

@@ -1,7 +1,7 @@
 //! Property names in displayed TypeScript contracts.
 
 pub(super) fn field_name(name: &str) -> String {
-    if name.is_ascii() && vize_l0::is_simple_identifier(name) {
+    if name.is_ascii() && vize_shared_lib::is_simple_identifier(name) {
         name.to_string()
     } else {
         quoted_name(name)

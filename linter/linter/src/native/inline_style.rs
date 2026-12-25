@@ -1,10 +1,10 @@
 //! Static authored style attributes over the genuine selected header provider.
 
-use vize_l0::{
+use vize_ir_l1::markup::ElementView;
+use vize_shared_lib::{
     SmallVec, Span,
     diag::{Advisory, Diagnostic, DiagnosticPart, MessageLookup, PartKind, Stage},
 };
-use vize_l1::markup::ElementView;
 
 use super::{NO_INLINE_STYLE_RULE, NativeLintFinding, NativeLintRefusal, header, header_rules};
 

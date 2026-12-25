@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/04-content-mapper-conformance/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/04-content-mapper-conformance/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Content Mapper Conformance
 
 on:
@@ -34,7 +34,7 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 35
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/04-content-mapper-conformance/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/04-content-mapper-conformance/scripts"
     steps:
       - name: Checkout Vize
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -95,7 +95,7 @@ jobs:
         if: inputs.targeted-test == 'reported-library-components'
         env:
           VIZE_TEST_CONTENT_MAPPER_TSGO: ${{ runner.temp }}/tsgo
-          VIZE_TEST_CONTENT_MAPPER_VUE: ${{ github.workspace }}/npm/cli/node_modules/vue
+          VIZE_TEST_CONTENT_MAPPER_VUE: ${{ github.workspace }}/cli/npm/vize/node_modules/vue
         run: "cargo test --locked -p vize --test integration -- content_mapper_tsgo_cli::reported_library_components:: --nocapture"
       - name: Run authored syntax and setup binding conformance
         if: inputs.targeted-test != 'generic-body-error' && inputs.targeted-test != 'reported-library-components'
@@ -110,10 +110,10 @@ jobs:
         run: . "${{ env.VIZE_CI_FILES }}/build-packed-content-mapper-runtime.sh"
       - name: Prepare native platform packages
         if: inputs.targeted-test != 'generic-body-error' && inputs.targeted-test != 'reported-library-components'
-        run: node tools/support/github/stage-built-native-packages.ts npm/native
+        run: node .x/support/github/stage-built-native-packages.ts ffi/node
       - name: Stage the native vize executable
         if: inputs.targeted-test != 'generic-body-error' && inputs.targeted-test != 'reported-library-components'
-        run: node tools/support/github/native-cli.ts stage-host npm/native target/debug/vize npm/cli
+        run: node .x/support/github/native-cli.ts stage-host ffi/node target/debug/vize cli/npm/vize
       - name: Run standard tsgo through fresh-installed package tarballs
         if: inputs.targeted-test != 'generic-body-error' && inputs.targeted-test != 'reported-library-components'
         env:
@@ -123,8 +123,8 @@ jobs:
         if: inputs.targeted-test != 'generic-body-error' && inputs.targeted-test != 'reported-library-components'
         env:
           VIZE_TEST_CONTENT_MAPPER_TSGO: ${{ runner.temp }}/tsgo
-          VIZE_TEST_CONTENT_MAPPER_JAVASCRIPT_TSC: ${{ github.workspace }}/npm/cli/node_modules/.bin/tsc
-          VIZE_TEST_CONTENT_MAPPER_VUE: ${{ github.workspace }}/npm/cli/node_modules/vue
+          VIZE_TEST_CONTENT_MAPPER_JAVASCRIPT_TSC: ${{ github.workspace }}/cli/npm/vize/node_modules/.bin/tsc
+          VIZE_TEST_CONTENT_MAPPER_VUE: ${{ github.workspace }}/cli/npm/vize/node_modules/vue
         run: . "${{ env.VIZE_CI_FILES }}/run-standard-project-and-declaration-conformance.sh"
       - name: Run importer-scoped package resolution matrix
         if: inputs.targeted-test != 'generic-body-error' && inputs.targeted-test != 'reported-library-components'
@@ -151,7 +151,7 @@ jobs:
           name: content-mapper-owner-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             target/vize-tests/content-mapper-directive-owners
-            crates/vize/tests/content_mapper_tsgo_cli/snapshots/*.snap.new
+            cli/vize/tests/content_mapper_tsgo_cli/snapshots/*.snap.new
             target/vize-tests/content-mapper-quoted-generic-parameters
             ${{ runner.temp }}/content-mapper-native-host.json
             ${{ runner.temp }}/content-mapper-editor-stress
@@ -163,7 +163,7 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 45
     env:
-      VIZE_CI_FILES: ${{ github.workspace }}/tools/ci/workflows/04-content-mapper-conformance/scripts
+      VIZE_CI_FILES: ${{ github.workspace }}/.x/ci/workflows/04-content-mapper-conformance/scripts
       CARGO_INCREMENTAL: "0"
       CARGO_BUILD_JOBS: "12"
     steps:

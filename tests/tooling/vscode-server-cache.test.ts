@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { pruneDownloadedServerVersions } from "../../editors/vscode/src/server-cache.ts";
+import { pruneDownloadedServerVersions } from "../../language_tools/editors/vscode/src/server-cache.ts";
 
 test("downloaded server cache retains current and newest previous versions", async (t) => {
   const serversDir = fs.mkdtempSync(path.join(os.tmpdir(), "vize-server-cache-"));

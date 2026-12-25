@@ -1,8 +1,8 @@
 use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use vize_canon::virtual_ts::VirtualTsOptions;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
+use vize_typechecker::virtual_ts::VirtualTsOptions;
 
 use super::{detect_legacy_nuxt_auto_imports, detect_nuxt_auto_imports};
 

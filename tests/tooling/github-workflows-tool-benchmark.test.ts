@@ -40,19 +40,19 @@ test("tool benchmark workflow produces docs artifacts, PR comments, and conventi
   // Mapper lanes need the locked hosts and Vue mapper, and the built vize package.
   assert.match(
     benchmarkJob,
-    /npm ci --prefix tools\/benchmarks\/typecheck-current-hosts --legacy-peer-deps --ignore-scripts/,
+    /npm ci --prefix \.x\/benchmarks\/typecheck-current-hosts --legacy-peer-deps --ignore-scripts/,
   );
   assert.match(benchmarkJob, /vp run --workspace-root build:vite-plugin/);
   assert.match(benchmarkJob, /vp run --workspace-root build:nuxt-stack/);
   assert.match(
     benchmarkJob,
-    /node tools\/benchmarks\/scripts\/generate\.mjs "\$VIZE_TOOL_BENCH_FILE_COUNT"/,
+    /node \.x\/benchmarks\/scripts\/generate\.mjs "\$VIZE_TOOL_BENCH_FILE_COUNT"/,
   );
   // Only the harness process gets a larger heap (its in-process Vite builds);
   // NODE_OPTIONS stays empty in the workload job so spawned tools keep defaults.
   assert.match(
     benchmarkJob,
-    /node --max-old-space-size=16384 tools\/benchmarks\/scripts\/compare-tools\.mjs/,
+    /node --max-old-space-size=16384 \.x\/benchmarks\/scripts\/compare-tools\.mjs/,
   );
   // The type check runs in its own matrix job; the merge job joins both halves
   // before the comment and commit jobs read the single snapshot.
@@ -100,7 +100,7 @@ test("tool benchmark workflow produces docs artifacts, PR comments, and conventi
   );
   assert.match(
     commentJob,
-    /node tools\/benchmarks\/scripts\/comment-pr\.mjs --body tool-benchmark-summary\.md --comment-key "\$BENCHMARK_COMMENT_KEY"/,
+    /node \.x\/benchmarks\/scripts\/comment-pr\.mjs --body tool-benchmark-summary\.md --comment-key "\$BENCHMARK_COMMENT_KEY"/,
   );
 
   // The snapshot commit job only fires on manual non-main branches; scheduled
@@ -130,11 +130,11 @@ test("tool benchmark workflow produces docs artifacts, PR comments, and conventi
     ...["ja", "zh-CN", "fr", "pt-BR"].map((locale) => `docs/content/${locale}/index.md`),
     ...["ja", "zh-CN", "fr", "pt-BR"].map((locale) => `docs/content/${locale}/benchmarks.md`),
     ...["linux", "darwin", "win32"].flatMap((platform) => [
-      `tools/benchmarks/results/portable-public-${platform}.json`,
-      `tools/benchmarks/results/portable-public-${platform}/package-lock.json`,
+      `.x/benchmarks/results/portable-public-${platform}.json`,
+      `.x/benchmarks/results/portable-public-${platform}/package-lock.json`,
     ]),
     "README.md",
-    "tools/benchmarks/results/tool-benchmark-latest.json",
+    ".x/benchmarks/results/tool-benchmark-latest.json",
     ...["", "ja/", "zh-CN/", "fr/", "pt-BR/"].flatMap((locale) =>
       ["performance", "performance-blacksmith"].map(
         (page) => `docs/content/${locale}architecture/${page}.md`,
@@ -152,7 +152,7 @@ test("tool benchmark workflow publishes scheduled artifacts without pushing to p
   const workflow = readAutomationPrograms(".github", "workflows", "03-tool-comparison.yml");
 
   // A weekly cron keeps benchmark artifacts fresh without directly refreshing
-  // tools/benchmarks/results/tool-benchmark-latest.json from the protected main branch.
+  // .x/benchmarks/results/tool-benchmark-latest.json from the protected main branch.
   assert.match(workflow, /\n  schedule:\n/);
   assert.match(workflow, /- cron:\s*"41 5 \* \* 1"/);
 });

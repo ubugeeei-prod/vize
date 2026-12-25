@@ -3,7 +3,7 @@
   "id": "lsp/regression/template-slot-completion-9907",
   "provenance": {
     "fixCommit": "d860792e1730c95ae9c715695d4b1e0e1b31144c",
-    "witnessPath": "crates/vize_maestro/src/ide/completion/component_props_tests.rs",
+    "witnessPath": "language_tools/server/src/ide/completion/component_props_tests.rs",
     "witnessTest": "nested_template_slot_completion_only_lists_component_slots; incomplete_nested_template_slot_completion_recovers_template_context",
     "inputOrigin": "exact minimal component pair from issue 9907",
     "contractOrigin": "focused completion regressions validate exclusive slot labels and incomplete-tag recovery; this differential row pins the authored project bytes"

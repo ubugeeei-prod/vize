@@ -1,7 +1,7 @@
 use super::*;
 use crate::native::template::NativeTemplateElement;
 use crate::native::template::NativeTemplateRule;
-use vize_l0::SmallVec;
+use vize_shared_lib::SmallVec;
 
 fn checked<'o, 'a>(root: &'o ComponentTagAnalysis<'a>) -> NativeTemplateElement<'o, 'a> {
     let element = root.children().next().unwrap().into_element().unwrap();
@@ -105,7 +105,7 @@ fn equal_source_foreign_owner_and_nonvoid_extent_cannot_mint_a_whole_void_findin
 #[test]
 fn authenticated_self_closed_nonvoid_header_has_a_complete_original_extent() {
     // ElementClose::NotExpected includes authored self-closing tags as well
-    // as HTML void tags (vize_l1::markup::htmlish::build::tag). The rule still selects input.
+    // as HTML void tags (vize_ir_l1::markup::htmlish::build::tag). The rule still selects input.
     let allocator = Allocator::new();
     let source = "<div title='exact'/>";
     let root =
@@ -114,7 +114,7 @@ fn authenticated_self_closed_nonvoid_header_has_a_complete_original_extent() {
     let view = checked(&root);
     assert!(matches!(
         view.original().surface().close,
-        vize_l1::markup::ElementClose::NotExpected
+        vize_ir_l1::markup::ElementClose::NotExpected
     ));
     let linter = Linter::new().with_help_level(crate::HelpLevel::Full);
     let mut context = NativeTemplateLintContext::new(&linter, &root, "Extent.vue");

@@ -8,7 +8,7 @@
 //! one plain `=` statement in its own block writes it (`let late; late = 5;`),
 //! and a binding that is never written does not.
 
-use vize_relief::RootNode;
+use vize_ast::RootNode;
 
 use super::decide::Which;
 use super::options::{PreferConstOptions, UnusedOptions};
@@ -33,7 +33,7 @@ pub struct PreferConst {
 
 impl PreferConst {
     /// Rule with `linter.ruleOptions["vue/prefer-const"]` applied.
-    pub fn from_options(options: &vize_l0::config::PreferConstOptions) -> Self {
+    pub fn from_options(options: &vize_shared_lib::config::PreferConstOptions) -> Self {
         Self {
             options: PreferConstOptions::from_config(options),
         }

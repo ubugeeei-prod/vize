@@ -13,7 +13,7 @@ use oxc_ast::{
 use oxc_semantic::Semantic;
 use oxc_span::Span;
 use oxc_syntax::{node::NodeId, symbol::SymbolId};
-use vize_l0::{CompactString, FxHashSet};
+use vize_shared_lib::{CompactString, FxHashSet};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/next-tick-style",

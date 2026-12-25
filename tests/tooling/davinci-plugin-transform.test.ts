@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { toolingProgram } from "./support/program-path.ts";
 
-const native = createRequire(import.meta.url)("../../npm/native/index.js");
+const native = createRequire(import.meta.url)("../../ffi/node/index.js");
 const source = '<main><button class="legacy-btn">é {{ label }}</button></main>';
 const plugin = (name = "design-system-transform") => ({
   name,
@@ -159,7 +159,7 @@ test("persistent native edits survive a cold Node process", () => {
       cache: true,
       cacheDir,
     });
-    const nativePath = fileURLToPath(new URL("../../npm/native/index.js", import.meta.url));
+    const nativePath = fileURLToPath(new URL("../../ffi/node/index.js", import.meta.url));
     const script = [
       toolingProgram("plugins/compile-with-cached-transform.cjs"),
       JSON.stringify({ nativeLibrary: nativePath, source, cacheDirectory: cacheDir }),

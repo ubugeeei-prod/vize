@@ -1,13 +1,13 @@
 use super::support::{selected, span};
-use vize_l0::{Allocator, analysis::Analysis, cstr};
-use vize_l1::markup::TagAnalysisKind;
-use vize_patina::native::{
+use vize_ir_l1::markup::TagAnalysisKind;
+use vize_linter::native::{
     NativeSyntaxLint,
     header_facts::{
         NativeBindingKind, NativeLintAttributes, NativeLintHeaders, NativeUnsupportedAria,
         UnsupportedAriaDemand,
     },
 };
+use vize_shared_lib::{Allocator, analysis::Analysis, cstr};
 
 #[test]
 fn actual_original_ordinals_ranges_and_opaque_values_are_retained_in_sdk_tables() {
@@ -79,7 +79,7 @@ fn actual_original_ordinals_ranges_and_opaque_values_are_retained_in_sdk_tables(
     ));
     assert_eq!(
         NativeUnsupportedAria::DEPENDS,
-        vize_l0::analysis::Demand::NONE
+        vize_shared_lib::analysis::Demand::NONE
             .with(NativeLintHeaders::ID)
             .with(NativeLintAttributes::ID)
     );

@@ -8,7 +8,7 @@ use std::{
     path::{Path, PathBuf},
     process::Command,
 };
-use vize_canon::{
+use vize_typechecker::{
     ContentMapperTransformOptions, generate_vue_content_mapper_transform_with_options,
 };
 
@@ -120,7 +120,7 @@ fn root() -> &'static Path {
 
 /// Install the published `vize` declaration surface (its `files` list) beside Vue.
 fn install_packages(node_modules: &Path) {
-    let package = root().join("npm/cli");
+    let package = root().join("cli/npm/vize");
     let target = node_modules.join("vize");
     fs::create_dir_all(target.join("generated")).unwrap();
     fs::copy(package.join("package.json"), target.join("package.json")).unwrap();
@@ -241,7 +241,7 @@ fn mapper_declarations_accept_fallthrough_attributes_in_vue_tsc_templates() {
     let reported = |attrs: &str| {
         PROBE.replace(
             "<Foo :bar=\"1\" disabled />",
-            &vize_l0::cstr!("<Foo {attrs} />"),
+            &vize_shared_lib::cstr!("<Foo {attrs} />"),
         )
     };
     let typed = EMIT_ONLY.replace(
@@ -359,18 +359,21 @@ fn mapper_declarations_bring_no_checker_globals_into_consumers() {
     let cases: [(&str, String, Vec<(u32, u32, u32)>); 4] = [
         (
             "import-meta-from-vize-only",
-            vize_l0::cstr!("{uses}export const client: boolean = import.meta.client;\n").into(),
+            vize_shared_lib::cstr!("{uses}export const client: boolean = import.meta.client;\n")
+                .into(),
             vec![(3, 44, 2339)],
         ),
         (
             "import-meta-from-nuxt",
-            vize_l0::cstr!("{uses}{nuxt}export const client: boolean = import.meta.client;\n")
-                .into(),
+            vize_shared_lib::cstr!(
+                "{uses}{nuxt}export const client: boolean = import.meta.client;\n"
+            )
+            .into(),
             vec![],
         ),
         (
             "jsx-class-from-vize-only",
-            vize_l0::cstr!(
+            vize_shared_lib::cstr!(
                 "{uses}{function_component}export const fn = <Fn label=\"x\" class=\"y\" />;\n"
             )
             .into(),
@@ -378,7 +381,7 @@ fn mapper_declarations_bring_no_checker_globals_into_consumers() {
         ),
         (
             "jsx-class-from-vue",
-            vize_l0::cstr!(
+            vize_shared_lib::cstr!(
                 "{uses}export const owned = <Foo class=\"y\" style=\"color: red\" />;\n"
             )
             .into(),

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/tests/plugin_directive_contracts.rs
+source: compiler/sfc/tests/plugin_directive_contracts.rs
 expression: "directive_calls(&result.code).join(\"\\n\")"
 ---
 [_directive_track, payload, void 0, { strict: true, passive: true }]

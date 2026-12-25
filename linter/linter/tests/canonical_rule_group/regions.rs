@@ -1,7 +1,7 @@
 //! Original page-order, stack and timing controls for the optional L2 walk.
 use super::*;
 use std::{hint::black_box, time::Instant};
-use vize_l2::walk::NodeEvent;
+use vize_ir_l2::walk::NodeEvent;
 
 #[test]
 #[ignore = "source-built region walk with original IDs, owners, spans and events"]
@@ -83,8 +83,8 @@ fn original_region_events() {
 }
 
 pub(super) fn original_preorder<'s, 'a>(
-    artifact: &'s vize_l2::artifact::L2Template<'a>,
-    visit: &mut impl FnMut(vize_l0::id::NodeId, vize_l2::walk::NodeRef<'s, 'a>),
-) -> Result<(), vize_l2::walk::NodeLimit> {
+    artifact: &'s vize_ir_l2::artifact::L2Template<'a>,
+    visit: &mut impl FnMut(vize_shared_lib::id::NodeId, vize_ir_l2::walk::NodeRef<'s, 'a>),
+) -> Result<(), vize_ir_l2::walk::NodeLimit> {
     artifact.visit_nodes(visit)
 }

@@ -5,9 +5,9 @@ use tower_lsp::lsp_types::{
     OptionalVersionedTextDocumentIdentifier, Position, Range, TextDocumentEdit, TextEdit,
     WorkspaceEdit,
 };
-use vize_l0::line_index::offset_to_line_col;
-use vize_l0::{SmallVec, SourceRoot};
-use vize_l1::edit::VersionedSource;
+use vize_ir_l1::edit::VersionedSource;
+use vize_shared_lib::line_index::offset_to_line_col;
+use vize_shared_lib::{SmallVec, SourceRoot};
 
 use super::{CodeActionService, IdeContext};
 
@@ -44,7 +44,7 @@ pub(super) fn workspace_edit(
     stamp: LintEditStamp,
     body: &str,
     body_start: usize,
-    edits: &[vize_patina::TextEdit],
+    edits: &[vize_linter::TextEdit],
 ) -> Option<WorkspaceEdit> {
     let body_end = body_start.checked_add(body.len())?;
     let original_body = ctx.content.get(body_start..body_end)?;
@@ -58,7 +58,7 @@ pub(super) fn workspace_edit(
     );
     let mut checked = SmallVec::new();
     let set =
-        vize_patina::TextEdit::checked_plan(frame, original_body, body_start, edits, &mut checked)
+        vize_linter::TextEdit::checked_plan(frame, original_body, body_start, edits, &mut checked)
             .ok()?;
 
     // No guard escapes this synchronous boundary or crosses an await.

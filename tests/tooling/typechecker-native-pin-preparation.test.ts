@@ -1,1 +1,1 @@
-import "../../tools/benchmarks/scripts/typechecker-native-source-preparation.test.mjs";
+import "../../.x/benchmarks/scripts/typechecker-native-source-preparation.test.mjs";

@@ -11,11 +11,11 @@ import { prepareNuxtSourceBinding } from "./source-binding.ts";
 import { observeEnvironmentGenerate } from "./environment-api-browser.ts";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
-const fixtureDirectory = "tools/support/compat/nuxt/fixtures/nuxt-environment-api-generate";
+const fixtureDirectory = ".x/support/compat/nuxt/fixtures/nuxt-environment-api-generate";
 const fixture = path.join(root, fixtureDirectory);
 // The component-mode reproduction already pins this Nuxt 4.6 cohort.
 const dependencies = fs.realpathSync(
-  path.join(root, "tools/support/compat/nuxt/fixtures/nuxt-component-modes/node_modules"),
+  path.join(root, ".x/support/compat/nuxt/fixtures/nuxt-component-modes/node_modules"),
 );
 const artifacts = path.resolve(
   process.argv[2] ?? path.join(os.tmpdir(), "vize-nuxt-environment-api-generate"),
@@ -42,8 +42,8 @@ assert.equal(at(consumer, "platform"), process.platform);
 assert.equal(at(consumer, "arch"), process.arch);
 const consumerSha256 = createHash("sha256").update(fs.readFileSync(runtimeNode)).digest("hex");
 const candidatePackages = new Map([
-  ["nuxt", path.join(root, "npm/framework/nuxt/dist")],
-  ["vite-plugin", path.join(root, "npm/builder/vite/dist")],
+  ["nuxt", path.join(root, "builders/nuxt/dist")],
+  ["vite-plugin", path.join(root, "builders/vite/dist")],
 ]);
 const missingManifest = "Either manifest or precomputed data must be provided";
 
@@ -124,7 +124,7 @@ function generate(arm: Arm) {
         path.join(workspace, "node_modules/nuxt/bin/nuxt.mjs"),
         "generate",
         "--extends",
-        path.join(root, "tools/support/compat/nuxt/manifest-observer"),
+        path.join(root, ".x/support/compat/nuxt/manifest-observer"),
       ],
       {
         cwd: workspace,

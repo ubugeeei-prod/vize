@@ -63,7 +63,7 @@ export function buildCommands(inputFileCount, options) {
     "-f commit_results=true",
   ];
   const compareFlags = [
-    "--input tools/benchmarks/scripts/__in__",
+    "--input .x/benchmarks/scripts/__in__",
     "--vize-bin target/release/vize",
     `--runs ${options.runs}`,
     `--warmups ${options.warmups}`,
@@ -80,8 +80,8 @@ export function buildCommands(inputFileCount, options) {
 
   return {
     workflowDispatch: `gh workflow run 03-tool-comparison.yml --ref <branch> ${workflowFlags.join(" ")}`,
-    generate: `node tools/benchmarks/scripts/generate.mjs ${inputFileCount}`,
-    benchmark: `node tools/benchmarks/scripts/compare-tools.mjs ${compareFlags.join(" ")}`,
+    generate: `node .x/benchmarks/scripts/generate.mjs ${inputFileCount}`,
+    benchmark: `node .x/benchmarks/scripts/compare-tools.mjs ${compareFlags.join(" ")}`,
   };
 }
 
@@ -97,6 +97,7 @@ export function buildMetadata({ args, inputDir, files, totalBytes, taskList, opt
       ref: args.ref ?? process.env.GITHUB_REF_NAME ?? "",
       repository: args.repository ?? process.env.GITHUB_REPOSITORY ?? "",
       runUrl: args["run-url"] ?? githubRunUrl(),
+      benchmarks: ".x/benchmarks",
     },
     runner: {
       label: runnerLabel,

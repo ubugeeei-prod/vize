@@ -60,7 +60,7 @@ You can also download platform-specific binaries from
 For local development inside this repository, install the workspace build:
 
 ```bash
-cargo install --path crates/vize --force --locked
+cargo install --path cli/vize --force --locked
 ```
 
 ## npm Package Scripts vs Rust CLI

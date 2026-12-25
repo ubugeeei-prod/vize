@@ -5,9 +5,9 @@
 //! use just like one named in `<template>`. The `<art>` and `<variant>` tags
 //! carry static metadata; a variant's bound `play` also reads setup bindings.
 
-use vize_atelier_sfc::SfcDescriptor;
-use vize_l0::{Allocator, SourceRoot};
-use vize_relief::{ElementNode, TemplateChildNode};
+use vize_ast::{ElementNode, TemplateChildNode};
+use vize_compiler_sfc::SfcDescriptor;
+use vize_shared_lib::{Allocator, SourceRoot};
 
 use super::template_use::{TemplateUse, walk_children};
 
@@ -19,7 +19,7 @@ pub(super) fn note_art_uses(content: &str, uses: &mut TemplateUse) {
         return;
     }
     let allocator = Allocator::default();
-    let (root, _errors) = vize_armature::parse(&allocator, content);
+    let (root, _errors) = vize_parser::parse(&allocator, content);
     uses.reads
         .extend(crate::markup::art::variant_play_reads(&root));
     note_variants(&root.children, root.source, uses);

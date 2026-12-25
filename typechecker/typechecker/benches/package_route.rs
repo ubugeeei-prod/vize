@@ -1,6 +1,6 @@
 //! Benchmarks for the package-route path collectors.
 //!
-//! Run with: cargo bench -p vize_canon --bench package_route
+//! Run with: cargo bench -p vize_typechecker --bench package_route
 //!
 //! The shape under test is a `workspace:*` dependency chain, which nests one
 //! route per package. `collect_transitive_local_imports_with_resolver` calls
@@ -13,7 +13,7 @@
 
 use criterion::{BatchSize, Criterion, criterion_group, criterion_main};
 use std::{fs, hint::black_box, path::Path};
-use vize_canon::{
+use vize_typechecker::{
     BatchTypeChecker, BatchTypeCheckerOptions, PackageResolutionContext, PackageResolutionMode,
     PackageRoute, PackageRouteBinding,
 };
@@ -44,7 +44,9 @@ fn chain_under(workspace: &Path, depth: usize, sources_per_package: usize) -> Pa
             package_root: root.clone(),
             package_link_root: root.clone(),
             manifest_path: root.join("package.json"),
-            package_name: Some(vize_l0::String::from(format!("@ws/lib{level:03}").as_str())),
+            package_name: Some(vize_shared_lib::String::from(
+                format!("@ws/lib{level:03}").as_str(),
+            )),
             workspace_source: true,
             nested_routes: route.into_iter().collect(),
         });
@@ -100,7 +102,7 @@ fn route_binding_fixture(
     let invalidation_paths = route.invalidation_paths();
     PackageRouteBinding {
         importer_path,
-        specifier: vize_l0::String::from("@ws/lib000"),
+        specifier: vize_shared_lib::String::from("@ws/lib000"),
         occurrence_mode: PackageResolutionMode::Import,
         context: PackageResolutionContext::default(),
         route: Some(route),

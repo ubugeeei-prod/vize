@@ -1,5 +1,5 @@
 use tower_lsp::lsp_types::{GotoDefinitionResponse, Location, Position, Range};
-use vize_croquis::{Drawer, DrawerOptions, croquis::SlotUsage};
+use vize_semantic::{Drawer, DrawerOptions, croquis::SlotUsage};
 
 use super::{IdeContext, helpers};
 
@@ -42,8 +42,8 @@ fn component_slot_at_offset(ctx: &IdeContext<'_>) -> Option<(String, String)> {
     let relative_offset = ctx.offset.saturating_sub(template.loc.start);
     let template_source = template.content.as_ref();
 
-    let allocator = vize_l0::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template_source);
+    let allocator = vize_shared_lib::Allocator::new();
+    let (root, _) = vize_parser::parse(&allocator, template_source);
     let mut drawer = Drawer::with_options(DrawerOptions {
         analyze_template_scopes: true,
         track_usage: true,
@@ -52,7 +52,7 @@ fn component_slot_at_offset(ctx: &IdeContext<'_>) -> Option<(String, String)> {
     drawer.draw_template(&root);
     let summary = drawer.finish();
 
-    for usage in vize_croquis::facts::component_usage_list(&summary) {
+    for usage in vize_semantic::facts::component_usage_list(&summary) {
         for slot in &usage.slots {
             let Some(range) = slot_navigation_source_range(Some(template_source), slot) else {
                 continue;

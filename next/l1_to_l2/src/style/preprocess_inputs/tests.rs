@@ -1,9 +1,9 @@
 use super::{OriginalPreprocessorInput, PreprocessorInputIssue, PreprocessorResultIssue};
 use alloc::vec::Vec;
-use vize_l0::config::{VueDialect, VueVersion};
-use vize_l0::{Allocator, String, cstr};
-use vize_l1::container::vue::{DescriptorIssueCode, DescriptorOptions, Vue};
-use vize_l1::markup::SurfaceParseOptions;
+use vize_ir_l1::container::vue::{DescriptorIssueCode, DescriptorOptions, Vue};
+use vize_ir_l1::markup::SurfaceParseOptions;
+use vize_shared_lib::config::{VueDialect, VueVersion};
+use vize_shared_lib::{Allocator, String, cstr};
 
 fn options() -> DescriptorOptions {
     DescriptorOptions {

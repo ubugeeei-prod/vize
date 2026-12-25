@@ -55,7 +55,7 @@ pub fn lint_oxlint_html(options: OxlintHtmlOptions) -> Result<OxlintHtmlOutcome>
         Err(refusal) => Ok(OxlintHtmlOutcome {
             completed: None,
             refused: Some(OxlintHtmlRefusal {
-                kind: vize_l0::cstr!("{:?}", refusal.kind).as_str().into(),
+                kind: vize_shared_lib::cstr!("{:?}", refusal.kind).as_str().into(),
                 path: refusal
                     .path
                     .to_str()

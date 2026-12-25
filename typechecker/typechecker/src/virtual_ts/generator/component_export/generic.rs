@@ -2,7 +2,7 @@ use crate::virtual_ts::generated_names as names;
 use vize_carton::{String, append, cstr};
 
 pub(super) fn slot_resolvers(
-    summary: &vize_croquis::Croquis,
+    summary: &vize_semantic::Croquis,
     declaration: &str,
     names: &str,
     generic: bool,
@@ -63,7 +63,7 @@ pub(super) fn slot_resolver_field(
 /// intersection of generic mapped callbacks can erase. Expand only complete,
 /// disjoint authored contracts; every other component keeps the existing map.
 fn keyed_slot_resolver_field(
-    summary: &vize_croquis::Croquis,
+    summary: &vize_semantic::Croquis,
     generic_decl: &str,
     generic_names: &str,
     props_type: &str,
@@ -179,7 +179,7 @@ mod tests {
                 true,
                 false
             ),
-            vize_l0::cstr!(
+            vize_shared_lib::cstr!(
                 "{closed} & $FallthroughKeyWitness<Partial<$NativeElement<\"span\">>>[0]"
             )
         );
@@ -192,7 +192,7 @@ mod tests {
                 false,
                 false
             ),
-            vize_l0::cstr!("{closed} & Record<string, unknown>")
+            vize_shared_lib::cstr!("{closed} & Record<string, unknown>")
         );
         assert_eq!(
             generic_check_props_param("T", None, "Props", true, true, false),
@@ -229,7 +229,7 @@ mod tests {
                 false,
                 true
             ),
-            vize_l0::cstr!(
+            vize_shared_lib::cstr!(
                 "{declared} & $FallthroughKeyWitness<Partial<$NativeElement<\"div\">>>[0]"
             )
         );

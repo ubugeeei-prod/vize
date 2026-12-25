@@ -8,7 +8,7 @@ import {
   realProjectJobTemplate,
   realProjectRegistryPath,
   realProjectWorkflowPath,
-} from "../../../tools/support/compat/github/real-project-matrix-plan.ts";
+} from "../../../.x/support/compat/github/real-project-matrix-plan.ts";
 import { readRepoFile } from "./github-workflows.ts";
 
 let fixture: ReturnType<typeof createSource> | undefined;

@@ -1,7 +1,7 @@
-//! Error types for vize_glyph formatter.
+//! Error types for vize_formatter formatter.
 
 use thiserror::Error;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// Errors that can occur during formatting
 #[derive(Debug, Error)]

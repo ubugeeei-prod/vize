@@ -1,10 +1,10 @@
 //! Complete actual native observations or explicit API/entry/driver refusals.
 
 use serde::Serialize;
-use vize_l0::String;
-use vize_patina::{
+use vize_linter::{
     HelpLevel, LintPreset, Linter, Locale, native::template::NativeTemplateLintRefusal,
 };
+use vize_shared_lib::String;
 
 use super::current_api::{Application, Case, Observation, configured};
 
@@ -46,7 +46,7 @@ fn query(
     linter: &Linter,
     case: &Case,
     source: &str,
-) -> Result<vize_patina::LintResult, QueryRefusal> {
+) -> Result<vize_linter::LintResult, QueryRefusal> {
     match case.entry.as_str() {
         "template" => linter
             .lint_native_template(source, &case.filename)

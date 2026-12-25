@@ -9,14 +9,14 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const command = process.execPath;
-const entry = "tools/commands/release/npm/smoke-release-install.ts";
+const entry = ".x/commands/release/npm/smoke-release-install.ts";
 
 test("the release command forwards all tarballs to the fresh-project oracle", () => {
   const temporary = fs.realpathSync.native(
     fs.mkdtempSync(path.join(os.tmpdir(), "vize-smoke-dispatch-")),
   );
   try {
-    const helpers = path.join(temporary, "tools/support/compat/npm");
+    const helpers = path.join(temporary, ".x/support/compat/npm");
     fs.mkdirSync(helpers, { recursive: true });
     fs.writeFileSync(path.join(temporary, "Cargo.toml"), "[workspace]\n");
     fs.writeFileSync(path.join(temporary, "pnpm-workspace.yaml"), "packages: []\n");

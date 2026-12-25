@@ -13,8 +13,8 @@ use oxc_ast::ast::{
     JSXAttributeValue, JSXExpression, StringLiteral,
 };
 use oxc_span::GetSpan;
-use vize_l0::{Box, Vec};
-use vize_l2::op::{BindingOp, DynamicName, VueDirectiveOp, VueHtmlOp, VueShowOp, VueTextOp};
+use vize_ir_l2::op::{BindingOp, DynamicName, VueDirectiveOp, VueHtmlOp, VueShowOp, VueTextOp};
+use vize_shared_lib::{Box, Vec};
 
 use super::attributes::{Owner, Props};
 use super::children::contains_jsx;
@@ -103,13 +103,13 @@ pub(super) fn directive<'a>(
 
 /// A Vue directive, or the JSX `v-models` built on `v-model`.
 fn is_built_in(name: &str) -> bool {
-    vize_l0::is_builtin_directive(name) || name == "models"
+    vize_shared_lib::is_builtin_directive(name) || name == "models"
 }
 
 fn required<'a>(
     cx: &Cx<'a, '_, impl super::syntax::SyntaxSink>,
     value: Option<&Expression<'_>>,
-) -> Result<vize_l2::expr::ExprRef<'a>, JsxRefusal> {
+) -> Result<vize_ir_l2::expr::ExprRef<'a>, JsxRefusal> {
     cx.expr(value.ok_or(JsxRefusal::Attribute)?.span())
 }
 

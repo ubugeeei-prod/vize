@@ -2,7 +2,7 @@ use super::name_helpers::{component_names_match, prop_names_match};
 use super::path_helpers::import_targets_path;
 use crate::registry::ModuleEntry;
 use vize_carton::CompactString;
-use vize_croquis::reactivity::ReactivityLossKind;
+use vize_semantic::reactivity::ReactivityLossKind;
 
 #[derive(Debug, Clone)]
 pub(super) struct PropLoss {
@@ -10,11 +10,11 @@ pub(super) struct PropLoss {
 }
 
 pub(super) fn reactive_source_from_expression(
-    analysis: &vize_croquis::Croquis,
+    analysis: &vize_semantic::Croquis,
     expression: &str,
-) -> Option<vize_croquis::facts::SourceFact> {
+) -> Option<vize_semantic::facts::SourceFact> {
     let root = expression_root_identifier(expression)?;
-    vize_croquis::facts::reactivity_lookup(analysis, root)
+    vize_semantic::facts::reactivity_lookup(analysis, root)
 }
 
 fn expression_root_identifier(expression: &str) -> Option<&str> {
@@ -39,10 +39,10 @@ fn expression_root_identifier(expression: &str) -> Option<&str> {
 }
 
 pub(super) fn prop_reactivity_loss(
-    analysis: &vize_croquis::Croquis,
+    analysis: &vize_semantic::Croquis,
     prop_name: &str,
 ) -> Option<PropLoss> {
-    for loss in vize_croquis::facts::reactivity_losses(analysis) {
+    for loss in vize_semantic::facts::reactivity_losses(analysis) {
         match &loss.kind {
             ReactivityLossKind::PropsDestructure { .. } => {}
             ReactivityLossKind::ReactiveDestructure {
@@ -141,7 +141,7 @@ pub(super) fn imported_aliases_for_child(
     let mut aliases = Vec::new();
 
     for scope in parent_entry.analysis.scopes.iter() {
-        let vize_croquis::ScopeData::ExternalModule(data) = scope.data() else {
+        let vize_semantic::ScopeData::ExternalModule(data) = scope.data() else {
             continue;
         };
 

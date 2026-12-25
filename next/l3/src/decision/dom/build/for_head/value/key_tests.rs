@@ -1,16 +1,16 @@
 use super::*;
 use crate::decision::dom::{DomChild, DomChildren, DomUnsupported, LiteralExpressions};
 use crate::decision::template::build_selected_setup_dom_decisions;
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-use vize_l1_to_l2::native_file::lower_selected_setup_sfc_native;
-use vize_l2::{
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1_to_l2::native_file::lower_selected_setup_sfc_native;
+use vize_ir_l2::{
     file::{DeclarationKind, NativeL2IrInterpolationState},
     lang::js::NativeSelectedSetup,
     scope::ScopeOrigin,
+};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
 };
 
 fn options() -> DescriptorOptions {

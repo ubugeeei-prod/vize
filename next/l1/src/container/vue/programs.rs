@@ -5,7 +5,7 @@ use crate::embed::{
     EmbedSource,
     syntax::{EmbedSyntax, ProgramOptions, parse_program_once},
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 /// The actual authored Programs for both selected roles in one Vue SFC.
 /// Each present role, including a recovered script, retains its own syntax.

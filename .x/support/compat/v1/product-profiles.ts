@@ -57,7 +57,7 @@ export const profiles: readonly Profile[] = [
   ...(["2.7", "3.x"] as const).flatMap((vue): Profile[] => [
     {
       id: `glyph-vue${vue}`,
-      owner: "formatter/vize_glyph",
+      owner: "formatter/vize_formatter",
       surface: "formatter",
       product: "formatter",
       vue,
@@ -74,7 +74,7 @@ export const profiles: readonly Profile[] = [
     },
     {
       id: `musea-vue${vue}`,
-      owner: "musea/vize_musea",
+      owner: "musea/vize_gallery",
       surface: "musea",
       product: "musea",
       vue,
@@ -87,12 +87,12 @@ export const profiles: readonly Profile[] = [
         ...(vue === "3.x" ? ["musea-vue3-integrations"] : []),
       ],
       evidence: [
-        "npm/builder/vite-musea/src/art-module.test.ts",
+        "gallery/adapters/vite-plugin/src/art-module.test.ts",
         ".github/workflows/10-musea-browser.yml",
         ...(vue === "3.x"
           ? [
-              "npm/framework/musea-nuxt/src/packed-runtime.test.ts",
-              "npm/mcp-musea/src/musea.test.ts",
+              "gallery/adapters/nuxt/src/packed-runtime.test.ts",
+              "gallery/mcp/src/musea.test.ts",
               "tests/tooling/editor-integrations-vscode-art.test.ts",
             ]
           : []),
@@ -101,7 +101,7 @@ export const profiles: readonly Profile[] = [
   ]),
   {
     id: "compiler-vdom-vue3",
-    owner: "compiler/vize_atelier_dom",
+    owner: "compiler/vize_compiler_vdom",
     surface: "compiler",
     product: "native-compiler",
     vue: "3.x",
@@ -117,7 +117,7 @@ export const profiles: readonly Profile[] = [
   },
   {
     id: "compiler-vapor-vue36",
-    owner: "compiler/vize_atelier_vapor",
+    owner: "compiler/vize_compiler_vapor",
     surface: "compiler",
     product: "native-compiler",
     vue: "3.6+-vapor",
@@ -129,7 +129,7 @@ export const profiles: readonly Profile[] = [
     evidence: [
       ".github/actions/test-native-vapor/action.yml",
       "tests/tooling/native-vapor-reference.test.mjs",
-      "crates/vize_atelier_jsx/tests/vue_jsx_vapor_compat_oracle.rs",
+      "compiler/jsx/tests/vue_jsx_vapor_compat_oracle.rs",
     ],
   },
   {
@@ -144,7 +144,7 @@ export const profiles: readonly Profile[] = [
     requiredQualificationSets: ["native-node-bun", "fresh-package-managers"],
     condition: "Vize delegates SFC compilation to the installed Vue 2.7 host compiler.",
     evidence: [
-      "npm/builder/vite/src/plugin/vue-version.ts",
+      "builders/vite/src/plugin/vue-version.ts",
       "tests/tooling/vue-config-fixture.test.ts",
       ".github/workflows/06-native-smoke.yml",
     ],
@@ -178,7 +178,7 @@ export const profiles: readonly Profile[] = [
     condition: "Current public tier is experimental; the exact Vue 3.6 baseline is unresolved.",
     evidence: [
       ".github/workflows/06-native-smoke.yml",
-      "npm/builder/vite/src/markdown-runtime.test.ts",
+      "builders/vite/src/markdown-runtime.test.ts",
       "tests/tooling/native-vapor-reference.test.mjs",
     ],
   },
@@ -195,8 +195,8 @@ export const profiles: readonly Profile[] = [
     condition: "Standalone JSX and TSX compilation requires an explicit include match.",
     evidence: [
       "docs/content/guide/jsx.md",
-      "npm/builder/vite/src/plugin/load.ts",
-      "npm/builder/vite/src/plugin/load-jsx-passthrough.test.ts",
+      "builders/vite/src/plugin/load.ts",
+      "builders/vite/src/plugin/load-jsx-passthrough.test.ts",
     ],
   },
   {
@@ -212,7 +212,7 @@ export const profiles: readonly Profile[] = [
     condition: "Explicit include is required and module-level Vapor parity remains incomplete.",
     evidence: [
       "docs/content/guide/vapor.md",
-      "npm/builder/vite/src/plugin/load.ts",
+      "builders/vite/src/plugin/load.ts",
       "tests/tooling/native-vapor-reference.test.mjs",
     ],
   },
@@ -230,7 +230,7 @@ export const profiles: readonly Profile[] = [
     evidence: [
       ".github/workflows/08-nuxt2-module.yml",
       ".github/workflows/08-nuxt2-bridge.yml",
-      "npm/framework/nuxt/src/compiler-option-bridge.ts",
+      "builders/nuxt/src/compiler-option-bridge.ts",
     ],
   },
   {
@@ -261,15 +261,15 @@ export const profiles: readonly Profile[] = [
     requiredQualificationSets: ["native-node-bun", "fresh-package-managers"],
     condition: "Current public tier is experimental; the exact Vue 3.6 baseline is unresolved.",
     evidence: [
-      "npm/framework/nuxt/src/vapor-vue.ts",
-      "npm/framework/nuxt/src/vapor-vue.test.ts",
+      "builders/nuxt/src/vapor-vue.ts",
+      "builders/nuxt/src/vapor-vue.test.ts",
       ".github/workflows/08-nuxt3-module.yml",
     ],
   },
   ...(["2.7", "3.x"] as const).flatMap((vue) => [
     {
       id: `native-linter-vue${vue.replaceAll(".", "")}`,
-      owner: "linter/vize_patina",
+      owner: "linter/vize_linter",
       surface: "linter" as const,
       product: "native-linter",
       vue,
@@ -287,7 +287,7 @@ export const profiles: readonly Profile[] = [
     },
     {
       id: `content-mapper-vue${vue.replaceAll(".", "")}`,
-      owner: "typechecker/vize_canon-content-mapper",
+      owner: "typechecker/vize_typechecker-content-mapper",
       surface: "typechecker" as const,
       product: "content-mapper",
       vue,
@@ -304,7 +304,7 @@ export const profiles: readonly Profile[] = [
     },
     {
       id: `vize-check-vue${vue.replaceAll(".", "")}`,
-      owner: "typechecker/vize_canon-check",
+      owner: "typechecker/vize_typechecker-check",
       surface: "typechecker" as const,
       product: "vize-check",
       vue,
@@ -320,7 +320,7 @@ export const profiles: readonly Profile[] = [
     },
     {
       id: `vize-check-conditional-js-vue${vue.replaceAll(".", "")}`,
-      owner: "typechecker/vize_canon-check",
+      owner: "typechecker/vize_typechecker-check",
       surface: "typechecker" as const,
       product: "vize-check",
       vue,
@@ -330,14 +330,14 @@ export const profiles: readonly Profile[] = [
       requiredQualificationSets: ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       condition: "Plain JS requires allowJs/checkJs; JSX additionally requires jsxTypecheck.",
       evidence: [
-        "crates/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
+        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
         "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
       ],
     },
     {
       id: `lsp-server-vue${vue.replaceAll(".", "")}`,
-      owner: "lsp/vize_maestro",
+      owner: "lsp/vize_language_server",
       surface: "lsp-editor" as const,
       product: "lsp-server",
       vue,
@@ -372,7 +372,7 @@ export const profiles: readonly Profile[] = [
     },
     {
       id: `vscode-jsx-vue${vue.replaceAll(".", "")}`,
-      owner: "editors/vscode",
+      owner: "language_tools/editors/vscode",
       surface: "lsp-editor" as const,
       product: "vscode-jsx-tsx",
       vue,
@@ -382,8 +382,8 @@ export const profiles: readonly Profile[] = [
       requiredQualificationSets: ["native-node-bun", "shipped-editors"],
       condition: "Standalone JSX and TSX editor routing is VS Code-only and requires jsxTypecheck.",
       evidence: [
-        "editors/vscode/src/extension-core.ts",
-        "editors/vscode/src/jsx-routing.ts",
+        "language_tools/editors/vscode/src/extension-core.ts",
+        "language_tools/editors/vscode/src/jsx-routing.ts",
         "tests/tooling/vscode-extension-core-behavior.test.ts",
       ],
     },

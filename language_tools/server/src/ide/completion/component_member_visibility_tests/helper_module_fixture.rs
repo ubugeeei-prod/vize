@@ -22,25 +22,30 @@ pub(super) fn write_extra_sources(
 // private project. Open the real owned preamble and authored support files
 // beside the host so its raw origin controls exercise actual declarations.
 pub(super) async fn open_non_file_controls(
-    bridge: &vize_canon::CorsaBridge,
+    bridge: &vize_typechecker::CorsaBridge,
     request_path: &str,
     code: &str,
     src: &Path,
     extra_sources: &[(&str, &str)],
 ) {
-    let uri = |path: &Path| vize_l0::String::from(Url::from_file_path(path).unwrap().as_str());
+    let uri =
+        |path: &Path| vize_shared_lib::String::from(Url::from_file_path(path).unwrap().as_str());
     let mut documents = vec![
-        (uri(Path::new(request_path)), vize_l0::String::from(code)),
+        (
+            uri(Path::new(request_path)),
+            vize_shared_lib::String::from(code),
+        ),
         (
             uri(&src.join("owned-control.d.ts")),
-            vize_l0::String::from(vize_canon::virtual_ts::SHARED_PREAMBLE_DTS),
+            vize_shared_lib::String::from(vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS),
         ),
     ];
-    documents.extend(
-        extra_sources
-            .iter()
-            .map(|(name, content)| (uri(&src.join(name)), vize_l0::String::from(*content))),
-    );
+    documents.extend(extra_sources.iter().map(|(name, content)| {
+        (
+            uri(&src.join(name)),
+            vize_shared_lib::String::from(*content),
+        )
+    }));
     bridge
         .open_virtual_documents_batch(&documents)
         .await

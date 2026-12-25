@@ -47,14 +47,14 @@ fn compile(source: &str, inline: bool, hoist_static: bool) -> TemplateBlockCompi
         attrs: Default::default(),
     };
     let bindings = BindingMetadata::default();
-    let template_allocator = vize_l0::Allocator::new();
+    let template_allocator = vize_shared_lib::Allocator::new();
     let codegen_options = vize_atelier_core::CodegenOptions {
         source_map: true,
         ..Default::default()
     };
     let mut template_options = TemplateCompileOptions::default();
     if !hoist_static {
-        let compiler_options = vize_atelier_dom::DomCompilerOptions {
+        let compiler_options = vize_compiler_vdom::DomCompilerOptions {
             hoist_static: false,
             ..Default::default()
         };

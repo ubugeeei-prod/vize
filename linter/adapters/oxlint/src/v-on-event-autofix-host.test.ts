@@ -6,14 +6,14 @@ import {
   nativeHistoryDirectory,
   nativeHistoryReceipt,
   validateNativeHistoryBuild,
-} from "../../../native/scripts/formatter-history-build.mts";
+} from "../../../../ffi/node/scripts/formatter-history-build.mts";
 import {
   asArray,
   asNumber,
   asRecord,
   asString,
   parseJson,
-} from "../../../../tools/support/json-value.ts";
+} from "../../../../.x/support/json-value.ts";
 import {
   cases,
   expected,
@@ -30,7 +30,7 @@ interface Host {
   verify(source: string, config: unknown[], options: { filename: string }): unknown[];
   verifyAndFix(source: string, config: unknown[], options: { filename: string }): unknown;
 }
-const directory = join(root, "npm/native");
+const directory = join(root, "ffi/node");
 const receiptBytes = readFileSync(nativeHistoryReceipt(directory));
 const receipt = asRecord(parseJson(receiptBytes.toString()));
 validateNativeHistoryBuild(directory, receipt);

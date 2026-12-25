@@ -1,4 +1,4 @@
-import { windowsLauncher } from "../../../tools/support/process-launcher.ts";
+import { windowsLauncher } from "../../../.x/support/process-launcher.ts";
 import { readToolingProgram } from "../support/program-path.ts";
 import { parse } from "yaml";
 import { readAutomationPrograms } from "../support/automation-source.ts";
@@ -10,10 +10,10 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { normalizeOxlintObservation } from "../../../tools/support/release/smoke_release_install/runtime.ts";
+import { normalizeOxlintObservation } from "../../../.x/support/release/smoke_release_install/runtime.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const smokeCommand = path.join(root, "tools/commands/release/npm/smoke-release-install.ts");
+const smokeCommand = path.join(root, ".x/commands/release/npm/smoke-release-install.ts");
 
 test("the Bun lane executes the shared source planner when its graph changes", () => {
   const workflow = readAutomationPrograms(
@@ -22,9 +22,9 @@ test("the Bun lane executes the shared source planner when its graph changes", (
   );
   const paths: string[] = parse(workflow).on.pull_request.paths;
   for (const source of [
-    "tools/support/compat/github/legacy-fix-fixture-report.ts",
-    "tools/support/compat/github/native-beta-dto-fixtures.ts",
-    "tools/support/compat/github/report-legacy-fix-fixtures.ts",
+    ".x/support/compat/github/legacy-fix-fixture-report.ts",
+    ".x/support/compat/github/native-beta-dto-fixtures.ts",
+    ".x/support/compat/github/report-legacy-fix-fixtures.ts",
     "tests/tooling/legacy-fix-fixture-report.test.ts",
   ]) {
     assert.ok(paths.includes(source), `${source} must select the Bun lane`);

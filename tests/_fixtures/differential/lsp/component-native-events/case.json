@@ -8,7 +8,7 @@
       "triggerKind": 1
     }
   },
-  "oracle": "crates/vize/tests/lsp_component_native_events_cli.rs",
+  "oracle": "cli/vize/tests/lsp_component_native_events_cli.rs",
   "inputs": [
     {
       "path": "App.vue.txt",

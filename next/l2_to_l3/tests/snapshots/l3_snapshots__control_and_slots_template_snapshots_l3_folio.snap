@@ -1,5 +1,5 @@
 ---
-source: crates/vize_l2_to_l3/tests/s3_snapshots.rs
+source: crates/vize_ir_l2_to_l3/tests/s3_snapshots.rs
 expression: "snapshot(r#\"<section><p v-if=\"ready\">ready</p><slot name=\"body\"><span v-text=\"fallback\" /></slot></section>\"#)"
 ---
 [l3-dump-v2]

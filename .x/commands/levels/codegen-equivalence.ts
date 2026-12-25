@@ -1,5 +1,5 @@
 // Compare a library's linker inputs or the complete consuming executable for two immutable Git revisions.
-// node tools/commands/levels/codegen-equivalence.ts BASE_SHA HEAD_SHA PACKAGE lib|bin:NAME|node-addon default|portable REPORT.json
+// node .x/commands/levels/codegen-equivalence.ts BASE_SHA HEAD_SHA PACKAGE lib|bin:NAME|node-addon default|portable REPORT.json
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
@@ -9,6 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Readable } from "node:stream";
 import { isDeepStrictEqual } from "node:util";
+import { recordedCrate } from "../../support/role-move-source.ts";
 
 interface Member {
   key: string;
@@ -109,8 +110,10 @@ async function build(
       maxBuffer: 128 * 1024 * 1024,
     }),
   );
+  // A commit from before the role folders knows the package by its earlier name.
+  const names = [pkg, recordedCrate(pkg)];
   const packages = metadata.packages.filter(
-    (entry) => entry.name === pkg && metadata.workspace_members.includes(entry.id),
+    (entry) => names.includes(entry.name) && metadata.workspace_members.includes(entry.id),
   );
   if (packages.length !== 1) throw new Error(`expected one workspace package for ${pkg}`);
   const owner = packages[0];
@@ -124,9 +127,9 @@ async function build(
   if (targets.length !== 1) throw new Error(`expected one ${product} target for ${pkg}`);
   const requested = targets[0];
   const selector = binary ? ["--bin", binary] : ["--lib"];
-  const args = ["build", ...selector, "--locked", "--profile", "ci-opt", "-p", pkg];
+  const args = ["build", ...selector, "--locked", "--profile", "ci-opt", "-p", owner.name];
   if (mode === "portable") args.push("--no-default-features");
-  // Match the native package build in npm/native/scripts/build-local.mts.
+  // Match the native package build in ffi/node/scripts/build-local.mts.
   if (addon) args.push("--features", "napi,legacy");
   const output = execFileSync("cargo", [...args, "--message-format=json-render-diagnostics"], {
     cwd: checkout,
@@ -181,7 +184,7 @@ async function build(
   }
   const revision = git(checkout, "rev-parse", "HEAD");
   let pluginHostBuildId: string | undefined;
-  if (addon && pkg === "vize_vitrine") {
+  if (addon && pkg === "vize_ffi") {
     const ids = messages
       .filter((m) => m.reason === "build-script-executed" && m.package_id === owner.id)
       .flatMap((m) =>
@@ -250,7 +253,7 @@ async function main([base, head, pkg, product, mode, report, control, ...extra]:
     (control !== undefined &&
       (control !== "--control-plugin-identity" ||
         product !== "node-addon" ||
-        pkg !== "vize_vitrine")) ||
+        pkg !== "vize_ffi")) ||
     !report ||
     ![base, head].every((rev) => /^[a-f0-9]{40}$/u.test(rev)) ||
     !/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/u.test(pkg) ||

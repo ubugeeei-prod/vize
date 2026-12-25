@@ -1,5 +1,5 @@
 use super::*;
-use vize_l1_to_l2::native_file::lower_selected_scoped_sfc_native;
+use vize_ir_l1_to_l2::native_file::lower_selected_scoped_sfc_native;
 
 #[test]
 fn genuine_styled_ssr_view_consumes_the_same_original_value_slots() -> Test {

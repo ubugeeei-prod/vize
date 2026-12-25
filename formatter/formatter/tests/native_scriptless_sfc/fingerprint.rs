@@ -4,7 +4,7 @@ use oxc_ast::ast::{
     ArrayExpressionElement, BigintBase, Expression, ObjectPropertyKind, PropertyKey, PropertyKind,
 };
 use oxc_span::GetSpan;
-use vize_l1::embed::syntax::RetainedExpression;
+use vize_ir_l1::embed::syntax::RetainedExpression;
 
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum Syntax {

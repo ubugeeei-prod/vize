@@ -9,7 +9,8 @@ fn fuzz_boundary_distinguishes_recovered_engine_panics_from_escaping_panics() {
     let previous = std::panic::take_hook();
     boundary::install_hook();
     let source = include_str!("fixtures/css-engine/6190.css");
-    let recovered = boundary::call(|| vize_atelier_sfc::parse_css_ast(source, &Default::default()));
+    let recovered =
+        boundary::call(|| vize_compiler_sfc::parse_css_ast(source, &Default::default()));
     let escaped = boundary::call(|| panic!("uncaught integration defect"));
     std::panic::set_hook(previous);
     let result = recovered.expect("the repaired original returns an ordinary parse error");

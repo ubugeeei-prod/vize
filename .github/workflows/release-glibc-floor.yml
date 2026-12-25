@@ -1,9 +1,9 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/release/release-glibc-floor.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/release/release-glibc-floor.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Release glibc floor
 # Builds the Linux GNU release artifacts with the exact release recipes, fails
 # when any ELF image needs more than the documented glibc floor
-# (tools/support/github/glibc-floor.ts), and runs them on Amazon Linux 2023
+# (.x/support/github/glibc-floor.ts), and runs them on Amazon Linux 2023
 # (Vercel builds and functions), AlmaLinux 8 and CentOS 7. release.yml runs the
 # same container smoke on the release candidate before tagging; this workflow
 # catches a raised floor in the pull request that raises it.
@@ -13,23 +13,23 @@ on:
       - "Cargo.lock"
       - "rust-toolchain.toml"
       - ".cargo/**"
-      - "crates/vize/build.rs"
-      - "crates/vize_vitrine/build.rs"
-      - "npm/native/native-binding.js"
-      - "npm/native/native-targets.js"
+      - "cli/vize/build.rs"
+      - "ffi/ffi/build.rs"
+      - "ffi/node/native-binding.js"
+      - "ffi/node/native-targets.js"
       - ".github/actions/build-release-cli/**"
       - ".github/actions/build-release-native/**"
       - ".github/actions/setup-cargo-zigbuild/**"
       - ".github/actions/smoke-glibc-floor-containers/**"
       - ".github/workflows/release-glibc-floor.yml"
       - ".github/scripts/workflows/release-glibc-floor/**"
-      - "tools/support/github/build-napi-package.ts"
-      - "tools/support/github/elf-dynamic-requirements.ts"
-      - "tools/support/github/glibc-floor.ts"
-      - "tools/support/github/release-platforms.ts"
-      - "tools/ci/commands/github/verify-glibc-symbols.ts"
-      - "tools/commands/release/npm/smoke-glibc-floor-containers.ts"
-      - tools/support/compat/npm/glibc-floor-*
+      - ".x/support/github/build-napi-package.ts"
+      - ".x/support/github/elf-dynamic-requirements.ts"
+      - ".x/support/github/glibc-floor.ts"
+      - ".x/support/github/release-platforms.ts"
+      - ".x/ci/commands/github/verify-glibc-symbols.ts"
+      - ".x/commands/release/npm/smoke-glibc-floor-containers.ts"
+      - .x/support/compat/npm/glibc-floor-*
   workflow_dispatch:
   schedule:
     - cron: "23 4 * * 1"

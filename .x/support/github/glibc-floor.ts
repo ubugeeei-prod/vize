@@ -12,7 +12,7 @@
  * Release builds link through `cargo zigbuild --target <triple>.2.17`, whose
  * glibc stubs only expose symbol versions up to the floor, and
  * `verify-glibc-symbols.ts` reads every built ELF image and fails the build
- * when any required symbol version is newer. `npm/native/native-binding.js`
+ * when any required symbol version is newer. `ffi/node/native-binding.js`
  * repeats the value in its load-failure diagnostics.
  */
 import { isEntrypoint, runEntrypoint } from "../command-runtime.ts";
@@ -41,7 +41,7 @@ export function main(args: readonly string[]): number {
     console.log(glibcFloorTarget(target));
     return 0;
   }
-  throw new Error("Usage: node tools/support/github/glibc-floor.ts <floor | target <rust-target>>");
+  throw new Error("Usage: node .x/support/github/glibc-floor.ts <floor | target <rust-target>>");
 }
 
 if (isEntrypoint(import.meta.url)) runEntrypoint(() => main(process.argv.slice(2)));

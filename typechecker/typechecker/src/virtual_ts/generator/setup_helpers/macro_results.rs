@@ -3,7 +3,7 @@
 
 use oxc_ast::ast::{Argument, BindingPattern, CallExpression, Expression, Program, Statement};
 use vize_carton::{CompactString, FxHashSet};
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 pub(super) fn collect(
     program: &Program<'_>,

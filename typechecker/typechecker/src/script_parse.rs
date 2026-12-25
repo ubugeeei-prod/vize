@@ -1,6 +1,6 @@
 use oxc_span::SourceType;
 use vize_carton::{String, ToCompactString, profile};
-use vize_croquis::script_parser::{ScriptParses, with_shared_parse};
+use vize_semantic::script_parser::{ScriptParses, with_shared_parse};
 
 pub(crate) fn is_typescript_lang(lang: &str) -> bool {
     matches!(lang, "ts" | "tsx" | "mts" | "cts")
@@ -8,7 +8,7 @@ pub(crate) fn is_typescript_lang(lang: &str) -> bool {
 
 /// Whether every authored script has native TypeScript syntax diagnostics,
 /// independently of the JavaScript `checkJs` mapping gate.
-pub fn supports_native_script_syntax(descriptor: &vize_atelier_sfc::SfcDescriptor<'_>) -> bool {
+pub fn supports_native_script_syntax(descriptor: &vize_compiler_sfc::SfcDescriptor<'_>) -> bool {
     let blocks = [descriptor.script.as_ref(), descriptor.script_setup.as_ref()];
     blocks.iter().any(Option::is_some)
         && blocks
@@ -110,7 +110,7 @@ pub(crate) fn parser_gives_up(source: &str, plain_typescript: bool) -> bool {
 ///
 /// The JSX dialects stay TypeScript-flavored (`tsx()` keeps TS syntax; `jsx()`
 /// is JS-flavored) to match how the Vize JSX virtual-TS lowering re-emits the
-/// script body, and mirrors `vize_maestro`'s `script_source_type` so the LSP
+/// script body, and mirrors `vize_language_server`'s `script_source_type` so the LSP
 /// single-document parse-diagnostic lane and this batch lane agree.
 pub(crate) fn script_source_type(lang: Option<&str>) -> SourceType {
     match lang.map(|value| value.trim()) {

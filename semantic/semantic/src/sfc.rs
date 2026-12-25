@@ -2,7 +2,7 @@
 //!
 //! This crate exposes the zero-copy SFC descriptor parser without depending on
 //! the DOM, SSR, Vapor, script-transform, code-generation, or CSS-engine
-//! portions of [`vize_atelier_sfc`](https://docs.rs/vize_atelier_sfc).
+//! portions of [`vize_compiler_sfc`](https://docs.rs/vize_compiler_sfc).
 
 #![cfg_attr(
     test,

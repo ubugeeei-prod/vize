@@ -2,7 +2,7 @@ use super::{IntrinsicTagTarget, NativeNavigationProject, NavigationRefusal, coor
 use crate::{document::DocumentStore, runtime::block_on, source_project::SourceQueryProject};
 use std::sync::Arc;
 use tower_lsp::lsp_types::{Position, Url};
-use vize_l0::{Span, line_index::LineBreaks};
+use vize_shared_lib::{Span, line_index::LineBreaks};
 
 mod lifecycle;
 
@@ -152,7 +152,7 @@ fn late_unsupported_namespace_keeps_the_complete_original_producer_refusal() {
         [(
             0,
             Span::new(25, 31),
-            vize_l2::file::L2IrIssueKind::UnsupportedSyntax
+            vize_ir_l2::file::L2IrIssueKind::UnsupportedSyntax
         )]
     );
 }

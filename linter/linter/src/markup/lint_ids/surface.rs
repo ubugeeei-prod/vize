@@ -6,8 +6,8 @@ use crate::markup::lint_headers::attribute_range;
 use crate::markup::surface_source::{
     DecodedSource, element_verbatim, has_directive, static_attribute_value,
 };
-use vize_l0::ToCompactString;
-use vize_l1::markup::{Element, SurfaceChild, SurfaceTree};
+use vize_ir_l1::markup::{Element, SurfaceChild, SurfaceTree};
+use vize_shared_lib::ToCompactString;
 
 pub(super) fn collect<'a>(tree: &'a SurfaceTree<'a>, ids: &mut Vec<LintStaticId>) {
     walk(tree, &tree.children, false, &mut Vec::new(), ids);
@@ -109,7 +109,7 @@ fn visit<'a>(
     path: &mut Vec<(u32, usize)>,
     ids: &mut Vec<LintStaticId>,
 ) {
-    vize_l0::ensure_sufficient_stack(|| {
+    vize_shared_lib::ensure_sufficient_stack(|| {
         for attribute in &element.open.attrs {
             if attribute.name.text == "id"
                 && let Some(value) = static_attribute_value(tree, attribute)

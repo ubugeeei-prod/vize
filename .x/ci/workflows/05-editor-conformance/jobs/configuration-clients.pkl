@@ -11,7 +11,7 @@ strategy {
   }
 }
 env {
-  VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/05-editor-conformance/scripts"
+  VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/05-editor-conformance/scripts"
 }
 steps = new Listing {
   new Dynamic {

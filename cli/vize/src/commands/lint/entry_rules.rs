@@ -2,15 +2,15 @@
 
 use std::path::{Path, PathBuf};
 use vize_carton::nuxt::auto_imports::NuxtRoots;
-use vize_l0::{
+use vize_linter::{
+    HelpLevel, Linter, Locale, NUXT_BUILTIN_COMPONENTS, Severity, VUE_ROUTER_COMPONENTS,
+};
+use vize_shared_lib::{
     FxHashMap, String,
     config::{
         ConfigLintRuleOptions, LintRuleSeverity, LinterConfigPlanWithConfigRuleOptions,
         LinterFeatureFlags,
     },
-};
-use vize_patina::{
-    HelpLevel, Linter, Locale, NUXT_BUILTIN_COMPONENTS, Severity, VUE_ROUTER_COMPONENTS,
 };
 
 mod nuxt_globals;
@@ -51,7 +51,7 @@ impl ResolvedLinterRuleGroups {
         args: &LintArgs,
         features: LinterFeatureFlags,
         project: LintProjectContext,
-        custom_elements: &vize_relief::options::CustomElementMatcher,
+        custom_elements: &vize_ast::options::CustomElementMatcher,
     ) -> Vec<Linter> {
         let availability = self
             .pinia_available
@@ -155,7 +155,7 @@ impl ResolvedLinterRuleGroups {
                 #[cfg(not(target_arch = "wasm32"))]
                 if args.strict_reactivity {
                     linter = linter.with_rule(Box::new(
-                        vize_patina::rules::type_aware::NoReactivityLoss::new(),
+                        vize_linter::rules::type_aware::NoReactivityLoss::new(),
                     ));
                 }
                 linter

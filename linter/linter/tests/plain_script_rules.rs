@@ -2,7 +2,7 @@
 //! `rule_runs_on_plain_scripts` rules out, so those rules must never report on
 //! one.
 
-use vize_patina::{
+use vize_linter::{
     LintPreset, Linter, RuleRegistry, builtin_script_rules, rule_runs_on_plain_scripts,
 };
 

@@ -35,8 +35,8 @@ const side = (rows: Record<string, number>, cli = 100, napi = 50, bench = "a"): 
   rows: Object.fromEntries(
     Object.entries(rows).map(([id, instructions]) => [id, row(instructions)]),
   ),
-  sizes: { "`vize` CLI (stripped)": cli, "`vize_vitrine` N-API library": napi },
-  binaries: { "vize_armature/davinci": bench.repeat(64) },
+  sizes: { "`vize` CLI (stripped)": cli, "`vize_ffi` N-API library": napi },
+  binaries: { "vize_parser/davinci": bench.repeat(64) },
 });
 
 void test("foldRuns keeps one count per row and rejects disagreeing executions", () => {
@@ -107,7 +107,7 @@ void test("renderReport tables every moved row, the identical rest, A/A and size
     /A\/A: base vs base twin 0 moved \(byte-identical bench executables\); head vs head twin 0 moved \(byte-identical bench executables\); twin pair repeats every Δ above\./,
   );
   assert.match(markdown, /\| `vize` CLI \(stripped\) \| 1,000 \| 996 \| −4 \(−0\.400%\) \|/);
-  assert.match(markdown, /\| `vize_vitrine` N-API library \| 500 \| 500 \| 0 \|/);
+  assert.match(markdown, /\| `vize_ffi` N-API library \| 500 \| 500 \| 0 \|/);
 });
 
 void test("renderReport works without twins", () => {

@@ -9,7 +9,7 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::Visit;
 use oxc_semantic::{Scoping, SemanticBuilder};
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 pub(super) fn check(
     components: &[JsxComponent],
@@ -55,7 +55,7 @@ pub(super) fn check(
     for (name, &(start, end)) in &bindings.names {
         if helpers.names.contains_key(name) {
             return Err(JsxDiagnostic::error(
-                vize_l0::cstr!(
+                vize_shared_lib::cstr!(
                     "JSX authored binding `{name}` shadows a generated runtime helper; rename the binding"
                 ),
                 start,
@@ -64,7 +64,7 @@ pub(super) fn check(
         }
     }
     let mut scoping = None;
-    vize_l0::profile!(
+    vize_shared_lib::profile!(
         "atelier.jsx.module.component_uses",
         super::component_uses::check(authored, plans, &mut scoping)
     )?;
@@ -89,7 +89,7 @@ pub(super) fn check(
         }
         if let Some((name, start, end)) = missing {
             return Err(JsxDiagnostic::error(
-                vize_l0::cstr!("JSX authored reference `{name}` is shadowed by a generated renderer binding; rename the reference"), start, end,
+                vize_shared_lib::cstr!("JSX authored reference `{name}` is shadowed by a generated renderer binding; rename the reference"), start, end,
             ));
         }
         renderer(parsed)

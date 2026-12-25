@@ -11,8 +11,8 @@
     reason = "fixtures use std strings"
 )]
 
-use vize_atelier_jsx::{JsxCompileConfig, JsxLang, compile_jsx};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxCompileConfig, JsxLang, compile_jsx};
+use vize_shared_lib::Allocator;
 
 fn module_code(source: &str, lang: JsxLang) -> std::string::String {
     let bump = Allocator::new();

@@ -5,7 +5,7 @@
 
 use super::{VirtualTsOptions, generate_virtual_ts_with_offsets};
 use vize_carton::{String, cstr};
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 const SCRIPT: &str = "import Picker from './Picker.vue'\nimport Panel from './Panel.vue'\nconst map = { a: Picker, b: Picker }\nconst foo = 'a' as const\nconst items = [{ kind: 'a' as const }]\nconst take = (value: string) => value\n";
 
@@ -20,7 +20,7 @@ const TEMPLATE: &str = concat!(
 
 fn generate_source(script: &str, template: &str) -> String {
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, template);
+    let (root, errors) = vize_parser::parse(&allocator, template);
     assert!(errors.is_empty(), "template errors: {errors:?}");
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);

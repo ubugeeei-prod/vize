@@ -1,6 +1,6 @@
 use super::*;
-use vize_l3::decision::dom::DomUnsupported;
-use vize_l4::targets::dom::DomErrorKind;
+use vize_compiler_emitter::targets::dom::DomErrorKind;
+use vize_ir_l3::decision::dom::DomUnsupported;
 
 #[test]
 fn constant_same_owner_generic_and_neutral_policies_still_refuse_operation() {
@@ -15,13 +15,13 @@ fn constant_same_owner_generic_and_neutral_policies_still_refuse_operation() {
     let view = compiled.observation().admitted().unwrap();
     let selected = build_selected_setup_dom_decisions(view.setup()).unwrap();
     assert!(selected.dom().unwrap().unsupported().is_empty());
-    let generic = vize_l3::decision::build_dom_file_decisions(view.setup().l2ir()).unwrap();
+    let generic = vize_ir_l3::decision::build_dom_file_decisions(view.setup().l2ir()).unwrap();
     assert_eq!(
         generic.dom().unwrap().unsupported()[0].reason,
         DomUnsupported::Operation
     );
     let neutral_view = compiled.observation().admitted().unwrap();
-    let neutral = vize_l3::decision::template::build_template_dom_decisions(
+    let neutral = vize_ir_l3::decision::template::build_template_dom_decisions(
         neutral_view.into_template_view(),
     )
     .unwrap();
@@ -123,12 +123,12 @@ fn new_vnode_helper_alias_keeps_earliest_reserved_alias_and_whole_original_input
         .map(|file| file.rejected_for_heads())
         .or_else(|| owner.rejected_file().map(|file| file.rejected_for_heads()))
         .unwrap();
-    let [vize_l2::file::RejectedL2IrFor::Resolution { input, error }] = rejected else {
+    let [vize_ir_l2::file::RejectedL2IrFor::Resolution { input, error }] = rejected else {
         panic!("whole reserved alias");
     };
     assert_eq!(
         error.kind,
-        vize_l2::resolution::ForResolutionErrorKind::ReservedAlias
+        vize_ir_l2::resolution::ForResolutionErrorKind::ReservedAlias
     );
     assert_eq!(input.operand().raw_value(), "_createElementVNode in count");
     assert_eq!(input.aliases().len(), 1);
@@ -169,7 +169,7 @@ fn constant_syntax_hole_remains_rejected_file_with_its_whole_normal_original_own
     assert_eq!(record.input().operand().raw_content(), "item +");
     assert_eq!(
         record.input().operand().syntax().hole(),
-        Some(vize_l1::embed::syntax::EmbedHole::Syntax)
+        Some(vize_ir_l1::embed::syntax::EmbedHole::Syntax)
     );
     assert!(owner.retained_setup().is_some());
 }

@@ -11,11 +11,11 @@
     reason = "insta and fixtures use format!; fixtures use std strings"
 )]
 
-use vize_atelier_jsx::{
+use vize_compiler_jsx::{
     BabelJsxOptions, JsxCompatMode, JsxCompileConfig, JsxLang, JsxOutputMode, compile_jsx,
     compile_jsx_with_babel_object_slots,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 const LONE_IDENTIFIER_CHILD: &str = "const A = () => <B>{slots}</B>;";
 

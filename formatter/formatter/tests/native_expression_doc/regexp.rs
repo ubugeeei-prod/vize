@@ -2,11 +2,11 @@
 
 use super::{format, preservation::assert_preserved, retained};
 use oxc_ast::ast::Expression;
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     ExpressionRefusal, LineEnding, PrintOptions, expression_document, print,
 };
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1::embed::Lang;
+use vize_ir_l1::embed::Lang;
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 #[test]
 fn regexp_tokens_keep_pattern_escapes_character_classes_unicode_and_authored_flag_order() {

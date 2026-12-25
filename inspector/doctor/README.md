@@ -1,5 +1,8 @@
 # vize_doctor
 
+> **Experimental.** This package can change in any release. See the
+> [support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#rust-crate-support-tiers).
+
 `vize_doctor` defines the versioned contracts for Vize whole-application health
 analysis. It gives analyzers, the CLI, editors, CI, Musea, and automated tooling
 one deterministic representation for findings, evidence, fixes, provenance,

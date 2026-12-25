@@ -10,7 +10,7 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/ubugeeei-prod/vize",
-    "directory": "npm/builder/babel"
+    "directory": "builders/babel"
   },
   "files": [
     "dist",

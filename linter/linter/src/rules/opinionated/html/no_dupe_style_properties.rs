@@ -31,10 +31,10 @@ use crate::markup::{
     MarkupBinding, MarkupBindingKind, MarkupContext, MarkupElement, MarkupRule, MarkupTraversal,
 };
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::FxHashSet;
-use vize_l0::String;
-use vize_l0::ToCompactString;
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
+use vize_shared_lib::FxHashSet;
+use vize_shared_lib::String;
+use vize_shared_lib::ToCompactString;
 
 static META: RuleMeta = RuleMeta {
     name: "html/no-dupe-style-properties",

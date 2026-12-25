@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/07-vue-tsc-shutdown/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/07-vue-tsc-shutdown/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Independent Vue oracle shutdown
 on:
   pull_request:
@@ -7,8 +7,8 @@ on:
       - tests/tooling/support/vue-tsc-oracle.ts
       - tests/tooling/vue-tsc-oracle-shutdown.test.ts
       - tests/_fixtures/tooling/vue-tsc-shutdown/**
-      - tools/support/compat/github/vue-tsc-exit-probe.ts
-      - tools/ci/workflows/07-vue-tsc-shutdown/**
+      - .x/support/compat/github/vue-tsc-exit-probe.ts
+      - .x/ci/workflows/07-vue-tsc-shutdown/**
       - .github/workflows/07-vue-tsc-shutdown.yml
   workflow_dispatch:
     inputs:
@@ -57,7 +57,7 @@ jobs:
       - name: Check real helper proofs and runtime-version guards
         run: node --test tests/tooling/vue-tsc-oracle-shutdown.test.ts
       - name: Compare every captured packet and process exit
-        run: node tools/support/compat/github/vue-tsc-exit-probe.ts
+        run: node .x/support/compat/github/vue-tsc-exit-probe.ts
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:

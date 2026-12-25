@@ -135,6 +135,6 @@ Your Project (*.art.vue files + components)
 MCP服务器：
 
 1. 发现你项目中的所有`*.art.vue`文件
-2. 利用`vize_musea`解析组件元数据
+2. 利用`vize_gallery`解析组件元数据
 3. 通过MCP工具暴露元数据
 4. 实时响应AI助手的询问

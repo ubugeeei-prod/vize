@@ -2,7 +2,7 @@
 //!
 //! This module defines the lowered relief IR that both template and JSX lowering
 //! target. All nodes are allocated in the per-compile arena
-//! (`vize_l0::Allocator`, a wrapper over `oxc_allocator`) and hold their
+//! (`vize_shared_lib::Allocator`, a wrapper over `oxc_allocator`) and hold their
 //! strings as `&'a str` slices into that arena or into the source text, so a
 //! tree costs one pool and no per-node heap allocation.
 

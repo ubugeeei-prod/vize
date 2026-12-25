@@ -70,7 +70,7 @@ const result = compileJsx(source, {
 ## 插件选项映射
 
 Babel插件本身的选项在Vize中没有配置文件拼写。每个都是
-[`vize_atelier_jsx`](https://github.com/ubugeeei-prod/vize/tree/main/crates/vize_atelier_jsx)箱
+[`vize_compiler_jsx`](https://github.com/ubugeeei-prod/vize/tree/main/compiler/jsx)箱
 `compile_jsx_with_babel_*`入口点的参数，
 ，除非`jsxCompat``"babel"`。
 
@@ -133,22 +133,22 @@ Vapor semantics.
 
 | 文物                                                              | 职责                                    |
 | ----------------------------------------------------------------- | --------------------------------------- |
-| `crates/vize_atelier_jsx/tests/babel_compat/fixtures/corpus.json` | 输入和插件选项都被编译为                |
-| `crates/vize_atelier_jsx/tests/babel_compat/oracle.mjs`           | 通过真实插件运行语料库                  |
-| `crates/vize_atelier_jsx/tests/babel_compat_oracle.rs`            | 每行快照 Babel 的输出与 Vize 的输出并列 |
-| `crates/vize_atelier_jsx/tests/BABEL_COMPAT_INVENTORY.md`         | 判决表的散文形式，以及总数              |
+| `compiler/jsx/tests/babel_compat/fixtures/corpus.json` | 输入和插件选项都被编译为                |
+| `compiler/jsx/tests/babel_compat/oracle.mjs`           | 通过真实插件运行语料库                  |
+| `compiler/jsx/tests/babel_compat_oracle.rs`            | 每行快照 Babel 的输出与 Vize 的输出并列 |
+| `compiler/jsx/tests/BABEL_COMPAT_INVENTORY.md`         | 判决表的散文形式，以及总数              |
 
 逐行判决、几乎每行都成立的全局分歧（模块形状、块
 树、补丁标志、未降低控制流）以及当前总数都存在于
-[`BABEL_COMPAT_INVENTORY.md`](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_atelier_jsx/tests/BABEL_COMPAT_INVENTORY.md)中。
+[`BABEL_COMPAT_INVENTORY.md`](https://github.com/ubugeeei-prod/vize/blob/main/compiler/jsx/tests/BABEL_COMPAT_INVENTORY.md)中。
 这些总数是通过`babel_compat_verdict_totals`测试固定的，因此不会偏离
 语料库——这也是本页没有引用任何一个的原因。请直接阅读原文。
 
 要在本地重新生成或验证录音：
 
 ```bash
-node crates/vize_atelier_jsx/tests/babel_compat/oracle.mjs --check
-cargo test -p vize_atelier_jsx --test babel_compat_oracle
+node compiler/jsx/tests/babel_compat/oracle.mjs --check
+cargo test -p vize_compiler_jsx --test babel_compat_oracle
 node --test tests/tooling/babel-jsx-oracle.test.ts
 ```
 

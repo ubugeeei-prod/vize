@@ -21,7 +21,7 @@ fn explicit_missing_runtime_reports_one_complete_initialization_error() {
     let [diagnostic] = result.diagnostics.as_slice() else {
         panic!("expected one complete runtime failure: {result:?}");
     };
-    let expected = vize_l0::cstr!(
+    let expected = vize_shared_lib::cstr!(
         "Configured Corsa executable does not exist: {} (from configuration)",
         missing.display()
     );

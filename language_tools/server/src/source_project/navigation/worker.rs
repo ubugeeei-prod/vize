@@ -77,7 +77,7 @@ pub(super) struct Inspection {
     pub(super) file: usize,
     pub(super) program: usize,
     pub(super) statements: usize,
-    pub(super) declaration: Option<vize_l0::Span>,
+    pub(super) declaration: Option<vize_shared_lib::Span>,
     pub(super) parses: usize,
     pub(super) sfc: Option<SfcInspection>,
 }
@@ -87,8 +87,8 @@ pub(super) struct Inspection {
 pub(super) struct SfcInspection {
     pub(super) observation: usize,
     pub(super) descriptor: usize,
-    pub(super) programs: Vec<(usize, usize, vize_l0::Span)>,
-    pub(super) expressions: Vec<(usize, vize_l0::Span)>,
+    pub(super) programs: Vec<(usize, usize, vize_shared_lib::Span)>,
+    pub(super) expressions: Vec<(usize, vize_shared_lib::Span)>,
     pub(super) productions: usize,
 }
 

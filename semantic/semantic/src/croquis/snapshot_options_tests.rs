@@ -2,8 +2,8 @@ use crate::{Drawer, DrawerOptions};
 
 #[test]
 fn semantic_snapshot_preserves_options_api_and_nested_template_contracts() {
-    use vize_armature::parse;
     use vize_carton::Allocator;
+    use vize_parser::parse;
 
     let script = r#"
 import Panel from './Panel.vue'

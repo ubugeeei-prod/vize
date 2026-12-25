@@ -12,7 +12,7 @@ use crate::lang::js::file::observer::{
 use crate::resolution::{ResolutionErrorKind, SyntaxEdge, SyntaxKind};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::SourceRoot;
+use vize_shared_lib::SourceRoot;
 
 type LawResult = Result<(), &'static str>;
 

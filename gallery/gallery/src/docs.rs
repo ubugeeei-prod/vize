@@ -6,9 +6,9 @@
 //! # Example
 //!
 //! ```rust
-//! use vize_l0::Allocator;
-//! use vize_musea::{parse_art, ArtParseOptions};
-//! use vize_musea::docs::{generate_component_doc, DocOptions};
+//! use vize_shared_lib::Allocator;
+//! use vize_gallery::{parse_art, ArtParseOptions};
+//! use vize_gallery::docs::{generate_component_doc, DocOptions};
 //!
 //! let allocator = Allocator::new();
 //! let source = r#"
@@ -31,7 +31,7 @@ pub use catalog::{CatalogEntry, generate_catalog, generate_category_index, gener
 pub use markdown::{generate_component_doc, generate_variant_doc};
 
 use serde::{Deserialize, Serialize};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// Options for documentation generation.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -126,7 +126,7 @@ pub struct CatalogOutput {
 mod tests {
     use super::{CatalogEntry, DocOptions, generate_catalog, generate_component_doc};
     use crate::{ArtParseOptions, parse_art};
-    use vize_l0::Allocator;
+    use vize_shared_lib::Allocator;
 
     #[test]
     fn test_generate_component_doc() {

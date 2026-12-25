@@ -7,7 +7,7 @@
 //! and asserts the comparator fired — a `cfg` regression that silently
 //! disarmed the lane fails here. Counter deltas use `>=` (process-global
 //! counters, concurrent tests); the exact-pinned lane lives in
-//! `vize_atelier_sfc/tests/davinci_differential.rs`.
+//! `vize_compiler_sfc/tests/davinci_differential.rs`.
 
 use crate::{VaporCompilerOptions, compile_vapor};
 use vize_atelier_core::retained::differential;

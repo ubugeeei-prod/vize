@@ -14,12 +14,12 @@ pub(crate) use site::template_usage_is_shadowed;
 use vue_authority::vue_specifier_is_redirected;
 
 use vize_carton::{CompactString, FxHashMap, FxHashSet};
-use vize_croquis::facts::components::{LocalComponentBinding, local_component_binding};
-use vize_croquis::facts::{Analysis, component_identity};
-use vize_l0::analysis::{
+use vize_semantic::facts::components::{LocalComponentBinding, local_component_binding};
+use vize_semantic::facts::{Analysis, component_identity};
+use vize_shared_lib::analysis::{
     AnalysisProducer, AnalysisTable, AnalysisTableBuilder, AnalysisView, Demand,
 };
-use vize_l0::pass::AnalysisId;
+use vize_shared_lib::pass::AnalysisId;
 
 use crate::module_paths::import_candidates;
 use crate::registry::{FileId, ModuleEntry, ModuleRegistry};
@@ -43,7 +43,7 @@ pub struct RenderSite {
 pub struct RenderTree;
 
 impl Analysis for RenderTree {
-    const ID: AnalysisId = vize_l0::analysis::ids::RENDER_TREE;
+    const ID: AnalysisId = vize_shared_lib::analysis::ids::RENDER_TREE;
     const NAME: &'static str = "render-tree";
     const STRATUM: u8 = 0;
     const DEPENDS: Demand = Demand::NONE;
@@ -82,7 +82,7 @@ pub fn component_usage_targets(registry: &ModuleRegistry, caller: FileId) -> Vec
     // The same resolution `RenderTree` stores. Walking one file does not
     // rebuild the project table: a lint rebuilds every file, and a fresh
     // table per file was quadratic.
-    let usages = vize_croquis::facts::component_usage_list(&entry.analysis);
+    let usages = vize_semantic::facts::component_usage_list(&entry.analysis);
     let covered = concrete_coverage(&usages);
     let mut targets = Vec::new();
     let mut seen = FxHashSet::default();
@@ -98,7 +98,7 @@ pub fn component_usage_targets(registry: &ModuleRegistry, caller: FileId) -> Vec
             targets.push(target);
         }
     }
-    for name in vize_croquis::facts::used_component_name_list(&entry.analysis) {
+    for name in vize_semantic::facts::used_component_name_list(&entry.analysis) {
         // Concrete-but-shadowed is complete evidence of zero root usages.
         // Only genuinely unavailable site records retain the legacy fallback.
         if covered.contains(&normalized_tag(name.as_str())) {
@@ -114,11 +114,11 @@ pub fn component_usage_targets(registry: &ModuleRegistry, caller: FileId) -> Vec
 }
 
 fn normalized_tag(tag: &str) -> CompactString {
-    CompactString::new(vize_croquis::naming::to_pascal_case(tag))
+    CompactString::new(vize_semantic::naming::to_pascal_case(tag))
 }
 
 fn concrete_coverage(
-    usages: &[vize_croquis::analysis::ComponentUsage],
+    usages: &[vize_semantic::analysis::ComponentUsage],
 ) -> FxHashSet<CompactString> {
     usages
         .iter()
@@ -144,7 +144,7 @@ fn edges_of(
     registry: &ModuleRegistry,
     entry: &ModuleEntry,
 ) -> BTreeMap<RenderEdgeKey, Vec<RenderSite>> {
-    let usages = vize_croquis::facts::component_usage_list(&entry.analysis);
+    let usages = vize_semantic::facts::component_usage_list(&entry.analysis);
     let covered = concrete_coverage(&usages);
     let mut grouped: BTreeMap<RenderEdgeKey, Vec<RenderSite>> = BTreeMap::new();
     let mut resolutions = FxHashMap::default();
@@ -169,7 +169,7 @@ fn edges_of(
                 end: usage.end,
             });
     }
-    for name in vize_croquis::facts::used_component_name_list(&entry.analysis) {
+    for name in vize_semantic::facts::used_component_name_list(&entry.analysis) {
         if covered.contains(&normalized_tag(name.as_str())) {
             continue;
         }
@@ -207,7 +207,7 @@ pub fn imported_render_target(
 pub(crate) fn imported_render_target_at(
     registry: &ModuleRegistry,
     caller: FileId,
-    usage: &vize_croquis::analysis::ComponentUsage,
+    usage: &vize_semantic::analysis::ComponentUsage,
 ) -> Option<FileId> {
     let entry = registry.get(caller)?;
     if template_usage_is_shadowed(&entry.analysis, usage) {
@@ -408,7 +408,8 @@ fn component_label(entry: &ModuleEntry) -> Option<&str> {
 
 fn names_match(left: &str, right: &str) -> bool {
     left == right
-        || vize_croquis::naming::to_pascal_case(left) == vize_croquis::naming::to_pascal_case(right)
+        || vize_semantic::naming::to_pascal_case(left)
+            == vize_semantic::naming::to_pascal_case(right)
 }
 
 #[cfg(feature = "setup-render-products")]

@@ -1,10 +1,10 @@
+use vize_ast::{ElementNode, ExpressionNode, PropNode, RootNode, TemplateChildNode};
 use vize_carton::{CompactString, FxHashMap, FxHashSet};
-use vize_croquis::{
+use vize_semantic::{
     Croquis, ScopeId, TemplateExpression, TemplateExpressionKind,
     croquis::{PassedProp, SpreadProp},
     naming::to_pascal_case,
 };
-use vize_relief::{ElementNode, ExpressionNode, PropNode, RootNode, TemplateChildNode};
 
 use super::super::handler_shape::{inline_callback_event_argument, is_callable_handler_reference};
 use super::SlotOutlet;

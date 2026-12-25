@@ -2,9 +2,9 @@
 
 use alloc::boxed::Box;
 use oxc_ast::ast::{Expression, FormalParameter};
-use vize_l0::Span;
-use vize_l1::embed::syntax::{ForHead, ForRefusal};
-use vize_l1::embed::{EmbedSource, SourceError};
+use vize_ir_l1::embed::syntax::{ForHead, ForRefusal};
+use vize_ir_l1::embed::{EmbedSource, SourceError};
+use vize_shared_lib::Span;
 
 use crate::resolution::source::ForReferenceSource;
 
@@ -35,8 +35,8 @@ impl<'a> RejectedForHeadInput<'a> {
 /// Caller-selected AST/source tuples cannot establish this input:
 /// ```compile_fail
 /// use oxc_ast::ast::{Expression, FormalParameter};
-/// use vize_l1::embed::EmbedSource;
-/// use vize_l2::lang::js::ForHeadInput;
+/// use vize_ir_l1::embed::EmbedSource;
+/// use vize_ir_l2::lang::js::ForHeadInput;
 /// fn substitute<'a>(aliases: &'a [FormalParameter<'a>],
 ///     collection: &'a Expression<'a>, source: EmbedSource<'a>) {
 ///     let _ = ForHeadInput::new(aliases, collection, source);
@@ -44,7 +44,7 @@ impl<'a> RejectedForHeadInput<'a> {
 /// ```
 /// The normal owner cannot be duplicated:
 /// ```compile_fail
-/// use vize_l2::lang::js::ForHeadInput;
+/// use vize_ir_l2::lang::js::ForHeadInput;
 /// fn duplicate(input: ForHeadInput<'_>) { let _ = input.clone(); }
 /// ```
 #[derive(Debug)]

@@ -28,11 +28,11 @@
 //! flags, platform — are not artifact content; they fold in through the key
 //! manifest (P5-1b), never by widening a page.
 //!
-//! [`StableHasher128`]: vize_l0::hash::StableHasher128
+//! [`StableHasher128`]: vize_shared_lib::hash::StableHasher128
 
 use core::fmt;
 
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use crate::stage::Stage;
 

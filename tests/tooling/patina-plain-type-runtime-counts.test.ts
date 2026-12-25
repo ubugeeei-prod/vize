@@ -3,7 +3,7 @@ import { test } from "node:test";
 import {
   assertPlainTypeRuntimeCounts,
   type PlainTypeRuntimePacket,
-} from "../../tools/benchmarks/scripts/patina-plain-type-runtime-counts.ts";
+} from "../../.x/benchmarks/scripts/patina-plain-type-runtime-counts.ts";
 
 const failure: PlainTypeRuntimePacket = {
   case: "unavailable",

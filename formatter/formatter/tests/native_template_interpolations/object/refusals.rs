@@ -3,15 +3,15 @@
 use super::{SCRIPTS, assert_preserved, comment_snapshot, format, options};
 use crate::{operands, selected};
 use oxc_ast::ast::{Expression, ObjectPropertyKind, PropertyKey};
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     ExpressionRefusal, LineEnding, NativeTemplateRefusal, expression_document,
     native_template_document,
 };
-use vize_l0::{Allocator, SourceRoot};
+use vize_shared_lib::{Allocator, SourceRoot};
 
 fn assert_unsupported(content: &str, script: &str, prototype_key: bool) {
     let arena = Allocator::default();
-    let source = vize_l0::cstr!(
+    let source = vize_shared_lib::cstr!(
         "<template>{{{{{} }}}}<p>{{{{/*keep*/ {content} }}}}</p></template>{script}",
         "{safe:a}"
     );
@@ -162,7 +162,7 @@ fn balanced_object_syntax_holes_keep_original_observations_after_a_supported_pro
     ] {
         for script in SCRIPTS {
             let arena = Allocator::default();
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<template>{{{{{} }}}}<p>{{{{/*keep*/ {content} }}}}</p></template>{script}",
                 "{safe:a}"
             );
@@ -206,7 +206,7 @@ fn non_ascii_object_key_colon_comma_and_brace_gaps_have_no_plain_whitespace_auth
     ] {
         for script in SCRIPTS {
             let arena = Allocator::default();
-            let source = vize_l0::cstr!("<template>{{{{{content} }}}}</template>{script}");
+            let source = vize_shared_lib::cstr!("<template>{{{{{content} }}}}</template>{script}");
             let owner = selected(&arena, &source);
             let original = operands(&owner);
             let operand = original.first().unwrap();
@@ -235,7 +235,7 @@ fn original_object_operands_refuse_foreign_missing_extra_reversed_duplicated_or_
 {
     for script in SCRIPTS {
         let arena = Allocator::default();
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<template>{{{{{} }}}}<p>{{{{{} }}}}</p></template>{script}",
             "{a:b}",
             "{c:d}"
@@ -298,20 +298,21 @@ fn original_object_operands_refuse_foreign_missing_extra_reversed_duplicated_or_
 #[test]
 fn original_object_keys_values_and_empty_objects_keep_the_independent_depth_sixteen_boundary() {
     for (count, content, body) in [(15, "{a:b}", "{ a: b }"), (16, "{}", "{ }")] {
-        let supported = vize_l0::cstr!("{}{content}", "!".repeat(count));
+        let supported = vize_shared_lib::cstr!("{}{content}", "!".repeat(count));
         for script in SCRIPTS {
-            let source = vize_l0::cstr!("<template>{{{{{supported} }}}}</template>{script}");
+            let source =
+                vize_shared_lib::cstr!("<template>{{{{{supported} }}}}</template>{script}");
             assert_eq!(
                 format(&source, options(200, LineEnding::Lf)),
-                vize_l0::cstr!("{{{{ {}{body} }}}}", "! ".repeat(count))
+                vize_shared_lib::cstr!("{{{{ {}{body} }}}}", "! ".repeat(count))
             );
         }
-        assert_preserved(&vize_l0::cstr!("{supported} "));
+        assert_preserved(&vize_shared_lib::cstr!("{supported} "));
     }
     for (count, content, leaf) in [(16, "{a:b}", "a"), (17, "{}", "{}")] {
         for script in SCRIPTS {
-            let refused = vize_l0::cstr!("{}{content}", "!".repeat(count));
-            let source = vize_l0::cstr!("<template>{{{{{refused} }}}}</template>{script}");
+            let refused = vize_shared_lib::cstr!("{}{content}", "!".repeat(count));
+            let source = vize_shared_lib::cstr!("<template>{{{{{refused} }}}}</template>{script}");
             let arena = Allocator::default();
             let owner = selected(&arena, &source);
             let original = operands(&owner);

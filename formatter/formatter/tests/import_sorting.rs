@@ -1,8 +1,8 @@
 //! Whole-byte SFC import sorting and semantic safety contracts.
-use vize_glyph::{Allocator, FormatOptions, GlyphFormatter, resolve_sort_imports};
-use vize_l0::{ToCompactString, config::SortImportsSetting};
+use vize_formatter::{Allocator, FormatOptions, GlyphFormatter, resolve_sort_imports};
+use vize_shared_lib::{ToCompactString, config::SortImportsSetting};
 
-fn sorted(source: &str, setting: &str) -> Result<vize_l0::String, vize_l0::String> {
+fn sorted(source: &str, setting: &str) -> Result<vize_shared_lib::String, vize_shared_lib::String> {
     let setting: SortImportsSetting =
         serde_json::from_str(setting).map_err(|error| error.to_compact_string())?;
     let sorting =
@@ -32,10 +32,10 @@ fn setup_imports_match_the_authored_reference_and_stabilize() {
 #[test]
 fn ordinary_scripts_and_tsx_keep_their_block_syntax() {
     for lang in ["ts", "tsx"] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<script lang=\"{lang}\">\nimport B from \"./b\";\nimport A from \"./a\";\nexport default [B, A];\n</script>\n"
         );
-        let expected = vize_l0::cstr!(
+        let expected = vize_shared_lib::cstr!(
             "<script lang=\"{lang}\">\nimport A from \"./a\";\nimport B from \"./b\";\nexport default [B, A];\n</script>\n"
         );
         assert_eq!(sorted(&source, "{}").expect("formatted SFC"), expected);

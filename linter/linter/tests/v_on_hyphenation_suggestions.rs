@@ -3,7 +3,7 @@
 //! re-derives the recorded upstream output from the pinned plugin.
 
 use serde_json::Value;
-use vize_patina::Linter;
+use vize_linter::Linter;
 
 const SOURCE: &str = include_str!(concat!(
     "../../../tests/_fixtures/differential/linter/v-on-hyphenation-suggestion-10822/",

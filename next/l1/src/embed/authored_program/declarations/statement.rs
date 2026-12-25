@@ -5,7 +5,7 @@ use super::{
 };
 use oxc_ast::ast::{Declaration, Statement};
 use oxc_span::GetSpan;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 /// An ordinary declaration, or a declaration under a named export. The span
 /// covers the complete statement. Nested declarations and re-exports do not
@@ -94,7 +94,7 @@ mod tests {
     use crate::embed::authored_program::AuthoredProgram;
     use oxc_ast::ast::VariableDeclarationKind;
     use oxc_span::SourceType;
-    use vize_l0::{Allocator, SourceRoot};
+    use vize_shared_lib::{Allocator, SourceRoot};
 
     #[test]
     fn complete_statement_heads_precede_their_optional_original_names() {

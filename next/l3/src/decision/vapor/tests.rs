@@ -2,17 +2,17 @@ mod setup;
 
 use super::{VaporPart, VaporUnsupported, build_vapor_file_decisions};
 use crate::decision::{DecisionBuildError, build_decisions, policy::TargetPolicy};
-use vize_l0::{
-    Allocator, Span,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-use vize_l1_to_l2::native_file::lower_sfc_native;
-use vize_l2::{
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1_to_l2::native_file::lower_sfc_native;
+use vize_ir_l2::{
     artifact::ComponentFactory,
     file::{Declaration, TemplatePolicy, TemplateScope},
     lang::js::L2IrProducer,
     op::Op,
+};
+use vize_shared_lib::{
+    Allocator, Span,
+    config::{VueDialect, VueVersion},
 };
 
 fn options() -> DescriptorOptions {
@@ -100,7 +100,7 @@ fn actual_whitespace_headers_tags_and_dynamic_ops_refuse_before_output() {
         ("<span>{{1}}</span>", VaporUnsupported::Operation),
     ] {
         let arena = Allocator::default();
-        let source = vize_l0::cstr!("<template>{template}</template>");
+        let source = vize_shared_lib::cstr!("<template>{template}</template>");
         let observed = lower_sfc_native(&arena, &source, options());
         assert_eq!(observed.issues(), [], "{template}");
         let native = observed.admitted().unwrap();
@@ -145,8 +145,8 @@ fn interrupted_file_fails_before_the_shared_walk() {
 #[test]
 fn original_selected_completion_is_the_sole_target_capability() {
     use super::build_template_vapor_decisions;
-    use vize_l1::{container::Vue, markup::SelectedTemplateComponent};
-    use vize_l2::lang::js::NativeTemplateOwner;
+    use vize_ir_l1::{container::Vue, markup::SelectedTemplateComponent};
+    use vize_ir_l2::lang::js::NativeTemplateOwner;
     let arena = Allocator::default();
     let source = "<template><!--original--><div><span>雪🌸</span><br></div></template>";
     let descriptor = Vue.observe_descriptor(&arena, source, options());

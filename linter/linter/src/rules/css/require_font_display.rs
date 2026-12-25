@@ -5,7 +5,7 @@
 use lightningcss::rules::CssRule as LightningRule;
 use lightningcss::rules::font_face::FontFaceProperty;
 use lightningcss::stylesheet::StyleSheet as LightningStyleSheet;
-use vize_l1::css::{StyleNodeKind, StyleSheet};
+use vize_ir_l1::css::{StyleNodeKind, StyleSheet};
 
 use crate::diagnostic::{LintDiagnostic, Severity};
 
@@ -186,7 +186,7 @@ mod tests {
 
     #[test]
     fn test_accepts_nested_sass_font_display_only_in_the_font_face() {
-        use vize_l1::css::lang::StyleLanguage;
+        use vize_ir_l1::css::lang::StyleLanguage;
 
         let linter = create_linter();
         let valid = "@font-face { font: { display: swap; } }";

@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/03-typecheck-compare/scripts/mapper-probe-windows-burst-costs.ps1.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/03-typecheck-compare/scripts/mapper-probe-windows-burst-costs.ps1.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 $size = ($env:SIZES -split ',' | ForEach-Object { [int]$_ } | Measure-Object -Maximum).Maximum
 $root = Join-Path $env:RUNNER_TEMP 'pair'
 $project = Join-Path $root "vue-$size"

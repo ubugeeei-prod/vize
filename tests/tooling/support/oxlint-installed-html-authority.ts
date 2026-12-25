@@ -9,7 +9,7 @@ import {
   sha256,
   validateCampaignPlan,
 } from "./n8n-installed-authority.ts";
-import { rejectOverrides } from "../../../tools/support/release/public_acceptance/installed.ts";
+import { rejectOverrides } from "../../../.x/support/release/public_acceptance/installed.ts";
 import type { HtmlCampaignPlan } from "./oxlint-installed-html-types.ts";
 
 export const sourceRoot = fileURLToPath(new URL("../../../", import.meta.url)).replace(/\/$/u, "");
@@ -23,20 +23,20 @@ const campaignPaths = [
   "tests/tooling/support/oxlint-installed-html-plugin.ts",
   "tests/tooling/support/oxlint-installed-html-qualification.ts",
   "tests/tooling/support/oxlint-installed-html-acceptance.ts",
-  "npm/linter/oxlint/src/test-support/html-cli-oracles.mjs",
-  "npm/linter/oxlint/src/test-support/html-cli-oracles.d.mts",
-  "npm/linter/oxlint/src/format.ts",
-  "npm/linter/oxlint/src/cli/presentation-context.ts",
-  "npm/native/index.d.ts",
+  "linter/adapters/oxlint/src/test-support/html-cli-oracles.mjs",
+  "linter/adapters/oxlint/src/test-support/html-cli-oracles.d.mts",
+  "linter/adapters/oxlint/src/format.ts",
+  "linter/adapters/oxlint/src/cli/presentation-context.ts",
+  "ffi/node/index.d.ts",
   "tests/tooling/support/n8n-installed-authority.ts",
   "tests/tooling/support/n8n-installed-cli.ts",
   "tests/tooling/support/n8n-cli-config-inputs.mjs",
   "tests/tooling/support/n8n-cli-config-oracle.mjs",
   "tests/tooling/support/n8n-cli-config-workspace.mjs",
   "tests/_fixtures/n8n-cli-adoption.json",
-  "tools/support/release/public_acceptance/installed.ts",
-  "npm/linter/oxlint/src/test-support/html-cli-original-packets.json",
-  "npm/linter/oxlint/src/__snapshots__/stylish-standalone-html-output.txt",
+  ".x/support/release/public_acceptance/installed.ts",
+  "linter/adapters/oxlint/src/test-support/html-cli-original-packets.json",
+  "linter/adapters/oxlint/src/__snapshots__/stylish-standalone-html-output.txt",
 ].sort();
 
 export function installedHtmlPreflight() {

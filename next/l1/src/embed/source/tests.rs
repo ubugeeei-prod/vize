@@ -3,13 +3,13 @@ use super::{
     prepare_attribute_value,
 };
 use alloc::vec::Vec;
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn unchanged_values_borrow_without_arena_allocation() {
     let allocator = Allocator::default();
     for raw in ["", "α + β", "&unknown;", "a&b", "&amp=1", "&#x;", "&#;"] {
-        let authored = vize_l0::cstr!("x{raw}z");
+        let authored = vize_shared_lib::cstr!("x{raw}z");
         let source =
             prepare_attribute_value(&allocator, &authored, Span::new(1, 1 + raw.len() as u32))
                 .unwrap();

@@ -1,6 +1,6 @@
 use super::super::collect_virtual::{CorsaFinished, finished_from_phased_lsp};
-use vize_canon::corsa_bridge::PhasedLspDiagnostic;
-use vize_l0::{SmallVec, line_index::LineBreaks};
+use vize_shared_lib::{SmallVec, line_index::LineBreaks};
+use vize_typechecker::corsa_bridge::PhasedLspDiagnostic;
 
 pub(super) fn finish(code: &str, diagnostics: Vec<PhasedLspDiagnostic>) -> Vec<CorsaFinished> {
     if diagnostics.len() < 2 {
@@ -10,7 +10,7 @@ pub(super) fn finish(code: &str, diagnostics: Vec<PhasedLspDiagnostic>) -> Vec<C
             .collect();
     }
 
-    let mut starts: SmallVec<[usize; 16]> = vize_l0::smallvec![0];
+    let mut starts: SmallVec<[usize; 16]> = vize_shared_lib::smallvec![0];
     let mut remaining = LineBreaks::Lsp.line_starts(code).skip(1);
     diagnostics
         .into_iter()
@@ -37,7 +37,7 @@ pub(super) fn finish(code: &str, diagnostics: Vec<PhasedLspDiagnostic>) -> Vec<C
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vize_canon::corsa_bridge::DiagnosticPhase;
+    use vize_typechecker::corsa_bridge::DiagnosticPhase;
 
     #[test]
     fn every_projected_field_matches_for_reversed_and_invalid_endpoints() {

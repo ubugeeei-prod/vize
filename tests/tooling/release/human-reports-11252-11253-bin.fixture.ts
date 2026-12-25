@@ -1,23 +1,23 @@
 import { createHash } from "node:crypto";
 import { posix as path } from "node:path";
-import { writeTarGz } from "../../../tools/support/archive/tar.ts";
-import { sourceInputBinding } from "../../../tools/support/release/human_reports_11252_11253_public/dependency-bin-inputs.ts";
+import { writeTarGz } from "../../../.x/support/archive/tar.ts";
+import { sourceInputBinding } from "../../../.x/support/release/human_reports_11252_11253_public/dependency-bin-inputs.ts";
 import type {
   FileFacts,
   HumanBinFacts,
   PublicPackageFacts,
-} from "../../../tools/support/release/human_reports_11252_11253_public/dependency-bin-types.ts";
-import { pnpmSource } from "../../../tools/support/release/human_reports_11252_11253_public/pnpm-shim-render.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/dependency-bin-types.ts";
+import { pnpmSource } from "../../../.x/support/release/human_reports_11252_11253_public/pnpm-shim-render.ts";
 import {
   globalBinConfigPath,
   workspaceInputPaths,
   type BinConfiguration,
-} from "../../../tools/support/release/human_reports_11252_11253_public/bin-configuration.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/bin-configuration.ts";
 import {
   bytes,
   gitBlob,
   sha256,
-} from "../../../tools/support/release/human_reports_11252_11253_public/value.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/value.ts";
 
 // Every consumer/package/path below is an inert synthetic fixture. Primary
 // manager source bytes are pinned data; no manager or shell is executed.

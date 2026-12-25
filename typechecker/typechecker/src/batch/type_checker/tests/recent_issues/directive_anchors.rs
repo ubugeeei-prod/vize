@@ -8,7 +8,7 @@
 //! byte-identical workspaces.
 
 use super::super::{create_project_case, resolve_test_tsgo_binary, snapshot_project_diagnostics};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// vue-tsc 3.3.4:
 ///

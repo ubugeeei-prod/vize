@@ -3,13 +3,13 @@ use crate::file::NativeL2IrInterpolationState as State;
 use crate::lang::js::{
     NativeInterpolationInput, NativeTemplateIssueKind as Kind, NativeTemplateOwner,
 };
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::{SelectedTemplateComponent, SurfaceChild, SurfaceParseOptions},
+};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
 };
 
 mod interruption;

@@ -6,11 +6,11 @@ use crate::{
     rules::script::{ScriptRule, ScriptRuleMeta},
 };
 use std::sync::atomic::{AtomicBool, Ordering};
-use vize_l0::Allocator;
-use vize_l2::{
+use vize_ir_l2::{
     file::vue::ExposureIssueKind,
     lang::js::{SetupIssue, SetupIssueKind},
 };
+use vize_shared_lib::Allocator;
 
 #[test]
 fn actual_template_first_setup_index_one_supplies_real_file_unit_one_and_absolute_output() {
@@ -115,11 +115,11 @@ fn normally_owned_program_and_file_origin_survive_owner_move_before_a_short_rebo
             1,
             "text",
             span(SOURCE, "text"),
-            vize_l2::file::DeclarationKind::Const,
-            vize_l2::file::InitializerKind::PrimitiveLiteral,
+            vize_ir_l2::file::DeclarationKind::Const,
+            vize_ir_l2::file::InitializerKind::PrimitiveLiteral,
             None,
             None,
-            vize_l2::file::Namespace::Value,
+            vize_ir_l2::file::Namespace::Value,
             true
         )]
     );

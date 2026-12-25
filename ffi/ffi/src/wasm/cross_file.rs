@@ -9,7 +9,7 @@
 mod effect_summary;
 
 use super::{to_js_value, utf8_byte_to_utf16_offset};
-use vize_croquis_cf::CrossFileDiagnosticKind::{
+use vize_semantic_project::CrossFileDiagnosticKind::{
     ArrayMutationNotTriggering, AsyncBoundaryCrossing, AsyncWithoutSuspense, BrowserApiInSsr,
     CircularDependency, CircularReactiveDependency, ClosureCapturesReactive,
     ComposableOutsideSetup, ComputedHasSideEffects, DeepImportChain,
@@ -28,19 +28,19 @@ use vize_croquis_cf::CrossFileDiagnosticKind::{
     UnusedFallthroughAttrs, UnusedProvide, ValueExtractionBreaksReactivity, WatchEffectWithAsync,
     WatchMutationCanBeComputed, WatcherOutsideSetup,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 use wasm_bindgen::prelude::*;
 
 /// Analyze multiple Vue SFC files for cross-file issues
 #[wasm_bindgen(js_name = "analyzeCrossFile")]
 pub fn analyze_cross_file_wasm(files: JsValue, options: JsValue) -> Result<JsValue, JsValue> {
     use vize_atelier_core::parser::parse;
-    use vize_atelier_sfc::{
+    use vize_compiler_sfc::{
         SfcParseOptions,
         croquis::{SfcCroquisOptions, analyze_sfc_descriptor_with_context},
         parse_sfc,
     };
-    use vize_croquis_cf::CrossFileAnalyzer;
+    use vize_semantic_project::CrossFileAnalyzer;
 
     // Parse options
     let cross_file_opts = parse_cross_file_options(&options);
@@ -230,9 +230,9 @@ pub fn analyze_cross_file_wasm(files: JsValue, options: JsValue) -> Result<JsVal
                 .iter()
                 .map(
                     |(file_id, offset, message): &(
-                        vize_croquis_cf::FileId,
+                        vize_semantic_project::FileId,
                         u32,
-                        vize_l0::CompactString,
+                        vize_shared_lib::CompactString,
                     )| {
                         let file_path = file_paths
                             .get(file_id.as_u32() as usize)
@@ -311,8 +311,8 @@ pub fn analyze_cross_file_wasm(files: JsValue, options: JsValue) -> Result<JsVal
 }
 
 /// Parse CrossFileOptions from JsValue
-fn parse_cross_file_options(options: &JsValue) -> vize_croquis_cf::CrossFileOptions {
-    use vize_croquis_cf::CrossFileOptions;
+fn parse_cross_file_options(options: &JsValue) -> vize_semantic_project::CrossFileOptions {
+    use vize_semantic_project::CrossFileOptions;
 
     let get_bool = |key: &str| -> bool {
         js_sys::Reflect::get(options, &JsValue::from_str(key))
@@ -348,7 +348,9 @@ fn parse_cross_file_options(options: &JsValue) -> vize_croquis_cf::CrossFileOpti
 }
 
 /// Convert diagnostic kind to string type
-fn diagnostic_kind_to_string(kind: &vize_croquis_cf::CrossFileDiagnosticKind) -> &'static str {
+fn diagnostic_kind_to_string(
+    kind: &vize_semantic_project::CrossFileDiagnosticKind,
+) -> &'static str {
     match kind {
         // Fallthrough attributes
         UnusedFallthroughAttrs { .. } => "fallthrough-attrs",
@@ -446,7 +448,7 @@ fn diagnostic_kind_to_string(kind: &vize_croquis_cf::CrossFileDiagnosticKind) ->
 
 /// Determine if a diagnostic is template-related (uses template offsets)
 /// vs script-related (uses script offsets)
-fn is_template_related_diagnostic(kind: &vize_croquis_cf::CrossFileDiagnosticKind) -> bool {
+fn is_template_related_diagnostic(kind: &vize_semantic_project::CrossFileDiagnosticKind) -> bool {
     matches!(
         kind,
         // Template-based diagnostics (positions in template block)
@@ -464,7 +466,7 @@ fn is_template_related_diagnostic(kind: &vize_croquis_cf::CrossFileDiagnosticKin
 
 /// Determine if a diagnostic should span the entire <template> tag
 /// (uses tag_start and tag_end directly, not relative offsets)
-fn is_template_tag_span_diagnostic(kind: &vize_croquis_cf::CrossFileDiagnosticKind) -> bool {
+fn is_template_tag_span_diagnostic(kind: &vize_semantic_project::CrossFileDiagnosticKind) -> bool {
     matches!(
         kind,
         // These diagnostics apply to the entire template, not a specific location

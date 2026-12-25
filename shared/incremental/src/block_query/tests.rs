@@ -66,7 +66,7 @@ fn shifts_reuse_the_canonical_artifacts_and_edited_blocks_match_clean() {
     let demanded = db.take_accounting();
     assert_eq!(demanded["s2_page"].executed, 1);
     assert!(!demanded.contains_key("s1_block"));
-    let shifted = vize_l0::cstr!("<!-- 雪 -->{SOURCE}");
+    let shifted = vize_shared_lib::cstr!("<!-- 雪 -->{SOURCE}");
     db.edit(file, &shifted);
     let view = db.document_blocks(file).unwrap();
     let first = view.iter().next().unwrap();
@@ -125,7 +125,7 @@ fn positions_require_no_stages_and_configuration_only_invalidates_the_page() {
     assert!(style.page().is_some());
     let _ = db.take_accounting();
     db.configure(StageConfig {
-        vue_version: vize_l0::config::VueVersion::V2,
+        vue_version: vize_shared_lib::config::VueVersion::V2,
     });
     let view = db.document_blocks(file).unwrap();
     let style = view.at(byte).unwrap().unwrap();
@@ -159,7 +159,7 @@ fn mapped_spans_preserve_unicode_and_empty_boundaries() {
 #[test]
 fn half_open_lookup_matches_a_linear_scan_across_short_and_long_partitions() {
     for length in [5, 6, 7, 16] {
-        let mut source = vize_l0::String::default();
+        let mut source = vize_shared_lib::String::default();
         for i in 0..length {
             let body = if i % 3 == 0 { "" } else { "雪x" };
             source.push_str("<note>");

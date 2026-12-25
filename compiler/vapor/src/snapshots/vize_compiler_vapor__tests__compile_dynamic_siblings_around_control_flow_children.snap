@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_vapor/src/tests.rs
+source: compiler/vapor/src/tests.rs
 expression: code.as_str()
 ---
 import { child as _child, next as _next, setClass as _setClass, on as _on, nthChild as _nthChild, setInsertionState as _setInsertionState, renderEffect as _renderEffect, createIf as _createIf, template as _template } from 'vue';

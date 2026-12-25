@@ -1,8 +1,8 @@
 //! Whole ternary refusals retain syntax holes and genuinely admitted limits.
 
-use vize_glyph::native_doc::{ExpressionRefusal, LineEnding, expression_document};
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1::embed::Lang;
+use vize_formatter::native_doc::{ExpressionRefusal, LineEnding, expression_document};
+use vize_ir_l1::embed::Lang;
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 use super::{assert_preserved, format, options, retained};
 use crate::refusals::assert_unsupported;

@@ -1,14 +1,14 @@
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l2::op::{IfOp, Op, Region};
+use vize_ir_l2::op::{IfOp, Op, Region};
 
 use crate::targets::dom::artifact::create_slots_walk::{
     advance_after_op, first_slot_template, is_slot_for, is_slot_if, slot_template_content,
 };
 use crate::targets::dom::artifact::slots::is_whitespace_text;
 use crate::targets::dom::artifact::{EmitCx, EmitError};
-use vize_l2::walk::PageWalk;
+use vize_ir_l2::walk::PageWalk;
 
-pub(super) fn peek_id<L: DomLinks>(cx: &EmitCx<'_, L>) -> Option<vize_l0::id::NodeId> {
+pub(super) fn peek_id<L: DomLinks>(cx: &EmitCx<'_, L>) -> Option<vize_shared_lib::id::NodeId> {
     let mut walk = cx.walk.clone();
     walk.mint()
 }

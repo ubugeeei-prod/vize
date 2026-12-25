@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/06-codegen-equivalence/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/06-codegen-equivalence/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Tool codegen equivalence
 on:
   workflow_dispatch:
@@ -15,7 +15,7 @@ on:
       package:
         description: Workspace library package to compare
         required: true
-        default: vize_maestro
+        default: vize_language_server
         type: string
       product:
         description: Library (lib), binary (bin:NAME), or packaged native image (node-addon)
@@ -25,13 +25,13 @@ on:
   pull_request:
     paths:
       - ".github/workflows/06-codegen-equivalence.yml"
-      - "tools/ci/workflows/06-codegen-equivalence/scripts/**"
-      - "tools/commands/levels/codegen-equivalence.ts"
+      - ".x/ci/workflows/06-codegen-equivalence/scripts/**"
+      - ".x/commands/levels/codegen-equivalence.ts"
       - "tests/tooling/levels-codegen-equivalence.test.ts"
 permissions: { contents: read }
 jobs:
   compare:
-    name: Compare ${{ inputs.package || 'vize_maestro' }} ${{ inputs.product || 'lib' }} ${{ matrix.mode }}
+    name: Compare ${{ inputs.package || 'vize_language_server' }} ${{ inputs.product || 'lib' }} ${{ matrix.mode }}
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 35
     strategy:
@@ -41,7 +41,7 @@ jobs:
     env:
       BASE_SHA: ${{ inputs.base || github.event.pull_request.base.sha }}
       HEAD_SHA: ${{ inputs.head || github.event.pull_request.head.sha }}
-      PACKAGE: ${{ inputs.package || 'vize_maestro' }}
+      PACKAGE: ${{ inputs.package || 'vize_language_server' }}
       PRODUCT: ${{ inputs.product || 'lib' }}
       MODE: ${{ matrix.mode }}
       CARGO_BUILD_JOBS: "24"
@@ -56,8 +56,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/06-codegen-equivalence/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/06-codegen-equivalence/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd

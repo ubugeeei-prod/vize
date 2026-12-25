@@ -1,5 +1,5 @@
 ---
-source: crates/vize_curator/src/profile/tests.rs
+source: inspector/inspector/src/profile/tests.rs
 assertion_line: 208
 expression: render_profile_report(&report)
 ---

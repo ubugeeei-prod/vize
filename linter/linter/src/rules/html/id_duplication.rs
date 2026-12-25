@@ -30,9 +30,9 @@ use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::ir::TemplateSyntax;
 use crate::markup::{MarkupContext, MarkupDocument, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::FxHashMap;
-use vize_l0::ToCompactString;
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_shared_lib::FxHashMap;
+use vize_shared_lib::ToCompactString;
 
 static META: RuleMeta = RuleMeta {
     name: "html/id-duplication",

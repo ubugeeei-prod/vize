@@ -11,9 +11,9 @@ use oxc_ast::ast::{
     ArrayExpression, Expression, JSXAttributeItem, JSXAttributeName, JSXAttributeValue,
 };
 use oxc_span::GetSpan;
-use vize_l0::{Box, Vec};
-use vize_l2::artifact::OpFamily;
-use vize_l2::op::{Attribute, BindingContract, BindingOp, DynamicName, ModelOp};
+use vize_ir_l2::artifact::OpFamily;
+use vize_ir_l2::op::{Attribute, BindingContract, BindingOp, DynamicName, ModelOp};
+use vize_shared_lib::{Box, Vec};
 
 use super::attributes::{Owner, Props};
 use super::directives::ArraySpelling;

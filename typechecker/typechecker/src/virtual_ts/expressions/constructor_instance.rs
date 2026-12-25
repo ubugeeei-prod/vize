@@ -6,7 +6,7 @@
 use super::component_props::is_checkable_prop;
 use crate::virtual_ts::helpers::shared_types;
 use vize_carton::{String, append, cstr};
-use vize_croquis::{Scope, ScopeChain, ScopeData, ScopeId, ScopeKind, analysis::ComponentUsage};
+use vize_semantic::{Scope, ScopeChain, ScopeData, ScopeId, ScopeKind, analysis::ComponentUsage};
 
 /// Capture the actual root-slot constructor result in both emission modes.
 /// A closure-local witness cannot be named by the root props aliases.
@@ -149,7 +149,7 @@ mod standalone_tests;
 mod tests {
     use super::{instance_pair_name, root_slot_scope};
     use vize_carton::CompactString;
-    use vize_croquis::{
+    use vize_semantic::{
         BindingType, ScopeBinding, ScopeChain, ScopeId, ScopeKind, VSlotScopeData,
         analysis::{ComponentUsage, PassedProp, SlotUsage},
     };

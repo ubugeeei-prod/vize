@@ -1,6 +1,6 @@
 //! The contract table: the declared domains and one row per rule.
 
-use vize_l0::diag::{Domain, RuleContract, Severity, Tier};
+use vize_shared_lib::diag::{Domain, RuleContract, Severity, Tier};
 
 use super::RuleEntry;
 

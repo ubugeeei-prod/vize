@@ -20,7 +20,7 @@ export function primaryStaticClass(rows: any[], options: any, mode = "developmen
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { rows, options } = JSON.parse(fs.readFileSync(0, "utf8"));
-  const ui = createRequire(new URL("../../../npm/ui/package.json", import.meta.url));
+  const ui = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
   const vue = createRequire(ui.resolve("vue/package.json"));
   const outputs = rows.map((row: any) => {
     const compiler = vue(`@vue/compiler-${row.target}`);

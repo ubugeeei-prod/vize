@@ -11,7 +11,7 @@ pub(crate) enum LexicalScope {
 use crate::markup::Sink;
 use crate::markup::htmlish::event::Recorder;
 use crate::markup::htmlish::surface::TagKindInfo;
-use vize_l0::Vec;
+use vize_shared_lib::Vec;
 
 #[derive(Default)]
 pub(crate) struct HeaderPolicy {

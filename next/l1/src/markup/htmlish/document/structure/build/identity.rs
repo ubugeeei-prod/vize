@@ -1,6 +1,6 @@
 //! Namespace-aware element identity and foreign-content integration points.
 
-use vize_l0::{MATH_TAGS, Namespace, SVG_TAGS};
+use vize_shared_lib::{MATH_TAGS, Namespace, SVG_TAGS};
 
 use super::Builder;
 use crate::markup::Profile;

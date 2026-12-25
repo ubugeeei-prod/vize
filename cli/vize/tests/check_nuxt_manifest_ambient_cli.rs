@@ -28,8 +28,8 @@ fn create_project(name: &str, manifest: &str, selection: &str, nuxt: bool) -> st
     link_workspace_vue(&project).unwrap();
     for file in ["form", "child", "parent"] {
         std::fs::copy(
-            fixture.join(vize_l0::cstr!("src/{file}.vue.txt").as_str()),
-            project.join(vize_l0::cstr!("src/{file}.vue").as_str()),
+            fixture.join(vize_shared_lib::cstr!("src/{file}.vue.txt").as_str()),
+            project.join(vize_shared_lib::cstr!("src/{file}.vue").as_str()),
         )
         .unwrap();
     }
@@ -112,7 +112,7 @@ fn selected_nuxt_import_manifests_declare_their_globals_with_or_without_nuxt_det
     .enumerate()
     {
         let project = create_project(
-            vize_l0::cstr!("nuxt-manifest-ambient-{index}").as_str(),
+            vize_shared_lib::cstr!("nuxt-manifest-ambient-{index}").as_str(),
             manifest,
             selection,
             nuxt,

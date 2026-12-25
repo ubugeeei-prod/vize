@@ -1,8 +1,8 @@
 //! Public model defaults retain TypeScript's inference in their authored setup scope.
 
 use vize_carton::{String, append, cstr};
-use vize_croquis::{Croquis, macros::ModelDefinition};
-use vize_l0::ts;
+use vize_semantic::{Croquis, macros::ModelDefinition};
+use vize_shared_lib::ts;
 
 use super::{generic_parameters::GenericParameters, helpers::push_ts_string_literal};
 

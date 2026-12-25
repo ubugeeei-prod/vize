@@ -1,16 +1,16 @@
 //! Test-only complete code beside retained diagnostics, without product admission.
 use serde_json::{Value, json};
-use vize_l0::{
+use vize_compiler_emitter::targets::dom::artifact::{DomEmitOptions, emit_dom_with_options};
+use vize_ir_l1_to_l2::{LegacyCaps, lower_with_caps};
+use vize_shared_lib::{
     Allocator, Span,
     diag::{Diagnostic, Stage},
     pass::BudgetObserver,
 };
-use vize_l1_to_l2::{LegacyCaps, lower_with_caps};
-use vize_l4::targets::dom::artifact::{DomEmitOptions, emit_dom_with_options};
 
 fn diagnostic(value: &Diagnostic) -> Value {
     json!({
-        "code": if value.message == vize_l1_to_l2::lower::SAME_KEY_MESSAGE { "VIfSameKey" } else { "NativeDiagnostic" },
+        "code": if value.message == vize_ir_l1_to_l2::lower::SAME_KEY_MESSAGE { "VIfSameKey" } else { "NativeDiagnostic" },
         "message": value.message, "span": {"start": value.span.start, "end": value.span.end},
         "stage": format!("{:?}", value.stage), "severity": format!("{:?}", value.severity()),
         "parts": value.parts.iter().map(|part| json!({"kind": format!("{:?}", part.kind),
@@ -36,7 +36,7 @@ pub(super) fn expected_contract(coordinates: &Value) -> Result<Value, Box<dyn st
         // Complete typed diagnostic metadata uses the existing declared witness;
         // the ordered count and coordinates come from the frozen independent Vue oracle.
         native.push(diagnostic(&Diagnostic::legacy_error(
-            &vize_l1_to_l2::exemptions::LOWERING,
+            &vize_ir_l1_to_l2::exemptions::LOWERING,
             Stage::Semantic,
             Span::new(start, end),
             message,
@@ -50,13 +50,13 @@ pub(super) fn expected_contract(coordinates: &Value) -> Result<Value, Box<dyn st
 
 pub(super) fn capture(source: &str, options: &DomEmitOptions<'_>) -> Value {
     let allocator = Allocator::new();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, source);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, source);
     let mut lowered = lower_with_caps(&allocator, &tree, &errors, LegacyCaps::VUE3);
-    let mut profile = vize_l1_to_l2::pass::TransformProfile::DEFAULT;
+    let mut profile = vize_ir_l1_to_l2::pass::TransformProfile::DEFAULT;
     if !options.hoist_static {
         profile = profile.without_static_analysis();
     }
-    let facts = vize_l1_to_l2::pass::run_dom_transform_with_profile(
+    let facts = vize_ir_l1_to_l2::pass::run_dom_transform_with_profile(
         &mut lowered,
         &mut BudgetObserver::new(),
         profile,
@@ -78,7 +78,7 @@ pub(super) fn capture(source: &str, options: &DomEmitOptions<'_>) -> Value {
         && lowered
             .diagnostics
             .iter()
-            .all(|value| value.message == vize_l1_to_l2::lower::SAME_KEY_MESSAGE)
+            .all(|value| value.message == vize_ir_l1_to_l2::lower::SAME_KEY_MESSAGE)
     {
         let retained = std::mem::take(&mut lowered.diagnostics);
         let result = emit_dom_with_options(&lowered, &facts, options);

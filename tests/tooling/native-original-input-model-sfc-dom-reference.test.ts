@@ -27,7 +27,7 @@ function object(value: unknown): asserts value is ObjectValue {
   assert(value && typeof value === "object" && !Array.isArray(value));
 }
 const packUrl = new URL(
-  "../../crates/vize_atelier_sfc/tests/fixtures/native_original_input_model_inputs_vue_3_5_35.json",
+  "../../compiler/sfc/tests/fixtures/native_original_input_model_inputs_vue_3_5_35.json",
   import.meta.url,
 );
 const inputRaw = fs.readFileSync(packUrl, "utf8");
@@ -49,7 +49,7 @@ assert.equal(new Set(fixtures.map((row) => row.id)).size, 7);
 const goldens: unknown = JSON.parse(
   fs.readFileSync(
     new URL(
-      "../../crates/vize_atelier_sfc/tests/fixtures/native_original_input_model_sfc_vue_3_5_35.json",
+      "../../compiler/sfc/tests/fixtures/native_original_input_model_sfc_vue_3_5_35.json",
       import.meta.url,
     ),
     "utf8",
@@ -133,7 +133,7 @@ test("original Model capture keeps all fourteen source/mode/owner/attempt rows",
     assert.equal(captured.schema, "vize.native-sfc.original-input-model-capture");
     assert.equal(
       captured.adapter,
-      "vize_atelier_sfc::compile_native_selected_setup_sfc_dom_with_mode",
+      "vize_compiler_sfc::compile_native_selected_setup_sfc_dom_with_mode",
     );
     assert.equal(captured.qualification, "current-complete-native-goldens-matched");
     assert.equal(captured.nativeGoldenComparisonPerformed, true);
@@ -361,7 +361,7 @@ after(async () => {
     }
   }
   const common = {
-    adapter: "vize_atelier_sfc::compile_native_selected_setup_sfc_dom_with_mode",
+    adapter: "vize_compiler_sfc::compile_native_selected_setup_sfc_dom_with_mode",
     qualification:
       !captured && !capturePath && !requireCapture && primaryComplete
         ? "official-primary-only-native-not-executed"

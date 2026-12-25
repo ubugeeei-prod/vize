@@ -1,8 +1,8 @@
 //! Typed refusal evidence, alongside the complete retained original observation.
 
-use vize_l0::{SourceFrameError, Span};
-use vize_l1::container::vue::ScriptRole;
-use vize_l1::markup::ComponentSourceError;
+use vize_ir_l1::container::vue::ScriptRole;
+use vize_ir_l1::markup::ComponentSourceError;
+use vize_shared_lib::{SourceFrameError, Span};
 
 use super::super::ObservedNativeTemplateRefusal;
 

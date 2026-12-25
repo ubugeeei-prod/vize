@@ -9,7 +9,7 @@ import {
   assertUnsavedComponent,
   prepareComponentTarget,
   unsavedComponent,
-} from "../../tools/support/compat/editor-e2e/unsaved-component.ts";
+} from "../../.x/support/compat/editor-e2e/unsaved-component.ts";
 
 test("unsaved component transcripts require paired replies and every authored tag", (t) => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "editor-overlay-"));

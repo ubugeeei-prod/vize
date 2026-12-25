@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import {
   expectedBuildIdentity,
   validateBuildReceipt,
-} from "../../../tests/differential/build-receipt.ts";
+} from "../../../../tests/differential/build-receipt.ts";
 import { captureCssHover } from "./css-hover-visual-capture.mjs";
 import { verifyCssHoverSourceCustody } from "./css-hover-source-custody.mjs";
 import {
@@ -28,8 +28,8 @@ import {
   runVSCodeCommandWithTimeout,
 } from "./packaged-host-contract.mjs";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const sourceExtensionPath = path.join(root, "editors/vscode");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
+const sourceExtensionPath = path.join(root, "language_tools/editors/vscode");
 const { downloadAndUnzipVSCode, runVSCodeCommand } = createRequire(
   path.join(sourceExtensionPath, "package.json"),
 )("@vscode/test-electron");

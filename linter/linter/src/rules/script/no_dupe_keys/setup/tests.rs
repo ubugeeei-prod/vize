@@ -5,7 +5,7 @@ use crate::rules::script::{
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 
-fn collisions(setup: &str, module: Option<&str>) -> Vec<vize_l0::CompactString> {
+fn collisions(setup: &str, module: Option<&str>) -> Vec<vize_shared_lib::CompactString> {
     let setup_alloc = Allocator::default();
     let module_alloc = Allocator::default();
     let parsed = Parser::new(&setup_alloc, setup, script_source_type()).parse();

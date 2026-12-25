@@ -32,9 +32,11 @@ const mode: number = import.meta.__vizeTestEnv.MODE
     assert_eq!(
         snapshot,
         Some(vec![(
-            vize_l0::String::from("src/App.vue"),
+            vize_shared_lib::String::from("src/App.vue"),
             Some(2322),
-            vize_l0::String::from("3:7:error Type 'string' is not assignable to type 'number'."),
+            vize_shared_lib::String::from(
+                "3:7:error Type 'string' is not assignable to type 'number'."
+            ),
         )]),
     );
 }

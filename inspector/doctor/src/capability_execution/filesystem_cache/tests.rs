@@ -60,8 +60,8 @@ fn persists_portable_bytes_and_reuses_them_across_instances() {
 
     let object_path = writer.object_path(cache_key);
     let digest = super::cache_key_digest(cache_key);
-    let shard = vize_l0::cstr!("{:02x}", cache_key.fingerprint().as_bytes()[0]);
-    let file_name = vize_l0::cstr!("{digest}.json");
+    let shard = vize_shared_lib::cstr!("{:02x}", cache_key.fingerprint().as_bytes()[0]);
+    let file_name = vize_shared_lib::cstr!("{digest}.json");
     assert_eq!(
         object_path,
         directory

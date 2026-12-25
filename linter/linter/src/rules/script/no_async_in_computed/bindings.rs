@@ -1,7 +1,7 @@
 //! Vue `computed` import resolution for the async-computed rule.
 
 use oxc_ast::ast::{Expression, ImportDeclarationSpecifier, Program, Statement};
-use vize_l0::{CompactString, FxHashSet};
+use vize_shared_lib::{CompactString, FxHashSet};
 
 use super::member_expression;
 

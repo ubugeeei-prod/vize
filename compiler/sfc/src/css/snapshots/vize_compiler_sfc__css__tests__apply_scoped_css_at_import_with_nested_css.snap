@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/src/css/tests.rs
+source: compiler/sfc/src/css/tests.rs
 expression: result
 ---
 @import "custom.css";

@@ -14,7 +14,7 @@ use oxc_ast::ast::{Expression, ObjectPropertyKind};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_carton::{String, append, cstr};
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 /// Setup-scope binding typed by the macro call over the authored argument.
 const CAPTURE: &str = "__vize_with_defaults_props";

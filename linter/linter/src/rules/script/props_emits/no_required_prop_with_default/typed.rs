@@ -10,7 +10,7 @@ pub(super) fn check<'a>(
     source: &str,
     offset: usize,
     sibling: Option<(&'a Program<'a>, usize)>,
-    resolved_type_world: Option<&vize_croquis::types::ResolvedTypeWorld>,
+    resolved_type_world: Option<&vize_semantic::types::ResolvedTypeWorld>,
     result: &mut ScriptLintResult,
 ) {
     for declaration in
@@ -23,7 +23,7 @@ pub(super) fn check<'a>(
                 result.add_diagnostic(
                     LintDiagnostic::error(
                         META.name,
-                        vize_l0::cstr!(
+                        vize_shared_lib::cstr!(
                             "Prop '{}' is required but also declares a default",
                             prop.name
                         ),

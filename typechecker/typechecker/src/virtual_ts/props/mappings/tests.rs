@@ -53,7 +53,7 @@ fn emit_binding(
     Vec<crate::virtual_ts::VizeMapping>,
     Vec<crate::virtual_ts::VizeSemanticLink>,
 ) {
-    let mut drawer = vize_croquis::Drawer::with_options(vize_croquis::DrawerOptions {
+    let mut drawer = vize_semantic::Drawer::with_options(vize_semantic::DrawerOptions {
         analyze_script: true,
         ..Default::default()
     });

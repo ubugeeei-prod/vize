@@ -11,7 +11,7 @@ use std::{
     process::Command,
 };
 
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 macro_rules! fixture {
     ($path:literal) => {

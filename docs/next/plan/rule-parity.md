@@ -1,23 +1,23 @@
 # Rule-parity run artifact
 
 The current all-rule inventory and whole-repository counts are generated from
-`crates/vize_patina/src` during full CI and release validation. They are published
+`linter/linter/src` during full CI and release validation. They are published
 in the `davinci-generated-ledgers` Actions artifact as `rule-parity.md` for that
 run's checkout. Generated tables are not committed.
 
 Generate and verify the same bundle locally with:
 
 ```sh
-node tools/support/compat/davinci/generated-ledgers.ts --write
-node tools/support/compat/davinci/generated-ledgers.ts --check
+node .x/support/compat/next/generated-ledgers.ts --write
+node .x/support/compat/next/generated-ledgers.ts --check
 ```
 
 The output lives in `artifacts/davinci-ledgers/`, which Git ignores. For an
 isolated individual report:
 
 ```sh
-node tools/support/compat/davinci/rule-parity.ts --write --out-dir /tmp/vize-rule-parity
-node tools/support/compat/davinci/rule-parity.ts --check --out-dir /tmp/vize-rule-parity
+node .x/support/compat/next/rule-parity.ts --write --out-dir /tmp/vize-rule-parity
+node .x/support/compat/next/rule-parity.ts --check --out-dir /tmp/vize-rule-parity
 ```
 
 The generator derives rule identity, registration surfaces, SFC/JSX dispatch,

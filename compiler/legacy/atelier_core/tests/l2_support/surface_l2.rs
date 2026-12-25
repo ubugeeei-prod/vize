@@ -9,12 +9,12 @@
     reason = "tests assert by panicking"
 )]
 
-use vize_l0::String;
-use vize_l0::id::NodeId;
-use vize_l2::dump::{
+use vize_ir_l2::dump::{
     Attribute as DumpAttribute, Binding as DumpBinding, Expr as DumpExpr, Name as DumpName,
     Op as DumpOp,
 };
+use vize_shared_lib::String;
+use vize_shared_lib::id::NodeId;
 
 use super::l2_lane::{L2Projection, Tables};
 use super::surface::{PBind, PDirective, PModel, PName, PSurface, is_simple_ident};

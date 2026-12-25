@@ -1,5 +1,5 @@
 ---
-source: crates/vize_croquis/src/sfc/parse/tests.rs
+source: semantic/semantic/src/sfc/parse/tests.rs
 expression: script
 ---
 SfcScriptBlock {

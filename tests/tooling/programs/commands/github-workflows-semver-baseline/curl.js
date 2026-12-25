@@ -16,6 +16,6 @@ fs.writeFileSync(
   output,
   mode === "malformed"
     ? "bad json"
-    : JSON.stringify({ name: "vize_l1_to_l2", vers: "0.428.1", yanked: false }),
+    : JSON.stringify({ name: "vize_ir_l1_to_l2", vers: "0.428.1", yanked: false }),
 );
 process.stdout.write("200");

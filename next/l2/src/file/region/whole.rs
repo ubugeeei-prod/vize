@@ -8,13 +8,13 @@ use crate::file::{L2IrIssueKind, TemplateIssue};
 use crate::op::{Attribute, Namespace};
 use crate::provenance::ProvenanceRecord;
 use core::ops::{Deref, DerefMut};
-use vize_l0::{Span, id::NodeId};
+use vize_shared_lib::{Span, id::NodeId};
 
 /// A neutral live borrow, not a native construction receipt. Its fields and
 /// state cannot be supplied by a caller; completion only closes this guard.
 ///
 /// ```compile_fail
-/// use vize_l2::file::{TemplatePolicy, TemplateWalkRegion};
+/// use vize_ir_l2::file::{TemplatePolicy, TemplateWalkRegion};
 /// fn disarm<P: TemplatePolicy>(walk: &mut TemplateWalkRegion<'_, '_, '_, P>) {
 ///     walk.armed = false;
 /// }
@@ -116,7 +116,7 @@ impl<'a, P: TemplatePolicy> ComponentFactory<'a> for TemplateWalkRegion<'_, '_, 
         &mut self,
         tag: &'a str,
         namespace: Namespace,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {
@@ -125,7 +125,7 @@ impl<'a, P: TemplatePolicy> ComponentFactory<'a> for TemplateWalkRegion<'_, '_, 
     fn component<B: ComponentBody<'a>>(
         &mut self,
         name: &'a str,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {

@@ -1,7 +1,7 @@
 //! A rejected dependency edit never replaces a last-good project owner.
 use super::*;
 use tower_lsp::lsp_types::{FileChangeType, FileEvent};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 fn event(path: &Path, typ: FileChangeType) -> FileEvent {
     FileEvent {
@@ -291,7 +291,9 @@ fn lazy_native_owner_retains_admitted_compiler_authority_after_inherited_config_
         .clone()
         .unwrap();
     assert!(compiler.dependencies().contains(&base));
-    assert!(vize_canon::CompilerConfigurationSnapshot::capture(&root, Some(&config)).is_err());
+    assert!(
+        vize_typechecker::CompilerConfigurationSnapshot::capture(&root, Some(&config)).is_err()
+    );
     assert!(!retained.project_context_retired());
     assert!(Arc::ptr_eq(
         &sibling,

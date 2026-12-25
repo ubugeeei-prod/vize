@@ -5,8 +5,8 @@ use crate::expr::{
     vue::{Access, Binding},
 };
 use alloc::vec::Vec;
-use vize_l0::{String, ToCompactString};
-use vize_l2::resolution::{BindingId, Occurrence, Usage};
+use vize_ir_l2::resolution::{BindingId, Occurrence, Usage};
+use vize_shared_lib::{String, ToCompactString};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Vue2AccessError {
@@ -67,8 +67,8 @@ impl<'a> Vue2Access<'a> {
     pub(super) fn for_receiver(&self, receiver: &str) -> RenderAccess<'_, 'a> {
         RenderAccess {
             registry: self,
-            dot: vize_l0::cstr!("{receiver}."),
-            bracket: vize_l0::cstr!("{receiver}["),
+            dot: vize_shared_lib::cstr!("{receiver}."),
+            bracket: vize_shared_lib::cstr!("{receiver}["),
         }
     }
 

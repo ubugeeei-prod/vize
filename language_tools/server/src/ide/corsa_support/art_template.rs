@@ -9,8 +9,8 @@
 
 use oxc_span::SourceType;
 use tower_lsp::lsp_types::{Position, Range};
-use vize_canon::{CorsaBridge, CorsaScriptVirtualDocumentRequest, ImportSourceMap, LspRange};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
+use vize_typechecker::{CorsaBridge, CorsaScriptVirtualDocumentRequest, ImportSourceMap, LspRange};
 
 use crate::ide::{IdeContext, offset_to_position, position_to_offset};
 use crate::virtual_code::VirtualDocument;

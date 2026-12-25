@@ -58,7 +58,7 @@ The extension is a language configuration and a grammar, so there is nothing to 
 Run this command from the repository root:
 
 ```bash
-code --extensionDevelopmentPath="$PWD/editors/vscode-art"
+code --extensionDevelopmentPath="$PWD/gallery/adapters/vscode-art"
 ```
 
 ## Supported Attributes

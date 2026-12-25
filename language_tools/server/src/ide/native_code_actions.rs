@@ -9,7 +9,7 @@ use tower_lsp::lsp_types::{
     OptionalVersionedTextDocumentIdentifier, Position, Range, TextDocumentEdit, TextEdit,
     WorkspaceEdit,
 };
-use vize_canon::{LspPosition, LspRange};
+use vize_typechecker::{LspPosition, LspRange};
 
 use super::code_action::CodeActionService;
 use crate::ide::{IdeContext, corsa_support, position_to_offset};

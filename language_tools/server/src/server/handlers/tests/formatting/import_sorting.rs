@@ -9,7 +9,7 @@ const SOURCE: &str = include_str!(concat!(
 ));
 const SORTED: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../vize_glyph/tests/fixtures/sort-imports/UserCard.sorted.vue"
+    "/../../formatter/formatter/tests/fixtures/sort-imports/UserCard.sorted.vue"
 ));
 const CONFIG: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -21,7 +21,7 @@ fn configure(
     root: &Path,
     formatter: serde_json::Value,
 ) -> std::io::Result<()> {
-    let source = vize_l0::cstr!("export default {{ vue: {{ formatter: {formatter} }} }};");
+    let source = vize_shared_lib::cstr!("export default {{ vue: {{ formatter: {formatter} }} }};");
     std::fs::write(root.join("vite.config.mjs"), source.as_bytes())?;
     server.state.load_format_config(root);
     Ok(())

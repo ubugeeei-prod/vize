@@ -2,8 +2,8 @@
 
 use super::{ComponentCandidate, NoUnusedComponents};
 use oxc_ast::ast::Expression;
-use vize_l0::CompactString;
-use vize_relief::{ExpressionNode, PropNode, TemplateChildNode};
+use vize_ast::{ExpressionNode, PropNode, TemplateChildNode};
+use vize_shared_lib::CompactString;
 
 /// Drop the candidates the template names through `is`.
 ///

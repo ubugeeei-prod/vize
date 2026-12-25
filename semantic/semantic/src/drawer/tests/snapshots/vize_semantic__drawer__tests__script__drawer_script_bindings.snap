@@ -1,5 +1,5 @@
 ---
-source: crates/vize_croquis/src/drawer/tests/script.rs
+source: semantic/semantic/src/drawer/tests/script.rs
 expression: summary
 ---
 Croquis {

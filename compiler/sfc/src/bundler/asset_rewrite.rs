@@ -15,7 +15,7 @@ use replacements::{
     AssetReferenceReplacement, apply_asset_replacements, asset_expression, join_expression_parts,
     push_string_part,
 };
-use vize_l0::{SmallVec, String};
+use vize_shared_lib::{SmallVec, String};
 
 use super::assets::TemplateAssetUrl;
 

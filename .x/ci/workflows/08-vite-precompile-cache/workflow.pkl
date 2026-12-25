@@ -5,24 +5,24 @@ on {
   pull_request {
     paths = new Listing {
       ".github/workflows/08-vite-precompile-cache.yml"
-      "npm/builder/vite/src/plugin/cache-path.ts"
-      "npm/builder/vite/src/plugin/compiled-module-cache.ts"
-      "npm/builder/vite/src/plugin/compiled-module-cache.test.ts"
-      "npm/builder/vite/src/plugin/index.ts"
-      "npm/builder/vite/src/plugin/index-helpers.ts"
-      "npm/builder/vite/src/plugin/precompile-cache-store.ts"
-      "npm/builder/vite/src/plugin/precompile-cache-path.test.ts"
-      "npm/builder/vite/src/plugin/precompile-cache.ts"
-      "npm/builder/vite/src/plugin/precompile-run.ts"
-      "npm/builder/vite/src/plugin/precompile-scopes.ts"
-      "npm/builder/vite/src/plugin/precompile.test.ts"
-      "npm/builder/vite/src/plugin/startup-precompile.test.ts"
-      "npm/builder/vite/src/plugin/state.ts"
-      "npm/builder/vite/src/plugin/vue-identity.test.ts"
-      "npm/builder/vite/src/test/precompile-cache-project.ts"
-      "npm/builder/vite/src/test/startup-scan-project.ts"
-      "npm/builder/vite/package.json"
-      "npm/native/package.json"
+      "builders/vite/src/plugin/cache-path.ts"
+      "builders/vite/src/plugin/compiled-module-cache.ts"
+      "builders/vite/src/plugin/compiled-module-cache.test.ts"
+      "builders/vite/src/plugin/index.ts"
+      "builders/vite/src/plugin/index-helpers.ts"
+      "builders/vite/src/plugin/precompile-cache-store.ts"
+      "builders/vite/src/plugin/precompile-cache-path.test.ts"
+      "builders/vite/src/plugin/precompile-cache.ts"
+      "builders/vite/src/plugin/precompile-run.ts"
+      "builders/vite/src/plugin/precompile-scopes.ts"
+      "builders/vite/src/plugin/precompile.test.ts"
+      "builders/vite/src/plugin/startup-precompile.test.ts"
+      "builders/vite/src/plugin/state.ts"
+      "builders/vite/src/plugin/vue-identity.test.ts"
+      "builders/vite/src/test/precompile-cache-project.ts"
+      "builders/vite/src/test/startup-scan-project.ts"
+      "builders/vite/package.json"
+      "ffi/node/package.json"
       "pnpm-lock.yaml"
     }
   }
@@ -59,11 +59,11 @@ jobs {
       }
       new Dynamic {
         name = "Install the locked Vite adapter graph"
-        run = "vp install --frozen-lockfile --prefer-offline --filter './npm/builder/vite...' --filter './npm/native...'"
+        run = "vp install --frozen-lockfile --prefer-offline --filter './builders/vite...' --filter './ffi/node...'"
       }
       new Dynamic {
         name = "Verify in-memory, persistent and SSR precompile identities"
-        env { VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/08-vite-precompile-cache/scripts" }
+        env { VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/08-vite-precompile-cache/scripts" }
         run = ci.workflowScript("verify-in-memory-persistent-and-ssr-precompile.sh")
       }
     }

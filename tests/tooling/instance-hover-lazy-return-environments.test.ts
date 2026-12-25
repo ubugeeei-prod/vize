@@ -11,7 +11,7 @@ const fallback = JSON.parse(read(new URL("responses.fallback.expected.json", fix
 
 void test("real Vue retains both complete native hover packets and every source range", () => {
   const native = JSON.parse(
-    read(new URL("crates/vize/tests/fixtures/instance_hover/hover.vize-lsp.json", root)),
+    read(new URL("cli/vize/tests/fixtures/instance_hover/hover.vize-lsp.json", root)),
   );
   assert.deepEqual(real, [
     { position: { line: 3, character: 6 }, result: native["template ref"] },
@@ -28,7 +28,7 @@ void test("the dependency-free workspace has one exact runtime fallback spelling
   expected[0].result.contents.value =
     "```typescript\nconst child: ShallowRef<ChildInstance | null, ChildInstance | null>\n```";
   assert.deepEqual(fallback, expected);
-  const source = read(new URL("crates/vize_canon/src/batch/runtime_deps/stubs.rs", root));
+  const source = read(new URL("typechecker/typechecker/src/batch/runtime_deps/stubs.rs", root));
   assert.ok(
     source.includes(
       "export declare function useTemplateRef<T = unknown>(key: string): ShallowRef<T | null>;",

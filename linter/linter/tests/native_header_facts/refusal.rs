@@ -1,9 +1,9 @@
 use super::support::{selected, span};
-use vize_l0::{Allocator, cstr};
-use vize_l1::markup::TagAnalysisRefusal;
-use vize_patina::native::{
+use vize_ir_l1::markup::TagAnalysisRefusal;
+use vize_linter::native::{
     NativeLintRefusal, NativeSyntaxLint, header_facts::NativeHeaderFactError,
 };
+use vize_shared_lib::{Allocator, cstr};
 
 #[test]
 fn unsupported_later_headers_refuse_the_whole_fact_artifact() {
@@ -106,7 +106,7 @@ fn original_table_context_cannot_mint_partial_header_facts() {
         assert!(receipt.in_table_context());
         assert_eq!(
             receipt.span(),
-            vize_l0::Span::new(
+            vize_shared_lib::Span::new(
                 span(source, "html role").start,
                 span(source, "html role").start + 4
             )

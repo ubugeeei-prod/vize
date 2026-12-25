@@ -5,8 +5,8 @@ mod checks;
 
 use crate::targets::dom::artifact::buf::DomLinks;
 pub(super) use array_child::{emit_array_child, emit_branch_root_element};
-use vize_l0::id::NodeId;
-use vize_l2::op::ElementOp;
+use vize_ir_l2::op::ElementOp;
+use vize_shared_lib::id::NodeId;
 
 use super::buf::Buf;
 mod slot_child_props;

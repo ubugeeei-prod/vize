@@ -81,9 +81,12 @@ fn helper_and_binding_lists_are_checked_like_static_ones() {
     );
 }
 
-fn module_linter(project: &Project, callees: Option<Vec<vize_l0::String>>) -> crate::Linter {
+fn module_linter(
+    project: &Project,
+    callees: Option<Vec<vize_shared_lib::String>>,
+) -> crate::Linter {
     use crate::rule::RuleRegistry;
-    use vize_l0::config::{TailwindEntry, TailwindSettings};
+    use vize_shared_lib::config::{TailwindEntry, TailwindSettings};
     let mut registry = RuleRegistry::new();
     registry.register(Box::new(TailwindNoConflictingClasses::configured(
         super::TailwindConfig::new(&TailwindSettings {
@@ -145,7 +148,7 @@ fn standalone_helpers_refuse_partial_escaped_unrelated_and_cross_value_classes()
 #[test]
 fn standalone_module_paths_policy_and_suppressions_are_retained() {
     use crate::diagnostic::{HelpLevel, Severity};
-    use vize_l0::config::TailwindEntry;
+    use vize_shared_lib::config::TailwindEntry;
     let project = Project::new(FACTS, None);
     let mut registry = crate::rule::RuleRegistry::new();
     registry.register(Box::new(TailwindNoConflictingClasses::configured(
@@ -193,7 +196,7 @@ fn standalone_tsx_directives_are_applied_once_by_the_module_owner() {
     assert_eq!(found(source, &linter.lint_script(source, &filename)), []);
     // The CLI routes `.tsx` through the JSX owner, which applies the same
     // directive once and still honours --no-inline-config.
-    let tsx = vize_atelier_jsx::JsxLang::Tsx;
+    let tsx = vize_compiler_jsx::JsxLang::Tsx;
     assert_eq!(found(source, &linter.lint_jsx(source, &filename, tsx)), []);
     let prepared = linter.prepare_jsx(source, &filename, tsx);
     let prepared = crate::Linter::lint_prepared_batch(vec![(&linter, prepared)]);

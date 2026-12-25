@@ -1,14 +1,14 @@
 use serde_json::{Value, json};
 use vize_carton::i18n::{Locale, translator};
-use vize_l0::{Allocator, SourceRoot};
-use vize_l1::container::vue::DescriptorOptions;
-use vize_l1_to_l2::native_file::lower_sfc_native;
-use vize_l2::lang::js::{JsxL2IrProducer, JsxMarkupL2Ir};
-use vize_patina::{
+use vize_ir_l1::container::vue::DescriptorOptions;
+use vize_ir_l1_to_l2::native_file::lower_sfc_native;
+use vize_ir_l2::lang::js::{JsxL2IrProducer, JsxMarkupL2Ir};
+use vize_linter::{
     Linter, RuleRegistry,
     native::{NativeLintFinding, canonical::NativeCanonicalLint},
     rules::a11y::ImgAlt,
 };
+use vize_shared_lib::{Allocator, SourceRoot};
 
 pub use crate::native_syntax_img_alt::support::native;
 
@@ -21,9 +21,9 @@ pub enum Dialect {
 
 pub fn options() -> DescriptorOptions {
     DescriptorOptions {
-        version: vize_l0::config::VueVersion::V3,
-        dialect: vize_l0::config::VueDialect::Vue,
-        template: vize_l1::markup::SurfaceParseOptions::default(),
+        version: vize_shared_lib::config::VueVersion::V3,
+        dialect: vize_shared_lib::config::VueDialect::Vue,
+        template: vize_ir_l1::markup::SurfaceParseOptions::default(),
     }
 }
 
@@ -46,13 +46,15 @@ pub fn jsx<'a>(a: &'a Allocator, source: &'a str, typescript: bool) -> JsxMarkup
 
 pub fn query(
     lint: &NativeCanonicalLint<'_, '_>,
-    messages: &impl vize_l0::diag::MessageLookup,
+    messages: &impl vize_shared_lib::diag::MessageLookup,
 ) -> Vec<NativeLintFinding> {
     struct Count<'m, M> {
         messages: &'m M,
         calls: core::cell::Cell<usize>,
     }
-    impl<M: vize_l0::diag::MessageLookup> vize_l0::diag::MessageLookup for Count<'_, M> {
+    impl<M: vize_shared_lib::diag::MessageLookup> vize_shared_lib::diag::MessageLookup
+        for Count<'_, M>
+    {
         fn lookup(&self, key: &str) -> std::borrow::Cow<'static, str> {
             self.calls.set(self.calls.get() + 1);
             self.messages.lookup(key)
@@ -79,9 +81,9 @@ pub fn query(
 /// The reference is the registered compatibility route, never native custody.
 pub fn parity(dialect: Dialect, body: &str, newline: &str, locale: Locale) -> Vec<Value> {
     let source = match dialect {
-        Dialect::Vue => vize_l0::cstr!("<!--作者😀-->{newline}<template>{body}</template>"),
+        Dialect::Vue => vize_shared_lib::cstr!("<!--作者😀-->{newline}<template>{body}</template>"),
         Dialect::Jsx | Dialect::Tsx => {
-            vize_l0::cstr!("const prefix = '作者😀';{newline}const view = {body};")
+            vize_shared_lib::cstr!("const prefix = '作者😀';{newline}const view = {body};")
         }
     };
     source_parity(dialect, &source, locale)
@@ -114,9 +116,9 @@ pub fn source_parity(dialect: Dialect, source: &str, locale: Locale) -> Vec<Valu
             assert!(core::ptr::eq(lint.l2ir(), owner.l2ir()));
             let findings = query(&lint, &messages);
             let lang = if matches!(dialect, Dialect::Tsx) {
-                vize_atelier_jsx::JsxLang::Tsx
+                vize_compiler_jsx::JsxLang::Tsx
             } else {
-                vize_atelier_jsx::JsxLang::Jsx
+                vize_compiler_jsx::JsxLang::Jsx
             };
             let reference = linter.lint_jsx(source, "native.tsx", lang);
             drop(owner);

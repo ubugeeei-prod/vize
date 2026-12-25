@@ -41,7 +41,7 @@ fn cold_cache_child() {
     let root = Path::new(&root);
     let first = root.join("first");
     std::fs::create_dir_all(&first).unwrap();
-    let current = vize_canon::project_virtual_root(&first);
+    let current = vize_typechecker::project_virtual_root(&first);
     assert!(current.starts_with(root.join("cache")));
     let projects = current.parent().unwrap();
     let canon = projects.parent().unwrap();
@@ -61,12 +61,12 @@ fn cold_cache_child() {
     std::thread::scope(|scope| {
         let mut workers = Vec::new();
         for index in 0..8 {
-            let project = root.join(vize_l0::cstr!("{index}").as_str());
+            let project = root.join(vize_shared_lib::cstr!("{index}").as_str());
             std::fs::create_dir_all(&project).unwrap();
             let barrier = &barrier;
             workers.push(scope.spawn(move || {
-                let current = vize_canon::project_virtual_root(&project);
-                let locks = vize_canon::project_virtual_lock_paths(&project);
+                let current = vize_typechecker::project_virtual_root(&project);
+                let locks = vize_typechecker::project_virtual_lock_paths(&project);
                 barrier.wait();
                 for iteration in 0..64 {
                     std::fs::create_dir_all(&current).unwrap();

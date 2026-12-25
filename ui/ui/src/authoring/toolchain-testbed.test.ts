@@ -14,7 +14,7 @@ test("package check keeps the UI source corpus on the toolchain gate", async () 
   };
 
   const commands = (name: string) =>
-    packageCommands(path.resolve("../.."), "npm/ui", manifest.scripts[name], name);
+    packageCommands(path.resolve("../.."), "ui/ui", manifest.scripts[name], name);
 
   assert.deepEqual(commands("lint:sfc"), [
     "vp exec node scripts/lint-sfc.ts src",

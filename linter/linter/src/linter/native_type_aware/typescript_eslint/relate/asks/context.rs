@@ -2,7 +2,7 @@
 use super::{Ancestor, annotation_type, kind, span};
 use crate::linter::corsa_session::{ContextSource, Span};
 use serde_json::Value;
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 
 /// `return` arguments of a function body, skipping nested functions.
 pub(super) fn return_arguments<'v>(value: &'v Value, out: &mut Vec<&'v Value>) {
@@ -199,13 +199,13 @@ pub(super) fn member_name(member: &Value) -> Option<CompactString> {
         match key.get("value") {
             Some(Value::String(text)) => return Some(CompactString::from(text.as_str())),
             Some(Value::Number(number)) => {
-                return Some(vize_l0::cstr!("{number}"));
+                return Some(vize_shared_lib::cstr!("{number}"));
             }
             _ => {}
         }
     }
     let (start, end) = span(key)?;
-    Some(vize_l0::cstr!("[{start}:{end}]"))
+    Some(vize_shared_lib::cstr!("[{start}:{end}]"))
 }
 
 /// `isInGenericContext`: callees of the enclosing calls whose generic call

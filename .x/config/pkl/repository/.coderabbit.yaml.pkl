@@ -28,8 +28,8 @@ reviews {
     "!**/.cache/**"
     "!tests/_fixtures/_git/**"
     "!tests/snapshots/**"
-    "!crates/**/src/snapshots/**"
-    "!npm/**/src/__snapshots__/**"
+    "!**/src/snapshots/**"
+    "!**/src/__snapshots__/**"
     "!**/*.snap"
     "!**/*.tar.gz"
     "!**/*.vsix"
@@ -37,14 +37,14 @@ reviews {
 
   path_instructions = new Listing {
     new Dynamic {
-      path = "crates/**"
+      path = "**/*.rs"
       instructions = """
       Focus on parser/compiler correctness, source locations, UTF-8/UTF-16 offset handling, and panic-free LSP behavior. Flag changes that only work for small fixtures but break real Vue/Nuxt projects.
 
       """
     }
     new Dynamic {
-      path = "npm/**"
+      path = "**/package.json"
       instructions = """
       Check package boundaries, peer/optional dependency behavior, ESM/CJS compatibility, and whether published files stay usable from a consumer project rather than only inside the monorepo.
 

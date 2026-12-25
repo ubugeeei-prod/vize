@@ -9,7 +9,7 @@ use std::{
     task::{Context, Poll},
 };
 use tower_lsp::lsp_types::TextDocumentContentChangeEvent;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 #[cfg(feature = "native")]
 #[test]

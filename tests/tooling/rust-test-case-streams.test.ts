@@ -61,7 +61,7 @@ test("interleaved stderr cannot erase a split stdout libtest record", () => {
   assert.deepEqual(
     result.cases,
     ["first_case", name].map((name) => ({
-      path: "crates/vize",
+      path: "cli/vize",
       name: "Native Rust stream fixture › " + name,
       outcome: "passed",
     })),
@@ -81,9 +81,9 @@ test("each stream retains multibyte names split across separate data events", ()
   ]);
   assert.equal(result.status, 0);
   assert.deepEqual(result.cases, [
-    { path: "crates/vize", name: "Native Rust stream fixture › module::値_é", outcome: "passed" },
+    { path: "cli/vize", name: "Native Rust stream fixture › module::値_é", outcome: "passed" },
     {
-      path: "crates/vize",
+      path: "cli/vize",
       name: "Native Rust stream fixture › error_stream::境界",
       outcome: "skipped",
     },
@@ -94,9 +94,9 @@ test("nonzero child completion remains failed beside a passing captured record",
   const result = capture([frame("stdout", "test first_case ... ok\n")], 17);
   assert.equal(result.status, 17);
   assert.deepEqual(result.cases, [
-    { path: "crates/vize", name: "Native Rust stream fixture › first_case", outcome: "passed" },
+    { path: "cli/vize", name: "Native Rust stream fixture › first_case", outcome: "passed" },
     {
-      path: "crates/vize",
+      path: "cli/vize",
       name: "Native Rust stream fixture › command completion",
       outcome: "failed",
     },

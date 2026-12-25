@@ -250,7 +250,7 @@ export function prepareOwnedWorkload(
   }
   const packages = join(
     root,
-    "tools/benchmarks",
+    ".x/benchmarks",
     kind === "nuxt" && !real ? "nuxt-app" : "typecheck-corpora",
     "node_modules",
   );

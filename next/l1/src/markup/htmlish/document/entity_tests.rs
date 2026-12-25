@@ -1,4 +1,4 @@
-use vize_l0::{Allocator, SourceRoot};
+use vize_shared_lib::{Allocator, SourceRoot};
 
 use super::{DocumentLexicalRefusal, DocumentTokenKind as Kind, ParsedDocument};
 use crate::markup::entity::DecodedEntity;

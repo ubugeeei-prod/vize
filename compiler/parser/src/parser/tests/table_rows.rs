@@ -3,8 +3,8 @@
 //! explicit `html_tree_construction` parse get the HTML parser's owners.
 
 use super::{find_element, parse, parse_document, parse_with_options};
-use vize_l0::Allocator;
-use vize_relief::{ElementNode, TemplateChildNode, options::ParserOptions};
+use vize_ast::{ElementNode, TemplateChildNode, options::ParserOptions};
+use vize_shared_lib::Allocator;
 
 const DIRECT_ROWS: &str = "<table><tr><td>x</td></tr><tr><td>y</td></tr></table>";
 const DIRECT_CELLS: &str = "<table><td>x</td><th>y</th></table>";

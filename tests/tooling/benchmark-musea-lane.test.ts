@@ -1,5 +1,5 @@
 import { readToolingProgram } from "./support/program-path.ts";
-import { workspaceTaskSteps } from "../../tools/config/vite-plus/task-plan.ts";
+import { workspaceTaskSteps } from "../../.x/config/vite-plus/task-plan.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -8,21 +8,21 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { DEFAULT_TASKS } from "../../tools/benchmarks/scripts/compare-tools-metadata.mjs";
+import { DEFAULT_TASKS } from "../../.x/benchmarks/scripts/compare-tools-metadata.mjs";
 import {
   DEFAULT_MUSEA_FILE_COUNT,
   buildMuseaSurface,
-} from "../../tools/benchmarks/scripts/compare-tools-musea.mjs";
-import { MUSEA_CORPUS_FILE_COUNT } from "../../tools/benchmarks/scripts/musea-corpus.mjs";
+} from "../../.x/benchmarks/scripts/compare-tools-musea.mjs";
+import { MUSEA_CORPUS_FILE_COUNT } from "../../.x/benchmarks/scripts/musea-corpus.mjs";
 import {
   NATIVE_RUNTIME_FILES,
   assertMuseaArtifactsUnchanged,
-} from "../../tools/benchmarks/scripts/musea-artifacts.mjs";
-import { resolveMuseaArtifacts } from "../../tools/benchmarks/scripts/musea-stages.mjs";
-import { testAndBenchmarkTasks } from "../../tools/config/vite-plus/tasks/test-benchmark.ts";
+} from "../../.x/benchmarks/scripts/musea-artifacts.mjs";
+import { resolveMuseaArtifacts } from "../../.x/benchmarks/scripts/musea-stages.mjs";
+import { testAndBenchmarkTasks } from "../../.x/config/vite-plus/tasks/test-benchmark.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const dispatcherPath = path.join(root, "tools/commands/benchmarks/dispatch.ts");
+const dispatcherPath = path.join(root, ".x/commands/benchmarks/dispatch.ts");
 
 const taskShape = (value: unknown) => value as { cache: boolean; command: string };
 
@@ -36,9 +36,9 @@ function withTempRoot(fn: (root: string) => void): void {
 }
 
 function writeCompleteBuild(directory: string): void {
-  const pluginDist = path.join(directory, "npm", "builder", "vite-musea", "dist");
-  const nuxtDist = path.join(directory, "npm", "framework", "musea-nuxt", "dist");
-  const nativeDir = path.join(directory, "npm", "native");
+  const pluginDist = path.join(directory, "gallery", "adapters", "vite-plugin", "dist");
+  const nuxtDist = path.join(directory, "gallery", "adapters", "nuxt", "dist");
+  const nativeDir = path.join(directory, "ffi", "node");
   fs.mkdirSync(path.join(pluginDist, "chunks"), { recursive: true });
   fs.mkdirSync(nuxtDist, { recursive: true });
   fs.mkdirSync(nativeDir, { recursive: true });
@@ -102,7 +102,7 @@ test("the Node bench dispatcher selects scripts and forwards args", () => {
     assert.equal(result.status, 0, result.stderr);
     assert.equal(
       fs.readFileSync(logPath, "utf8"),
-      "tools/benchmarks/scripts/musea.mjs\n--runs\n3\n--label\ngallery\n",
+      ".x/benchmarks/scripts/musea.mjs\n--runs\n3\n--label\ngallery\n",
     );
 
     const failed = runDispatcher(["vite"], { ...env, VIZE_BENCH_STUB_EXIT: "17" });
@@ -111,7 +111,7 @@ test("the Node bench dispatcher selects scripts and forwards args", () => {
 
   const usage = runDispatcher([]);
   assert.equal(usage.status, 1);
-  assert.match(usage.stderr, /Usage: node tools\/commands\/benchmarks\/dispatch\.ts/);
+  assert.match(usage.stderr, /Usage: node \.x\/commands\/benchmarks\/dispatch\.ts/);
   assert.match(usage.stderr, /<run\|generate\|lint\|fmt\|check\|vite\|musea\|compare-tools>/);
 });
 
@@ -272,8 +272,8 @@ test("a missing native binding names the task that produces it", () => {
   // bug instead of naming the build task the lane actually needs.
   withTempRoot((directory) => {
     for (const relative of [
-      ["npm", "builder", "vite-musea", "dist"],
-      ["npm", "framework", "musea-nuxt", "dist"],
+      ["gallery", "adapters", "vite-plugin", "dist"],
+      ["gallery", "adapters", "nuxt", "dist"],
     ]) {
       fs.mkdirSync(path.join(directory, ...relative), { recursive: true });
       fs.writeFileSync(path.join(directory, ...relative, "index.mjs"), "export {};\n");
@@ -285,7 +285,7 @@ test("a missing native binding names the task that produces it", () => {
         assert.ok(error instanceof Error);
         assert.equal(
           error.message,
-          `@vizejs/native must have exactly one local binding in ${path.join(directory, "npm", "native")}, found 0. Run vp run --workspace-root build:native:test first.`,
+          `@vizejs/native must have exactly one local binding in ${path.join(directory, "ffi", "node")}, found 0. Run vp run --workspace-root build:native:test first.`,
         );
         return true;
       },
@@ -304,7 +304,7 @@ test("a missing plugin build names the task that produces it", () => {
         assert.ok(error instanceof Error);
         assert.equal(
           error.message,
-          `@vizejs/vite-plugin-musea build not found: ${path.join(directory, "npm", "builder", "vite-musea", "dist", "index.mjs")}. Run vp run --workspace-root build:nuxt-stack first.`,
+          `@vizejs/vite-plugin-musea build not found: ${path.join(directory, "gallery", "adapters", "vite-plugin", "dist", "index.mjs")}. Run vp run --workspace-root build:nuxt-stack first.`,
         );
         return true;
       },
@@ -328,7 +328,7 @@ test("the lane pins and hashes imported dist chunks, not just package entries", 
     assert.equal(artifacts["nativeLoader:index.js"].pinned, true);
     assert.match(
       artifacts.native.measuredPath,
-      /vite-musea[/\\]node_modules[/\\]\.cache[/\\]vize-musea-benchmark[/\\][a-f0-9]{64}[/\\]package[/\\]node_modules[/\\]@vizejs[/\\]native[/\\]vize-vitrine\.fixture\.node$/,
+      /vite-plugin[/\\]node_modules[/\\]\.cache[/\\]vize-musea-benchmark[/\\][a-f0-9]{64}[/\\]package[/\\]node_modules[/\\]@vizejs[/\\]native[/\\]vize-vitrine\.fixture\.node$/,
     );
     assert.doesNotThrow(() => assertMuseaArtifactsUnchanged(artifacts));
   });
@@ -359,7 +359,7 @@ test("the lane refuses source or measured-copy mutation of an imported chunk", (
 test("the Musea snapshot copies every runtime file @vizejs/native publishes", () => {
   // native-targets.js began requiring native-binding-identity.js (#8704) and
   // the scheduled benchmark failed until the snapshot copied it too.
-  const manifest = JSON.parse(fs.readFileSync(path.join(root, "npm/native/package.json"), "utf8"));
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, "ffi/node/package.json"), "utf8"));
   const published = (manifest.files as string[]).filter(
     (file) => file.endsWith(".js") || file.endsWith(".d.ts"),
   );

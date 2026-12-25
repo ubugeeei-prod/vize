@@ -3,7 +3,7 @@
 //! (`line_endings.rs`), and the line table, offset lookup and segment
 //! resolution behind `SourceMapBuilder::finish` (`source_positions.rs`). This
 //! file is the library root of `tests/formal/creusot/source-map` and is not
-//! part of `vize_l4`'s module tree, as `kani.rs` beside it was not: the
+//! part of `vize_compiler_emitter`'s module tree, as `kani.rs` beside it was not: the
 //! modules below are the ones `write.rs` compiles, found by ordinary module
 //! discovery.
 //!
@@ -13,7 +13,7 @@
 //! PS. The UTF-8 and UTF-16 facts come from the Unicode Standard
 //! (`tests/formal/creusot/unicode`). The proofs hold for texts, tables and
 //! segment lists of every length. See
-//! docs/davinci/decisions/2026-11-17-creusot.md.
+//! docs/next/decisions/2026-11-17-creusot.md.
 
 extern crate alloc;
 

@@ -1,10 +1,10 @@
 // Walk the actual Vue 2 children, including suffixes after typed refusals.
 
 use super::{Context, Vue2HoleKind};
-use vize_l0::Span;
-use vize_l1::framework::vue::version::v2::surface::RetainedTextChildren;
-use vize_l1::markup::{SurfaceChild, entity::EntityContext};
-use vize_l2::{artifact::RegionBuilder, expr::ExprRef};
+use vize_ir_l1::framework::vue::version::v2::surface::RetainedTextChildren;
+use vize_ir_l1::markup::{SurfaceChild, entity::EntityContext};
+use vize_ir_l2::{artifact::RegionBuilder, expr::ExprRef};
+use vize_shared_lib::Span;
 
 impl<'a> Context<'_, 'a> {
     pub(super) fn children(
@@ -12,7 +12,7 @@ impl<'a> Context<'_, 'a> {
         region: &mut RegionBuilder<'_, 'a>,
         children: RetainedTextChildren<'_, 'a>,
     ) {
-        vize_l0::ensure_sufficient_stack(|| {
+        vize_shared_lib::ensure_sufficient_stack(|| {
             for child in children {
                 match child.surface() {
                     SurfaceChild::Element(element) => {

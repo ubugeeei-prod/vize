@@ -4,13 +4,13 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { toolArgs } from "../../tools/support/compat/fixtures/tool-matrix-command.ts";
+import { toolArgs } from "../../.x/support/compat/fixtures/tool-matrix-command.ts";
 import {
   isolatedTsconfigOverlayPath,
   rewriteOutsidePackagePaths,
   writeIsolatedTsconfigOverlay,
-} from "../../tools/support/compat/fixtures/typecheck-baseline-outside-paths.ts";
-import { materializeBaselineProject } from "../../tools/support/compat/fixtures/typecheck-baseline-project.ts";
+} from "../../.x/support/compat/fixtures/typecheck-baseline-outside-paths.ts";
+import { materializeBaselineProject } from "../../.x/support/compat/fixtures/typecheck-baseline-project.ts";
 
 /**
  * Unique isolation can link a fixture-local copy, but vue-tsc still honors

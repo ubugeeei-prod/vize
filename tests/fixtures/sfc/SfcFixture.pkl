@@ -3,7 +3,7 @@
 /// Every fixture in this directory `amends` this module, so Pkl statically
 /// checks each case's field names and types — a typo like `inputt` or a
 /// non-`String` value is a Pkl evaluation error rather than a silently ignored
-/// or mis-deserialized field. The Rust loader (`vize_atelier_sfc`'s
+/// or mis-deserialized field. The Rust loader (`vize_compiler_sfc`'s
 /// `snapshot_tests`) deserializes the evaluated module into the same shape.
 module vize.fixtures.SfcFixture
 

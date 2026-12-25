@@ -28,7 +28,7 @@ pub(crate) fn define_art_sources(content: &str, uri: &Url) -> Vec<DefineArtSourc
         return Vec::new();
     };
 
-    let parsed = vize_croquis::script_parser::parse_script_setup(script_setup.content.as_ref());
+    let parsed = vize_semantic::script_parser::parse_script_setup(script_setup.content.as_ref());
     let Some(art) = parsed.macros.define_art() else {
         return Vec::new();
     };

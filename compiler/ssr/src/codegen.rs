@@ -28,7 +28,7 @@ pub(crate) use spans::push_escaped_bound_name;
 use crate::options::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
 use vize_atelier_core::codegen::document::{EmitDocument, recorded_map};
 use vize_atelier_core::{RootNode, RuntimeHelper};
-use vize_l0::{Allocator, FxHashSet, SmallVec, String};
+use vize_shared_lib::{Allocator, FxHashSet, SmallVec, String};
 
 /// SSR codegen result
 #[derive(Debug, Default)]

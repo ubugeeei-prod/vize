@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/release/release-build-cache.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/release/release-build-cache.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Release build cache
 # Populate trusted default-branch caches ahead of a release. This never tags,
 # promotes, or publishes; dispatch also validates these exact build recipes.
@@ -13,32 +13,151 @@ on:
       - "Cargo.lock"
       - "rust-toolchain.toml"
       - ".cargo/**"
-      - "crates/**"
-      - "davinci/**"
-      - "npm/native/**"
-      - "npm/fresco-native/**"
+      - shared/carton/**
+      - shared/incremental/**
+      - shared/shared_lib/**
+      - shared/shared_lib_derive/**
+      - compiler/**
+      - typechecker/typechecker/**
+      - linter/linter/**
+      - formatter/formatter/**
+      - language_tools/server/**
+      - gallery/gallery/**
+      - tui/tui/**
+      - inspector/inspector/**
+      - inspector/doctor/**
+      - ffi/ffi/**
+      - cli/vize/**
+      - "ffi/node/**"
+      - "tui/native/**"
       - ".github/actions/build-release-*/**"
       - ".github/actions/setup-rust-sticky-cache/**"
       - ".github/actions/reuse-rust-target/**"
       - ".github/workflows/release-build-cache.yml"
       - ".github/scripts/workflows/release-build-cache/**"
-      - "tools/support/github/release-platforms.ts"
-      - "tools/support/github/build-napi-package.ts"
-      - "tools/support/github/clean-node-binaries.ts"
-      - "!crates/*/tests/**"
-      - "!davinci/*/tests/**"
-      - "!crates/*/src/**/tests.rs"
-      - "!davinci/*/src/**/tests.rs"
-      - "!crates/*/src/**/tests/**"
-      - "!davinci/*/src/**/tests/**"
-      - "!crates/*/src/**/snapshots/**"
-      - "!davinci/*/src/**/snapshots/**"
-      - "crates/*/tests/_fixtures/**"
-      - "crates/*/tests/fixtures/**"
-      - "crates/*/tests/programs/**"
-      - "crates/*/tests/snapshots/**"
-      - "davinci/*/tests/_fixtures/**"
-      - "davinci/*/tests/fixtures/**"
+      - ".x/support/github/release-platforms.ts"
+      - ".x/support/github/build-napi-package.ts"
+      - ".x/support/github/clean-node-binaries.ts"
+      - "!shared/carton/**/tests/**"
+      - "!shared/incremental/**/tests/**"
+      - "!shared/shared_lib/**/tests/**"
+      - "!shared/shared_lib_derive/**/tests/**"
+      - "!compiler/**/tests/**"
+      - "!typechecker/typechecker/**/tests/**"
+      - "!linter/linter/**/tests/**"
+      - "!formatter/formatter/**/tests/**"
+      - "!language_tools/server/**/tests/**"
+      - "!gallery/gallery/**/tests/**"
+      - "!tui/tui/**/tests/**"
+      - "!inspector/inspector/**/tests/**"
+      - "!inspector/doctor/**/tests/**"
+      - "!ffi/ffi/**/tests/**"
+      - "!cli/vize/**/tests/**"
+      - "!shared/carton/**/src/**/tests.rs"
+      - "!shared/incremental/**/src/**/tests.rs"
+      - "!shared/shared_lib/**/src/**/tests.rs"
+      - "!shared/shared_lib_derive/**/src/**/tests.rs"
+      - "!compiler/**/src/**/tests.rs"
+      - "!typechecker/typechecker/**/src/**/tests.rs"
+      - "!linter/linter/**/src/**/tests.rs"
+      - "!formatter/formatter/**/src/**/tests.rs"
+      - "!language_tools/server/**/src/**/tests.rs"
+      - "!gallery/gallery/**/src/**/tests.rs"
+      - "!tui/tui/**/src/**/tests.rs"
+      - "!inspector/inspector/**/src/**/tests.rs"
+      - "!inspector/doctor/**/src/**/tests.rs"
+      - "!ffi/ffi/**/src/**/tests.rs"
+      - "!cli/vize/**/src/**/tests.rs"
+      - "!shared/carton/**/src/**/tests/**"
+      - "!shared/incremental/**/src/**/tests/**"
+      - "!shared/shared_lib/**/src/**/tests/**"
+      - "!shared/shared_lib_derive/**/src/**/tests/**"
+      - "!compiler/**/src/**/tests/**"
+      - "!typechecker/typechecker/**/src/**/tests/**"
+      - "!linter/linter/**/src/**/tests/**"
+      - "!formatter/formatter/**/src/**/tests/**"
+      - "!language_tools/server/**/src/**/tests/**"
+      - "!gallery/gallery/**/src/**/tests/**"
+      - "!tui/tui/**/src/**/tests/**"
+      - "!inspector/inspector/**/src/**/tests/**"
+      - "!inspector/doctor/**/src/**/tests/**"
+      - "!ffi/ffi/**/src/**/tests/**"
+      - "!cli/vize/**/src/**/tests/**"
+      - "!shared/carton/**/src/**/snapshots/**"
+      - "!shared/incremental/**/src/**/snapshots/**"
+      - "!shared/shared_lib/**/src/**/snapshots/**"
+      - "!shared/shared_lib_derive/**/src/**/snapshots/**"
+      - "!compiler/**/src/**/snapshots/**"
+      - "!typechecker/typechecker/**/src/**/snapshots/**"
+      - "!linter/linter/**/src/**/snapshots/**"
+      - "!formatter/formatter/**/src/**/snapshots/**"
+      - "!language_tools/server/**/src/**/snapshots/**"
+      - "!gallery/gallery/**/src/**/snapshots/**"
+      - "!tui/tui/**/src/**/snapshots/**"
+      - "!inspector/inspector/**/src/**/snapshots/**"
+      - "!inspector/doctor/**/src/**/snapshots/**"
+      - "!ffi/ffi/**/src/**/snapshots/**"
+      - "!cli/vize/**/src/**/snapshots/**"
+      - shared/carton/**/tests/_fixtures/**
+      - shared/incremental/**/tests/_fixtures/**
+      - shared/shared_lib/**/tests/_fixtures/**
+      - shared/shared_lib_derive/**/tests/_fixtures/**
+      - compiler/**/tests/_fixtures/**
+      - typechecker/typechecker/**/tests/_fixtures/**
+      - linter/linter/**/tests/_fixtures/**
+      - formatter/formatter/**/tests/_fixtures/**
+      - language_tools/server/**/tests/_fixtures/**
+      - gallery/gallery/**/tests/_fixtures/**
+      - tui/tui/**/tests/_fixtures/**
+      - inspector/inspector/**/tests/_fixtures/**
+      - inspector/doctor/**/tests/_fixtures/**
+      - ffi/ffi/**/tests/_fixtures/**
+      - cli/vize/**/tests/_fixtures/**
+      - shared/carton/**/tests/fixtures/**
+      - shared/incremental/**/tests/fixtures/**
+      - shared/shared_lib/**/tests/fixtures/**
+      - shared/shared_lib_derive/**/tests/fixtures/**
+      - compiler/**/tests/fixtures/**
+      - typechecker/typechecker/**/tests/fixtures/**
+      - linter/linter/**/tests/fixtures/**
+      - formatter/formatter/**/tests/fixtures/**
+      - language_tools/server/**/tests/fixtures/**
+      - gallery/gallery/**/tests/fixtures/**
+      - tui/tui/**/tests/fixtures/**
+      - inspector/inspector/**/tests/fixtures/**
+      - inspector/doctor/**/tests/fixtures/**
+      - ffi/ffi/**/tests/fixtures/**
+      - cli/vize/**/tests/fixtures/**
+      - shared/carton/**/tests/programs/**
+      - shared/incremental/**/tests/programs/**
+      - shared/shared_lib/**/tests/programs/**
+      - shared/shared_lib_derive/**/tests/programs/**
+      - compiler/**/tests/programs/**
+      - typechecker/typechecker/**/tests/programs/**
+      - linter/linter/**/tests/programs/**
+      - formatter/formatter/**/tests/programs/**
+      - language_tools/server/**/tests/programs/**
+      - gallery/gallery/**/tests/programs/**
+      - tui/tui/**/tests/programs/**
+      - inspector/inspector/**/tests/programs/**
+      - inspector/doctor/**/tests/programs/**
+      - ffi/ffi/**/tests/programs/**
+      - cli/vize/**/tests/programs/**
+      - shared/carton/**/tests/snapshots/**
+      - shared/incremental/**/tests/snapshots/**
+      - shared/shared_lib/**/tests/snapshots/**
+      - shared/shared_lib_derive/**/tests/snapshots/**
+      - compiler/**/tests/snapshots/**
+      - typechecker/typechecker/**/tests/snapshots/**
+      - linter/linter/**/tests/snapshots/**
+      - formatter/formatter/**/tests/snapshots/**
+      - language_tools/server/**/tests/snapshots/**
+      - gallery/gallery/**/tests/snapshots/**
+      - tui/tui/**/tests/snapshots/**
+      - inspector/inspector/**/tests/snapshots/**
+      - inspector/doctor/**/tests/snapshots/**
+      - ffi/ffi/**/tests/snapshots/**
+      - cli/vize/**/tests/snapshots/**
   schedule:
     - cron: "41 18 * * *"
 concurrency:
@@ -69,7 +188,7 @@ jobs:
         with: { node-version-file: package.json, package-manager-cache: false }
       - id: plan
         # Platform coverage is independent of the current workspace version.
-        run: node tools/support/github/release-platforms.ts github-output v0.0.0
+        run: node .x/support/github/release-platforms.ts github-output v0.0.0
       - id: next
         name: Read the version the next release stamps
         shell: bash
@@ -90,7 +209,7 @@ jobs:
       - name: Stamp the next release version like the release candidate
         shell: bash
         env: { NEXT_VERSION: "${{ needs.plan.outputs.version }}" }
-        run: node tools/support/release/release/main.ts stamp "$NEXT_VERSION"
+        run: node .x/support/release/release/main.ts stamp "$NEXT_VERSION"
       - uses: ./.github/actions/build-release-cli
         with:
           target: ${{ matrix.settings.target }}
@@ -113,7 +232,7 @@ jobs:
       - name: Stamp the next release version like the release candidate
         shell: bash
         env: { NEXT_VERSION: "${{ needs.plan.outputs.version }}" }
-        run: node tools/support/release/release/main.ts stamp "$NEXT_VERSION"
+        run: node .x/support/release/release/main.ts stamp "$NEXT_VERSION"
       - uses: ./.github/actions/build-release-native
         with:
           target: ${{ matrix.settings.target }}

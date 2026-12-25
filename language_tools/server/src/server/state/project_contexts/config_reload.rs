@@ -9,7 +9,7 @@ use tower_lsp::lsp_types::{FileEvent, MessageType, ShowMessageParams};
 pub(super) struct ConfigurationPostRead {
     reported: Vec<PathBuf>,
     known: super::FxHashSet<PathBuf>,
-    common: Option<vize_canon::ConfigurationObservations>,
+    common: Option<vize_typechecker::ConfigurationObservations>,
 }
 
 impl ConfigurationPostRead {
@@ -21,12 +21,17 @@ impl ConfigurationPostRead {
         }
     }
 
-    pub(super) fn capture(&mut self, applied: &[PathBuf]) -> vize_canon::ConfigurationObservations {
+    pub(super) fn capture(
+        &mut self,
+        applied: &[PathBuf],
+    ) -> vize_typechecker::ConfigurationObservations {
         // Capture lazily at the first successful Canon owner's original
         // post-read boundary. Later owners retain this earliest baseline.
         let mut observations = self
             .common
-            .get_or_insert_with(|| vize_canon::ConfigurationObservations::capture(&self.reported))
+            .get_or_insert_with(|| {
+                vize_typechecker::ConfigurationObservations::capture(&self.reported)
+            })
             .clone();
         let specific = applied
             .iter()
@@ -35,14 +40,19 @@ impl ConfigurationPostRead {
             .collect::<Vec<_>>();
         // Canon-specific paths (and their link ancestors) are still captured
         // separately for each owner, retaining conflicts with consumed inputs.
-        observations.extend(&vize_canon::ConfigurationObservations::capture(&specific));
+        observations.extend(&vize_typechecker::ConfigurationObservations::capture(
+            &specific,
+        ));
         observations
     }
 }
 
 pub(super) struct ConfigEventScope {
     pub(super) affected: Vec<ProjectContextKey>,
-    pub(super) confirmations: Vec<(ProjectContextKey, vize_canon::ConfigurationObservations)>,
+    pub(super) confirmations: Vec<(
+        ProjectContextKey,
+        vize_typechecker::ConfigurationObservations,
+    )>,
     pub(super) marker_paths: Vec<PathBuf>,
 }
 
@@ -140,8 +150,8 @@ impl ProjectConfigChanges {
 
 pub(super) fn reload_error(root: &std::path::Path, changes: &[Url]) -> ShowMessageParams {
     let root = Url::from_file_path(root)
-        .map(|root| vize_l0::cstr!("{root}"))
-        .unwrap_or_else(|()| vize_l0::cstr!("{}", root.display()));
+        .map(|root| vize_shared_lib::cstr!("{root}"))
+        .unwrap_or_else(|()| vize_shared_lib::cstr!("{}", root.display()));
     // One file reported through a symlink and through its physical path is
     // one change (#9686).
     let mut seen = Vec::new();
@@ -160,13 +170,13 @@ pub(super) fn reload_error(root: &std::path::Path, changes: &[Url]) -> ShowMessa
         .collect::<Vec<_>>()
         .join(", ");
     let cause = if changes.is_empty() {
-        vize_l0::String::default()
+        vize_shared_lib::String::default()
     } else {
-        vize_l0::cstr!(" after changes to {changed}")
+        vize_shared_lib::cstr!(" after changes to {changed}")
     };
     ShowMessageParams {
         typ: MessageType::ERROR,
-        message: vize_l0::cstr!("Vize could not reload project configuration for {root}{cause}. Keeping the last good configuration.").into(),
+        message: vize_shared_lib::cstr!("Vize could not reload project configuration for {root}{cause}. Keeping the last good configuration.").into(),
     }
 }
 

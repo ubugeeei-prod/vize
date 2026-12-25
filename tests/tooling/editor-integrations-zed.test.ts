@@ -17,7 +17,7 @@ function workspaceVersion(): string {
 }
 
 test("zed extension.toml declares vize server, language ids, grammar pin and version", () => {
-  const manifest = readRepoFile("editors/zed/extension.toml");
+  const manifest = readRepoFile("language_tools/editors/zed/extension.toml");
 
   // Top-level extension identity and schema.
   assert.match(manifest, /^id = "vize"$/m);
@@ -49,8 +49,8 @@ test("zed extension.toml declares vize server, language ids, grammar pin and ver
 });
 
 test("zed extension delegates project configuration discovery to the server", () => {
-  const source = readRepoFile("editors/zed/src/lib.rs");
-  const profile = readRepoFile("editors/zed/src/initialization_options.rs");
+  const source = readRepoFile("language_tools/editors/zed/src/lib.rs");
+  const profile = readRepoFile("language_tools/editors/zed/src/initialization_options.rs");
 
   assert.match(source, /settings\.initialization_options/);
   assert.doesNotMatch(source, /read_text_file/);
@@ -58,7 +58,7 @@ test("zed extension delegates project configuration discovery to the server", ()
 });
 
 test("zed art-vue config.toml declares comments, brackets, autoclose and tailwind opt-in", () => {
-  const config = readRepoFile("editors/zed/languages/art-vue/config.toml");
+  const config = readRepoFile("language_tools/editors/zed/languages/art-vue/config.toml");
 
   assert.match(config, /^grammar = "vue"$/m);
   assert.doesNotMatch(config, /^grammar = "[^"]*-.*"$/m);
@@ -117,7 +117,7 @@ test("zed art-vue config.toml declares comments, brackets, autoclose and tailwin
 });
 
 test("zed extension registers Vue.js for ordinary .vue files", () => {
-  const config = readRepoFile("editors/zed/languages/vue/config.toml");
+  const config = readRepoFile("language_tools/editors/zed/languages/vue/config.toml");
 
   assert.match(config, /^name = "Vue\.js"$/m);
   assert.match(config, /^grammar = "vue"$/m);
@@ -133,7 +133,7 @@ test("zed extension registers Vue.js for ordinary .vue files", () => {
     "overrides.scm",
   ]) {
     assert.equal(
-      fs.existsSync(path.join(root, "editors/zed/languages/vue", filename)),
+      fs.existsSync(path.join(root, "language_tools/editors/zed/languages/vue", filename)),
       true,
       `missing zed vue language file: ${filename}`,
     );
@@ -141,7 +141,7 @@ test("zed extension registers Vue.js for ordinary .vue files", () => {
 });
 
 test("zed art-vue injections.scm routes every embedded region to the right language", () => {
-  const injections = readRepoFile("editors/zed/languages/art-vue/injections.scm");
+  const injections = readRepoFile("language_tools/editors/zed/languages/art-vue/injections.scm");
 
   // <script lang="ts"> -> typescript.
   assert.match(injections, /#eq\? @_ts "ts"[\s\S]*"language" "typescript"/);

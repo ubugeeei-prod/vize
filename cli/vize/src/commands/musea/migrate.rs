@@ -11,8 +11,8 @@ use oxc_parser::Parser;
 use oxc_span::SourceType;
 use std::fs;
 use std::path::{Path, PathBuf};
-use vize_l0::String as CartonString;
-use vize_l0::append;
+use vize_shared_lib::String as CartonString;
+use vize_shared_lib::append;
 
 use super::files::{collect_files, is_default_ignored_story_path, is_story_file, write_art_file};
 use csf::extract_csf;

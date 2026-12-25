@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import type { VizePublicRegistryInstallCollectorReceipt } from "../../../tools/support/release/public_install/authority-schema.ts";
-import { rejectOverrides } from "../../../tools/support/release/public_acceptance/installed.ts";
+import type { VizePublicRegistryInstallCollectorReceipt } from "../../../.x/support/release/public_install/authority-schema.ts";
+import { rejectOverrides } from "../../../.x/support/release/public_acceptance/installed.ts";
 
 export const sha256 = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 export interface InstalledCampaignPlan {
@@ -29,7 +29,7 @@ interface PayloadManifest {
   packages: PayloadPackage[];
 }
 const collectorPaths = [
-  "tools/support/archive/tar.ts",
+  ".x/support/archive/tar.ts",
   ...[
     "collect.ts",
     "identity.ts",
@@ -38,7 +38,7 @@ const collectorPaths = [
     "probe.ts",
     "native-custody.cjs",
     "authority-schema.ts",
-  ].map((name) => "tools/support/release/public_install/" + name),
+  ].map((name) => ".x/support/release/public_install/" + name),
 ].sort();
 
 export function exactPath(value: string, owner?: string, directory = false): string {
@@ -157,7 +157,7 @@ export function installedAuthority(plan: InstalledCampaignPlan, sourceRoot: stri
     authority.custodyHook.sha256,
     sha256(
       fs.readFileSync(
-        path.join(sourceRoot, "tools/support/release/public_install/native-custody.cjs"),
+        path.join(sourceRoot, ".x/support/release/public_install/native-custody.cjs"),
       ),
     ),
   );

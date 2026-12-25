@@ -22,7 +22,7 @@ steps = new Listing {
   }
   new Dynamic {
     name = "Test the oldest and newest pinned Bun hosts"
-    `if` = "${{ !cancelled() && matrix.group == 'builders' && hashFiles('npm/native/*.node') != '' }}"
+    `if` = "${{ !cancelled() && matrix.group == 'builders' && hashFiles('ffi/node/*.node') != '' }}"
     uses = "./.github/actions/test-bun-host"
   }
 }

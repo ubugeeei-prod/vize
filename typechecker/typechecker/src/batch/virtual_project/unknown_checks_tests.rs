@@ -201,7 +201,7 @@ mod originals {
     //! Original source projection controls; no native execution is implied.
     use super::VirtualProject;
     use serde_json::{Value, json};
-    use vize_l0::{String, cstr};
+    use vize_shared_lib::{String, cstr};
     const CHILD: &str = include_str!(
         "../../../../../tests/_fixtures/differential/typechecker/unknown-template-options/src/Child.vue.txt"
     );

@@ -1,7 +1,7 @@
-use vize_l0::{Allocator, Box};
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{BindingOp, SlotsObjectOp, VueDirectiveOp, VueHtmlOp, VueShowOp, VueTextOp};
-use vize_relief::{DirectiveNode, ElementType};
+use vize_ast::{DirectiveNode, ElementType};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{BindingOp, SlotsObjectOp, VueDirectiveOp, VueHtmlOp, VueShowOp, VueTextOp};
+use vize_shared_lib::{Allocator, Box};
 
 use super::{L2Refusal, lower_dynamic_name, lower_expression, lower_modifiers};
 
@@ -31,7 +31,7 @@ pub(super) fn lower_vue_directive<'a>(
 /// A user directive (`v-focus`): not a Vue built-in and not one of the JSX
 /// sugar directives (`v-slots`, `v-models`).
 fn is_custom_directive(name: &str) -> bool {
-    !vize_l0::is_builtin_directive(name) && !matches!(name, "slots" | "models")
+    !vize_shared_lib::is_builtin_directive(name) && !matches!(name, "slots" | "models")
 }
 
 /// A custom directive on a native element, with its value, static or

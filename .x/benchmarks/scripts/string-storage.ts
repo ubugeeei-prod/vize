@@ -13,7 +13,7 @@ import path from "node:path";
 import { isRecord } from "./script-types.ts";
 
 const sides = ["base", "head"] as const;
-const crate = "crates/vize_croquis_cf";
+const crate = "semantic/project";
 const reports = path.resolve("reports");
 
 function prepareHarness(): void {
@@ -67,7 +67,7 @@ function measure(): void {
       [
         "bench",
         "-p",
-        "vize_croquis_cf",
+        "vize_semantic_project",
         "--bench",
         "cross_file",
         "--target-dir",

@@ -2,8 +2,8 @@
 
 use super::*;
 use crate::native_doc::{Doc, Line, document::Kind};
-use vize_l0::{Allocator, SourceFrameError, Span};
-use vize_l1::container::Vue;
+use vize_ir_l1::container::Vue;
+use vize_shared_lib::{Allocator, SourceFrameError, Span};
 
 #[derive(Debug, PartialEq, Eq)]
 enum Tree<'a> {

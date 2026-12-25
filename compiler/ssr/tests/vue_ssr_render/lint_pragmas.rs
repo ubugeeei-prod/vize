@@ -3,9 +3,9 @@
 
 use super::{json, render_cases};
 use serde_json::Value;
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_atelier_ssr::{SsrCompilerOptions, compile_ssr_with_options};
-use vize_l0::Allocator;
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_compiler_ssr::{SsrCompilerOptions, compile_ssr_with_options};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn lint_pragmas_keep_vue_branch_and_loop_layout() {
@@ -26,7 +26,7 @@ fn lint_pragmas_keep_vue_branch_and_loop_layout() {
     #[cfg(feature = "legacy-differential")]
     assert_eq!(
         code,
-        vize_atelier_ssr::differential::with_legacy_lane(compile),
+        vize_compiler_ssr::differential::with_legacy_lane(compile),
         "native and compatibility output"
     );
     for (show, branch) in [

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_jsx/tests/ordered_spread_props.rs
+source: compiler/jsx/tests/ordered_spread_props.rs
 assertion_line: 52
 expression: "serde_json::to_string_pretty(&packets).expect(\"complete compiler packets\")"
 ---

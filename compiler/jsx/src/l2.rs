@@ -6,16 +6,16 @@
 //! realization have not landed yet. P2-16 expands the admitted family until
 //! this is the authoritative JSX lowering.
 
-use vize_l0::id::NodeId;
-use vize_l0::side_table::SideTable;
-use vize_l0::{Allocator, Box, Vec};
-use vize_l2::artifact::{LoweringFeatures, OpFamily};
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{
+use vize_ast::{ElementType, ExpressionNode, PropNode, RootNode, TemplateChildNode};
+use vize_ir_l2::artifact::{LoweringFeatures, OpFamily};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{
     Attribute, BindOp, BindingOp, DynamicName, InterpolationOp, OnOp, Op, Region, TextOp,
 };
-use vize_l2::scope::{ScopeAnalysis, ScopeTag};
-use vize_relief::{ElementType, ExpressionNode, PropNode, RootNode, TemplateChildNode};
+use vize_ir_l2::scope::{ScopeAnalysis, ScopeTag};
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::side_table::SideTable;
+use vize_shared_lib::{Allocator, Box, Vec};
 
 use crate::Lowerer;
 
@@ -48,7 +48,7 @@ pub struct JsxL2Root<'a> {
 }
 
 impl<'a> JsxL2Root<'a> {
-    pub(crate) fn from_component(def: vize_l2::component::ComponentDef<'a>) -> Self {
+    pub(crate) fn from_component(def: vize_ir_l2::component::ComponentDef<'a>) -> Self {
         Self {
             source: def.body.source,
             root: def.body.root,
@@ -64,11 +64,11 @@ impl<'a> JsxL2Root<'a> {
 /// otherwise the Relief projection (#6885 moves the remaining families).
 pub(crate) fn lower_root<'a>(
     lowerer: &Lowerer<'a, '_, '_>,
-    component: vize_l1_to_l2::framework::vue::jsx::JsxComponent<'a>,
-    oxc_root: vize_l1_to_l2::framework::vue::jsx::JsxRoot<'_, '_>,
+    component: vize_ir_l1_to_l2::framework::vue::jsx::JsxComponent<'a>,
+    oxc_root: vize_ir_l1_to_l2::framework::vue::jsx::JsxRoot<'_, '_>,
     root: &RootNode<'a>,
 ) -> Result<JsxL2Root<'a>, L2Refusal> {
-    use vize_l1_to_l2::framework::vue::jsx::{JsxDialect, JsxL2Ir, lower_component};
+    use vize_ir_l1_to_l2::framework::vue::jsx::{JsxDialect, JsxL2Ir, lower_component};
     let allocator = lowerer.bump();
     let source = lowerer.mapper().source();
     if lowerer.admits_level_l2()
@@ -232,7 +232,7 @@ fn lower_child<'a>(
             if !compound.is_jsx_child_value {
                 return Err(L2Refusal::TransformedChild);
             }
-            let [vize_relief::CompoundExpressionChild::Simple(expression)] =
+            let [vize_ast::CompoundExpressionChild::Simple(expression)] =
                 compound.children.as_slice()
             else {
                 return Err(L2Refusal::TransformedChild);
@@ -301,7 +301,7 @@ fn lower_props<'a>(
 
 fn lower_binding<'a>(
     allocator: &'a Allocator,
-    directive: &vize_relief::DirectiveNode<'a>,
+    directive: &vize_ast::DirectiveNode<'a>,
     element_type: ElementType,
     native_model_kind: Option<&'a str>,
     node: Option<NodeId>,
@@ -335,7 +335,7 @@ fn lower_binding<'a>(
 
 fn lower_bind_or_on<'a>(
     allocator: &'a Allocator,
-    directive: &vize_relief::DirectiveNode<'a>,
+    directive: &vize_ast::DirectiveNode<'a>,
 ) -> Result<BindingOp<'a>, L2Refusal> {
     let name = lower_dynamic_name(allocator, directive.arg.as_ref())?;
     let modifiers = lower_modifiers(allocator, directive);
@@ -371,7 +371,7 @@ fn lower_bind_or_on<'a>(
 
 pub(super) fn lower_modifiers<'a>(
     allocator: &'a Allocator,
-    directive: &vize_relief::DirectiveNode<'a>,
+    directive: &vize_ast::DirectiveNode<'a>,
 ) -> Vec<'a, &'a str> {
     let mut modifiers = Vec::new_in(&allocator);
     for modifier in &directive.modifiers {

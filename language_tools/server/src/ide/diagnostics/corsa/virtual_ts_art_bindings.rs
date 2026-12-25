@@ -1,38 +1,39 @@
-use vize_canon::virtual_ts::VirtualTsOptions;
+use vize_typechecker::virtual_ts::VirtualTsOptions;
 
 pub(super) fn add_art_target_component_bindings(
     options: &mut VirtualTsOptions,
-    summary: &vize_croquis::Croquis,
+    summary: &vize_semantic::Croquis,
     target: &crate::virtual_code::ArtTargetComponent,
 ) {
     if target.source.trim().is_empty() {
         return;
     }
 
-    let mut facts = vize_croquis::facts::CroquisFacts::new(summary);
+    let mut facts = vize_semantic::facts::CroquisFacts::new(summary);
     let has_component_binding = facts
         .prepare::<ArtTargetBindings>()
-        .get::<vize_croquis::facts::Bindings>()
+        .get::<vize_semantic::facts::Bindings>()
         .is_ok_and(|bindings| {
-            vize_croquis::facts::BindingsTable::contains_binding(bindings, target.name.as_str())
+            vize_semantic::facts::BindingsTable::contains_binding(bindings, target.name.as_str())
         });
     let mut component_ref = target.name.clone();
 
     if !has_component_binding {
-        let import_alias = vize_l0::cstr!(
+        let import_alias = vize_shared_lib::cstr!(
             "$ArtTarget_{}",
             to_safe_identifier_fragment(target.name.as_str())
         );
-        options.auto_import_stubs.push(vize_l0::cstr!(
+        options.auto_import_stubs.push(vize_shared_lib::cstr!(
             "import {import_alias} from {};",
             quote_ts_string(target.source.as_str())
         ));
         component_ref = import_alias.to_string();
 
         if is_valid_identifier(target.name.as_str()) {
-            options
-                .auto_import_stubs
-                .push(vize_l0::cstr!("const {} = {import_alias};", target.name));
+            options.auto_import_stubs.push(vize_shared_lib::cstr!(
+                "const {} = {import_alias};",
+                target.name
+            ));
             options
                 .external_template_bindings
                 .push(target.name.clone().into());
@@ -48,9 +49,9 @@ pub(super) fn add_art_target_component_bindings(
 
     if let Some(kebab_name) = kebab_case_component_name(target.name.as_str()) {
         let kebab_ref = to_safe_identifier(kebab_name.as_str());
-        options
-            .auto_import_stubs
-            .push(vize_l0::cstr!("const {kebab_ref} = {component_ref};"));
+        options.auto_import_stubs.push(vize_shared_lib::cstr!(
+            "const {kebab_ref} = {component_ref};"
+        ));
         options.external_template_bindings.push(kebab_name.into());
     }
 }
@@ -186,8 +187,8 @@ fn kebab_case_component_name(name: &str) -> Option<String> {
 /// `maestro/art-target-bindings`'s declared fact demand.
 struct ArtTargetBindings;
 
-impl vize_croquis::facts::AnalysisConsumer for ArtTargetBindings {
+impl vize_semantic::facts::AnalysisConsumer for ArtTargetBindings {
     const NAME: &'static str = "maestro/art-target-bindings";
-    const DEMAND: vize_croquis::facts::Demand = vize_croquis::facts::Demand::NONE
-        .with(<vize_croquis::facts::Bindings as vize_croquis::facts::Analysis>::ID);
+    const DEMAND: vize_semantic::facts::Demand = vize_semantic::facts::Demand::NONE
+        .with(<vize_semantic::facts::Bindings as vize_semantic::facts::Analysis>::ID);
 }

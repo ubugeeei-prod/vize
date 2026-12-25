@@ -3,8 +3,8 @@
 use super::{EmbedSyntax, NativeTemplateL2Ir};
 use crate::file::{L2Ir, ScopeId, ScriptUnit, ScriptUnitId};
 use oxc_parser::AdmittedProgram;
-use vize_l0::Span;
-use vize_l1::markup::ScriptSelection;
+use vize_ir_l1::markup::ScriptSelection;
+use vize_shared_lib::Span;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NativeSetupIssueKind {
@@ -29,15 +29,15 @@ pub struct NativeSetupIssue {
 /// The whole descriptor envelope and output policy remain separate obligations.
 ///
 /// ```compile_fail
-/// use vize_l2::lang::js::NativeSelectedSetup;
+/// use vize_ir_l2::lang::js::NativeSelectedSetup;
 /// fn forge() { let _ = NativeSelectedSetup { unit: 1 }; }
 /// ```
 /// ```compile_fail
-/// use vize_l2::lang::js::NativeSelectedSetup;
+/// use vize_ir_l2::lang::js::NativeSelectedSetup;
 /// fn copy(view: NativeSelectedSetup<'_, '_>) { let _ = view.clone(); }
 /// ```
 /// ```compile_fail
-/// use vize_l2::lang::js::NativeTemplateL2Ir;
+/// use vize_ir_l2::lang::js::NativeTemplateL2Ir;
 /// fn discard(owner: NativeTemplateL2Ir<'_>) {
 ///     let setup = owner.setup().unwrap();
 ///     drop(owner);
@@ -45,13 +45,13 @@ pub struct NativeSetupIssue {
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_l2::lang::js::NativeTemplateL2Ir;
+/// use vize_ir_l2::lang::js::NativeTemplateL2Ir;
 /// fn separate(owner: &mut NativeTemplateL2Ir<'_>) { owner.retained_setup.take(); }
 /// ```
 /// A caller cannot replace the real Program with a foreign parse:
 /// ```compile_fail
-/// use vize_l1::embed::syntax::EmbedSyntax;
-/// use vize_l2::lang::js::NativeTemplateL2Ir;
+/// use vize_ir_l1::embed::syntax::EmbedSyntax;
+/// use vize_ir_l2::lang::js::NativeTemplateL2Ir;
 /// fn pair<'a>(owner: &NativeTemplateL2Ir<'a>, foreign: EmbedSyntax<'a>) {
 ///     let _ = owner.setup(foreign);
 /// }
@@ -59,7 +59,7 @@ pub struct NativeSetupIssue {
 /// The Program borrow cannot outlive the normally retained owner:
 /// ```compile_fail
 /// use oxc_ast::ast::Program;
-/// use vize_l2::lang::js::NativeTemplateL2Ir;
+/// use vize_ir_l2::lang::js::NativeTemplateL2Ir;
 /// fn escape<'a>(owner: NativeTemplateL2Ir<'a>) -> &'a Program<'a> {
 ///     owner.retained_setup().unwrap().program().unwrap()
 /// }

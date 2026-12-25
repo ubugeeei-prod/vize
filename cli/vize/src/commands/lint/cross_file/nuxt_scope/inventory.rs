@@ -2,8 +2,8 @@
 //! This does not change lint discovery, traverse subdirectories, or read source.
 
 use std::path::{Component, Path, PathBuf};
-use vize_croquis_cf::{ModuleRegistry, NuxtRenderDirs};
-use vize_l0::FxHashSet;
+use vize_semantic_project::{ModuleRegistry, NuxtRenderDirs};
+use vize_shared_lib::FxHashSet;
 
 use crate::commands::project_nuxt::NUXT_CONFIG_NAMES;
 use crate::commands::project_nuxt::host_authority::io::{Entry, EntryKind, ProbeIo};

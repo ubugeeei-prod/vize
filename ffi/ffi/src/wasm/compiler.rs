@@ -11,13 +11,13 @@ pub(in crate::wasm) use codegen_options::{
 };
 pub use free_fns::*;
 
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 use wasm_bindgen::prelude::*;
 
 use crate::template_syntax::resolve_template_syntax;
 use vize_atelier_core::options::CustomElementMatcher;
 use vize_atelier_core::parser::parse_with_options_custom_elements_and_template_syntax;
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileExperimentalOptions, SfcCompileOptions, SfcParseOptions,
     SfcScriptOutputMode, StyleCompileOptions, TemplateCompileOptions, parse_sfc,
 };
@@ -99,7 +99,7 @@ impl Compiler {
     /// Parse SFC (.vue file)
     #[wasm_bindgen(js_name = "parseSfc")]
     pub fn parse_sfc_method(&self, source: &str, options: JsValue) -> Result<JsValue, JsValue> {
-        let filename: vize_l0::CompactString =
+        let filename: vize_shared_lib::CompactString =
             js_sys::Reflect::get(&options, &JsValue::from_str("filename"))
                 .ok()
                 .and_then(|v| v.as_string())
@@ -120,7 +120,7 @@ impl Compiler {
     /// Parse CSS into a serialized LightningCSS AST.
     #[wasm_bindgen(js_name = "parseCssAst")]
     pub fn parse_css_ast_method(&self, css: &str, options: JsValue) -> Result<JsValue, JsValue> {
-        use vize_atelier_sfc::parse_css_ast;
+        use vize_compiler_sfc::parse_css_ast;
         let opts = parse_css_options(options);
         let result = parse_css_ast(css, &opts);
         to_js_value(&result)
@@ -129,7 +129,7 @@ impl Compiler {
     /// Print CSS from a serialized LightningCSS AST.
     #[wasm_bindgen(js_name = "printCssAst")]
     pub fn print_css_ast_method(&self, ast: JsValue, options: JsValue) -> Result<JsValue, JsValue> {
-        use vize_atelier_sfc::print_css_ast;
+        use vize_compiler_sfc::print_css_ast;
         let ast = serde_wasm_bindgen::from_value(ast)
             .map_err(|e| JsValue::from_str(&format!("Invalid CSS AST: {e}")))?;
         let opts = parse_css_options(options);
@@ -140,7 +140,7 @@ impl Compiler {
     /// Compile CSS with LightningCSS
     #[wasm_bindgen(js_name = "compileCss")]
     pub fn compile_css_method(&self, css: &str, options: JsValue) -> Result<JsValue, JsValue> {
-        use vize_atelier_sfc::compile_css;
+        use vize_compiler_sfc::compile_css;
         let opts = parse_css_options(options);
         let result = compile_css(css, &opts);
         to_js_value(&result)
@@ -153,7 +153,7 @@ impl Compiler {
         let capture_stages = parsed.capture_stages;
         let opts = parsed.options;
 
-        let filename: vize_l0::CompactString = opts
+        let filename: vize_shared_lib::CompactString = opts
             .filename
             .clone()
             .unwrap_or_else(|| "anonymous.vue".to_string())
@@ -212,7 +212,7 @@ impl Compiler {
 
         let template_syntax = resolve_template_syntax(opts.template_syntax.as_deref())
             .map_err(|message| JsValue::from_str(&message))?;
-        let template_view = vize_atelier_sfc::prepare_root_patterned_template(
+        let template_view = vize_compiler_sfc::prepare_root_patterned_template(
             &descriptor,
             opts.experimental_patterned_template.unwrap_or(false),
             opts.experimental_in_tag_comments.unwrap_or(false),

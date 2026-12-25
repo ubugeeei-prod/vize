@@ -1,7 +1,7 @@
 use std::borrow::Cow;
 
 use vize_carton::String;
-use vize_croquis::drawer::strip_js_comments;
+use vize_semantic::drawer::strip_js_comments;
 
 mod callback_line_suppression;
 mod nested_callbacks;

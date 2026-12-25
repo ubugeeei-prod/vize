@@ -198,17 +198,13 @@ function relative(root: string, filename: string): string {
 
 function verifyLayout(): { nodeCommands: number; rustScripts: number } {
   const root = repositoryRoot();
-  const commandFiles = ["tools/commands", "tools/ci/commands"].flatMap((directory) =>
+  const commandFiles = [".x/commands", ".x/ci/commands"].flatMap((directory) =>
     collectFiles(path.join(root, directory)),
   );
   const rustFiles = commandFiles.filter((file) => file.endsWith(".rs"));
   const nodeFiles = commandFiles.filter((file) => /\.(?:[cm]?js|ts)$/u.test(file));
   const errors: string[] = [];
-  for (const retired of [
-    "tools/rust",
-    "tools/support/legacy_command.rs",
-    "tools/support/tool_host.rs",
-  ])
+  for (const retired of [".x/rust", ".x/support/legacy_command.rs", ".x/support/tool_host.rs"])
     if (fs.existsSync(path.join(root, retired))) errors.push(`${retired} must not come back`);
 
   const modules = new Set<string>();

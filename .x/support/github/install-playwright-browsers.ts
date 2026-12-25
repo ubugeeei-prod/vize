@@ -1,7 +1,7 @@
 /**
  * Installs Chromium using the lockfile version owned by a selected workspace.
  *
- * Usage: node tools/support/github/install-playwright-browsers.ts
+ * Usage: node .x/support/github/install-playwright-browsers.ts
  *
  * PLAYWRIGHT_WORKSPACE defaults to `./playground`; scoped CSS uses `./tests`,
  * where its runtime oracle imports Playwright. The selected workspace must be

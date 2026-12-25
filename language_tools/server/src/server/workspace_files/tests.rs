@@ -413,7 +413,7 @@ fn helper_tsconfig_and_authored_dot_vize_json_notifications_still_reconfigure() 
         } else {
             assert_eq!(
                 current.type_checker_vue_version(),
-                vize_l0::config::VueVersion::V3
+                vize_shared_lib::config::VueVersion::V3
             );
         }
     }

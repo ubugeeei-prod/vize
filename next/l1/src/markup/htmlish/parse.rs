@@ -8,8 +8,8 @@ pub use error::SurfaceError;
 
 use crate::markup::{Component, LexOptions, Lexer};
 use namespace::NamespaceSink;
-use vize_l0::{Allocator, Vec};
-use vize_l0::{ErrorCode, TemplateSyntaxMode};
+use vize_shared_lib::{Allocator, Vec};
+use vize_shared_lib::{ErrorCode, TemplateSyntaxMode};
 
 use crate::framework::vue::LegacyCaps;
 use crate::markup::htmlish::build::build;

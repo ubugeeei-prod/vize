@@ -8,7 +8,7 @@
     reason = "test queries an independently authored declaration"
 )]
 use super::*;
-use vize_canon::{CompilerConfigurationSnapshot, CorsaVueVirtualDocumentOptions};
+use vize_typechecker::{CompilerConfigurationSnapshot, CorsaVueVirtualDocumentOptions};
 
 #[expect(
     clippy::panic,
@@ -19,7 +19,7 @@ async fn assert_typed_hover(bridge: &CorsaBridge, source: &Path, text: &str, typ
         .open_vue_virtual_document(source, text, CorsaVueVirtualDocumentOptions::default())
         .await
         .unwrap();
-    let declaration = vize_l0::cstr!("const value: {typ}");
+    let declaration = vize_shared_lib::cstr!("const value: {typ}");
     let offset = document.code.find(declaration.as_str()).unwrap() + "const ".len();
     let prefix = &document.code[..offset];
     let line = prefix.bytes().filter(|byte| *byte == b'\n').count() as u32;
@@ -36,7 +36,7 @@ async fn assert_typed_hover(bridge: &CorsaBridge, source: &Path, text: &str, typ
                 markup.value,
                 // Native 7.0.2 gitHead 2bd066d87f5bafd315be9f40889d0a60b9e58e0b:
                 // internal/ls/hover.go writeCode writes LF after the closing fence.
-                vize_l0::cstr!("```typescript\nconst value: {typ}\n```\n").as_str()
+                vize_shared_lib::cstr!("```typescript\nconst value: {typ}\n```\n").as_str()
             );
         }
         other => panic!("expected complete native markdown, received {other:?}"),

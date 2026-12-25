@@ -4,7 +4,7 @@ use super::super::{TSGO_ENV, check_project, output_text, workspace_root};
 use std::path::PathBuf;
 
 const HELPERS: &str = include_str!(
-    "../../../../vize_canon/src/virtual_ts/helpers/declarations/slot-resolver.d.ts.txt"
+    "../../../../../typechecker/typechecker/src/virtual_ts/helpers/declarations/slot-resolver.d.ts.txt"
 );
 const CONTROLS: &str = r#"export {};
 type $IsAny<T> = 0 extends (1 & T) ? true:false;
@@ -116,53 +116,53 @@ fn zero_witnesses_preserve_native_overload_results_and_public_exports() {
             std::fs::create_dir_all(&package).unwrap();
             std::fs::write(
                 package.join("package.json"),
-                include_str!("../../../../../npm/cli/package.json"),
+                include_str!("../../../../npm/vize/package.json"),
             )
             .unwrap();
             for (name, contents) in [
                 (
                     "virtual-ts-emit-overloads.d.ts",
-                    include_str!("../../../../../npm/cli/virtual-ts-emit-overloads.d.ts"),
+                    include_str!("../../../../npm/vize/virtual-ts-emit-overloads.d.ts"),
                 ),
                 (
                     "virtual-ts-globals.d.ts",
-                    include_str!("../../../../../npm/cli/virtual-ts-globals.d.ts"),
+                    include_str!("../../../../npm/vize/virtual-ts-globals.d.ts"),
                 ),
                 (
                     "virtual-ts-patterns.d.ts",
-                    include_str!("../../../../../npm/cli/virtual-ts-patterns.d.ts"),
+                    include_str!("../../../../npm/vize/virtual-ts-patterns.d.ts"),
                 ),
                 (
                     "virtual-ts-slots.d.ts",
-                    include_str!("../../../../../npm/cli/virtual-ts-slots.d.ts"),
+                    include_str!("../../../../npm/vize/virtual-ts-slots.d.ts"),
                 ),
                 (
                     "content-mapper-helpers.d.ts",
-                    include_str!("../../../../../npm/cli/content-mapper-helpers.d.ts"),
+                    include_str!("../../../../npm/vize/content-mapper-helpers.d.ts"),
                 ),
                 (
                     "content-mapper-helpers.d.mts",
-                    include_str!("../../../../../npm/cli/content-mapper-helpers.d.mts"),
+                    include_str!("../../../../npm/vize/content-mapper-helpers.d.mts"),
                 ),
                 (
                     "content-mapper-helpers.d.cts",
-                    include_str!("../../../../../npm/cli/content-mapper-helpers.d.cts"),
+                    include_str!("../../../../npm/vize/content-mapper-helpers.d.cts"),
                 ),
                 (
                     "generated/content-mapper-types.d.ts",
-                    include_str!("../../../../../npm/cli/generated/content-mapper-types.d.ts"),
+                    include_str!("../../../../npm/vize/generated/content-mapper-types.d.ts"),
                 ),
                 (
                     "virtual-ts.d.ts",
-                    include_str!("../../../../../npm/cli/virtual-ts.d.ts"),
+                    include_str!("../../../../npm/vize/virtual-ts.d.ts"),
                 ),
                 (
                     "virtual-ts.d.mts",
-                    include_str!("../../../../../npm/cli/virtual-ts.d.mts"),
+                    include_str!("../../../../npm/vize/virtual-ts.d.mts"),
                 ),
                 (
                     "virtual-ts.d.cts",
-                    include_str!("../../../../../npm/cli/virtual-ts.d.cts"),
+                    include_str!("../../../../npm/vize/virtual-ts.d.cts"),
                 ),
             ] {
                 let target = package.join(name);

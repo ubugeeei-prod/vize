@@ -1,2 +1,2 @@
 //! Compatibility facade for portable filesystem path identities.
-pub use vize_l0::path::*;
+pub use vize_shared_lib::path::*;

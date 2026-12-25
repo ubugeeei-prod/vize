@@ -232,7 +232,7 @@ fn refused_materialized_refresh_retires_the_session_before_later_access() {
         let result = client.refresh_materialized_for_test(config, member);
         assert_eq!(
             result,
-            Err(vize_l0::cstr!(
+            Err(vize_shared_lib::cstr!(
                 "Preferred materialized Corsa member did not retain its exact configured project"
             ))
         );

@@ -1,12 +1,7 @@
 //! Explicit whole original primitive setup SFC output, with retained custody.
 
 use crate::{NativeSelectedSfcDomOptions, NativeSelectedSfcDomOutput};
-use vize_l0::Allocator;
-use vize_l1_to_l2::native_file::{
-    NativeSelectedSetupSfcObservation, lower_selected_setup_sfc_native,
-};
-use vize_l3::decision::{DecisionBuildError, template::build_selected_setup_dom_decisions};
-use vize_l4::{
+use vize_compiler_emitter::{
     module::{
         AssemblyError, ModuleParts, RenderFunctionName, ScriptPart, assemble,
         setup::{COMPONENT_BINDING, SetupEmitError, emit_selected_setup},
@@ -15,6 +10,11 @@ use vize_l4::{
     targets::dom::{DomError, DomMode, emit_selected_setup_template_with_mode},
     write::{LinkSink, NoLinks, Recorded},
 };
+use vize_ir_l1_to_l2::native_file::{
+    NativeSelectedSetupSfcObservation, lower_selected_setup_sfc_native,
+};
+use vize_ir_l3::decision::{DecisionBuildError, template::build_selected_setup_dom_decisions};
+use vize_shared_lib::Allocator;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NativeSelectedSetupSfcDomError {
@@ -29,8 +29,8 @@ pub enum NativeSelectedSetupSfcDomError {
 /// File stay owned even when script or target emission refuses.
 /// This is additive; the compiler's default/legacy entry is unchanged.
 /// ```compile_fail
-/// use vize_l1_to_l2::native_file::NativeSelectedSetupSfcObservation;
-/// use vize_atelier_sfc::{NativeSelectedSetupSfcDomCompilation,
+/// use vize_ir_l1_to_l2::native_file::NativeSelectedSetupSfcObservation;
+/// use vize_compiler_sfc::{NativeSelectedSetupSfcDomCompilation,
 ///     NativeSelectedSetupSfcDomError, NativeSelectedSfcDomOutput};
 /// fn forge<'a>(observation: NativeSelectedSetupSfcObservation<'a>,
 ///     result: Result<NativeSelectedSfcDomOutput, NativeSelectedSetupSfcDomError>) {
@@ -38,7 +38,7 @@ pub enum NativeSelectedSetupSfcDomError {
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_atelier_sfc::NativeSelectedSetupSfcDomCompilation;
+/// use vize_compiler_sfc::NativeSelectedSetupSfcDomCompilation;
 /// fn discard(compilation: NativeSelectedSetupSfcDomCompilation<'_>) {
 ///     let view = compilation.observation().admitted().unwrap();
 ///     drop(compilation);
@@ -47,8 +47,8 @@ pub enum NativeSelectedSetupSfcDomError {
 /// ```
 /// The original allocator also stays alive with the retained syntax:
 /// ```compile_fail
-/// use vize_l0::Allocator;
-/// use vize_atelier_sfc::{compile_native_selected_setup_sfc_dom, NativeSelectedSfcDomOptions};
+/// use vize_shared_lib::Allocator;
+/// use vize_compiler_sfc::{compile_native_selected_setup_sfc_dom, NativeSelectedSfcDomOptions};
 /// fn discard_arena() {
 ///     let arena = Allocator::default();
 ///     let compiled = compile_native_selected_setup_sfc_dom(&arena,
@@ -60,10 +60,10 @@ pub enum NativeSelectedSetupSfcDomError {
 /// ```
 /// Actual emitted For facts cannot survive destruction of their original owner:
 /// ```compile_fail
-/// use vize_l0::Allocator;
-/// use vize_l2::op::Op;
-/// use vize_l3::decision::template::build_selected_setup_dom_decisions;
-/// use vize_atelier_sfc::{compile_native_selected_setup_sfc_dom, NativeSelectedSfcDomOptions};
+/// use vize_shared_lib::Allocator;
+/// use vize_ir_l2::op::Op;
+/// use vize_ir_l3::decision::template::build_selected_setup_dom_decisions;
+/// use vize_compiler_sfc::{compile_native_selected_setup_sfc_dom, NativeSelectedSfcDomOptions};
 /// fn discard_for() {
 ///     let arena = Allocator::default();
 ///     let compiled = compile_native_selected_setup_sfc_dom(&arena,
@@ -79,8 +79,8 @@ pub enum NativeSelectedSetupSfcDomError {
 /// ```
 /// Correctly typed independent owners cannot construct a paired completion:
 /// ```compile_fail
-/// use vize_l1_to_l2::native_file::{NativeSelectedSetupSfc, NativeSelectedSetupSfcObservation};
-/// use vize_l2::lang::js::{NativeSelectedSetup, NativeTemplateView};
+/// use vize_ir_l1_to_l2::native_file::{NativeSelectedSetupSfc, NativeSelectedSetupSfcObservation};
+/// use vize_ir_l2::lang::js::{NativeSelectedSetup, NativeTemplateView};
 /// fn pair<'o, 'a>(observation: &'o NativeSelectedSetupSfcObservation<'a>,
 ///     template: NativeTemplateView<'o, 'a>, setup: NativeSelectedSetup<'o, 'a>) {
 ///     let _ = NativeSelectedSetupSfc { observation, template, setup };

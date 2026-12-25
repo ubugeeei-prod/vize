@@ -29,8 +29,8 @@ pub use usage::Usage;
 use alloc::vec::Vec;
 use core::fmt;
 
-use vize_l0::hash::StableHasher128;
-use vize_l0::{String, cstr};
+use vize_shared_lib::hash::StableHasher128;
+use vize_shared_lib::{String, cstr};
 
 /// The XXH3-128 fingerprint of one declaration. Not a file hash.
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
@@ -327,7 +327,7 @@ fn finish(mut declarations: Vec<Declaration>) -> SfcSummary {
     SfcSummary { declarations }
 }
 
-fn folio_error(err: SummaryError, line: usize) -> vize_l0::dump::Error {
+fn folio_error(err: SummaryError, line: usize) -> vize_shared_lib::dump::Error {
     let message = match err {
         SummaryError::BadName { name, .. } => cstr!("invalid declaration name `{name}`"),
         SummaryError::BadContract { name, .. } => cstr!("invalid contract of `{name}`"),
@@ -342,5 +342,5 @@ fn folio_error(err: SummaryError, line: usize) -> vize_l0::dump::Error {
         SummaryError::EmptyConsumer => cstr!("empty consumer"),
         SummaryError::DuplicateUse { name, .. } => cstr!("duplicate use `{name}`"),
     };
-    vize_l0::dump::Error::new(line, message)
+    vize_shared_lib::dump::Error::new(line, message)
 }

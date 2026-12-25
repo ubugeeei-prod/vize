@@ -44,7 +44,7 @@ test("Davinci and OXC lock one CompactString implementation with a compatible re
 
   assert.deepEqual(versions, ["0.10.0"]);
 
-  const carton = workspacePackage(metadata, "vize_l0");
+  const carton = workspacePackage(metadata, "vize_shared_lib");
   const cartonDependency = carton.dependencies.find(
     (dependency) => dependency.name === "compact_str",
   );

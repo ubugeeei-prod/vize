@@ -74,7 +74,7 @@ non-executing `.txt` asset preserves the exact original Git source from
 `cc87bb5960ea9e49e82672205df919de58bb4b24`, SHA256
 `9affca9435fc96cc470bf07840c71ed17844629c3361749484c893269855fa5d`.
 The only admitted repaired owner is SHA256
-`f6b9060822826c8a3942ce9a7c40f5876bf82fb7b2bfef81f10ff3c68aec8ec0`.
+`5620350645fbd1a031ac9eba2a77817269e85f07401eae498cf071707feab6e4`.
 The API source-artifact loader and S007 current-law validator require this
 specific old/current binding, all eight raw function hashes, unchanged
 input/options prefixes and fixed-point suffixes, and all eight full snapshot

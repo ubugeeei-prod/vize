@@ -2,11 +2,11 @@
 
 use oxc_ast::ast::{Expression, FormalParameter};
 use oxc_span::GetSpan;
-use vize_l0::Span;
-use vize_l1::embed::{
+use vize_ir_l1::embed::{
     SourceError,
     syntax::{AdmittedDenseForHead, ForHead, RetainedExpression, RetainedSlotParams},
 };
+use vize_shared_lib::Span;
 
 use super::ReferenceSource;
 

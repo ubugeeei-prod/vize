@@ -16,69 +16,69 @@ analyse syntaxique, analyse sémantique, génération de code, linting, formatag
 
 ## Fondation
 
-| Caisse            | Rôle                                                                                                 |
-| ----------------- | ---------------------------------------------------------------------------------------------------- |
-| `vize_carton`     | Alloquateur partagé, chaînes, collections de hachages, flags, profiler, i18n et utilitaires DOM/tags |
-| `vize_relief`     | AST du modèle Vue partagé, erreurs du compilateur et options du compilateur                          |
-| `vize_armature`   | Tokenizer et parseur de modèles Vue                                                                  |
-| `vize_croquis`    | Analyse sémantique, suivi de la portée, métadonnées de liaison, réactivité et assistants TS virtuels |
-| `vize_croquis_cf` | Analyse sémantique inter-fichiers et diagnostics à l’échelle du projet                               |
+| Caisse                  | Rôle                                                                                                 |
+| ----------------------- | ---------------------------------------------------------------------------------------------------- |
+| `vize_carton`           | Alloquateur partagé, chaînes, collections de hachages, flags, profiler, i18n et utilitaires DOM/tags |
+| `vize_ast`              | AST du modèle Vue partagé, erreurs du compilateur et options du compilateur                          |
+| `vize_parser`           | Tokenizer et parseur de modèles Vue                                                                  |
+| `vize_semantic`         | Analyse sémantique, suivi de la portée, métadonnées de liaison, réactivité et assistants TS virtuels |
+| `vize_semantic_project` | Analyse sémantique inter-fichiers et diagnostics à l’échelle du projet                               |
 
 ## Compilation
 
-| Caisse               | Rôle                                                                                    |
-| -------------------- | --------------------------------------------------------------------------------------- |
-| `vize_atelier_core`  | Voie de transformation partagée et infrastructure de génération de code                 |
-| `vize_atelier_dom`   | Compilation de modèles orientée VDOM                                                    |
-| `vize_atelier_vapor` | Compilation de modèles en mode vapeur                                                   |
-| `vize_atelier_ssr`   | Compilation de modèles de rendu côté serveur                                            |
-| `vize_atelier_sfc`   | `.vue` analyse syntaxique ainsi que l’orchestration de scripts, de modèles et de styles |
-| `vize_atelier_jsx`   | Analyse partagée, réduction et intégration du compilateur JSX/TSX                       |
+| Caisse                | Rôle                                                                                    |
+| --------------------- | --------------------------------------------------------------------------------------- |
+| `vize_atelier_core`   | Voie de transformation partagée et infrastructure de génération de code                 |
+| `vize_compiler_vdom`  | Compilation de modèles orientée VDOM                                                    |
+| `vize_compiler_vapor` | Compilation de modèles en mode vapeur                                                   |
+| `vize_compiler_ssr`   | Compilation de modèles de rendu côté serveur                                            |
+| `vize_compiler_sfc`   | `.vue` analyse syntaxique ainsi que l’orchestration de scripts, de modèles et de styles |
+| `vize_compiler_jsx`   | Analyse partagée, réduction et intégration du compilateur JSX/TSX                       |
 
 ## Outils de développement
 
-| Caisse         | Rôle                                                                                                 |
-| -------------- | ---------------------------------------------------------------------------------------------------- |
-| `vize_patina`  | Mise en forme du linter et diagnostic du SFC Vue                                                     |
-| `vize_glyph`   | Formateur SFC Vue                                                                                    |
-| `vize_canon`   | Vérification de type consciente de Vue et génération virtuelle de TypeScript                         |
-| `vize_maestro` | Implémentation du protocole Language Server                                                          |
-| `vize_musea`   | Analyse syntaxique de l’art Musea, documentation, génération de palettes, autogénération et cœur VRT |
-| `vize_curator` | Charges utiles d’inspecteur local, métadonnées graphique/diff et rapports de profil                  |
-| `vize_fresco`  | Primitives d’interface utilisateur terminale utilisées par les expériences orientées TUI             |
+| Caisse                 | Rôle                                                                                                 |
+| ---------------------- | ---------------------------------------------------------------------------------------------------- |
+| `vize_linter`          | Mise en forme du linter et diagnostic du SFC Vue                                                     |
+| `vize_formatter`       | Formateur SFC Vue                                                                                    |
+| `vize_typechecker`     | Vérification de type consciente de Vue et génération virtuelle de TypeScript                         |
+| `vize_language_server` | Implémentation du protocole Language Server                                                          |
+| `vize_gallery`         | Analyse syntaxique de l’art Musea, documentation, génération de palettes, autogénération et cœur VRT |
+| `vize_inspector`       | Charges utiles d’inspecteur local, métadonnées graphique/diff et rapports de profil                  |
+| `vize_tui`             | Primitives d’interface utilisateur terminale utilisées par les expériences orientées TUI             |
 
 ## Couches de distribution
 
-| Caisse         | Rôle                                                             |
-| -------------- | ---------------------------------------------------------------- |
-| `vize_vitrine` | Liaisons NAPI et WASM partagées pour les consommateurs JS        |
-| `vize`         | CLI Rust-native plus réexportations en caisse pour les documents |
+| Caisse     | Rôle                                                             |
+| ---------- | ---------------------------------------------------------------- |
+| `vize_ffi` | Liaisons NAPI et WASM partagées pour les consommateurs JS        |
+| `vize`     | CLI Rust-native plus réexportations en caisse pour les documents |
 
 ## Notes
 
-- `vize_musea` 'est le noyau Rust pour les outils d’art de Musea. L’interface de la galerie et le flux de travail dev-server sont
+- `vize_gallery` 'est le noyau Rust pour les outils d’art de Musea. L’interface de la galerie et le flux de travail dev-server sont
   fourni par `@vizejs/vite-plugin-musea`.
-- `vize_curator` n’est pas publié. Elle possède des artefacts de développeurs locaux tels que des charges utiles d’inspecteur,
+- `vize_inspector` n’est pas publié. Elle possède des artefacts de développeurs locaux tels que des charges utiles d’inspecteur,
   rapports d’agent, métadonnées de graphes croisés et rendu de rapports de profil CLI. Le profileur de
   de bas niveau reste en `vize_carton` car les caisses partagées utilisent leurs propres chemins chauds.
-- `vize_vitrine` est le pont entre Rust et JS. Des paquets tels que `@vizejs/native` et
+- `vize_ffi` est le pont entre Rust et JS. Des paquets tels que `@vizejs/native` et
   `@vizejs/wasm` publie ses reliures.
   - `vize` est la caisse complète de Rust CLI dans l’espace de travail. Pour la version alpha v1, son canal binaire public est
     GitHub Releases ou Nix, tandis que le paquet npm `vize` est le point d’entrée du package script pris en charge.
 
 ## Cartographie des paquets
 
-| Package / Commande          | Caisse principale de rouille                                                             |
-| --------------------------- | ---------------------------------------------------------------------------------------- |
-| `vize build`                | `vize`, `vize_atelier_sfc`, `vize_atelier_dom`, `vize_atelier_vapor`, `vize_atelier_ssr` |
-| `vize fmt`                  | `vize`, `vize_glyph`                                                                     |
-| `vize lint`                 | `vize`, `vize_patina`                                                                    |
-| `vize check`                | `vize`, `vize_canon`                                                                     |
-| `vize inspector`            | `vize`, `vize_curator`                                                                   |
-| `vize lsp`                  | `vize`, `vize_maestro`                                                                   |
-| `@vizejs/vite-plugin`       | `vize_vitrine`, `vize_atelier_sfc`                                                       |
-| `@vizejs/native`            | `vize_vitrine`                                                                           |
-| `@vizejs/wasm`              | `vize_vitrine`                                                                           |
-| `@vizejs/vite-plugin-musea` | `vize_musea`, `vize_vitrine`                                                             |
-| `@vizejs/musea-mcp-server`  | `vize_musea`, `vize_vitrine`                                                             |
-| `oxlint-plugin-vize`        | `vize_patina`, `vize_vitrine`                                                            |
+| Package / Commande          | Caisse principale de rouille                                                                  |
+| --------------------------- | --------------------------------------------------------------------------------------------- |
+| `vize build`                | `vize`, `vize_compiler_sfc`, `vize_compiler_vdom`, `vize_compiler_vapor`, `vize_compiler_ssr` |
+| `vize fmt`                  | `vize`, `vize_formatter`                                                                      |
+| `vize lint`                 | `vize`, `vize_linter`                                                                         |
+| `vize check`                | `vize`, `vize_typechecker`                                                                    |
+| `vize inspector`            | `vize`, `vize_inspector`                                                                      |
+| `vize lsp`                  | `vize`, `vize_language_server`                                                                |
+| `@vizejs/vite-plugin`       | `vize_ffi`, `vize_compiler_sfc`                                                               |
+| `@vizejs/native`            | `vize_ffi`                                                                                    |
+| `@vizejs/wasm`              | `vize_ffi`                                                                                    |
+| `@vizejs/vite-plugin-musea` | `vize_gallery`, `vize_ffi`                                                                    |
+| `@vizejs/musea-mcp-server`  | `vize_gallery`, `vize_ffi`                                                                    |
+| `oxlint-plugin-vize`        | `vize_linter`, `vize_ffi`                                                                     |

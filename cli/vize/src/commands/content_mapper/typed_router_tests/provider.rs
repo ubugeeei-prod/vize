@@ -6,7 +6,7 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use vize_canon::{
+use vize_typechecker::{
     ContentMapperProjectConfiguration, generate_vue_content_mapper_transform_with_project_context,
 };
 
@@ -41,9 +41,14 @@ fn install(root: &Path, kind: &str) {
     }
     for entry in provider["files"].as_array().unwrap() {
         let path = entry["path"].as_str().unwrap();
-        let bytes = std::fs::read(fixture.join(kind).join(vize_l0::cstr!("{path}.txt"))).unwrap();
+        let bytes = std::fs::read(
+            fixture
+                .join(kind)
+                .join(vize_shared_lib::cstr!("{path}.txt")),
+        )
+        .unwrap();
         assert_eq!(bytes.len() as u64, entry["bytes"].as_u64().unwrap());
-        let mut hash = vize_l0::String::with_capacity(64);
+        let mut hash = vize_shared_lib::String::with_capacity(64);
         for byte in Sha256::digest(&bytes).iter() {
             write!(hash, "{byte:02x}").unwrap();
         }
@@ -175,7 +180,7 @@ fn provider_observation_reopen_and_failed_reload_keep_file_only_packets() {
     .unwrap_err();
     let rejected_reload = json!({"jsonrpc":"2.0","id":6,"error":{
         "code":-32603,
-        "message":vize_l0::cstr!("Failed to load content mapper configuration: {invalid}")
+        "message":vize_shared_lib::cstr!("Failed to load content mapper configuration: {invalid}")
     }});
     std::fs::write(&config, CONFIG).unwrap();
     let input = frames(&[

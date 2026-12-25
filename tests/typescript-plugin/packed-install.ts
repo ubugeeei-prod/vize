@@ -35,8 +35,8 @@ export function installPackedConsumer(
 ): PackedConsumer {
   const manifest = (name: string) =>
     JSON.parse(fs.readFileSync(path.join(root, name, "package.json"), "utf8")) as Manifest;
-  const nativeManifest = manifest("npm/native");
-  const pluginManifest = manifest("npm/typescript-plugin");
+  const nativeManifest = manifest("ffi/node");
+  const pluginManifest = manifest("typechecker/adapters/typescript-plugin");
   function pack(name: string, packageJson: object, files: readonly [string, string][]): string {
     const stage = path.join(temporary, name);
     fs.mkdirSync(stage);
@@ -55,7 +55,7 @@ export function installPackedConsumer(
     return path.join(output, report.filename);
   }
   const nativeImages = fs
-    .readdirSync(path.join(root, "npm/native"))
+    .readdirSync(path.join(root, "ffi/node"))
     .filter((name) => name.endsWith(".node"));
   const nativeFiles = [...nativeManifest.files, ...nativeImages];
   assert(
@@ -74,15 +74,18 @@ export function installPackedConsumer(
       peerDependenciesMeta: {},
       files: nativeFiles,
     },
-    nativeFiles.map((name) => [path.join(root, "npm/native", name), name]),
+    nativeFiles.map((name) => [path.join(root, "ffi/node", name), name]),
   );
   const pluginFiles = fs
-    .readdirSync(path.join(root, "npm/typescript-plugin"))
+    .readdirSync(path.join(root, "typechecker/adapters/typescript-plugin"))
     .filter((name) => /\.cjs$|\.d\.cts$|^README\.md$/.test(name));
   const plugin = pack(
     "plugin",
     { ...pluginManifest, dependencies: { "@vizejs/native": nativeManifest.version } },
-    pluginFiles.map((name) => [path.join(root, "npm/typescript-plugin", name), name]),
+    pluginFiles.map((name) => [
+      path.join(root, "typechecker/adapters/typescript-plugin", name),
+      name,
+    ]),
   );
   const consumer = path.join(temporary, "consumer");
   fs.mkdirSync(consumer);
@@ -111,7 +114,7 @@ export function installPackedConsumer(
   for (const name of pluginFiles)
     assert.equal(
       digest(fs.readFileSync(path.join(pluginPath, name))),
-      digest(fs.readFileSync(path.join(root, "npm/typescript-plugin", name))),
+      digest(fs.readFileSync(path.join(root, "typechecker/adapters/typescript-plugin", name))),
     );
   return { consumer, native, plugin, pluginPath, nativeFiles, pluginFiles, pluginManifest };
 }

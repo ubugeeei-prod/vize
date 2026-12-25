@@ -2,18 +2,18 @@
 
 pub use super::template_bindings::check_template_bindings;
 use super::{SfcTypeCheckResult, SfcTypeDiagnostic, SfcTypeSeverity};
-use vize_croquis::reactivity::ReactivityLossKind;
-use vize_croquis::setup_context::ViolationSeverity;
-use vize_l0::cstr;
+use vize_semantic::reactivity::ReactivityLossKind;
+use vize_semantic::setup_context::ViolationSeverity;
+use vize_shared_lib::cstr;
 
 /// Check props typing.
 pub fn check_props_typing(
-    summary: &vize_croquis::Croquis,
+    summary: &vize_semantic::Croquis,
     script_offset: u32,
     result: &mut SfcTypeCheckResult,
     strict: bool,
 ) {
-    use vize_croquis::macros::MacroKind;
+    use vize_semantic::macros::MacroKind;
 
     // Find defineProps call
     let define_props = summary
@@ -85,12 +85,12 @@ pub fn check_props_typing(
 
 /// Check emits typing.
 pub fn check_emits_typing(
-    summary: &vize_croquis::Croquis,
+    summary: &vize_semantic::Croquis,
     script_offset: u32,
     result: &mut SfcTypeCheckResult,
     strict: bool,
 ) {
-    use vize_croquis::macros::MacroKind;
+    use vize_semantic::macros::MacroKind;
 
     // Find defineEmits call
     let define_emits = summary
@@ -177,7 +177,7 @@ fn has_inferable_runtime_emits(runtime_args: &str) -> bool {
     !matches!(args, "" | "[]" | "{}")
 }
 pub fn check_reactivity(
-    summary: &vize_croquis::Croquis,
+    summary: &vize_semantic::Croquis,
     script_offset: u32,
     result: &mut SfcTypeCheckResult,
     strict: bool,
@@ -188,7 +188,7 @@ pub fn check_reactivity(
         SfcTypeSeverity::Warning
     };
 
-    for loss in vize_croquis::facts::reactivity_losses(summary) {
+    for loss in vize_semantic::facts::reactivity_losses(summary) {
         let message = match &loss.kind {
             ReactivityLossKind::ReactiveDestructure { source_name, .. } => {
                 cstr!("Destructuring reactive object '{source_name}' loses reactivity")
@@ -260,7 +260,7 @@ pub fn check_reactivity(
 
 /// Check for setup context violations (CSRP / memory leaks).
 pub fn check_setup_context(
-    summary: &vize_croquis::Croquis,
+    summary: &vize_semantic::Croquis,
     script_offset: u32,
     result: &mut SfcTypeCheckResult,
 ) {
@@ -285,7 +285,7 @@ pub fn check_setup_context(
 
 /// Check for invalid exports in `<script setup>`.
 pub fn check_invalid_exports(
-    summary: &vize_croquis::Croquis,
+    summary: &vize_semantic::Croquis,
     script_offset: u32,
     result: &mut SfcTypeCheckResult,
 ) {
@@ -306,7 +306,7 @@ pub fn check_invalid_exports(
 
 /// Check for observed fallthrough attrs issues with multi-root components.
 pub fn check_fallthrough_attrs(
-    summary: &vize_croquis::Croquis,
+    summary: &vize_semantic::Croquis,
     template_offset: u32,
     result: &mut SfcTypeCheckResult,
     strict: bool,

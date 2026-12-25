@@ -11,7 +11,7 @@ use vize_atelier_core::{
     parser::parse_with_options_and_template_syntax,
 };
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_l0::{String, dump::capture::StageCapture};
+use vize_shared_lib::{String, dump::capture::StageCapture};
 
 #[expect(
     clippy::too_many_arguments,
@@ -118,7 +118,7 @@ pub fn prepare_root_patterned_template<'d, 's>(
             .map(|_| location(&descriptor.source, start, end)),
     };
     if template.src.is_some()
-        || !vize_l1::container::lang::is_html_template(template.lang.as_deref())
+        || !vize_ir_l1::container::lang::is_html_template(template.lang.as_deref())
     {
         return Err(error(
             "Root v-match requires an inline HTML template.",

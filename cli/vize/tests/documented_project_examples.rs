@@ -1,7 +1,7 @@
 //! Run documentation projects through the real CLI; do not credit missing context.
 use serde_json::Value;
 use std::{fs, path::Path, process::Command};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 #[test]
 fn documented_cli_project_bad_and_good_pairs_match_the_supported_findings() {

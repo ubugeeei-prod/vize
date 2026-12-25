@@ -3,7 +3,7 @@
 //! Handles v-model on form elements: input, textarea, select.
 
 use vize_atelier_core::{DirectiveNode, ElementNode, RuntimeHelper};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 /// v-model modifier flags
 #[derive(Debug, Default, Clone)]
@@ -176,7 +176,7 @@ mod tests {
         use vize_atelier_core::{
             ElementNode, ExpressionNode, SimpleExpressionNode, SourceLocation,
         };
-        use vize_l0::{Allocator, Box};
+        use vize_shared_lib::{Allocator, Box};
 
         let allocator = Allocator::new();
         let element = ElementNode::new(&allocator, "input", SourceLocation::STUB);
@@ -199,7 +199,7 @@ mod tests {
         use vize_atelier_core::{
             ElementNode, ExpressionNode, SimpleExpressionNode, SourceLocation,
         };
-        use vize_l0::{Allocator, Box};
+        use vize_shared_lib::{Allocator, Box};
 
         let allocator = Allocator::new();
         let element = ElementNode::new(&allocator, "input", SourceLocation::STUB);

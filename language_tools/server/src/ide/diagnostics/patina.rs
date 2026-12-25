@@ -4,7 +4,7 @@ use super::{DiagnosticService, LineIndex, linter_options, sources};
 use tower_lsp::lsp_types::{
     CodeDescription, Diagnostic, DiagnosticSeverity, NumberOrString, Position, Range, Url,
 };
-use vize_patina::{HelpRenderTarget, LintPreset, render_help};
+use vize_linter::{HelpRenderTarget, LintPreset, render_help};
 
 #[cfg(feature = "native")]
 mod nuxt_globals;
@@ -13,7 +13,7 @@ pub(in crate::ide) fn linter_for_uri(
     state: &crate::server::ServerState,
     uri: &Url,
     ecosystem_enabled: bool,
-) -> Option<vize_patina::Linter> {
+) -> Option<vize_linter::Linter> {
     let (linter_config, rule_options, features) = state.linter_settings_for_uri(uri)?;
     if !linter_config.enabled {
         return None;
@@ -27,9 +27,9 @@ pub(in crate::ide) fn linter_for_uri(
     #[cfg(feature = "native")]
     let nuxt_disabled_rules = nuxt_installed.then(|| lint_options.disabled_rules.clone());
     let mut linter = if ecosystem_enabled && linter_config.preset.is_none() {
-        vize_patina::Linter::with_ecosystem()
+        vize_linter::Linter::with_ecosystem()
     } else {
-        vize_patina::Linter::with_preset(preset)
+        vize_linter::Linter::with_preset(preset)
     }
     .with_report_unused_disable_directives(linter_config.report_unused_disable_directives())
     .with_additional_rules(lint_options.additional_rules)
@@ -60,7 +60,7 @@ pub(in crate::ide) fn linter_for_uri(
     #[cfg(not(target_arch = "wasm32"))]
     let linter = if linter_config.strict_reactivity_enabled() {
         linter.with_rule(Box::new(
-            vize_patina::rules::type_aware::NoReactivityLoss::new(),
+            vize_linter::rules::type_aware::NoReactivityLoss::new(),
         ))
     } else {
         linter
@@ -69,7 +69,7 @@ pub(in crate::ide) fn linter_for_uri(
 }
 
 impl DiagnosticService {
-    /// Collect linter diagnostics from vize_patina.
+    /// Collect linter diagnostics from vize_linter.
     #[expect(
         clippy::disallowed_methods,
         clippy::disallowed_macros,
@@ -102,7 +102,7 @@ impl DiagnosticService {
             // The editor reports script syntax errors from its own parse.
             .filter(|lint_diag| lint_diag.rule_name != "parser/script")
             .map(|lint_diag| {
-                // Convert byte offsets directly in the SFC. vize_patina::lint_sfc
+                // Convert byte offsets directly in the SFC. vize_linter::lint_sfc
                 // already maps template diagnostics back to source coordinates.
                 let (start_line, start_col) = line_index.line_col(lint_diag.start as usize);
                 let (end_line, end_col) = line_index.line_col(lint_diag.end as usize);
@@ -130,8 +130,8 @@ impl DiagnosticService {
                         },
                     },
                     severity: Some(match lint_diag.severity {
-                        vize_patina::Severity::Error => DiagnosticSeverity::ERROR,
-                        vize_patina::Severity::Warning => DiagnosticSeverity::WARNING,
+                        vize_linter::Severity::Error => DiagnosticSeverity::ERROR,
+                        vize_linter::Severity::Warning => DiagnosticSeverity::WARNING,
                     }),
                     code: Some(NumberOrString::String(lint_diag.rule_name.to_string())),
                     code_description: linter_options::rule_docs_url(lint_diag.rule_name)

@@ -87,7 +87,7 @@ anything else. The retired host wrote this historical v1 document; current
 
 ## TS-32 — the corpus remarks-diff
 
-`davinci/vize_l1_to_l2/tests/davinci_remarks_corpus.rs` (feature
+`next/l1_to_l2/tests/davinci_remarks_corpus.rs` (feature
 `davinci-differential`, run by the required `clippy-and-test` job) sweeps
 every `.vue` file under `tests/_fixtures` (the `_git` submodules and
 `node_modules` excluded, so every checkout sweeps the same set), lowers each
@@ -117,7 +117,7 @@ produced for, spans in the frame of that file's pages (template bytes for
 the inspector and `analyzeSfc`). The member is additive to feed v1 —
 every producer emits it (possibly empty), and it is optional in the
 schema so earlier v1 documents stay valid. Producers: the inspector payload
-and wasm `analyzeSfc` (`vize_curator::inspector::template_remarks`, one run
+and wasm `analyzeSfc` (`vize_inspector::inspector::template_remarks`, one run
 of lowering + the L2 transform pipeline per inline HTML template) and
 the retired host's v1 directory feed (the run's own log). This is what the playground's
 decision view renders (C-5).
@@ -137,7 +137,7 @@ Every remark name a pass may emit, with its arguments in emission order —
 subject first. Adding a name or an argument key is a registry change in the
 same PR.
 
-### `s2.hoist-static` (`davinci/vize_l2/src/analysis/static_facts/remarks.rs`)
+### `s2.hoist-static` (`next/l2/src/analysis/static_facts/remarks.rs`)
 
 An analysis pass: `applied` means the hoist-licensing fact holds; whether
 DOM realization then hoists is position/option-dependent and not claimed.
@@ -160,7 +160,7 @@ Blockers come from the same functions the facts do
 (`consts::binding_blocker` / `props_blocker`, the region summary), so a
 remark cannot explain a decision the analysis did not make. TS-17 pins the
 full page for the `hoist` fixtures and re-derives every kind from the
-published facts (`davinci/vize_l1_to_l2/tests/hoist_pass_remarks.rs`).
+published facts (`next/l1_to_l2/tests/hoist_pass_remarks.rs`).
 
 ### `s3.extract-placements` (`crates/vize_impeto/src/extract/report.rs`)
 
@@ -181,10 +181,10 @@ when the candidate was measured and committed.
 the trial measured (0 when the candidate was not measured); `budget-left` is
 the component's remaining candidate budget. The remarks mirror the
 `[s3-extraction-folio]` decision rows one for one; TS-17 pins both pages
-(`davinci/vize_l2_to_l3/tests/extraction_snapshots.rs`), and a detached run
+(`next/l2_to_l3/tests/extraction_snapshots.rs`), and a detached run
 must return the identical extraction.
 
-TS-32 gates the corpus too: `davinci/vize_l2_to_l3/tests/davinci_l3_remarks_corpus.rs`
+TS-32 gates the corpus too: `next/l2_to_l3/tests/davinci_l3_remarks_corpus.rs`
 runs the `-O3` pipeline over the same sweep as the L2 gate and compares with
 `tests/_fixtures/davinci-s3-remarks-baseline.folio` under the same bless and
 explanation rules. The baseline pins 147 remarks over 433 files: 10 `group`

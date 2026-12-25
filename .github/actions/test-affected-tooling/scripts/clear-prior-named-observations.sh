@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/.github/actions/test-affected-tooling/scripts/clear-prior-named-observations.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.github/actions/test-affected-tooling/scripts/clear-prior-named-observations.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 rm -f -- target/differential/lsp-history-failures.json
 rm -rf -- target/differential/lsp-virtual-workspace-folders \
   target/differential/lsp-admitted-linked-editing \

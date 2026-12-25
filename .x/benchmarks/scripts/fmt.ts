@@ -3,7 +3,7 @@
  *
  * Usage:
  *   1. Build CLI: vp run --workspace-root build:cli
- *   2. Run benchmark: node tools/benchmarks/scripts/fmt.ts
+ *   2. Run benchmark: node .x/benchmarks/scripts/fmt.ts
  *
  * Input files are regenerated before each format run to ensure
  * consistent (unformatted) input.

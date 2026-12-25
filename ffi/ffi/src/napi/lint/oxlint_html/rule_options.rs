@@ -1,7 +1,7 @@
 //! Strict projection of the existing seven Oxlint rule-option schemas.
 
 use serde_json::Value;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 mod attribute_ignore;
 
@@ -110,11 +110,11 @@ pub(super) fn parse_rule_option(
         }
         "vue/v-on-event-hyphenation" => {
             if payload.is_object() {
-                let value: vize_l0::config::VOnEventHyphenationOptions =
+                let value: vize_shared_lib::config::VOnEventHyphenationOptions =
                     serde_json::from_value(payload.clone()).map_err(|error| cstr!("{error}"))?;
                 options.v_on_event_hyphenation = Some(match value.style {
-                    vize_l0::config::HyphenationStyle::Always => "always".to_owned(),
-                    vize_l0::config::HyphenationStyle::Never => "never".to_owned(),
+                    vize_shared_lib::config::HyphenationStyle::Always => "always".to_owned(),
+                    vize_shared_lib::config::HyphenationStyle::Never => "never".to_owned(),
                 });
                 options.v_on_event_hyphenation_ignore = Some(
                     value
@@ -142,9 +142,9 @@ pub(super) fn parse_rule_option(
 /// Apply only validated rule fields through the unchanged native converters.
 /// The caller must establish its explicit enabled set before this conversion.
 pub(super) fn apply_rule_options(
-    linter: vize_patina::Linter,
+    linter: vize_linter::Linter,
     options: PatinaLintOptionsNapi,
-) -> vize_patina::Linter {
+) -> vize_linter::Linter {
     let linter = configure_patina_rule_options(
         linter,
         options.component_name_in_template_casing.as_deref(),

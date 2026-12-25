@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/03-tool-comparison/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/03-tool-comparison/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Benchmark - Tool comparison
 
 on:
@@ -67,8 +67,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  VIZE_TOOL_BENCH_HOSTS_DIR: tools/benchmarks/typecheck-current-hosts
-  VIZE_TOOL_BENCH_VUE_TSC: tools/benchmarks/vue-tsc-current/node_modules/.bin/vue-tsc
+  VIZE_TOOL_BENCH_HOSTS_DIR: .x/benchmarks/typecheck-current-hosts
+  VIZE_TOOL_BENCH_VUE_TSC: .x/benchmarks/vue-tsc-current/node_modules/.bin/vue-tsc
   CARGO_TERM_COLOR: always
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   VIZE_TOOL_BENCH_FILE_COUNT: ${{ github.event_name == 'workflow_dispatch' && inputs.file_count || '3000' }}
@@ -112,7 +112,7 @@ jobs:
         env:
           VIZE_PUBLIC_VERSION: ${{ inputs.public_version }}
           VIZE_PORTABLE_RUNNER: ${{ matrix.runner }}
-        run: node tools/benchmarks/scripts/portable-release-ci.ts
+        run: node .x/benchmarks/scripts/portable-release-ci.ts
       - name: Upload portable measurements and npm lock
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
@@ -159,21 +159,21 @@ jobs:
               - '!.github/workflows/pkg-pr-new.yml'
               - '!.github/workflows/release*.yml'
               - '!.github/workflows/title-policy.yml'
-              - '!tools/benchmarks/scripts/check-gate.mjs'
-              - '!tools/benchmarks/scripts/check-gate-env.mjs'
-              - '!tools/benchmarks/scripts/check-gate-plants.mjs'
-              - '!tools/benchmarks/scripts/check-gate-report.ts'
-              - '!editors/**'
+              - '!.x/benchmarks/scripts/check-gate.mjs'
+              - '!.x/benchmarks/scripts/check-gate-env.mjs'
+              - '!.x/benchmarks/scripts/check-gate-plants.mjs'
+              - '!.x/benchmarks/scripts/check-gate-report.ts'
+              - '!language_tools/editors/**'
               - '!tests/**'
-              - '!tools/ci/commands/github/**'
-              - '!tools/support/github/**'
-              - '!tools/support/release/publish_*/**'
-              - '!tools/support/release/release/**'
-              - '!tools/ci/commands/source-coverage.ts'
-              - '!tools/ci/commands/source-file-lengths.ts'
-              - '!tools/ci/commands/check-warning-budget.ts'
-              - '!tools/commands/release/npm/tag.ts'
-              - '!tools/support/release/inject_native_optional_deps/**'
+              - '!.x/ci/commands/github/**'
+              - '!.x/support/github/**'
+              - '!.x/support/release/publish_*/**'
+              - '!.x/support/release/release/**'
+              - '!.x/ci/commands/source-coverage.ts'
+              - '!.x/ci/commands/source-file-lengths.ts'
+              - '!.x/ci/commands/check-warning-budget.ts'
+              - '!.x/commands/release/npm/tag.ts'
+              - '!.x/support/release/inject_native_optional_deps/**'
 
   tool-benchmark:
     name: tool-benchmark (${{ matrix.part }})
@@ -201,8 +201,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/03-tool-comparison/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/03-tool-comparison/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - name: Checkout benchmark commit
@@ -235,21 +235,21 @@ jobs:
         run: vp install --frozen-lockfile --prefer-offline
 
       - name: Install the pinned content-mapper hosts and Vue mapper
-        run: npm ci --prefix tools/benchmarks/typecheck-current-hosts --legacy-peer-deps --ignore-scripts --no-audit --no-fund
+        run: npm ci --prefix .x/benchmarks/typecheck-current-hosts --legacy-peer-deps --ignore-scripts --no-audit --no-fund
 
       - name: Install the current vue-tsc reference
-        run: npm ci --prefix tools/benchmarks/vue-tsc-current --ignore-scripts --no-audit --no-fund
+        run: npm ci --prefix .x/benchmarks/vue-tsc-current --ignore-scripts --no-audit --no-fund
 
       - name: Install the pinned Nuxt benchmark app
         if: ${{ matrix.part == 'tools' }}
-        run: npm ci --prefix tools/benchmarks/nuxt-app --ignore-scripts --no-audit --no-fund
+        run: npm ci --prefix .x/benchmarks/nuxt-app --ignore-scripts --no-audit --no-fund
 
       - name: Build Vize CLI
         run: cargo build --release -p vize
 
       - name: Verify CSS recovery in the shipped release profile
         if: ${{ matrix.part == 'tools' }}
-        run: cargo run --release -p vize_atelier_sfc --example css_engine_recovery
+        run: cargo run --release -p vize_compiler_sfc --example css_engine_recovery
 
       - name: Build native package
         run: vp run --workspace-root build:native
@@ -262,7 +262,7 @@ jobs:
         if: ${{ matrix.part == 'tools' }}
 
       - name: Audit the documented vue-tsc feature differences
-        run: node tools/benchmarks/scripts/vue-tsc-feature-audit.ts
+        run: node .x/benchmarks/scripts/vue-tsc-feature-audit.ts
         if: ${{ matrix.part == 'tools' }}
 
       - name: Preserve the feature comparison before benchmarking
@@ -317,8 +317,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/03-tool-comparison/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/03-tool-comparison/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - name: Checkout benchmark commit
@@ -386,7 +386,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           BENCHMARK_COMMENT_KEY: tool-${{ github.event.pull_request.head.sha }}
-        run: node tools/benchmarks/scripts/comment-pr.mjs --body tool-benchmark-summary.md --comment-key "$BENCHMARK_COMMENT_KEY"
+        run: node .x/benchmarks/scripts/comment-pr.mjs --body tool-benchmark-summary.md --comment-key "$BENCHMARK_COMMENT_KEY"
 
   tool-benchmark-commit:
     name: tool-benchmark-commit
@@ -410,8 +410,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/03-tool-comparison/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/03-tool-comparison/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - name: Checkout benchmark branch

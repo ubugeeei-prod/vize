@@ -12,7 +12,7 @@
 
 use std::path::PathBuf;
 
-use vize_patina::{LintResult, Linter};
+use vize_linter::{LintResult, Linter};
 
 /// These tests compare `jade` with its `pug` twin; the jade profile's own
 /// findings (`vue/prefer-pug-lang`) are pinned in `jade_profile_lint`.
@@ -224,7 +224,7 @@ fn refused_pug_and_jade_report_the_shared_lowering_errors_at_authored_bytes() {
     assert!(!paths.is_empty());
     for path in paths {
         let body = std::fs::read_to_string(&path).unwrap();
-        let lowered = vize_l1_to_l2::lower::pug::derive_template_source(&body);
+        let lowered = vize_ir_l1_to_l2::lower::pug::derive_template_source(&body);
         assert!(lowered.has_errors(), "{}", path.display());
         for lang in ["pug", "jade", "PuG", "JADE"] {
             let prefix = format!("<!-- 日本 🧭 -->\r\n<template lang=\"{lang}\">");
@@ -246,13 +246,15 @@ fn refused_pug_and_jade_report_the_shared_lowering_errors_at_authored_bytes() {
             let expected: Vec<_> = lowered
                 .diagnostics
                 .iter()
-                .filter(|diagnostic| diagnostic.severity() == vize_l0::diag::Severity::Error)
+                .filter(|diagnostic| {
+                    diagnostic.severity() == vize_shared_lib::diag::Severity::Error
+                })
                 .map(|diagnostic| {
                     (
                         diagnostic.message.as_str(),
                         prefix.len() as u32 + diagnostic.span.start,
                         prefix.len() as u32 + diagnostic.span.end,
-                        vize_patina::Severity::Error,
+                        vize_linter::Severity::Error,
                     )
                 })
                 .collect();
@@ -263,7 +265,7 @@ fn refused_pug_and_jade_report_the_shared_lowering_errors_at_authored_bytes() {
                 result
                     .diagnostics
                     .iter()
-                    .filter(|diagnostic| diagnostic.severity == vize_patina::Severity::Error)
+                    .filter(|diagnostic| diagnostic.severity == vize_linter::Severity::Error)
                     .count()
             );
             for diagnostic in &result.diagnostics {
@@ -296,7 +298,7 @@ fn a_refused_template_keeps_complete_independent_script_and_style_diagnostics() 
             }).collect()
         };
     let linter =
-        Linter::with_preset(vize_patina::LintPreset::Incremental).with_enabled_rules(Some(vec![
+        Linter::with_preset(vize_linter::LintPreset::Incremental).with_enabled_rules(Some(vec![
             "script/prefer-ref-over-reactive".into(),
             "css/no-important".into(),
         ]));
@@ -343,14 +345,14 @@ fn pinned_original_pug_and_jade_attribute_blocks_lint_like_their_html_twin() {
 #[test]
 fn an_unsupported_template_lang_keeps_script_style_and_style_parse_checks() {
     let linter =
-        Linter::with_preset(vize_patina::LintPreset::Incremental).with_enabled_rules(Some(vec![
+        Linter::with_preset(vize_linter::LintPreset::Incremental).with_enabled_rules(Some(vec![
             "script/prefer-ref-over-reactive".into(),
             "css/no-important".into(),
             "parser/template".into(),
         ]));
     let script_and_style = "<script setup>\nimport { reactive } from 'vue';\nconst state = reactive({ count: 0 });\n</script>\n\
          <style>.item { color: red !important; }\n.x { color: v-bind(foo +); }</style>";
-    let summary = |result: &vize_patina::LintResult| -> Vec<(&str, u32, u32)> {
+    let summary = |result: &vize_linter::LintResult| -> Vec<(&str, u32, u32)> {
         let mut found: Vec<_> = result
             .diagnostics
             .iter()

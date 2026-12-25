@@ -1,22 +1,22 @@
 //! Complete script diagnostics remain callable without array template exposure.
 use super::{Allocator, Span, block_on, configured, cstr, lower_sfc_native, options};
-use vize_canon::NativeVueError;
-use vize_l0::line_index::LineBreaks;
-use vize_l4::targets::ts::vue::VueProjectionError;
+use vize_compiler_emitter::targets::ts::vue::VueProjectionError;
+use vize_shared_lib::line_index::LineBreaks;
+use vize_typechecker::NativeVueError;
 
 #[test]
 fn original_array_vue_keeps_script_and_literal_checks_but_refuses_bound_templates() {
     let script = "/*😀*/ const items:{id:number}[]=[{id:\"bad\"}];items[0].id;";
     let primary: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../../davinci/vize_l4/tests/fixtures/array-program-checker.json"
+        "../../../../next/emitter/tests/fixtures/array-program-checker.json"
     ))
     .unwrap();
     let primary = &primary["cases"][3]["diagnostics"][0];
     let at = |diagnostic: &serde_json::Value| {
         let start = diagnostic["start"].as_u64().unwrap() as u32;
         let length = diagnostic["length"].as_u64().unwrap() as u32;
-        let byte = vize_l0::line_index::utf16_offset(script, start).unwrap();
-        let end = vize_l0::line_index::utf16_offset(script, start + length).unwrap();
+        let byte = vize_shared_lib::line_index::utf16_offset(script, start).unwrap();
+        let end = vize_shared_lib::line_index::utf16_offset(script, start + length).unwrap();
         let (sl, sc) = LineBreaks::Lsp.offset_to_position(script, byte);
         let (el, ec) = LineBreaks::Lsp.offset_to_position(script, end);
         (

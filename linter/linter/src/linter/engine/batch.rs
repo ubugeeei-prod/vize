@@ -11,7 +11,7 @@ use super::super::{
     native_type_aware::{self, PreparedSfc, TypeAwareFailure, plain_module::PreparedPlainModule},
 };
 use crate::context::ScriptSuppression;
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 /// Owned lint work; parsing arenas are released before checker publication.
 pub struct PreparedLint {
@@ -126,7 +126,7 @@ impl Linter {
         &self,
         source: &str,
         filename: &str,
-        lang: vize_atelier_jsx::JsxLang,
+        lang: vize_compiler_jsx::JsxLang,
     ) -> PreparedLint {
         if !native_type_aware::has_active_type_aware_rules(self) {
             return PreparedLint::complete(self.lint_jsx(source, filename, lang));

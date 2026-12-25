@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/tools/nix/scripts/activate-darwin.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.x/nix/scripts/activate-darwin.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 export VIZE_DARWIN_LIBICONV_LIB="@LIBICONV@/lib"
 export LIBRARY_PATH="$VIZE_DARWIN_LIBICONV_LIB${LIBRARY_PATH:+:$LIBRARY_PATH}"
 export RUSTFLAGS="-L native=$VIZE_DARWIN_LIBICONV_LIB${RUSTFLAGS:+ $RUSTFLAGS}"
@@ -7,9 +7,9 @@ export RUSTFLAGS="-L native=$VIZE_DARWIN_LIBICONV_LIB${RUSTFLAGS:+ $RUSTFLAGS}"
 export VIZE_MOLD="${VIZE_MOLD-@MOLD@}"
 # Replace or drop a launcher inherited from another worktree; keep any other linker.
 case "${CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER:-}" in
-  '' | */tools/support/launchers/mold-clang.sh)
+  '' | */.x/support/launchers/mold-clang.sh)
     if [ -n "$VIZE_MOLD" ]; then
-      export CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER="$VIZE_WORKSPACE_ROOT/tools/support/launchers/mold-clang.sh"
+      export CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER="$VIZE_WORKSPACE_ROOT/.x/support/launchers/mold-clang.sh"
     else
       unset CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER
     fi ;;

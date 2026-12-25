@@ -1,13 +1,13 @@
 use super::{assert_original, fingerprint, prior};
 use oxc_ast::ast::CommentKind;
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     LineEnding, NativeSfcDirectivePolicy, NativeSfcObservation, NativeSfcOptions,
     observe_native_sfc_in,
 };
-use vize_l0::Allocator;
-use vize_l1::embed::{Grammar, Lang, Shape, syntax::RetainedExpression};
-use vize_l1::markup::{ChildrenView, SelectedTemplateComponent};
-use vize_l1::{container::Vue, markup::SurfaceChild};
+use vize_ir_l1::embed::{Grammar, Lang, Shape, syntax::RetainedExpression};
+use vize_ir_l1::markup::{ChildrenView, SelectedTemplateComponent};
+use vize_ir_l1::{container::Vue, markup::SurfaceChild};
+use vize_shared_lib::Allocator;
 
 pub(super) fn options(width: usize, indent: usize, ending: LineEnding) -> NativeSfcOptions {
     let mut options = prior::options(width, indent, ending);

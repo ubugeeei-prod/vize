@@ -5,8 +5,8 @@ import {
   canonicalTimestamp,
   completedCanonicalWorker,
   validateCanonicalUpload,
-} from "../../tools/support/compat/github/canonical-corpus-workers.mjs";
-import { selectCanonicalWorkers } from "../../tools/support/compat/github/canonical-corpus-workers.mjs";
+} from "../../.x/support/compat/github/canonical-corpus-workers.mjs";
+import { selectCanonicalWorkers } from "../../.x/support/compat/github/canonical-corpus-workers.mjs";
 import {
   artifactBase64,
   checkBase64,

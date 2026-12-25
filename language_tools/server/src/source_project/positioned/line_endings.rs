@@ -1,8 +1,8 @@
 //! Preserve selected bytes when an editor cannot address a CRLF interior.
 use super::SnapshotKey;
 use tower_lsp::lsp_types::{AnnotatedTextEdit, OneOf, Position, Range, TextEdit};
-use vize_l0::line_index::{LineBreaks, utf16_len};
-use vize_l1::edit::SpanEdit;
+use vize_ir_l1::edit::SpanEdit;
+use vize_shared_lib::line_index::{LineBreaks, utf16_len};
 
 type Edit<'a, 'r> = SpanEdit<'a, 'r, SnapshotKey<'a>>;
 
@@ -15,9 +15,9 @@ fn inside_crlf(bytes: &[u8], at: usize) -> bool {
 /// pair, including when standalone CR and LF also occur in the same prefix.
 pub(super) fn single_range(
     source: &str,
-    span: vize_l0::Span,
-) -> Option<vize_l0::line_index::Range> {
-    use vize_l0::line_index::Range;
+    span: vize_shared_lib::Span,
+) -> Option<vize_shared_lib::line_index::Range> {
+    use vize_shared_lib::line_index::Range;
     let start = span.start as usize;
     let end = span.end as usize;
     if inside_crlf(source.as_bytes(), start) || inside_crlf(source.as_bytes(), end) {

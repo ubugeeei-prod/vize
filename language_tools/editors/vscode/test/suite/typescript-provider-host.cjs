@@ -117,7 +117,7 @@ async function run() {
 async function checkInheritedConfiguration(workspace) {
   const crypto = require("node:crypto");
   const { files, expected, pack } =
-    require("../../../../tests/typescript-plugin/project-fixture.cjs").readProjectFixture();
+    require("../../../../../tests/typescript-plugin/project-fixture.cjs").readProjectFixture();
   const root = path.join(workspace, "継承設定");
   const src = path.join(root, "src");
   fs.mkdirSync(src, { recursive: true });

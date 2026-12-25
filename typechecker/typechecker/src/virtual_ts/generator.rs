@@ -80,8 +80,8 @@ use super::{
     },
 };
 use vize_carton::{FxHashMap, String, append, config::VueVersion, cstr, profile};
-use vize_croquis::{Croquis, script_parser::ScriptParses};
-use vize_l0::ts;
+use vize_semantic::{Croquis, script_parser::ScriptParses};
+use vize_shared_lib::ts;
 
 #[expect(
     clippy::redundant_closure_call,
@@ -91,7 +91,7 @@ use vize_l0::ts;
 pub(crate) fn generate_virtual_ts_with_shared_parses(
     summary: &Croquis,
     script_content: Option<&str>,
-    template_ast: Option<&vize_relief::RootNode<'_>>,
+    template_ast: Option<&vize_ast::RootNode<'_>>,
     script_offset: u32,
     template_offset: u32,
     options: &VirtualTsOptions,

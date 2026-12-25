@@ -1,9 +1,9 @@
 #![expect(clippy::expect_used, reason = "tests assert by panicking")]
 use std::borrow::Cow;
 
-use vize_glyph::{FormatOptions, format_sfc};
-use vize_l0::{FxHashMap, String};
-use vize_l1::container::vue::boundary::split_blocks;
+use vize_formatter::{FormatOptions, format_sfc};
+use vize_ir_l1::container::vue::boundary::split_blocks;
+use vize_shared_lib::{FxHashMap, String};
 
 type BlockAttrs<'a> = FxHashMap<Cow<'a, str>, Cow<'a, str>>;
 

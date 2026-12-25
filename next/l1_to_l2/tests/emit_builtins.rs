@@ -12,8 +12,8 @@
 use crate::support;
 
 use support::with_transformed;
-use vize_l0::Allocator;
-use vize_l4::targets::dom::artifact::emit_dom;
+use vize_compiler_emitter::targets::dom::artifact::emit_dom;
+use vize_shared_lib::Allocator;
 
 fn assembled(source: &str) -> String {
     with_transformed(source, |lowered, _folio, facts, _budget| {
@@ -26,10 +26,10 @@ fn assembled(source: &str) -> String {
 
 fn legacy(source: &str) -> String {
     let allocator = Allocator::new();
-    let (_, errors, output) = vize_atelier_dom::compile_template_legacy_with_options(
+    let (_, errors, output) = vize_compiler_vdom::compile_template_legacy_with_options(
         &allocator,
         source,
-        vize_atelier_dom::DomCompilerOptions::default(),
+        vize_compiler_vdom::DomCompilerOptions::default(),
     );
     let blocking: Vec<_> = errors
         .iter()

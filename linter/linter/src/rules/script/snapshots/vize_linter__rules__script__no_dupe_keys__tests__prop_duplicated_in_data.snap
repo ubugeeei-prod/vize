@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/script/no_dupe_keys.rs
+source: linter/linter/src/rules/script/no_dupe_keys.rs
 expression: result.diagnostics
 ---
 [

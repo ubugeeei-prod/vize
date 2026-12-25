@@ -231,7 +231,7 @@ fn write_project_artifact(
             context,
             Path::new("node"),
             &[
-                root.join("tools/support/compat/fixtures/typecheck-baseline-provider.ts")
+                root.join(".x/support/compat/fixtures/typecheck-baseline-provider.ts")
                     .display()
                     .to_string(),
                 "verify".into(),
@@ -4532,7 +4532,7 @@ fn parse_args(argv: Vec<String>, root: &Path) -> Result<Args, String> {
 
 fn print_help() {
     println!(
-        "usage: rust-script tools/commands/fixtures/typecheck-divergence-report.rs --report-dir dir --vize-bin path --vue-tsc-bin path [--registry path] [--documented-differences path] [--budget-mode enforce|record-only] [--shard-index n] [--shard-count n]"
+        "usage: rust-script .x/commands/fixtures/typecheck-divergence-report.rs --report-dir dir --vize-bin path --vue-tsc-bin path [--registry path] [--documented-differences path] [--budget-mode enforce|record-only] [--shard-index n] [--shard-count n]"
     );
 }
 

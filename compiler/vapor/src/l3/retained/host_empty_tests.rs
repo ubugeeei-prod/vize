@@ -1,5 +1,5 @@
 use super::Retained;
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn host_empty_expressions_remain_available_to_the_retained_generator() {
@@ -8,8 +8,8 @@ fn host_empty_expressions_remain_available_to_the_retained_generator() {
         "/../../tests/_fixtures/tsrx/mount/empty-consumers.tsrx"
     ));
     let allocator = Allocator::new();
-    let module = vize_l1::markup::tsrx::parse(&allocator, source);
-    let lowered = vize_l2::lang::tsrx::lower(&allocator, &module).unwrap();
+    let module = vize_ir_l1::markup::tsrx::parse(&allocator, source);
+    let lowered = vize_ir_l2::lang::tsrx::lower(&allocator, &module).unwrap();
     let retained = Retained::collect(&allocator, lowered.regions()[0].artifact().root());
     let mut expressions: std::vec::Vec<_> = retained
         .source

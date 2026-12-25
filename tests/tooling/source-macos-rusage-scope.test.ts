@@ -3,7 +3,7 @@ import { test } from "node:test";
 import {
   inferInstructionScope,
   retiredInstructions,
-} from "../../tools/benchmarks/scripts/source-macos-rusage-scope.ts";
+} from "../../.x/benchmarks/scripts/source-macos-rusage-scope.ts";
 
 test("missing retired-instruction fields stay unavailable and unrelated numeric lines do not substitute", () => {
   assert.deepEqual(retiredInstructions("1234 maximum resident set size\n42 cycles elapsed\n"), {

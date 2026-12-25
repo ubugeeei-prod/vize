@@ -1,6 +1,6 @@
 use super::*;
-use vize_l3::decision::dom::DomUnsupported;
-use vize_l4::{module::setup::SetupEmitErrorKind, targets::dom::DomErrorKind};
+use vize_compiler_emitter::{module::setup::SetupEmitErrorKind, targets::dom::DomErrorKind};
+use vize_ir_l3::decision::dom::DomUnsupported;
 
 #[test]
 fn unsupported_original_programs_and_whole_envelopes_remain_owned_refusals() {
@@ -102,7 +102,7 @@ fn genuine_original_constant_empty_for_retains_custody_and_emits_stable_module()
     );
     let admitted = compiled.observation().admitted().unwrap();
     let file = admitted.setup().l2ir();
-    let vize_l2::op::Op::OriginalFor(original) = &file.artifact().root().ops[0] else {
+    let vize_ir_l2::op::Op::OriginalFor(original) = &file.artifact().root().ops[0] else {
         panic!("actual original For")
     };
     let head = file.for_head_for(original).unwrap();

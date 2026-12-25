@@ -10,7 +10,7 @@ use std::cmp::Ordering;
 
 use serde::{Deserialize, Deserializer, Serialize, de};
 use sha2::{Digest, Sha256};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use crate::{ContentFingerprint, contract::is_stable_id};
 

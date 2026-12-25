@@ -4,12 +4,12 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { readDeclaredPackagePaths } from "../../tools/support/compat/fixtures/typecheck-baseline-isolation.ts";
+import { readDeclaredPackagePaths } from "../../.x/support/compat/fixtures/typecheck-baseline-isolation.ts";
 import {
   ancestorPackagePath,
   packageNameFromExtendsSpecifier,
-} from "../../tools/support/compat/fixtures/typecheck-baseline-isolation-package-extends.ts";
-import { isolateUniqueLocalTypePackages } from "../../tools/support/compat/fixtures/typecheck-baseline-isolation-unique.ts";
+} from "../../.x/support/compat/fixtures/typecheck-baseline-isolation-package-extends.ts";
+import { isolateUniqueLocalTypePackages } from "../../.x/support/compat/fixtures/typecheck-baseline-isolation-unique.ts";
 
 /**
  * Relative `extends` is already followed for `paths`. A package-name specifier

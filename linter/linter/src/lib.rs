@@ -1,6 +1,6 @@
 #![deny(missing_docs)]
 
-//! # vize_patina
+//! # vize_linter
 //!
 //! Patina - The quality checker for Vize.
 //! Linter for Vue.js Single File Components.
@@ -10,18 +10,18 @@
 //! **Patina** (/ˈpætɪnə/) refers to the greenish layer that forms on copper,
 //! bronze, and similar metals through oxidation over time. In art and antiques,
 //! patina is highly valued as it indicates authenticity, age, and quality.
-//! `vize_patina` examines Vue SFC code to ensure its quality and authenticity.
+//! `vize_linter` examines Vue SFC code to ensure its quality and authenticity.
 //!
 //! ## Features
 //!
 //! - Rich diagnostic output with code snippets and suggestions (like oxlint)
 //! - eslint-plugin-vue compatible rules
-//! - LSP-ready design for integration with vize_maestro
+//! - LSP-ready design for integration with vize_language_server
 //!
 //! ## Usage
 //!
 //! ```rust
-//! use vize_patina::{Linter, OutputFormat, format_results};
+//! use vize_linter::{Linter, OutputFormat, format_results};
 //!
 //! let linter = Linter::new();
 //! let filename = "test.vue";
@@ -194,8 +194,8 @@ pub use telegraph::{
     Emitter, FormatEmitter, JsonEmitter, LintTransmission, LspDiagnostic, LspEmitter, Telegraph,
     TextEmitter,
 };
-pub use vize_atelier_jsx::JsxLang;
 pub use vize_carton::i18n::Locale;
+pub use vize_compiler_jsx::JsxLang;
 
 /// Lint a Vue template source with default rules
 ///

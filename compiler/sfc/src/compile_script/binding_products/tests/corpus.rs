@@ -86,10 +86,10 @@ fn run(profile: bool) {
                 }
             }
         }
-        let observation = vize_l1_to_l2::native_file::lower_sfc_native(
+        let observation = vize_ir_l1_to_l2::native_file::lower_sfc_native(
             &arena,
             source,
-            vize_l1::container::vue::DescriptorOptions {
+            vize_ir_l1::container::vue::DescriptorOptions {
                 version: vize_carton::config::VueVersion::V3,
                 dialect: vize_carton::config::VueDialect::Vue,
                 template: Default::default(),

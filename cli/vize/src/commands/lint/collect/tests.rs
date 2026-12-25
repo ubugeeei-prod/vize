@@ -224,7 +224,7 @@ fn explicit_inputs_can_select_files_under_normally_excluded_directories() {
         for pattern in [
             file.display().to_string(),
             file.parent().unwrap().display().to_string(),
-            root.join(vize_l0::cstr!("**/{excluded}/*.vue").as_str())
+            root.join(vize_shared_lib::cstr!("**/{excluded}/*.vue").as_str())
                 .display()
                 .to_string(),
         ] {
@@ -301,8 +301,10 @@ fn collection_reports_each_pattern_with_no_lintable_matches() {
     assert_eq!(
         collection.unmatched_patterns,
         vec![
-            vize_l0::String::from(dir.path().join("src/**/*.{vue,ts}").display().to_string()),
-            vize_l0::String::from(dir.path().join("src/**/*.vue").display().to_string())
+            vize_shared_lib::String::from(
+                dir.path().join("src/**/*.{vue,ts}").display().to_string()
+            ),
+            vize_shared_lib::String::from(dir.path().join("src/**/*.vue").display().to_string())
         ]
     );
 }
@@ -324,7 +326,10 @@ fn collection_does_not_report_overlapping_patterns_as_empty() {
     );
 
     assert_eq!(collection.files, vec![script]);
-    assert_eq!(collection.unmatched_patterns, Vec::<vize_l0::String>::new());
+    assert_eq!(
+        collection.unmatched_patterns,
+        Vec::<vize_shared_lib::String>::new()
+    );
 }
 
 #[test]
@@ -345,17 +350,20 @@ fn collection_reports_ignored_explicit_files_apart_from_unmatched_patterns() {
     let collection = collect_lint_file_collection(&[pattern.clone().into()], ignore_set.as_ref());
 
     assert_eq!(collection.files, Vec::<std::path::PathBuf>::new());
-    assert_eq!(collection.unmatched_patterns, Vec::<vize_l0::String>::new());
+    assert_eq!(
+        collection.unmatched_patterns,
+        Vec::<vize_shared_lib::String>::new()
+    );
     assert_eq!(
         collection.ignored_files,
-        vec![vize_l0::String::from(pattern)]
+        vec![vize_shared_lib::String::from(pattern)]
     );
 
     let glob = src.join("*.vue").display().to_string();
     let collection = collect_lint_file_collection(&[glob.clone().into()], ignore_set.as_ref());
     assert_eq!(
         collection.unmatched_patterns,
-        vec![vize_l0::String::from(glob)]
+        vec![vize_shared_lib::String::from(glob)]
     );
     assert!(collection.ignored_files.is_empty());
 }

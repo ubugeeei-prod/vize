@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 
 use tower_lsp::lsp_types::GotoDefinitionResponse;
-use vize_canon::CorsaBridge;
+use vize_typechecker::CorsaBridge;
 
 use crate::ide::IdeContext;
 
@@ -16,7 +16,7 @@ pub(crate) fn setup_component_file_at_tag(
     name: &str,
     tag_start: usize,
 ) -> Option<PathBuf> {
-    if vize_l0::is_platform_tag(name) {
+    if vize_shared_lib::is_platform_tag(name) {
         return None;
     }
     // HTML contexts start at `<`; Pug contexts already start at the name.

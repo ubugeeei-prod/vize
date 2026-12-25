@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { checkCanonicalVueConsumer } from "./support/vite-vue-packed-consumer.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const plugin = path.join(root, "npm/builder/vite");
+const plugin = path.join(root, "builders/vite");
 const require = createRequire(path.join(plugin, "package.json"));
 const vpPackage = require.resolve("vite-plus/package.json");
 const vp = path.join(path.dirname(vpPackage), "bin/vp");
@@ -28,8 +28,8 @@ function run(cwd: string, args: string[], expected = 0, environment: NodeJS.Proc
 }
 
 test("packed defineConfig runs native and Vite+ tools using the consumer's installed peer", () => {
-  run(path.join(root, "npm/cli"), ["pack"]);
-  run(path.join(root, "npm/builder/unplugin"), ["pack"]);
+  run(path.join(root, "cli/npm/vize"), ["pack"]);
+  run(path.join(root, "builders/unplugin"), ["pack"]);
   run(plugin, ["pack"]);
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-vp-consumer space-"));
   try {

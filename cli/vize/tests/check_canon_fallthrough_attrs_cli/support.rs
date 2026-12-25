@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 mod run;
 
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 fn workspace_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -64,7 +64,7 @@ fn workspace_vue_package() -> Option<PathBuf> {
         root.join("playground/node_modules/vue"),
         root.join("examples/vite-musea/node_modules/vue"),
         root.join("examples/jsx-tsx/node_modules/vue"),
-        root.join("npm/framework/nuxt/node_modules/vue"),
+        root.join("builders/nuxt/node_modules/vue"),
     ]
     .into_iter()
     .find(|candidate| is_real_vue_package(candidate));

@@ -4,19 +4,19 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { planSourceChecks } from "../../tools/support/compat/github/plan-source-checks.ts";
-import { planAffectedRust } from "../../tools/support/compat/github/plan-affected-rust.ts";
+import { planSourceChecks } from "../../.x/support/compat/github/plan-source-checks.ts";
+import { planAffectedRust } from "../../.x/support/compat/github/plan-affected-rust.ts";
 import { fixture } from "./_helpers/rust-workspace-fixture.ts";
 
 void test("known census renderers and owned reports retain tooling without product source lanes", () => {
   const paths = [
-    "tools/support/compat/davinci/croquis-consumers.ts",
-    "tools/support/compat/davinci/lib/croquis-render.ts",
-    "tools/support/compat/davinci/lib/croquis-shards.ts",
-    "docs/davinci/plan/croquis-consumption.md",
-    "docs/davinci/plan/croquis-consumption/vize.md",
-    "docs/davinci/plan/croquis-consumption/vize_l0_derive.md",
-    "docs/davinci/plan/croquis-consumption/vize_atelier_sfc.md",
+    ".x/support/compat/next/croquis-consumers.ts",
+    ".x/support/compat/next/lib/croquis-render.ts",
+    ".x/support/compat/next/lib/croquis-shards.ts",
+    "docs/next/plan/croquis-consumption.md",
+    "docs/next/plan/croquis-consumption/vize.md",
+    "docs/next/plan/croquis-consumption/vize_shared_lib_derive.md",
+    "docs/next/plan/croquis-consumption/vize_compiler_sfc.md",
   ];
   for (const path of paths) {
     assert.deepEqual(
@@ -30,20 +30,20 @@ void test("known census renderers and owned reports retain tooling without produ
 
 void test("mixed census changes retain every native, workflow and shared configuration lane", () => {
   for (const path of [
-    "davinci/vize_l1/src/lib.rs",
-    "crates/vize_atelier_sfc/src/native/setup.rs",
+    "next/l1/src/lib.rs",
+    "compiler/sfc/src/native/setup.rs",
     "tests/expected/native/setup.snap",
     "tests/tooling/native-sfc-js-setup-reference.test.ts",
     ".github/actions/test-native-js-setup/action.yml",
     ".github/workflows/pr-source-checks.yml",
     "Cargo.lock",
     ".cargo/config.toml",
-    "npm/cli/schemas/vize.config.schema.json",
-    "docs/davinci/plan/key-manifests.md",
-    "docs/davinci/plan/budgets.toml",
+    "cli/npm/vize/schemas/vize.config.schema.json",
+    "docs/next/plan/key-manifests.md",
+    "docs/next/plan/budgets.toml",
   ]) {
     assert.deepEqual(
-      planSourceChecks(["docs/davinci/plan/croquis-consumption/vize_l1.md", path]),
+      planSourceChecks(["docs/next/plan/croquis-consumption/vize_ir_l1.md", path]),
       { ...planSourceChecks([path]), tooling: true },
       path,
     );
@@ -52,15 +52,15 @@ void test("mixed census changes retain every native, workflow and shared configu
 
 void test("unknown census helpers and authored contracts keep the full conservative source fallback", () => {
   for (const path of [
-    "tools/support/compat/davinci/lib/croquis-analysis.ts",
-    "tools/support/compat/davinci/lib/new-census-helper.mjs",
-    "tools/support/compat/davinci/croquis-consumers.rs",
-    "docs/davinci/plan/croquis-consumption.schema.json",
-    "docs/davinci/plan/croquis-consumption/contract.md",
-    "docs/davinci/plan/croquis-consumption/vize_l1.json",
-    "docs/davinci/plan/croquis-consumption/vize_l1.rs.md",
-    "docs/davinci/plan/croquis-consumption/nested/vize_l1.md",
-    "docs/davinci/plan/croquis-consumption/../key-manifests.md",
+    ".x/support/compat/next/lib/croquis-analysis.ts",
+    ".x/support/compat/next/lib/new-census-helper.mjs",
+    ".x/support/compat/next/croquis-consumers.rs",
+    "docs/next/plan/croquis-consumption.schema.json",
+    "docs/next/plan/croquis-consumption/contract.md",
+    "docs/next/plan/croquis-consumption/vize_ir_l1.json",
+    "docs/next/plan/croquis-consumption/vize_ir_l1.rs.md",
+    "docs/next/plan/croquis-consumption/nested/vize_ir_l1.md",
+    "docs/next/plan/croquis-consumption/../key-manifests.md",
   ]) {
     assert.deepEqual(
       planSourceChecks([path]),
@@ -97,7 +97,7 @@ void test("named census renderers and reports remain outside workspace Rust sour
     .filter(Boolean);
   assert.ok(paths.length, "workspace member list must not be empty");
   for (const path of paths) {
-    const member = /^"((?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+)",?$/.exec(path);
+    const member = /^"((?:\.?[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+)",?$/.exec(path);
     assert.ok(member, `workspace member syntax requires source-scope review: ${path}`);
     visit(join(root, member[1]));
   }
@@ -105,11 +105,11 @@ void test("named census renderers and reports remain outside workspace Rust sour
 
 void test("census-only reports and exact Node renderers select no workspace Rust packages", () => {
   const plan = planAffectedRust(fixture(), [
-    "docs/davinci/plan/croquis-consumption.md",
-    "docs/davinci/plan/croquis-consumption/vize_atelier_sfc.md",
-    "tools/support/compat/davinci/croquis-consumers.ts",
-    "tools/support/compat/davinci/lib/croquis-render.ts",
-    "tools/support/compat/davinci/lib/croquis-shards.ts",
+    "docs/next/plan/croquis-consumption.md",
+    "docs/next/plan/croquis-consumption/vize_compiler_sfc.md",
+    ".x/support/compat/next/croquis-consumers.ts",
+    ".x/support/compat/next/lib/croquis-render.ts",
+    ".x/support/compat/next/lib/croquis-shards.ts",
   ]);
   assert.equal(plan.scope, "none");
   assert.deepEqual(plan.packages, []);
@@ -121,8 +121,8 @@ void test("mixed census and Rust changes preserve every transitive actual consum
   assert.deepEqual(
     planAffectedRust(fixture(), [
       path,
-      "docs/davinci/plan/croquis-consumption/vize_l1.md",
-      "tools/support/compat/davinci/lib/croquis-render.ts",
+      "docs/next/plan/croquis-consumption/vize_ir_l1.md",
+      ".x/support/compat/next/lib/croquis-render.ts",
     ]),
     planAffectedRust(fixture(), [path]),
   );
@@ -131,18 +131,18 @@ void test("mixed census and Rust changes preserve every transitive actual consum
 void test("census stays metadata-only in queue while workflow changes and unknown contracts remain broad", () => {
   const metadata = fixture();
   const all = planAffectedRust(metadata, ["Cargo.lock"]);
-  const census = "docs/davinci/plan/croquis-consumption/vize_l1.md";
+  const census = "docs/next/plan/croquis-consumption/vize_ir_l1.md";
   assert.deepEqual(planAffectedRust(metadata, [census], "merge_group").packages, []);
   for (const path of [
     ".github/workflows/pr-source-checks.yml",
     ".github/actions/test-native-js-setup/action.yml",
     "Cargo.lock",
     ".cargo/config.toml",
-    "npm/cli/schemas/vize.config.schema.json",
-    "docs/davinci/plan/key-manifests.md",
-    "docs/davinci/plan/croquis-consumption/contract.md",
-    "docs/davinci/plan/croquis-consumption/vize_l1.json",
-    "tools/support/compat/davinci/lib/new-census-helper.mjs",
+    "cli/npm/vize/schemas/vize.config.schema.json",
+    "docs/next/plan/key-manifests.md",
+    "docs/next/plan/croquis-consumption/contract.md",
+    "docs/next/plan/croquis-consumption/vize_ir_l1.json",
+    ".x/support/compat/next/lib/new-census-helper.mjs",
   ]) {
     const plan = planAffectedRust(metadata, [census, path]);
     assert.equal(plan.scope, "workspace", path);

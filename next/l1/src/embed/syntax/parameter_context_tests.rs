@@ -1,5 +1,5 @@
 use super::{Embed, EmbedHole, EmbedSource, Grammar, Lang, Shape, parse_once};
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 fn embed(text: &str, shape: Shape, lang: Lang) -> Embed<'_> {
     Embed {

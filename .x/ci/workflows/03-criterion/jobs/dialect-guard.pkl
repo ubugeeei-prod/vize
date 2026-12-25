@@ -32,7 +32,7 @@ steps = new Listing {
   // invalidating each other's incremental cache.
   ci.command("Build vize (legacy OFF)", "cargo build --profile ci-opt -p vize --target-dir target/off")
   ci.command("Build vize (legacy ON)", "cargo build --profile ci-opt -p vize --features legacy --target-dir target/on")
-  ci.command("Generate Vue 3 corpus", #"node tools/benchmarks/scripts/generate.mjs "$DIALECT_GUARD_FILE_COUNT""#)
+  ci.command("Generate Vue 3 corpus", #"node .x/benchmarks/scripts/generate.mjs "$DIALECT_GUARD_FILE_COUNT""#)
   new Dynamic {
     name = "Compare legacy OFF vs ON"
     run = #". "${{ env.VIZE_CI_FILES }}/compare-legacy-off-vs-on.sh""#

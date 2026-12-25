@@ -1,4 +1,6 @@
-use vize_l1::container::vue::{Vue2DescriptorObservation, Vue2DescriptorRefusal, Vue2TemplateView};
+use vize_ir_l1::container::vue::{
+    Vue2DescriptorObservation, Vue2DescriptorRefusal, Vue2TemplateView,
+};
 
 use super::super::{Doc, print};
 use super::{NativeVue2SfcOptions, NativeVue2SfcRefusal};
@@ -16,8 +18,8 @@ pub(super) enum Outcome<'a> {
 /// Whole historical grammar, native classic runtime and defaults stay separate.
 ///
 /// ```
-/// use vize_glyph::native_doc::{NativeVue2SfcOptions, observe_native_vue2_sfc_in};
-/// use vize_l0::Allocator;
+/// use vize_formatter::native_doc::{NativeVue2SfcOptions, observe_native_vue2_sfc_in};
+/// use vize_shared_lib::Allocator;
 /// let arena = Allocator::default();
 /// let owner = observe_native_vue2_sfc_in(&arena,
 ///     "<template><div>{{a+b|upper}}</div></template>", NativeVue2SfcOptions::default());
@@ -27,25 +29,25 @@ pub(super) enum Outcome<'a> {
 /// ```
 ///
 /// ```compile_fail,E0616
-/// use vize_glyph::native_doc::{NativeVue2SfcOptions, observe_native_vue2_sfc_in};
-/// use vize_l0::Allocator;
+/// use vize_formatter::native_doc::{NativeVue2SfcOptions, observe_native_vue2_sfc_in};
+/// use vize_shared_lib::Allocator;
 /// let arena = Allocator::default();
 /// let mut owner = observe_native_vue2_sfc_in(&arena, "<template/>", NativeVue2SfcOptions::default());
 /// owner.options = NativeVue2SfcOptions::default();
 /// ```
 /// ```compile_fail
-/// use vize_glyph::native_doc::NativeVue2SfcObservation;
+/// use vize_formatter::native_doc::NativeVue2SfcObservation;
 /// fn copy(owner: NativeVue2SfcObservation<'_>) { let _ = owner.clone(); }
 /// ```
 /// ```compile_fail,E0515
-/// use vize_glyph::native_doc::{Doc, NativeVue2SfcObservation};
+/// use vize_formatter::native_doc::{Doc, NativeVue2SfcObservation};
 /// fn escape<'a>(owner: NativeVue2SfcObservation<'a>) -> &'a Doc<'a> {
 ///     owner.document().unwrap()
 /// }
 /// ```
 /// ```compile_fail,E0505
-/// use vize_glyph::native_doc::{NativeVue2SfcOptions, observe_native_vue2_sfc_in, print, PrintOptions};
-/// use vize_l0::Allocator;
+/// use vize_formatter::native_doc::{NativeVue2SfcOptions, observe_native_vue2_sfc_in, print, PrintOptions};
+/// use vize_shared_lib::Allocator;
 /// let arena = Allocator::default();
 /// let owner = observe_native_vue2_sfc_in(&arena, "<template>{{a}}</template>", NativeVue2SfcOptions::default());
 /// let document = owner.document().unwrap();
@@ -53,8 +55,8 @@ pub(super) enum Outcome<'a> {
 /// println!("{}", print(document, &PrintOptions::default()));
 /// ```
 /// ```compile_fail,E0505
-/// use vize_glyph::native_doc::{NativeVue2SfcOptions, observe_native_vue2_sfc_in};
-/// use vize_l0::Allocator;
+/// use vize_formatter::native_doc::{NativeVue2SfcOptions, observe_native_vue2_sfc_in};
+/// use vize_shared_lib::Allocator;
 /// let arena = Allocator::default();
 /// let owner = observe_native_vue2_sfc_in(&arena, "<template>{{a}}</template>", NativeVue2SfcOptions::default());
 /// let selected = owner.selected().unwrap();
@@ -63,8 +65,8 @@ pub(super) enum Outcome<'a> {
 /// drop(moved);
 /// ```
 /// ```compile_fail
-/// use vize_glyph::native_doc::{NativeVue2SfcOptions, observe_native_vue2_sfc_in};
-/// use vize_l0::Allocator;
+/// use vize_formatter::native_doc::{NativeVue2SfcOptions, observe_native_vue2_sfc_in};
+/// use vize_shared_lib::Allocator;
 /// let arena = Allocator::default();
 /// let owner = {
 ///     let source = String::from("<template>{{a}}</template>");
@@ -73,8 +75,8 @@ pub(super) enum Outcome<'a> {
 /// println!("{:?}", owner.format());
 /// ```
 /// ```compile_fail
-/// use vize_glyph::native_doc::{NativeVue2SfcOptions, observe_native_vue2_sfc_in};
-/// use vize_l0::Allocator;
+/// use vize_formatter::native_doc::{NativeVue2SfcOptions, observe_native_vue2_sfc_in};
+/// use vize_shared_lib::Allocator;
 /// let owner = {
 ///     let arena = Allocator::default();
 ///     observe_native_vue2_sfc_in(&arena, "<template>{{a}}</template>", NativeVue2SfcOptions::default())
@@ -82,15 +84,15 @@ pub(super) enum Outcome<'a> {
 /// println!("{:?}", owner.format());
 /// ```
 /// ```compile_fail,E0507
-/// use vize_glyph::native_doc::{Doc, NativeVue2SfcObservation};
+/// use vize_formatter::native_doc::{Doc, NativeVue2SfcObservation};
 /// fn take<'a>(owner: &NativeVue2SfcObservation<'a>) -> Doc<'a> {
 ///     *owner.document().unwrap()
 /// }
 /// ```
 /// Original AST access keeps the stock parser owner's short borrow.
 /// ```compile_fail,E0505
-/// use vize_glyph::native_doc::{NativeVue2SfcOptions, observe_native_vue2_sfc_in};
-/// use vize_l0::Allocator;
+/// use vize_formatter::native_doc::{NativeVue2SfcOptions, observe_native_vue2_sfc_in};
+/// use vize_shared_lib::Allocator;
 /// use oxc_span::GetSpan;
 /// let arena = Allocator::default();
 /// let owner = observe_native_vue2_sfc_in(&arena, "<template><div>{{a}}</div></template>", NativeVue2SfcOptions::default());
@@ -101,9 +103,9 @@ pub(super) enum Outcome<'a> {
 /// ```
 ///
 /// ```compile_fail
-/// use vize_glyph::native_doc::{NativeVue2SfcOptions, observe_native_vue2_sfc_in};
-/// use vize_l0::Allocator;
-/// use vize_l1::container::vue::Vue2DescriptorObservation;
+/// use vize_formatter::native_doc::{NativeVue2SfcOptions, observe_native_vue2_sfc_in};
+/// use vize_shared_lib::Allocator;
+/// use vize_ir_l1::container::vue::Vue2DescriptorObservation;
 /// fn forge<'a>(arena: &'a Allocator, raw: Vue2DescriptorObservation<'a>) {
 ///     let _ = observe_native_vue2_sfc_in(arena, raw, NativeVue2SfcOptions::default());
 /// }

@@ -1,7 +1,7 @@
 //! Check the observable inputs of the CSS emitter, class lookup and lexical
 //! definition queries in two complete original styles. Spans may move.
 use super::{ScssProducts, ScssRefusal};
-use vize_l0::{SourceBlock, Span};
+use vize_shared_lib::{SourceBlock, Span};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ScssMismatch {

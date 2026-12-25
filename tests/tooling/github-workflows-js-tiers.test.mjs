@@ -1,5 +1,5 @@
 import { requireSourceJobResult } from "./support/composed-report-contract.ts";
-import { configuredNodeLauncher } from "../../tools/support/process-launcher.ts";
+import { configuredNodeLauncher } from "../../.x/support/process-launcher.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
@@ -19,11 +19,11 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 
-import { invocationWords } from "../../tools/support/ci/automation-commands.ts";
+import { invocationWords } from "../../.x/support/ci/automation-commands.ts";
 import { automationShellPath, readAutomationPrograms } from "./support/automation-source.ts";
 import { parse } from "yaml";
 
-import { aggregateNeedsResults } from "../../tools/support/compat/github/require-needs-success.ts";
+import { aggregateNeedsResults } from "../../.x/support/compat/github/require-needs-success.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const workflow = parse(
@@ -127,7 +127,7 @@ void test("full partitions validate the actual inventory and retain every origin
   }
   assert.equal(browser.name, "Install source library test browser");
   assert.equal(browser.uses, "./.github/actions/install-playwright-browsers");
-  assert.deepEqual(browser.with, { workspace: "./npm/lib/button" });
+  assert.deepEqual(browser.with, { workspace: "./ui/lib/button" });
   assert.equal(group.run, groupCommand);
   assert.deepEqual(group.env, { VIZE_JS_PACKAGE_GROUP: "${{ inputs.partition }}" });
   assert.equal(build.run, "vp run --workspace-root build:oxlint-qualification");
@@ -189,7 +189,7 @@ void test("PR and merge queue preserve package tests, native declaration, type a
   assert.equal(
     windows.steps.find((step) => step.name === "Run the reported JSON-config command on Windows")
       .run,
-    "node --test npm/linter/oxlint/src/windows-json-config.test.ts",
+    "node --test linter/adapters/oxlint/src/windows-json-config.test.ts",
   );
   const testStep = jsChecks.jobs["pr-js-package-tests"].steps.find(
     (step) => step.name === "Test JS package group",
@@ -259,10 +259,10 @@ void test("PR and merge queue preserve package tests, native declaration, type a
       const expected = js
         ? [
             ...groups.map((group) => ["run", "--workspace-root", `test:js:${group}`]),
-            ["run", "--filter", "./npm/fresco-native", "check:generated"],
-            ["run", "--filter", "./npm/fresco-native", "check:types"],
-            ["run", "--filter", "./npm/native", "build:ci"],
-            ["run", "--filter", "./npm/ui", "check"],
+            ["run", "--filter", "./tui/native", "check:generated"],
+            ["run", "--filter", "./tui/native", "check:types"],
+            ["run", "--filter", "./ffi/node", "build:ci"],
+            ["run", "--filter", "./ui/ui", "check"],
           ]
         : [];
       assert.deepEqual(
@@ -297,14 +297,17 @@ void test("public native evidence remains reachable after prior build or package
     "${{ success() && job.status == 'success' && (inputs.partition == 'all' || inputs.partition == 'original-project') }}",
   );
   assert.equal(qualification.shell, "bash");
-  assert.equal(qualification.run, "node npm/linter/oxlint/scripts/check-project-transport.mjs");
+  assert.equal(
+    qualification.run,
+    "node linter/adapters/oxlint/scripts/check-project-transport.mjs",
+  );
   assert.equal(qualification["continue-on-error"], undefined);
   assert.equal(qualification.id, "original-project-qualification");
   assert.equal(upload.if, "${{ always() }}");
   assert.equal(upload.uses, "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a");
   assert.deepEqual(upload.with, {
     name: "public-native-formatter-${{ github.sha }}-${{ github.run_attempt }}-${{ github.job }}-${{ inputs.partition }}",
-    path: "npm/native/.artifacts/native/formatter-history/**",
+    path: "ffi/node/.artifacts/native/formatter-history/**",
     "if-no-files-found": "warn",
     "retention-days": 14,
   });
@@ -338,7 +341,10 @@ void test("public native evidence remains reachable after prior build or package
     "${{ always() && steps.original-project-qualification.outcome == 'success' && steps.original-project-evidence.outcome == 'success' }}",
   );
   assert.equal(cleanup.shell, "bash");
-  assert.equal(cleanup.run, "node npm/linter/oxlint/scripts/project-native-staging.ts --cleanup");
+  assert.equal(
+    cleanup.run,
+    "node linter/adapters/oxlint/scripts/project-native-staging.ts --cleanup",
+  );
   assert.deepEqual(cleanup.env, {
     VIZE_OXLINT_STAGING_DIRECTORY:
       "${{ steps.original-project-qualification.outputs.staging-directory }}",
@@ -410,7 +416,7 @@ void test("public native evidence remains reachable after prior build or package
 void test("Fresco checks generate declarations and invoke static TypeScript without executing the loader", () => {
   const fixture = mkdtempSync(join(tmpdir(), "vize-fresco-static-"));
   const packageDir = join(fixture, "package");
-  const originalPackage = join(root, "npm/fresco-native");
+  const originalPackage = join(root, "tui/native");
   const tsc = createRequire(join(originalPackage, "package.json")).resolve("typescript/bin/tsc");
   try {
     for (const file of [
@@ -448,9 +454,9 @@ void test("Fresco checks generate declarations and invoke static TypeScript with
       "--profile",
       "ci",
       "--manifest-path",
-      "../../crates/vize_fresco/Cargo.toml",
+      "../../tui/tui/Cargo.toml",
       "-p",
-      "vize_fresco",
+      "vize_tui",
       "--features",
       "napi",
       "--output-dir",

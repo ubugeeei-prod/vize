@@ -1,6 +1,6 @@
 #!/bin/sh
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/tools/support/launchers/record-pid.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.x/support/launchers/record-pid.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 exec 3<&0
 @@COMMAND@@ "$@" <&3 &
 native=$!

@@ -1,4 +1,4 @@
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 use crate::{
     BabelJsxCustomizations, BabelJsxOptions, JsxCompatMode, JsxCompileConfig, JsxLang,

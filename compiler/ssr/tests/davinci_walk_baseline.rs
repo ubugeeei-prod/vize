@@ -3,7 +3,7 @@
 //! One fused compile per ladder fixture, diffing
 //! `vize_atelier_core::walk_probe` around it: the template-node visits and
 //! stage tree-walks the shipped pipeline makes. `BASELINE` is the pre-L2
-//! sweep that produced `docs/davinci/plan/walk-baseline.md` and filled
+//! sweep that produced `docs/next/plan/walk-baseline.md` and filled
 //! `budgets.toml [traversal]`; it stays fixed as the "before" budget.
 //! `PRODUCTION_FLOOR` pins the SSR selector after P3-8 routes admitted
 //! templates through the L4 string plan, which never walks the legacy tree
@@ -12,9 +12,9 @@
 //! every row and its per-stage breakdown).
 //!
 //! The same run also pins Davinci's side of the tie: the walks measured here
-//! must not exceed `vize_curator::legacy_plan::SSR.group_count()`, so the
+//! must not exceed `vize_inspector::legacy_plan::SSR.group_count()`, so the
 //! pass-manager plan that describes the legacy pipeline remains the upper
-//! bound. The plans live in `vize_curator::legacy_plan` and are read from the
+//! bound. The plans live in `vize_inspector::legacy_plan` and are read from the
 //! dev-dependencies: a published crate cannot depend on an unpublished one.
 //!
 //! The probe is process-global and monotone, so this file holds a single
@@ -24,9 +24,9 @@
 use davinci_harness::fixtures::{LADDER, template_block};
 use std::fmt::Write as _;
 use vize_atelier_core::walk_probe::{WALK_STAGES, WalkCounts};
-use vize_atelier_ssr::compile_ssr;
-use vize_curator::legacy_plan;
-use vize_l0::{Allocator, String};
+use vize_compiler_ssr::compile_ssr;
+use vize_inspector::legacy_plan;
+use vize_shared_lib::{Allocator, String};
 
 /// fixture name -> (stage tree-walks, template-node visits) per fused compile.
 const BASELINE: [(&str, u64, u64); 6] = [

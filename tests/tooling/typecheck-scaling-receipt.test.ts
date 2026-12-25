@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { writeRunReceipt } from "../../tools/benchmarks/scripts/typecheck-scaling-receipt.ts";
+import { writeRunReceipt } from "../../.x/benchmarks/scripts/typecheck-scaling-receipt.ts";
 
 void test("scaling evidence preserves complete output and a compact receipt", () => {
   const out = mkdtempSync(join(tmpdir(), "vize-scaling-evidence-"));

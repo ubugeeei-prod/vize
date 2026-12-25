@@ -1,9 +1,9 @@
 //! One genuine descriptor, selected surface and observed document traversal.
 
-use vize_l0::{Allocator, SourceFrameError, Span, Vec};
-use vize_l1::container::Vue;
-use vize_l1::container::vue::{AdmittedDescriptor, L1Ir};
-use vize_l1::markup::SelectedTemplateComponent;
+use vize_ir_l1::container::Vue;
+use vize_ir_l1::container::vue::{AdmittedDescriptor, L1Ir};
+use vize_ir_l1::markup::SelectedTemplateComponent;
+use vize_shared_lib::{Allocator, SourceFrameError, Span, Vec};
 
 use super::super::{Doc, NativeTemplateValuePolicy, observed_native_template_document_with_policy};
 use super::observation::Outcome;

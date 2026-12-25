@@ -29,8 +29,8 @@ fn write_project_file(root: &Path, path: &str, content: &str) {
     fs::write(file_path, content).unwrap();
 }
 
-fn output_details(output: &std::process::Output) -> vize_l0::String {
-    vize_l0::cstr!(
+fn output_details(output: &std::process::Output) -> vize_shared_lib::String {
+    vize_shared_lib::cstr!(
         "stdout:\n{}\nstderr:\n{}",
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)

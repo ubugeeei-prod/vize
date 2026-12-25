@@ -3,9 +3,9 @@
 use super::refusals::{refused, span};
 use super::*;
 use oxc_ast::ast::Expression;
-use vize_glyph::native_doc::NativeVue2SfcRefusal as Refusal;
-use vize_l1::embed::syntax::EmbedHole;
-use vize_l1::framework::vue::version::v2::surface::TextRefusal;
+use vize_formatter::native_doc::NativeVue2SfcRefusal as Refusal;
+use vize_ir_l1::embed::syntax::EmbedHole;
+use vize_ir_l1::framework::vue::version::v2::surface::TextRefusal;
 
 #[test]
 fn original_wrapped_source_units_thirty_one_and_thirty_two_keep_actual_admission() {
@@ -110,9 +110,9 @@ fn original_child_depth_one_hundred_twenty_eight_and_twenty_nine_keep_whole_boun
         } else {
             refused(
                 &owner,
-                Refusal::Template(vize_glyph::native_doc::TemplateRefusal::Unsupported {
+                Refusal::Template(vize_formatter::native_doc::TemplateRefusal::Unsupported {
                     offset: 5 * 129,
-                    syntax: vize_glyph::native_doc::UnsupportedSyntax::NestingLimit,
+                    syntax: vize_formatter::native_doc::UnsupportedSyntax::NestingLimit,
                 }),
             );
         }

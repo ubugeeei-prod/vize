@@ -12,7 +12,9 @@ pub(crate) fn type_project_to_napi(
 }
 /// Watch inputs for the host: one file can be reached both canonically
 /// (`\\?\C:\…` on Windows) and as authored, so list its plain spelling once.
-pub(crate) fn dependencies_to_napi(dependencies: Vec<vize_l0::String>) -> Option<Vec<String>> {
+pub(crate) fn dependencies_to_napi(
+    dependencies: Vec<vize_shared_lib::String>,
+) -> Option<Vec<String>> {
     (!dependencies.is_empty()).then(|| {
         let mut paths: Vec<String> = dependencies
             .into_iter()
@@ -30,7 +32,7 @@ pub(crate) fn dependencies_to_napi(dependencies: Vec<vize_l0::String>) -> Option
 }
 
 pub(crate) fn macro_artifacts_to_napi(
-    artifacts: Vec<vize_atelier_sfc::SfcMacroArtifact>,
+    artifacts: Vec<vize_compiler_sfc::SfcMacroArtifact>,
 ) -> Vec<MacroArtifactNapi> {
     artifacts
         .into_iter()
@@ -53,7 +55,8 @@ mod tests {
     #[test]
     fn dependencies_keep_their_packet_and_reuse_owned_path_storage() {
         assert_eq!(dependencies_to_napi(vec![]), None);
-        let path = vize_l0::String::from("/project/node_modules/domain-types/src/models/Item.ts");
+        let path =
+            vize_shared_lib::String::from("/project/node_modules/domain-types/src/models/Item.ts");
         let allocation = path.as_ptr();
         let converted = dependencies_to_napi(vec![path]).expect("one dependency");
         assert_eq!(

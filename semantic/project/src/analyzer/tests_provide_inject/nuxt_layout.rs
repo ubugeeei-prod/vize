@@ -1,9 +1,9 @@
 use super::*;
 use crate::diagnostics::CrossFileDiagnosticKind;
 use vize_carton::{CompactString, smallvec};
-use vize_croquis::{ScopeId, analysis::ComponentUsage};
+use vize_semantic::{ScopeId, analysis::ComponentUsage};
 
-fn note_component_usage(analysis: &mut vize_croquis::Croquis, name: &str, start: u32) {
+fn note_component_usage(analysis: &mut vize_semantic::Croquis, name: &str, start: u32) {
     analysis.note_component_usage(ComponentUsage {
         name: CompactString::new(name),
         start,

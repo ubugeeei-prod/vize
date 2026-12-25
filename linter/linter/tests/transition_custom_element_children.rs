@@ -1,7 +1,7 @@
 //! `<transition>` children the reference rule treats as custom components.
 
 use serde_json::Value;
-use vize_patina::{LintPreset, Linter, Severity};
+use vize_linter::{LintPreset, Linter, Severity};
 
 const RULE: &str = "vue/require-toggle-inside-transition";
 

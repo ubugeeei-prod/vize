@@ -3,7 +3,7 @@ use super::{CorsaProjectClient, DiagnosticReadView};
 use crate::lsp_client::{session::uri_document_identifier, session_storage::SessionStorage};
 use corsa::api::{CapabilitiesResponse, ManagedSnapshot, ProjectResponse};
 use std::{path::PathBuf, sync::Arc};
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
 
 pub(in crate::lsp_client) struct AmbientWorld {
     snapshot: Arc<ManagedSnapshot>,

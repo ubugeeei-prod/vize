@@ -1,6 +1,6 @@
 use super::*;
 use std::sync::Arc;
-use vize_atelier_sfc::native::{NativeScssSession, compile_native_sfc_with_scss};
+use vize_compiler_sfc::native::{NativeScssSession, compile_native_sfc_with_scss};
 
 pub(super) fn restore_formatted_style(
     docs: &DocumentStore,

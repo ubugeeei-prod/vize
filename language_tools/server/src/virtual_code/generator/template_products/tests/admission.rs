@@ -2,7 +2,7 @@
 use super::*;
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
-use vize_l1_to_l2::native_file::NativeSfcIssueKind;
+use vize_ir_l1_to_l2::native_file::NativeSfcIssueKind;
 
 type Producer = for<'a> fn(&'a Allocator, &'a str, DescriptorOptions) -> NativeSfcObservation<'a>;
 
@@ -59,12 +59,12 @@ fn original_template_admission_families() {
         ("base", lower_sfc_native),
         (
             "listeners",
-            vize_l1_to_l2::native_file::lower_sfc_with_listener_references,
+            vize_ir_l1_to_l2::native_file::lower_sfc_with_listener_references,
         ),
         #[cfg(feature = "experimental-lexical-arrow-queries")]
         (
             "lexical",
-            vize_l1_to_l2::native_file::lower_sfc_with_lexical_initializers,
+            vize_ir_l1_to_l2::native_file::lower_sfc_with_lexical_initializers,
         ),
     ];
     let manifest =

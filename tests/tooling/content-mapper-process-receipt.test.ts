@@ -12,10 +12,10 @@ import { parse } from "yaml";
 import {
   MAPPER_HOST_TARGETS,
   mapperHostTarget,
-} from "../../tools/support/release/type-admission-mapper-host.ts";
+} from "../../.x/support/release/type-admission-mapper-host.ts";
 import { root } from "./support/github-workflows.ts";
 
-const proxy = path.join(root, "tools/support/compat/content-mapper/process-receipt.ts");
+const proxy = path.join(root, ".x/support/compat/content-mapper/process-receipt.ts");
 type ProcessReceipt = {
   lifecycle: string;
   finishedAt: string | null;
@@ -82,7 +82,7 @@ test("the macOS cold-start workflow runs once and retains complete process evide
   const job = workflow.jobs["macos-arm64"];
   assert.equal(job["runs-on"], "blacksmith-12vcpu-macos-15");
   const prepare = job.steps.find((step) =>
-    step.run?.includes("tools/support/release/type-admission-mapper-host.ts"),
+    step.run?.includes(".x/support/release/type-admission-mapper-host.ts"),
   );
   assert.ok(prepare?.run?.includes("@typescript/typescript-darwin-arm64/lib/tsc"));
   assert.ok(prepare?.run?.includes("VIZE_TEST_MEMO_PROCESS_RECEIPT_DIR"));

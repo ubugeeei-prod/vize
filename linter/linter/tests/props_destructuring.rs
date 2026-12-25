@@ -6,8 +6,8 @@
 )]
 
 use serde::Deserialize;
-use vize_l0::{String, config::PropsDestructureMode};
-use vize_patina::{LintPreset, Linter};
+use vize_linter::{LintPreset, Linter};
+use vize_shared_lib::{String, config::PropsDestructureMode};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -78,7 +78,7 @@ fn props_destructuring_modes_match_corpus() {
             );
             assert!(diagnostic.fix.is_none());
             assert_eq!(diagnostic.labels.len(), 0);
-            assert_eq!(diagnostic.severity, vize_patina::Severity::Warning);
+            assert_eq!(diagnostic.severity, vize_linter::Severity::Warning);
         }
     }
 }

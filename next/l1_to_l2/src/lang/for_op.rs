@@ -2,18 +2,18 @@
 // lowering module identity retained by the compatibility owner.
 
 use alloc::vec::Vec as StdVec;
-use vize_l2::artifact::OpFamily;
+use vize_ir_l2::artifact::OpFamily;
 
-use vize_l0::{Box, String, Vec, cstr};
-use vize_l1::markup::Element;
+use vize_ir_l1::markup::Element;
+use vize_shared_lib::{Box, String, Vec, cstr};
 
-use vize_l2::expr::{ExprRef, OpaqueReason};
-use vize_l2::op::{ForBinding, ForOp, Namespace, Op, Region};
-use vize_l2::provenance::ProvenanceSink;
-use vize_l2::scope::{ScopeAnalysis, ScopeBinding, ScopeOrigin, ScopeTag};
+use vize_ir_l2::expr::{ExprRef, OpaqueReason};
+use vize_ir_l2::op::{ForBinding, ForOp, Namespace, Op, Region};
+use vize_ir_l2::provenance::ProvenanceSink;
+use vize_ir_l2::scope::{ScopeAnalysis, ScopeBinding, ScopeOrigin, ScopeTag};
 
-pub use vize_l2::analysis::for_facts::{ForName, ForParts};
-use vize_l2::analysis::fragment_facts::LoopFragment;
+pub use vize_ir_l2::analysis::for_facts::{ForName, ForParts};
+use vize_ir_l2::analysis::fragment_facts::LoopFragment;
 
 use super::cx::{Cx, attr_slice, attr_span, element_span};
 use super::element::{Analyzed, attr_text, element_core, template_unwraps};
@@ -27,7 +27,7 @@ use super::vfor::{split_aliases, split_for};
 use bindings::AliasGoal;
 
 /// A `v-for` value the lowering builds a loop from: present and not blank.
-pub fn v_for_value<'a>(attr: &vize_l1::markup::Attribute<'a>) -> Option<&'a str> {
+pub fn v_for_value<'a>(attr: &vize_ir_l1::markup::Attribute<'a>) -> Option<&'a str> {
     attr_text(attr).filter(|raw| !raw.trim().is_empty())
 }
 

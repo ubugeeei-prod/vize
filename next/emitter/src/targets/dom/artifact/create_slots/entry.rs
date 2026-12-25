@@ -1,9 +1,9 @@
 use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::{Span, String, ToCompactString};
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{DynamicName, ElementOp, ForOp, IfOp, SlotContentOp};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{DynamicName, ElementOp, ForOp, IfOp, SlotContentOp};
+use vize_shared_lib::{Span, String, ToCompactString};
 
 use crate::targets::dom::artifact::buf::Buf;
 use crate::targets::dom::artifact::create_slots_walk::{
@@ -318,8 +318,8 @@ fn fold_name(base: &str, modifiers: &[&str]) -> String {
 
 /// `if_branch_root`: a slot template wrapping exactly one non-template
 /// element or component makes that child the branch root.
-fn lone_branch_root_child(region: &vize_l2::op::Region<'_>) -> bool {
-    use vize_l2::op::Op;
+fn lone_branch_root_child(region: &vize_ir_l2::op::Region<'_>) -> bool {
+    use vize_ir_l2::op::Op;
     let mut children = region
         .ops
         .iter()

@@ -166,7 +166,7 @@ fn standard_tsgo_keeps_helpers_inline_below_a_nearer_sdk_install() {
 
 /// Install every helper subpath and declaration exactly as published.
 pub(super) fn install_helper_sdk(project: &Path) {
-    let published = workspace_root().join("npm/cli");
+    let published = workspace_root().join("cli/npm/vize");
     let package = project.join("node_modules/vize");
     let manifest_path = package.join("package.json");
     let mut manifest: serde_json::Value =

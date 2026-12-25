@@ -4,9 +4,9 @@
 
 use vize_atelier_core::RuntimeHelper;
 use vize_atelier_core::codegen::document::{EmitDocument, anchor_binding_read};
-use vize_l0::{String, ToCompactString, cstr};
-use vize_l2::op::{self as l2, DynamicName};
-use vize_l4::targets::dom::artifact::{TransformContent, decode_template_entities};
+use vize_compiler_emitter::targets::dom::artifact::{TransformContent, decode_template_entities};
+use vize_ir_l2::op::{self as l2, DynamicName};
+use vize_shared_lib::{String, ToCompactString, cstr};
 
 use super::attrs::{Attached, admit_value};
 use super::{Emitter, Flags, Result, plan_source, require_dynamic};
@@ -19,7 +19,7 @@ use crate::l4::{AdmissionFailure, LegacyReason};
 
 /// Authored and JSX-synthesized selectors retain their existing source roles.
 pub(super) fn has_dynamic_tag_source(component: &l2::ComponentOp<'_>, source: &str) -> bool {
-    vize_l0::general::is_authored_tag(source, component.span, component.name)
+    vize_shared_lib::general::is_authored_tag(source, component.span, component.name)
         || component.bindings.iter().any(|binding| {
             matches!(binding, l2::BindingOp::Bind(bind)
                 if matches!(bind.name, Some(DynamicName::Static("is")))

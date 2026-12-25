@@ -5,7 +5,7 @@ use crate::native::template::{
     NativeTemplateAttributeProfile as Profile, NativeTemplateElement, NativeTemplateLintContext,
     NativeTemplateLintRefusal as Refusal, NativeTemplateRule,
 };
-use vize_l1::markup::ComponentTagAnalysis;
+use vize_ir_l1::markup::ComponentTagAnalysis;
 
 impl NativeTemplateRule for NoRestrictedHtmlElements {
     fn reports_in_template_order(&self) -> bool {

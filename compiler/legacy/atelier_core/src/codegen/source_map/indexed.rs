@@ -1,7 +1,7 @@
 //! Incremental position resolution for explicitly selected dense source maps.
 
 use super::{ResolvedSegment, Segment, SourceMapBuilder, encode_mappings};
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 impl SourceMapBuilder {
     /// Serialize the same complete map as [`Self::finish`], using incremental

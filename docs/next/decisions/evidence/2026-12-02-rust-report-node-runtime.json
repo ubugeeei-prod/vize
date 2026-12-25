@@ -6,7 +6,7 @@
   "runner": "ubuntu-24.04",
   "gateSha256": {
     "tools/support/compat/github/require-rust-tier.ts": "596f847f199e394e0874e112ccfc8382fcda46cbf82a4afafcd4e326d4b2594b",
-    "tools/support/compat/github/require-needs-success.ts": "d544208c90a0e8110ca33d8a31f82abc428b95df3d3e2e06c2c424459a1381fe"
+    "tools/support/compat/github/require-needs-success.ts": "c5110ed7af3c8dbc6db306eb10eb6e14016682bcdfe951ce996310bd80e3501b"
   },
   "samples": [
     {

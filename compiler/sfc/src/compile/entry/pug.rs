@@ -2,7 +2,7 @@
 //! dialect (P4-12c) selector.
 //!
 //! The pug L1 surface is desugared into its derived Vue template
-//! (`vize_l1_to_l2::lower::pug`, byte-identical to the pinned `pug`
+//! (`vize_ir_l1_to_l2::lower::pug`, byte-identical to the pinned `pug`
 //! rendering) and every template lane — DOM, Vapor, SSR — compiles that
 //! template exactly as it compiles an authored HTML one. `include`s are
 //! read from disk relative to the SFC's file name, as pug resolves them
@@ -12,7 +12,7 @@
 
 use std::borrow::Cow;
 
-use vize_l1_to_l2::lower::pug::{
+use vize_ir_l1_to_l2::lower::pug::{
     PugRendering, PugSourceMap, derive_template_source_including_profiled,
 };
 
@@ -23,7 +23,7 @@ use files::FileIncludes;
 
 type PreparedPugTemplate<'d, 's> = (
     Cow<'d, SfcDescriptor<'s>>,
-    Vec<vize_l0::String>,
+    Vec<vize_shared_lib::String>,
     Option<PugSourceMap>,
     Vec<SfcError>,
 );
@@ -44,12 +44,12 @@ pub(super) fn prepare_pug_template<'d, 's>(
     else {
         return borrowed();
     };
-    let profile = match vize_l1::container::lang::template_lang(template.lang.as_deref()) {
-        Ok(vize_l1::container::lang::TemplateLang::Html) => return borrowed(),
-        Ok(vize_l1::container::lang::TemplateLang::Pug(profile)) => profile,
+    let profile = match vize_ir_l1::container::lang::template_lang(template.lang.as_deref()) {
+        Ok(vize_ir_l1::container::lang::TemplateLang::Html) => return borrowed(),
+        Ok(vize_ir_l1::container::lang::TemplateLang::Pug(profile)) => profile,
         Err(unsupported) => {
             let unsupported = unsupported.located(&descriptor.source, template.loc.tag_start);
-            let mut message = vize_l0::String::from("unsupported template lang \"");
+            let mut message = vize_shared_lib::String::from("unsupported template lang \"");
             message.push_str(unsupported.authored());
             message.push_str("\": Vize reads `html` and `pug` (or `jade`) templates");
             let loc = unsupported.span().map_or_else(
@@ -80,7 +80,7 @@ pub(super) fn prepare_pug_template<'d, 's>(
     );
     if let Some(error) = derived.first_error() {
         let offset = template.loc.start + error.span.start as usize;
-        let mut message = vize_l0::String::from("pug template: ");
+        let mut message = vize_shared_lib::String::from("pug template: ");
         message.push_str(&error.message);
         return Err(SfcError {
             message,
@@ -88,15 +88,15 @@ pub(super) fn prepare_pug_template<'d, 's>(
             loc: Some(point(&descriptor.source, offset)),
         });
     }
-    // The jade profile's warnings (`vize_l1_to_l2::lower::pug` jade module).
+    // The jade profile's warnings (`vize_ir_l1_to_l2::lower::pug` jade module).
     let warnings = derived
         .diagnostics
         .iter()
-        .filter(|diagnostic| diagnostic.severity() == vize_l0::diag::Severity::Warning)
+        .filter(|diagnostic| diagnostic.severity() == vize_shared_lib::diag::Severity::Warning)
         .map(|diagnostic| {
             let start = template.loc.start + diagnostic.span.start as usize;
             let end = template.loc.start + diagnostic.span.end as usize;
-            let mut message = vize_l0::String::from("jade template: ");
+            let mut message = vize_shared_lib::String::from("jade template: ");
             message.push_str(&diagnostic.message);
             let mut loc = point(&descriptor.source, start);
             loc.end = end;

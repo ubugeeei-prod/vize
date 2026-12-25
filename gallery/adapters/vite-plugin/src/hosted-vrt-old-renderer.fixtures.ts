@@ -10,7 +10,7 @@ import type { StaticEmitContext } from "./static-export.ts";
 
 const oldHead = "83ee93d21ddc451dc0c2282e6127e4489643fc81";
 const oldPanelGitBlob = "140dd11be23d846810991d866c255d21ec00e8ed";
-const panelPath = "npm/builder/vite-musea/gallery/components/VrtPanel.vue";
+const panelPath = "gallery/adapters/vite-plugin/gallery/components/VrtPanel.vue";
 const oldPanelSha256 = "beccb418fcad51f11e94d865537999239b7ce4daf25a71371f399604377781f8";
 
 async function inventory(directory: string): Promise<Record<string, string>> {
@@ -28,7 +28,7 @@ async function inventory(directory: string): Promise<Record<string, string>> {
 
 /** Compile authentic old Panel bytes in an isolated copy with the real production gallery config. */
 export async function installOldRenderer(root: string, directory: string, output: string) {
-  const source = path.join(repository, "npm/builder/vite-musea");
+  const source = path.join(repository, "gallery/adapters/vite-plugin");
   const isolated = path.join(root, "old-renderer-module");
   await mkdir(isolated, { recursive: true });
   for (const name of ["gallery", "src", "package.json", "gallery-vite.config.ts"])

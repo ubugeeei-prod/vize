@@ -2,14 +2,14 @@
 
 use serde_json::{Value, json};
 use std::{fs, path::PathBuf};
-use vize_l0::{Allocator, String, cstr};
-use vize_patina::rules::{
+use vize_linter::rules::{
     ComponentCasing,
     vue::{HyphenationStyle, SfcElementOrderGroup, SfcElementOrderOptions},
 };
-use vize_patina::{
+use vize_linter::{
     HelpLevel, LintPreset, LintResult, Linter, Locale, OutputFormat, Severity, format_results,
 };
+use vize_shared_lib::{Allocator, String, cstr};
 
 fn corpus() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -97,15 +97,15 @@ fn actual_source_api_reports_overwritten_comments_and_preserves_negative_control
 fn comments_exist_in_the_original_parsed_template() {
     let allocator = Allocator::default();
     let (root, errors) =
-        vize_armature::Parser::new(&allocator, "<div v-html=\"content\"><!--comment--></div>")
+        vize_parser::Parser::new(&allocator, "<div v-html=\"content\"><!--comment--></div>")
             .parse();
     assert!(errors.is_empty());
-    let vize_relief::TemplateChildNode::Element(element) = &root.children[0] else {
+    let vize_ast::TemplateChildNode::Element(element) = &root.children[0] else {
         panic!("element");
     };
     assert!(matches!(
         element.children[0],
-        vize_relief::TemplateChildNode::Comment(_)
+        vize_ast::TemplateChildNode::Comment(_)
     ));
 }
 

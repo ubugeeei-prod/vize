@@ -4,7 +4,7 @@
 )]
 
 use napi_derive::napi;
-use vize_atelier_sfc::vite_plugin::VitePluginRequest;
+use vize_compiler_sfc::vite_plugin::VitePluginRequest;
 
 #[napi(object)]
 pub struct VitePluginRequestNapi {

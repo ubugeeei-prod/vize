@@ -4,8 +4,8 @@ use oxc_ast::AstKind;
 use oxc_ast::ast::{Expression, IdentifierReference};
 use oxc_semantic::Semantic;
 use std::collections::BTreeSet;
+use vize_ast::{ExpressionNode, PropNode, TemplateChildNode};
 use vize_carton::{Allocator, CompactString};
-use vize_relief::{ExpressionNode, PropNode, TemplateChildNode};
 
 /// Whether a setup declaration is `name = useTemplateRef(...)`, through
 /// parentheses and TypeScript wrappers, with the callee resolved through the
@@ -60,7 +60,7 @@ fn names_vue_template_ref(semantic: &Semantic<'_>, callee: &IdentifierReference<
 
 pub(super) fn evaluate(source: &str) -> BTreeSet<CompactString> {
     let allocator = Allocator::default();
-    let (root, _) = vize_armature::Parser::new(&allocator, source).parse();
+    let (root, _) = vize_parser::Parser::new(&allocator, source).parse();
     let mut reads = BTreeSet::new();
     visit(&root.children, &mut reads);
     reads

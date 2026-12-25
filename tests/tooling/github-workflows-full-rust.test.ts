@@ -1,3 +1,4 @@
+import { beforeRoleNames } from "../../.x/support/role-move-source.ts";
 import { beforeCoverageCacheBypass } from "./support/coverage-cache-successor.ts";
 import { restoreCiLibraryPaths } from "./support/ci-library-paths.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
@@ -72,12 +73,12 @@ void test("full workspace shares the seeded compiler, linker, target path and ci
   assert.equal(run?.if, "${{ !cancelled() }}");
   assert.equal(
     run?.run,
-    "node tools/support/compat/github/run-rust-workspace-tests.ts --cargo-profile ci --capture-typechecker-workspace",
+    "node .x/support/compat/github/run-rust-workspace-tests.ts --cargo-profile ci --capture-typechecker-workspace",
   );
   assert.equal(use(workspace, "taiki-e/install-action@")?.with?.tool, "cargo-nextest@0.9.146");
   // Existing benchmark callers retain their original default build profile.
   assert.match(
-    readRepoFile("tools", "support", "compat", "github", "run-rust-workspace-tests.ts"),
+    readRepoFile(".x", "support", "compat", "github", "run-rust-workspace-tests.ts"),
     /"cargo-profile": \{ type: "string", default: "test" \}/,
   );
 });
@@ -149,7 +150,7 @@ void test("independent native tail cannot hide a missing or failed workspace exe
   assert.equal(verification?.env?.NEEDS_JSON, "${{ toJSON(needs) }}");
   assert.equal(
     verification?.run,
-    'node tools/support/compat/github/rust-workspace-inventory.ts verify "$SOURCE_SHA" .artifacts/rust-full-workspace "$PRODUCER_ATTEMPT"',
+    'node .x/support/compat/github/rust-workspace-inventory.ts verify "$SOURCE_SHA" .artifacts/rust-full-workspace "$PRODUCER_ATTEMPT"',
   );
   const observations = report.steps.at(-1);
   assert.deepEqual(observations?.env, {
@@ -184,7 +185,7 @@ void test("the same-name Rust aggregate requires every independent producer to s
     candidate.run?.includes("require-needs-success.ts"),
   );
   assert.ok(step);
-  assert.equal(step.run, "node tools/support/compat/github/require-needs-success.ts");
+  assert.equal(step.run, "node .x/support/compat/github/require-needs-success.ts");
   assert.deepEqual(step.env, { NEEDS_JSON: "${{ toJSON(needs) }}" });
   assert.equal(step.if, undefined);
   assert.notEqual(step["continue-on-error"], true);
@@ -197,7 +198,7 @@ void test("the same-name Rust aggregate requires every independent producer to s
   const execute = (needs: unknown) =>
     spawnSync(
       process.execPath,
-      [path.join(root, "tools/support/compat/github/require-needs-success.ts")],
+      [path.join(root, ".x/support/compat/github/require-needs-success.ts")],
       { encoding: "utf8", env: { ...process.env, NEEDS_JSON: JSON.stringify(needs) } },
     );
   const success = execute(succeeded);
@@ -231,7 +232,7 @@ void test("expensive original-profile comparison is opt-in and requested parity 
   );
   assert.equal(
     original?.run,
-    "node tools/support/compat/github/run-rust-workspace-tests.ts --cargo-profile test --output target/nextest/full/workspace-reference-timing.json",
+    "node .x/support/compat/github/run-rust-workspace-tests.ts --cargo-profile test --output target/nextest/full/workspace-reference-timing.json",
   );
   const compare = report.steps.find(
     (step) => step.name === "Require the requested same-source test and ci inventories",
@@ -242,12 +243,14 @@ void test("expensive original-profile comparison is opt-in and requested parity 
   );
   assert.equal(
     compare?.run,
-    'node tools/support/compat/github/rust-workspace-inventory.ts compare .artifacts/rust-full-workspace/workspace-inventory-test.json .artifacts/rust-full-workspace/workspace-inventory-ci.json "$PRODUCER_ATTEMPT"',
+    'node .x/support/compat/github/rust-workspace-inventory.ts compare .artifacts/rust-full-workspace/workspace-inventory-test.json .artifacts/rust-full-workspace/workspace-inventory-ci.json "$PRODUCER_ATTEMPT"',
   );
 });
 
 void test("full-only extraction preserves all seventeen complete original job objects", () => {
-  const full = parse(readAutomationPrograms(".github/workflows/full-qualification.yml"));
+  const full = parse(
+    beforeRoleNames(readAutomationPrograms(".github/workflows/full-qualification.yml")),
+  );
   const original = structuredClone(full.jobs);
   restoreBeforePinnedBunHost(original["full-js-package-tests"]);
   // This later transfer from Check has a separate complete job contract.
@@ -400,7 +403,7 @@ void test("full-only extraction preserves all seventeen complete original job ob
     (step: Step) => step.name === portabilityStep,
   );
   assert.ok(portability);
-  assert.equal(normalizePortabilityRun(portability.run), portabilityRun);
+  assert.equal(normalizePortabilityRun(portability.run), beforeRoleNames(portabilityRun));
   portability.run = portabilityRunBeforeL4;
   restoreFullPlaygroundVrtGate(original["playground-test"]);
   const originalJobs = Object.values(original) as Job[];

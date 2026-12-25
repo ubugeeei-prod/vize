@@ -1,8 +1,8 @@
 //! The `analyzeSfc` payload's bindings, read through a declared fact demand
 //! (Davinci P4-3a).
 
-use vize_croquis::Croquis;
-use vize_croquis::facts::{
+use vize_semantic::Croquis;
+use vize_semantic::facts::{
     Analysis, AnalysisConsumer, Bindings, BindingsTable, CroquisFacts, Demand,
 };
 

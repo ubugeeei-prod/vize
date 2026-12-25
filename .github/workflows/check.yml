@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/checks/check.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/checks/check.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Check
 run-name: ${{ github.event_name == 'workflow_dispatch' && format('Check full @ {0}', github.sha) || format('Check {0} @ {1}', github.event_name, github.sha) }}
 on:
@@ -49,7 +49,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/check/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -60,11 +60,11 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /package.json
-            /tools/support/compat/github/plan-check-inputs.ts
-            /tools/support/compat/github/comparison-base.ts
-            /tools/support/compat/github/full-qualification-channel.ts
-            /tools/support/github/opinionated-source-inputs.ts
-            /tools/support/repository-layout.ts
+            /.x/support/compat/github/plan-check-inputs.ts
+            /.x/support/compat/github/comparison-base.ts
+            /.x/support/compat/github/full-qualification-channel.ts
+            /.x/support/github/opinionated-source-inputs.ts
+            /.x/support/repository-layout.ts
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with: { node-version-file: package.json, package-manager-cache: false }
       - name: Validate explicit release qualification
@@ -77,7 +77,7 @@ jobs:
           EVENT_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           RELEASE_QUALIFICATION: ${{ inputs.release-qualification == true }}
-        run: node tools/support/compat/github/plan-check-inputs.ts
+        run: node .x/support/compat/github/plan-check-inputs.ts
   pr-source-checks:
     name: PR source checks
     permissions: { contents: read, actions: read, checks: read, pull-requests: read }
@@ -128,7 +128,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
           CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
-        run: vp node tools/support/compat/davinci/legacy-deletion-guard.ts
+        run: vp node .x/support/compat/next/legacy-deletion-guard.ts
       - name: Select Davinci resource budget changes
         id: resource-budgets
         if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
@@ -159,9 +159,9 @@ jobs:
       - name: Install ush
         uses: ./.github/actions/setup-ush
       - name: Check Pkl repository configuration
-        run: node tools/commands/generate/repository-config.ts --check
+        run: node .x/commands/generate/repository-config.ts --check
       - name: Check byte custody
-        run: node tools/ci/commands/byte-custody.ts --check
+        run: node .x/ci/commands/byte-custody.ts --check
       - name: Check JS/TS
         if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
         run: . "${{ env.VIZE_CI_FILES }}/check-js-ts.sh"
@@ -176,23 +176,23 @@ jobs:
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 25
     permissions: { contents: read }
-    # Keep this list in sync with crates published by tools/support/release/publish_crates.
+    # Keep this list in sync with crates published by .x/support/release/publish_crates.
     strategy:
       fail-fast: false
       matrix:
         crate:
-          - vize_armature
+          - vize_parser
           - vize_atelier_core
-          - vize_atelier_dom
-          - vize_atelier_sfc
-          - vize_atelier_ssr
-          - vize_atelier_vapor
+          - vize_compiler_vdom
+          - vize_compiler_sfc
+          - vize_compiler_ssr
+          - vize_compiler_vapor
           - vize_carton
-          - vize_croquis
-          - vize_fresco
-          - vize_musea
-          - vize_relief
-          - vize_l1_to_l2
+          - vize_semantic
+          - vize_tui
+          - vize_gallery
+          - vize_ast
+          - vize_ir_l1_to_l2
     env:
       VIZE_CI_FILES: "${{ github.workspace }}/.github/scripts/workflows/check"
     steps:
@@ -220,7 +220,7 @@ jobs:
         env:
           BASELINE_REV: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || (github.event_name == 'push' && github.event.before || '') }}
           RUSTUP_TOOLCHAIN: 1.100.0
-        run: node tools/ci/commands/github/check-semver.ts "${{ matrix.crate }}"
+        run: node .x/ci/commands/github/check-semver.ts "${{ matrix.crate }}"
   security-audit:
     needs: iteration-plan
     runs-on: ${{ needs.iteration-plan.outputs.dependencies == 'true' && 'blacksmith-4vcpu-ubuntu-2404' || 'ubuntu-24.04' }}
@@ -237,7 +237,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/check/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -259,7 +259,7 @@ jobs:
         run: vp install --frozen-lockfile --prefer-offline
       - name: Audit production npm dependencies
         if: ${{ needs.iteration-plan.outputs.dependencies == 'true' }}
-        run: node tools/ci/commands/npm-audit-retry.ts
+        run: node .x/ci/commands/npm-audit-retry.ts
       - name: Install cargo-audit
         if: ${{ needs.iteration-plan.outputs.dependencies == 'true' }}
         uses: taiki-e/install-action@184183c2401be73c3bf42c2e61268aa5855379c1 # v2
@@ -290,7 +290,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/check/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -316,7 +316,7 @@ jobs:
           packet: node-engine-${{ matrix.node-version }}
       - name: Check content mapper helper ABI
         if: ${{ needs.iteration-plan.outputs.engines == 'true' }}
-        run: node npm/cli/scripts/content-mapper-helper-abi.ts --check
+        run: node cli/npm/vize/scripts/content-mapper-helper-abi.ts --check
       - name: Report unchanged inputs
         if: ${{ needs.iteration-plan.outputs.engines != 'true' }}
         run: . "${{ env.VIZE_CI_FILES }}/report-unchanged-inputs-2.sh"
@@ -396,7 +396,7 @@ jobs:
       - name: Install Pkl CLI
         run: npm install --global @pkl-community/pkl@0.27.2
       - name: Coverage report
-        run: node tools/ci/commands/github/write-coverage-summary.ts
+        run: node .x/ci/commands/github/write-coverage-summary.ts
   source-coverage:
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 50
@@ -435,7 +435,7 @@ jobs:
         with:
           tool: cargo-llvm-cov,cargo-nextest@0.9.146
       - name: Provision the locked Full Rust native runtime
-        run: node tools/support/compat/github/full-rust-runtime.ts
+        run: node .x/support/compat/github/full-rust-runtime.ts
       - name: Source coverage report
         env:
           VIZE_NATIVE_SYNTAX_CAPTURE_DIR: ${{ runner.temp }}/source-coverage-native-syntax
@@ -493,24 +493,24 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /package.json
-            /tools/support/compat/github/require-needs-success.ts
-            /tools/support/compat/github/composed-check-report.ts
-            /tools/support/compat/github/composed-check-packet.ts
-            /tools/support/compat/github/require-rust-tier.ts
-            /tools/support/compat/github/canonical-corpus-selection.mjs
-            /tools/support/compat/github/plan-source-checks.ts
-            /tools/support/compat/github/comment-test-report.ts
-            /tools/support/compat/github/test-cases.ts
-            /tools/support/compat/github/test-report-markdown.ts
-            /tools/support/compat/github/test-areas.ts
-            /tools/support/json-value.ts
-            /tools/support/repository-layout.ts
+            /.x/support/compat/github/require-needs-success.ts
+            /.x/support/compat/github/composed-check-report.ts
+            /.x/support/compat/github/composed-check-packet.ts
+            /.x/support/compat/github/require-rust-tier.ts
+            /.x/support/compat/github/canonical-corpus-selection.mjs
+            /.x/support/compat/github/plan-source-checks.ts
+            /.x/support/compat/github/comment-test-report.ts
+            /.x/support/compat/github/test-cases.ts
+            /.x/support/compat/github/test-report-markdown.ts
+            /.x/support/compat/github/test-areas.ts
+            /.x/support/json-value.ts
+            /.x/support/repository-layout.ts
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with: { node-version-file: package.json, package-manager-cache: false }
       - name: Require every needed job to succeed
         id: gate
         env: { NEEDS_JSON: "${{ toJSON(needs) }}" }
-        run: node tools/support/compat/github/composed-check-report.ts
+        run: node .x/support/compat/github/composed-check-report.ts
       # Only the gate decides this check; the steps after it never change it.
       - name: Download test case reports
         id: cases
@@ -529,4 +529,4 @@ jobs:
           TEST_REPORT_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
           # Empty without a write token: fork PRs and merge groups get only the step summary.
           TEST_REPORT_PR_NUMBER: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.number || '' }}
-        run: node tools/support/compat/github/comment-test-report.ts
+        run: node .x/support/compat/github/comment-test-report.ts

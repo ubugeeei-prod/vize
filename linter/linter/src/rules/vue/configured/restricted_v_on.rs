@@ -6,9 +6,9 @@ use crate::ir::TemplateSyntax;
 use crate::markup::lint_listeners::LintListener;
 use crate::markup::{MarkupContext, MarkupDocument, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::config::{RestrictedVOn, RestrictedVOnSpec};
-use vize_l0::{String, cstr};
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_shared_lib::config::{RestrictedVOn, RestrictedVOnSpec};
+use vize_shared_lib::{String, cstr};
 
 use super::report_template;
 

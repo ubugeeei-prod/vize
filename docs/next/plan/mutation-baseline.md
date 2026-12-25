@@ -1,7 +1,7 @@
 # Mutation baseline — cargo-mutants pilot pair (P0-12)
 
 The recorded baseline for TS-14 (mutation score, [test-suites.md](./test-suites.md)):
-`cargo-mutants` run over the pilot pair `vize_carton` + `vize_relief`, per the
+`cargo-mutants` run over the pilot pair `vize_carton` + `vize_ast`, per the
 assurance doctrine's "tests are themselves tested" rule
 ([assurance.md](../assurance.md) §4). The measured scores are the initial
 ratchet floors in [budgets.toml](./budgets.toml) `[mutation]` — they may only
@@ -15,20 +15,20 @@ rise; a surviving mutant in later work is a missing or lax test, not noise.
 - Test scope: cargo-mutants default — the mutated package's own suite
   (`--test-workspace` unset), so the score measures each crate's _direct_
   tests, not incidental coverage from downstream crates
-- Measured tree: davinci @ `baee106f3` (post-P0-8 merge). `vize_relief` is
+- Measured tree: davinci @ `baee106f3` (post-P0-8 merge). `vize_ast` is
   byte-identical between that tree and the phase-0 exit-gate head
-  (`git diff baee106f3..baf55ea7d -- crates/vize_relief` is empty), so its
+  (`git diff baee106f3..baf55ea7d -- compiler/ast` is empty), so its
   score transfers as-is. `vize_carton` gained P0-9's `Span` type and P0-11's
   profiler attribution after the measurement (+2,002/−208 lines across 15
   files, tests included), so its seed predates that code — the
   reference-runner re-record below re-measures at its own head
 - Date: 2026-08-14; machine: Apple M2 Max (12 cores, 96 GB), macOS 26.5 — a
   shared dev machine. The `vize_carton` run overlapped the phase-0 corpus
-  re-baseline sweep (hence the conservative `--jobs 2`); the `vize_relief`
+  re-baseline sweep (hence the conservative `--jobs 2`); the `vize_ast`
   run followed on the same machine after the sweep. Scores are
   parallelism-independent; wall times are machine-bound and not comparable
   across machines
-- Wall clock: `vize_carton` ≈1h00m, `vize_relief` 1m10s. The carton
+- Wall clock: `vize_carton` ≈1h00m, `vize_ast` 1m10s. The carton
   invocation was torn down by its harness right after the final verdict, so
   its `outcomes.json` carries no end timestamp — every mutant has a verdict
   (306 + 300 + 48 + 27 = 681, the full population) and the wall clock is
@@ -42,7 +42,7 @@ rise; a surviving mutant in later work is a missing or lax test, not noise.
 | crate         | total | caught | missed | timeout | unviable | viable |  score |
 | ------------- | ----: | -----: | -----: | ------: | -------: | -----: | -----: |
 | `vize_carton` |   681 |    306 |    300 |      48 |       27 |    654 | 0.4678 |
-| `vize_relief` |    76 |     36 |      7 |       0 |       33 |     43 | 0.8372 |
+| `vize_ast`    |    76 |     36 |      7 |       0 |       33 |     43 | 0.8372 |
 
 **Definitions.** `viable` = `total` − `unviable` (mutants that fail to
 compile prove nothing about the tests and are excluded). `score` =
@@ -89,22 +89,22 @@ above; cargo-mutants writes it to `mutants.out/` (`missed.txt`,
 | `vize_carton/src/corsa_resolver.rs:503` | `find_in_npm_global_root`                  | `replace find_in_npm_global_root -> Option<PathBuf> with Some(Default::default())`                        |
 | `vize_carton/src/corsa_resolver.rs:507` | `find_in_npm_global_root`                  | `delete ! in find_in_npm_global_root`                                                                     |
 
-### vize_l0 — 2 missed
+### vize_shared_lib — 2 missed
 
-| location                      | function                        | mutation                                                   |
-| ----------------------------- | ------------------------------- | ---------------------------------------------------------- |
-| `vize_l0/src/dialect/file.rs` | `TemplateSyntaxMode::is_quirks` | `replace TemplateSyntaxMode::is_quirks -> bool with true`  |
-| `vize_l0/src/dialect/file.rs` | `TemplateSyntaxMode::is_quirks` | `replace TemplateSyntaxMode::is_quirks -> bool with false` |
+| location                              | function                        | mutation                                                   |
+| ------------------------------------- | ------------------------------- | ---------------------------------------------------------- |
+| `vize_shared_lib/src/dialect/file.rs` | `TemplateSyntaxMode::is_quirks` | `replace TemplateSyntaxMode::is_quirks -> bool with true`  |
+| `vize_shared_lib/src/dialect/file.rs` | `TemplateSyntaxMode::is_quirks` | `replace TemplateSyntaxMode::is_quirks -> bool with false` |
 
-### vize_relief — 5 missed
+### vize_ast — 5 missed
 
-| location                                    | function                                 | mutation                                                 |
-| ------------------------------------------- | ---------------------------------------- | -------------------------------------------------------- |
-| `vize_relief/src/relief/control_flow.rs:69` | `<impl Drop for IfBranchNode<'_>>::drop` | `replace <impl Drop for IfBranchNode<'_>>::drop with ()` |
-| `vize_relief/src/relief/control_flow.rs:69` | `<impl Drop for IfBranchNode<'_>>::drop` | `delete ! in <impl Drop for IfBranchNode<'_>>::drop`     |
-| `vize_relief/src/relief/control_flow.rs:97` | `<impl Drop for ForNode<'_>>::drop`      | `delete ! in <impl Drop for ForNode<'_>>::drop`          |
-| `vize_relief/src/relief/control_flow.rs:97` | `<impl Drop for ForNode<'_>>::drop`      | `replace <impl Drop for ForNode<'_>>::drop with ()`      |
-| `vize_relief/src/relief/elements.rs:62`     | `<impl Drop for ElementNode<'_>>::drop`  | `replace <impl Drop for ElementNode<'_>>::drop with ()`  |
+| location                                 | function                                 | mutation                                                 |
+| ---------------------------------------- | ---------------------------------------- | -------------------------------------------------------- |
+| `vize_ast/src/relief/control_flow.rs:69` | `<impl Drop for IfBranchNode<'_>>::drop` | `replace <impl Drop for IfBranchNode<'_>>::drop with ()` |
+| `vize_ast/src/relief/control_flow.rs:69` | `<impl Drop for IfBranchNode<'_>>::drop` | `delete ! in <impl Drop for IfBranchNode<'_>>::drop`     |
+| `vize_ast/src/relief/control_flow.rs:97` | `<impl Drop for ForNode<'_>>::drop`      | `delete ! in <impl Drop for ForNode<'_>>::drop`          |
+| `vize_ast/src/relief/control_flow.rs:97` | `<impl Drop for ForNode<'_>>::drop`      | `replace <impl Drop for ForNode<'_>>::drop with ()`      |
+| `vize_ast/src/relief/elements.rs:62`     | `<impl Drop for ElementNode<'_>>::drop`  | `replace <impl Drop for ElementNode<'_>>::drop with ()`  |
 
 ### Reading the misses
 
@@ -127,7 +127,7 @@ downstream crates (which the default test scope deliberately excludes):
   five are the bump-allocator surface (`with_capacity`/`reset`/`Deref`) —
   used by every downstream crate, asserted by none of carton's own tests.
 
-`vize_relief`'s five misses and `vize_l0`'s two misses are two coherent gaps:
+`vize_ast`'s five misses and `vize_shared_lib`'s two misses are two coherent gaps:
 five are `Drop` impls of arena nodes (`IfBranchNode`, `ForNode`, `ElementNode`)
 — deleting the drop body changes nothing any test observes — and two are
 `TemplateSyntaxMode::is_quirks` surviving both polarities, i.e. no test
@@ -185,7 +185,7 @@ jobs:
         include:
           - crate: vize_carton
             floor-key: carton_score
-          - crate: vize_relief
+          - crate: vize_ast
             floor-key: relief_score
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -226,7 +226,7 @@ jobs:
           floor="$(awk -v key="$FLOOR_KEY" '
             /^\[/ { in_section = ($0 == "[mutation]") }
             in_section && $1 == key { print $3 }
-          ' docs/davinci/plan/budgets.toml)"
+          ' docs/next/plan/budgets.toml)"
           if [ -z "$floor" ]; then
             echo "::error title=Missing floor::$FLOOR_KEY not found in budgets.toml [mutation]"
             exit 1

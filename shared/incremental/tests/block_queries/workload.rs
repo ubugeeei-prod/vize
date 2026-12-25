@@ -7,7 +7,7 @@ use std::hint::black_box;
 use vize_incremental::{
     PageArtifact, ResidentDatabase, SourceFile, SurfaceArtifact, db::sfc_blocks,
 };
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub fn source(rows: usize) -> String {
     use std::fmt::Write;

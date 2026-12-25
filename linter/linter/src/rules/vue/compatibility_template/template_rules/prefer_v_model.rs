@@ -13,8 +13,8 @@ use oxc_ast::ast::{
     Statement,
 };
 use oxc_span::GetSpan;
-use vize_l0::{String, cstr, is_platform_tag};
-use vize_relief::{DirectiveNode, ElementNode, ExpressionNode, PropNode, SimpleExpressionNode};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, PropNode, SimpleExpressionNode};
+use vize_shared_lib::{String, cstr, is_platform_tag};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/prefer-v-model",

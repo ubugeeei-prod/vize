@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_ssr/tests/ssr_snapshot.rs
+source: compiler/ssr/tests/ssr_snapshot.rs
 expression: "compile_full(r#\"<div v-for=\"row in rows\"><span v-for=\"col in row\">{{ col }}</span></div>\"#)"
 ---
 function ssrRender(_ctx, _push, _parent, _attrs) {

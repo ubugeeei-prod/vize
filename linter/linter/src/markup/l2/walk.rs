@@ -6,8 +6,8 @@
 
 use super::{L2ElementOp, L2Markup};
 use crate::markup::element::MarkupElement;
-use vize_l0::Span;
-use vize_l2::op::Op;
+use vize_ir_l2::op::Op;
+use vize_shared_lib::Span;
 
 /// One step of a region walk: an element to enter (and later exit), or an
 /// unwrapped `<template>` carrier around a scope region.

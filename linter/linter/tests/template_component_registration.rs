@@ -1,5 +1,5 @@
 use serde_json::{Value, json};
-use vize_patina::{HelpLevel, LintPreset, LintResult, Linter};
+use vize_linter::{HelpLevel, LintPreset, LintResult, Linter};
 
 fn complete(result: &LintResult) -> Value {
     let diagnostics: Vec<_> =
@@ -110,7 +110,7 @@ fn explicit_registration_policy_matches_independent_authored_option_laws() {
             .with_enabled_rules(Some(vec![RULE.into()]))
             .with_help_level(HelpLevel::Full)
             .with_component_name_in_template_casing_policy(
-                vize_patina::rules::ComponentCasing::PascalCase,
+                vize_linter::rules::ComponentCasing::PascalCase,
                 only,
                 globals,
             );

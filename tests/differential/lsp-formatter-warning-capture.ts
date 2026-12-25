@@ -8,7 +8,7 @@ import type { FixtureData, LspFixture } from "./lsp-types.ts";
 
 export const FORMATTER_WARNING_CAPTURE_ID = "lsp/regression/formatter-warning-capture-11815";
 export const FORMATTER_WARNING_CONSUMER =
-  "crates/vize_maestro/src/server/handlers/tests/formatting/bind_style_policy.rs";
+  "language_tools/server/src/server/handlers/tests/formatting/bind_style_policy.rs";
 const TEST = "every_handler_logs_the_conflict_returns_null_and_keeps_authored_bytes";
 
 /** Authenticate the new warning-capture input without reclassifying the old formatter law. */

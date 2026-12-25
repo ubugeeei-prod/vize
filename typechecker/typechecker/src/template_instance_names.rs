@@ -14,8 +14,8 @@
 //! instance wording.
 
 use std::ops::Range;
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
 use vize_carton::{String, cstr};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 
 const CANNOT_FIND_NAME: &str = "Cannot find name '";
 const MISSING_PROPERTY: &str = "Property '";

@@ -1,12 +1,12 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/06-native-target-discovery/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/06-native-target-discovery/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Native target discovery
 on:
   pull_request:
     paths:
-      - npm/cli/src/cli.ts
-      - npm/cli/src/native/**
-      - tools/ci/workflows/06-native-target-discovery/**
+      - cli/npm/vize/src/cli.ts
+      - cli/npm/vize/src/native/**
+      - .x/ci/workflows/06-native-target-discovery/**
       - .github/workflows/06-native-target-discovery.yml
   workflow_dispatch: {}
 permissions:
@@ -30,9 +30,9 @@ jobs:
           cache: true
           run-install: false
       - name: Install npm CLI dependencies
-        run: node tools/support/github/vp-install.ts --filter './npm/cli...'
+        run: node .x/support/github/vp-install.ts --filter './cli/npm/vize...'
       - name: Pack the npm CLI
-        working-directory: npm/cli
+        working-directory: cli/npm/vize
         run: vp pack
       - name: Discover installed simulators
-        run: node tools/ci/workflows/06-native-target-discovery/scripts/smoke.ts
+        run: node .x/ci/workflows/06-native-target-discovery/scripts/smoke.ts

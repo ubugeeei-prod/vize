@@ -3,8 +3,8 @@ use crate::drawer::helpers::{
     ConditionalKind, extract_retained_slot_prop_bindings, extract_slot_prop_bindings,
     extract_v_scope_bindings, is_builtin_directive, parse_v_for_scope_expression,
 };
+use vize_ast::{ElementNode, ExpressionNode, PropNode};
 use vize_carton::{CompactString, SmallVec, profile, smallvec};
-use vize_relief::{ElementNode, ExpressionNode, PropNode};
 
 use super::super::slot_names::slot_argument_name;
 use super::bounds::element_subtree_end;
@@ -230,7 +230,7 @@ fn slot_prop_declaration_offsets(
         // Retained OXC offsets address decoded parameter bytes. Scope
         // declarations address authored template bytes, as navigation does.
         let physical = if has_entities {
-            vize_armature::patterns::attribute_source_offset(authored, *relative)
+            vize_parser::patterns::attribute_source_offset(authored, *relative)
         } else {
             *relative
         };

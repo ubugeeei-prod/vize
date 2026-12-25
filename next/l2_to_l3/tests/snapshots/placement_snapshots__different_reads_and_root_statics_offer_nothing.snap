@@ -1,5 +1,5 @@
 ---
-source: crates/vize_l2_to_l3/tests/placement_snapshots.rs
+source: crates/vize_ir_l2_to_l3/tests/placement_snapshots.rs
 expression: "snapshot(r#\"<main class=\"shell\"><h1>Title</h1><p :lang=\"locale\">{{ label }}</p></main>\"#)"
 ---
 [l3-dump-v2]

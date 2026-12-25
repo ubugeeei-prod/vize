@@ -1,10 +1,10 @@
-use vize_canon::batch::{
+use vize_shared_lib::{SmallVec, String, append, cstr};
+use vize_typechecker::batch::{
     ContentMapperTransformOptions, ImportRewriter, ImportSourceMap, VueDocumentVirtualTsOptions,
     generate_vue_content_mapper_transform_with_options,
     generate_vue_document_virtual_ts_with_options,
 };
-use vize_canon::virtual_ts::VirtualTsOptions;
-use vize_l0::{SmallVec, String, append, cstr};
+use vize_typechecker::virtual_ts::VirtualTsOptions;
 
 use super::matrix::Fixture;
 use super::normalize::{fixture_path, ordered_lines, sha256};
@@ -217,7 +217,7 @@ pub(super) fn capture_content_mapper(fixture: &Fixture, source: &str) -> LaneRec
 
 fn content_mapper_anchor_hits(
     source: &str,
-    mappings: &[vize_canon::ContentMapperSpan],
+    mappings: &[vize_typechecker::ContentMapperSpan],
     anchors: &[String],
 ) -> AuthoredHits {
     let mut hits = SmallVec::<[String; 8]>::new();

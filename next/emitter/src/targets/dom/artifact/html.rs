@@ -1,13 +1,13 @@
 //! `vue.html` realization as the shipped `innerHTML` prop.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l2::op::VueHtmlOp;
+use vize_ir_l2::op::VueHtmlOp;
 
 use super::UnsupportedReason as Reason;
 use super::entity::decode_html_entities;
 use super::js::{RawJs, expr_source};
 use super::{EmitCx, EmitError};
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 pub(super) fn admit(html: &VueHtmlOp<'_>) -> Result<(), EmitError> {
     value(html).map(|_| ())

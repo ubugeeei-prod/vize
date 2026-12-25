@@ -100,7 +100,7 @@ pub fn seed(
     injections.sort_by(|a, b| a.path.cmp(&b.path).then(a.class_name.cmp(&b.class_name)));
     let manifest = SeedManifest {
         schema_version: 1,
-        tool: "tools/commands/davinci/seed-defects.rs".to_string(),
+        tool: ".x/commands/next/seed-defects.rs".to_string(),
         source: SourceInfo {
             kind: source.kind,
             label: source.label,
@@ -162,7 +162,7 @@ pub fn resolve_sources(
         common::run_capture_in(
             "rust-script",
             &[
-                "tools/commands/davinci/matrix-gen.rs",
+                ".x/commands/next/matrix-gen.rs",
                 "--write",
                 "--out-dir",
                 matrix_dir.to_string_lossy().as_ref(),

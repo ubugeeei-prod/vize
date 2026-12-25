@@ -20,4 +20,4 @@ vize lint --cross-file 'src/**/*.vue'
 ```
 
 `SafeBadge` (a `<span>` inside the same `<p>`) is conforming and stays silent.
-The exact report is pinned by `crates/vize/tests/lint_cross_component_cli.rs`.
+The exact report is pinned by `cli/vize/tests/lint_cross_component_cli.rs`.

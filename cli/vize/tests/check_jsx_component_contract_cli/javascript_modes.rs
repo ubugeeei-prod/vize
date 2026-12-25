@@ -3,7 +3,7 @@
 
 use super::{JsxCheckProject, corsa_requirement, resolve_test_corsa_path};
 use serde_json::Value;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 macro_rules! fixture {
     ($name:literal) => {

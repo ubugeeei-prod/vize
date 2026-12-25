@@ -15,7 +15,7 @@ use crate::diagnostic::Severity;
 use crate::ir::ByteRange;
 use crate::markup::{MarkupBindingKind, MarkupContext, MarkupElement, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::{ElementNode, PropNode, SourceLocation};
+use vize_ast::{ElementNode, PropNode, SourceLocation};
 
 static META: RuleMeta = RuleMeta {
     name: "a11y/aria-props",
@@ -210,7 +210,7 @@ impl Rule for AriaProps {
                 PropNode::Directive(dir) => {
                     // Check v-bind:aria-* or :aria-*
                     if dir.name == "bind"
-                        && let Some(vize_relief::ExpressionNode::Simple(arg)) = &dir.arg
+                        && let Some(vize_ast::ExpressionNode::Simple(arg)) = &dir.arg
                         && arg.is_static
                     {
                         let name = arg.content;

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/tests/imported_prop_defaults.rs
+source: compiler/sfc/tests/imported_prop_defaults.rs
 expression: result.code.as_str()
 ---
 import { mergeDefaults as _mergeDefaults } from 'vue'

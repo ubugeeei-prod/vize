@@ -3,8 +3,8 @@
 use std::io;
 
 use vize_doctor::DoctorReport;
-use vize_fresco::render::Painter;
-use vize_fresco::{Backend, FrameOutputTelemetry, Key, KeyEvent, TerminalCapabilities};
+use vize_tui::render::Painter;
+use vize_tui::{Backend, FrameOutputTelemetry, Key, KeyEvent, TerminalCapabilities};
 
 use super::{DoctorTuiModel, build_frame};
 

@@ -72,11 +72,11 @@ interface VueRuntime {
 }
 
 export const fixtureUrl = new URL(
-  "../../../../davinci/vize_l4/tests/fixtures/jsx-js-module-vue-3.5.35.json",
+  "../../../../next/emitter/tests/fixtures/jsx-js-module-vue-3.5.35.json",
   import.meta.url,
 );
 const fromTests = createRequire(new URL("../../../../tests/package.json", import.meta.url));
-const fromUi = createRequire(new URL("../../../../npm/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../../ui/ui/package.json", import.meta.url));
 const fromVue = createRequire(fromUi.resolve("vue/package.json"));
 const babel = fromTests("@babel/core") as BabelCore;
 const loadedPlugin: unknown = fromTests("@vue/babel-plugin-jsx");

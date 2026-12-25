@@ -3,7 +3,7 @@ use super::{Buf, Helper};
 
 #[test]
 fn rendered_event_body_bounds_spare_heap_without_changing_code() {
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let emitted = super::super::emit_dom_source(
         &allocator,
         // v-on-storage-synthetic:start

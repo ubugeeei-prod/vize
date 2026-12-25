@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/ci/workflows/04-typecheck-wsl2/scripts/measure-editor-load-edits-requests-and-memory.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/04-typecheck-wsl2/scripts/measure-editor-load-edits-requests-and-memory.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set -euo pipefail
 [[ "$LSP_FIXTURES" =~ ^scale-(1k|5k|20k|giant-sfc|monorepo)(\ scale-(1k|5k|20k|giant-sfc|monorepo))*$ ]]
 output="$WSL_MOUNT_ROOT/results"
@@ -11,23 +11,23 @@ for entry in "ext4=$HOME/vize-wsl2" "windows-mount=$WSL_MOUNT_ROOT/mounted"; do
   root=${entry#*=}
   tools="$root/editor-tools"
   mkdir -p "$tools"
-  printf '{"private":true}\n' > "$tools/package.json"
+  printf '{"private":true}\n' > "$.x/package.json"
   npm install --prefix "$tools" --no-audit --no-fund \
     "vize@$VIZE_SPEC" \
     "@vue/language-server@3.3.11" "@vue/typescript-plugin@3.3.11" \
     "typescript@6.0.3" "@typescript/typescript-linux-x64@7.0.2" \
     "tsrs@$tsrs_spec"
-  tsgo="$tools/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+  tsgo="$.x/node_modules/@typescript/typescript-linux-x64/lib/tsc"
   tsrs_fast="$tools/tsrs-fast"
-  printf '#!/bin/sh\nexport TSRS_FAST=1\nexec "%s" "$@"\n' "$tools/node_modules/.bin/tsrs" > "$tsrs_fast"
+  printf '#!/bin/sh\nexport TSRS_FAST=1\nexec "%s" "$@"\n' "$.x/node_modules/.bin/tsrs" > "$tsrs_fast"
   chmod +x "$tsrs_fast"
   args=()
   for fixture in $LSP_FIXTURES; do args+=(--fixture "$fixture"); done
-  node tools/benchmarks/scripts/lsp-vs-volar.ts \
+  node .x/benchmarks/scripts/lsp-vs-volar.ts \
     "${args[@]}" \
-    --vize "published-tsgo=$tools/node_modules/.bin/vize" \
+    --vize "published-tsgo=$.x/node_modules/.bin/vize" \
     --vize-env "published-tsgo:CORSA_PATH=$tsgo" \
-    --vize "published-tsrs-fast=$tools/node_modules/.bin/vize" \
+    --vize "published-tsrs-fast=$.x/node_modules/.bin/vize" \
     --vize-env "published-tsrs-fast:CORSA_PATH=$tsrs_fast" \
     --volar-root "$tools" --fixtures-dir "$root/editor-projects" \
     --rounds 1 --warmups 0 --cycles 2 --idle-ms 2000 \

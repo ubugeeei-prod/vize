@@ -1,8 +1,8 @@
 //! Genuine file-owned DOM entry: literals need no framework binding access.
 
-use vize_l0::id::NodeId;
-use vize_l2::{expr::ExprRef, file::L2Ir, resolution::Occurrence};
-use vize_l3::decision::{DomL2IrAnalysis, dom::DomAnalysis, template::TemplateDomAnalysis};
+use vize_ir_l2::{expr::ExprRef, file::L2Ir, resolution::Occurrence};
+use vize_ir_l3::decision::{DomL2IrAnalysis, dom::DomAnalysis, template::TemplateDomAnalysis};
+use vize_shared_lib::id::NodeId;
 
 use super::expression::ExpressionWriter;
 use super::{DomError, DomErrorKind, encode};
@@ -23,8 +23,8 @@ use crate::write::{LinkSink, Writer};
 ///
 /// A caller cannot substitute a bare analysis or supply a context policy:
 /// ```compile_fail
-/// use vize_l3::decision::DecisionAnalysis;
-/// use vize_l4::{targets::dom::emit_file, write::NoLinks};
+/// use vize_ir_l3::decision::DecisionAnalysis;
+/// use vize_compiler_emitter::{targets::dom::emit_file, write::NoLinks};
 /// fn substitute(analysis: &DecisionAnalysis<'_, '_>) { let _ = emit_file::<NoLinks>(analysis); }
 /// ```
 pub fn emit_file<L: LinkSink>(analysis: &DomL2IrAnalysis<'_, '_>) -> Result<Writer<L>, DomError> {
@@ -50,8 +50,8 @@ pub fn emit_file<L: LinkSink>(analysis: &DomL2IrAnalysis<'_, '_>) -> Result<Writ
 ///
 /// A neutral File analysis cannot stand in for selected-root completion:
 /// ```compile_fail
-/// use vize_l3::decision::DomL2IrAnalysis;
-/// use vize_l4::{targets::dom::emit_template, write::NoLinks};
+/// use vize_ir_l3::decision::DomL2IrAnalysis;
+/// use vize_compiler_emitter::{targets::dom::emit_template, write::NoLinks};
 /// fn substitute(analysis: &DomL2IrAnalysis<'_, '_>) {
 ///     let _ = emit_template::<NoLinks>(analysis);
 /// }
@@ -83,7 +83,7 @@ impl ExpressionWriter for FileExpressions<'_, '_, '_> {
         &self,
         writer: &mut Writer<L>,
         node: NodeId,
-        on: &vize_l2::op::OnOp<'_>,
+        on: &vize_ir_l2::op::OnOp<'_>,
     ) -> Result<(), DomError> {
         super::handler::write(writer, self.l2ir, self.facts, node, on)
     }

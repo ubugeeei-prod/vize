@@ -25,8 +25,8 @@
 //! `slot_props_type`, and falls back to `any` whenever the host or the slot is
 //! untyped so untyped slot hosts never produce a false positive.
 
+use vize_ast::{ElementNode, ElementType, PropNode};
 use vize_carton::{String as CompactString, ToCompactString};
-use vize_relief::{ElementNode, ElementType, PropNode};
 
 use crate::virtual_ts::VizeMapping;
 

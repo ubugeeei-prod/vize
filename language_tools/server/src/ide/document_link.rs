@@ -40,7 +40,7 @@ impl DocumentLinkService {
     fn links_from_descriptor(
         content: &str,
         uri: &Url,
-        descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+        descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
     ) -> Vec<DocumentLink> {
         let mut links = Vec::new();
 

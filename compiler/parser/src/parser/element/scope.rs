@@ -2,7 +2,7 @@
 //! (`<a>`/`<button>`/`<li>`/`<dt>`/`<dd>`/`<option>`/`<optgroup>`/`<p>`), for
 //! documents and callers that ask for HTML tree construction only.
 
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
 
 use super::super::Parser;
 use super::is_html_tree_element;

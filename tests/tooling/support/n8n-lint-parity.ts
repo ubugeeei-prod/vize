@@ -102,7 +102,7 @@ function eslintRules(): { rules: Record<string, unknown>; back: Map<string, stri
 }
 
 async function eslintFindings(workspace: string, packageRoot: string): Promise<Finding[]> {
-  const require = createRequire(join(root, "tools/benchmarks/scripts/package.json"));
+  const require = createRequire(join(root, ".x/benchmarks/scripts/package.json"));
   const { ESLint } = require("eslint");
   const vue = require("eslint-plugin-vue");
   const { rules, back } = eslintRules();

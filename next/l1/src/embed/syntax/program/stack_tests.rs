@@ -8,7 +8,7 @@ use oxc_ast::ast::{
 use oxc_diagnostics::Diagnostics;
 use oxc_parser::{ParseOptions, Parser};
 use oxc_span::SourceType;
-use vize_l0::{Allocator, Span, String};
+use vize_shared_lib::{Allocator, Span, String};
 
 use super::{EmbedSource, Lang, ProgramGoal, ProgramOptions, parse_program_once};
 use crate::embed::syntax::EmbedHole;

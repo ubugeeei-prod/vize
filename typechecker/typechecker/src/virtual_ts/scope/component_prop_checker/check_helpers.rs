@@ -1,6 +1,6 @@
 //! The shared type helpers every per-usage prop check resolves through.
 
-use vize_croquis::croquis::ComponentUsage;
+use vize_semantic::croquis::ComponentUsage;
 
 use super::super::component_event_navigation::append_checked_listener_keys;
 use super::super::component_ref_props::append_ref_callback_helper;
@@ -32,7 +32,7 @@ fn append_hoisted_component_check_policy(
             if check_unknown_fallthrough_props {
                 let extra_keys =
                     crate::virtual_ts::helpers::shared_types::EXTRA_FALLTHROUGH_KEYS.select(true);
-                vize_l0::emit_ts!(
+                vize_shared_lib::emit_ts!(
                     ts,
                     "  type $AllowedFallthroughAttrs<C, __K = Exclude<{extra_keys}<C>, keyof $PublicComponentAttrs>> = [__K] extends [never] ? {{}} : {{ [K in __K & PropertyKey]?: unknown }};\n"
                 );
@@ -89,7 +89,7 @@ fn append_vue_public_component_attrs(
                 ts.push_str(" & ");
             }
             ts.push_str(RESOLVED_VUE_TYPE.select(true));
-            vize_l0::emit_ts!(ts, "<{name}>");
+            vize_shared_lib::emit_ts!(ts, "<{name}>");
         }
         ts.push_str(";\n");
         return;

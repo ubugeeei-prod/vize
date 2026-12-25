@@ -2,12 +2,12 @@
 
 use oxc_span::GetSpan;
 use std::panic::{AssertUnwindSafe, catch_unwind};
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     ExpressionRefusal, LineEnding, NativeTemplateRefusal, ObservedNativeTemplateRefusal,
     native_template_document, observed_native_template_document, print,
 };
-use vize_l0::{Allocator, Span};
-use vize_l1::markup::InterpolationOperand;
+use vize_ir_l1::markup::InterpolationOperand;
+use vize_shared_lib::{Allocator, Span};
 
 use super::{SCRIPTS, WIDTHS, assert_fixed, newline, options, selected};
 
@@ -31,7 +31,7 @@ fn real_success_and_failure_carrier_unwind_keeps_original_selected_source_maps_a
             ),
         ] {
             let arena = Allocator::default();
-            let source = vize_l0::cstr!("<template>{body}</template>{script}");
+            let source = vize_shared_lib::cstr!("<template>{body}</template>{script}");
             let owner = selected(&arena, &source);
             let original = core::ptr::from_ref(&owner.component().carrier().tree);
             let carrier = observed_native_template_document(&owner, &arena);

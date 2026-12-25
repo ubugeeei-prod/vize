@@ -1,7 +1,7 @@
 //! The fact-table parser: the oracle `tables.rs` is generated from and
 //! checked against (test-only; lints read the generated tables).
 
-use vize_l0::{FxHashMap, String, cstr};
+use vize_shared_lib::{FxHashMap, String, cstr};
 
 use super::{Attr, Bits, Cond, ElemId, Ns, Row};
 use crate::html_content_model::rows::ROWS;

@@ -6,7 +6,7 @@
 //! scope, and nested compiles restore the previous value on exit.
 
 use std::cell::Cell;
-use vize_relief::WhitespaceStrategy;
+use vize_ast::WhitespaceStrategy;
 
 std::thread_local! {
     static OVERRIDE: Cell<Option<WhitespaceMode>> = const { Cell::new(None) };

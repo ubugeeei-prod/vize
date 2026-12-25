@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { generateWorkspace } from "../../tools/benchmarks/scripts/check-workspace.ts";
+import { generateWorkspace } from "../../.x/benchmarks/scripts/check-workspace.ts";
 
 const SHAPE = {
   packages: 8,

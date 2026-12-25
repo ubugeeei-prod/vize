@@ -8,28 +8,28 @@ use crate::decision::{
     },
     policy::TargetPolicy,
 };
-use vize_l0::id::NodeId;
-use vize_l2::{
+use vize_ir_l2::{
     artifact::L2Template,
     file::{BindingRef, DeclarationKind, L2Ir},
     lang::js::{NativeSelectedSetup, NativeTemplateView},
     resolution::{Occurrence, Usage},
 };
+use vize_shared_lib::id::NodeId;
 
 /// Native runtime reads borrow the normal whole setup owner and its own template.
 /// A caller cannot pair another File or substitute a neutral analysis.
 /// ```compile_fail
-/// use vize_l2::lang::js::{NativeSelectedSetup, NativeTemplateView};
-/// use vize_l3::decision::DecisionAnalysis;
-/// use vize_l3::decision::template::SelectedSetupDomAnalysis;
+/// use vize_ir_l2::lang::js::{NativeSelectedSetup, NativeTemplateView};
+/// use vize_ir_l3::decision::DecisionAnalysis;
+/// use vize_ir_l3::decision::template::SelectedSetupDomAnalysis;
 /// fn forge<'v, 'o, 'a>(setup: &'v NativeSelectedSetup<'o, 'a>,
 ///     template: NativeTemplateView<'o, 'a>, analysis: DecisionAnalysis<'o, 'a>) {
 ///     let _ = SelectedSetupDomAnalysis { setup, template, analysis };
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_l2::lang::js::NativeSelectedSetup;
-/// use vize_l3::decision::template::build_selected_setup_dom_decisions;
+/// use vize_ir_l2::lang::js::NativeSelectedSetup;
+/// use vize_ir_l3::decision::template::build_selected_setup_dom_decisions;
 /// fn discard(setup: NativeSelectedSetup<'_, '_>) {
 ///     let result = build_selected_setup_dom_decisions(&setup).unwrap();
 ///     drop(setup);
@@ -37,7 +37,7 @@ use vize_l2::{
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_l3::decision::{DecisionAnalysis, template::SelectedSetupDomAnalysis};
+/// use vize_ir_l3::decision::{DecisionAnalysis, template::SelectedSetupDomAnalysis};
 /// fn neutral<'v, 'o, 'a>(result: SelectedSetupDomAnalysis<'v, 'o, 'a>)
 ///     -> DecisionAnalysis<'o, 'a> { result.analysis }
 /// ```
@@ -57,7 +57,7 @@ impl<'view, 'owner, 'arena> SelectedSetupDomAnalysis<'view, 'owner, 'arena> {
         self.setup.l2ir()
     }
     #[must_use]
-    pub fn owner(&self) -> &'owner vize_l2::lang::js::NativeTemplateL2Ir<'arena> {
+    pub fn owner(&self) -> &'owner vize_ir_l2::lang::js::NativeTemplateL2Ir<'arena> {
         self.template.owner()
     }
     #[must_use]

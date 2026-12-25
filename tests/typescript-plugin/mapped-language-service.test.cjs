@@ -1,7 +1,9 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { createMappedLanguageService } = require("../../npm/typescript-plugin/language-service.cjs");
-const helper = require("../../npm/native/language-projection.js");
+const {
+  createMappedLanguageService,
+} = require("../../typechecker/adapters/typescript-plugin/language-service.cjs");
+const helper = require("../../ffi/node/language-projection.js");
 const { LanguageFeature: F } = helper;
 const ts = require("../node_modules/typescript");
 require("./classifications.test.cjs");
@@ -127,7 +129,7 @@ void test("projection failures remain diagnostics and unmapped generated errors 
 });
 
 void test("opt-out preserves the original service and ordinary JSX configuration errors remain visible", () => {
-  const init = require("../../npm/typescript-plugin/index.cjs");
+  const init = require("../../typechecker/adapters/typescript-plugin/index.cjs");
   const file = "/src/plain.tsx";
   const text = "<div />;";
   const options = { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext, types: [] };
@@ -285,7 +287,7 @@ for (const newline of ["\n", "\r\n"]) {
       const path = require("node:path");
       const {
         resolveVueImportDefinition,
-      } = require("../../npm/typescript-plugin/import-resolution.cjs");
+      } = require("../../typechecker/adapters/typescript-plugin/import-resolution.cjs");
       const main = "/src/main.ts",
         one = "/src/One.vue",
         two = "/src/Two.vue";

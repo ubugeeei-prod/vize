@@ -1,9 +1,9 @@
 //! Scope an original parser-proven class, class list or literal class:empty rule.
 
 use super::NativeSfcCompileError;
-use vize_l0::Span;
-use vize_l1::{container::vue::StyleView, css::StyleSyntax};
-use vize_l4::{module::ScopeId, write::EmitDocument};
+use vize_compiler_emitter::{module::ScopeId, write::EmitDocument};
+use vize_ir_l1::{container::vue::StyleView, css::StyleSyntax};
+use vize_shared_lib::Span;
 
 pub(super) fn append(
     original: StyleView<'_, '_>,

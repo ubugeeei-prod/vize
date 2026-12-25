@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
 
 use super::{
     CanonicalDependencyDocument, CanonicalMaterializedSource, CanonicalVirtualDocument,
@@ -125,7 +125,7 @@ fn file_path(uri: &str) -> Option<PathBuf> {
 #[cfg(all(test, unix))]
 mod tests {
     use tower_lsp::lsp_types::Url;
-    use vize_canon::CorsaMaterializedMappingKind;
+    use vize_typechecker::CorsaMaterializedMappingKind;
 
     use super::{CanonicalUriIndex, IndexedDocument, matching_document};
     use crate::ide::corsa_support::canonical::{
@@ -140,7 +140,7 @@ mod tests {
             semantic_links: Vec::new(),
             prop_default_key_links: Vec::new(),
             diagnostic_mappings: Vec::new(),
-            import_source_map: vize_canon::ImportSourceMap::empty(),
+            import_source_map: vize_typechecker::ImportSourceMap::empty(),
         }
     }
 

@@ -6,9 +6,9 @@
 //! `map` over nested templates for `ui.for`. `$$render` escapes hole values.
 
 use poc_support::{Error, Node, View, js};
-use vize_l0::{String, append, cstr, is_void_tag};
-use vize_l3::op::OpKind;
-use vize_l3::operand::{OperandRole, ValueKind};
+use vize_ir_l3::op::OpKind;
+use vize_ir_l3::operand::{OperandRole, ValueKind};
+use vize_shared_lib::{String, append, cstr, is_void_tag};
 
 /// The `$$render` template literal for the whole markup.
 pub(crate) fn render(view: View<'_, '_>) -> Result<String, Error> {

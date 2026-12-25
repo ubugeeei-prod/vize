@@ -5,7 +5,7 @@
 //! conditional chain. Whitespace-only text and comments may sit between the
 //! branches; any other sibling ends the chain, matching the Vue compiler.
 
-use vize_relief::{ElementNode, PropNode, SourceLocation, TemplateChildNode};
+use vize_ast::{ElementNode, PropNode, SourceLocation, TemplateChildNode};
 
 /// A branch directive found without a preceding chain element.
 pub(super) enum OrphanBranch {

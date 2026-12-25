@@ -2,8 +2,8 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::{Span, String};
-use vize_l1::markup::SurfaceChild;
+use vize_ir_l1::markup::SurfaceChild;
+use vize_shared_lib::{Span, String};
 
 use super::super::condense::{collapse_fused, extends_run};
 use super::super::leading_newline::normalize_special_text;

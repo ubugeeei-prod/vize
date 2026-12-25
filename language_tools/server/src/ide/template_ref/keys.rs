@@ -192,7 +192,7 @@ fn spellings(ctx: &IdeContext<'_>) -> Option<Spellings> {
         );
     }
     if let Some(block) = descriptor.template.as_ref() {
-        if !vize_l1::container::lang::is_html_template(block.lang.as_deref()) {
+        if !vize_ir_l1::container::lang::is_html_template(block.lang.as_deref()) {
             return None;
         }
         template::collect(block.content.as_ref(), block.loc.start, &mut spellings);

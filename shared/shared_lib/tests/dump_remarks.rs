@@ -5,12 +5,12 @@
 use std::path::Path;
 
 use davinci_test_support::schema as schema_check;
-use vize_l0::dump::remarks::RemarkLog;
-use vize_l0::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::dump::remarks::RemarkLog;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
 
 fn load_schema() -> serde_json::Value {
     let path =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/davinci/plan/remarks.schema.json");
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/next/plan/remarks.schema.json");
     serde_json::from_str(&std::fs::read_to_string(path).expect("schema reads"))
         .expect("schema is valid JSON")
 }

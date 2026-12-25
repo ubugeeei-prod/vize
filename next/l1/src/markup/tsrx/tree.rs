@@ -6,7 +6,7 @@ use oxc_ast::ast::{
     BindingIdentifier, Expression, ForStatementLeft, FormalParameters, Statement,
     TSTypeParameterInstantiation,
 };
-use vize_l0::{Box, Span, Vec};
+use vize_shared_lib::{Box, Span, Vec};
 
 /// One markup value: what a region, a render output or a markup child holds.
 #[derive(Debug)]

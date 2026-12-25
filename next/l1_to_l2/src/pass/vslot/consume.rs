@@ -5,18 +5,18 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::diag::{Diagnostic, Stage};
-use vize_l0::id::NodeId;
-use vize_l0::side_table::SideTable;
-use vize_l0::{Span, String, ensure_sufficient_stack};
-use vize_l2::op::{BindingOp, Op};
-use vize_l2::provenance::{ProvenanceRecord, ProvenanceSink};
-use vize_l2::scope::{ScopeAnalysis, ScopeTag};
+use vize_ir_l2::op::{BindingOp, Op};
+use vize_ir_l2::provenance::{ProvenanceRecord, ProvenanceSink};
+use vize_ir_l2::scope::{ScopeAnalysis, ScopeTag};
+use vize_shared_lib::diag::{Diagnostic, Stage};
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::side_table::SideTable;
+use vize_shared_lib::{Span, String, ensure_sufficient_stack};
 
 use super::super::walk::PageWalk;
 use super::spell::spelling;
 use super::{MISPLACED_MESSAGE, SlotAnalysis, SlotName, SlotParams, group};
-use vize_l2::analysis::fragment_facts::{BranchFragments, LoopFragment};
+use vize_ir_l2::analysis::fragment_facts::{BranchFragments, LoopFragment};
 
 /// The pass's channels: the read-only scope table, the unified output
 /// channels, and the pass state.
@@ -257,7 +257,9 @@ fn visit<'a>(
                 },
             }
         }
-        Op::Text(text) if vize_l2::analysis::slot_facts::legacy_slot_filler_text(text.content) => {
+        Op::Text(text)
+            if vize_ir_l2::analysis::slot_facts::legacy_slot_filler_text(text.content) =>
+        {
             ChildView {
                 id,
                 span: text.span,

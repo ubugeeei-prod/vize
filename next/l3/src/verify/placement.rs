@@ -5,7 +5,7 @@
 //! committed choice only where the plan it forms keeps effect order.
 
 use alloc::vec::Vec;
-use vize_l0::{Span, String, cstr};
+use vize_shared_lib::{Span, String, cstr};
 
 use super::{Violation, ViolationCode};
 use crate::op::{L3Ir, Op, OpId, OpKind};

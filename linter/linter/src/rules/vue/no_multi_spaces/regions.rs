@@ -6,8 +6,8 @@ use crate::{
     ir::ByteRange,
     markup::{MarkupContext, MarkupElement, MarkupRule, MarkupTraversal},
 };
-use vize_l0::SmallVec;
-use vize_l1::markup::tsrx::Region;
+use vize_ir_l1::markup::tsrx::Region;
+use vize_shared_lib::SmallVec;
 
 pub(crate) struct TsrxNoMultiSpaces<'a> {
     rule: &'a NoMultiSpaces,

@@ -25,7 +25,7 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::RootNode;
+use vize_ast::RootNode;
 
 mod bindings;
 mod frozen;

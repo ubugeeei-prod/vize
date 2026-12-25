@@ -1,5 +1,5 @@
 use oxc_ast::ast::{Declaration, Expression, Statement};
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 use super::{EmbedSource, EmbedSyntax, Lang, ProgramGoal, ProgramOptions, parse_program_once};
 use crate::embed::syntax::{EmbedHole, parse_once};

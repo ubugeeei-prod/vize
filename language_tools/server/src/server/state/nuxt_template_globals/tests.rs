@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use tower_lsp::lsp_types::Url;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::{NuxtTemplateNames, ServerState};
 
@@ -94,7 +94,7 @@ fn a_missing_declaration_file_is_noticed_once_per_project() {
         names(&state, &root.join("app/pages")),
         Some(vec!["<not generated>".into()])
     );
-    let notice = vize_l0::cstr!(
+    let notice = vize_shared_lib::cstr!(
         "Skipping vue/no-undefined-refs in {}: Nuxt has not generated {} yet, so auto-imported \
          names cannot be told from undefined ones. Run `nuxi prepare` to generate it.",
         root.display(),

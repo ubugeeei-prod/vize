@@ -3,8 +3,8 @@
 use super::{Builder, Frame, L2TemplateError, Owner, check};
 use crate::lang::js::NativeConditionalInput;
 use crate::op::{IfOp, Op, Region};
-use vize_l0::{Span, id::NodeId};
-use vize_l1::markup::AttributeElse;
+use vize_ir_l1::markup::AttributeElse;
+use vize_shared_lib::{Span, id::NodeId};
 
 impl<'a> Builder<'a> {
     pub(super) fn begin_native_if(
@@ -39,9 +39,9 @@ impl<'a> Builder<'a> {
             id,
             owner: Owner::NativeIf(expression),
             span,
-            bindings: vize_l0::Vec::new_in(&self.allocator),
+            bindings: vize_shared_lib::Vec::new_in(&self.allocator),
             children_started: false,
-            ops: vize_l0::Vec::new_in(&self.allocator),
+            ops: vize_shared_lib::Vec::new_in(&self.allocator),
         });
         Ok(id)
     }
@@ -73,7 +73,10 @@ impl<'a> Builder<'a> {
         check::owned_span(self.parts.source, node, else_span, None)?;
         check::owned_span(self.parts.source, node, input.name_span(), Some(else_span))?;
         let first = Region {
-            ops: core::mem::replace(&mut frame.ops, vize_l0::Vec::new_in(&self.allocator)),
+            ops: core::mem::replace(
+                &mut frame.ops,
+                vize_shared_lib::Vec::new_in(&self.allocator),
+            ),
         };
         let first_span = frame.span;
         frame.span = Span::new(first_span.start, else_span.end);

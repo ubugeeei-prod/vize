@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 
 [lib]
-path = "../../../../crates/vize_atelier_core/src/codegen/helpers/creusot.rs"
+path = "../../../../compiler/legacy/atelier_core/src/codegen/helpers/creusot.rs"
 
 [dependencies]
 creusot-std = { workspace = true }

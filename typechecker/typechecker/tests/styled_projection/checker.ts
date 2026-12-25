@@ -17,7 +17,7 @@ interface RawDiagnostic {
   length: number;
 }
 
-const fromUi = createRequire(path.resolve("npm/ui/package.json"));
+const fromUi = createRequire(path.resolve("ui/ui/package.json"));
 const ts: typeof import("typescript") = process.env.VIZE_TYPESCRIPT_PACKAGE
   ? createRequire(process.env.VIZE_TYPESCRIPT_PACKAGE)("./lib/typescript.js")
   : fromUi("typescript");
@@ -46,7 +46,7 @@ host.fileExists = (name) => documents.has(name) || exists(name);
 // Keep all relative resolution at the original source location. Uninstalled
 // external fixture trees still use the qualification's pinned Vue/Vite ambient
 // packages when their own ancestor directories do not supply them.
-const ambientOwner = path.resolve("npm/ui/package.json");
+const ambientOwner = path.resolve("ui/ui/package.json");
 host.resolveModuleNameLiterals = (names, containingFile, redirect, options) =>
   names.map(({ text }) => {
     const resolve = (from: string) =>
@@ -64,7 +64,7 @@ host.resolveTypeReferenceDirectiveReferences = (references, containingFile, redi
       ? resolve(ambientOwner)
       : found;
   });
-const globals = path.resolve("npm/cli/virtual-ts-globals.d.ts");
+const globals = path.resolve("cli/npm/vize/virtual-ts-globals.d.ts");
 const program = ts.createProgram([...documents.keys(), globals], options, host);
 const output = new Map<string, RawDiagnostic[]>([...documents.keys()].map((name) => [name, []]));
 for (const [name, input] of documents) {

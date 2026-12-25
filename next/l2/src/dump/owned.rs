@@ -10,7 +10,7 @@
 
 use alloc::vec::Vec;
 
-use vize_l0::{Span, String, ensure_sufficient_stack};
+use vize_shared_lib::{Span, String, ensure_sufficient_stack};
 
 use crate::dump::Page;
 use crate::op::{Attribute as IrAttribute, DynamicName, Namespace, Op as IrOp, Region};

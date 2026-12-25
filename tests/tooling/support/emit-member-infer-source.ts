@@ -1,9 +1,9 @@
 /** Authenticate the member-inferred emit factory change before older SDK history. */
 import assert from "node:assert/strict";
-import { recordedSource } from "../../../tools/support/compat/content-mapper/reviewed-source.ts";
+import { recordedSource } from "../../../.x/support/compat/content-mapper/reviewed-source.ts";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import { beforeProjectionTextBuffer } from "../../../tools/support/compat/content-mapper/projection-text-buffer-transition.ts";
+import { beforeProjectionTextBuffer } from "../../../.x/support/compat/content-mapper/projection-text-buffer-transition.ts";
 
 type Identity = { bytes: number; sha256: string };
 type Edit = { before: string; after: string };

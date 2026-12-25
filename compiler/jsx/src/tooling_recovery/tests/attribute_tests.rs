@@ -1,5 +1,5 @@
 use crate::{JsxLang, lower_source, lower_source_for_typecheck};
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn authored_attributes_and_spreads_retain_complete_native_root_spans() {

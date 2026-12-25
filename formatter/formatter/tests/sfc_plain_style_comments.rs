@@ -1,4 +1,4 @@
-use vize_glyph::{FormatOptions, format_sfc};
+use vize_formatter::{FormatOptions, format_sfc};
 
 #[test]
 fn plain_style_preserves_nested_comments() {

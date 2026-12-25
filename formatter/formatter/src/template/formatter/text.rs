@@ -8,8 +8,8 @@ use super::{
     parse_interpolation_range,
     suppression::{ChunkJoin, LineJoiner, TextRun},
 };
-use vize_l0::String;
-use vize_l0::string_builder::TextBuf;
+use vize_shared_lib::String;
+use vize_shared_lib::string_builder::TextBuf;
 
 impl TemplateFormatter<'_> {
     /// Flush accumulated text content with interpolation formatting.

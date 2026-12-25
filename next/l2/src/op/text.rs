@@ -1,6 +1,6 @@
 //! `ui.text` / `ui.interpolation` / `ui.comment` payloads.
 
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use crate::expr::ExprRef;
 

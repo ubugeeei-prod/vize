@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 use std::sync::{Mutex, PoisonError};
 
 use salsa::{Event, EventKind, IngredientIndex};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// Executions and reuses of one query since the last
 /// [`take_accounting`](crate::ResidentDatabase::take_accounting).
@@ -88,7 +88,7 @@ mod tests {
     //! Long sessions keep exact counts without retaining every event.
     use super::{QueryCounts, Recorder, tally};
     use salsa::{Database as _, Setter as _};
-    use vize_l0::String;
+    use vize_shared_lib::String;
 
     #[salsa::db]
     #[derive(Clone)]

@@ -10,13 +10,13 @@
 use crate::support;
 
 use support::assert_authored_artifact;
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::{Allocator, SourceBlock, SourceRoot};
-use vize_l1::markup::parse;
-use vize_l1_to_l2::lower_source_block;
-use vize_l2::dump::Page as L2Page;
-use vize_l2::op::Op;
-use vize_l2::verify::{Rigor, Violation, verify};
+use vize_ir_l1::markup::parse;
+use vize_ir_l1_to_l2::lower_source_block;
+use vize_ir_l2::dump::Page as L2Page;
+use vize_ir_l2::op::Op;
+use vize_ir_l2::verify::{Rigor, Violation, verify};
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::{Allocator, SourceBlock, SourceRoot};
 
 const SOURCE: &str = include_str!("fixtures/css_bind.vue");
 

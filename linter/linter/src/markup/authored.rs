@@ -11,8 +11,8 @@ use super::l2::binding::{is_consumed_spelling, is_v_pre};
 use super::l2::surface::{SurfaceDirective, offset_in, token_range};
 use super::{MarkupAttribute, MarkupBinding, MarkupElementKind, MarkupNode, MarkupText};
 use crate::ir::ByteRange;
-use vize_l1::markup::{Attribute, Element, SurfaceChild};
-use vize_relief::Namespace;
+use vize_ast::Namespace;
+use vize_ir_l1::markup::{Attribute, Element, SurfaceChild};
 
 fn wrap<'a>(
     element: &'a Element<'a>,
@@ -22,9 +22,9 @@ fn wrap<'a>(
 ) -> (MarkupElement<'a>, bool, Namespace) {
     let opens_v_pre = !inherited && element.open.attrs.iter().any(is_v_pre);
     let frozen = inherited || opens_v_pre;
-    let ns = if vize_l0::is_svg_tag(element.tag()) {
+    let ns = if vize_shared_lib::is_svg_tag(element.tag()) {
         Namespace::Svg
-    } else if vize_l0::is_math_ml_tag(element.tag()) {
+    } else if vize_shared_lib::is_math_ml_tag(element.tag()) {
         Namespace::MathMl
     } else {
         parent_ns
@@ -73,7 +73,7 @@ fn walk_elements<'a>(
         if let SurfaceChild::Element(element) = child {
             let (node, frozen, ns) = wrap(element, doc, frozen, ns);
             enter(node);
-            vize_l0::ensure_sufficient_stack(|| {
+            vize_shared_lib::ensure_sufficient_stack(|| {
                 walk_elements(
                     &element.children,
                     doc,

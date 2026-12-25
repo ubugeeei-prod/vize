@@ -39,7 +39,7 @@ interface AriaEvidence {
 }
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const fixture = path.join(root, "crates/vize_patina/tests/fixtures/issue-7977");
+const fixture = path.join(root, "linter/linter/tests/fixtures/issue-7977");
 const rule = "a11y/no-aria-hidden-on-focusable";
 const sha256 = (bytes: string | Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 

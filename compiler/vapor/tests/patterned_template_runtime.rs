@@ -19,10 +19,10 @@ use std::{
     path::Path,
     process::{Command, Stdio},
 };
-use vize_atelier_dom::{DomCompilerOptions, compile_template_with_options};
-use vize_atelier_ssr::{SsrCompilerOptions, compile_ssr_with_options};
-use vize_atelier_vapor::{VaporCompilerOptions, compile_vapor};
 use vize_carton::Allocator;
+use vize_compiler_ssr::{SsrCompilerOptions, compile_ssr_with_options};
+use vize_compiler_vapor::{VaporCompilerOptions, compile_vapor};
+use vize_compiler_vdom::{DomCompilerOptions, compile_template_with_options};
 
 mod patterned_template_runtime {
     pub(crate) mod child;

@@ -13,9 +13,9 @@ use crate::batch::{Diagnostic, SfcBlockType, VirtualProject};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Statement;
 use oxc_span::SourceType;
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
 use vize_carton::{cstr, line_index::LineIndex};
-use vize_croquis::script_parser::parse_program_for_analysis;
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_semantic::script_parser::parse_program_for_analysis;
 
 pub(super) const PRIVATE_NAME_CODE: u32 = 4025;
 const MACROS: [&str; 4] = ["defineProps", "defineEmits", "defineSlots", "defineModel"];

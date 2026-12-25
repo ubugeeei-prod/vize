@@ -2,8 +2,10 @@
 
 use serde_json::{Value, json};
 use std::fmt::Debug;
-use vize_atelier_sfc::{NativeSelectedSfcDomOutput, NativeSsrSfcOutput, NativeVaporSetupSfcOutput};
-use vize_l1_to_l2::native_file::NativeSelectedSetupSfcObservation;
+use vize_compiler_sfc::{
+    NativeSelectedSfcDomOutput, NativeSsrSfcOutput, NativeVaporSetupSfcOutput,
+};
+use vize_ir_l1_to_l2::native_file::NativeSelectedSetupSfcObservation;
 
 pub(super) trait Output {
     fn code(&self) -> &str;

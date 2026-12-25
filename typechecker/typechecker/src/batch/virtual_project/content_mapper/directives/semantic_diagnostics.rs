@@ -15,7 +15,7 @@
 //! directive over the whole virtual text, which drops every TypeScript
 //! diagnostic of the file as the pragma did.
 
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 
 use super::super::protocol::{
     ContentMapperDiagnosticDirective, ContentMapperDiagnosticDirectives, ContentMapperTransform,

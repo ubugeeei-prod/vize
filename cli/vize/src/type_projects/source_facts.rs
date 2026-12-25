@@ -1,8 +1,8 @@
 //! Memoize facts derived from an SFC descriptor already parsed by its caller.
 
 use std::sync::{Arc, Mutex, OnceLock};
-use vize_atelier_sfc::{SfcDescriptor, script::SfcTypeProject};
-use vize_l0::{FxHashMap, hash::hash_str};
+use vize_compiler_sfc::{SfcDescriptor, script::SfcTypeProject};
+use vize_shared_lib::{FxHashMap, hash::hash_str};
 
 #[derive(Clone, Copy)]
 pub(crate) struct Facts {
@@ -74,11 +74,11 @@ mod tests {
         let normal =
             "<script lang=\"ts\">import type { Props } from '@/props';export default {};</script>";
         let ordinary_descriptor =
-            vize_atelier_sfc::parse_sfc(runtime, Default::default()).expect("runtime source");
+            vize_compiler_sfc::parse_sfc(runtime, Default::default()).expect("runtime source");
         let typed_descriptor =
-            vize_atelier_sfc::parse_sfc(typed, Default::default()).expect("typed source");
+            vize_compiler_sfc::parse_sfc(typed, Default::default()).expect("typed source");
         let normal_descriptor =
-            vize_atelier_sfc::parse_sfc(normal, Default::default()).expect("normal script source");
+            vize_compiler_sfc::parse_sfc(normal, Default::default()).expect("normal script source");
         for _ in 0..512 {
             let ordinary = cache.record(runtime, || Facts::for_descriptor(&ordinary_descriptor));
             assert!(!ordinary.needs_project);

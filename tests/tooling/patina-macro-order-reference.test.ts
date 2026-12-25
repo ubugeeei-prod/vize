@@ -24,7 +24,7 @@ interface Reference {
 }
 
 test("original macro bodies retain complete pinned reference diagnostics and fixes", () => {
-  const require = createRequire(path.join(root, "tools/benchmarks/scripts/package.json"));
+  const require = createRequire(path.join(root, ".x/benchmarks/scripts/package.json"));
   assert.deepEqual(corpus.provider, {
     eslint: "10.4.1",
     "eslint-plugin-vue": "10.9.2",
@@ -90,7 +90,7 @@ test("original macro bodies retain complete pinned reference diagnostics and fix
 });
 
 test("defineExposeLast retains all seven complete independent messages and suggestion/fix records", () => {
-  const require = createRequire(path.join(root, "tools/benchmarks/scripts/package.json"));
+  const require = createRequire(path.join(root, ".x/benchmarks/scripts/package.json"));
   assert.deepEqual(exposeCorpus.provider, corpus.provider);
   for (const [name, version] of Object.entries(exposeCorpus.provider)) {
     assert.equal((require(`${name}/package.json`) as { version: string }).version, version);

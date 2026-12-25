@@ -10,12 +10,12 @@
     reason = "test fixtures and insta snapshots use std strings and format"
 )]
 
-use vize_l0::Allocator;
-use vize_l4::targets::dom::artifact::emit_dom_source;
+use vize_compiler_emitter::targets::dom::artifact::emit_dom_source;
+use vize_shared_lib::Allocator;
 
 fn shipped(source: &str) -> String {
     let allocator = Allocator::new();
-    let (_, errors, old) = vize_atelier_dom::compile_template(&allocator, source);
+    let (_, errors, old) = vize_compiler_vdom::compile_template(&allocator, source);
     assert!(
         errors.iter().all(|error| error.is_compatibility_notice()),
         "{source}: shipped lane should recover with compatibility notices only: {errors:?}"

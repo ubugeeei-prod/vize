@@ -52,7 +52,7 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::RootNode;
+use vize_ast::RootNode;
 
 static META: RuleMeta = RuleMeta {
     name: "type/require-typed-props",
@@ -112,7 +112,7 @@ impl Rule for RequireTypedProps {
             .macros
             .all_calls()
             .iter()
-            .find(|c| matches!(c.kind, vize_croquis::macros::MacroKind::DefineProps));
+            .find(|c| matches!(c.kind, vize_semantic::macros::MacroKind::DefineProps));
 
         // If defineProps has type arguments, all props are typed
         if let Some(call) = define_props_call

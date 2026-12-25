@@ -1,8 +1,8 @@
 //! Share DOM type instantiations without changing authored lookup semantics.
 use super::{push_dom_element_lookup, push_ts_string_literal};
 use crate::virtual_ts::{TextBuf, generated_names};
+use vize_ast::Namespace;
 use vize_carton::append;
-use vize_relief::Namespace;
 
 pub(super) fn generate(
     ts: &mut TextBuf,

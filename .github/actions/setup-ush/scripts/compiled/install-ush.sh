@@ -159,7 +159,7 @@ ush_fn_github__add_path() {
   __ush_fn_github__add_path_arg_0="${1}"
   # shellcheck disable=SC2034
   directory="${__ush_fn_github__add_path_arg_0}"
-  __ush_at 30 'append_text $env::GITHUB_PATH $"$directory\n"' '../../../../../tools/ci/lib/github.ush'
+  __ush_at 30 'append_text $env::GITHUB_PATH $"$directory\n"' '../../../../../.x/ci/lib/github.ush'
   __ush_env_0=${GITHUB_PATH-}
   if [ -z "${__ush_env_0}" ]; then __ush_report 1 'environment variable GITHUB_PATH is not set or is empty'; return 1; fi
   __ush_value_1="$(__ush_return_path='' __ush_capture_return='1' ush_fn_std__fs__append_text "${__ush_env_0}" "${__ush_fn_github__add_path_arg_0}""${__ush_lf}")" || return "$?"

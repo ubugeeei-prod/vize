@@ -14,7 +14,7 @@ import {
 } from "../../src/static-export.ts";
 import type { ArtFileInfo } from "../../src/types/index.ts";
 
-const packageRoot = fileURLToPath(new URL("../../", import.meta.url));
+const packageRoot = fileURLToPath(new URL("../../../", import.meta.url));
 export const hostedBase = "/site/__musea__";
 
 export async function buildHostedGallery(

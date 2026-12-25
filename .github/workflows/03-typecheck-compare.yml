@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/03-typecheck-compare/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/03-typecheck-compare/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Type-check cold pair
 run-name: Type-check ${{ inputs.mode || 'content-mapper-replay' }} ${{ inputs.head || github.sha }} vs ${{ inputs.base || 'merge base' }}
 on:
@@ -96,7 +96,7 @@ on:
         type: string
         default: 1000,5000
       reference_mapper:
-        description: "content-mapper: also time @vue/content-mapper (pinned in tools/benchmarks/typecheck-hosts)"
+        description: "content-mapper: also time @vue/content-mapper (pinned in .x/benchmarks/typecheck-hosts)"
         type: boolean
         default: false
       syscall_census:
@@ -126,19 +126,19 @@ on:
   pull_request:
     paths:
       - .github/workflows/03-typecheck-compare.yml
-      - tools/ci/workflows/03-typecheck-compare/scripts/**
-      - tools/ci/workflows/03-typecheck-compare/jobs/**
-      - tools/benchmarks/scripts/typecheck-cold-pair*.ts
-      - tools/benchmarks/scripts/public-mapper-process-*.ts
+      - .x/ci/workflows/03-typecheck-compare/scripts/**
+      - .x/ci/workflows/03-typecheck-compare/jobs/**
+      - .x/benchmarks/scripts/typecheck-cold-pair*.ts
+      - .x/benchmarks/scripts/public-mapper-process-*.ts
       - tests/tooling/public-mapper-process-*.test.ts
       - tests/tooling/fixtures/public-mapper-process-pair/**
       - tests/tooling/fixtures/typecheck-cold-pair-packets/**
-      - tools/benchmarks/scripts/content-mapper-pair*.ts
-      - tools/benchmarks/scripts/content-mapper-burst-windows.ps1
-      - tools/benchmarks/scripts/content-mapper-replay*.ts
-      - tools/benchmarks/scripts/content-mapper-normalize-*
-      - crates/vize_canon/src/batch/virtual_project/content_mapper/span_normalize.rs
-      - crates/vize_canon/src/batch/virtual_project/content_mapper/span_normalize/**
+      - .x/benchmarks/scripts/content-mapper-pair*.ts
+      - .x/benchmarks/scripts/content-mapper-burst-windows.ps1
+      - .x/benchmarks/scripts/content-mapper-replay*.ts
+      - .x/benchmarks/scripts/content-mapper-normalize-*
+      - typechecker/typechecker/src/batch/virtual_project/content_mapper/span_normalize.rs
+      - typechecker/typechecker/src/batch/virtual_project/content_mapper/span_normalize/**
       - tests/tooling/typecheck-cold-pair*.test.ts
       - tests/tooling/content-mapper-pair*.test.ts
       - tests/tooling/content-mapper-replay*.test.ts
@@ -158,7 +158,7 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 45
     env:
-      VIZE_CI_FILES: ${{ github.workspace }}/tools/ci/workflows/03-typecheck-compare/scripts
+      VIZE_CI_FILES: ${{ github.workspace }}/.x/ci/workflows/03-typecheck-compare/scripts
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -200,7 +200,7 @@ jobs:
         with:
           toolchain: 1.100.0
       - name: Compare exact source normalizers and separate allocation probes
-        run: node tools/benchmarks/scripts/content-mapper-normalize-micro.ts --base "$MICRO_BASE" --head "$MICRO_HEAD" --out "$RUNNER_TEMP/mapper-normalize" --runs 8
+        run: node .x/benchmarks/scripts/content-mapper-normalize-micro.ts --base "$MICRO_BASE" --head "$MICRO_HEAD" --out "$RUNNER_TEMP/mapper-normalize" --runs 8
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
@@ -221,7 +221,7 @@ jobs:
           package-manager-cache: false
       - name: Test the pair planners
         env:
-          VIZE_CI_FILES: ${{ github.workspace }}/tools/ci/workflows/03-typecheck-compare/scripts
+          VIZE_CI_FILES: ${{ github.workspace }}/.x/ci/workflows/03-typecheck-compare/scripts
         run: . "${{ env.VIZE_CI_FILES }}/test-the-pair-planners.sh"
   build-linux:
     if: github.event_name == 'workflow_dispatch' && inputs.mode == 'generated' && (contains(format(',{0},', inputs.platforms), ',linux,') || contains(format(',{0},', inputs.platforms), ',wsl2,'))
@@ -241,8 +241,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/03-typecheck-compare/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/03-typecheck-compare/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - name: Validate inputs
@@ -288,8 +288,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/03-typecheck-compare/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/03-typecheck-compare/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - name: Validate inputs
@@ -319,7 +319,7 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 120
     env:
-      VIZE_CI_FILES: ${{ github.workspace }}/tools/ci/workflows/03-typecheck-compare/scripts
+      VIZE_CI_FILES: ${{ github.workspace }}/.x/ci/workflows/03-typecheck-compare/scripts
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -353,7 +353,7 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 300
     env:
-      VIZE_CI_FILES: ${{ github.workspace }}/tools/ci/workflows/03-typecheck-compare/scripts
+      VIZE_CI_FILES: ${{ github.workspace }}/.x/ci/workflows/03-typecheck-compare/scripts
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -398,7 +398,7 @@ jobs:
     runs-on: blacksmith-32vcpu-windows-2025
     timeout-minutes: 120
     env:
-      VIZE_CI_FILES: ${{ github.workspace }}/tools/ci/workflows/03-typecheck-compare/scripts
+      VIZE_CI_FILES: ${{ github.workspace }}/.x/ci/workflows/03-typecheck-compare/scripts
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -452,8 +452,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/03-typecheck-compare/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/03-typecheck-compare/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - name: Validate inputs
@@ -487,7 +487,7 @@ jobs:
         run: node --test tests/tooling/typecheck-owned-pair-linux.test.ts
       - name: Record fresh owned-pair build boundary
         if: inputs.owned_pair
-        run: node tools/benchmarks/scripts/typecheck-owned-pair-build.ts "$RUNNER_TEMP/pair-base" "$BASE_SHA" "$RUNNER_TEMP/pair-head" "$HEAD_SHA" "$RUNNER_TEMP/pair-out"
+        run: node .x/benchmarks/scripts/typecheck-owned-pair-build.ts "$RUNNER_TEMP/pair-base" "$BASE_SHA" "$RUNNER_TEMP/pair-head" "$HEAD_SHA" "$RUNNER_TEMP/pair-out"
       - name: Build the native binding and the vize package for base and head
         run: . "${{ env.VIZE_CI_FILES }}/corpus-build-the-native-binding-and-the-vize-package-for-base-and-head.sh"
       - name: Measure the corpora
@@ -497,7 +497,7 @@ jobs:
         run: . "${{ env.VIZE_CI_FILES }}/corpus-measure-the-corpora.sh"
       - name: Attribute check cost to helpers and projection families
         if: always() && !inputs.owned_pair && inputs.attribution
-        run: node tools/benchmarks/scripts/typecheck-cost-attribution.ts --pair "$RUNNER_TEMP/pair-work" --out "$RUNNER_TEMP/pair-out"
+        run: node .x/benchmarks/scripts/typecheck-cost-attribution.ts --pair "$RUNNER_TEMP/pair-work" --out "$RUNNER_TEMP/pair-out"
       - name: Check planted diagnostics in the planted corpora
         if: ${{ !cancelled() && !inputs.owned_pair && steps.measure.outcome != 'skipped' }}
         run: . "${{ env.VIZE_CI_FILES }}/check-planted-diagnostics-in-the-planted-corpora.sh"
@@ -534,8 +534,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/03-typecheck-compare/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/03-typecheck-compare/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - name: Validate inputs
@@ -584,8 +584,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/03-typecheck-compare/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/03-typecheck-compare/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - name: Validate inputs
@@ -619,7 +619,7 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 90
     env:
-      VIZE_CI_FILES: ${{ github.workspace }}/tools/ci/workflows/03-typecheck-compare/scripts
+      VIZE_CI_FILES: ${{ github.workspace }}/.x/ci/workflows/03-typecheck-compare/scripts
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -662,7 +662,7 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 150
     env:
-      VIZE_CI_FILES: ${{ github.workspace }}/tools/ci/workflows/03-typecheck-compare/scripts
+      VIZE_CI_FILES: ${{ github.workspace }}/.x/ci/workflows/03-typecheck-compare/scripts
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -705,7 +705,7 @@ jobs:
     runs-on: blacksmith-32vcpu-windows-2025
     timeout-minutes: 90
     env:
-      VIZE_CI_FILES: ${{ github.workspace }}/tools/ci/workflows/03-typecheck-compare/scripts
+      VIZE_CI_FILES: ${{ github.workspace }}/.x/ci/workflows/03-typecheck-compare/scripts
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -747,7 +747,7 @@ jobs:
       base: ${{ steps.shas.outputs.base }}
       head: ${{ steps.shas.outputs.head }}
     env:
-      VIZE_CI_FILES: ${{ github.workspace }}/tools/ci/workflows/03-typecheck-compare/scripts
+      VIZE_CI_FILES: ${{ github.workspace }}/.x/ci/workflows/03-typecheck-compare/scripts
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -784,8 +784,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/03-typecheck-compare/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/03-typecheck-compare/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - name: Validate inputs
@@ -836,8 +836,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/03-typecheck-compare/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/03-typecheck-compare/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - name: Validate inputs

@@ -1,9 +1,9 @@
 //! The original SFC producer borrows one immutable host source for its full scope.
 
 use super::SourceSnapshot;
-use vize_l0::Allocator;
-use vize_l1::container::vue::DescriptorOptions;
-use vize_l1_to_l2::native_file::{NativeSfcObservation, lower_sfc_native};
+use vize_ir_l1::container::vue::DescriptorOptions;
+use vize_ir_l1_to_l2::native_file::{NativeSfcObservation, lower_sfc_native};
+use vize_shared_lib::Allocator;
 
 impl SourceSnapshot {
     /// Observe this snapshot's original descriptor, script Programs and template
@@ -23,7 +23,7 @@ impl SourceSnapshot {
         let arena = Allocator::default();
         #[cfg(feature = "experimental-lexical-arrow-queries")]
         let lower_sfc_native = if lexical_initializers {
-            vize_l1_to_l2::native_file::lower_sfc_with_lexical_initializers
+            vize_ir_l1_to_l2::native_file::lower_sfc_with_lexical_initializers
         } else {
             lower_sfc_native
         };

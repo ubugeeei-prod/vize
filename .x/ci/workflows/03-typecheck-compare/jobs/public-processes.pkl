@@ -5,7 +5,7 @@ needs = "test"
 `runs-on` = ci.linux
 `timeout-minutes` = 45
 env {
-  VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/03-typecheck-compare/scripts"
+  VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/03-typecheck-compare/scripts"
 }
 steps = new Listing {
   new Dynamic {

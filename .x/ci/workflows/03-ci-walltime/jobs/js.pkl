@@ -13,12 +13,12 @@ steps = new Listing {
   ci.command("Build and qualify the same native binary once", "vp run --workspace-root test:js")
   new Dynamic {
     name = "Serial complete original-project qualification"
-    run = "node npm/linter/oxlint/scripts/check-project-transport.mjs --host-mode serial --phase-walltime target/ci-walltime/js-serial.json"
+    run = "node linter/adapters/oxlint/scripts/check-project-transport.mjs --host-mode serial --phase-walltime target/ci-walltime/js-serial.json"
   }
   new Dynamic {
     name = "Concurrent complete original-project qualification"
     `if` = "${{ !cancelled() }}"
-    run = "node npm/linter/oxlint/scripts/check-project-transport.mjs --host-mode concurrent --phase-walltime target/ci-walltime/js-concurrent.json"
+    run = "node linter/adapters/oxlint/scripts/check-project-transport.mjs --host-mode concurrent --phase-walltime target/ci-walltime/js-concurrent.json"
   }
   new Dynamic {
     name = "Preserve both complete qualifications and timings"

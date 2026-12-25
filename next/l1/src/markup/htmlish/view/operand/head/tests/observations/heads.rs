@@ -4,7 +4,7 @@ use crate::markup::{
     ArgSyntax, AttributeOperandError, ConditionKind, DirectiveName, DirectivePrefix,
 };
 use oxc_ast::ast::Expression;
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn unicode_nonzero_name_block_parts_and_actual_ordinal_preserve_both_original_routes() {

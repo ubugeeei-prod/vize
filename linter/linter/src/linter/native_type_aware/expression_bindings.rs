@@ -3,7 +3,7 @@
 //! event handlers as `__vize_cb)((expr))`. This pass adds the binding and
 //! keeps each expression's mapping on its text.
 
-use vize_l0::{String as VizeString, cstr};
+use vize_shared_lib::{String as VizeString, cstr};
 
 use super::document::TypeAwareDocument;
 use super::options_prop_shape::OptionsPropScope;
@@ -286,8 +286,8 @@ fn collect_handler_arguments(
 #[cfg(test)]
 #[expect(clippy::string_slice, reason = "tests assert by panicking")]
 mod tests {
-    use vize_canon::virtual_ts::{ProjectionMapping, VizeMapping};
-    use vize_l0::String as VizeString;
+    use vize_shared_lib::String as VizeString;
+    use vize_typechecker::virtual_ts::{ProjectionMapping, VizeMapping};
 
     use super::{VOID_OPEN, bind_template_expressions};
     use crate::linter::native_type_aware::document::TypeAwareDocument;

@@ -1,15 +1,15 @@
-import { workspaceTaskSteps } from "../../../tools/config/vite-plus/task-plan.ts";
+import { workspaceTaskSteps } from "../../../.x/config/vite-plus/task-plan.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { targets } from "../../../tools/support/editors/typescript-provider/artifacts.ts";
-import { nativeReleasePlatforms } from "../../../tools/support/github/release-platforms.ts";
+import { targets } from "../../../.x/support/editors/typescript-provider/artifacts.ts";
+import { nativeReleasePlatforms } from "../../../.x/support/github/release-platforms.ts";
 import {
   editorArtifactsForResume,
   editorPlatformAssets,
   editorPlatformMatrix,
-} from "../../../tools/support/release/editor-platforms.ts";
-import { buildTasks } from "../../../tools/config/vite-plus/tasks/build.ts";
+} from "../../../.x/support/release/editor-platforms.ts";
+import { buildTasks } from "../../../.x/config/vite-plus/tasks/build.ts";
 import { readAutomationPrograms } from "../support/automation-source.ts";
 
 test("all eight release providers match the packager and have distinct immutable artifacts", () => {
@@ -72,7 +72,10 @@ test("platform providers publish after their packages without gating the release
   for (const key of ["tag", "publish-npm", "publish-vscode", "publish-open-vsx"])
     assert.ok(!release.jobs[key].needs.includes("build-editor-platforms"), key);
   for (const key of ["publish-vscode", "publish-open-vsx"])
-    assert.match(release.jobs[key].steps.at(-1).run, /editors\/vscode\/dist\/vize\.vsix$/);
+    assert.match(
+      release.jobs[key].steps.at(-1).run,
+      /language_tools\/editors\/vscode\/dist\/vize\.vsix$/,
+    );
   for (const key of ["publish-vscode-platforms", "publish-open-vsx-platforms"]) {
     const publisher = release.jobs[key];
     assert.deepEqual(publisher.needs, [
@@ -127,7 +130,7 @@ test("platform providers install the extension's packager like the universal VSI
   const install = (step: Step) => step.run === "vp run --workspace-root package:vscode-extension";
   const rustScript = (step: Step) => step.uses === "./.github/actions/setup-rust-script";
   const packaging = (step: Step) => step.name === "Package the exact target provider";
-  // vsce and the prepublish `vp pack` resolve from editors/vscode/node_modules.
+  // vsce and the prepublish `vp pack` resolve from language_tools/editors/vscode/node_modules.
   assert.ok(index("build-editor-platforms", rustScript) < index("build-editor-platforms", install));
   assert.ok(index("build-editor-platforms", install) < index("build-editor-platforms", packaging));
   assert.match(
@@ -146,7 +149,7 @@ test("platform providers install the extension's packager like the universal VSI
   );
   assert.deepEqual(workspaceTaskSteps(buildTasks["package:vscode-extension"])[0], {
     program: "node",
-    arguments: ["tools/commands/editors/vscode/ensure-dependencies.ts"],
+    arguments: [".x/commands/editors/vscode/ensure-dependencies.ts"],
   });
 });
 

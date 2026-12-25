@@ -80,7 +80,7 @@ fn inherited_tsconfig_target_refreshes_from_a_nonstandard_config_name() {
     let sibling = state.document_project_state(&b).unwrap();
     assert_eq!(
         before.type_checker_vue_version(),
-        vize_l0::config::VueVersion::V2_7
+        vize_shared_lib::config::VueVersion::V2_7
     );
     std::fs::write(&parent, r#"{"vueCompilerOptions":{"target":3.5}}"#).unwrap();
     state.observe_project_config_events(&[FileEvent {
@@ -90,7 +90,7 @@ fn inherited_tsconfig_target_refreshes_from_a_nonstandard_config_name() {
     let current = state.document_project_state(&a).unwrap();
     assert_eq!(
         current.type_checker_vue_version(),
-        vize_l0::config::VueVersion::V3
+        vize_shared_lib::config::VueVersion::V3
     );
     assert!(!Arc::ptr_eq(&before, &current));
     assert!(Arc::ptr_eq(
@@ -116,7 +116,7 @@ fn explicit_vite_dialect_wins_over_the_tsconfig_target() {
     let project = state.document_project_state(&a).unwrap();
     assert_eq!(
         project.type_checker_vue_version(),
-        vize_l0::config::VueVersion::V3
+        vize_shared_lib::config::VueVersion::V3
     );
     assert!(!project.legacy_vue2_enabled());
 }
@@ -135,7 +135,7 @@ fn vite_source_root_uses_the_existing_typescript_project() {
     let project = state.document_project_state(&a).unwrap();
     assert_eq!(
         project.type_checker_vue_version(),
-        vize_l0::config::VueVersion::V2_7
+        vize_shared_lib::config::VueVersion::V2_7
     );
     assert_eq!(
         project.get_type_checker_config().tsconfig.as_deref(),

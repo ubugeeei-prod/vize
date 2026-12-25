@@ -14,7 +14,7 @@ import { root, projection } from "./n8n-cli-config-inputs.mjs";
 import { errorPacket } from "./n8n-cli-config-oracle.mjs";
 import { recordCliPackets, writeJson } from "./n8n-cli-config-workspace.mjs";
 import type { CliPacket } from "./n8n-installed-contract-types.ts";
-import { rejectOverrides } from "../../../tools/support/release/public_acceptance/installed.ts";
+import { rejectOverrides } from "../../../.x/support/release/public_acceptance/installed.ts";
 
 /** Refuse newly introduced ambient preloads before any invocation payload checks or process startup. */
 export function installedInvocationPreflight(checkPayload: () => void): void {

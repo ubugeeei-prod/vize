@@ -2,15 +2,15 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { canonicalSourceReport } from "../../tools/support/compat/github/canonical-corpus-selection.mjs";
-import { composeCheckReport } from "../../tools/support/compat/github/composed-check-report.ts";
-import { sourceOutputPacket } from "../../tools/support/compat/github/composed-check-packet.ts";
-import { aggregateCheckReportResults } from "../../tools/support/compat/github/require-needs-success.ts";
-import { requireRustTier } from "../../tools/support/compat/github/require-rust-tier.ts";
+import { canonicalSourceReport } from "../../.x/support/compat/github/canonical-corpus-selection.mjs";
+import { composeCheckReport } from "../../.x/support/compat/github/composed-check-report.ts";
+import { sourceOutputPacket } from "../../.x/support/compat/github/composed-check-packet.ts";
+import { aggregateCheckReportResults } from "../../.x/support/compat/github/require-needs-success.ts";
+import { requireRustTier } from "../../.x/support/compat/github/require-rust-tier.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const entry = fileURLToPath(
-  new URL("../../tools/support/compat/github/composed-check-report.ts", import.meta.url),
+  new URL("../../.x/support/compat/github/composed-check-report.ts", import.meta.url),
 );
 type Needs = Record<string, { result: string; outputs?: Record<string, string> }>;
 const jobs = [

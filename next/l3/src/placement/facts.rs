@@ -317,6 +317,6 @@ pub(crate) fn is_direct_reference(text: &str) -> bool {
         })
 }
 
-pub(crate) const fn contains(owner: vize_l0::Span, child: vize_l0::Span) -> bool {
+pub(crate) const fn contains(owner: vize_shared_lib::Span, child: vize_shared_lib::Span) -> bool {
     owner.start <= child.start && child.end <= owner.end
 }

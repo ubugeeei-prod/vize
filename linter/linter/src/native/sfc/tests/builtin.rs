@@ -1,7 +1,7 @@
 use super::super::*;
 use super::support::*;
 use crate::{HelpLevel, LintPreset, Linter, Severity};
-use vize_l0::{Allocator, config::VueVersion};
+use vize_shared_lib::{Allocator, config::VueVersion};
 
 fn original(locale: crate::Locale, help: HelpLevel) -> Linter {
     Linter::with_preset(LintPreset::Incremental)
@@ -79,7 +79,7 @@ fn provided_builtin_refuses_same_buffer_foreign_setup_before_empty_output() {
 
 #[test]
 fn actual_call_initializers_keep_full_original_warnings_and_exact_whole_setup_refusal() {
-    use vize_l2::{
+    use vize_ir_l2::{
         file::vue::ExposureIssueKind,
         lang::js::{SetupIssue, SetupIssueKind},
     };

@@ -74,11 +74,11 @@ jobs {
       }
       new Dynamic {
         name = "Measure original formatter routines three times without Criterion sampling"
-        run = #"node tools/benchmarks/scripts/instruction-counts.mjs --formatter --collect --out "${RUNNER_TEMP}/formatter-instruction-counts""#
+        run = #"node .x/benchmarks/scripts/instruction-counts.mjs --formatter --collect --out "${RUNNER_TEMP}/formatter-instruction-counts""#
       }
       new Dynamic {
         name = "Measure each stage three times without Criterion sampling"
-        run = #"node tools/benchmarks/scripts/instruction-counts.mjs --collect --out "${RUNNER_TEMP}/instruction-counts""#
+        run = #"node .x/benchmarks/scripts/instruction-counts.mjs --collect --out "${RUNNER_TEMP}/instruction-counts""#
       }
       new Dynamic {
         name = "Verify pinned registry and immutable base ratchet"

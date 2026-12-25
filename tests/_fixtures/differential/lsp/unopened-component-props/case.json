@@ -14,6 +14,6 @@
     "path": "tsconfig.json",
     "sha256": "ca39c3ffcd60245fbbeb4433b76726ca66e2c65b5d84bd8a4170840690093755"
   },
-  "test": "crates/vize/tests/lsp_unopened_component_props_cli.rs",
+  "test": "cli/vize/tests/lsp_unopened_component_props_cli.rs",
   "contract": "complete typed stdio references and ordered WorkspaceEdit objects, actual all-edit application compared with whole authored source bytes; no golden-output capture from the implementation"
 }

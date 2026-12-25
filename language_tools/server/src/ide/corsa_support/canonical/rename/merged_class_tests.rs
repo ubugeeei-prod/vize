@@ -1,7 +1,7 @@
 //! The real merged class expression must retain each authored value location.
 
 use tower_lsp::lsp_types::{Location, Position, Range, TextEdit, Url, WorkspaceEdit};
-use vize_canon::{LspLocation, LspPosition, LspRange};
+use vize_typechecker::{LspLocation, LspPosition, LspRange};
 
 use super::*;
 use crate::ide::corsa_support::canonical_dependency_tests::host_document;
@@ -128,7 +128,7 @@ fn complete_original_classy_merged_value_maps_to_its_actual_fourth_binding() {
 #[test]
 fn each_repeated_merged_binding_keeps_its_own_lf_crlf_and_astral_source_range() {
     for newline in ["\n", "\r\n"] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<script setup lang=\"ts\">{newline}import Child from './Child.vue'; const value = true;{newline}</script>{newline}<template>😀<Child class=\"base\" :class=\"{{ 'one': value }}\" :class=\"{{ 'two': value }}\" /></template>"
         );
         let uri = Url::parse("file:///workspace/Parent.vue").unwrap();
@@ -165,7 +165,7 @@ fn each_repeated_merged_binding_keeps_its_own_lf_crlf_and_astral_source_range() 
 #[test]
 fn identical_rewritten_merged_values_do_not_steal_each_others_authored_key() {
     for newline in ["\n", "\r\n"] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<script setup lang=\"ts\">{newline}import Child from './Child.vue'; defineProps<{{ static: boolean }}>();{newline}</script>{newline}<template>😀<Child class=\"base\" :class=\"{{ 'one': static }}\" :class=\"{{ 'one': static }}\" /></template>"
         );
         let uri = Url::parse("file:///workspace/Parent.vue").unwrap();

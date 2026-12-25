@@ -1,8 +1,8 @@
 //! Real retained compiler-profile AST documents; no formatter parse or oracle.
-use vize_glyph::native_doc::{LineEnding, PrintOptions, expression_document, print};
-use vize_l0::{Allocator, SourceRoot, Span, String};
-use vize_l1::embed::syntax::{RetainedExpression, parse_once};
-use vize_l1::embed::{Embed, EmbedSource, Grammar, Lang, Shape, prepare_attribute_value};
+use vize_formatter::native_doc::{LineEnding, PrintOptions, expression_document, print};
+use vize_ir_l1::embed::syntax::{RetainedExpression, parse_once};
+use vize_ir_l1::embed::{Embed, EmbedSource, Grammar, Lang, Shape, prepare_attribute_value};
+use vize_shared_lib::{Allocator, SourceRoot, Span, String};
 mod array;
 mod authored_newlines;
 mod bigint;

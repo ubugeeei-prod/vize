@@ -11,7 +11,7 @@ import {
   loadOfficialFixture,
   officialCases,
   officialRunOptions,
-} from "../../tools/support/compat/content-mapper/official-fixtures.ts";
+} from "../../.x/support/compat/content-mapper/official-fixtures.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const fixturePath = "tests/_fixtures/content-mapper/escaton-public-props-9498.json";

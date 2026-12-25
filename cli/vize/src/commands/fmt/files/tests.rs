@@ -5,7 +5,7 @@ use std::{
     path::{Path, PathBuf},
     time::{SystemTime, UNIX_EPOCH},
 };
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 #[test]
 fn absolute_glob_only_matches_requested_directory() {
@@ -172,10 +172,10 @@ fn collect_files_applies_entry_ignores() {
 #[test]
 fn relative_glob_does_not_match_every_vue_file() {
     let cwd = std::env::current_dir().unwrap();
-    let pattern = FmtPattern::new("tools/benchmarks/scripts/__in__/*.vue", &cwd).unwrap();
+    let pattern = FmtPattern::new(".x/benchmarks/scripts/__in__/*.vue", &cwd).unwrap();
 
     assert!(pattern.matches(Path::new(
-        "./tools/benchmarks/scripts/__in__/Component0000.vue"
+        "./.x/benchmarks/scripts/__in__/Component0000.vue"
     )));
     assert!(!pattern.matches(Path::new("./examples/cli/src/App.vue")));
 }

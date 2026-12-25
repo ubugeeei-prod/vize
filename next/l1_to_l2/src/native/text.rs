@@ -1,8 +1,8 @@
 use super::{Context, NativeHoleKind};
 use crate::native::ConstructionFactory;
-use vize_l0::String;
-use vize_l1::markup::Token;
-use vize_l1::markup::entity::{EntityContext, decode_one, needs_decoding};
+use vize_ir_l1::markup::Token;
+use vize_ir_l1::markup::entity::{EntityContext, decode_one, needs_decoding};
+use vize_shared_lib::String;
 
 impl<'a> Context<'_, 'a> {
     pub(super) fn text<R: ConstructionFactory<'a>>(&mut self, region: &mut R, token: &Token<'a>) {
@@ -34,7 +34,7 @@ impl<'a> Context<'_, 'a> {
 /// `raw` with its character references decoded in `context`; the authored
 /// slice when it holds none.
 pub(crate) fn decode_references<'a>(
-    allocator: &'a vize_l0::Allocator,
+    allocator: &'a vize_shared_lib::Allocator,
     raw: &'a str,
     context: EntityContext,
 ) -> &'a str {
@@ -80,11 +80,11 @@ impl<'a> Context<'_, 'a> {
     pub(super) fn component_text_at<R: ConstructionFactory<'a>>(
         &mut self,
         region: &mut R,
-        child: &vize_l1::markup::SurfaceChild<'a>,
-        children: &[vize_l1::markup::SurfaceChild<'a>],
+        child: &vize_ir_l1::markup::SurfaceChild<'a>,
+        children: &[vize_ir_l1::markup::SurfaceChild<'a>],
         index: Option<usize>,
     ) -> bool {
-        let (vize_l1::markup::SurfaceChild::Text(token), Some(lane), Some(index)) =
+        let (vize_ir_l1::markup::SurfaceChild::Text(token), Some(lane), Some(index)) =
             (child, self.text_lane, index)
         else {
             return false;

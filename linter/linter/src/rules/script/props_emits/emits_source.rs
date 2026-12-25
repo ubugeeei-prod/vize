@@ -10,7 +10,7 @@ use oxc_ast::ast::{
     ObjectExpression, ObjectPropertyKind, Program, PropertyKey, Statement,
 };
 
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 /// The Options API `emits` option as an object literal, if declared in object
 /// form. Resolves `export default` / `defineComponent(...)` / identifier-bound

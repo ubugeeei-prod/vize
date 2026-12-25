@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_vapor/src/tests.rs
+source: compiler/vapor/src/tests.rs
 expression: code.as_str()
 ---
 import { createTemplateRefSetter as _createTemplateRefSetter, template as _template } from 'vue';

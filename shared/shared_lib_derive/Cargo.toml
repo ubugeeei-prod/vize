@@ -1,5 +1,5 @@
 [package]
-name = "vize_l0_derive"
+name = "vize_shared_lib_derive"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_dom/tests/dom_snapshot.rs
+source: compiler/vdom/tests/dom_snapshot.rs
 expression: "get_compiled(r#\"<MyComponent v-show=\"visible\" />\"#)"
 ---
 const { resolveComponent: _resolveComponent, withDirectives: _withDirectives, openBlock: _openBlock, createBlock: _createBlock, vShow: _vShow } = Vue

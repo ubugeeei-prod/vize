@@ -36,11 +36,11 @@ import {
   sha256,
   sourcePins,
   type Observation,
-} from "../../../tools/support/release/computed_event_names.ts";
+} from "../../../.x/support/release/computed_event_names.ts";
 import {
   assertDeclarationCustody,
   captureDeclarationCustody,
-} from "../../../tools/support/release/computed_event_custody.ts";
+} from "../../../.x/support/release/computed_event_custody.ts";
 import "./computed-event-module-custody.test.ts";
 
 const fixture = fileURLToPath(
@@ -270,7 +270,7 @@ test("the real CLI retains a failed receipt for each isolated runtime override",
   const directory = mkdtempSync(path.join(tmpdir(), "vize-computed-refusal-"));
   try {
     const harness = fileURLToPath(
-      new URL("../../../tools/support/release/computed_event_names.ts", import.meta.url),
+      new URL("../../../.x/support/release/computed_event_names.ts", import.meta.url),
     );
     const environment = Object.fromEntries(
       Object.entries(process.env).filter(

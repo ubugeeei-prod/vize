@@ -1,4 +1,4 @@
-use vize_glyph::{FormatOptions, format_sfc};
+use vize_formatter::{FormatOptions, format_sfc};
 
 fn snapshot_bytes(name: &str, output: &str) {
     insta::with_settings!({prepend_module_to_snapshot => false}, {

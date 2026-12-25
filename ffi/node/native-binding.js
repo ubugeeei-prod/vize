@@ -81,7 +81,7 @@ function loadWasiBinding() {
 }
 
 // Every Linux GNU binding is linked against this glibc and gated on it at
-// release (tools/support/github/glibc-floor.ts keeps the same value).
+// release (.x/support/github/glibc-floor.ts keeps the same value).
 const linuxGnuGlibcFloor = "2.17";
 const linuxFloorDocs =
   "https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#linux-glibc-floor";

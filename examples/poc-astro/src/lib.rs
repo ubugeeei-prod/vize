@@ -16,9 +16,9 @@ use oxc_ast::ast::Statement;
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
 use poc_support::{Error, View, dedent, indent};
-use vize_l0::{Allocator, Span, String, cstr};
-use vize_l1::container::ContainerFormat;
-use vize_l4::write::{NoLinks, Writer};
+use vize_compiler_emitter::write::{NoLinks, Writer};
+use vize_ir_l1::container::ContainerFormat;
+use vize_shared_lib::{Allocator, Span, String, cstr};
 
 const RUNTIME: &str = "import { createAstro as $$createAstro, createComponent as $$createComponent, render as $$render, addAttribute as $$addAttribute } from \"astro/runtime/server/index.js\";\n";
 
@@ -42,7 +42,7 @@ pub fn compile(source: &str) -> Result<String, Error> {
         None => (String::default(), String::default(), 0),
     };
     let markup = source.get(markup_start as usize..).unwrap_or_default();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, markup);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, markup);
     if let Some(error) = errors.first() {
         let at = Span::new(markup_start + error.offset, markup_start + error.offset);
         return Err(Error::new(cstr!("markup: {:?}", error.code), at));

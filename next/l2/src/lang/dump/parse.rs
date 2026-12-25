@@ -1,7 +1,7 @@
 // Language-owned implementation included by `dump::parse::expr_token`.
 
-use vize_l0::dump::Error as DumpError;
-use vize_l0::{Span, String, cstr};
+use vize_shared_lib::dump::Error as DumpError;
+use vize_shared_lib::{Span, String, cstr};
 
 use crate::dump::owned::Expr;
 use crate::dump::parse::line::{err, final_span, take_quoted};

@@ -1,12 +1,12 @@
-use vize_croquis::{Analyzer, AnalyzerOptions, Croquis};
-use vize_l0::{Allocator, CompactString, FxHashSet};
+use vize_semantic::{Analyzer, AnalyzerOptions, Croquis};
+use vize_shared_lib::{Allocator, CompactString, FxHashSet};
 
 use super::super::super::template_record::TemplateRecord;
 use crate::virtual_ts::types::{VirtualTsCheckOptions, VirtualTsOptions};
 
-fn registry_body(script: &str, template: &str) -> vize_l0::String {
+fn registry_body(script: &str, template: &str) -> vize_shared_lib::String {
     let allocator = Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);

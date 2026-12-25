@@ -23,8 +23,8 @@ use crate::virtual_ts::scope::{
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use std::borrow::Cow;
 use vize_carton::{CompactString, FxHashSet, String, append, cstr, profile};
-use vize_croquis::croquis::{TemplateExpression, TemplateExpressionKind};
-use vize_croquis::drawer::{
+use vize_semantic::croquis::{TemplateExpression, TemplateExpressionKind};
+use vize_semantic::drawer::{
     EventHandlerExpression, classify_event_handler, strip_js_comments_with_offsets,
 };
 
@@ -155,7 +155,7 @@ impl<'a> ExpressionListEmitContext<'a> {
 pub(crate) fn generate_expression(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
-    expr: &vize_croquis::TemplateExpression,
+    expr: &vize_semantic::TemplateExpression,
     template_binding_access: &TemplateBindingAccess,
     template_offset: u32,
     indent: &str,

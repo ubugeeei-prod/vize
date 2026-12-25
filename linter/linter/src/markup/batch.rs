@@ -6,7 +6,7 @@ use super::{
 };
 use crate::context::CallbackSite;
 use crate::ir::ByteRange;
-use vize_l0::SmallVec;
+use vize_shared_lib::SmallVec;
 
 /// A markup rule at its registry rank.
 #[derive(Clone, Copy)]

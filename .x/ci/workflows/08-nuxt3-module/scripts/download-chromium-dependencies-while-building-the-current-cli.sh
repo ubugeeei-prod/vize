@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/ci/workflows/08-nuxt3-module/scripts/download-chromium-dependencies-while-building-the-current-cli.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/08-nuxt3-module/scripts/download-chromium-dependencies-while-building-the-current-cli.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 archive_dir=
 cache_config=
 download_config=

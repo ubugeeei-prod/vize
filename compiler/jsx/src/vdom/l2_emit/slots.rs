@@ -1,5 +1,5 @@
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{BindingOp, DynamicName, ElementOp, SlotContentOp};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{BindingOp, DynamicName, ElementOp, SlotContentOp};
 
 use super::region_is_supported;
 

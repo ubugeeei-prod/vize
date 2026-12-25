@@ -9,7 +9,7 @@
     "version": "3.5.35"
   },
   "native": {
-    "adapter": "vize_atelier_sfc::compile_native_sfc",
+    "adapter": "vize_compiler_sfc::compile_native_sfc",
     "captureArtifact": "native-js-setup-whole-modules-v1",
     "captureSha256": "bea8af839a5d032103154cba03789875b5d2ed7c53f4d4af4c87e42293bda2f7"
   },

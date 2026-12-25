@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use vize_canon::{CorsaBridge, LspHoverContents, LspMarkedString};
+use vize_typechecker::{CorsaBridge, LspHoverContents, LspMarkedString};
 
 use super::IdeContext;
 

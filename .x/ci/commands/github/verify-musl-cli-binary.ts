@@ -21,7 +21,7 @@ export function glibcRequirementLines(text: string): string[] {
 
 export function verifyMuslCliBinary(arguments_: readonly string[]): number {
   if (arguments_.length !== 1) {
-    throw new Error("Usage: node tools/ci/commands/github/verify-musl-cli-binary.ts <rust-target>");
+    throw new Error("Usage: node .x/ci/commands/github/verify-musl-cli-binary.ts <rust-target>");
   }
   // `vize` and the `vize-tools` and `vize-lsp` companions it starts ship in the same archive.
   for (const executable of ["vize", "vize-tools", "vize-lsp"]) {

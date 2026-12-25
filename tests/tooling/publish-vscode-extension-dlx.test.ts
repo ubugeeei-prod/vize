@@ -8,11 +8,14 @@ import { test } from "node:test";
 
 import { runReleaseCommand } from "./support/release-command.ts";
 import { writeFakeCommand } from "./support/fake-command.ts";
-import { vscePackage } from "../../tools/support/release/publish_vscode_extension/main.ts";
+import { vscePackage } from "../../.x/support/release/publish_vscode_extension/main.ts";
 
 test("publish_vscode_extension runs the exact vsce that packages the extension", () => {
   const manifest = JSON.parse(
-    fs.readFileSync(new URL("../../editors/vscode/package.json", import.meta.url), "utf8"),
+    fs.readFileSync(
+      new URL("../../language_tools/editors/vscode/package.json", import.meta.url),
+      "utf8",
+    ),
   ) as { devDependencies: Record<string, string> };
   assert.match(vscePackage, /^@vscode\/vsce@\d+\.\d+\.\d+$/);
   assert.equal(vscePackage, `@vscode/vsce@${manifest.devDependencies["@vscode/vsce"]}`);

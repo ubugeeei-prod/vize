@@ -163,7 +163,7 @@ function main(): void {
   const raw = process.env.NEEDS_JSON;
   if (!raw) {
     console.error(
-      "NEEDS_JSON is required: pass ${{ toJSON(needs) }} to tools/support/compat/github/require-needs-success.ts",
+      "NEEDS_JSON is required: pass ${{ toJSON(needs) }} to .x/support/compat/github/require-needs-success.ts",
     );
     process.exitCode = 1;
     return;

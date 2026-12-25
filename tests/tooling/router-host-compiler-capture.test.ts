@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { test } from "node:test";
 
 const { captureCompilerDocument } = createRequire(import.meta.url)(
-  "../../editors/vscode/test/suite/router-host-compiler-capture.cjs",
+  "../../language_tools/editors/vscode/test/suite/router-host-compiler-capture.cjs",
 );
 const uri = "file:///owned/Page.art.vue.setup.ts";
 const source = "// 雪😀\nconst page = route.params.page\n";

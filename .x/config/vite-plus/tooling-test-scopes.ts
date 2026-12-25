@@ -6,7 +6,7 @@
 export const toolingTypecheckProjects = [
   {
     test: "tests/tooling/typescript-ci-gates.test.ts",
-    project: "tools/tsconfig.json",
+    project: ".x/tsconfig.json",
     solution: false,
   },
   {

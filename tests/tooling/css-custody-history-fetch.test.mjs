@@ -9,7 +9,7 @@ import {
   cssCustodyRevisions,
   fetchCssCustodyRevisions,
   prepareCssCustodyHistory,
-} from "../../tools/support/compat/github/prepare-css-custody-history.mjs";
+} from "../../.x/support/compat/github/prepare-css-custody-history.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const selected = ["tests/tooling/compiler-css-api-custody.test.mjs"];

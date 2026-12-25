@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { publishedReceipt } from "../../tools/support/compat/github/docs-deployment-policy.ts";
+import { publishedReceipt } from "../../.x/support/compat/github/docs-deployment-policy.ts";
 import {
   build,
   publisherFixture,

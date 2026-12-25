@@ -139,7 +139,7 @@ mod tests {
     /// copy is an ignored echo, so each authored error reports once (#9753).
     /// That copy navigates like setup code (#11503).
     fn assert_one_reporting_copy(generic: &str, authored: &str) {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<script setup lang=\"ts\" generic=\"{generic}\">\nconst props = defineProps<{{ value: T }}>()\n</script>\n<template>\n{{{{ props.value }}}}\n</template>\n"
         );
         assert_one_reporter(&source, authored, "value: T", ".tsx");
@@ -229,7 +229,7 @@ mod tests {
             "T extends string = MissingType",
             "T extends\n  MissingType,\n  U",
         ] {
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<script setup generic=\"{generic}\">\n/** @type {{T | null}} */\nconst value = null\nconst count = 1\nconst rows = [1, 2]\n</script>\n<template>\n<div v-for=\"row in rows\" :key=\"row\">{{{{ count.missing }}}} {{{{ value }}}}</div>\n<div v-for=\"row in rows\" :key=\"row\">{{{{ count.missing }}}}</div>\n</template>\n"
             );
             assert_one_reporter(&source, "MissingType", "const value", ".js");
@@ -264,7 +264,7 @@ mod tests {
     #[test]
     fn unicode_and_lf_crlf_keep_exact_authored_offsets() {
         for newline in ["\n", "\r\n"] {
-            let generic = vize_l0::cstr!(
+            let generic = vize_shared_lib::cstr!(
                 "名前 extends 'a,b',{newline}  const T extends{newline}  MissingUnicode"
             );
             assert_one_reporting_copy(&generic, "MissingUnicode");
@@ -286,7 +286,7 @@ mod tests {
         let raw = "T extends Box<T>, U extends External = 'a,b'";
         let parameters = GenericParameters::parse(raw);
         assert!(parameters.diagnostics.is_empty());
-        let code = vize_l0::cstr!(
+        let code = vize_shared_lib::cstr!(
             "function __setup<{}>() {{}}\ntype Props<{}> = {{}};\ntype Named = Props<{}>;\ntype Fallback = Props<{}>;\n",
             parameters.raw(),
             parameters.alias_declaration,
@@ -337,7 +337,7 @@ mod tests {
     #[test]
     fn invalid_parameters_retain_the_authored_reporting_range() {
         let raw = "T extends";
-        let code = vize_l0::cstr!("function __setup<{raw}>() {{}}");
+        let code = vize_shared_lib::cstr!("function __setup<{raw}>() {{}}");
         let (parameters, mappings) = anchored(raw, 40, &code);
         assert!(!parameters.diagnostics.is_empty());
         assert_eq!(
@@ -353,7 +353,7 @@ mod tests {
     #[test]
     fn unanchored_plans_have_no_rows_or_copies() {
         let parameters = GenericParameters::parse("T extends string");
-        let code = vize_l0::cstr!("function __setup<{}>() {{}}", parameters.raw());
+        let code = vize_shared_lib::cstr!("function __setup<{}>() {{}}", parameters.raw());
         assert_eq!(parameters.authored_rows(17).count(), 0);
         assert!(GenericCopies::find(&code, &[], &parameters).is_none());
     }
@@ -361,7 +361,7 @@ mod tests {
     #[test]
     fn unrelated_bare_names_and_unconstrained_fallbacks_are_not_echoes() {
         for generic in ["T extends 'a,b'", "T = 'a,b'"] {
-            let code = vize_l0::cstr!(
+            let code = vize_shared_lib::cstr!(
                 "function __setup<{generic}>() {{}}\ntype UnrelatedName = Other<T>;\ntype UnrelatedFallback = Other<unknown>;\n",
             );
             let (parameters, mappings) = anchored(generic, 0, &code);

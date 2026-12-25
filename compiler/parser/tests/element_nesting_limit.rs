@@ -16,12 +16,12 @@
     reason = "the nesting fixtures are generated std strings"
 )]
 
-use vize_armature::parse;
-use vize_l0::Allocator;
-use vize_relief::{
+use vize_ast::{
     TemplateChildNode,
     errors::{CompilerError, ErrorCode},
 };
+use vize_parser::parse;
+use vize_shared_lib::Allocator;
 
 /// Mirrors `MAX_ELEMENT_NESTING_DEPTH` in `parser::element::nesting`.
 const NESTING_LIMIT: usize = 4096;

@@ -873,17 +873,17 @@
 	shallow = true
 	update = none
 
-[submodule "upstream/oxc"]
-	path = upstream/oxc
+[submodule ".x/upstream/oxc"]
+	path = .x/upstream/oxc
 	url = https://github.com/oxc-project/oxc.git
 	shallow = true
 
-[submodule "upstream/tsrs"]
-	path = upstream/tsrs
+[submodule ".x/upstream/tsrs"]
+	path = .x/upstream/tsrs
 	url = https://github.com/oxc-project/tsrs.git
 	shallow = true
 
-[submodule "upstream/typescript"]
-	path = upstream/typescript
+[submodule ".x/upstream/typescript"]
+	path = .x/upstream/typescript
 	url = https://github.com/microsoft/TypeScript.git
 	shallow = true

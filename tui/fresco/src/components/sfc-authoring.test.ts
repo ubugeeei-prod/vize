@@ -31,7 +31,7 @@ const canonicalSfcComponents = [
 ];
 const packageRoot = existsSync(path.join(process.cwd(), "src", "components"))
   ? process.cwd()
-  : path.join(process.cwd(), "npm", "fresco");
+  : path.join(process.cwd(), "tui", "fresco");
 
 for (const component of canonicalSfcComponents) {
   test(`${component.name} keeps its canonical implementation in an authored SFC`, () => {

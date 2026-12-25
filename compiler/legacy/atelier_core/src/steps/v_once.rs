@@ -4,8 +4,8 @@
 
 use crate::lane::TransformContext;
 use crate::{ElementNode, PropNode, RuntimeHelper};
-use vize_l0::String;
-use vize_l0::ToCompactString;
+use vize_shared_lib::String;
+use vize_shared_lib::ToCompactString;
 
 /// Check if element has v-once directive
 pub fn has_v_once(el: &ElementNode<'_>) -> bool {
@@ -56,7 +56,7 @@ mod tests {
     use super::has_v_once;
     use crate::TemplateChildNode;
     use crate::parser::parse;
-    use vize_l0::Allocator;
+    use vize_shared_lib::Allocator;
 
     #[test]
     fn test_has_v_once() {

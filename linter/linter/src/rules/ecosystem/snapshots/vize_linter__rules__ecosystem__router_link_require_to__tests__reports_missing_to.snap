@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/ecosystem/router_link_require_to.rs
+source: linter/linter/src/rules/ecosystem/router_link_require_to.rs
 expression: result.diagnostics
 ---
 [

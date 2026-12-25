@@ -79,7 +79,7 @@ test("the TypeScript runner keeps aria/data props and unused setup imports out o
     const result = spawnSync(
       process.execPath,
       [
-        "tools/commands/fixtures/lint-divergence-report.ts",
+        ".x/commands/fixtures/lint-divergence-report.ts",
         "--registry",
         registryPath,
         "--output-dir",

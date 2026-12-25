@@ -1,6 +1,6 @@
 //! Block-tag attribute order and formatter presets (#6098).
 
-use vize_glyph::{BlockSpacing, FormatOptions, FormatPreset, format_sfc};
+use vize_formatter::{BlockSpacing, FormatOptions, FormatPreset, format_sfc};
 
 #[test]
 fn block_attributes_follow_sort_attributes() {
@@ -338,7 +338,7 @@ fn default_options_serialize_as_the_published_reference() {
 
 #[test]
 fn config_profiles_resolve_presets_under_authored_options() {
-    let document: vize_l0::config::ConfigDocument = serde_json::from_str(
+    let document: vize_shared_lib::config::ConfigDocument = serde_json::from_str(
         r#"{"formatter":{"preset":"prettier","printWidth":120,"normalizeCssQuotes":false,"normalizeInlineStyles":false,"normalizeVForParens":false,"selfCloseVoidElements":false,"reindentPreprocessorStyles":false}}"#,
     )
     .expect("config");
@@ -355,7 +355,7 @@ fn config_profiles_resolve_presets_under_authored_options() {
         serde_json::to_value(expected).expect("serialize")
     );
 
-    let unset = vize_l0::config::FormatterProfile::default();
+    let unset = vize_shared_lib::config::FormatterProfile::default();
     assert_eq!(
         serde_json::to_value(FormatOptions::from_profile(&unset).expect("options"))
             .expect("serialize"),

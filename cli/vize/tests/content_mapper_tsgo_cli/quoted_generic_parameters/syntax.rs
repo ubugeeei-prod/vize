@@ -6,7 +6,7 @@ use std::{
 };
 
 use serde_json::{Value, json};
-use vize_l0::{String as CompactString, cstr};
+use vize_shared_lib::{String as CompactString, cstr};
 
 use super::super::{
     TSGO_ENV, install_mapper_manifest, install_vue_package, output_text, workspace_root,

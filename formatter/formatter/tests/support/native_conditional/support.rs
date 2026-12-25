@@ -1,12 +1,12 @@
 use oxc_ast::ast::CommentKind;
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     LineEnding, NativeSfcDirectivePolicy, NativeSfcObservation, NativeSfcOptions,
     observe_native_sfc_in,
 };
-use vize_l0::Allocator;
-use vize_l1::embed::{Grammar, Lang, Shape, syntax::RetainedExpression};
-use vize_l1::markup::ChildrenView;
-use vize_l1::markup::SurfaceChild;
+use vize_ir_l1::embed::{Grammar, Lang, Shape, syntax::RetainedExpression};
+use vize_ir_l1::markup::ChildrenView;
+use vize_ir_l1::markup::SurfaceChild;
+use vize_shared_lib::Allocator;
 
 use super::fingerprint;
 
@@ -36,7 +36,7 @@ pub(crate) fn assert_original(
         source
     ));
     assert_eq!(
-        vize_l1::markup::check_fidelity(&selected.component().carrier().tree),
+        vize_ir_l1::markup::check_fidelity(&selected.component().carrier().tree),
         Ok(())
     );
 }

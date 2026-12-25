@@ -8,8 +8,8 @@ import {
   applyIsolatedJsxBaseline,
   applyIsolatedJsxOverlay,
   rewriteOutsideJsxImportSource,
-} from "../../tools/support/compat/fixtures/typecheck-baseline-outside-jsx.ts";
-import { applyIsolatedTypecheckOverlays } from "../../tools/support/compat/fixtures/typecheck-baseline-outside-overlays.ts";
+} from "../../.x/support/compat/fixtures/typecheck-baseline-outside-jsx.ts";
+import { applyIsolatedTypecheckOverlays } from "../../.x/support/compat/fixtures/typecheck-baseline-outside-overlays.ts";
 
 /**
  * Unique isolation cannot retarget `jsxImportSource: "../../node_modules/vue"`

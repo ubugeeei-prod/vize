@@ -35,7 +35,7 @@ fn write(root: &Path, relative: &str, source: &str) {
     std::fs::write(path, source).unwrap();
 }
 
-fn fixture(source: &str) -> vize_l0::String {
+fn fixture(source: &str) -> vize_shared_lib::String {
     std::fs::read_to_string(Path::new(FIXTURE).join(source))
         .unwrap()
         .into()
@@ -213,7 +213,7 @@ fn undefined(line: u32, character: u32, name: &str) -> Value {
     json!([
         line,
         character,
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "Variable '{name}' is not defined\n\nHelp: Define in <script setup> or ensure it's \
              imported"
         )
@@ -270,7 +270,7 @@ fn regenerated_declarations_refresh_open_documents_without_a_restart() {
     let declarations = root.join(".nuxt/types/imports.d.ts");
     let declarations_uri = Url::from_file_path(&declarations).unwrap();
     let source = "<script setup lang=\"ts\">\nconst count = 1;\n</script>\n\n<template>\n  <p>{{ formatCount(count) }} {{ formatCuont(count) }} {{ useCart() }}</p>\n</template>\n";
-    let notice = vize_l0::cstr!(
+    let notice = vize_shared_lib::cstr!(
         "Skipping vue/no-undefined-refs in {}: Nuxt has not generated {} yet, so auto-imported \
          names cannot be told from undefined ones. Run `nuxi prepare` to generate it.",
         root.display(),

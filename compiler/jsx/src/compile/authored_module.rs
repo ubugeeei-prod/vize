@@ -8,7 +8,7 @@ mod mapped;
 mod native;
 mod plans;
 
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 use super::JsxComponent;
 use crate::{ComponentSetupSpan, JsxDiagnostic, JsxLang};
@@ -65,7 +65,7 @@ pub(super) fn emit(
             (!matches!(component, JsxComponent::Vdom(_))).then_some(*span)
         })
         .collect();
-    let native_plans = match vize_l0::profile!(
+    let native_plans = match vize_shared_lib::profile!(
         "atelier.jsx.module.component_plans",
         plans::collect(&parsed.program, &native_roots)
     ) {
@@ -77,7 +77,7 @@ pub(super) fn emit(
             return Err(diagnostic);
         }
     };
-    let profiler = vize_l0::profiler::global_profiler();
+    let profiler = vize_shared_lib::profiler::global_profiler();
     if profiler.is_enabled() {
         profiler
             .record_counter_enabled("atelier.jsx.module.native_roots", native_roots.len() as u64);
@@ -142,7 +142,7 @@ pub(super) fn emit(
             ));
         }
     }
-    let renderers = vize_l0::profile!(
+    let renderers = vize_shared_lib::profile!(
         "atelier.jsx.module.collisions",
         collisions::check(
             components,

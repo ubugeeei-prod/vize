@@ -1,10 +1,10 @@
-<!-- DO NOT EDIT. Generated from tools/config/pkl/workflows. -->
-<!-- Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`. -->
+<!-- DO NOT EDIT. Generated from .x/config/pkl/workflows. -->
+<!-- Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`. -->
 
 # Workflow catalog
 
-Edit the Pkl sources linked from each group. GitHub runs the generated YAML in this directory. Each step invokes a named program. Shell recipes live under `tools/config/pkl/scripts/` and workflow drivers under `.github/scripts/workflows/`. Jobs that qualify an older checkout stage the workflow revision’s drivers before switching source.
-Run `node tools/commands/generate/repository-config.ts` to update the workflows and this catalog.
+Edit the Pkl sources linked from each group. GitHub runs the generated YAML in this directory. Each step invokes a named program. Shell recipes live under `.x/config/pkl/scripts/` and workflow drivers under `.github/scripts/workflows/`. Jobs that qualify an older checkout stage the workflow revision’s drivers before switching source.
+Run `node .x/commands/generate/repository-config.ts` to update the workflows and this catalog.
 
 ## Start here
 
@@ -43,7 +43,7 @@ surfaces and are not routine CI-refactor targets.
 
 Start here for required checks, change planning, merge queues, and full qualification.
 
-[Edit the Pkl sources](../../tools/config/pkl/workflows/checks/)
+[Edit the Pkl sources](../../.x/config/pkl/workflows/checks/)
 
 | ID    | Workflow                          | File                                                                             |
 | ----- | --------------------------------- | -------------------------------------------------------------------------------- |
@@ -69,7 +69,7 @@ Start here for required checks, change planning, merge queues, and full qualific
 
 Publication, registry, and installed-consumer evidence. Trusted-publishing workflows are protected surfaces.
 
-[Edit the Pkl sources](../../tools/config/pkl/workflows/release/)
+[Edit the Pkl sources](../../.x/config/pkl/workflows/release/)
 
 | ID    | Workflow                          | File                                                           |
 | ----- | --------------------------------- | -------------------------------------------------------------- |
@@ -92,7 +92,7 @@ Publication, registry, and installed-consumer evidence. Trusted-publishing workf
 
 Wall time, allocation, instruction, memory, scaling, and reproducible benchmark runs.
 
-[Edit the Pkl sources](../../tools/config/pkl/workflows/performance/)
+[Edit the Pkl sources](../../.x/config/pkl/workflows/performance/)
 
 | ID    | Workflow                               | File                                                                   |
 | ----- | -------------------------------------- | ---------------------------------------------------------------------- |
@@ -127,7 +127,7 @@ Wall time, allocation, instruction, memory, scaling, and reproducible benchmark 
 
 Typechecker, content-mapper, Corsa, and TypeScript-provider qualification.
 
-[Edit the Pkl sources](../../tools/config/pkl/workflows/typecheck/)
+[Edit the Pkl sources](../../.x/config/pkl/workflows/typecheck/)
 
 | ID    | Workflow                           | File                                                                       |
 | ----- | ---------------------------------- | -------------------------------------------------------------------------- |
@@ -142,7 +142,7 @@ Typechecker, content-mapper, Corsa, and TypeScript-provider qualification.
 
 LSP behavior, editor packages, VSIX hosts, overlays, navigation, and hover checks.
 
-[Edit the Pkl sources](../../tools/config/pkl/workflows/editors/)
+[Edit the Pkl sources](../../.x/config/pkl/workflows/editors/)
 
 | ID    | Workflow                          | File                                                                 |
 | ----- | --------------------------------- | -------------------------------------------------------------------- |
@@ -161,7 +161,7 @@ LSP behavior, editor packages, VSIX hosts, overlays, navigation, and hover check
 
 SFC compilation, JSX, bindings, templates, Vapor, recovery, and native correctness.
 
-[Edit the Pkl sources](../../tools/config/pkl/workflows/compiler/)
+[Edit the Pkl sources](../../.x/config/pkl/workflows/compiler/)
 
 | ID    | Workflow                      | File                                                                 |
 | ----- | ----------------------------- | -------------------------------------------------------------------- |
@@ -176,7 +176,7 @@ SFC compilation, JSX, bindings, templates, Vapor, recovery, and native correctne
 
 Davinci migration, Canon ownership, Level lowering, and cross-file graph contracts.
 
-[Edit the Pkl sources](../../tools/config/pkl/workflows/davinci/)
+[Edit the Pkl sources](../../.x/config/pkl/workflows/next/)
 
 | ID    | Workflow                               | File                                                                               |
 | ----- | -------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -205,7 +205,7 @@ Davinci migration, Canon ownership, Level lowering, and cross-file graph contrac
 
 Babel, Nuxt, Parcel, Rspack, Turbopack, Vite, Vitest, and consumer hosts.
 
-[Edit the Pkl sources](../../tools/config/pkl/workflows/integrations/)
+[Edit the Pkl sources](../../.x/config/pkl/workflows/integrations/)
 
 | ID    | Workflow                               | File                                                             |
 | ----- | -------------------------------------- | ---------------------------------------------------------------- |
@@ -228,7 +228,7 @@ Babel, Nuxt, Parcel, Rspack, Turbopack, Vite, Vitest, and consumer hosts.
 
 ESLint, Oxlint, Prettier, formatter, doctor, configuration, and tooling contracts.
 
-[Edit the Pkl sources](../../tools/config/pkl/workflows/tooling/)
+[Edit the Pkl sources](../../.x/config/pkl/workflows/tooling/)
 
 | ID    | Workflow                          | File                                                                 |
 | ----- | --------------------------------- | -------------------------------------------------------------------- |
@@ -241,7 +241,7 @@ ESLint, Oxlint, Prettier, formatter, doctor, configuration, and tooling contract
 
 Musea, Fresco, playground, app E2E, UI packages, and browser-facing integrations.
 
-[Edit the Pkl sources](../../tools/config/pkl/workflows/apps/)
+[Edit the Pkl sources](../../.x/config/pkl/workflows/apps/)
 
 | ID    | Workflow                        | File                                             |
 | ----- | ------------------------------- | ------------------------------------------------ |
@@ -253,7 +253,7 @@ Musea, Fresco, playground, app E2E, UI packages, and browser-facing integrations
 
 Security audits, dependency upkeep, scheduled maintenance, docs, and repository hygiene.
 
-[Edit the Pkl sources](../../tools/config/pkl/workflows/maintenance/)
+[Edit the Pkl sources](../../.x/config/pkl/workflows/maintenance/)
 
 | ID    | Workflow                         | File                                                                       |
 | ----- | -------------------------------- | -------------------------------------------------------------------------- |

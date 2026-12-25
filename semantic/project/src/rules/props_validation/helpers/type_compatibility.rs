@@ -5,7 +5,7 @@ use oxc_ast::ast::{Expression, Statement, TSLiteral, TSType, TSTypeName};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_carton::cstr;
-use vize_croquis::types::TypeDefinitions;
+use vize_semantic::types::TypeDefinitions;
 
 pub(in super::super) fn prop_type_accepts_actual(
     expected: &str,

@@ -12,14 +12,14 @@ import {
 } from "../differential/lsp-formatter-bind-policy.ts";
 import { inspectLspObservation } from "../differential/lsp-report.ts";
 import { referenceObservation, rewriteFrames } from "./support/lsp/differential-reference.ts";
-import { asRecord } from "../../tools/support/json-value.ts";
+import { asRecord } from "../../.x/support/json-value.ts";
 
 const root = new URL("../../", import.meta.url);
 
 test("the formatter matcher crosses only the exact existing Carton host facade", () => {
   const declaration =
     "pub(in crate::server::state) use vize_carton::config::formatter_lint_plan::FormatterLinterPlan;";
-  const host = "crates/vize_maestro/src/server/state/config/host.rs";
+  const host = "language_tools/server/src/server/state/config/host.rs";
   assert.equal(withoutHostRuntimeReferences(declaration, host), "host_formatter_lint_plan_facade");
   assert.equal(withoutHostRuntimeReferences(declaration, host + ".other"), declaration);
   const unknown = declaration.replace("FormatterLinterPlan", "UnknownPolicy");

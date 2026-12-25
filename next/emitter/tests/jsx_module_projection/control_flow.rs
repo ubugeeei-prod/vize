@@ -1,9 +1,11 @@
 //! `ui.if` / `ui.for` from `&&`, `?:` and `.map()` keep their authored script.
 
 use super::{links, support};
-use vize_l0::{Allocator, Span};
-use vize_l2::op::Op;
-use vize_l4::targets::ts::{JsxModuleRefusal, LinkMapping, LinkRole, project_jsx_module};
+use vize_compiler_emitter::targets::ts::{
+    JsxModuleRefusal, LinkMapping, LinkRole, project_jsx_module,
+};
+use vize_ir_l2::op::Op;
+use vize_shared_lib::{Allocator, Span};
 
 const VNODE: &str = " as unknown as import(\"vue\").VNode)";
 

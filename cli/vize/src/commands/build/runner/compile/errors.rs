@@ -1,6 +1,6 @@
 //! A returned SFC result can carry compilation failures alongside partial code.
 
-use vize_atelier_sfc::{SfcCompileResult, SfcError};
+use vize_compiler_sfc::{SfcCompileResult, SfcError};
 
 pub(in crate::commands::build::runner) fn check_compile_result(
     result: SfcCompileResult,

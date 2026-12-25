@@ -2,7 +2,7 @@
 use super::{IdeContext, RewriteRanges, TextEdit};
 use crate::ide::rename::{ComponentEventEditRefusal, RenameService};
 use std::sync::Arc;
-use vize_l1_to_l2::native_file::SetupComponentImports;
+use vize_ir_l1_to_l2::native_file::SetupComponentImports;
 
 impl RenameService {
     /// Apply the canonical event-name casing and full authored name range to a

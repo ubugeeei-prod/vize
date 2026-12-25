@@ -1,7 +1,7 @@
 use super::support::{HeaderRule, LOCALES, expected, native, parity, selected, span, warning};
 use vize_carton::i18n::{Locale, translator};
-use vize_l0::{Allocator, cstr};
-use vize_patina::native::NativeSyntaxLint;
+use vize_linter::native::NativeSyntaxLint;
+use vize_shared_lib::{Allocator, cstr};
 
 #[test]
 fn exact_static_bind_and_prop_names_keep_complete_attribute_ranges_in_every_locale() {

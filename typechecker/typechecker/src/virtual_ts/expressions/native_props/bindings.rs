@@ -4,11 +4,9 @@ use super::{
     DynamicComponentKey, NativePropBinding, NativePropBindings, NativePropTarget,
     binds_dom_property, dom_property_key,
 };
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, PropNode, RootNode, TemplateChildNode};
 use vize_carton::is_native_tag;
-use vize_croquis::Croquis;
-use vize_relief::{
-    DirectiveNode, ElementNode, ExpressionNode, PropNode, RootNode, TemplateChildNode,
-};
+use vize_semantic::Croquis;
 
 pub(crate) fn collect_native_prop_bindings(
     summary: &Croquis,
@@ -71,7 +69,7 @@ impl Collector<'_, '_> {
     /// binds for this `:is`.
     fn dynamic_component_key(&self, element: &ElementNode<'_>) -> Option<DynamicComponentKey> {
         let start = element.loc.span.start;
-        let usage = vize_croquis::facts::component_usage_slice(self.summary)
+        let usage = vize_semantic::facts::component_usage_slice(self.summary)
             .iter()
             .find(|usage| usage.start == start)?;
         if crate::virtual_ts::scope::is_owned_dynamic_component_alias(Some(self.root), usage) {

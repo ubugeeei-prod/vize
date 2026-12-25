@@ -211,7 +211,7 @@ fn block_root_text_that_opens_with_an_angle_bracket_is_written_as_text() {
 fn both_lanes_map_such_text_alike() {
     use super::{VaporCompilerExperimentalOptions, compile_vapor_with_sfc_context_and_capture};
     use vize_atelier_core::{TemplateSyntaxMode, options::CustomElementMatcher};
-    use vize_l0::dump::capture::StageCapture;
+    use vize_shared_lib::dump::capture::StageCapture;
 
     let lane = |retained| {
         ["<MyButton>< b</MyButton>", "<MyButton>a b</MyButton>"].map(|source| {

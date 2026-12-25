@@ -1,7 +1,7 @@
 //! Full diagnostics and actual fixed points against the independent ESLint corpus.
 use serde_json::{Value, json};
-use vize_l0::config::ConfigLintRuleOptions;
-use vize_patina::{HelpLevel, LintPreset, LintResult, Linter};
+use vize_linter::{HelpLevel, LintPreset, LintResult, Linter};
+use vize_shared_lib::config::ConfigLintRuleOptions;
 
 const RULE: &str = "vue/attribute-hyphenation";
 const CORPUS: &str = include_str!(

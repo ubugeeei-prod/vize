@@ -21,7 +21,7 @@ export function inspectPrepareNode(binary: string, env: NodeJS.ProcessEnv) {
     execFileSync(
       executable,
       [
-        fileURLToPath(new URL("../../tools/support/node-runtime-identity.cjs", import.meta.url)),
+        fileURLToPath(new URL("../../.x/support/node-runtime-identity.cjs", import.meta.url)),
         "execPath",
         "version",
       ],

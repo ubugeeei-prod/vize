@@ -1,7 +1,7 @@
 //! Slot outlet (`<slot />`) name and props generation.
 
 use crate::{DirectiveNode, ElementNode, ExpressionNode, PropNode, RuntimeHelper};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::super::context::CodegenContext;
 use super::super::expression::generate_expression;

@@ -1,5 +1,5 @@
 ---
-source: crates/vize/src/cli.rs
+source: cli/vize/src/cli.rs
 expression: "command_help(\"inspector\")"
 ---
 Create playground compiler inspector payloads and agent reports

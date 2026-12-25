@@ -7,7 +7,7 @@ use napi_derive::napi;
 /// later calls strongly revalidate imported source bytes again.
 #[napi(js_name = "TypeResolutionBatch")]
 pub struct TypeResolutionBatchNapi {
-    guard: Option<vize_atelier_sfc::TypeResolutionBatchGuard>,
+    guard: Option<vize_compiler_sfc::TypeResolutionBatchGuard>,
 }
 
 #[napi]
@@ -29,7 +29,7 @@ impl TypeResolutionBatchNapi {
 #[napi(js_name = "beginTypeResolutionBatch")]
 pub fn begin_type_resolution_batch() -> TypeResolutionBatchNapi {
     TypeResolutionBatchNapi {
-        guard: Some(vize_atelier_sfc::begin_type_resolution_batch()),
+        guard: Some(vize_compiler_sfc::begin_type_resolution_batch()),
     }
 }
 

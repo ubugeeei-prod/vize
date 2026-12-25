@@ -25,7 +25,7 @@
 //! ## Usage
 //!
 //! ```ignore
-//! use vize_croquis_cf::{CrossFileAnalyzer, CrossFileOptions};
+//! use vize_semantic_project::{CrossFileAnalyzer, CrossFileOptions};
 //!
 //! // Create analyzer with opt-in features
 //! let options = CrossFileOptions::default()

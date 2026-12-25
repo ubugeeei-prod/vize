@@ -1,10 +1,10 @@
 #![cfg(test)]
 
 use serde_json::{Value, json};
-use vize_l0::{Allocator, Namespace, SourceRoot, String};
-use vize_l1::markup::htmlish::document::{
+use vize_ir_l1::markup::htmlish::document::{
     DocumentHtmlNode, DocumentHtmlRefusal as Refusal, ParsedDocument,
 };
+use vize_shared_lib::{Allocator, Namespace, SourceRoot, String};
 
 const CORPUS: &str = include_str!("fixtures/document/html-embedded-fallback.json");
 
@@ -96,7 +96,8 @@ fn iframe_raw_text_disagreements_keep_typed_fallbacks() {
         "<iframe/>fallback</iframe>",
         "<noscript/><span>fallback</span></noscript>",
     ] {
-        let source = vize_l0::cstr!("<!DOCTYPE html><html><head></head><body>{body}</body></html>");
+        let source =
+            vize_shared_lib::cstr!("<!DOCTYPE html><html><head></head><body>{body}</body></html>");
         let arena = Allocator::default();
         let owner = ParsedDocument::lex_in(&arena, SourceRoot::new(&source).unwrap());
         assert!(

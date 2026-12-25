@@ -5,12 +5,12 @@ use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 use std::{fs, path::Path};
-use vize_l0::Allocator;
-use vize_l1_to_l2::framework::vue::jsx::{
+use vize_compiler_emitter::targets::ts::{project_jsx_module, project_module};
+use vize_ir_l1_to_l2::framework::vue::jsx::{
     ModuleLoweringError, ModuleOptions, VIZE, lower_module, lower_module_def,
 };
-use vize_l2::component::Exec;
-use vize_l4::targets::ts::{project_jsx_module, project_module};
+use vize_ir_l2::component::Exec;
+use vize_shared_lib::Allocator;
 
 #[derive(Default, Debug)]
 struct Counts {

@@ -5,35 +5,36 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { rustPackageDirectory } from "../../.x/support/repository-layout.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const generator = "tools/support/compat/davinci/consumer-migration-surfaces.ts";
+const generator = ".x/support/compat/next/consumer-migration-surfaces.ts";
 const legacyFiles = [
   generator,
-  "tools/support/compat/davinci/lib/artifact-set.ts",
-  "tools/support/compat/davinci/lib/consumer-migration-render.ts",
-  "tools/support/compat/davinci/lib/consumer-migration-scan.ts",
-  "tools/support/compat/davinci/lib/consumer-migration-summary.ts",
-  "tools/support/compat/davinci/lib/markdown.ts",
-  "tools/support/compat/davinci/lib/ordering.ts",
-  "tools/support/compat/davinci/lib/paths.ts",
-  "tools/support/compat/davinci/lib/rust-source.ts",
-  "tools/support/repository-layout.ts",
+  ".x/support/compat/next/lib/artifact-set.ts",
+  ".x/support/compat/next/lib/consumer-migration-render.ts",
+  ".x/support/compat/next/lib/consumer-migration-scan.ts",
+  ".x/support/compat/next/lib/consumer-migration-summary.ts",
+  ".x/support/compat/next/lib/markdown.ts",
+  ".x/support/compat/next/lib/ordering.ts",
+  ".x/support/compat/next/lib/paths.ts",
+  ".x/support/compat/next/lib/rust-source.ts",
+  ".x/support/repository-layout.ts",
 ];
 const scannedCrates = [
   "vize",
   "vize_atelier_core",
-  "vize_atelier_dom",
-  "vize_atelier_sfc",
-  "vize_atelier_ssr",
-  "vize_atelier_vapor",
-  "vize_atelier_jsx",
-  "vize_patina",
-  "vize_canon",
-  "vize_glyph",
-  "vize_maestro",
+  "vize_compiler_vdom",
+  "vize_compiler_sfc",
+  "vize_compiler_ssr",
+  "vize_compiler_vapor",
+  "vize_compiler_jsx",
+  "vize_linter",
+  "vize_typechecker",
+  "vize_formatter",
+  "vize_language_server",
 ];
-const shardDir = "docs/davinci/plan/consumer-migration-surfaces";
+const shardDir = "docs/next/plan/consumer-migration-surfaces";
 const runShard =
   "artifacts/davinci-ledgers/consumer-migration-surfaces/compiler/vize_atelier_core.tsv";
 const committedShard = `${shardDir}/compiler/vize_atelier_core.tsv`;
@@ -58,11 +59,11 @@ function createScratchRepo() {
   for (const crate of scannedCrates) {
     writeFile(
       scratch,
-      `crates/${crate}/Cargo.toml`,
+      `${rustPackageDirectory(repoRoot, crate)}/Cargo.toml`,
       `[package]\nname = "${crate}"\nversion = "0.0.0"\nedition = "2024"\n`,
     );
   }
-  writeFile(scratch, "crates/vize_atelier_core/src/lib.rs", "use vize_l0::Root;\n");
+  writeFile(scratch, "compiler/legacy/atelier_core/src/lib.rs", "use vize_shared_lib::Root;\n");
   return scratch;
 }
 
@@ -81,27 +82,24 @@ void test("consumer migration surfaces are run artifacts and a committed shard i
     assert.equal(write.status, 0, `${write.stdout}${write.stderr}`.trim());
     const clean = runSurfaceCommand(scratch, "--check");
     assert.equal(clean.status, 0, `${clean.stdout}${clean.stderr}`.trim());
-    // The scanned `use vize_l0::Root;` lands in its (consumer, crate) shard,
+    // The scanned `use vize_shared_lib::Root;` lands in its (consumer, crate) shard,
     // which every run writes under the uploaded ledger directory.
     const shard = fs.readFileSync(path.join(scratch, runShard), "utf8").split("\n");
     assert.deepEqual(shard.slice(1), [
-      "compiler\tCompiler\tsource\tcrates/vize_atelier_core/src/lib.rs\t1\tl0\tL0\tstage\tvize_l0\tpreferred\t1",
+      "compiler\tCompiler\tsource\tcompiler/legacy/atelier_core/src/lib.rs\t1\tl0\tL0\tstage\tvize_shared_lib\tpreferred\t1",
       "",
     ]);
     assert.equal(fs.existsSync(path.join(scratch, committedShard)), false);
 
     // The committed index is still byte-compared.
-    const indexPath = path.join(scratch, "docs/davinci/plan/consumer-migration-surfaces.md");
+    const indexPath = path.join(scratch, "docs/next/plan/consumer-migration-surfaces.md");
     fs.appendFileSync(indexPath, "injected edit\n");
     const stale = runSurfaceCommand(scratch, "--check");
     assert.equal(stale.status, 1, `--check accepted a stale index:\n${stale.stdout}`);
+    assert.match(stale.stderr, /stale: docs\/next\/plan\/consumer-migration-surfaces\.md drifted/);
     assert.match(
       stale.stderr,
-      /stale: docs\/davinci\/plan\/consumer-migration-surfaces\.md drifted/,
-    );
-    assert.match(
-      stale.stderr,
-      /Regenerate with: node tools\/support\/compat\/davinci\/consumer-migration-surfaces\.ts --write/,
+      /Regenerate with: node \.x\/support\/compat\/next\/consumer-migration-surfaces\.ts --write/,
     );
 
     // A shard committed under the plan directory is stale, and --write deletes it.
@@ -113,7 +111,7 @@ void test("consumer migration surfaces are run artifacts and a committed shard i
     assert.equal(stray.status, 1, `--check accepted a committed shard:\n${stray.stdout}`);
     assert.match(
       stray.stderr,
-      /stale: docs\/davinci\/plan\/consumer-migration-surfaces\/compiler\/vize_atelier_core\.tsv is not produced by the generator/,
+      /stale: docs\/next\/plan\/consumer-migration-surfaces\/compiler\/vize_atelier_core\.tsv is not produced by the generator/,
     );
     assert.equal(runSurfaceCommand(scratch, "--write").status, 0);
     assert.equal(fs.existsSync(leftover), false);
@@ -124,7 +122,7 @@ void test("consumer migration surfaces are run artifacts and a committed shard i
     assert.equal(summary.status, 0, `${summary.stdout}${summary.stderr}`.trim());
     assert.match(summary.stdout, /\| Compiler +\| +1 \| +1 \| +0 \|/);
     const index = fs.readFileSync(
-      path.join(scratch, "docs/davinci/plan/consumer-migration-surfaces.md"),
+      path.join(scratch, "docs/next/plan/consumer-migration-surfaces.md"),
       "utf8",
     );
     assert.equal(index.includes("## Consumer summary"), false);

@@ -6,14 +6,14 @@ export const picomatchAdvisoryId = "GHSA-fc5q-39xc-vjpf";
 // patched release. Each carries the same backport of upstream PR #266.
 export const picomatchPatches = {
   "2.3.2": {
-    path: "patches/picomatch@2.3.2.patch",
+    path: ".x/upstream/patches/picomatch@2.3.2.patch",
     hash: "465376b36bcea4ee299ad72d4a4e2aeae248b6d7746af3e51ef336ecad3f2a06",
     integrity:
       "sha512-V7+vQEJ06Z+c5tSye8S+nHUfI51xoXIXjHQ99cQtKUkQqqO1kO/KCJUfZXuB47h/YBlDhah2H3hdUGXn8ie0oA==",
     source: "3bc2e28a97de996ed79a240d6d3d0576dcd41ae2ceaa932b8ec643045a3e01e6",
   },
   "4.0.7": {
-    path: "patches/picomatch@4.0.7.patch",
+    path: ".x/upstream/patches/picomatch@4.0.7.patch",
     hash: "ed03f84a8ec301c3a74404210aa22dc09aec09ce1141f7ceabe10bc1b0f08056",
     integrity:
       "sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==",

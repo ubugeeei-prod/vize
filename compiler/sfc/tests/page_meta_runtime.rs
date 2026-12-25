@@ -13,7 +13,7 @@ use std::{
     process::{Command, Stdio},
 };
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileOptions, SfcCompileResult, SfcParseOptions,
     SfcScriptOutputMode, TemplateCompileOptions, compile_sfc_for_adapter_with_experimental_options,
     compile_sfc_for_adapter_with_nuxt_page_meta, parse_sfc,

@@ -9,15 +9,15 @@ on {
   }
   pull_request {
     paths = new Listing {
-      "npm/builder/parcel/**"
-      "npm/builder/parcel-native/**"
-      "npm/native/**"
+      "builders/parcel/**"
+      "builders/parcel-native/**"
+      "ffi/node/**"
       for (sources in layout.rustSources) {
         sources
       }
       "Cargo.toml"
       "Cargo.lock"
-      "tools/support/compat/parcel/**"
+      ".x/support/compat/parcel/**"
       ".github/workflows/parcel-transformer.yml"
       ".github/scripts/workflows/parcel-transformer/**"
     }
@@ -84,8 +84,7 @@ jobs {
         with {
           filters = """
           packages:
-            - 'npm/builder/parcel-native/**'
-            - 'crates/vize_parcel_transformer/**'
+            - 'builders/parcel-native/**'
             - '.github/workflows/parcel-transformer.yml'
 
           """
@@ -344,13 +343,13 @@ jobs {
       ci.use("./.github/actions/setup-ubuntu-archive")
       new Dynamic {
         name = "Install the locked Parcel 3 consumer"
-        run = "vp install --frozen-lockfile --prefer-offline --filter './npm/builder/parcel-native...'"
+        run = "vp install --frozen-lockfile --prefer-offline --filter './builders/parcel-native...'"
       }
       new Dynamic {
         name = "Check the native transformer crate"
         run = ci.workflowScript("check-the-native-transformer-crate.sh")
       }
-      ci.command("Build in a real Parcel 3 consumer", "vp run --filter './npm/builder/parcel-native' test:host")
+      ci.command("Build in a real Parcel 3 consumer", "vp run --filter './builders/parcel-native' test:host")
     }
   }
 
@@ -382,23 +381,23 @@ jobs {
         name = "Authenticate committed source and observe the actual absent Cargo target"
         run = ci.workflowScript("authenticate-committed-source-and-observe-the-actual-absent-cargo-target.sh")
       }
-      ci.command("Build the actual native source", "vp run --filter './npm/native' build:ci")
+      ci.command("Build the actual native source", "vp run --filter './ffi/node' build:ci")
       new Dynamic {
         name = "Bind target absence to the actual compiler artifact"
-        run = #"node tools/support/compat/parcel/native-target.mjs after "$GITHUB_WORKSPACE""#
+        run = #"node .x/support/compat/parcel/native-target.mjs after "$GITHUB_WORKSPACE""#
       }
       new Dynamic {
         name = "Build the published adapter shape"
-        `working-directory` = "npm/builder/parcel"
+        `working-directory` = "builders/parcel"
         run = "vp pack"
       }
       new Dynamic {
         name = "Validate geometry and configuration"
-        run = "node --test npm/builder/parcel/src/*.test.ts tools/support/compat/parcel/profile-analysis.test.ts tools/support/compat/parcel/native-analysis.test.ts tools/support/compat/parcel/native-target.test.mjs tools/support/compat/parcel/reporter-config.test.ts"
+        run = "node --test builders/parcel/src/*.test.ts .x/support/compat/parcel/profile-analysis.test.ts .x/support/compat/parcel/native-analysis.test.ts .x/support/compat/parcel/native-target.test.mjs .x/support/compat/parcel/reporter-config.test.ts"
       }
       new Dynamic {
         name = "Install the fixture browser"
-        `working-directory` = "npm/builder/parcel"
+        `working-directory` = "builders/parcel"
         run = "vize-ci-apt-retry vp exec playwright install --with-deps chromium"
       }
       new Dynamic {
@@ -408,7 +407,7 @@ jobs {
       new Dynamic {
         name = "Exercise the default cache frontier without disabling browser caching"
         `if` = "github.event_name == 'workflow_dispatch' && inputs.default-cache-frontier"
-        run = #"vp run --no-cache --filter './npm/builder/parcel' test:recovery-frontier -- "$RUNNER_TEMP/parcel-default-cache-frontier""#
+        run = #"vp run --no-cache --filter './builders/parcel' test:recovery-frontier -- "$RUNNER_TEMP/parcel-default-cache-frontier""#
       }
       new Dynamic {
         name = "Preserve source samples and seal the complete evidence"
@@ -430,7 +429,7 @@ jobs {
           ${{ runner.temp }}/parcel-cpu/
           ${{ runner.temp }}/parcel-default-cache-frontier/
           !${{ runner.temp }}/parcel-default-cache-frontier/**/node_modules/**
-          npm/native/.artifacts/native/formatter-history/
+          ffi/node/.artifacts/native/formatter-history/
 
           """
         }
@@ -439,7 +438,7 @@ jobs {
   }
 }
 
-local nativePluginPaths = "npm/builder/parcel-native"
+local nativePluginPaths = "builders/parcel-native"
 local nativePluginCommit = "2bcfb43e725b2688b787e497e0b0b4105c353222"  // v3.0.0-alpha.2
 local checkoutV4 = "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"  // v4.4.0
 local uploadArtifactV4 = "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"  // v4.6.2

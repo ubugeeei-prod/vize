@@ -3,8 +3,8 @@
  * mappers they load (Vize's `vize` package, Vue's `@vue/content-mapper`).
  *
  * Hosts and Vue's mapper come from the pinned npm lockfile in
- * tools/benchmarks/typecheck-hosts. The Vize mapper is the workspace's built
- * `npm/cli` package, installed into each project as package files. Each
+ * .x/benchmarks/typecheck-hosts. The Vize mapper is the workspace's built
+ * `cli/npm/vize` package, installed into each project as package files. Each
  * project also gets the hosts' `typescript`, which Vue's mapper loads from
  * the project, as `npm i -D typescript@beta` provides it.
  */
@@ -20,7 +20,7 @@ const benchDir = dirname(fileURLToPath(import.meta.url));
 const rootDir = resolve(benchDir, "..", "..", "..");
 
 export const TYPECHECK_HOSTS_DIR = resolve(benchDir, "..", "typecheck-hosts");
-export const VIZE_CLI_PACKAGE_DIR = join(rootDir, "npm", "cli");
+export const VIZE_CLI_PACKAGE_DIR = join(rootDir, "cli", "npm", "vize");
 
 type ContentMapper = { id: string; label: string; package: string };
 /** A checker setting: lane id suffix (empty for the host default) and its flags on a runner with `cpus` vCPUs. */
@@ -37,7 +37,7 @@ type MapperHost = {
 };
 export type MapperHosts = {
   tsc: string;
-  /** Absent in the older host set of tools/benchmarks/typecheck-hosts. */
+  /** Absent in the older host set of .x/benchmarks/typecheck-hosts. */
   bun?: string | null;
   tsrs: string;
   typescriptDir: string;
@@ -167,7 +167,7 @@ export function resolveMapperHosts(
   for (const [name, path] of Object.entries(paths)) {
     if (!existsSync(path)) {
       throw new Error(
-        `type-check mapper lanes: ${name} not found at ${path}. Run \`npm ci --prefix tools/benchmarks/typecheck-hosts\` and \`vp run --workspace-root build:vite-plugin\` first.`,
+        `type-check mapper lanes: ${name} not found at ${path}. Run \`npm ci --prefix .x/benchmarks/typecheck-hosts\` and \`vp run --workspace-root build:vite-plugin\` first.`,
       );
     }
   }

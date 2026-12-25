@@ -2,7 +2,7 @@
 
 use crate::{HelpLevel, LintPreset, LintResult, Linter, RuleRegistry};
 use serde_json::{Value, json};
-use vize_l0::config::VueVersion;
+use vize_shared_lib::config::VueVersion;
 
 fn corpus() -> Value {
     serde_json::from_str(include_str!(
@@ -56,7 +56,7 @@ fn findings_for_preset(case: &Value, findings: &Value, preset: LintPreset) -> Va
 #[test]
 fn presets_preserve_complete_before_and_after_default_findings() {
     let data = corpus();
-    let promoted: Vec<vize_l0::String> = data["promotedRules"]
+    let promoted: Vec<vize_shared_lib::String> = data["promotedRules"]
         .as_array()
         .unwrap()
         .iter()
@@ -118,7 +118,7 @@ fn n8n_explicit_selection_retains_whole_findings_without_default_leakage() {
         "../../../../tests/_fixtures/n8n-cli-adoption.json"
     ))
     .unwrap();
-    let selected: Vec<vize_l0::String> = projection["linter"]["rules"]
+    let selected: Vec<vize_shared_lib::String> = projection["linter"]["rules"]
         .as_object()
         .unwrap()
         .keys()

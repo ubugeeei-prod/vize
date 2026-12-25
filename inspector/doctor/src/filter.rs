@@ -11,7 +11,7 @@ mod tests;
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use crate::{DoctorCategory, DoctorFinding, DoctorReport, FindingConfidence, FindingSeverity};
 

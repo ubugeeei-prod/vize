@@ -21,7 +21,7 @@ impl CorsaBridge {
         let uri = uri.to_owned();
         let result = self
             .with_client(move |client| {
-                vize_l0::profile!("canon.editor.hover_transport", {
+                vize_shared_lib::profile!("canon.editor.hover_transport", {
                     client
                         .hover_raw(uri.as_str(), line, character)
                         .map_err(CorsaBridgeError::CommunicationError)
@@ -33,7 +33,7 @@ impl CorsaBridge {
             timer.record(&self.profiler);
         }
 
-        vize_l0::profile!(
+        vize_shared_lib::profile!(
             "canon.editor.hover_decode",
             result.map(parse_json_value::<LspHover>).transpose()
         )

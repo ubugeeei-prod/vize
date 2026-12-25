@@ -2,7 +2,7 @@ use crate::croquis::{
     SfcCroquisOptions, analyze_sfc_descriptor_with_context, analyze_sfc_descriptor_with_occurrences,
 };
 use crate::{SfcParseOptions, parse_sfc};
-use vize_croquis::facts::{
+use vize_semantic::facts::{
     Analysis, AnalysisConsumer, Bindings, CroquisFacts, Demand, UnusedBindings,
 };
 
@@ -49,7 +49,7 @@ fn check(plain: &str, setup: &str, expected: &[&str]) {
             );
             let mut facts = CroquisFacts::new(&ordinary.croquis);
             let view = facts.prepare::<Reader>();
-            let independent = vize_croquis::facts::spec::unused_bindings::evaluate(
+            let independent = vize_semantic::facts::spec::unused_bindings::evaluate(
                 &descriptor,
                 view.get::<Bindings>().unwrap(),
                 &[],

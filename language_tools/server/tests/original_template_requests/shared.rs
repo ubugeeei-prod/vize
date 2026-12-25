@@ -1,11 +1,11 @@
 use super::super::*;
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     NativeSfcCompileError, NativeStyleOptions, NativeStyleOutput, compile_native_styles,
 };
-use vize_l0::String;
-use vize_l1::container::vue::L1Ir;
-use vize_l1_to_l2::pass::cfg::Contribution;
-use vize_maestro::source_project::SourceSnapshot;
+use vize_ir_l1::container::vue::L1Ir;
+use vize_ir_l1_to_l2::pass::cfg::Contribution;
+use vize_language_server::source_project::SourceSnapshot;
+use vize_shared_lib::String;
 
 #[derive(Debug, PartialEq, Eq)]
 struct Template {
@@ -67,7 +67,7 @@ fn a_template_and_stylesheet_share_the_open_revision_across_edits_and_reopening(
     let cache = SourceSnapshotCache::default();
     let uri = Url::parse("file:///joint.vue").unwrap();
     let input = |body: &str, style: &str| {
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "<script src='external.ts'></script>\r\n<template>{body}</template>\r\n{style}"
         )
         .into()

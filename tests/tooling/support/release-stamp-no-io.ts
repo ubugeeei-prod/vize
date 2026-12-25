@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { stampVersion } from "../../../tools/support/release/release/stamp.ts";
+import { stampVersion } from "../../../.x/support/release/release/stamp.ts";
 
 const invalid = JSON.parse(process.argv[2]) as string[];
 let calls = 0;

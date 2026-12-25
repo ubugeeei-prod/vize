@@ -5,13 +5,13 @@
 )]
 use davinci_harness::alloc::{CountingAllocator, mark_installed};
 use std::alloc::System;
-use vize_atelier_sfc::scss::ScssProducts;
-use vize_l0::{
+use vize_compiler_sfc::scss::ScssProducts;
+use vize_ir_l1::container::vue::{DescriptorOptions, Vue};
+use vize_ir_l2::lang::scss::ScssRefusal;
+use vize_shared_lib::{
     Allocator, SourceBlock, SourceRoot,
     config::{VueDialect, VueVersion},
 };
-use vize_l1::container::vue::{DescriptorOptions, Vue};
-use vize_l2::lang::scss::ScssRefusal;
 
 #[global_allocator]
 static ALLOCATOR: CountingAllocator<System> = CountingAllocator::system();

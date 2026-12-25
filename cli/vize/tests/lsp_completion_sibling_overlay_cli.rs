@@ -23,7 +23,7 @@ const broken: number = "wrong";
 <template><Child heading="April" />{{ broken }}</template>
 "#;
 const CHILD: &str = include_str!(
-    "../../../editors/vscode/test-fixtures/extension-host/real-vue/src/InvoiceCard.vue"
+    "../../../language_tools/editors/vscode/test-fixtures/extension-host/real-vue/src/InvoiceCard.vue"
 );
 const INDEPENDENT: &str = r#"<script setup lang="ts">
 declare function makeTotals(): {
@@ -72,7 +72,7 @@ fn native_completion_resolves_after_unchanged_sibling_diagnostics_with_a_closed_
     }
     std::fs::write(
         root.join("tsconfig.json"),
-        include_str!("../../../editors/vscode/test-fixtures/extension-host/real-vue/tsconfig.json"),
+        include_str!("../../../language_tools/editors/vscode/test-fixtures/extension-host/real-vue/tsconfig.json"),
     )
     .unwrap();
     // Exercise the standard project-config path, with no dedicated Vize config.

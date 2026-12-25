@@ -27,7 +27,7 @@ mod slot_text_raw_compat;
 use l2_support::{
     Counters, HoistCounters, SlotCounters, SurfaceCounters, TextCounters, compare_with,
 };
-use vize_l0::config::VueVersion;
+use vize_shared_lib::config::VueVersion;
 
 /// Vue 2 sugar the two lanes both claim to legalize, plus one
 /// sugar-free template so the rest of the projection still agrees

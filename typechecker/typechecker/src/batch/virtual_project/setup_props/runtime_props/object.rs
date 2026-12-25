@@ -2,7 +2,7 @@ use std::path::Path;
 
 use oxc_ast::ast::{Expression, ObjectExpression, ObjectPropertyKind};
 use vize_carton::{FxHashMap, ToCompactString};
-use vize_croquis::macros::PropDefinition;
+use vize_semantic::macros::PropDefinition;
 
 use super::{collect::collect_props_from_expression, resolve_imported_runtime_props, shape};
 use crate::batch::virtual_project::setup_props::{

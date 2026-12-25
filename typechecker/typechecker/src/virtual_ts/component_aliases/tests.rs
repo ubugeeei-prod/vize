@@ -1,14 +1,14 @@
 use super::{cache_aliases, fragment, reference};
 use crate::virtual_ts::{VirtualTsOptions, generate_virtual_ts_with_offsets};
 use vize_carton::{CompactString, FxHashSet, String, cstr};
-use vize_croquis::{Analyzer, AnalyzerOptions, Croquis};
+use vize_semantic::{Analyzer, AnalyzerOptions, Croquis};
 
 fn summary(script: &str, template: &str) -> Croquis {
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse_with_options(
+    let (root, errors) = vize_parser::parse_with_options(
         &allocator,
         template,
-        vize_relief::options::ParserOptions {
+        vize_ast::options::ParserOptions {
             is_native_tag: Some(vize_carton::is_native_tag),
             ..Default::default()
         },
@@ -22,10 +22,10 @@ fn summary(script: &str, template: &str) -> Croquis {
 
 fn generate(script: &str, template: &str, options: &VirtualTsOptions) -> String {
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse_with_options(
+    let (root, errors) = vize_parser::parse_with_options(
         &allocator,
         template,
-        vize_relief::options::ParserOptions {
+        vize_ast::options::ParserOptions {
             is_native_tag: Some(vize_carton::is_native_tag),
             ..Default::default()
         },

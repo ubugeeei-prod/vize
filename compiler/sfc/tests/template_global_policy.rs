@@ -6,7 +6,7 @@ use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode,
     TemplateCompileOptions, compile_sfc_for_adapter, parse_sfc,
 };
@@ -117,7 +117,8 @@ fn every_sfc_backend_keeps_host_globals_on_the_component_proxy() {
                     std::fs::create_dir_all(&directory).expect("capture directory");
                     let packet = serde_json::json!({"id":id,"target":target,"inline":inline,"wholeSource":source,"wholeResult":result,"wholeRootReferences":roots});
                     std::fs::write(
-                        directory.join(vize_l0::cstr!("{id}-{target}-{inline}.json").as_str()),
+                        directory
+                            .join(vize_shared_lib::cstr!("{id}-{target}-{inline}.json").as_str()),
                         serde_json::to_vec_pretty(&packet).expect("complete packet"),
                     )
                     .expect("retain complete packet");
@@ -188,7 +189,7 @@ fn capture_legacy_fixture() {
                 ssr: true,
                 ..Default::default()
             },
-            style: vize_atelier_sfc::StyleCompileOptions {
+            style: vize_compiler_sfc::StyleCompileOptions {
                 id: "Layout.vue".into(),
                 ..Default::default()
             },

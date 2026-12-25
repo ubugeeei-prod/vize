@@ -25,7 +25,7 @@ import {
   sha,
   string,
   writeJson,
-} from "../../../../tools/ci/workflows/07-upstream-style-products/scripts/literal-style-io.ts";
+} from "../../../../.x/ci/workflows/07-upstream-style-products/scripts/literal-style-io.ts";
 
 const installation = string(
   process.env.VIZE_UPSTREAM_DOMAIN_INSTALLATION,

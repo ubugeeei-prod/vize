@@ -6,25 +6,25 @@
 )]
 mod input;
 use input::{options, originals};
-use vize_atelier_sfc::{
+use vize_carton::FxHashSet;
+use vize_compiler_sfc::{
     parse_sfc,
     vite_plugin::{
         transform_css_vars_for_pipeline_with_context, transform_original_style_bindings,
     },
 };
-use vize_canon::virtual_ts::StyleBindingReferences;
-use vize_carton::FxHashSet;
-use vize_l0::Allocator;
-use vize_l1::container::vue::{AdmittedDescriptor, Vue};
-use vize_l1_to_l2::{lower::OriginalStyleBindings, lower_style_block_in};
-use vize_l2::op::Op;
+use vize_ir_l1::container::vue::{AdmittedDescriptor, Vue};
+use vize_ir_l1_to_l2::{lower::OriginalStyleBindings, lower_style_block_in};
+use vize_ir_l2::op::Op;
+use vize_shared_lib::Allocator;
+use vize_typechecker::virtual_ts::StyleBindingReferences;
 #[global_allocator]
 static ALLOCATOR: davinci_harness::alloc::CountingAllocator<std::alloc::System> =
     davinci_harness::alloc::CountingAllocator::system();
 
 use davinci_harness::alloc;
 use std::{hint::black_box, time::Instant};
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 
 type Response = (
     Vec<CompactString>,
@@ -60,7 +60,7 @@ fn response<'a>(
             None,
         ));
         if descriptor.is_none() {
-            for expression in vize_croquis::sfc::__internal::extract_css_vars(block.source()) {
+            for expression in vize_semantic::sfc::__internal::extract_css_vars(block.source()) {
                 if !vars.contains(&expression) {
                     vars.push(expression);
                 }
@@ -77,7 +77,7 @@ fn response<'a>(
         black_box(descriptor);
     }
     for expression in &vars {
-        names.extend(vize_croquis::drawer::extract_identifiers_oxc(expression));
+        names.extend(vize_semantic::drawer::extract_identifiers_oxc(expression));
     }
     Some((css, vars, names, calls))
 }

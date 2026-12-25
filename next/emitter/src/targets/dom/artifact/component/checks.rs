@@ -1,5 +1,5 @@
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l2::op::{BindingOp, ComponentOp, DynamicName};
+use vize_ir_l2::op::{BindingOp, ComponentOp, DynamicName};
 
 use super::super::{EmitCx, EmitError, create_slots, slots};
 

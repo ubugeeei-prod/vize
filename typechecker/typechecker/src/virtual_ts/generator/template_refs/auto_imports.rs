@@ -19,8 +19,8 @@
 //! "Cannot find name" diagnostic for an unknown template identifier into
 //! `any`, trading a false positive for a false negative.
 
-use vize_croquis::Croquis;
-use vize_l0::{FxHashSet, String};
+use vize_semantic::Croquis;
+use vize_shared_lib::{FxHashSet, String};
 
 use crate::virtual_ts::types::VirtualTsOptions;
 
@@ -57,7 +57,7 @@ pub(super) fn collect(
         .iter()
         .filter(|name| auto_imports.contains_name(name.as_str()))
         .filter(|name| !crate::virtual_ts::script_facts::contains_binding(summary, name.as_str()))
-        .filter(|name| !vize_croquis::facts::used_component_contains(summary, name.as_str()))
+        .filter(|name| !vize_semantic::facts::used_component_contains(summary, name.as_str()))
         .filter(|name| !is_reserved_template_name(options, name.as_str()))
         // An Options API `setup()` return spread infers its bindings from the
         // template, so it claims names `summary.bindings` never holds. It
@@ -95,8 +95,8 @@ fn is_reserved_template_name(options: &VirtualTsOptions, name: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use vize_croquis::Croquis;
-    use vize_l0::{FxHashSet, String};
+    use vize_semantic::Croquis;
+    use vize_shared_lib::{FxHashSet, String};
 
     use crate::virtual_ts::types::VirtualTsOptions;
 
@@ -141,7 +141,7 @@ mod tests {
         assert!(collect_with(&[], &["currentUser"]).is_empty());
     }
 
-    fn names(stub: &str) -> Vec<vize_l0::String> {
+    fn names(stub: &str) -> Vec<vize_shared_lib::String> {
         VirtualTsOptions {
             auto_import_stubs: vec![stub.into()],
             ..Default::default()

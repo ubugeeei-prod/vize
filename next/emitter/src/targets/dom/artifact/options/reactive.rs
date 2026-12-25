@@ -9,7 +9,7 @@
 //! the backend that owns the Croquis summary. The codegen-side rewrites never
 //! see the tracker and keep reading the binding kind.
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::BindingTable;
 

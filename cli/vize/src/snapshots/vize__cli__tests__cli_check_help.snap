@@ -1,5 +1,5 @@
 ---
-source: crates/vize/src/cli.rs
+source: cli/vize/src/cli.rs
 expression: "command_help(\"check\")"
 ---
 Type check Vue, JSX, and TSX files
@@ -73,7 +73,7 @@ Options:
           Output directory for emitted `.d.ts` files
 
       --profile-json <PATH>
-          Write a machine-readable profiling report as JSON to this path (implies profile collection; schema: docs/davinci/plan/profile-export.schema.json)
+          Write a machine-readable profiling report as JSON to this path (implies profile collection; schema: docs/next/plan/profile-export.schema.json)
 
   -h, --help
           Print help

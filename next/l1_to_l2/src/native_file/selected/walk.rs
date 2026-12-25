@@ -1,9 +1,9 @@
 use super::NativeSelectedSfcIssueKind as Kind;
-use vize_l0::Span;
-use vize_l1::markup::{InterpolationFailure, SurfaceChild};
-use vize_l2::lang::js::{
+use vize_ir_l1::markup::{InterpolationFailure, SurfaceChild};
+use vize_ir_l2::lang::js::{
     NativeInterpolationInput, NativeTemplateIssue, NativeTemplateOwner, NativeTemplateWalk,
 };
+use vize_shared_lib::Span;
 
 pub(super) struct Failure<'a> {
     pub span: Option<Span>,

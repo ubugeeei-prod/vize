@@ -6,7 +6,7 @@ use std::{hint::black_box, time::Instant};
 fn paired_queries() {
     for (name, atom) in [("ascii", "just source   "), ("unicode", "雪文😀 author ")] {
         for rows in [1, 64, 512] {
-            let text = vize_l0::cstr!("/* {} */ const value = 1;", atom.repeat(rows));
+            let text = vize_shared_lib::cstr!("/* {} */ const value = 1;", atom.repeat(rows));
             let arena = Allocator::default();
             let file = program::file(&arena, &text, Lang::Js).unwrap();
             let projection = project_program(&file).unwrap();

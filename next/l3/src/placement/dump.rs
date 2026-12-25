@@ -9,9 +9,9 @@ use alloc::vec::Vec;
 use core::fmt;
 use core::str::SplitWhitespace;
 
-use vize_l0::cstr;
-use vize_l0::dump::value::DumpValue;
-use vize_l0::dump::{Dump, Error as DumpError};
+use vize_shared_lib::cstr;
+use vize_shared_lib::dump::value::DumpValue;
+use vize_shared_lib::dump::{Dump, Error as DumpError};
 
 use super::{Placement, PlacementRecord, PlacementSet};
 use crate::op::{L3Ir, OpId};

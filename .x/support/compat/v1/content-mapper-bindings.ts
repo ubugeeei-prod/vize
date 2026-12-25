@@ -8,7 +8,7 @@ import { realProjectBinding } from "./content-mapper-projects.ts";
  * A binding is not qualification. It records that every listed receipt passed
  * at one exact candidate source, so an obligation moves from "unbound" to
  * "bound". "complete" still needs the five-case receipts for the release
- * candidate. `tools/commands/release/verify-content-mapper-bindings.ts`
+ * candidate. `.x/commands/release/verify-content-mapper-bindings.ts`
  * re-checks each receipt against the GitHub run that produced it.
  */
 export interface ContentMapperV1Receipt {
@@ -50,7 +50,7 @@ const HOST_VARIABLE = "VIZE_TEST_CONTENT_MAPPER_TSGO";
 /** Rust cohorts set no Content Mapper host. */
 const HOSTLESS_ARTIFACT = /^test-cases-rust-/u;
 
-const PROTOCOL_TEST = "vize_canon batch::virtual_project::content_mapper::tests::protocol::";
+const PROTOCOL_TEST = "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::";
 const MAPPER_TEST = "vize commands::content_mapper::";
 const CLI = "content_mapper_tsgo_cli::";
 
@@ -368,7 +368,7 @@ export const CONTENT_MAPPER_V1_BINDINGS: readonly ContentMapperV1Binding[] = [
         digest: "sha256:ad387f4767c75900dbb9ea03a4583f8e59a6385a74099dcf2a12d0c9f2c4646d",
         cases: [],
         log: {
-          command: "bun test npm/cli/tests/content-mapper-bun.test.ts",
+          command: "bun test cli/npm/vize/tests/content-mapper-bun.test.ts",
           environment: {},
           cases: ["Bun preserves negotiated content mapper capability arguments"],
         },

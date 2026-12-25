@@ -105,7 +105,7 @@ impl CorsaServer {
         content: &str,
         flags: &str,
     ) -> Result<CheckResult, String> {
-        use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
+        use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 
         let working_dir = self.working_dir();
         let source_path =

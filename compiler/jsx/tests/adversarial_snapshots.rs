@@ -8,11 +8,11 @@
 #![expect(clippy::disallowed_types, reason = "fixtures use std strings")]
 #![expect(clippy::disallowed_methods, reason = "fixtures use std strings")]
 
-use vize_atelier_jsx::{
+use vize_compiler_jsx::{
     JsxCompileConfig, JsxLang, JsxOutputMode, VaporCompileOptions, VdomCompileOptions, compile_jsx,
     compile_to_vapor, compile_to_vdom, lower_source, parse_module,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 mod adversarial_snapshots {
     pub(super) mod summary;
 }

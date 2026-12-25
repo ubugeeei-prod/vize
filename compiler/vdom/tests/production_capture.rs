@@ -4,14 +4,14 @@ use vize_atelier_core::options::{
     BindingMetadata, BindingType, CodegenExperimentalOptions, CodegenMode, CodegenOptions,
     CustomElementMatcher, TemplateSyntaxMode,
 };
-use vize_atelier_dom::{
+use vize_compiler_vdom::{
     DomCompilerOptions,
     compile_template_with_custom_elements_template_syntax_codegen_and_experimental_options,
     compile_template_with_custom_elements_template_syntax_codegen_and_experimental_options_with_stage_capture,
 };
-use vize_l0::dump::capture::{CaptureOutcome, StageCapture};
-use vize_l0::level::Level;
-use vize_l0::{Allocator, String, cstr};
+use vize_shared_lib::dump::capture::{CaptureOutcome, StageCapture};
+use vize_shared_lib::level::Level;
+use vize_shared_lib::{Allocator, String, cstr};
 
 fn compare(source: &str, options: DomCompilerOptions) -> StageCapture {
     let allocator = Allocator::new();

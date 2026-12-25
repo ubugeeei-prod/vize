@@ -1,14 +1,14 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/05-native-diagnostic-dto/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/05-native-diagnostic-dto/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Native beta diagnostic DTO
 on:
   pull_request:
     paths:
-      - crates/vize_canon/src/lsp_client/**
+      - typechecker/typechecker/src/lsp_client/**
       - tests/_fixtures/differential/typechecker/snapshot-source-text/**
       - tests/tooling/support/native-beta-dto/**
       - .github/workflows/05-native-diagnostic-dto.yml
-      - tools/ci/workflows/05-native-diagnostic-dto/scripts/**
+      - .x/ci/workflows/05-native-diagnostic-dto/scripts/**
       - Cargo.toml
   workflow_dispatch: {}
 permissions: { contents: read }
@@ -48,8 +48,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/05-native-diagnostic-dto/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/05-native-diagnostic-dto/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6

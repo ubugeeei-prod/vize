@@ -93,13 +93,13 @@ mod tests {
         images.push((
             &preambles[0],
             super::super::fallthrough_spread_values::preamble_before(
-                vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
+                vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS,
             ),
         ));
         images.push((
             &preambles[1],
             super::super::fallthrough_spread_values::preamble_before(
-                vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
+                vize_typechecker::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
             ),
         ));
         for (entry, current) in images {

@@ -6,12 +6,12 @@ use super::super::{RenameKind, component_event_ranges, offset_range, rewrite_tex
 use super::*;
 use crate::server::ServerState;
 use tower_lsp::lsp_types::Url;
-use vize_l0::{
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1_to_l2::native_file::{NativeSfcObservation, lower_sfc_with_listener_references};
+use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},
 };
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-use vize_l1_to_l2::native_file::{NativeSfcObservation, lower_sfc_with_listener_references};
 
 const INPUT: &str = "<script setup lang='ts'>import Child from './Child.vue'; import { save } from './actions';</script>\r\n<template>😀<Child @saveResult.once='save'><Child v-on:update:modelValue='save' @完了='save'/></Child></template>";
 

@@ -9,13 +9,13 @@ export type Lane = readonly (readonly string[])[];
 
 /** Node argv for each lane, in the order the action used to run them. */
 export const sourceInventoryLanes: readonly Lane[] = [
-  [["tools/support/compat/davinci/croquis-consumers.ts", "--check"]],
-  [["tools/support/compat/davinci/consumer-migration-surfaces.ts", "--check"]],
-  [["tools/support/compat/davinci/lint-substrate.ts", "--check"]],
+  [[".x/support/compat/next/croquis-consumers.ts", "--check"]],
+  [[".x/support/compat/next/consumer-migration-surfaces.ts", "--check"]],
+  [[".x/support/compat/next/lint-substrate.ts", "--check"]],
   [["--test", "tests/tooling/davinci-storage-policy.test.ts"]],
   [
-    ["tools/support/compat/davinci/generated-ledgers.ts", "--write"],
-    ["tools/support/compat/davinci/generated-ledgers.ts", "--check"],
+    [".x/support/compat/next/generated-ledgers.ts", "--write"],
+    [".x/support/compat/next/generated-ledgers.ts", "--check"],
   ],
 ];
 

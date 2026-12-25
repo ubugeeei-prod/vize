@@ -1,3 +1,4 @@
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
@@ -10,13 +11,13 @@ import {
   CLASSIFICATION_PRODUCER as producer,
   CLASSIFICATION_SUCCESSOR_ID,
   historicalClassificationProducer as authenticateProducer,
-} from "../../tools/support/compat/github/language-project-classification-successor.ts";
+} from "../../.x/support/compat/github/language-project-classification-successor.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const digest = (body: Buffer) => createHash("sha256").update(body).digest("hex");
 const beforeHash = "108028b9cb18a19510ac5b379885adab9e469e9c2b939842762c88a4548c8d57";
 const read = (_side: "base" | "head", file: string) => {
-  const source = path.join(root, file);
+  const source = recordedSource(file);
   return existsSync(source) ? readFileSync(source) : null;
 };
 const custodyPath = custodyRoot + "custody.json";
@@ -158,8 +159,8 @@ test("the pinned classification input replays complete genuine TypeScript packet
   const require = createRequire(import.meta.url);
   const {
     createMappedLanguageService,
-  } = require("../../npm/typescript-plugin/language-service.cjs");
-  const helper = require("../../npm/native/language-projection.js");
+  } = require("../../typechecker/adapters/typescript-plugin/language-service.cjs");
+  const helper = require("../../ffi/node/language-projection.js");
   const fixture = JSON.parse(read("head", record.input.path)!.toString());
   assert.equal(fixture.schema, "vize.typescriptClassificationFixture.v1");
   assert.equal(fixture.issue, 11664);

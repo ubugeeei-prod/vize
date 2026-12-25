@@ -7,7 +7,7 @@ use crate::inspector::{
     InspectorOptions, InspectorTarget, InspectorTemplateSyntax, build_payload, serialize_payload,
 };
 use std::{fs, path::Path};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 fn original(files: &[InspectorSourceFile]) -> (serde_json::Value, Vec<Option<TemplateComplexity>>) {
     let feed = super::super::payload_stage_feed(files);

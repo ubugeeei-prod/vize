@@ -11,10 +11,10 @@ import { exactPath, sha256 } from "./n8n-installed-authority.ts";
 
 // Adapt the unchanged reviewed collector libraries; never extract or execute a public archive.
 export const stockModules = [
-  "tools/support/release/public_install/identity.ts",
-  "tools/support/release/public_install/registry.ts",
-  "tools/support/release/public_install/archive.ts",
-  "tools/support/archive/tar.ts",
+  ".x/support/release/public_install/identity.ts",
+  ".x/support/release/public_install/registry.ts",
+  ".x/support/release/public_install/archive.ts",
+  ".x/support/archive/tar.ts",
 ];
 export const stockArchiveProgram = String.raw`
 import { createHash } from "node:crypto";
@@ -38,7 +38,7 @@ for (const name of ${JSON.stringify(stockModules)}) {
   const data = fs.readFileSync(filename);
   modules.push({ path: filename, sha256: digest(data), bytes: data.length });
 }
-const load = (name) => import(pathToFileURL(path.join(root, "tools/support/release/public_install", name)).href);
+const load = (name) => import(pathToFileURL(path.join(root, ".x/support/release/public_install", name)).href);
 const identity = await load("identity.ts");
 const registry = await load("registry.ts");
 const archive = await load("archive.ts");

@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { maskRustNonCode } from "./davinci-storage-rust-syntax.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const sourceRoot = path.join(repoRoot, "davinci/vize_l1/src");
+const sourceRoot = path.join(repoRoot, "next/l1/src");
 // Generic modules: a `.rs` file at one of these paths and every file under it.
 const genericModules = [
   "slice",
@@ -81,7 +81,7 @@ test("generic lexer and profile policy mutations fail without rejecting dialect 
 test("dialect isolation catches grouped and qualified references while retaining examples", () => {
   for (const source of [
     "use crate::{dialect::{self as syntax}};",
-    "type Caps = ::vize_l1::dialect::LegacyCaps;",
+    "type Caps = ::vize_ir_l1::dialect::LegacyCaps;",
     '#[cfg(feature = "legacy")] fn f() { crate::dialect::vue2::CAPABILITIES; }',
   ])
     assert.match(maskRustNonCode(source), policy);

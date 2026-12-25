@@ -1,7 +1,7 @@
 //! Source order must agree with the explicit L3 ordering edges exactly.
 
 use vize_carton::{Allocator, Vec};
-use vize_l3::op::{EdgeKind, L3Ir, OpId};
+use vize_ir_l3::op::{EdgeKind, L3Ir, OpId};
 
 use super::Result;
 use crate::l3::AdmissionFailure;

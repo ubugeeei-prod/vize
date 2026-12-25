@@ -45,7 +45,7 @@ fn write(root: &Path, file: &str, source: &str) {
 /// every diagnostic it reports on that component.
 fn check(component: &str) -> Option<Vec<String>> {
     let corsa = corsa_requirement::required_or_skip::<PathBuf>(None)?;
-    let parent = workspace_root().join("npm/cli/target/vize-tests/opaque-with-defaults");
+    let parent = workspace_root().join("cli/npm/vize/target/vize-tests/opaque-with-defaults");
     std::fs::create_dir_all(&parent).unwrap();
     let case = tempfile::tempdir_in(parent).unwrap();
     write(case.path(), "tsconfig.json", CONFIG);

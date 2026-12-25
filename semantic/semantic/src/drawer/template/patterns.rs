@@ -4,13 +4,13 @@
 mod tests;
 mod validation;
 
-use vize_armature::patterns::{
-    MatchPattern, PatternKind, attribute_source_offset, parse_match_attribute,
-};
-use vize_carton::{Allocator, Box, CompactString};
-use vize_relief::{
+use vize_ast::{
     BindingType, ElementNode, ExpressionNode, SimpleExpressionNode, SourceLocation,
     TemplateChildNode,
+};
+use vize_carton::{Allocator, Box, CompactString};
+use vize_parser::patterns::{
+    MatchPattern, PatternKind, attribute_source_offset, parse_match_attribute,
 };
 
 use super::visit_element::bounds::element_subtree_end;

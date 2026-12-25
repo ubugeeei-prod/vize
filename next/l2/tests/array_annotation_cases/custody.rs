@@ -3,9 +3,9 @@ use super::{
     ScriptUnit, SourceRoot, SourceType, String, lower,
 };
 use oxc_parser::ParseOptions;
-use vize_l2::lang::js::{CallEvent, DeclaredEvent, L2IrObserver, StatementEvent};
-use vize_l2::query::Model;
-use vize_l2::resolution::ResolutionErrorKind;
+use vize_ir_l2::lang::js::{CallEvent, DeclaredEvent, L2IrObserver, StatementEvent};
+use vize_ir_l2::query::Model;
+use vize_ir_l2::resolution::ResolutionErrorKind;
 
 #[test]
 fn array_annotations_keep_source_options_and_original_module_authority() {

@@ -3,11 +3,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { ciConsoleOutput } from "../../npm/native/scripts/ci-console-output.mjs";
-import {
-  bytes,
-  nativeHistoryDirectory,
-} from "../../npm/native/scripts/formatter-history-build.mts";
+import { ciConsoleOutput } from "../../ffi/node/scripts/ci-console-output.mjs";
+import { bytes, nativeHistoryDirectory } from "../../ffi/node/scripts/formatter-history-build.mts";
 
 void test("CI display retains the complete stream before omitting only Cargo metadata from the console", () => {
   const nativeDir = fs.mkdtempSync(path.join(os.tmpdir(), "native-ci-console-"));

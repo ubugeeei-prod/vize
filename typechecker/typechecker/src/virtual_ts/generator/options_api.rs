@@ -4,8 +4,8 @@ use oxc_ast::ast::{
     Argument, CallExpression, ExportDefaultDeclarationKind, Expression, ObjectExpression,
     ObjectPropertyKind, Program, PropertyKey, Statement,
 };
-use vize_croquis::Croquis;
-use vize_croquis::facts::used_component_name_list;
+use vize_semantic::Croquis;
+use vize_semantic::facts::used_component_name_list;
 
 use super::options_api_support::is_safe_value_identifier;
 use vize_carton::{CompactString, FxHashSet, String};
@@ -146,7 +146,7 @@ fn collect_unresolved_extends_expression_names(
     type_export_names: &FxHashSet<&str>,
     used_components: &FxHashSet<CompactString>,
 ) {
-    for identifier in vize_croquis::drawer::extract_identifiers_oxc(expression) {
+    for identifier in vize_semantic::drawer::extract_identifiers_oxc(expression) {
         let name = identifier.as_str();
         if crate::virtual_ts::script_facts::contains_binding(summary, name)
             || configured_globals.contains(name)

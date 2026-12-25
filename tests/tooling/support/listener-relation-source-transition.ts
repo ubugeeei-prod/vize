@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { beforeSharedKebabCaseSource } from "../../../tools/support/compat/content-mapper/shared-kebab-case-transition.ts";
-import { beforeSharedTemplateRefTargetsSource } from "../../../tools/support/compat/content-mapper/shared-template-ref-targets-transition.ts";
+import { beforeSharedKebabCaseSource } from "../../../.x/support/compat/content-mapper/shared-kebab-case-transition.ts";
+import { beforeSharedTemplateRefTargetsSource } from "../../../.x/support/compat/content-mapper/shared-template-ref-targets-transition.ts";
 import { emitMemberInferEditsBefore, readRepository } from "./emit-member-infer-source.ts";
 
 type Identity = { bytes: number; sha256: string };

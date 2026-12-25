@@ -1,4 +1,4 @@
-use vize_atelier_sfc::{SfcParseOptions, compile_sfc, parse_sfc, types::SfcCompileOptions};
+use vize_compiler_sfc::{SfcParseOptions, compile_sfc, parse_sfc, types::SfcCompileOptions};
 
 #[test]
 fn scoped_style_renames_keyframes_and_animation() {

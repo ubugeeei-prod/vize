@@ -3,8 +3,8 @@
 use std::borrow::Cow;
 use std::path::{Component, Path, PathBuf};
 
-use vize_atelier_sfc::script::TypeSourceSnapshot;
-use vize_atelier_sfc::{TypeResolutionBatchGuard, begin_type_resolution_batch};
+use vize_compiler_sfc::script::TypeSourceSnapshot;
+use vize_compiler_sfc::{TypeResolutionBatchGuard, begin_type_resolution_batch};
 
 /// The disk view every file of one run reads imported macro types through,
 /// and the working directory that run's relative filenames name.

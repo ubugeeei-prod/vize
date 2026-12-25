@@ -45,7 +45,7 @@ export async function probeCurrentLint(repoRoot = root) {
     const receipt = JSON.parse(fs.readFileSync(`${binary}.differential-build.json`, "utf8"));
     validateBuildReceipt(receipt, expected);
     observation.build = receipt;
-    const schemaSource = "npm/cli/schemas/vize.config.schema.json";
+    const schemaSource = "cli/npm/vize/schemas/vize.config.schema.json";
     const schemaBytes = fs.readFileSync(path.join(repoRoot, schemaSource));
     const bundledSchema = {
       file: "node_modules/.vize/vize.config.schema.json",

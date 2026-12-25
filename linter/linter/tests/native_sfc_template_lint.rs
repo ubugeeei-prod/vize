@@ -6,7 +6,7 @@ mod refusal;
 mod support;
 
 use support::*;
-use vize_patina::{HelpLevel, Locale, Severity};
+use vize_linter::{HelpLevel, Locale, Severity};
 
 #[test]
 fn frozen_history_has_the_complete_original_result_and_unchanged_requery() {

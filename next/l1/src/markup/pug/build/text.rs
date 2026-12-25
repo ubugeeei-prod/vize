@@ -2,7 +2,7 @@
 //! `parseTextBlock` bodies, `#[…]` interpolations, `parseTextHtml` runs
 //! and a line-start `.` block.
 
-use vize_l0::Vec;
+use vize_shared_lib::Vec;
 
 use super::Builder;
 use crate::markup::htmlish::surface::Token;

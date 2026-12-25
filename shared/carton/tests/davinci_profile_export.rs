@@ -8,7 +8,7 @@
 //!    parent's child share, and the plain/attributed `profile!` arms land in
 //!    disjoint buckets.
 //! 2. The serialized export satisfies the committed schema
-//!    `docs/davinci/plan/profile-export.schema.json`, checked by the strict
+//!    `docs/next/plan/profile-export.schema.json`, checked by the strict
 //!    shared strict JSON Schema subset validator: a schema keyword the
 //!    validator does not implement is an error, never a silently skipped
 //!    check.
@@ -26,7 +26,7 @@ use std::path::PathBuf;
 use davinci_test_support::schema as schema_check;
 use vize_carton::profile;
 use vize_carton::profile_export::{ProfileExportBudget, ProfileExportOptions, export_report};
-use vize_l0::profiler::{
+use vize_shared_lib::profiler::{
     ProfilingAllocator, SpanAttribution, allocation_snapshot, global_profiler,
 };
 
@@ -34,7 +34,7 @@ use vize_l0::profiler::{
 static GLOBAL: ProfilingAllocator<System> = vize_carton::profile_allocator::system_allocator();
 
 /// Schema location relative to the workspace root.
-const SCHEMA_SUBPATH: &str = "docs/davinci/plan/profile-export.schema.json";
+const SCHEMA_SUBPATH: &str = "docs/next/plan/profile-export.schema.json";
 
 const INNER_ATTRIBUTION: SpanAttribution = SpanAttribution::new()
     .with_stage("s1")
@@ -175,8 +175,8 @@ fn schema_accepts_complete_source_callsite_keys() {
     let schema = load_schema();
     let mut value = minimal_valid_export();
     for key in [
-        "croquis.parse@crates/vize_croquis/src/script_parser/recovery.rs:31",
-        "lsp.root@crates/vize_maestro/src/server/state/project_contexts.rs:441",
+        "croquis.parse@compiler/semantic/src/script_parser/recovery.rs:31",
+        "lsp.root@language_server/server/src/server/state/project_contexts.rs:441",
     ] {
         value["spans"][0]["key"] = serde_json::Value::from(key);
         schema_check::validate(&schema, &value, "$").expect("complete source callsite must pass");

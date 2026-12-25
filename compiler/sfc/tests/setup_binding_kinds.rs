@@ -12,12 +12,12 @@ use vize_atelier_core::{
     CodegenOptions, TemplateSyntaxMode,
     options::{BindingType, CustomElementMatcher},
 };
-use vize_atelier_dom::DomCompilerOptions;
-use vize_atelier_sfc::{
+use vize_carton::{String, ToCompactString};
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode,
     TemplateCompileOptions, compile_sfc_for_adapter, parse_sfc,
 };
-use vize_carton::{String, ToCompactString};
+use vize_compiler_vdom::DomCompilerOptions;
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]

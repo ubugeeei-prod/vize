@@ -9,8 +9,8 @@ use crate::markup::surface_source::{
 };
 use oxc_allocator::Allocator as OxcAllocator;
 use oxc_span::{SourceType, Span as OxcSpan};
-use vize_l0::{CompactString, profile};
-use vize_l1::markup::{Attribute, SurfaceChild, SurfaceTree};
+use vize_ir_l1::markup::{Attribute, SurfaceChild, SurfaceTree};
+use vize_shared_lib::{CompactString, profile};
 
 pub(super) fn collect_template_query_sets(
     virtual_ts: &TypeAwareDocument,
@@ -307,7 +307,7 @@ impl<'a> SurfaceDirective<'a> {
         let name = CompactString::new(parsed.name);
         let expression = if let Some(value) = parsed.value {
             if parsed.name == "for" {
-                let (_, iterable) = vize_croquis::drawer::parse_v_for_expression(value.text());
+                let (_, iterable) = vize_semantic::drawer::parse_v_for_expression(value.text());
                 let iterable = iterable.as_str();
                 let authored_value = value.authored();
                 let decoded_start = value.text().rfind(iterable)?;
@@ -331,7 +331,7 @@ impl<'a> SurfaceDirective<'a> {
                 Some(DirectiveArgument::Static(argument)) => SurfaceExpression::new(
                     template.source,
                     argument,
-                    Some(vize_l0::camelize(argument)),
+                    Some(vize_shared_lib::camelize(argument)),
                 ),
                 Some(DirectiveArgument::Dynamic(_)) | None => None,
             }
@@ -560,7 +560,7 @@ fn generated_offset_for_nested_text(
     nested_start: u32,
     nested_text: &str,
 ) -> Option<u32> {
-    let (stripped, witness) = vize_croquis::drawer::strip_js_comments_with_offsets(source_text);
+    let (stripped, witness) = vize_semantic::drawer::strip_js_comments_with_offsets(source_text);
     let witness = witness?;
     let nested_start = usize::try_from(nested_start).ok()?;
     let stripped_start = witness

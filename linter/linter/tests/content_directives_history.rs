@@ -1,10 +1,10 @@
 //! Original #8018 and authored complete content-provider regression corpus.
 
 use serde::Deserialize;
-use vize_l0::String;
-use vize_patina::{
+use vize_linter::{
     HelpLevel, LintDiagnostic, LintPreset, LintResult, Linter, Locale, OutputFormat, format_results,
 };
+use vize_shared_lib::String;
 
 const RULE: &str = "html/no-empty-palpable-content";
 const HELP: &str = "Add text content, child elements, or use aria-label for accessible content.";
@@ -49,7 +49,7 @@ fn original_and_authored_cases_preserve_entire_findings_and_public_reports() {
         };
         let mut linter = Linter::with_preset(LintPreset::Incremental)
             .with_enabled_rules(Some(vec![RULE.into()]))
-            .with_rule_severity_overrides(vec![(RULE.into(), vize_patina::Severity::Error)])
+            .with_rule_severity_overrides(vec![(RULE.into(), vize_linter::Severity::Error)])
             .with_locale(Locale::En)
             .with_help_level(HelpLevel::Full);
         if let Some(names) = case.content_directives {

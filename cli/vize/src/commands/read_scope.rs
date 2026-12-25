@@ -16,7 +16,7 @@ use std::cell::RefCell;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 #[derive(Default)]
 struct Memo {

@@ -1,5 +1,5 @@
 use super::generate_virtual_ts;
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 /// Generated names of `type` aliases, each with the braces open at its
 /// declaration (as offsets of their `{`).
@@ -64,7 +64,7 @@ const select = (file: File) => file.size
   </template>
 </List>"#;
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, template);
+    let (root, errors) = vize_parser::parse(&allocator, template);
     assert!(errors.is_empty(), "{errors:?}");
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -119,7 +119,7 @@ const onPick = (value: unknown) => value
   <Toggle @change="onToggle" />
 </div>"#;
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, template);
+    let (root, errors) = vize_parser::parse(&allocator, template);
     assert!(errors.is_empty(), "{errors:?}");
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);

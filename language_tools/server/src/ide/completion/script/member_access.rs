@@ -10,7 +10,7 @@
 use tower_lsp::lsp_types::{
     CompletionItem, CompletionItemKind, Documentation, MarkupContent, MarkupKind,
 };
-use vize_croquis::reactivity::ReactiveKind;
+use vize_semantic::reactivity::ReactiveKind;
 
 use super::context::{member_access_receiver, script_content_for_context};
 use super::reactive_infer::{infer_reactive_value_type, reactive_kind_for_name};
@@ -74,7 +74,7 @@ fn reactive_object_key_completions(script_content: &str, name: &str) -> Vec<Comp
 fn reactive_object_initializer<'a>(script_content: &'a str, name: &str) -> Option<&'a str> {
     for callee in ["reactive", "shallowReactive"] {
         for keyword in ["const", "let"] {
-            let needle = vize_l0::cstr!("{keyword} {name} = {callee}(");
+            let needle = vize_shared_lib::cstr!("{keyword} {name} = {callee}(");
             let Some((_, after)) = script_content.split_once(needle.as_str()) else {
                 continue;
             };

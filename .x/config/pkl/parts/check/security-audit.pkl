@@ -37,7 +37,7 @@ steps = new Listing {
   new Dynamic {
     name = "Audit production npm dependencies"
     `if` = "${{ needs.iteration-plan.outputs.dependencies == 'true' }}"
-    run = "node tools/ci/commands/npm-audit-retry.ts"
+    run = "node .x/ci/commands/npm-audit-retry.ts"
   }
   new Dynamic {
     name = "Install cargo-audit"

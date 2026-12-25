@@ -2,8 +2,8 @@
 
 use crate::decision::dom::{DomRejection, DomUnsupported};
 use oxc_ast::ast::Expression;
-use vize_l0::id::NodeId;
-use vize_l2::{expr::JsExpr, file::L2Ir};
+use vize_ir_l2::{expr::JsExpr, file::L2Ir};
+use vize_shared_lib::id::NodeId;
 
 pub(super) fn refusal<'a>(
     l2ir: &L2Ir<'a>,

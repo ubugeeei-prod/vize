@@ -5,8 +5,8 @@
 
 use alloc::vec::Vec;
 use core::ops::Range;
-use vize_l0::{Span, id::NodeId};
-use vize_l2::op::{CommentOp, ElementOp, InterpolationOp, TextOp};
+use vize_ir_l2::op::{CommentOp, ElementOp, InterpolationOp, TextOp};
+use vize_shared_lib::{Span, id::NodeId};
 
 pub(super) mod build;
 mod expression;

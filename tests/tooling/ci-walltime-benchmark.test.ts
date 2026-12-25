@@ -7,7 +7,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 import { parse } from "yaml";
-import { stageProjectNative } from "../../npm/linter/oxlint/scripts/project-native-staging.ts";
+import { stageProjectNative } from "../../linter/adapters/oxlint/scripts/project-native-staging.ts";
 
 type Step = {
   if?: string;

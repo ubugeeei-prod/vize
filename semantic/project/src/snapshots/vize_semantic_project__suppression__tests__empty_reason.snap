@@ -1,5 +1,5 @@
 ---
-source: crates/vize_croquis_cf/src/suppression.rs
+source: semantic/project/src/suppression.rs
 expression: map.errors
 ---
 [

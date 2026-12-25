@@ -1,10 +1,10 @@
 //! Producer origin and source-domain deduplication for issue #7907.
 use std::path::Path;
 use vize_carton::CompactString;
-use vize_croquis::{
+use vize_semantic::{
     Analyzer, AnalyzerOptions, Croquis, ScopeId, TemplateExpression, TemplateExpressionKind,
 };
-use vize_croquis_cf::{
+use vize_semantic_project::{
     CrossFileAnalyzer, CrossFileDiagnosticKind, CrossFileOptions, DiagnosticSeverity,
     DiagnosticSource,
 };
@@ -20,7 +20,7 @@ fn expression(start: u32) -> TemplateExpression {
     }
 }
 
-fn analyze(analysis: Croquis) -> Vec<vize_croquis_cf::CrossFileDiagnostic> {
+fn analyze(analysis: Croquis) -> Vec<vize_semantic_project::CrossFileDiagnostic> {
     let mut analyzer =
         CrossFileAnalyzer::new(CrossFileOptions::minimal().with_server_client_boundary(true));
     analyzer.add_file_with_analysis(Path::new("Collision.vue"), "", analysis);
@@ -28,7 +28,7 @@ fn analyze(analysis: Croquis) -> Vec<vize_croquis_cf::CrossFileDiagnostic> {
 }
 
 fn assert_browser(
-    diagnostic: &vize_croquis_cf::CrossFileDiagnostic,
+    diagnostic: &vize_semantic_project::CrossFileDiagnostic,
     start: u32,
     source: DiagnosticSource,
 ) {

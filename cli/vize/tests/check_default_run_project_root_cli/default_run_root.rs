@@ -13,7 +13,7 @@ use std::{
     process::Command,
 };
 
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 /// Ancestor config whose program covers only the ancestor's own sources, so the
 /// nested app belongs to no project.
@@ -210,7 +210,7 @@ pub fn unowned_error_for(workspace: &Path, app: &Path, inputs: usize) -> std::st
     )
 }
 
-pub fn stderr_lines(stderr: &str) -> Vec<vize_l0::String> {
+pub fn stderr_lines(stderr: &str) -> Vec<vize_shared_lib::String> {
     stderr.lines().map(|line| cstr!("{line}")).collect()
 }
 

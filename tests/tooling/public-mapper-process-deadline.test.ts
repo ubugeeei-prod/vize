@@ -6,7 +6,7 @@ import { setTimeout } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 
-import { observePublicCommand } from "../../tools/benchmarks/scripts/public-mapper-process-observe.ts";
+import { observePublicCommand } from "../../.x/benchmarks/scripts/public-mapper-process-observe.ts";
 
 test(
   "timed mapper deadlines stop descendants and retain the timeout packet",

@@ -317,7 +317,9 @@ export const DecoratorBase = Vue;
             .filter_map(|path| path.strip_prefix(&project).ok())
             .map(|path| path.to_str().unwrap())
             .collect::<Vec<_>>();
-        insta::assert_snapshot!("class_component_route_inputs", routed.join("\n"));
+        insta::with_settings!({ prepend_module_to_snapshot => false }, {
+            insta::assert_snapshot!("routes_class_component_route_inputs", routed.join("\n"));
+        });
     }
 
     #[test]

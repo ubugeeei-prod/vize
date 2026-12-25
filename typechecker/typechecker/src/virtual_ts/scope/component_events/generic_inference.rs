@@ -1,6 +1,6 @@
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use vize_carton::{FxHashSet, String, append, cstr};
-use vize_croquis::{
+use vize_semantic::{
     Croquis, EventHandlerScopeData, Scope,
     analysis::{ComponentUsage, PassedProp},
 };
@@ -32,7 +32,7 @@ pub(super) struct EmitInferenceContext<'a, 'template> {
     /// Alias that is `true` for a vue-tsc generic library export.
     pub(super) library: &'a str,
     pub(super) template_binding_access: &'a TemplateBindingAccess<'a>,
-    pub(super) template_ast: Option<&'a vize_relief::RootNode<'template>>,
+    pub(super) template_ast: Option<&'a vize_ast::RootNode<'template>>,
     pub(super) source_context: ComponentPropSource<'a>,
     pub(super) enclosing_vif_guard: Option<&'a str>,
     pub(super) event_inference_usages: &'a super::EmitInferenceDeclarations,
@@ -219,7 +219,7 @@ pub(super) fn generate_inferred_emit_args(
             "{}const {emit_props} = (void 0, () => {{\n",
             ctx.indent
         );
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "{call_indent}// @ts-ignore Inference-only guard; authored binding checks own diagnostics.\n"
         );
@@ -257,7 +257,7 @@ pub(super) fn generate_inferred_emit_args(
                 (usage_idx, ctx.hoist_shared_preamble),
             );
         } else {
-            vize_l0::emit_ts!(
+            vize_shared_lib::emit_ts!(
                 ts,
                 "{indent}const {emit_props} = (undefined as unknown as {resolver_type})({component_ref})("
             );
@@ -293,7 +293,7 @@ pub(super) fn generate_inferred_emit_args(
             for entry in &entries {
                 let prop = entry.prop;
                 if entry.inline_callback {
-                    vize_l0::emit_ts!(
+                    vize_shared_lib::emit_ts!(
                         ts,
                         "{call_indent}  // @ts-ignore Inference-only callback prop; mapped prop owner checks diagnostics.\n"
                     );
@@ -302,12 +302,12 @@ pub(super) fn generate_inferred_emit_args(
                     // against the public props input, which widens a required
                     // prop to `T | undefined`. The canonical prop call owns the
                     // authored diagnostic (#10397).
-                    vize_l0::emit_ts!(
+                    vize_shared_lib::emit_ts!(
                         ts,
                         "{call_indent}  // @ts-ignore Inference-only prop; the canonical component-props call owns diagnostics.\n"
                     );
                 }
-                vize_l0::emit_ts!(ts, "{call_indent}  ");
+                vize_shared_lib::emit_ts!(ts, "{call_indent}  ");
                 let entry_start = ts.len();
                 append!(*ts, "\"{}\"", entry.name);
                 let key_end = ts.len();
@@ -357,7 +357,7 @@ pub(super) fn generate_inferred_emit_args(
                     );
                 }
             }
-            vize_l0::emit_ts!(ts, "{call_indent}}});\n");
+            vize_shared_lib::emit_ts!(ts, "{call_indent}}});\n");
         }
     }
     if first_listener && guard.is_some() {
@@ -393,7 +393,7 @@ pub(super) fn generate_inferred_emit_args(
         scope_id,
         ctx.safe_event_name
     );
-    vize_l0::emit_ts!(ts, "{indent}type {contextless_listener} = {library} extends true ? false : typeof {emit_props} extends {{ readonly __vizeLooseListener: unknown[] }} ? true : false;\n");
+    vize_shared_lib::emit_ts!(ts, "{indent}type {contextless_listener} = {library} extends true ? false : typeof {emit_props} extends {{ readonly __vizeLooseListener: unknown[] }} ? true : false;\n");
         contextless_listener
     });
     Some(InferredEmitArgs {
@@ -463,7 +463,7 @@ pub(super) fn find_component_usage_for_event(
     data: &EventHandlerScopeData,
     scope: &Scope,
 ) -> Option<(usize, ComponentUsage)> {
-    vize_croquis::facts::component_usage_slice(summary)
+    vize_semantic::facts::component_usage_slice(summary)
         .iter()
         .enumerate()
         .find(|(_, usage)| {

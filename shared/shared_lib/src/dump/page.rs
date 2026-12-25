@@ -2,7 +2,7 @@
 //! parse driver the generated code calls into.
 //!
 //! The derived page format is documented in
-//! `docs/davinci/plan/folio-format.md` ("Derived pages"). In short: a
+//! `docs/next/plan/folio-format.md` ("Derived pages"). In short: a
 //! `[page]` header section carrying `name=value` scalar lines in field
 //! declaration order, then one `[page.field]` section per `Vec` (entries in
 //! order) or `FxHashMap` field (entries sorted by printed key). Empty
@@ -19,7 +19,7 @@ use core::hash::Hash;
 
 use alloc::vec::Vec;
 
-use vize_l0::{FxHashMap, String, cstr};
+use vize_shared_lib::{FxHashMap, String, cstr};
 
 use crate::dump::Error as DumpError;
 use crate::dump::value::DumpValue;

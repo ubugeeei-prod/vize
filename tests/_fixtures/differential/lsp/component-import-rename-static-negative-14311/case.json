@@ -3,7 +3,7 @@
   "id": "lsp/regression/component-import-rename-static-negative-14311",
   "provenance": {
     "fixCommit": "50dd472a877df76a8463073f79ca5f973ad222f1",
-    "witnessPath": "crates/vize_maestro/src/ide/rename/native/component_tests.rs",
+    "witnessPath": "language_tools/server/src/ide/rename/native/component_tests.rs",
     "witnessTest": "component_tag_anchors_ignore_comments_and_strings; stdio static-value negative",
     "inputOrigin": "CRLF and same-line supplementary Unicode negative control with fake closing tags, a static title value and unrelated text",
     "contractOrigin": "A static title value names no lexical binding: both complete prepare-rename and rename results stay null"

@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { format } from "oxfmt";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const dataRoot = resolve(root, "tools/benchmarks/results/native-vue-checking");
+const dataRoot = resolve(root, ".x/benchmarks/results/native-vue-checking");
 const hosts = ["tsc", "tsrs-default", "tsrs", "tsrs-0.23-fast"];
 const labels: Record<string, string> = {
   tsc: "TypeScript 7.1 beta (native)",
@@ -194,7 +194,7 @@ function section(measurement: Measurement, corpora: Corpus[], japanese: boolean)
     "",
     `TypeScript ${code(measurement.measurement.packages.typescript)} · tsrs ${code(measurement.measurement.packages.tsrs)} / ${code(measurement.measurement.packages["tsrs 0.23"])} · Vue ${code(measurement.measurement.packages.vue)} · @vue/content-mapper ${code(measurement.measurement.packages["@vue/content-mapper"])}.`,
     "",
-    `[Actions and original artifact](${measurement.run}) · [All 336 samples and source revisions](https://github.com/ubugeeei-prod/vize/tree/main/tools/benchmarks/results/native-vue-checking) · [Reproduce the corpus comparison](https://github.com/ubugeeei-prod/vize/blob/${measurement.source}/.github/workflows/03-typecheck-compare.yml)`,
+    `[Actions and original artifact](${measurement.run}) · [All 336 samples and source revisions](https://github.com/ubugeeei-prod/vize/tree/main/.x/benchmarks/results/native-vue-checking) · [Reproduce the corpus comparison](https://github.com/ubugeeei-prod/vize/blob/${measurement.source}/.github/workflows/03-typecheck-compare.yml)`,
   ].join("\n");
 }
 

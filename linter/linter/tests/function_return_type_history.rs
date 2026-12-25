@@ -1,6 +1,6 @@
 //! Issues #7913 and #11103: preserve runtime ownership and contextual callbacks.
 
-use vize_patina::{HelpLevel, LintDiagnostic, LintPreset, LintResult, Linter, Locale};
+use vize_linter::{HelpLevel, LintDiagnostic, LintPreset, LintResult, Linter, Locale};
 
 const RULE: &str = "script/require-function-return-type";
 const ARROW_HELP: &str = "Add a return type annotation: `const fn = (...): ReturnType => { ... }`";

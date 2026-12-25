@@ -8,7 +8,7 @@
 use std::ops::Range;
 
 use tower_lsp::lsp_types;
-use vize_l0::line_index::LineBreaks;
+use vize_shared_lib::line_index::LineBreaks;
 
 use super::CanonicalVirtualDocument;
 use crate::ide::position_to_offset;

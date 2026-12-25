@@ -1,7 +1,7 @@
 /**
  * Lays out napi platform packages for the native binaries this job built.
  *
- * Usage: node tools/support/github/stage-built-native-packages.ts <package-dir>
+ * Usage: node .x/support/github/stage-built-native-packages.ts <package-dir>
  *
  * Smoke and conformance jobs build only their host binding, while
  * `napi pre-publish` rejects every configured platform package that lacks its
@@ -24,7 +24,7 @@ import {
   runEntrypoint,
 } from "../command-runtime.ts";
 
-const usage = "Usage: node tools/support/github/stage-built-native-packages.ts <package-dir>";
+const usage = "Usage: node .x/support/github/stage-built-native-packages.ts <package-dir>";
 
 export interface BuiltTarget {
   readonly triple: string;
@@ -100,7 +100,7 @@ export function main(args: readonly string[]): number {
   );
   for (const { platform, binary } of built) {
     fs.copyFileSync(path.join(packageDir, binary), path.join(packageDir, "npm", platform, binary));
-    printLine(`Staged ${binary} into npm/${platform}`);
+    printLine(`Staged ${binary} into ffi/node/npm/${platform}`);
   }
   const configDir = fs.mkdtempSync(path.join(os.tmpdir(), "vize-napi-built-targets-"));
   try {

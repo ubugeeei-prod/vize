@@ -8,7 +8,7 @@ use std::{alloc::System, hint::black_box, time::Instant};
 use vize_incremental::{
     ResidentDatabase, ResidentDocuments, SharedDescriptor, block_query::DocumentBlocks,
 };
-use vize_l0::{String, key::ArtifactKey};
+use vize_shared_lib::{String, key::ArtifactKey};
 
 #[global_allocator]
 static GLOBAL: CountingAllocator<System> = CountingAllocator::system();

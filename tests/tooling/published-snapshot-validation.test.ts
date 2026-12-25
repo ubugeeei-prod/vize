@@ -4,11 +4,11 @@ import { test } from "node:test";
 import {
   validatePublishedSnapshot,
   assertFreshSnapshot,
-} from "../../tools/benchmarks/scripts/published-snapshot-validation.mjs";
+} from "../../.x/benchmarks/scripts/published-snapshot-validation.mjs";
 
 const artifact = JSON.parse(
   readFileSync(
-    new URL("../../tools/benchmarks/results/tool-benchmark-latest.json", import.meta.url),
+    new URL("../../.x/benchmarks/results/tool-benchmark-latest.json", import.meta.url),
     "utf8",
   ),
 );

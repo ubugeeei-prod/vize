@@ -10,7 +10,7 @@ import {
   diffExpectations,
   scoreCase,
   UPSTREAM,
-} from "../../tools/benchmarks/scripts/vue-benchmarks-replay.ts";
+} from "../../.x/benchmarks/scripts/vue-benchmarks-replay.ts";
 import { readRepoFile } from "./support/github-workflows.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -97,7 +97,7 @@ test("replay expectation tables stay pinned to the upstream corpus", () => {
   const tables = ["main", "release"].map((lane) => {
     const tablePath = path.join(
       root,
-      `tools/benchmarks/scripts/vue-benchmarks-replay-expect-${lane}.json`,
+      `.x/benchmarks/scripts/vue-benchmarks-replay-expect-${lane}.json`,
     );
     return {
       lane,

@@ -1,9 +1,9 @@
 //! Ref targets of `<component>`: a dynamic `:is` target, or a static `is`.
 
 use oxc_ast::ast::Expression;
+use vize_ast::{ElementNode, Namespace, PropNode};
 use vize_carton::{String, append, is_native_tag};
-use vize_croquis::Croquis;
-use vize_relief::{ElementNode, Namespace, PropNode};
+use vize_semantic::Croquis;
 
 use super::{RegisteredRefKind, push_ts_string_literal};
 
@@ -21,7 +21,7 @@ pub(super) fn dynamic_component_reference(
         if directive.name != "bind"
             || !matches!(
                 directive.arg.as_ref(),
-                Some(vize_relief::ExpressionNode::Simple(arg))
+                Some(vize_ast::ExpressionNode::Simple(arg))
                     if arg.is_static && arg.content == "is"
             )
         {
@@ -29,7 +29,7 @@ pub(super) fn dynamic_component_reference(
         }
         directive.exp.as_ref()
     })?;
-    if let vize_relief::ExpressionNode::Simple(expression) = expression {
+    if let vize_ast::ExpressionNode::Simple(expression) = expression {
         let reference = expression.content.trim();
         let mut segments = reference.split('.');
         if let Some(first) = segments.next()
@@ -59,8 +59,8 @@ pub(super) fn dynamic_component_reference(
         // template closure, while this registry is declared in setup scope.
         // Project supported target unions directly from the retained AST so
         // the registry never names that inner alias.
-        let alias = vize_croquis::drawer::dynamic_component_alias(element.loc.span.start);
-        let owns_alias = vize_croquis::facts::component_usage_slice(summary)
+        let alias = vize_semantic::drawer::dynamic_component_alias(element.loc.span.start);
+        let owns_alias = vize_semantic::facts::component_usage_slice(summary)
             .iter()
             .any(|usage| {
                 usage.start == element.loc.span.start && usage.name.as_str() == alias.as_str()
@@ -75,7 +75,7 @@ pub(super) fn dynamic_component_reference(
 
 /// Whether the template auto-unwraps the setup binding `name`.
 fn unwrapped_in_template(summary: &Croquis, name: &str) -> bool {
-    use vize_croquis::BindingType;
+    use vize_semantic::BindingType;
     matches!(
         crate::virtual_ts::script_facts::binding_type(summary, name),
         Some(BindingType::SetupRef | BindingType::SetupMaybeRef | BindingType::SetupLet)

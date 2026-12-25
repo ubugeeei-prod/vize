@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   isPathInsideOrEqual,
   runInitTypecheckChecks,
-} from "../../../tools/support/compat/npm/smoke-release-init-typecheck.mjs";
+} from "../../../.x/support/compat/npm/smoke-release-init-typecheck.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const archive = path.join(
@@ -50,10 +50,15 @@ function invertTypescriptDriverSuccessor(current: string, original: string): str
   replaceOnce(
     [
       "const command = process.execPath;",
-      'const entry = "tools/commands/release/npm/smoke-release-install.ts";',
+      'const entry = ".x/commands/release/npm/smoke-release-install.ts";',
       "",
     ].join("\n"),
     "",
+  );
+  // The helpers moved with their folder.
+  replaceOnce(
+    'path.join(temporary, ".x/support/compat/npm")',
+    'path.join(temporary, "tools/support/compat/npm")',
   );
   replaceOnce(
     'test("the release command forwards all tarballs to the fresh-project oracle",',
@@ -243,7 +248,7 @@ test("the declared generated-file successor restores both entire archival source
     "utf8",
   );
   const currentHelper = fs.readFileSync(
-    path.join(root, "tools/support/compat/npm/smoke-release-init-typecheck.mjs"),
+    path.join(root, ".x/support/compat/npm/smoke-release-init-typecheck.mjs"),
     "utf8",
   );
   assert.equal(

@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const packageRoot = fileURLToPath(new URL("../", import.meta.url));
-const repoRoot = path.resolve(packageRoot, "../../..");
+const repoRoot = path.resolve(packageRoot, "../..");
 
 // Same artifact root as prepare-consumer.mjs; do not import that module from this probe.
 function artifactRoot() {

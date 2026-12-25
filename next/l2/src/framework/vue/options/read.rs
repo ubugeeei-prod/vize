@@ -12,7 +12,7 @@ use oxc_ast::ast::{
     Expression, ObjectExpression, ObjectPropertyKind, PropertyKey, Statement,
 };
 use oxc_span::GetSpan;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 mod completeness;
 pub(super) use completeness::ObjectId;

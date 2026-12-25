@@ -67,7 +67,8 @@ fn numeric_literal(text: &str) -> Option<BoundLiteral<'static>> {
     if !first.is_ascii_digit() && first != b'.' {
         return None;
     }
-    let cleaned: vize_l0::String = text.chars().filter(|character| *character != '_').collect();
+    let cleaned: vize_shared_lib::String =
+        text.chars().filter(|character| *character != '_').collect();
     let (body, bigint) = match cleaned.strip_suffix('n') {
         Some(body) => (body, true),
         None => (cleaned.as_str(), false),

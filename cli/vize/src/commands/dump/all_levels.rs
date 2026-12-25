@@ -14,21 +14,21 @@ use serde_json::{Value, json};
 use vize_atelier_core::options::{
     CodegenExperimentalOptions, CodegenOptions, CustomElementMatcher, TemplateSyntaxMode,
 };
-use vize_atelier_dom::{
-    DomCompilerOptions,
-    compile_template_with_custom_elements_template_syntax_codegen_and_experimental_options_with_stage_capture,
-};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileExperimentalOptions, SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode,
     compile_sfc_for_adapter_with_stage_capture_and_clock, parse_sfc,
 };
-use vize_curator::inspector::{ProductCaptureSource, product_capture_value};
-use vize_l0::{
+use vize_compiler_vdom::{
+    DomCompilerOptions,
+    compile_template_with_custom_elements_template_syntax_codegen_and_experimental_options_with_stage_capture,
+};
+use vize_inspector::inspector::{ProductCaptureSource, product_capture_value};
+use vize_ir_l1::container::{ContainerFormat, Vue, lang::TemplateLang};
+use vize_ir_l1_to_l2::lower::pug::{PugRendering, derive_template_source_profiled};
+use vize_shared_lib::{
     Allocator,
     dump::capture::{CaptureOutcome, StageCapture},
 };
-use vize_l1::container::{ContainerFormat, Vue, lang::TemplateLang};
-use vize_l1_to_l2::lower::pug::{PugRendering, derive_template_source_profiled};
 
 use super::{DumpArgs, Pipeline};
 
@@ -44,8 +44,9 @@ pub(super) fn run(args: &DumpArgs) {
     let path_text = path.to_string_lossy();
     let pipeline = args.pipeline.unwrap_or_default();
     let extension = path.extension().and_then(|extension| extension.to_str());
-    let sfc = vize_l0::dialect::FileKind::of_path(path) == Some(vize_l0::dialect::FileKind::Sfc);
-    let markup = extension.and_then(vize_l1::container::lang::markup_extension);
+    let sfc = vize_shared_lib::dialect::FileKind::of_path(path)
+        == Some(vize_shared_lib::dialect::FileKind::Sfc);
+    let markup = extension.and_then(vize_ir_l1::container::lang::markup_extension);
     let (capture, source_meta) = match (sfc, markup) {
         (true, _) => compile_sfc(path, path_text.as_ref(), &source, pipeline),
         (_, Some(TemplateLang::Html)) => {
@@ -213,9 +214,9 @@ fn compile_sfc<'a>(
     };
     // Re-read the value from the source the capture borrows, not the arena.
     let authored_language = native_template.and_then(|block| {
-        vize_l1::container::lang::lang_attr(source, block.open_tag.start as usize)
+        vize_ir_l1::container::lang::lang_attr(source, block.open_tag.start as usize)
     });
-    let authored_syntax = vize_curator::inspector::sfc_authored_syntax(authored_language);
+    let authored_syntax = vize_inspector::inspector::sfc_authored_syntax(authored_language);
     let mut options = SfcCompileOptions::default();
     options.parse.filename = path_text.into();
     options.template.ssr = pipeline == Pipeline::Ssr;

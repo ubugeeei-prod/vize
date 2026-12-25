@@ -33,4 +33,4 @@ Plugins must be installed before the first successful `mount()`. A failed attemp
 queued plugins and allows additional plugins before a retry; once a tree mounts successfully, its
 providers and global component resolution cannot change. The complete external component fixture
 lives in
-[`npm/fresco/examples/external-plugin`](../../npm/fresco/examples/external-plugin/README.md).
+[`tui/fresco/examples/external-plugin`](../../tui/fresco/examples/external-plugin/README.md).

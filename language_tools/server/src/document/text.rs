@@ -3,7 +3,7 @@
 use std::{fmt, ops::Range};
 
 use ropey::{Rope, RopeSlice};
-use vize_l0::SmallVec;
+use vize_shared_lib::SmallVec;
 
 /// Editable document text. Only CR, LF and CRLF create LSP lines.
 ///
@@ -178,10 +178,10 @@ mod tests {
     use super::DocumentText;
     use crate::utils::position::{line_range, offset_to_position, position_to_offset};
     use tower_lsp::lsp_types::Position;
-    use vize_l0::line_index::LineBreaks;
+    use vize_shared_lib::line_index::LineBreaks;
 
     fn assert_matches_lsp(text: &DocumentText, source: &str) {
-        assert_eq!(vize_l0::cstr!("{text}"), source);
+        assert_eq!(vize_shared_lib::cstr!("{text}"), source);
         let starts: Vec<_> = LineBreaks::Lsp.line_starts(source).collect();
         assert_eq!(text.len_lines(), starts.len());
         assert_eq!(text.line_to_byte(text.len_lines()), source.len());
@@ -189,7 +189,7 @@ mod tests {
             assert_eq!(text.line_to_byte(line), start);
             let end = starts.get(line + 1).copied().unwrap_or(source.len());
             let rope_line = text.line(line);
-            assert_eq!(vize_l0::cstr!("{rope_line}"), &source[start..end]);
+            assert_eq!(vize_shared_lib::cstr!("{rope_line}"), &source[start..end]);
             let content = source[start..end].trim_end_matches(['\r', '\n']);
             let units = content.encode_utf16().count() as u32;
             assert_eq!(
@@ -224,7 +224,7 @@ mod tests {
         ];
         for left in pieces {
             for right in pieces {
-                let source = vize_l0::cstr!("{left}{right}é");
+                let source = vize_shared_lib::cstr!("{left}{right}é");
                 assert_matches_lsp(&DocumentText::new(&source), &source);
             }
         }
@@ -244,7 +244,7 @@ mod tests {
                 for inserted in ["", "X", "\r", "\n", "\u{2028}Q\u{85}"] {
                     let mut text = original.clone();
                     text.replace(start..end, inserted);
-                    let expected = vize_l0::cstr!(
+                    let expected = vize_shared_lib::cstr!(
                         "{}{}{}",
                         &source[..boundaries[start]],
                         inserted,
@@ -272,7 +272,7 @@ mod tests {
     #[test]
     fn lsp_lines_can_span_several_rope_chunks() {
         let prefix = "x".repeat(4096);
-        let source = vize_l0::cstr!("{prefix}\u{2028}{prefix}\u{85}😀\r\nlast");
+        let source = vize_shared_lib::cstr!("{prefix}\u{2028}{prefix}\u{85}😀\r\nlast");
         let text = DocumentText::new(&source);
         assert_eq!(text.len_lines(), 2);
         assert_eq!(
@@ -299,13 +299,13 @@ mod tests {
     #[test]
     fn snapshot_comparisons_follow_edits_without_flattening_the_rope() {
         let prefix = "x".repeat(4096);
-        let source = vize_l0::cstr!("{prefix}\u{2028}😀\r\nlast");
+        let source = vize_shared_lib::cstr!("{prefix}\u{2028}😀\r\nlast");
         let mut text = DocumentText::new(&source);
         assert!(text == source.as_str());
         assert!(text != &source[..4096]);
         text.replace(4097..4098, "😃");
         assert!(text != source.as_str());
-        let edited = vize_l0::cstr!("{prefix}\u{2028}😃\r\nlast");
+        let edited = vize_shared_lib::cstr!("{prefix}\u{2028}😃\r\nlast");
         assert!(text == edited.as_str());
     }
 }

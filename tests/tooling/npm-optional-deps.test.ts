@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const commandPath = "tools/support/release/inject_native_optional_deps/main.ts";
+const commandPath = ".x/support/release/inject_native_optional_deps/main.ts";
 
 function runInjectNativeOptionalDeps(args: readonly string[]) {
   return spawnSync(process.execPath, [commandPath, ...args], {

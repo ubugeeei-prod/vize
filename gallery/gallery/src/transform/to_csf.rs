@@ -5,7 +5,7 @@
 
 use super::to_csf_script::{ScriptSetupCsf, extract_script_setup_for_csf};
 use crate::types::{ArtDescriptor, ArtVariant, CsfOutput};
-use vize_l0::{String, ToCompactString, append, cstr};
+use vize_shared_lib::{String, ToCompactString, append, cstr};
 
 const COMPONENT_BINDING: &str = "__museaComponent";
 const META_BINDING: &str = "__museaMeta";
@@ -16,8 +16,8 @@ const STORY_TYPE: &str = "__MuseaStory";
 /// # Example
 ///
 /// ```ignore
-/// use vize_musea::transform::transform_to_csf;
-/// use vize_musea::parse::parse_art;
+/// use vize_gallery::transform::transform_to_csf;
+/// use vize_gallery::parse::parse_art;
 ///
 /// let source = r#"
 /// <art title="Button" component="./Button.vue">

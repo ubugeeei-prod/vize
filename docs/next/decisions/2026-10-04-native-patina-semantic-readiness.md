@@ -60,9 +60,9 @@ preset, Locale En, Help Full. The immutable original input pack is
 
 | Original ID        | Complete result                                                                               | Existing whole oracle SHA256                                     |
 | ------------------ | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| ref-string-untyped | empty diagnostics; errors0/warnings0; applications[]; unchanged_requery Some identical result | 126d2b99b87ecc8a6005572590733177df45adfeef0a2becd8a425b363ef6b1f |
-| ref-string-typed   | empty diagnostics; errors0/warnings0; applications[]; unchanged_requery Some identical result | dfa5f1a62c18689ee71a7bac7db56c165ef9bc4736399a7e82118d7a2c00b5f3 |
-| ref-call-control   | one Warning64..98; applications[]; unchanged_requery Some identical result                    | b2cdad3016b35594ce55184e09f1ce5d0d46a76b80f9cd22b1088e51f92ddf00 |
+| ref-string-untyped | empty diagnostics; errors0/warnings0; applications[]; unchanged_requery Some identical result | cea42b7d80b8fb589890e31eef9ef6e2267c823e8c05544b72bd429ad17315b9 |
+| ref-string-typed   | empty diagnostics; errors0/warnings0; applications[]; unchanged_requery Some identical result | 85d44ad8a7076cc70296d040321dd4059a31a3054398cb1763cb91751d1e9571 |
+| ref-call-control   | one Warning64..98; applications[]; unchanged_requery Some identical result                    | d13a828aeca3c816a7e87bd9d1128824ab736a98c142a98694af5e2f59281319 |
 
 The control's full existing diagnostic is rule `script/prefer-use-template-ref`,
 message `Template ref 'text' is declared with ref(); use useTemplateRef() instead (Vue 3.5+).`,

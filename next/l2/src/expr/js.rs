@@ -5,14 +5,14 @@
 //! A `JsExpr` exists iff its `source` parses as **one complete
 //! TS-dialect expression covering the whole text** (only trailing
 //! whitespace and closed block comments may remain). The rule is the same one
-//! `crates/vize_armature/src/parser/expression.rs` applies at template
+//! `compiler/parser/src/parser/expression.rs` applies at template
 //! parse - a retained AST that does not cover its text would lie to every
 //! consumer - and [`JsExpr::parse_in`] is its second and last home,
 //! with two callers: the **folio load path**, where the owned page's
 //! slice + span re-enter an arena (arenas cannot persist - P1-11 - so a
 //! folio can only carry text), and the **L1→L2 lowering** (P2-8). The
 //! P2-5b text expected lowerings to receive armature's retained ASTs;
-//! the L1 that actually landed (P2-7, crate `vize_l1`, codename Sinopia) is token-level and
+//! the L1 that actually landed (P2-7, crate `vize_ir_l1`, codename Sinopia) is token-level and
 //! retains no ASTs, so the lowering is where a template expression first
 //! parses on the Davinci lane - through this one admission rule, never a
 //! private variant of it. The deviation is recorded in the P2-8 record.
@@ -29,10 +29,10 @@
 use oxc_ast::ast::Program;
 use oxc_parser::ParseOptions;
 use oxc_span::{GetSpan, SourceType};
-use vize_l0::expression_guard::{
+use vize_shared_lib::expression_guard::{
     expression_is_only_unfinished, expression_is_safe_to_parse, is_expression_trailing_trivia,
 };
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 use super::opaque::OpaqueReason;
 
@@ -54,7 +54,7 @@ const EXPR_SOURCE_TYPE: SourceType = SourceType::ts();
 /// requires slice + span at print time and an AST pointer alone cannot
 /// recover either (a standalone-parsed expression's oxc spans are
 /// text-relative, not file-relative). The deviation is recorded in
-/// `docs/davinci/plan/phase-2-records/p2-5b.md`.
+/// `docs/next/plan/phase-2-records/p2-5b.md`.
 #[derive(Debug, Clone, Copy)]
 pub struct JsExpr<'a> {
     /// The retained AST. Native wrapper offsets pass through
@@ -140,7 +140,7 @@ impl<'a> JsExpr<'a> {
     /// (see [`OpaqueReason`] for the position-classified ones):
     ///
     /// - [`OpaqueReason::NestingRefused`] - the shared nesting guard
-    ///   (`vize_l0::expression_guard`) refused the text before oxc
+    ///   (`vize_shared_lib::expression_guard`) refused the text before oxc
     ///   ever saw it, exactly as every other oxc entry point does.
     /// - [`OpaqueReason::ParseRejected`] - oxc rejected the text, or the
     ///   first complete expression does not cover it (`a++; b++` parses

@@ -9,13 +9,13 @@
 
 Measured on `origin/main` (2026-09-21):
 
-1. **The request-path `parse_sfc` count is 71, not 63.** `crates/vize_maestro/src` has 71 non-test `parse_sfc(` calls in 53 files (12 in `ide/`, 7 in `ide/hover/`, 6 in `ide/definition/`, 3 in `ide/template_scope/`, the rest spread across references, completion, diagnostics, ecosystem and server). `IdeContext::with_content` / `IdeContext::new` have 260 call sites. The exit gate's "grep ceiling: 0" applies to the measured set, and **P5-6 splits into three waves** (hover/completion/definition, diagnostics, the rest).
-2. **`VirtualTsCacheKey::only_template_changed` is real, not stubbed** — it compares whole-block content hashes (`crates/vize_canon/src/virtual_ts/incremental.rs`) — but nothing reuses projection segments, and whole-block hashes are not the span-relative stage keys P5-1 defines. P5-7 keeps the name's intent and re-keys on P5-1a after P4-5c's single projection exists.
-3. **`CorsaSessionKey` is a cache-corruption bug waiting for a consumer.** It keys only on the canonical `tsconfig.json` path (`crates/vize_canon/src/corsa_session_cache.rs`); the assurance rule says a key covering less than the ambient manifest is a corruption bug. P5-8 must widen it to the P5-1b manifest **before** any session is reused.
+1. **The request-path `parse_sfc` count is 71, not 63.** `language_tools/server/src` has 71 non-test `parse_sfc(` calls in 53 files (12 in `ide/`, 7 in `ide/hover/`, 6 in `ide/definition/`, 3 in `ide/template_scope/`, the rest spread across references, completion, diagnostics, ecosystem and server). `IdeContext::with_content` / `IdeContext::new` have 260 call sites. The exit gate's "grep ceiling: 0" applies to the measured set, and **P5-6 splits into three waves** (hover/completion/definition, diagnostics, the rest).
+2. **`VirtualTsCacheKey::only_template_changed` is real, not stubbed** — it compares whole-block content hashes (`typechecker/typechecker/src/virtual_ts/incremental.rs`) — but nothing reuses projection segments, and whole-block hashes are not the span-relative stage keys P5-1 defines. P5-7 keeps the name's intent and re-keys on P5-1a after P4-5c's single projection exists.
+3. **`CorsaSessionKey` is a cache-corruption bug waiting for a consumer.** It keys only on the canonical `tsconfig.json` path (`typechecker/typechecker/src/corsa_session_cache.rs`); the assurance rule says a key covering less than the ambient manifest is a corruption bug. P5-8 must widen it to the P5-1b manifest **before** any session is reused.
 4. **No salsa (and no wasmtime) in the workspace.** P5-4a admits salsa under charter #39 — pinned, audited (`cargo audit --deny warnings` in `check.yml`), feature-isolated to the resident tier — so **P5-4 splits**: the database skeleton with block-key firewalls (P5-4a, startable now) and summary firewalls, durability layers and memory bounds (P5-4b, behind P5-2).
 5. **`budgets.toml [resource]` is an empty reserved section** ("Populated by P5-11"). **P5-11 splits**: baselines and methodology from today's server (P5-11a, startable now) and enforcement on the large corpus projects after the Maestro waves (P5-11b).
 6. **Multi-client coverage already exists** — `editor-real-server-{helix,zed}-e2e.test.ts`, `editor-real-server-e2e.test.ts` and the Neovim, Vim and Emacs integration tests — so TS-45 (P5-12) is built on them rather than from scratch.
-7. **`vize check-server` exists** (`crates/vize/src/commands/check_server.rs`, 64 lines); P5-8 attaches the session lifecycle to it.
+7. **`vize check-server` exists** (`cli/vize/src/commands/check_server.rs`, 64 lines); P5-8 attaches the session lifecycle to it.
 
 ## Carried from phase 4 (so far)
 
@@ -36,22 +36,22 @@ Phase 4 was re-cut the same day; nothing has landed yet. These P4 tasks gate thi
 
 **Startable now, 11 of 19 tasks:** P5-1a, P5-1b, P5-4a, P5-4b (behind P5-2), P5-5, P5-6a, P5-8, P5-9, P5-11a, P5-11b (behind P5-6c), P5-12. **Gated on phase 4, 8 tasks:** P5-2, P5-3, P5-6b, P5-6c, P5-7, P5-10, P5-13, P5-14.
 
-Lanes own disjoint paths within this phase. Cross-phase: lane D must not edit phase-4 lane paths (`crates/vize_maestro/src/ide/ecosystem*`, `crates/vize_maestro/src/virtual_code*`, `crates/vize_maestro/src/ide/diagnostics/corsa*`) until their owning P4 task has landed — which is exactly why P5-6b and P5-6c are gated. Registration touchpoints (`Cargo.toml`, `lib.rs`, `budgets.toml`, `test-suites.md`) are the expected rebase conflicts.
+Lanes own disjoint paths within this phase. Cross-phase: lane D must not edit phase-4 lane paths (`language_tools/server/src/ide/ecosystem*`, `language_tools/server/src/virtual_code*`, `language_tools/server/src/ide/diagnostics/corsa*`) until their owning P4 task has landed — which is exactly why P5-6b and P5-6c are gated. Registration touchpoints (`Cargo.toml`, `lib.rs`, `budgets.toml`, `test-suites.md`) are the expected rebase conflicts.
 
 | Lane | Tasks               | Owns (only this lane edits)                                                               |
 | ---- | ------------------- | ----------------------------------------------------------------------------------------- |
-| A    | P5-1a, P5-1b        | `davinci/vize_davinci/src/key*`, `docs/davinci/plan/key-manifests.md`                     |
+| A    | P5-1a, P5-1b        | `davinci/vize_davinci/src/key*`, `docs/next/plan/key-manifests.md`                        |
 | B    | P5-2, P5-3          | `davinci/vize_davinci/src/summary*`                                                       |
-| C    | P5-4a, P5-4b, P5-5  | `crates/vize_incremental/`                                                                |
-| D    | P5-6a, P5-6b, P5-6c | `crates/vize_maestro/src/ide/`, `crates/vize_maestro/src/server/`                         |
-| E    | P5-7                | `crates/vize_canon/src/projection/reuse*`                                                 |
-| F    | P5-8                | `crates/vize_canon/src/corsa_session_cache*`, `crates/vize/src/commands/check_server*`    |
-| G    | P5-9                | `tools/commands/davinci/incremental-equivalence*`, `.github/workflows/07-incremental.yml` |
-| H    | P5-10               | `davinci/vize_l1_to_l2/src/partial*`, `tests/tooling/lsp-broken-file*`                    |
-| I    | P5-11a, P5-11b      | `tools/commands/davinci/resource-budgets*`, `tests/tooling/davinci-resource-budgets*`     |
+| C    | P5-4a, P5-4b, P5-5  | `shared/incremental/`                                                                     |
+| D    | P5-6a, P5-6b, P5-6c | `language_tools/server/src/ide/`, `language_tools/server/src/server/`                   |
+| E    | P5-7                | `typechecker/typechecker/src/projection/reuse*`                                           |
+| F    | P5-8                | `typechecker/typechecker/src/corsa_session_cache*`, `cli/vize/src/commands/check_server*` |
+| G    | P5-9                | `.x/commands/next/incremental-equivalence*`, `.github/workflows/07-incremental.yml`       |
+| H    | P5-10               | `next/l1_to_l2/src/partial*`, `tests/tooling/lsp-broken-file*`                   |
+| I    | P5-11a, P5-11b      | `.x/commands/next/resource-budgets*`, `tests/tooling/davinci-resource-budgets*`           |
 | J    | P5-12               | `tests/editor-conformance/`, `tests/tooling/editor-conformance*`                          |
-| K    | P5-13               | `crates/vize_vitrine/src/napi/plugin_cache*`                                              |
-| X    | P5-14               | `docs/davinci/plan/phase-5-records/`                                                      |
+| K    | P5-13               | `ffi/ffi/src/napi/plugin_cache*`                                                          |
+| X    | P5-14               | `docs/next/plan/phase-5-records/`                                                         |
 
 ## Critical path
 

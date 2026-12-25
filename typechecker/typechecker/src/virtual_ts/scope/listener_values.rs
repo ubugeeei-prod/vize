@@ -2,8 +2,8 @@
 //! only when the event fires.
 
 use vize_carton::FxHashMap;
-use vize_croquis::drawer::{EventHandlerExpression, classify_event_handler};
-use vize_croquis::{Croquis, ScopeData, TemplateExpression, TemplateExpressionKind};
+use vize_semantic::drawer::{EventHandlerExpression, classify_event_handler};
+use vize_semantic::{Croquis, ScopeData, TemplateExpression, TemplateExpressionKind};
 
 type Expressions<'a> = FxHashMap<u32, Vec<&'a TemplateExpression>>;
 

@@ -1,5 +1,5 @@
 use vize_carton::Allocator;
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 use super::super::{FallthroughComponentScope, fallthrough_props_type_ref};
 use crate::virtual_ts::types::{VirtualTsCheckOptions, VirtualTsOptions};
@@ -10,7 +10,7 @@ const FORWARDED: Option<&str> = Some("Partial<$ComponentFallthroughProps<typeof 
 /// imports `Bar` after `imports`, with strict component attrs on or off.
 fn forwarded(imports: &str, template: &str, strict: bool) -> Option<vize_carton::String> {
     let allocator = Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(
         vize_carton::cstr!(

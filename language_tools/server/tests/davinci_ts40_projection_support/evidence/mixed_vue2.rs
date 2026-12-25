@@ -156,11 +156,11 @@ fn public_instance_mixed_vue2_packets_remain_authenticated() {
             include_str!(
                 "../fixtures/public-instance-mixed-vue2/successor-integrated-11964/receipt.json"
             ),
-            "fb360f0ff44b0c2086dc2844ed368b231dfc2e499a82c056f2f4f074fd075795",
+            "92a1f5d4f60ca91b7fb7b4dfc70e3fa06e0965c20b1bbf0dd3091eb44289f8ee",
             owned_constructor,
             jsx_witness_successor,
             integrated_successor,
-            "crates/vize_maestro/tests/snapshots/davinci_ts40_projection__davinci_ts40__vue2-native-event__mixed-vue2__legacy-generators-enabled.snap.new",
+            "language_tools/server/tests/snapshots/davinci_ts40_projection__davinci_ts40__vue2-native-event__mixed-vue2__legacy-generators-enabled.snap.new",
             "ce519376b1c12c5a51cb8952061ffdd3e581745f883ef50d049609552af56281",
         );
         let discriminated_jsx_union_successor = include_str!(
@@ -170,7 +170,7 @@ fn public_instance_mixed_vue2_packets_remain_authenticated() {
             include_str!(
                 "../fixtures/public-instance-mixed-vue2/successor-discriminated-jsx-union-20261106/receipt.json"
             ),
-            "f350590d07f4f46c9089001257916e011619b02d9aa75d018ea481d883b22319",
+            "9fc66d2c21f8e67a0d4da5d053dcf1f14f3843560b39d4f520b9e883d4228845",
             11964,
             integrated_successor,
             discriminated_jsx_union_successor,
@@ -182,7 +182,7 @@ fn public_instance_mixed_vue2_packets_remain_authenticated() {
             include_str!(
                 "../fixtures/public-instance-mixed-vue2/successor-strict-extra-keys-11497/receipt.json"
             ),
-            "d0abf13f2c818c9ff6f907fb7469446159f9608fb6900911ef75095ac899fffa",
+            "96246fba6725832062d422af1ea5b35a99a5284c0856403e097d9c5d5ac952e5",
             12025,
             discriminated_jsx_union_successor,
             strict_extra_keys_successor,

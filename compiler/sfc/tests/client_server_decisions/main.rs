@@ -3,11 +3,11 @@
     clippy::unwrap_used,
     reason = "fixture owners and oracle comparisons fail on unexpected admission"
 )]
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
+use vize_compiler_emitter::{
+    targets::{dom, ssr},
+    write::{EmitDocument, NoLinks, Recorded},
 };
-use vize_l1::{
+use vize_ir_l1::{
     container::{
         Vue,
         vue::{DescriptorOptions, ScriptRole},
@@ -18,15 +18,15 @@ use vize_l1::{
     },
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
 };
-use vize_l2::lang::js::{NativeTemplateL2Ir, NativeTemplateOwner};
-use vize_l3::decision::{
+use vize_ir_l2::lang::js::{NativeTemplateL2Ir, NativeTemplateOwner};
+use vize_ir_l3::decision::{
     build_client_server_decisions,
     ssr::{TemplateSsrAnalysis, build_template_ssr_decisions},
     template::{TemplateDomAnalysis, build_template_dom_decisions},
 };
-use vize_l4::{
-    targets::{dom, ssr},
-    write::{EmitDocument, NoLinks, Recorded},
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
 };
 
 mod profile;
@@ -148,8 +148,8 @@ fn compare(owner: &NativeTemplateL2Ir<'_>, counts: &mut Counts) {
             Some(new.original_attributes().len())
         );
         assert_eq!(
-            vize_l0::cstr!("{:?}", old.ssr().unwrap()),
-            vize_l0::cstr!("{:?}", new.facts())
+            vize_shared_lib::cstr!("{:?}", old.ssr().unwrap()),
+            vize_shared_lib::cstr!("{:?}", new.facts())
         );
         assert!(core::ptr::eq(
             old.original_attributes().unwrap().l2ir(),
@@ -208,7 +208,7 @@ fn tracked_originals() {
         counts.files += 1;
         let arena = Allocator::default();
         let selected =
-            vize_l1_to_l2::native_file::lower_selected_sfc_native(&arena, source, options());
+            vize_ir_l1_to_l2::native_file::lower_selected_sfc_native(&arena, source, options());
         if let Some(owner) = selected.template() {
             compare(owner, &mut counts);
             if std::env::var_os("VIZE_CLIENT_SERVER_TIMINGS").is_some() && owner.view().is_ok() {

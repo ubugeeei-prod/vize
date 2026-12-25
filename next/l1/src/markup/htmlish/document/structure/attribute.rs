@@ -1,6 +1,6 @@
 //! Static HTML attribute readback from the original private start-tag events.
 
-use vize_l0::{Namespace, Span};
+use vize_shared_lib::{Namespace, Span};
 
 use super::{DocumentHtmlElement, DocumentHtmlStructure, Element};
 use crate::markup::{
@@ -62,13 +62,13 @@ impl<'s, 'o, 'a> Iterator for DocumentHtmlAttributes<'s, 'o, 'a> {
 /// URL resolution, Boolean-property semantics or petite-vue directive meaning.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::htmlish::document::DocumentHtmlAttribute;
+/// use vize_ir_l1::markup::htmlish::document::DocumentHtmlAttribute;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<DocumentHtmlAttribute<'static, 'static, 'static>>();
 /// ```
 ///
 /// ```compile_fail
-/// use vize_l1::markup::htmlish::document::DocumentHtmlAttribute;
+/// use vize_ir_l1::markup::htmlish::document::DocumentHtmlAttribute;
 /// fn forge<'s, 'o, 'a>(original: DocumentHtmlAttribute<'s, 'o, 'a>) -> DocumentHtmlAttribute<'s, 'o, 'a> {
 ///     DocumentHtmlAttribute { ..original }
 /// }

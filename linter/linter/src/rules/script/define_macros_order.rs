@@ -39,7 +39,7 @@ use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
 use oxc_ast::ast::{Expression, Program, Statement};
 use oxc_span::{GetSpan, Span};
-use vize_l0::{CompactString, cstr};
+use vize_shared_lib::{CompactString, cstr};
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/define-macros-order",
@@ -55,12 +55,14 @@ pub struct DefineMacrosOrder;
 
 impl DefineMacrosOrder {
     /// Create a rule that uses the configured compiler-macro ordering.
-    pub fn configured(options: vize_l0::config::DefineMacrosOrderOptions) -> impl ScriptRule {
+    pub fn configured(
+        options: vize_shared_lib::config::DefineMacrosOrderOptions,
+    ) -> impl ScriptRule {
         ConfiguredDefineMacrosOrder(options)
     }
 }
 
-struct ConfiguredDefineMacrosOrder(vize_l0::config::DefineMacrosOrderOptions);
+struct ConfiguredDefineMacrosOrder(vize_shared_lib::config::DefineMacrosOrderOptions);
 
 impl ScriptRule for DefineMacrosOrder {
     fn meta(&self) -> &'static ScriptRuleMeta {

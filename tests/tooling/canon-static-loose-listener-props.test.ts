@@ -3,8 +3,8 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import ts from "typescript";
-import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
-import { beforeListenerLibTypeQualification } from "../../tools/support/compat/content-mapper/lib-type-qualification-listeners-transition.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
+import { beforeListenerLibTypeQualification } from "../../.x/support/compat/content-mapper/lib-type-qualification-listeners-transition.ts";
 import {
   beforeIntegratedStaticListenerSource,
   beforeStaticListenerSource,
@@ -104,7 +104,7 @@ void test("only static loose markers use the certified prop fallback", () => {
 });
 for (const exactOptionalPropertyTypes of [false, true]) {
   void test(`static loose emits preserve declared Vue listener props (exact optional: ${exactOptionalPropertyTypes})`, () => {
-    const file = fileURLToPath(new URL("npm/cli/tests/static-loose-listener-props.ts", root));
+    const file = fileURLToPath(new URL("cli/npm/vize/tests/static-loose-listener-props.ts", root));
     const options: ts.CompilerOptions = {
       strict: true,
       noEmit: true,

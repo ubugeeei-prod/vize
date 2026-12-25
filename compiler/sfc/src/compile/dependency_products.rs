@@ -4,7 +4,7 @@ use std::cell::Cell;
 
 use crate::script::{BatchDependencyNames, SharedDependencyPaths};
 use crate::types::SfcCompileResult;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::entry::SfcTargetsCompileResult;
 

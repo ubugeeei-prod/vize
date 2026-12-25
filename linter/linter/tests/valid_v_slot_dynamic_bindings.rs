@@ -1,6 +1,6 @@
 //! Authored syntax-only whole packets alongside the unchanged n8n 51-rule corpus.
 use serde_json::{Value, json};
-use vize_patina::{HelpLevel, LintPreset, LintResult, Linter, Locale};
+use vize_linter::{HelpLevel, LintPreset, LintResult, Linter, Locale};
 
 const MESSAGE: &str = "Dynamic slot name cannot reference a binding declared by the same slot";
 const HELP: &str = "Use a binding from the enclosing scope to choose the slot name";

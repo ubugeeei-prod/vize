@@ -9,7 +9,7 @@ import { writeBuildReceipt } from "../differential/build-receipt.ts";
 import {
   packSourceCli,
   restoreSourceCli,
-} from "../../tools/support/compat/github/source-cli-artifact.ts";
+} from "../../.x/support/compat/github/source-cli-artifact.ts";
 import {
   CLI_MEMBERS,
   CONSUMER_USE_MEMBER,
@@ -17,10 +17,10 @@ import {
   digest,
   runtimeIdentity,
   sourceCliCheckout,
-} from "../../tools/support/compat/github/source-cli-identity.ts";
+} from "../../.x/support/compat/github/source-cli-identity.ts";
 
 const adapter = fileURLToPath(
-  new URL("../../tools/support/compat/github/source-cli-artifact.ts", import.meta.url),
+  new URL("../../.x/support/compat/github/source-cli-artifact.ts", import.meta.url),
 );
 
 // Real Git/tar and complete inert members prove the subprocess adapter, not a Rust build.

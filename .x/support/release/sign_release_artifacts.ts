@@ -28,7 +28,7 @@ function assetPaths(tag: string): string[] {
   if (!tag.startsWith("v")) throw new Error("Expected a v-prefixed release tag");
   return [
     ...cliReleasePlatforms.map(({ archive }) => `cli-artifacts/${archive}`),
-    "editor-extension-artifacts/editors/vscode/dist/vize.vsix",
+    "editor-extension-artifacts/language_tools/editors/vscode/dist/vize.vsix",
     ...(process.env.VIZE_EDITOR_PLATFORM_ARTIFACTS === "1" ? editorPlatformAssets() : []),
     ...EDITORS.map((editor) => `editor-extension-artifacts/${editor}-vize-extension.tar.gz`),
     `vize-${tag}-cyclonedx.sbom.json`,
@@ -239,7 +239,7 @@ if (isEntrypoint(import.meta.url)) {
   process.on("SIGTERM", interrupt);
   try {
     if (process.argv.length !== 3)
-      throw new Error("Usage: node tools/support/release/sign_release_artifacts.ts <tag>");
+      throw new Error("Usage: node .x/support/release/sign_release_artifacts.ts <tag>");
     await signReleaseArtifacts(process.cwd(), process.argv[2], controller.signal);
   } catch (error) {
     process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);

@@ -14,8 +14,8 @@ mod trace;
 
 use serde_json::{Value, json};
 use vize_atelier_core::{expr_parse_probe, walk_probe::WalkCounts};
-use vize_atelier_vapor::{VaporCompilerOptions, compile_vapor};
 use vize_carton::{Allocator, cstr};
+use vize_compiler_vapor::{VaporCompilerOptions, compile_vapor};
 
 const HOOKS: &str = r#":css="false" @before-enter="beforeEnter" @enter="enter" @after-enter="afterEnter" @enter-cancelled="enterCancelled" @before-leave="beforeLeave" @leave="leave" @after-leave="afterLeave" @leave-cancelled="leaveCancelled""#;
 

@@ -1,11 +1,11 @@
 //! The native Vue macro table answers every lookup exactly as the Croquis
 //! table it replaces (#6844). Croquis is only this test's oracle.
 
-use vize_croquis::macros as croquis;
-use vize_l2::framework::vue::{
+use vize_ir_l2::framework::vue::{
     self, DEFINE_EMITS, DEFINE_EXPOSE, DEFINE_MODEL, DEFINE_OPTIONS, DEFINE_PROPS, DEFINE_SLOTS,
     MACROS, MacroKind, MacroLifecycle, WITH_DEFAULTS,
 };
+use vize_semantic::macros as croquis;
 
 /// Names next to the table that must stay ordinary calls.
 const ORDINARY: &[&str] = &[

@@ -80,4 +80,4 @@ title: Linux ディレクトリの物理配置
 
 通常計測は Linux x64・Rust 1.100.0・ci-opt・CPU 0・Rayon 1、同一依存と入力、分離した Cargo target、profiling feature 無効です。関数はスレッド CPU、CLI は校正済み wait4 user+system と子プロセスのピーク RSSです。ファイルシステムは warm で、CLI は毎回新規プロセス。ジョブをプールせず、表の範囲は信頼区間ではありません。アプリ全体・LSP・mapper throughput の改善率は示していません。
 
-[Merged-source run and raw observations](https://github.com/ubugeeei-prod/vize/actions/runs/47676308629) · [Separate trace and models](https://github.com/ubugeeei-prod/vize/actions/runs/47674357924) · [All campaigns and paired results](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/linux-directory-layouts.json)
+[Merged-source run and raw observations](https://github.com/ubugeeei-prod/vize/actions/runs/47676308629) · [Separate trace and models](https://github.com/ubugeeei-prod/vize/actions/runs/47674357924) · [All campaigns and paired results](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/linux-directory-layouts.json)

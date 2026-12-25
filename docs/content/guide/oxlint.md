@@ -275,6 +275,6 @@ continue to use Oxlint's reporting policy.
 ```bash
 nix develop
 vp install --frozen-lockfile
-vp run --filter './npm/native' build
-vp run --filter './npm/linter/oxlint' build
+vp run --filter './ffi/node' build
+vp run --filter './linter/adapters/oxlint' build
 ```

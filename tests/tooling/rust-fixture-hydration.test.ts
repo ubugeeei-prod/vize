@@ -14,11 +14,11 @@ const hydration = action.runs.steps.find(
   (step: { name?: string }) => step.name === "Hydrate pinned Element Plus fixture",
 );
 const hydrationCommand =
-  "node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus";
+  "node .x/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus";
 
 void test("shared native consumers hydrate the pinned fixture before any test", () => {
   const nativeRecipe = readFileSync(
-    new URL("../../tools/support/compat/github/native-syntax-semantics.sh", import.meta.url),
+    new URL("../../.x/support/compat/github/native-syntax-semantics.sh", import.meta.url),
     "utf8",
   );
   assert(hydration, "an uninitialized fixture otherwise resolves the parent repository HEAD");
@@ -27,7 +27,7 @@ void test("shared native consumers hydrate the pinned fixture before any test", 
   assert.equal(hydration.shell, "bash");
   assert.equal(
     hydration.run.trim(),
-    nativeRecipe.split("\n").find((line) => line.startsWith("node tools/support/compat/fixtures/")),
+    nativeRecipe.split("\n").find((line) => line.startsWith("node .x/support/compat/fixtures/")),
   );
 });
 

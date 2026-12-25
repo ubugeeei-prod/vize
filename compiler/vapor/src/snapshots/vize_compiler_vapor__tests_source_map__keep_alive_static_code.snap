@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_vapor/src/tests_source_map.rs
+source: compiler/vapor/src/tests_source_map.rs
 expression: code
 ---
 import { resolveComponent as _resolveComponent, createComponentWithFallback as _createComponentWithFallback, createComponent as _createComponent, VaporKeepAlive as _VaporKeepAlive, extend as _extend } from 'vue';

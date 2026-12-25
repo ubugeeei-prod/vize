@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readCanonicalJobs } from "../../tools/support/compat/github/canonical-corpus-jobs.ts";
+import { readCanonicalJobs } from "../../.x/support/compat/github/canonical-corpus-jobs.ts";
 
 const options = {
   apiUrl: "https://api.github.com",

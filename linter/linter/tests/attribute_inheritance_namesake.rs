@@ -1,6 +1,6 @@
 //! A configured Rule namesake must not acquire native scriptless execution.
 
-use vize_patina::{LintResult, Linter, Severity};
+use vize_linter::{LintResult, Linter, Severity};
 
 /// The full identity of every finding: rule, severity, byte range, message.
 fn findings(result: &LintResult) -> Vec<(&'static str, Severity, u32, u32, &str)> {
@@ -25,7 +25,7 @@ fn none() -> Vec<(&'static str, Severity, u32, u32, &'static str)> {
 
 #[test]
 fn registered_rule_namesake_is_not_the_native_scriptless_builtin() {
-    use vize_patina::{Rule, RuleCategory, RuleMeta, RuleRegistry};
+    use vize_linter::{Rule, RuleCategory, RuleMeta, RuleRegistry};
     struct Namesake;
     static META: RuleMeta = RuleMeta {
         name: "script/no-duplicate-attr-inheritance",

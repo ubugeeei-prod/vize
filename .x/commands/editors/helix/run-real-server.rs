@@ -20,7 +20,7 @@ fn main() -> ExitCode {
 
 fn run() -> Result<(), String> {
     let repo = common::repo_root()?;
-    let languages = common::read_text(repo.join("editors/helix/languages.toml"))?;
+    let languages = common::read_text(repo.join("language_tools/editors/helix/languages.toml"))?;
     for needle in [
         "[language-server.vize]",
         "command = \"vize-lsp\"",

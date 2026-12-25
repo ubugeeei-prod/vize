@@ -8,7 +8,7 @@ mod entry;
 use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
-use vize_l2::op::{Op, Region};
+use vize_ir_l2::op::{Op, Region};
 
 use self::branch_keys::{default_branch_key_count, peek_id, with_branch_key};
 use super::EmitCx;

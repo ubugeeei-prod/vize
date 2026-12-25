@@ -50,9 +50,9 @@ test("workspace listings include the three auxiliary controls without admitting 
 
 test("auxiliary JUnit controls must pass exactly once and never become fixture credit", () => {
   const fixture = Object.values(TYPECHECKER_TESTS)[0];
-  const control = auxiliary["vize_canon::fix_history_diagnostics"][0];
+  const control = auxiliary["vize_typechecker::fix_history_diagnostics"][0];
   const record = (name: string, body = "") =>
-    `<testcase classname="vize_canon::fix_history_diagnostics" name="${name}">${body}</testcase>`;
+    `<testcase classname="vize_typechecker::fix_history_diagnostics" name="${name}">${body}</testcase>`;
   const packets = record(fixture) + record(control);
   assert.deepEqual(passedFixtureTests(packets, true), [fixture]);
   assert.throws(() => passedFixtureTests(packets), /unplanned Canon test identity/u);

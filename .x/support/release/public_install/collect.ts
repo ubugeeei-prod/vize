@@ -87,7 +87,7 @@ export async function collect(args: CollectArguments): Promise<Record<string, un
   const node = exactPath(args.node);
   if (!executable(node)) throw new CustodyError("explicit Node executable required");
   const hook = exactPath(
-    path.join(producerRoot, "tools/support/release/public_install/native-custody.cjs"),
+    path.join(producerRoot, ".x/support/release/public_install/native-custody.cjs"),
   );
   const lockPath = exactPath(path.join(install, "package-lock.json"), install);
   const lockBytes = fs.readFileSync(lockPath);
@@ -196,7 +196,7 @@ export async function collect(args: CollectArguments): Promise<Record<string, un
   }
   const cliBin = exactPath(path.join(cliRoot, String(lookup(cliManifest, "bin", "vize"))), cliRoot);
   const distCli = exactPath(path.join(cliRoot, "dist/cli.mjs"), install);
-  if (!fs.readFileSync(cliBin).equals(sourceFile(root, source.H, "npm/cli/bin/vize")))
+  if (!fs.readFileSync(cliBin).equals(sourceFile(root, source.H, "cli/npm/vize/bin/vize")))
     throw new CustodyError("public CLI wrapper differs from H");
   recheckFiles(archiveReceipts);
   writeNew(payloadManifest, {

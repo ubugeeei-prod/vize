@@ -134,5 +134,6 @@ fn is_tsrx(uri: &tower_lsp::lsp_types::Url) -> bool {
     let path = uri
         .to_file_path()
         .unwrap_or_else(|_| std::path::PathBuf::from(uri.path()));
-    vize_l0::dialect::FileKind::of_path(&path) == Some(vize_l0::dialect::FileKind::Tsrx)
+    vize_shared_lib::dialect::FileKind::of_path(&path)
+        == Some(vize_shared_lib::dialect::FileKind::Tsrx)
 }

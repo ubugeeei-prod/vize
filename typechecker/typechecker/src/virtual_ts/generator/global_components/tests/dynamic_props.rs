@@ -109,7 +109,8 @@ fn ordinary_namespaced_tags_keep_their_markup_reference() {
 #[test]
 fn expression_roots_keep_import_external_and_type_only_authority() {
     use crate::virtual_ts::component_reference::resolved_exact_component_binding_reference;
-    let mut analyzer = vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+    let mut analyzer =
+        vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full());
     analyzer.analyze_script_setup("import * as registry from './choices'; const Registry = {};");
     let summary = analyzer.finish();
     let options = crate::virtual_ts::VirtualTsOptions {
@@ -128,7 +129,8 @@ fn expression_roots_keep_import_external_and_type_only_authority() {
     type_only.insert(vize_carton::CompactString::new("external"));
     assert_eq!(resolve("external", &type_only), None);
 
-    let mut analyzer = vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+    let mut analyzer =
+        vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full());
     analyzer.analyze_script_setup("const Registry = {};");
     assert_eq!(
         resolved_exact_component_binding_reference(
@@ -159,24 +161,24 @@ fn declined_plain_and_unadmitted_roots_and_legacy_keep_complete_output() {
         );
         let template = vize_carton::cstr!("<component :is=\"{expression}\" count=\"wrong\" />");
         let allocator = vize_carton::Allocator::new();
-        let (mut root, errors) = vize_armature::parse_with_options(
+        let (mut root, errors) = vize_parser::parse_with_options(
             &allocator,
             &template,
-            vize_relief::options::ParserOptions {
+            vize_ast::options::ParserOptions {
                 is_native_tag: Some(vize_carton::is_native_tag),
                 ..Default::default()
             },
         );
         assert!(errors.is_empty(), "{errors:?}");
         let mut analyzer =
-            vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+            vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full());
         analyzer.analyze_script_setup(&script);
         analyzer.analyze_template(&root);
         let summary = analyzer.finish();
         if matches!(expression, r"regis\u0074ry.Choice" | "(registry).Choice") {
-            assert!(vize_croquis::facts::component_usage_list(&summary).is_empty());
+            assert!(vize_semantic::facts::component_usage_list(&summary).is_empty());
         }
-        let emit = |root: &vize_relief::RootNode<'_>| {
+        let emit = |root: &vize_ast::RootNode<'_>| {
             generate_virtual_ts_with_offsets_and_checks(
                 &summary,
                 Some(&script),
@@ -191,19 +193,18 @@ fn declined_plain_and_unadmitted_roots_and_legacy_keep_complete_output() {
             )
         };
         let fresh = emit(&root);
-        let Some(vize_relief::TemplateChildNode::Element(element)) = root.children.first_mut()
-        else {
+        let Some(vize_ast::TemplateChildNode::Element(element)) = root.children.first_mut() else {
             panic!("actual component element");
         };
         let expression_node = element
             .props
             .iter_mut()
             .find_map(|prop| match prop {
-                vize_relief::PropNode::Directive(directive) => directive.exp.as_mut(),
+                vize_ast::PropNode::Directive(directive) => directive.exp.as_mut(),
                 _ => None,
             })
             .expect("actual bound is");
-        let vize_relief::ExpressionNode::Simple(expression_node) = expression_node else {
+        let vize_ast::ExpressionNode::Simple(expression_node) = expression_node else {
             panic!("actual named bound-is expression");
         };
         assert!(expression_node.js_ast.take().is_some());

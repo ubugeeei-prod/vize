@@ -14,6 +14,6 @@ commands {
   cargo build "${cargo_args[@]}"
   executable="$build_dir/release/vize"
   if [ -f "$executable.exe" ]; then executable="$executable.exe"; fi
-  node tools/support/github/native-cli.ts stage-host npm/native "$executable" npm/cli
+  node .x/support/github/native-cli.ts stage-host ffi/node "$executable" cli/npm/vize
   """#
 }

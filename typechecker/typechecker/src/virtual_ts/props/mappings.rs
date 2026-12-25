@@ -4,7 +4,7 @@ use std::ops::Range;
 
 use oxc_syntax::identifier::is_identifier_name;
 use vize_carton::{String, append};
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 use super::super::helpers::{is_reserved_identifier, to_safe_identifier};
 use crate::virtual_ts::{VizeMapping, VizeSemanticLink, VizeSemanticLinkKind};

@@ -15,14 +15,14 @@ de haut niveau, puis utilisez ce guide pour trouver les fichiers d’implémenta
 Vize conserve la plupart des comportements produits dans l’espace de travail Rust, les paquets JavaScript agissant comme
 couches de distribution et d’intégration.
 
-| Chemin    | Ce qui y vit                                                                                                                              |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `crates/` | Rust crates pour l’analyse, la compilation, le linting, la mise en forme, la vérification de type, le LSP, la CLI et les liaisons natives |
-| `npm/`    | Packages JavaScript pour Vite, Nuxt, extensions d’éditeurs, intégrations Musea, et wrappers de paquets publiés                            |
-| `docs/`   | Documentation utilisateur, notes d’architecture, notes de version et thème du site docs                                                   |
-| `tests/`  | Fixtures inter-packages, projets réels, tests d’outillages et gouvernance instantanée                                                     |
-| `tools/benchmarks/scripts/`  | Scripts de comparaison de performance et application budgétaire des benchmarks de RP                                                      |
-| `tools/`  | Automatisation de dépôt qui ne fait pas partie du produit expédié                                                                         |
+| Chemin                   | Ce qui y vit                                                                                                                              |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `crates/`                | Rust crates pour l’analyse, la compilation, le linting, la mise en forme, la vérification de type, le LSP, la CLI et les liaisons natives |
+| `npm/`                   | Packages JavaScript pour Vite, Nuxt, extensions d’éditeurs, intégrations Musea, et wrappers de paquets publiés                            |
+| `docs/`                  | Documentation utilisateur, notes d’architecture, notes de version et thème du site docs                                                   |
+| `tests/`                 | Fixtures inter-packages, projets réels, tests d’outillages et gouvernance instantanée                                                     |
+| `.x/benchmarks/scripts/` | Scripts de comparaison de performance et application budgétaire des benchmarks de RP                                                      |
+| `.x/`                    | Automatisation de dépôt qui ne fait pas partie du produit expédié                                                                         |
 
 Lorsqu’un changement traverse les répertoires, le propriétaire est généralement la couche qui crée le comportement
 visible par l’utilisateur. Par exemple, un changement de sortie du compilateur appartient à `crates/`, même lorsque la reproduction provient de
@@ -34,12 +34,12 @@ La plupart des modifications de sources suivent le même flux de données :
 
 ```mermaid
 graph LR
-    Source[".vue source"] --> Armature["vize_armature<br/>tokenize and parse"]
-    Armature --> Relief["vize_relief<br/>AST and options"]
-    Relief --> Croquis["vize_croquis<br/>semantic analysis"]
+    Source[".vue source"] --> Armature["vize_parser<br/>tokenize and parse"]
+    Armature --> Relief["vize_ast<br/>AST and options"]
+    Relief --> Croquis["vize_semantic<br/>semantic analysis"]
     Croquis --> Atelier["atelier crates<br/>compile output"]
     Croquis --> Tools["patina / canon / maestro<br/>tool features"]
-    Atelier --> Vitrine["vize_vitrine<br/>NAPI and WASM"]
+    Atelier --> Vitrine["vize_ffi<br/>NAPI and WASM"]
     Vitrine --> Packages["npm packages"]
 ```
 
@@ -48,35 +48,35 @@ n’ajouter que le comportement qu’elle possède.
 
 ## Points d’entrée de caisse
 
-| Changement de zone                  | Commencez ici                          | Alors vérifie                                                                |
-| ----------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------- |
-| Analyse syntaxique de modèles       | `crates/vize_armature/src/lib.rs`      | Fixatures de parseurs et instantanés AST attendus                            |
-| Forme AST et options du compilateur | `crates/vize_relief/src/lib.rs`        | compilateur en aval, appels LINT et formateur                                |
-| Sémantique des modèles              | `crates/vize_croquis/src/lib.rs`       | Helpers de portée, liaison, réactivité et TypeScript virtuels                |
-| Comportement partagé du compilateur | `crates/vize_atelier_core/src/lib.rs`  | Caisses d’atelier spécifiques au backend                                     |
-| Sortie du modèle client             | `crates/vize_atelier_dom/src/lib.rs`   | Instantanés de code générés et tests d’accessoires à l’exécution             |
-| Sortie de vapeur                    | `crates/vize_atelier_vapor/src/lib.rs` | Règles spécifiques à la vapeur et sortie réelle des matchs                   |
-| Sortie SSR                          | `crates/vize_atelier_ssr/src/lib.rs`   | Instantanés SSR, évasion et comportement d’hydratation                       |
-| Orchestration SFC                   | `crates/vize_atelier_sfc/src/lib.rs`   | script, modèle, style, HMR et chemins de la source-map                       |
-| Règles de peluches                  | `crates/vize_patina/src/lib.rs`        | Instantanés de règles et diagnostics localisés                               |
-| Vérification de type                | `crates/vize_canon/src/lib.rs`         | TS et diagnostics `corsa-bind` virtuels générés                              |
-| Comportement des LSP                | `crates/vize_maestro/src/lib.rs`       | Gestionnaires de serveurs, documents virtuels et tests de fumée de l’éditeur |
-| Mise en forme                       | `crates/vize_glyph/src/lib.rs`         | Instantanés dorés de mise en forme                                           |
-| Fixations natives et WASM           | `crates/vize_vitrine/src/lib.rs`       | Enveloppes de paquets NPM et déclarations de types générées                  |
-| Comportement de la CLI              | `crates/vize/src/main.rs`              | modules de commande, snapshots, et tests d’intégration build/check/lint      |
+| Changement de zone                  | Commencez ici                             | Alors vérifie                                                                |
+| ----------------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------- |
+| Analyse syntaxique de modèles       | `compiler/parser/src/lib.rs`              | Fixatures de parseurs et instantanés AST attendus                            |
+| Forme AST et options du compilateur | `compiler/ast/src/lib.rs`                 | compilateur en aval, appels LINT et formateur                                |
+| Sémantique des modèles              | `semantic/semantic/src/lib.rs`            | Helpers de portée, liaison, réactivité et TypeScript virtuels                |
+| Comportement partagé du compilateur | `compiler/legacy/atelier_core/src/lib.rs` | Caisses d’atelier spécifiques au backend                                     |
+| Sortie du modèle client             | `compiler/vdom/src/lib.rs`                | Instantanés de code générés et tests d’accessoires à l’exécution             |
+| Sortie de vapeur                    | `compiler/vapor/src/lib.rs`               | Règles spécifiques à la vapeur et sortie réelle des matchs                   |
+| Sortie SSR                          | `compiler/ssr/src/lib.rs`                 | Instantanés SSR, évasion et comportement d’hydratation                       |
+| Orchestration SFC                   | `compiler/sfc/src/lib.rs`                 | script, modèle, style, HMR et chemins de la source-map                       |
+| Règles de peluches                  | `linter/linter/src/lib.rs`                | Instantanés de règles et diagnostics localisés                               |
+| Vérification de type                | `typechecker/typechecker/src/lib.rs`      | TS et diagnostics `corsa-bind` virtuels générés                              |
+| Comportement des LSP                | `language_tools/server/src/lib.rs`        | Gestionnaires de serveurs, documents virtuels et tests de fumée de l’éditeur |
+| Mise en forme                       | `formatter/formatter/src/lib.rs`          | Instantanés dorés de mise en forme                                           |
+| Fixations natives et WASM           | `ffi/ffi/src/lib.rs`                      | Enveloppes de paquets NPM et déclarations de types générées                  |
+| Comportement de la CLI              | `cli/vize/src/main.rs`                    | modules de commande, snapshots, et tests d’intégration build/check/lint      |
 
 Privilégiez d’abord le point d’entrée public de la caisse. De nombreuses caisses disposent de modules `lib.rs` compacts qui
 réexporter les modules internes qu’un contributeur est censé toucher.
 
 ## Points d’entrée de paquets JavaScript
 
-| Package                     | Entrée de source                                                 | Limite de rouille                                     |
-| --------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------- |
-| `@vizejs/vite-plugin`       | `npm/builder/vite/src/index.ts`                                  | `@vizejs/native` à travers `vize_vitrine`             |
-| `@vizejs/nuxt`              | `npm/framework/nuxt/src/index.ts`                                | Options de plugins Vite et intégration des composants |
-| `@vizejs/wasm`              | généré des paquets autour `vize_vitrine` exportations WASM       | `crates/vize_vitrine/src/wasm`                        |
-| `@vizejs/vite-plugin-musea` | `npm/builder/vite-musea/src/index.ts` et code de package associé | `vize_musea` API exposées via des liaisons            |
-| `oxlint-plugin-vize`        | `npm/linter/oxlint/src/index.ts`                                         | `vize_patina` diagnostic par liaisons                 |
+| Package                     | Entrée de source                                                       | Limite de rouille                                     |
+| --------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------- |
+| `@vizejs/vite-plugin`       | `builders/vite/src/index.ts`                                           | `@vizejs/native` à travers `vize_ffi`                 |
+| `@vizejs/nuxt`              | `builders/nuxt/src/index.ts`                                           | Options de plugins Vite et intégration des composants |
+| `@vizejs/wasm`              | généré des paquets autour `vize_ffi` exportations WASM                 | `ffi/ffi/src/wasm`                                    |
+| `@vizejs/vite-plugin-musea` | `gallery/adapters/vite-plugin/src/index.ts` et code de package associé | `vize_gallery` API exposées via des liaisons          |
+| `oxlint-plugin-vize`        | `linter/adapters/oxlint/src/index.ts`                                  | `vize_linter` diagnostic par liaisons                 |
 
 Utilisez les tests de paquet pour le câblage d’intégration, mais gardez la sémantique du langage dans les tests Rust. La couche package
 devrait surtout prouver que les options, modules virtuels, HMR et appels natifs sont connectés.
@@ -117,7 +117,7 @@ L’automatisation des dépôts préfère les packages de commandes MoonBit sous
 chemin normal du paquet (`moon run --target native tools/moon/cmd/<name> -- <args>`), partagent la chaîne d’outils
 qui construit déjà le compilateur, et sont couverts par `tests/tooling/*.test.ts` suites qui les
 via `moon run` et affirment la sortie attendue complète. Les tâches root les invoquent avec l’aide `moonScript`
-dans `tools/config/vite-plus/task-commands.ts`, de sorte que chaque consommateur garde un nom de tâche stable plutôt que
+dans `.x/config/vite-plus/task-commands.ts`, de sorte que chaque consommateur garde un nom de tâche stable plutôt que
 une commande en ligne.
 
 Les bons candidats MoonBit sont petits, purs et peu dépendants : analyse d’arguments, transformations de
@@ -126,7 +126,7 @@ JSON ou texte, inventaires et vérifications de réussite/échec dont la correct
 Gardez un script dans Node (`.mjs`) lorsque MoonBit ajouterait de la friction plutôt que de la supprimer :
 
 - Il est importé sous forme de module par d’autres JavaScript ou par une suite `node --test` (par exemple
-  `tools/ci/commands/github/release-platforms.rs`), donc la réécrire diviserait une source en deux langues.
+  `.x/ci/commands/github/release-platforms.rs`), donc la réécrire diviserait une source en deux langues.
   - Cela dépend de l’écosystème npm (bibliothèques globbing, outils de paquets, SDKs d’action GitHub) ou de
     API uniquement pour les nœuds qui n’ont pas d’équivalent MoonBit.
 - Il est suffisamment vaste ou exploratoire pour que son comportement ne soit pas encore déterminé par un test à sortie complète ; Ne le fais pas

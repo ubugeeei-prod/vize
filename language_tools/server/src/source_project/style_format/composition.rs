@@ -3,13 +3,13 @@
 use super::*;
 use crate::{source_project::SourceSnapshotCache, utils::offset_to_position_str};
 use tower_lsp::lsp_types::{GotoDefinitionResponse, Position, Url};
-use vize_glyph::FormatOptions;
-use vize_l0::config::{VueDialect, VueVersion};
-use vize_l1::{
+use vize_formatter::FormatOptions;
+use vize_ir_l1::{
     container::vue::DescriptorOptions,
     css::{AuthoredClasses, lang::StyleLanguage},
 };
-use vize_patina::rules::css::{CssLintResult, CssLinter, StyleRuleInput};
+use vize_linter::rules::css::{CssLintResult, CssLinter, StyleRuleInput};
+use vize_shared_lib::config::{VueDialect, VueVersion};
 
 struct Outputs {
     css: String,

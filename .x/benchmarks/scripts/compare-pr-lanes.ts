@@ -1,7 +1,7 @@
 /**
  * Lane catalogue for the PR and long-baseline benchmark gates.
  *
- * `tools/benchmarks/scripts/compare-pr.ts` times each lane defined here for a base and a head
+ * `.x/benchmarks/scripts/compare-pr.ts` times each lane defined here for a base and a head
  * `vize` binary. `.github/workflows/03-source-comparison.yml` runs that comparison twice:
  * per pull request against the PR base, and weekly against one fixed
  * historical SHA (#3586). Both runs read this list, so a surface is only
@@ -29,7 +29,7 @@ export type BenchmarkLane = {
  * Lanes are pinned to a single Rayon worker by default so a change in per-file
  * work cannot be diluted by the runner's core count. The `max` lanes delete the
  * pin instead of writing a core count, because that is exactly what the
- * published tool benchmark measures: `tools/benchmarks/scripts/compare-tools.mjs` runs its
+ * published tool benchmark measures: `.x/benchmarks/scripts/compare-tools.mjs` runs its
  * `vize-lint-max` / `vize-fmt-max` variants with no `RAYON_NUM_THREADS` set at
  * all, so Rayon sizes its own pool from the machine.
  */
@@ -54,7 +54,7 @@ export function laneEnvironment(
  * with the Rayon pool unpinned, so 5% of their wall time is under 2ms -- inside
  * process startup and scheduler jitter on a shared 32-vCPU runner. Every
  * release commit gives a free null measurement, because its diff is version
- * strings in manifests, `Cargo.lock`, `editors/*` and READMEs and cannot change
+ * strings in manifests, `Cargo.lock`, `language_tools/editors/*` and READMEs and cannot change
  * throughput. Over the seven such comparisons run since #3622 introduced the
  * paired estimator (v0.313.0 through v0.317.0):
  *
@@ -127,9 +127,9 @@ export function makeTasks(inputDir: string, taskFilter: string): BenchmarkLane[]
       id: "fmt",
       label: "Format (1T)",
       // `*.vue` instead of `.`: fmt expands `.` into a gitignore-aware walk
-      // and tools/benchmarks/scripts/__in__ is gitignored, so that walk finds zero files; the
+      // and .x/benchmarks/scripts/__in__ is gitignored, so that walk finds zero files; the
       // plain glob matches the corpus directly (same invocation as
-      // tools/benchmarks/scripts/fmt.ts and compare-tools.mjs). `--check` formats in memory and
+      // .x/benchmarks/scripts/fmt.ts and compare-tools.mjs). `--check` formats in memory and
       // never writes, so the corpus stays byte-identical between the
       // alternating base/head runs. The generated corpus is intentionally
       // unformatted, so the non-zero "would reformat" exit is expected.

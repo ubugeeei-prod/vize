@@ -1,6 +1,6 @@
 use super::selected;
 use crate::markup::{AttributeOperandError, ConditionKind};
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn short_head_retains_the_actual_slot_and_can_end_before_owner_move() {
@@ -60,7 +60,7 @@ fn independent_same_buffer_and_equal_byte_copy_headers_cannot_select_a_head() {
         .observe_expression()
         .unwrap();
     let other = super::selected(&arena, source);
-    let copy = vize_l0::String::from(source);
+    let copy = vize_shared_lib::String::from(source);
     let copied = super::selected(&arena, copy.as_str());
     for foreign in [&other, &copied] {
         let element = foreign.children().next().unwrap().into_element().unwrap();

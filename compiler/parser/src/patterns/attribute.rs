@@ -2,8 +2,8 @@
 
 use super::{MatchArm, MatchPattern, PatternKind, PatternSyntaxError, parse_match_pattern};
 use oxc_span::Span;
-use vize_l0::String;
-use vize_l1::markup::entity::{EntityContext, decode_one};
+use vize_ir_l1::markup::entity::{EntityContext, decode_one};
+use vize_shared_lib::String;
 
 struct Attribute {
     text: String,

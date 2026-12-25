@@ -6,9 +6,9 @@ import type {
   LinterConfig,
   TypeCheckerConfig,
   VueOptions,
-} from "../../../../cli/src/types/index.ts";
+} from "../../../../cli/npm/vize/src/types/index.ts";
 
-export type { VueOptions, VueOptionsEntry } from "../../../../cli/src/types/index.ts";
+export type { VueOptions, VueOptionsEntry } from "../../../../cli/npm/vize/src/types/index.ts";
 
 /** Inherit configuration additions from the consumer's Vite+ version. */
 export type VitePlusConfig = Parameters<typeof defineConfig>[0];

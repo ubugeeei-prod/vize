@@ -1,18 +1,18 @@
 use super::capture::Target;
 use serde_json::{Value, json};
 use std::fmt::Debug;
-use vize_l0::{Span, String, cstr};
-use vize_l1::markup::AttributeValueOperand;
-use vize_l1_to_l2::native_file::{NativeSelectedSfcIssueKind, NativeSelectedSfcObservation};
-use vize_l2::{
+use vize_ir_l1::markup::AttributeValueOperand;
+use vize_ir_l1_to_l2::native_file::{NativeSelectedSfcIssueKind, NativeSelectedSfcObservation};
+use vize_ir_l2::{
     file::{L2Ir, NativeL2IrAttributeValueState},
     op::Op,
     walk::NodeRef,
 };
-use vize_l3::decision::{
+use vize_ir_l3::decision::{
     OriginalAttributeAnalysis, ssr::build_template_ssr_decisions,
     template::build_template_dom_decisions, vapor::build_template_vapor_decisions,
 };
+use vize_shared_lib::{Span, String, cstr};
 
 pub fn span(span: Span) -> Value {
     json!({"start":span.start,"end":span.end})

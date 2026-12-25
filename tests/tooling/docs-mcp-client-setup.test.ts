@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
-import { toolDefinitions } from "../../npm/mcp-musea/src/tools/definitions.ts";
+import { toolDefinitions } from "../../gallery/mcp/src/tools/definitions.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const documents = ["en", "ja"].map((locale) => ({
@@ -14,7 +14,7 @@ const documents = ["en", "ja"].map((locale) => ({
     "utf8",
   ),
 }));
-const manifest = JSON.parse(readFileSync(path.join(root, "npm/mcp-musea/package.json"), "utf8"));
+const manifest = JSON.parse(readFileSync(path.join(root, "gallery/mcp/package.json"), "utf8"));
 
 function servers(source: string) {
   return [...source.matchAll(/\x60\x60\x60json\n([\s\S]*?)\n\x60\x60\x60/g)].map((match) => {
@@ -50,7 +50,7 @@ test("MCP client samples launch the installed binary from an explicit project ro
 test("documented server arguments reach the actual CLI parser without relying on client cwd", () => {
   const temporary = mkdtempSync(path.join(os.tmpdir(), "vize-docs-mcp-"));
   try {
-    const original = readFileSync(path.join(root, "npm/mcp-musea/src/cli.ts"), "utf8");
+    const original = readFileSync(path.join(root, "gallery/mcp/src/cli.ts"), "utf8");
     assert.ok(original.includes('import { startServer } from "./index.js";'));
     writeFileSync(
       path.join(temporary, "cli.mjs"),
@@ -60,7 +60,7 @@ test("documented server arguments reach the actual CLI parser without relying on
       path.join(temporary, "index.mjs"),
       "export async function startServer(projectRoot) { console.log(JSON.stringify({ projectRoot })); }\n",
     );
-    const readme = readFileSync(path.join(root, "npm/mcp-musea/README.md"), "utf8");
+    const readme = readFileSync(path.join(root, "gallery/mcp/README.md"), "utf8");
     const block = readme.match(/\x60\x60\x60json\n([\s\S]*?)\n\x60\x60\x60/);
     assert.ok(block, "preserve the package README client example");
     const examples = [...servers(documents[0].source), JSON.parse(block[1]).mcpServers.musea];

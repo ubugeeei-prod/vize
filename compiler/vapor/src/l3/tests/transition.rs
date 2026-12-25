@@ -94,10 +94,10 @@ fn transition_payload_owns_wrapper_identity_and_checks_css_mutation() {
     let allocator = Allocator::new();
     let source = r#"<TransitionGroup tag="ul" :css="false"><li v-for="item in items" :key="item.id">{{ item.text }}</li></TransitionGroup>"#;
     let scratch = Allocator::new();
-    let (tree, errors) = vize_l1::markup::parse(&scratch, source);
-    let s2 = vize_l1_to_l2::lower(&scratch, &tree, &errors);
+    let (tree, errors) = vize_ir_l1::markup::parse(&scratch, source);
+    let s2 = vize_ir_l1_to_l2::lower(&scratch, &tree, &errors);
     let retained = crate::l3::retained::Retained::collect(&allocator, &s2.artifact.root);
-    let mut s3 = vize_l2_to_l3::lower(&allocator, &s2.artifact.root);
+    let mut s3 = vize_ir_l2_to_l3::lower(&allocator, &s2.artifact.root);
     let tag = s3
         .l3ir
         .operands
@@ -107,7 +107,7 @@ fn transition_payload_owns_wrapper_identity_and_checks_css_mutation() {
     tag.value.text = "div";
     let code = super::generated(crate::l3::admit(s3, &retained), &allocator);
     assert!(code.contains("tag: () => (\"div\")"), "{code}");
-    let mut s3 = vize_l2_to_l3::lower(&allocator, &s2.artifact.root);
+    let mut s3 = vize_ir_l2_to_l3::lower(&allocator, &s2.artifact.root);
     let css = s3
         .l3ir
         .operands

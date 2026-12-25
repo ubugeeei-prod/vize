@@ -1,6 +1,6 @@
 use super::{Work, resolve_indexed};
 use crate::codegen::source_map::{SourceMapBuilder, resolve_positions};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 fn builder(rows: &[(usize, u32, Option<&str>)]) -> SourceMapBuilder {
     let mut builder = SourceMapBuilder::new();

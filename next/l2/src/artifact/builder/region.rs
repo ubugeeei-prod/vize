@@ -4,7 +4,7 @@ use super::{Builder, L2TemplateError};
 use crate::expr::ExprRef;
 use crate::op::{Attribute, Namespace};
 use crate::provenance::ProvenanceRecord;
-use vize_l0::{Span, id::NodeId};
+use vize_shared_lib::{Span, id::NodeId};
 
 /// A child region with access only to checked node factories and provenance.
 pub struct RegionBuilder<'s, 'a> {
@@ -12,7 +12,7 @@ pub struct RegionBuilder<'s, 'a> {
 }
 
 impl<'a> RegionBuilder<'_, 'a> {
-    pub(crate) fn allocator(&self) -> &'a vize_l0::Allocator {
+    pub(crate) fn allocator(&self) -> &'a vize_shared_lib::Allocator {
         self.builder.allocator
     }
 
@@ -28,7 +28,7 @@ impl<'a> RegionBuilder<'_, 'a> {
         &mut self,
         tag: &'a str,
         namespace: Namespace,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         children: impl FnOnce(&mut RegionBuilder<'_, 'a>, NodeId),
     ) -> Result<(NodeId, super::ElementAllocation<'a>), L2TemplateError> {
@@ -59,7 +59,7 @@ impl<'a> RegionBuilder<'_, 'a> {
     pub(crate) fn begin_native_else(
         &mut self,
         node: NodeId,
-        input: &vize_l1::markup::AttributeElse<'a>,
+        input: &vize_ir_l1::markup::AttributeElse<'a>,
     ) -> Result<(), L2TemplateError> {
         self.builder.begin_native_else(node, input)
     }
@@ -178,7 +178,7 @@ impl<'a> RegionBuilder<'_, 'a> {
         &mut self,
         tag: &'a str,
         namespace: Namespace,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         children: impl FnOnce(&mut RegionBuilder<'_, 'a>, NodeId),
     ) -> Result<NodeId, L2TemplateError> {
@@ -188,7 +188,7 @@ impl<'a> RegionBuilder<'_, 'a> {
     pub fn component(
         &mut self,
         name: &'a str,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         children: impl FnOnce(&mut RegionBuilder<'_, 'a>, NodeId),
     ) -> Result<NodeId, L2TemplateError> {

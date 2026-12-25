@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { parse as parseToml } from "@iarna/toml";
 import { parse as parseYaml } from "yaml";
 
-// docs/davinci/decisions/2026-11-17-creusot-inventory.md: a law counts only
+// docs/next/decisions/2026-11-17-creusot-inventory.md: a law counts only
 // when CI runs its verifier. Every `#[kani::proof]` harness must be reached by
 // a Kani step of a generated workflow, either from the standalone root Kani
 // compiles or through the module tree of a `--manifest-path` crate whose

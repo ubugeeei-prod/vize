@@ -18,7 +18,7 @@ import {
   verifyPublicInstallation,
   type Case,
   type Original,
-} from "../../tools/support/compat/content-mapper/official-fixtures.ts";
+} from "../../.x/support/compat/content-mapper/official-fixtures.ts";
 
 const stdout = "App.vue(1,7): error TS2322: Type 'string' is not assignable to type 'number'.\n";
 const files = { "tsconfig.json": "{}", "App.vue": "const count: number = 'bad'" };

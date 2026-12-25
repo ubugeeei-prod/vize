@@ -2,7 +2,7 @@
 
 use oxc_ast::ast::JSXElementName;
 use oxc_span::Span;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// The XML namespace prefixes a JSX tag may legitimately carry.
 ///
@@ -51,7 +51,7 @@ pub(crate) fn identifier_name<'n>(name: &'n JSXElementName<'_>) -> Option<&'n st
 /// Whether a JSX element name refers to a component rather than an intrinsic
 /// (HTML/SVG) element.
 ///
-/// Native Vize JSX follows the casing convention also used by `vize_patina`:
+/// Native Vize JSX follows the casing convention also used by `vize_linter`:
 /// a tag beginning with a lowercase ASCII letter is intrinsic. Babel
 /// compatibility instead follows `@vue/babel-plugin-jsx`: only known HTML and
 /// SVG identifiers are intrinsic, so unknown lowercase and MathML identifiers
@@ -70,7 +70,7 @@ pub(crate) fn is_component(name: &JSXElementName<'_>, babel_compat: bool) -> boo
 
 fn is_identifier_component(name: &str, babel_compat: bool) -> bool {
     if babel_compat {
-        !vize_l0::is_html_tag(name) && !vize_l0::is_svg_tag(name)
+        !vize_shared_lib::is_html_tag(name) && !vize_shared_lib::is_svg_tag(name)
     } else {
         !is_intrinsic(name)
     }

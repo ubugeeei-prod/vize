@@ -7,8 +7,8 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { generateCorpus } from "../../tools/benchmarks/scripts/generate.mjs";
-import { evaluateBudget } from "../../tools/benchmarks/scripts/check-gate-report.ts";
+import { generateCorpus } from "../../.x/benchmarks/scripts/generate.mjs";
+import { evaluateBudget } from "../../.x/benchmarks/scripts/check-gate-report.ts";
 import { resolveVizeCommand } from "../_helpers/realworld-typecheck.ts";
 import {
   requireTypecheckDependency,
@@ -16,7 +16,7 @@ import {
 } from "./support/typecheck-dependency.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const gateScript = path.join(root, "tools/benchmarks/scripts/check-gate.mjs");
+const gateScript = path.join(root, ".x/benchmarks/scripts/check-gate.mjs");
 const outputRoot = path.join(root, "target/vize-tests/check-bench-gate");
 
 type GateRun = {
@@ -47,7 +47,7 @@ function sha256Of(filePath: string): string {
 
 function readVueVersion(): string {
   const candidates = [
-    path.join(root, "tools/benchmarks/scripts/node_modules/vue/package.json"),
+    path.join(root, ".x/benchmarks/scripts/node_modules/vue/package.json"),
     path.join(root, "node_modules/vue/package.json"),
     path.join(root, "tests/node_modules/vue/package.json"),
   ];

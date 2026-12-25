@@ -7,7 +7,7 @@ import { test } from "node:test";
 import {
   nativeHistoryReceipt,
   validateNativeHistoryBuild,
-} from "../../npm/native/scripts/formatter-history-build.mts";
+} from "../../ffi/node/scripts/formatter-history-build.mts";
 import {
   cleanExpected,
   corpus,
@@ -69,7 +69,7 @@ function requireBinding(value: unknown): asserts value is Binding {
 
 function native(): Binding {
   if (binding) return binding;
-  const nativeDir = path.join(root, "npm/native");
+  const nativeDir = path.join(root, "ffi/node");
   const receiptBytes = fs.readFileSync(nativeHistoryReceipt(nativeDir));
   const receipt: unknown = JSON.parse(receiptBytes.toString());
   validateNativeHistoryBuild(nativeDir, receipt);

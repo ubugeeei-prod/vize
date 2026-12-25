@@ -6,7 +6,7 @@
 use std::sync::Arc;
 
 use tower_lsp::lsp_types::{Hover, Position, Range, Url};
-use vize_canon::{CorsaBridge, LspHover};
+use vize_typechecker::{CorsaBridge, LspHover};
 
 use super::{HoverBuilder, HoverService};
 use crate::ide::IdeContext;
@@ -213,7 +213,7 @@ fn authored_range(content: &str, (start, end): (usize, usize)) -> Range {
 }
 
 fn native_attribute_example(tag_name: &str, attr_name: &str, is_boolean: bool) -> String {
-    match (vize_l0::is_void_tag(tag_name), is_boolean) {
+    match (vize_shared_lib::is_void_tag(tag_name), is_boolean) {
         (true, true) => format!("<template>\n  <{tag_name} {attr_name}>\n</template>"),
         (true, false) => format!("<template>\n  <{tag_name} {attr_name}=\"...\">\n</template>"),
         (false, true) => {
@@ -226,7 +226,7 @@ fn native_attribute_example(tag_name: &str, attr_name: &str, is_boolean: bool) -
 }
 
 fn native_tag_example(tag_name: &str) -> String {
-    if vize_l0::is_void_tag(tag_name) {
+    if vize_shared_lib::is_void_tag(tag_name) {
         format!("<template>\n  <{tag_name}>\n</template>")
     } else {
         format!("<template>\n  <{tag_name}>...</{tag_name}>\n</template>")

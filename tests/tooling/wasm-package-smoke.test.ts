@@ -7,7 +7,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { smokeWasmPackage } from "../../tools/support/compat/npm/smoke-wasm-package.ts";
+import { smokeWasmPackage } from "../../.x/support/compat/npm/smoke-wasm-package.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const require = createRequire(import.meta.url);
@@ -19,10 +19,10 @@ function copyRepoFile(targetDir: string, relativePath: string): void {
 test("wasm package smoke validates exports, init guards, and runtime APIs", async () => {
   const packageDir = fs.mkdtempSync(path.join(os.tmpdir(), "vize-wasm-smoke-"));
 
-  copyRepoFile(packageDir, "npm/wasm/package.json");
-  copyRepoFile(packageDir, "npm/wasm/index.js");
-  copyRepoFile(packageDir, "npm/wasm/index.d.ts");
-  copyRepoFile(packageDir, "npm/wasm/lint-format.d.ts");
+  copyRepoFile(packageDir, "ffi/wasm/package.json");
+  copyRepoFile(packageDir, "ffi/wasm/index.js");
+  copyRepoFile(packageDir, "ffi/wasm/index.d.ts");
+  copyRepoFile(packageDir, "ffi/wasm/lint-format.d.ts");
   fs.writeFileSync(path.join(packageDir, "vize_vitrine.d.ts"), "export {};\n");
   fs.writeFileSync(
     path.join(packageDir, "vize_vitrine_bg.wasm"),
@@ -144,7 +144,7 @@ export function formatSfc(source) {
 test("wasm package smoke fails when wrapper entrypoint is missing", async () => {
   const packageDir = fs.mkdtempSync(path.join(os.tmpdir(), "vize-wasm-smoke-missing-"));
 
-  copyRepoFile(packageDir, "npm/wasm/package.json");
+  copyRepoFile(packageDir, "ffi/wasm/package.json");
   fs.writeFileSync(path.join(packageDir, "index.d.ts"), "export {};\n");
   fs.writeFileSync(
     path.join(packageDir, "vize_vitrine.js"),
@@ -160,9 +160,9 @@ test("wasm package declarations type-check a strict consumer", (t) => {
   const consumerDir = fs.mkdtempSync(path.join(os.tmpdir(), "vize-wasm-types-"));
   const packageDir = path.join(consumerDir, "node_modules", "@vizejs", "wasm");
   fs.mkdirSync(packageDir, { recursive: true });
-  copyRepoFile(packageDir, "npm/wasm/package.json");
-  copyRepoFile(packageDir, "npm/wasm/index.d.ts");
-  copyRepoFile(packageDir, "npm/wasm/lint-format.d.ts");
+  copyRepoFile(packageDir, "ffi/wasm/package.json");
+  copyRepoFile(packageDir, "ffi/wasm/index.d.ts");
+  copyRepoFile(packageDir, "ffi/wasm/lint-format.d.ts");
   t.after(() => fs.rmSync(consumerDir, { force: true, recursive: true }));
 
   fs.writeFileSync(

@@ -68,23 +68,23 @@ Chaque caisse Vize porte le nom d’un concept issu des arts visuels — peintur
 | **Musea**    | Pluriel de musée                  | Galerie composante — exposition de l’œuvre  |
 | **Fresque**  | Technique de peinture murale      | Cadre TUI — peindre le terminal             |
 
-Ce système de dénomination a un but pratique : il rend la hiérarchie des caisses intuitive. Quand vous voyez `vize_atelier_dom`, vous comprenez immédiatement qu’il s’agit d’un _atelier_ qui produit _des sorties VDOM_. Quand vous voyez `vize_patina`, vous savez que cela _polissent_ votre code.
+Ce système de dénomination a un but pratique : il rend la hiérarchie des caisses intuitive. Quand vous voyez `vize_compiler_vdom`, vous comprenez immédiatement qu’il s’agit d’un _atelier_ qui produit _des sorties VDOM_. Quand vous voyez `vize_linter`, vous savez que cela _polissent_ votre code.
 
 #### L’analogie de la sculpture
 
 L’analogie la plus profonde se situe entre la compilation logicielle et la sculpture. Considérez comment travaille un sculpteur :
 
-1. **Armature** — Le sculpteur commence par construire une armature : un squelette en fil de fer qui définit la structure de base. Dans Vize, l’analyseur (`vize_armature`) construit le cadre structurel (AST) à partir du texte source brut.
+1. **Armature** — Le sculpteur commence par construire une armature : un squelette en fil de fer qui définit la structure de base. Dans Vize, l’analyseur (`vize_parser`) construit le cadre structurel (AST) à partir du texte source brut.
 
-2. **Relief** — Le sculpteur construit la surface sur l’armadura, créant un _relief_ — une surface structurée qui s’avance depuis un plan plat. Dans Vize, l’AST (`vize_relief`) donne une forme structurée et tridimensionnelle à ce qui était à l’origine un texte plat.
+2. **Relief** — Le sculpteur construit la surface sur l’armadura, créant un _relief_ — une surface structurée qui s’avance depuis un plan plat. Dans Vize, l’AST (`vize_ast`) donne une forme structurée et tridimensionnelle à ce qui était à l’origine un texte plat.
 
-3. **Croquis** — Avant de s’engager dans une sculpture finale, l’artiste réalise des croquis rapides (_croquis_) pour comprendre le caractère essentiel du sujet. Dans Vize, l’analyse sémantique (`vize_croquis`) est un passage rapide qui capture le sens du code — quelles variables sont liées, quelles expressions sont valides — sans s’engager dans une cible de compilation.
+3. **Croquis** — Avant de s’engager dans une sculpture finale, l’artiste réalise des croquis rapides (_croquis_) pour comprendre le caractère essentiel du sujet. Dans Vize, l’analyse sémantique (`vize_semantic`) est un passage rapide qui capture le sens du code — quelles variables sont liées, quelles expressions sont valides — sans s’engager dans une cible de compilation.
 
-4. **Atelier** — Le sculpteur se déplace vers _l’atelier_ (atelier) pour créer la pièce finale. Plusieurs ateliers peuvent produire différentes interprétations du même sujet. Dans Vize, les backends de compilation (`vize_atelier_dom`, `vize_atelier_vapor`, `vize_atelier_ssr`) sont différents ateliers qui produisent différentes versions (VDOM, Vapor, SSR) du même AST analysé.
+4. **Atelier** — Le sculpteur se déplace vers _l’atelier_ (atelier) pour créer la pièce finale. Plusieurs ateliers peuvent produire différentes interprétations du même sujet. Dans Vize, les backends de compilation (`vize_compiler_vdom`, `vize_compiler_vapor`, `vize_compiler_ssr`) sont différents ateliers qui produisent différentes versions (VDOM, Vapor, SSR) du même AST analysé.
 
-5. **Vitrine** — L’œuvre finie est placée dans une _vitrine_ (vitrine en verre) afin que d’autres puissent l’observer. Dans Vize, les liaisons (`vize_vitrine`) sont une couche transparente qui permet aux consommateurs JavaScript d’accéder à la sortie compilée.
+5. **Vitrine** — L’œuvre finie est placée dans une _vitrine_ (vitrine en verre) afin que d’autres puissent l’observer. Dans Vize, les liaisons (`vize_ffi`) sont une couche transparente qui permet aux consommateurs JavaScript d’accéder à la sortie compilée.
 
-6. **Musea** — Enfin, les œuvres sont exposées dans un _musée_ pour leur appréciation et leur étude. Dans Vize, la galerie de composants (`vize_musea`) est l’endroit où les composants sont exposés, explorés et documentés.
+6. **Musea** — Enfin, les œuvres sont exposées dans un _musée_ pour leur appréciation et leur étude. Dans Vize, la galerie de composants (`vize_gallery`) est l’endroit où les composants sont exposés, explorés et documentés.
 
 #### L’analogie des métiers de qualité
 
@@ -104,7 +104,7 @@ Les caisses restantes suivent une analogie de savoir-faire :
 
 Vue 3.6 introduit le mode Vapor — une stratégie de compilation qui génère du code réactif à grains fins sans le DOM virtuel. Vize a été conçu avec le mode Vapor comme cible de compilation de première classe dès le premier jour.
 
-Alors que `@vue/compiler-sfc` ajouté progressivement le support Vapor, le `vize_atelier_vapor` de Vize a été construit parallèlement à `vize_atelier_dom` dès le début. Cela signifie que l’infrastructure de compilation partagée (`vize_atelier_core`) est conçue pour servir les deux modes de sortie de manière égale.
+Alors que `@vue/compiler-sfc` ajouté progressivement le support Vapor, le `vize_compiler_vapor` de Vize a été construit parallèlement à `vize_compiler_vdom` dès le début. Cela signifie que l’infrastructure de compilation partagée (`vize_atelier_core`) est conçue pour servir les deux modes de sortie de manière égale.
 
 ### 6. Souveraineté des développeurs
 
@@ -123,10 +123,10 @@ En même temps, Vize suit de près les spécifications officielles Vue.js. L’o
 
 Vize n’existe pas isolément. Elle s’inscrit dans un mouvement plus large visant à réécrire les outils JavaScript dans les langages système — ce que la communauté appelle « oxydation ». Vize adopte et s’intègre à cet écosystème :
 
-- **OXC** — Vize utilise le [Oxidation Compiler](https://oxc.rs/) (oxc) pour l’analyse JavaScript et TypeScript. OXC fournit l’analyse AST JS/TS haute performance qui alimente `vize_croquis` (analyse sémantique) et `vize_atelier_core` (génération de code). Plutôt que de réimplémenter un analyseur JS, Vize délègue à l’implémentation éprouvée d’OXC.
-- **oxlint** — Vize est conçu en pensant à [oxlint](https://oxc.rs/docs/guide/usage/linter) . Bien que `vize_patina` gère le linting spécifique à Vue, l’histoire plus large du linting JavaScript est mieux servie par le moteur de règles natif Rust d’oxlint. Les deux outils sont complémentaires, pas concurrents.
-- **Corsa** — La couche native d’exécution TypeScript de Vize, construite autour de [`corsa-bind`](https://github.com/ubugeeei/corsa-bind), représente la direction que Vize prend pour la vérification des types JavaScript/TypeScript sans tout faire passer par un compilateur hébergé en JavaScript. `vize_canon` utilise cette pile pour des diagnostics natifs tout en continuant à fournir une analyse de types de modèles spécifique à Vue.
-- **LightningCSS** — Vize utilise [LightningCSS](https://lightningcss.dev/) pour l’analyse et la transformation CSS au sein de `vize_atelier_sfc`, en tirant parti de son traitement CSS natif Rust pour les styles à portée optique.
+- **OXC** — Vize utilise le [Oxidation Compiler](https://oxc.rs/) (oxc) pour l’analyse JavaScript et TypeScript. OXC fournit l’analyse AST JS/TS haute performance qui alimente `vize_semantic` (analyse sémantique) et `vize_atelier_core` (génération de code). Plutôt que de réimplémenter un analyseur JS, Vize délègue à l’implémentation éprouvée d’OXC.
+- **oxlint** — Vize est conçu en pensant à [oxlint](https://oxc.rs/docs/guide/usage/linter) . Bien que `vize_linter` gère le linting spécifique à Vue, l’histoire plus large du linting JavaScript est mieux servie par le moteur de règles natif Rust d’oxlint. Les deux outils sont complémentaires, pas concurrents.
+- **Corsa** — La couche native d’exécution TypeScript de Vize, construite autour de [`corsa-bind`](https://github.com/ubugeeei/corsa-bind), représente la direction que Vize prend pour la vérification des types JavaScript/TypeScript sans tout faire passer par un compilateur hébergé en JavaScript. `vize_typechecker` utilise cette pile pour des diagnostics natifs tout en continuant à fournir une analyse de types de modèles spécifique à Vue.
+- **LightningCSS** — Vize utilise [LightningCSS](https://lightningcss.dev/) pour l’analyse et la transformation CSS au sein de `vize_compiler_sfc`, en tirant parti de son traitement CSS natif Rust pour les styles à portée optique.
 
 Il reste encore de nombreux défis non résolus dans ce domaine — interopérabilité AST entre outils, analyse incrémentale au-delà des frontières linguistiques, et cohérence de l’intégration de l’éditeur. Vize vise à être un terrain d’essai pour des solutions à ces problèmes au sein de l’écosystème Vue.js, contribuant ainsi au mouvement plus large de l’oxydation.
 

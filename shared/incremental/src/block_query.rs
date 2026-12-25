@@ -7,7 +7,7 @@ use crate::{
     db::{Block, l1_block, l2_page, sfc_blocks},
     descriptor::sfc_descriptor,
 };
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 #[cfg(feature = "open-block-queries")]
 pub(crate) mod open;

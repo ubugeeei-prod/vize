@@ -1,6 +1,6 @@
 use super::*;
 use crate::Severity;
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 #[derive(Debug, PartialEq, Eq)]
 struct Observed {
@@ -23,11 +23,11 @@ fn legacy_component(source: &str) -> Vec<Observed> {
 
 fn preserved(source: &str, html_tree_construction: bool) -> Vec<Observed> {
     let allocator = Allocator::new();
-    let options = vize_armature::ParserOptions {
+    let options = vize_parser::ParserOptions {
         html_tree_construction,
-        ..vize_armature::ParserOptions::default()
+        ..vize_parser::ParserOptions::default()
     };
-    let (_, errors) = vize_armature::Parser::with_options(&allocator, source, options).parse();
+    let (_, errors) = vize_parser::Parser::with_options(&allocator, source, options).parse();
     errors
         .iter()
         .filter(|error| !error.is_compatibility_notice())
@@ -224,7 +224,7 @@ fn a_duplicate_attribute_is_an_error_in_every_vue_dialect() {
     let source = "<div first=one FIRST=two></div>";
     let allocator = Allocator::new();
     let parsed = crate::markup::LintInput::lower(&allocator, source);
-    for version in [None, Some(vize_l0::config::VueVersion::V2)] {
+    for version in [None, Some(vize_shared_lib::config::VueVersion::V2)] {
         let linter = Linter::new().with_vue_version(version);
         let result = linter.l1_template_parse_lint_result("diagnostics.vue", source, &parsed);
         let severities: Vec<_> = result

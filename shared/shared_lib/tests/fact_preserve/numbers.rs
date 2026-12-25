@@ -8,11 +8,11 @@
 
 use std::sync::{Mutex, MutexGuard};
 
-use vize_l0::analysis::{
+use vize_shared_lib::analysis::{
     Analysis, AnalysisConsumer, AnalysisProducer, AnalysisRegistry, AnalysisTable, AnalysisView,
     Demand, ProducerEntry, ids,
 };
-use vize_l0::pass::{AnalysisId, Fusability, PassDesc, PassKind, Preserved};
+use vize_shared_lib::pass::{AnalysisId, Fusability, PassDesc, PassKind, Preserved};
 
 /// Serializes the tests that read the process-global production counter.
 static LOCK: Mutex<()> = Mutex::new(());

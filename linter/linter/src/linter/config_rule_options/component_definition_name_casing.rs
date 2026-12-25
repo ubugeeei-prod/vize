@@ -3,7 +3,7 @@
 
 use super::super::config::Linter;
 use crate::rules::vue::{ComponentDefinitionNameCasing, ComponentDefinitionNameCasingOption};
-use vize_l0::config::ComponentDefinitionNameCasingStyle;
+use vize_shared_lib::config::ComponentDefinitionNameCasingStyle;
 
 pub(super) fn apply(mut linter: Linter, style: ComponentDefinitionNameCasingStyle) -> Linter {
     if !linter
@@ -29,8 +29,8 @@ pub(super) fn apply(mut linter: Linter, style: ComponentDefinitionNameCasingStyl
 #[cfg(test)]
 mod tests {
     use crate::{LintPreset, Linter};
-    use vize_l0::String;
-    use vize_l0::config::ConfigLintRuleOptions;
+    use vize_shared_lib::String;
+    use vize_shared_lib::config::ConfigLintRuleOptions;
 
     const RULE: &str = "vue/component-definition-name-casing";
     const SOURCE: &str = "<script>\nexport default { name: 'MyComponent' }\n</script>\n<script setup>\ndefineOptions({ name: 'my-component' })\n</script>\n";

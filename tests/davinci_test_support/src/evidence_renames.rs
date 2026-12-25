@@ -2,7 +2,7 @@
 //!
 //! Reviewed outputs are pinned byte for byte, but some of them record `Debug`
 //! text, and `Debug` text names types. When a type is renamed, the pinned bytes
-//! stay untouched: `docs/davinci/plan/evidence-renames.json` registers the
+//! stay untouched: `docs/next/plan/evidence-renames.json` registers the
 //! rename (ordered, one entry per rename) with the evidence files that predate
 //! it, and a custody gate compares [`spell_back`] of the current output with
 //! the pinned file. Spelling back undoes, newest first, every registered rename
@@ -16,11 +16,11 @@ use std::path::Path;
 use std::sync::OnceLock;
 
 use serde_json::Value;
-use vize_l0::{CompactString, cstr};
+use vize_shared_lib::{CompactString, cstr};
 
 /// The registered map, relative to the repository root.
-pub const MAP_PATH: &str = "docs/davinci/plan/evidence-renames.json";
-const MAP: &str = include_str!("../../../docs/davinci/plan/evidence-renames.json");
+pub const MAP_PATH: &str = "docs/next/plan/evidence-renames.json";
+const MAP: &str = include_str!("../../../docs/next/plan/evidence-renames.json");
 
 /// One registered rename: `(old, new)` names and the evidence spelled with the old ones.
 #[derive(Debug, Clone, PartialEq, Eq)]

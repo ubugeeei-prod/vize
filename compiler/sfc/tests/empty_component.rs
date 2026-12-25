@@ -7,7 +7,7 @@
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -170,7 +170,7 @@ fn setup_export_errors_keep_original_utf8_offsets_and_byte_columns() {
 #[test]
 fn artifact_erasure_keeps_export_errors_on_original_setup_text() {
     use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode};
-    use vize_atelier_sfc::{
+    use vize_compiler_sfc::{
         SfcCompileExperimentalOptions, SfcScriptOutputMode,
         compile_sfc_for_adapter_with_nuxt_page_meta,
     };

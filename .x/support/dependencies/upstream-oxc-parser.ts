@@ -1,5 +1,5 @@
 // Reproduce the unmodified parser source from an exact official Git object.
-// Usage: vp node tools/support/dependencies/upstream-oxc-parser.ts OXC_CLONE
+// Usage: vp node .x/support/dependencies/upstream-oxc-parser.ts OXC_CLONE
 import { spawnSync } from "node:child_process";
 import { mkdirSync, existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -7,7 +7,7 @@ import path from "node:path";
 const revision = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f";
 const source = process.argv[2];
 if (!source) throw new Error("Supply the verified OXC source clone");
-const target = path.resolve("upstream/forks/oxc_parser");
+const target = path.resolve(".x/upstream/forks/oxc_parser");
 if (existsSync(target)) throw new Error("Refusing to overwrite existing vendor source");
 function git(...args: string[]): Buffer {
   const result = spawnSync("git", ["-C", source, ...args], { maxBuffer: 8 * 1024 * 1024 });
@@ -43,7 +43,7 @@ https://github.com/oxc-project/oxc/tree/${revision}/crates/oxc_parser
 The adjacent LICENSE is the exact upstream MIT license at the same revision.
 Reproduce this source-copy commit with:
 
-\`vp node tools/support/dependencies/upstream-oxc-parser.ts VERIFIED_OXC_CLONE\`
+\`vp node .x/support/dependencies/upstream-oxc-parser.ts VERIFIED_OXC_CLONE\`
 
 Following commits normalize standalone manifest dependencies and apply the
 reviewed PURE recovery correction. Supporting OXC crates stay at the original

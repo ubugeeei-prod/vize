@@ -1,8 +1,8 @@
-use vize_l0::Span;
-use vize_patina::{
+use vize_linter::{
     HelpLevel, LintDiagnostic, LintResult, Linter, Locale, RuleRegistry, Severity,
     rules::a11y::{NoAccessKey, NoAutofocus},
 };
+use vize_shared_lib::Span;
 
 pub const FILE: &str = "/元/test.vue";
 pub const AUTO: &str = "a11y/no-autofocus";

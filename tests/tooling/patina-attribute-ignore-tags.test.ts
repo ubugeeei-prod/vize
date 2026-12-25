@@ -7,8 +7,8 @@ import {
   nativeHistoryDirectory,
   nativeHistoryReceipt,
   validateNativeHistoryBuild,
-} from "../../npm/native/scripts/formatter-history-build.mts";
-import { asRecord, asString, parseJson } from "../../tools/support/json-value.ts";
+} from "../../ffi/node/scripts/formatter-history-build.mts";
+import { asRecord, asString, parseJson } from "../../.x/support/json-value.ts";
 import {
   clean,
   expected,
@@ -26,7 +26,7 @@ interface Binding {
 let binding: Binding | undefined;
 let custody: unknown;
 const packets: unknown[] = [];
-const nativeDir = path.join(root, "npm/native");
+const nativeDir = path.join(root, "ffi/node");
 function native() {
   if (binding) return binding;
   const bytes = fs.readFileSync(nativeHistoryReceipt(nativeDir));

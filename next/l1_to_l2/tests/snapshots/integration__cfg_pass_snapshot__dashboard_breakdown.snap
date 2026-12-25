@@ -1,5 +1,5 @@
 ---
-source: crates/vize_l1_to_l2/tests/cfg_pass_snapshot.rs
+source: crates/vize_ir_l1_to_l2/tests/cfg_pass_snapshot.rs
 expression: "print_facts(complexity, &source).as_str()"
 ---
 [complexity]

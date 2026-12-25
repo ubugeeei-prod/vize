@@ -1,8 +1,8 @@
 //! Reconstruct boundary pairs from the original file and the folio's decoded
 //! spelling. The oracle never consults the retained AST or its coordinate map.
 
-use vize_l0::Span;
-use vize_l1::markup::entity::{EntityContext, decode_one};
+use vize_ir_l1::markup::entity::{EntityContext, decode_one};
+use vize_shared_lib::Span;
 
 pub struct Coordinates {
     start: u32,

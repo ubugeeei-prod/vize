@@ -6,10 +6,10 @@ fn assert_original_parser_kinds(source: &str, actual: &[Observation]) {
     let arena = Allocator::default();
     let owner = selected(&arena, source);
     let (root, errors) =
-        vize_armature::Parser::new(&arena, owner.component().block().source()).parse();
+        vize_parser::Parser::new(&arena, owner.component().block().source()).parse();
     assert!(errors.is_empty(), "{errors:?}");
     let document =
-        vize_patina::markup::MarkupDocument::new(&root, vize_patina::ir::TemplateSyntax::Vue);
+        vize_linter::markup::MarkupDocument::new(&root, vize_linter::ir::TemplateSyntax::Vue);
     let mut expected = Vec::new();
     document
         .walk_elements(&mut |element| expected.push((element.tag().to_owned(), element.kind())));

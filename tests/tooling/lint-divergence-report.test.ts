@@ -1,5 +1,5 @@
 /**
- * Legacy JavaScript controls for `tools/commands/fixtures/lint-divergence-report.ts`.
+ * Legacy JavaScript controls for `.x/commands/fixtures/lint-divergence-report.ts`.
  *
  * `tests/tooling/lint-divergence*.test.ts` cover the comparator's classification.
  * This suite covers what stands between the comparator and a real repository —
@@ -17,18 +17,18 @@ import {
   baselineConfig,
   retainEnabledFindings,
   selectComparableRules,
-} from "../../tools/support/compat/fixtures/lint-divergence-baseline.mjs";
+} from "../../.x/support/compat/fixtures/lint-divergence-baseline.mjs";
 import {
   assertBaselineIdentity,
   baselineProviderPackage,
   resolveScorecardRuntime,
-} from "../../tools/support/compat/fixtures/lint-divergence-scorecard.ts";
-import { renderMarkdown } from "../../tools/support/compat/fixtures/lint-divergence-markdown.ts";
+} from "../../.x/support/compat/fixtures/lint-divergence-scorecard.ts";
+import { renderMarkdown } from "../../.x/support/compat/fixtures/lint-divergence-markdown.ts";
 import {
   reconcileCorpus,
   runLintDivergenceReport,
-} from "../../tools/support/compat/fixtures/lint-divergence-report.mjs";
-import { readRuleMap } from "../../tools/support/compat/fixtures/patina-rule-map.ts";
+} from "../../.x/support/compat/fixtures/lint-divergence-report.mjs";
+import { readRuleMap } from "../../.x/support/compat/fixtures/patina-rule-map.ts";
 
 const repoRoot = path.resolve(import.meta.dirname, "..", "..");
 const vizeBin = process.env.VIZE_TEST_BIN ?? process.env.VIZE_BIN ?? null;

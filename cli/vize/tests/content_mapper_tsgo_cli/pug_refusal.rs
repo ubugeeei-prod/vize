@@ -35,7 +35,7 @@ fn project(mapper: bool) -> tempfile::TempDir {
     project
 }
 
-fn phases(original: &str) -> [(vize_l0::String, bool, bool); 5] {
+fn phases(original: &str) -> [(vize_shared_lib::String, bool, bool); 5] {
     let valid = original.replace("include other.pug", "p text");
     let broken_script = original.replace("= 1;", "= 'bad';");
     let repaired_template = broken_script.replace("include other.pug", "p text");
@@ -76,7 +76,7 @@ fn real_mapper_retains_preprocessor_errors_and_independent_script_checks_through
         lines.sort();
         let mut expected = Vec::new();
         if refused {
-            expected.push(vize_l0::cstr!(
+            expected.push(vize_shared_lib::cstr!(
                 "src/Invalid.vue(3,1): error vize100001: {REFUSAL}"
             ));
         }
@@ -119,7 +119,7 @@ fn native_cli_retains_preprocessor_errors_and_independent_script_checks_through_
             "{}",
             output_text(&output)
         );
-        let expected_progress = vize_l0::cstr!(
+        let expected_progress = vize_shared_lib::cstr!(
             "Building Corsa virtual project for 2 files under {}...\nRunning Corsa diagnostics for 2 files...\n",
             std::fs::canonicalize(project.path()).unwrap().display()
         );
@@ -135,7 +135,7 @@ fn native_cli_retains_preprocessor_errors_and_independent_script_checks_through_
         assert_eq!(result["warningCount"], 0);
         let mut expected = Vec::new();
         if refused {
-            expected.push(vize_l0::cstr!(
+            expected.push(vize_shared_lib::cstr!(
                 "error:3:1 {REFUSAL} (source: include other.pug)"
             ));
         }

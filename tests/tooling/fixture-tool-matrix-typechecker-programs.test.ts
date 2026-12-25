@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { validateTypecheckerOutput } from "../../tools/support/compat/fixtures/tool-matrix-typechecker.ts";
+import { validateTypecheckerOutput } from "../../.x/support/compat/fixtures/tool-matrix-typechecker.ts";
 
 const externalProgramFixture = new URL(
   "./fixtures/typechecker-external-program.json",

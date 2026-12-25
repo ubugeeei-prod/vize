@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/ci/workflows/10-musea-browser/scripts/verify-actual-native-inline-component-rendering-and-globals.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/10-musea-browser/scripts/verify-actual-native-inline-component-rendering-and-globals.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 vp exec tsx --test src/preview/render-props.test.ts src/preview/render-props-sync.test.ts gallery/components/previewExclusionFeedback.test.ts gallery/components/previewFrameController.test.ts
 vp exec tsx --test src/plugin/inline-art-query.test.ts src/plugin/art-processing.test.ts src/inline-art-query.browser.test.ts
 vp exec tsx --test src/runtime-props-native.browser.test.ts src/runtime-props-quoted-native.test.ts src/optional-prop-spacing-native.test.ts src/readonly-primitive-native.test.ts

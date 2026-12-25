@@ -16,18 +16,18 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { reconstruct } from "../../tools/support/compat/github/native-phase-artifact.mjs";
+import { reconstruct } from "../../.x/support/compat/github/native-phase-artifact.mjs";
 import {
   manifestName,
   rawPaths,
-} from "../../tools/support/compat/github/native-phase-artifact-files.mjs";
+} from "../../.x/support/compat/github/native-phase-artifact-files.mjs";
 
 const closure = [
   "native-phase-artifact.mjs",
   "native-phase-artifact-files.mjs",
   "native-phase-artifact-paths.json",
 ];
-const prefix = "tools/support/compat/github";
+const prefix = ".x/support/compat/github";
 const workflow = parse(
   readAutomationPrograms(
     new URL("../../.github/workflows/04-typechecker-native-phases.yml", import.meta.url),

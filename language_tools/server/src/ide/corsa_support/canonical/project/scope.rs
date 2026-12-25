@@ -26,9 +26,9 @@ pub(in super::super) fn same_typescript_project<Text>(
     else {
         return sources;
     };
-    let mut ownership = vize_canon::batch::TsconfigOwnershipCache::default();
+    let mut ownership = vize_typechecker::batch::TsconfigOwnershipCache::default();
     let projects = ownership.project_paths(&tsconfig);
-    let owns = |ownership: &mut vize_canon::batch::TsconfigOwnershipCache,
+    let owns = |ownership: &mut vize_typechecker::batch::TsconfigOwnershipCache,
                 path: &std::path::Path| {
         projects.iter().any(|project| {
             ownership.project_owns_source(
@@ -38,9 +38,9 @@ pub(in super::super) fn same_typescript_project<Text>(
                     path.extension().and_then(|ext| ext.to_str()),
                     Some("js" | "jsx" | "mjs" | "cjs")
                 ) {
-                    vize_canon::batch::TsconfigSourceKind::JavaScript
+                    vize_typechecker::batch::TsconfigSourceKind::JavaScript
                 } else {
-                    vize_canon::batch::TsconfigSourceKind::Typed
+                    vize_typechecker::batch::TsconfigSourceKind::Typed
                 },
             )
         })

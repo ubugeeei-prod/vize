@@ -27,10 +27,10 @@ use crate::context::LintContext;
 use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use oxc_ast::ast::Expression;
-use vize_armature::parser::retain_slot_parameters_in;
-use vize_croquis::drawer::{retain_v_for_binding_parameters, retained_binding_declarations};
-use vize_l0::{Allocator, cstr};
-use vize_relief::{DirectiveNode, ElementNode, ExpressionNode};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode};
+use vize_parser::parser::retain_slot_parameters_in;
+use vize_semantic::drawer::{retain_v_for_binding_parameters, retained_binding_declarations};
+use vize_shared_lib::{Allocator, cstr};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-v-model-on-scope-variable",

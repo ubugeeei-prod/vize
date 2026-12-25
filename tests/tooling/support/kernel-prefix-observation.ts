@@ -16,8 +16,8 @@ import {
   kernelPrefixWitness,
   type CorpusChildren,
   type CorpusNodes,
-} from "../../../tools/support/compat/github/canonical-corpus-logical-walk.ts";
-import type { NativeObservation } from "../../../tools/support/compat/github/canonical-corpus-native-walk.ts";
+} from "../../../.x/support/compat/github/canonical-corpus-logical-walk.ts";
+import type { NativeObservation } from "../../../.x/support/compat/github/canonical-corpus-native-walk.ts";
 
 const repository = fileURLToPath(new URL("../../../", import.meta.url));
 const evidence = join(repository, "target/ci-evidence/kernel-prefix");
@@ -33,9 +33,9 @@ const owningSources = [
   "tests/tooling/support/canonical-native-layout.ts",
   "tests/tooling/support/canonical-vue-read-fixture.ts",
   "tests/tooling/support/kernel-prefix-authored-metadata.ts",
-  "tools/support/compat/github/canonical-corpus-logical-walk.ts",
-  "tools/support/compat/github/canonical-corpus-native-walk.ts",
-  "tools/support/compat/github/canonical-corpus-types.ts",
+  ".x/support/compat/github/canonical-corpus-logical-walk.ts",
+  ".x/support/compat/github/canonical-corpus-native-walk.ts",
+  ".x/support/compat/github/canonical-corpus-types.ts",
 ];
 
 function sourceSnapshot() {

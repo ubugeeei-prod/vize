@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { publicProcessDriverRevision } from "../../tools/benchmarks/scripts/public-mapper-process-install.ts";
+import { publicProcessDriverRevision } from "../../.x/benchmarks/scripts/public-mapper-process-install.ts";
 
 test("provenance rejects dirty transitive driver code while allowing unrelated work", (t) => {
   const root = mkdtempSync(join(tmpdir(), "vize-process-provenance-"));
@@ -13,8 +13,8 @@ test("provenance rejects dirty transitive driver code while allowing unrelated w
   const git = (...args: string[]) =>
     execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
   git("init", "-q");
-  const parser = join(root, "tools/benchmarks/scripts/typecheck-corpus-pair-parse.ts");
-  mkdirSync(join(root, "tools/benchmarks/scripts"), { recursive: true });
+  const parser = join(root, ".x/benchmarks/scripts/typecheck-corpus-pair-parse.ts");
+  mkdirSync(join(root, ".x/benchmarks/scripts"), { recursive: true });
   writeFileSync(parser, "export {};\n");
   writeFileSync(join(root, "README.md"), "fixture\n");
   git("add", ".");

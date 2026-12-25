@@ -1,6 +1,6 @@
 //! Open and close tags: the element half of the builder.
 
-use vize_l0::{Box, Vec, is_void_tag};
+use vize_shared_lib::{Box, Vec, is_void_tag};
 
 use super::{Builder, Frame};
 use crate::markup::htmlish::event::{Event, EventKind};
@@ -122,7 +122,7 @@ impl<'a, const RAW: bool, const TAG_FACTS: bool, const STRUCTURAL_DIAGNOSTICS: b
                     let start = self.source_offset(attr.name.text);
                     self.errors
                         .push(crate::markup::SurfaceError::duplicate_attribute(
-                            vize_l0::Span::new(
+                            vize_shared_lib::Span::new(
                                 start,
                                 start.saturating_add(attr.name.text.len() as u32),
                             ),
@@ -278,7 +278,7 @@ impl<'a, const RAW: bool, const TAG_FACTS: bool, const STRUCTURAL_DIAGNOSTICS: b
             let end = gt_pos.map_or(self.src.len(), |g| g + 1);
             self.errors
                 .push(crate::markup::SurfaceError::adoption_agency(
-                    vize_l0::Span::new(lt_start as u32, end as u32),
+                    vize_shared_lib::Span::new(lt_start as u32, end as u32),
                 ));
         }
         // Elements left open above the match get node-level holes.
@@ -342,8 +342,8 @@ impl<'a, const RAW: bool, const TAG_FACTS: bool, const STRUCTURAL_DIAGNOSTICS: b
         let end = gt_pos.map_or(self.src.len(), |g| g + 1);
         if STRUCTURAL_DIAGNOSTICS {
             self.errors.push(crate::markup::SurfaceError::at_encounter(
-                vize_l0::ErrorCode::InvalidEndTag,
-                vize_l0::Span::new(lt_start as u32, end as u32),
+                vize_shared_lib::ErrorCode::InvalidEndTag,
+                vize_shared_lib::Span::new(lt_start as u32, end as u32),
                 end as u32,
             ));
         }
@@ -359,7 +359,7 @@ impl<'a, const RAW: bool, const TAG_FACTS: bool, const STRUCTURAL_DIAGNOSTICS: b
         {
             self.errors
                 .push(crate::markup::SurfaceError::missing_directive_name(
-                    vize_l0::Span::new(start, start.saturating_add(name.len() as u32)),
+                    vize_shared_lib::Span::new(start, start.saturating_add(name.len() as u32)),
                 ));
             return;
         }
@@ -377,8 +377,8 @@ impl<'a, const RAW: bool, const TAG_FACTS: bool, const STRUCTURAL_DIAGNOSTICS: b
                     if modifier_start == Some(index) {
                         let offset = start.saturating_add(index as u32);
                         self.errors.push(crate::markup::SurfaceError::at(
-                            vize_l0::ErrorCode::MissingDirectiveModifier,
-                            vize_l0::Span::new(offset, offset),
+                            vize_shared_lib::ErrorCode::MissingDirectiveModifier,
+                            vize_shared_lib::Span::new(offset, offset),
                         ));
                     }
                     modifier_start = Some(index + 1);
@@ -389,8 +389,8 @@ impl<'a, const RAW: bool, const TAG_FACTS: bool, const STRUCTURAL_DIAGNOSTICS: b
         if modifier_start == Some(name.len()) {
             let end = start.saturating_add(name.len() as u32);
             self.errors.push(crate::markup::SurfaceError::at(
-                vize_l0::ErrorCode::MissingDirectiveModifier,
-                vize_l0::Span::new(end, end),
+                vize_shared_lib::ErrorCode::MissingDirectiveModifier,
+                vize_shared_lib::Span::new(end, end),
             ));
         }
     }

@@ -11,8 +11,8 @@
 use crate::expr::{ExprRef, JsExpr};
 use oxc_ast::ast::{ConditionalExpression, Expression, LogicalExpression, LogicalOperator};
 use oxc_ast_visit::{Visit, walk};
-use vize_l0::Span;
-use vize_l0::id::NodeId;
+use vize_shared_lib::Span;
+use vize_shared_lib::id::NodeId;
 
 use super::{ComplexityAnalysis, Contribution, DecisionKind};
 
@@ -144,7 +144,7 @@ impl<'a> Scorer<'_, 'a> {
     fn operand(&mut self, operand: &Expression<'a>, run: &mut Run) {
         match operand.without_parentheses() {
             Expression::LogicalExpression(inner) => {
-                vize_l0::ensure_sufficient_stack(|| self.flatten(inner, run));
+                vize_shared_lib::ensure_sufficient_stack(|| self.flatten(inner, run));
             }
             _ => self.visit_expression(operand),
         }
@@ -198,7 +198,7 @@ impl<'a> Visit<'a> for Scorer<'_, 'a> {
             cognitive: 1 + nesting,
         });
         self.nesting = nesting.saturating_add(1);
-        vize_l0::ensure_sufficient_stack(|| walk::walk_conditional_expression(self, it));
+        vize_shared_lib::ensure_sufficient_stack(|| walk::walk_conditional_expression(self, it));
         self.nesting = nesting;
     }
 }

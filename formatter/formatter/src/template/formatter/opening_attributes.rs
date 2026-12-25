@@ -6,8 +6,8 @@ use crate::template::attributes::{
     write_rendered_attributes,
 };
 use unicode_width::UnicodeWidthStr;
-use vize_l0::String;
-use vize_l0::string_builder::TextBuf;
+use vize_shared_lib::String;
+use vize_shared_lib::string_builder::TextBuf;
 
 impl TemplateFormatter<'_> {
     /// Emit attributes from the existing parsed, normalized and sorted list.

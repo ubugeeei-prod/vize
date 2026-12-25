@@ -23,7 +23,7 @@
 //! nested copies, which is how files from a real nested `node_modules` became
 //! program roots (#3385).
 //!
-//! [`vize_canon::batch::TsconfigWildcard`] compiles every spec with these rules.
+//! [`vize_typechecker::batch::TsconfigWildcard`] compiles every spec with these rules.
 
 /// `commonPackageFolders` in TypeScript's `utilities.ts`.
 const COMMON_PACKAGE_FOLDERS: [&str; 3] = ["node_modules", "bower_components", "jspm_packages"];

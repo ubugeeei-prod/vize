@@ -1,13 +1,13 @@
 //! Real producer controls, separate from the allocator's exact-layout window.
 
 use std::hash::Hasher;
-use vize_l0::profiler::{global_profiler, micro};
+use vize_shared_lib::profiler::{global_profiler, micro};
 
 pub(super) fn run() {
     let profiler = global_profiler();
     profiler.clear();
     profiler.enable();
-    let mut actual = vize_l0::micro_default_hasher!("test.default_hash");
+    let mut actual = vize_shared_lib::micro_default_hasher!("test.default_hash");
     let mut expected = std::hash::DefaultHasher::new();
     actual.write(b"abc");
     expected.write(b"abc");
@@ -40,14 +40,14 @@ pub(super) fn run() {
     let setup = "const value = 1;";
     let plain = "const plain = 2;";
     let incomplete = "const recovered = missing.;";
-    let parsed = vize_croquis::script_parser::parse_script_setup(setup);
+    let parsed = vize_semantic::script_parser::parse_script_setup(setup);
     assert_eq!(
         parsed.bindings.get("value"),
-        Some(vize_croquis::BindingType::LiteralConst)
+        Some(vize_semantic::BindingType::LiteralConst)
     );
-    let _plain = vize_croquis::script_parser::parse_script(plain);
+    let _plain = vize_semantic::script_parser::parse_script(plain);
     // Reuse the original fatal diagnostic: only the repaired view is reparsed.
-    let _recovered = vize_croquis::script_parser::parse_script_setup(incomplete);
+    let _recovered = vize_semantic::script_parser::parse_script_setup(incomplete);
     profiler.disable();
     let sites = micro::snapshot();
     let mut counts = sites

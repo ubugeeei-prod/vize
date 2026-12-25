@@ -112,7 +112,7 @@ fn embedded_original_block_keeps_absolute_coordinates_and_identity_after_moves()
 fn producer_for_move<'a>(
     arena: &'a Allocator,
     source: &'a str,
-    block: vize_l0::SourceBlock<'a>,
+    block: vize_shared_lib::SourceBlock<'a>,
     script: &'a str,
 ) -> Result<super::super::JsxMarkupL2Ir<'a>, &'static str> {
     let mut producer = JsxL2IrProducer::new(

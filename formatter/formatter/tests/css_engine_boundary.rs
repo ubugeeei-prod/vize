@@ -4,8 +4,8 @@
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{fs, path::Path};
-use vize_glyph::{FormatError, FormatOptions, format_sfc, format_style};
-use vize_l0::{String, cstr};
+use vize_formatter::{FormatError, FormatOptions, format_sfc, format_style};
+use vize_shared_lib::{String, cstr};
 
 const CORPUS: &str =
     include_str!("../../../tests/_fixtures/differential/css-engine-boundary-3295/cases.json");

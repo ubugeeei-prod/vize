@@ -18,7 +18,7 @@ test("JS check runtime reserves native prerequisites for full qualification", ()
 
   assert.match(
     checkJsJob,
-    /vp run --no-cache --filter '\.\/npm\/native' build:debug && vp run --workspace-root check:ci/,
+    /vp run --no-cache --filter '\.\/ffi\/node' build:debug && vp run --workspace-root check:ci/,
   );
   assert.doesNotMatch(action, /setup-moonbit/);
   assert.match(action, /dtolnay\/rust-toolchain/);

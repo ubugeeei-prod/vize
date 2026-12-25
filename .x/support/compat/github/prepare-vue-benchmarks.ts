@@ -17,7 +17,7 @@ if (selected.includes("tests/tooling/vue-benchmarks-current-lint.test.ts")) {
   const run = spawnSync(
     process.execPath,
     [
-      "tools/support/compat/fixtures/fixture-fetch.ts",
+      ".x/support/compat/fixtures/fixture-fetch.ts",
       "fetch",
       "--jobs",
       "1",

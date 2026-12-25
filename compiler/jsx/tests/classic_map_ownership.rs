@@ -6,8 +6,8 @@ use std::{
     path::Path,
     process::{Command, Stdio},
 };
-use vize_atelier_jsx::{JsxCompileConfig, JsxLang, compile_jsx};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxCompileConfig, JsxLang, compile_jsx};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn classic_callback_owners_match_babel_through_mounted_updates() {
@@ -68,7 +68,7 @@ fn classic_callback_owners_match_babel_through_mounted_updates() {
 #[test]
 fn ordinary_sfc_callback_and_template_scopes_preserve_the_complete_ssr_module() {
     use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-    use vize_atelier_sfc::{
+    use vize_compiler_sfc::{
         SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode, compile_sfc_for_adapter, parse_sfc,
     };
     let source = include_str!(
@@ -120,7 +120,7 @@ fn classic_map_helper_bindings_preserve_previously_accepted_public_modules() {
         "const probe = () => eval('typeof _createElementVNode');",
         "const probe = () => (eval)('typeof _createElementVNode');",
     ] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "{prefix} const rows = [1]; const App = () => <ul>{{rows.map(function(value) {{ return <li title={{this.x}}/>; }})}}</ul>;"
         );
         let allocator = Allocator::new();

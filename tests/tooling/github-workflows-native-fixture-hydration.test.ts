@@ -1,5 +1,5 @@
-import { testAndBenchmarkTasks } from "../../tools/config/vite-plus/tasks/test-benchmark.ts";
-import { workspaceTaskSteps } from "../../tools/config/vite-plus/task-plan.ts";
+import { testAndBenchmarkTasks } from "../../.x/config/vite-plus/tasks/test-benchmark.ts";
+import { workspaceTaskSteps } from "../../.x/config/vite-plus/task-plan.ts";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { test } from "node:test";
@@ -28,8 +28,8 @@ test("full native workspace tests hydrate the pinned Element Plus fixture first"
   });
   assert.equal(gitlink, `160000 commit 20298a21ae54a5417955373b80130ae7c548a6bb\t${fixture}\n`);
   const oracle = readRepoFile(
-    "crates",
-    "vize_canon",
+    "typechecker",
+    "typechecker",
     "tests",
     "native_syntax_semantics",
     "element_plus.rs",
@@ -39,7 +39,7 @@ test("full native workspace tests hydrate the pinned Element Plus fixture first"
 
 const fixture = "tests/_fixtures/_git/element-plus";
 const hydrationCommand =
-  "node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus";
+  "node .x/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus";
 const check = () => parse(checkWorkflowJobSources());
 
 function assertSourceCoverageHydration(job: {
@@ -106,12 +106,12 @@ test("whole-workspace source coverage prepares the native fixture in its own run
     "-p",
     "vize_carton",
     "-p",
-    "vize_armature",
+    "vize_parser",
     "-p",
     "vize_atelier_core",
   ]);
   assert.ok(!branchCargo.arguments?.includes("--workspace"));
-  assert.ok(!branchCargo.arguments?.includes("vize_canon"));
+  assert.ok(!branchCargo.arguments?.includes("vize_typechecker"));
   assert.equal(
     check().jobs["branch-coverage"].steps.some((step: { run?: string }) =>
       step.run?.includes(hydrationCommand),
@@ -146,7 +146,7 @@ test("the actual preparation delegates exact-pin recovery to fixture-fetch", () 
     )
     .run.split(" && ")[1];
   assert.equal(preparation, hydrationCommand);
-  const implementation = readRepoFile("tools", "support", "compat", "fixtures", "fixture-fetch.ts");
+  const implementation = readRepoFile(".x", "support", "compat", "fixtures", "fixture-fetch.ts");
   assert.match(implementation, /checkout holds local work/);
   assert.match(implementation, /fixture path crosses a symlink/);
   assert.match(implementation, /if \(!unsupported\) return resultDetail\(shallow\)/);

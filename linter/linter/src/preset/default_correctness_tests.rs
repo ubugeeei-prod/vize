@@ -58,7 +58,7 @@ fn default_and_ecosystem_preserve_complete_authored_correctness_results() {
 #[test]
 fn promoted_rules_can_be_disabled_while_retaining_baseline_and_empty_incremental() {
     let data = corpus();
-    let promoted: Vec<vize_l0::String> = data["promotedRules"]
+    let promoted: Vec<vize_shared_lib::String> = data["promotedRules"]
         .as_array()
         .unwrap()
         .iter()
@@ -135,7 +135,7 @@ fn ecosystem_inherits_every_default_script_rule_and_presets_register_once() {
 
 #[test]
 fn configured_vue_versions_preserve_complete_supported_syntax_baselines() {
-    use vize_l0::config::VueVersion;
+    use vize_shared_lib::config::VueVersion;
     let data = corpus();
     for version in [VueVersion::V2, VueVersion::V2_7, VueVersion::V3] {
         for case in data["cases"].as_array().unwrap() {
@@ -228,7 +228,7 @@ fn duplicate_class_default(preset: LintPreset) -> bool {
 
 #[test]
 fn duplicate_class_defaults_preserve_whole_findings_in_every_markup_entrypoint() {
-    use vize_atelier_jsx::JsxLang;
+    use vize_compiler_jsx::JsxLang;
     let attribute = r#"class="btn btn""#;
     let default_source = r#"<template><div class="btn btn">Text</div></template>"#;
     for linter in [
@@ -445,7 +445,7 @@ fn duplicate_class_preset_and_explicit_overrides_keep_one_rule_and_exact_severit
 
 #[test]
 fn duplicate_class_default_membership_is_independent_of_supported_vue_version() {
-    use vize_l0::config::VueVersion;
+    use vize_shared_lib::config::VueVersion;
     let source = r#"<template><div class="btn btn">Text</div></template>"#;
     for version in [VueVersion::V2, VueVersion::V2_7, VueVersion::V3] {
         for preset in LintPreset::ALL {

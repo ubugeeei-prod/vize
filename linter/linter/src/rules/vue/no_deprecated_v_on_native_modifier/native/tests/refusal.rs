@@ -2,7 +2,7 @@ use super::support::{ORIGINAL, Order, RULE, case, configured, observe, span};
 use crate::native::template::NativeTemplateLintRefusal as Refusal;
 use crate::rules::vue::{NoDeprecatedHtmlElementIs, NoDeprecatedVOnNativeModifier};
 use crate::{HelpLevel, Linter, Locale, RuleRegistry};
-use vize_l0::config::VueVersion;
+use vize_shared_lib::config::VueVersion;
 
 #[test]
 fn original_components_and_sfc_remain_whole_refusals_without_rewritten_inputs() {

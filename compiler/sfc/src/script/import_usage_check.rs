@@ -12,7 +12,7 @@ use vize_carton::{
     FxHashSet, String, ToCompactString, camelize, capitalize, is_builtin_directive,
     is_platform_tag, is_simple_identifier,
 };
-use vize_croquis::builtins::is_builtin_component;
+use vize_semantic::builtins::is_builtin_component;
 
 mod expressions;
 use expressions::{

@@ -9,7 +9,7 @@ use alloc::vec::Vec;
 use oxc_ast::ast::{Expression, JSXElementName, JSXMemberExpressionObject, Statement};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, Span, String};
+use vize_shared_lib::{Allocator, Span, String};
 
 #[test]
 fn original_member_root_is_one_borrowed_reference_and_properties_are_static_source_leaves()

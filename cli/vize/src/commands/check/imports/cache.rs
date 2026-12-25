@@ -9,11 +9,11 @@ use std::ffi::OsString;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use vize_canon::{
+use vize_shared_lib::{FxHashMap, String};
+use vize_typechecker::{
     PackageResolutionContext, PackageResolutionMode, PackageRoute, PackageRouteLookup,
     PackageSourceOptions,
 };
-use vize_l0::{FxHashMap, String};
 
 /// `(resolution scope, importer directory, importer extension, mode)`: programs
 /// whose module options agree share contexts.

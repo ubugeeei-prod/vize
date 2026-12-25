@@ -12,11 +12,11 @@
 use std::path::Path;
 
 use serde_json::{Value, json};
-use vize_canon::sfc_typecheck::{
+use vize_typechecker::sfc_typecheck::{
     SfcTypeCheckOptions, SfcTypeCheckResult, type_check_sfc, type_check_sfc_with_legacy_vue2,
     type_check_sfc_with_options_api,
 };
-use vize_canon::{
+use vize_typechecker::{
     ContentMapperTransformOptions, generate_vue_content_mapper_transform_with_options,
 };
 
@@ -92,7 +92,7 @@ fn checker_packet(source: &str, check: Checker, expects_projection: bool) -> Val
                 json!({
                     "source": link.source_range,
                     "target": link.target_range,
-                    "kind": vize_l0::cstr!("{:?}", link.kind),
+                    "kind": vize_shared_lib::cstr!("{:?}", link.kind),
                 })
             })
             .collect(),

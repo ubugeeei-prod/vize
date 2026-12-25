@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_dom/tests/dom_snapshot.rs
+source: compiler/vdom/tests/dom_snapshot.rs
 expression: "get_compiled(r#\"<div v-for=\"item in items\">{{ item }}</div>\"#)"
 ---
 const { toDisplayString: _toDisplayString, openBlock: _openBlock, createElementBlock: _createElementBlock, Fragment: _Fragment, renderList: _renderList } = Vue

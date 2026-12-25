@@ -8,13 +8,13 @@ use crate::framework::vue::version::v3::operand::{ModelModifier, model_parts};
 /// Its value is prepared and parsed once when this selection is consumed.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::ModelHead;
+/// use vize_ir_l1::markup::ModelHead;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<ModelHead<'static, 'static, 'static>>();
 /// ```
 ///
 /// ```compile_fail
-/// use vize_l1::markup::{AttributeHead, ModelHead};
+/// use vize_ir_l1::markup::{AttributeHead, ModelHead};
 /// fn forge<'h, 'o, 'a>(head: &'h AttributeHead<'o, 'a>)
 ///     -> ModelHead<'h, 'o, 'a> {
 ///     ModelHead { head }
@@ -22,7 +22,7 @@ use crate::framework::vue::version::v3::operand::{ModelModifier, model_parts};
 /// ```
 ///
 /// ```compile_fail
-/// use vize_l1::markup::{AttributeHead, ModelHead};
+/// use vize_ir_l1::markup::{AttributeHead, ModelHead};
 /// fn escape<'o, 'a>(head: AttributeHead<'o, 'a>)
 ///     -> ModelHead<'o, 'o, 'a> {
 ///     head.model().unwrap().unwrap()

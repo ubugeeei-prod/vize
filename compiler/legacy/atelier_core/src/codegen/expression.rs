@@ -22,8 +22,8 @@ pub use comment_rewrite::convert_line_comments_to_block;
 pub use generate::generate_event_handler;
 pub(crate) use generate::is_member_handler;
 use scope_prefix::{contains_slot_param_scope_prefix, strip_scope_prefixes_for_slot_params};
-use vize_l0::String;
-use vize_l0::ToCompactString;
+use vize_shared_lib::String;
+use vize_shared_lib::ToCompactString;
 
 /// Generate expression node (simple or compound).
 pub fn generate_expression(ctx: &mut CodegenContext, expr: &ExpressionNode<'_>) {

@@ -16,10 +16,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   currentSourcePath,
   previousSourcePath,
-} from "../../tools/support/source-layout-relocations.ts";
+} from "../../.x/support/source-layout-relocations.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const helper = "tools/support/source-layout-relocations.ts";
+const helper = ".x/support/source-layout-relocations.ts";
 const inventory = "tests/_fixtures/source-layout/10418.json";
 
 test("declared historical source locations have unique contained live owners", () => {

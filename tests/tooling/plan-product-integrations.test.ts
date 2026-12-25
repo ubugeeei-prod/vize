@@ -10,45 +10,45 @@ import { parse } from "yaml";
 import {
   planProductIntegrations,
   productIntegrationPlanForEvent,
-} from "../../tools/support/compat/github/plan-product-integrations.ts";
+} from "../../.x/support/compat/github/plan-product-integrations.ts";
 
 test("docs and unrelated tooling do not rebuild browser integrations", () => {
   assert.deepEqual(
-    planProductIntegrations(["docs/content/guide.md", "tools/commands/release/main.ts"]),
+    planProductIntegrations(["docs/content/guide.md", ".x/commands/release/main.ts"]),
     { nuxt: false, "musea-native": false, "musea-browser": false },
   );
 });
 
 test("Nuxt checks its source adapters while its native dependency remains pinned", () => {
   for (const file of [
-    "npm/framework/nuxt/src/runtime/server/dev-stylesheet-links.ts",
-    "npm/builder/vite/src/index.ts",
-    "npm/builder/unplugin/src/index.ts",
-    "npm/builder/shared/source-map.ts",
-    "npm/cli/src/config/vite-runtime.mjs",
-    "npm/cli/src/types/generated.ts",
-    "crates/vize_carton/src/config/loader/vite-runtime.mjs",
+    "builders/nuxt/src/runtime/server/dev-stylesheet-links.ts",
+    "builders/vite/src/index.ts",
+    "builders/unplugin/src/index.ts",
+    "builders/shared/source-map.ts",
+    "cli/npm/vize/src/config/vite-runtime.mjs",
+    "cli/npm/vize/src/types/generated.ts",
+    "shared/carton/src/config/loader/vite-runtime.mjs",
     "tests/_fixtures/_projects/nuxt-critical-css-build/package-lock.json",
-    "tools/support/compat/nuxt/dev-ssr-style.mjs",
+    ".x/support/compat/nuxt/dev-ssr-style.mjs",
   ]) {
     assert.equal(planProductIntegrations([file]).nuxt, true, file);
   }
-  const native = planProductIntegrations(["crates/vize_vitrine/src/lib.rs"]);
+  const native = planProductIntegrations(["ffi/ffi/src/lib.rs"]);
   assert.equal(native.nuxt, false);
   assert.equal(native["musea-native"], true);
   assert.equal(native["musea-browser"], false);
   assert.equal(
-    planProductIntegrations(["upstream/forks/lightningcss/src/lib.rs"])["musea-native"],
+    planProductIntegrations([".x/upstream/forks/lightningcss/src/lib.rs"])["musea-native"],
     true,
   );
 });
 
 test("Musea source and fixture edits retain native and Chromium assertions", () => {
   for (const file of [
-    "npm/builder/vite-musea/src/art-component.ts",
+    "gallery/adapters/vite-plugin/src/art-component.ts",
     "tests/_fixtures/differential/musea/component.vue",
     "examples/vite-musea/musea.preview.ts",
-    "tools/support/release/public_acceptance/gallery.ts",
+    ".x/support/release/public_acceptance/gallery.ts",
   ]) {
     assert.deepEqual(planProductIntegrations([file]), {
       nuxt: false,
@@ -57,17 +57,17 @@ test("Musea source and fixture edits retain native and Chromium assertions", () 
     });
   }
   assert.equal(
-    planProductIntegrations(["npm/builder/vite-musea-neighbor/src/a.ts"])["musea-native"],
+    planProductIntegrations(["builders/vite-musea-neighbor/src/a.ts"])["musea-native"],
     false,
   );
 });
 
 test("Musea browser observation helpers keep their actual consumer selected", () => {
   assert.deepEqual(
-    planProductIntegrations(["tools/support/release/public_acceptance/browser_observation.ts"]),
+    planProductIntegrations([".x/support/release/public_acceptance/browser_observation.ts"]),
     { nuxt: false, "musea-native": false, "musea-browser": true },
   );
-  assert.equal(planProductIntegrations(["tools/support/command-runtime.ts"])["musea-native"], true);
+  assert.equal(planProductIntegrations([".x/support/command-runtime.ts"])["musea-native"], true);
 });
 
 test("Musea native CLI builds install their transitive rule generator runner", () => {
@@ -78,7 +78,9 @@ test("Musea native CLI builds install their transitive rule generator runner", (
   };
   const native = workflow.jobs["musea-native-inline"].steps!;
   const runner = native.findIndex((step) => step.uses === "./.github/actions/setup-rust-script");
-  const cliBuild = native.findIndex((step) => step.run?.includes("--filter './npm/cli' build"));
+  const cliBuild = native.findIndex((step) =>
+    step.run?.includes("--filter './cli/npm/vize' build"),
+  );
   assert.ok(runner >= 0 && cliBuild > runner);
   for (const [name, job] of Object.entries(workflow.jobs)) {
     if (name === "musea-native-inline") continue;
@@ -95,9 +97,9 @@ test("shared dependency and planner changes exercise every integration", () => {
   for (const file of [
     "pnpm-lock.yaml",
     "package.json",
-    "tools/support/compat/github/plan-product-integrations.ts",
+    ".x/support/compat/github/plan-product-integrations.ts",
     ".github/actions/cache-vp-bootstrap/action.yml",
-    "patches/braces@3.0.3.patch",
+    ".x/upstream/patches/braces@3.0.3.patch",
   ]) {
     assert.deepEqual(Object.values(planProductIntegrations([file])), [true, true, true]);
   }
@@ -142,13 +144,13 @@ test("a rename away from a product still checks the deleted product input", () =
     git("init", "--quiet");
     git("config", "user.name", "Integration planner test");
     git("config", "user.email", "test@example.invalid");
-    mkdirSync(path.join(cwd, "npm/framework/nuxt"), { recursive: true });
-    writeFileSync(path.join(cwd, "npm/framework/nuxt/input.ts"), "export const input = true;\n");
+    mkdirSync(path.join(cwd, "builders/nuxt"), { recursive: true });
+    writeFileSync(path.join(cwd, "builders/nuxt/input.ts"), "export const input = true;\n");
     git("add", ".");
     git("commit", "--quiet", "-m", "fixture");
     const base = git("rev-parse", "HEAD");
     mkdirSync(path.join(cwd, "docs"));
-    renameSync(path.join(cwd, "npm/framework/nuxt/input.ts"), path.join(cwd, "docs/input.ts"));
+    renameSync(path.join(cwd, "builders/nuxt/input.ts"), path.join(cwd, "docs/input.ts"));
     git("add", ".");
     git("commit", "--quiet", "-m", "move fixture");
     assert.equal(
@@ -172,15 +174,15 @@ test("moved workflow definitions and programs retain their product integrations"
       "scripts/select-changed-product-inputs.sh.pkl",
       "scripts/future-helper.ts",
     ]) {
-      const file = `tools/ci/workflows/${stem}/${suffix}`;
+      const file = `.x/ci/workflows/${stem}/${suffix}`;
       assert.deepEqual(planProductIntegrations([file]), expected, file);
     }
   }
   for (const file of [
-    "tools/ci/workflows/03-compile/scripts/measure.cjs",
+    ".x/ci/workflows/03-compile/scripts/measure.cjs",
     "docs/content/guide/example.md",
-    "tools/ci/workflows/08-nuxt-styles-neighbor/workflow.pkl",
-    "tools/ci/workflows/10-musea-browser-neighbor/workflow.pkl",
+    ".x/ci/workflows/08-nuxt-styles-neighbor/workflow.pkl",
+    ".x/ci/workflows/10-musea-browser-neighbor/workflow.pkl",
   ]) {
     assert.deepEqual(planProductIntegrations([file]), {
       nuxt: false,
@@ -201,7 +203,7 @@ test("a push changing only a moved workflow program runs the owning products", (
       git("init", "--quiet");
       git("config", "user.name", "Integration planner test");
       git("config", "user.email", "test@example.invalid");
-      const directory = path.join(cwd, "tools/ci/workflows", stem, "scripts");
+      const directory = path.join(cwd, ".x/ci/workflows", stem, "scripts");
       mkdirSync(directory, { recursive: true });
       const script = path.join(directory, "select-changed-product-inputs.sh");
       writeFileSync(script, "echo before\n");

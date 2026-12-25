@@ -2,7 +2,7 @@
 
 use std::alloc::System;
 
-use vize_l0::profiler::ProfilingAllocator;
+use vize_shared_lib::profiler::ProfilingAllocator;
 
 /// Select the host system allocator without another allocator wrapper.
 ///
@@ -11,7 +11,7 @@ use vize_l0::profiler::ProfilingAllocator;
 /// [`ProfilingAllocator::from_allocator`] directly.
 ///
 /// ```
-/// const ALLOCATOR: vize_l0::profiler::ProfilingAllocator<std::alloc::System> =
+/// const ALLOCATOR: vize_shared_lib::profiler::ProfilingAllocator<std::alloc::System> =
 ///     vize_carton::profile_allocator::system_allocator();
 /// let _ = ALLOCATOR;
 /// ```

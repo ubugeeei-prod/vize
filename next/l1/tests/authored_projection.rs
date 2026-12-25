@@ -1,10 +1,10 @@
 //! Authored and normalized surfaces share bytes and diagnostics.
 
-use vize_l0::{Allocator, CompactString};
-use vize_l1::markup::{
+use vize_ir_l1::markup::{
     SurfaceChild, SurfaceParseOptions, SurfaceTree, check_fidelity, parse, parse_with_authored,
     parse_with_options,
 };
+use vize_shared_lib::{Allocator, CompactString};
 
 fn paths(tree: &SurfaceTree<'_>) -> Vec<(CompactString, usize)> {
     fn walk(children: &[SurfaceChild<'_>], depth: usize, rows: &mut Vec<(CompactString, usize)>) {
@@ -77,12 +77,12 @@ fn ordinary_and_foreign_namespace_sources_reuse_the_existing_surface() {
         let (reference, reference_errors) = parse(&allocator, source);
         assert!(authored.is_none(), "{source}");
         assert_eq!(
-            vize_l0::cstr!("{normal:?}"),
-            vize_l0::cstr!("{reference:?}")
+            vize_shared_lib::cstr!("{normal:?}"),
+            vize_shared_lib::cstr!("{reference:?}")
         );
         assert_eq!(
-            vize_l0::cstr!("{errors:?}"),
-            vize_l0::cstr!("{reference_errors:?}")
+            vize_shared_lib::cstr!("{errors:?}"),
+            vize_shared_lib::cstr!("{reference_errors:?}")
         );
     }
 }
@@ -98,8 +98,8 @@ fn malformed_authored_projections_preserve_the_same_tokenizer_diagnostics() {
         let (normal, authored, errors) = parse_with_authored(&allocator, source);
         let (reference, reference_errors) = parse(&allocator, source);
         assert_eq!(
-            vize_l0::cstr!("{normal:?}"),
-            vize_l0::cstr!("{reference:?}"),
+            vize_shared_lib::cstr!("{normal:?}"),
+            vize_shared_lib::cstr!("{reference:?}"),
             "{source}"
         );
         assert!(check_fidelity(&normal).is_ok());
@@ -107,8 +107,8 @@ fn malformed_authored_projections_preserve_the_same_tokenizer_diagnostics() {
             assert!(check_fidelity(&authored).is_ok(), "{source}");
         }
         assert_eq!(
-            vize_l0::cstr!("{errors:?}"),
-            vize_l0::cstr!("{reference_errors:?}")
+            vize_shared_lib::cstr!("{errors:?}"),
+            vize_shared_lib::cstr!("{reference_errors:?}")
         );
     }
 }

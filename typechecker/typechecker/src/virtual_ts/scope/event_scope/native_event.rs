@@ -6,7 +6,7 @@ use crate::virtual_ts::{
     scope::context::ScopeGenContext,
 };
 use vize_carton::{String, cstr};
-use vize_croquis::{EventHandlerScopeData, Scope};
+use vize_semantic::{EventHandlerScopeData, Scope};
 
 pub(super) fn event_type(
     ts: &mut TextBuf,
@@ -36,15 +36,15 @@ pub(super) fn event_type(
     };
     // A missing Vue 3 authority retains the native fallback. The suppression
     // belongs only to this generated import, never to an authored handler.
-    vize_l0::emit_ts!(
+    vize_shared_lib::emit_ts!(
         ts,
         "{indent}// @ts-ignore TS2694/TS2307: older or absent Vue NativeElements keeps the native event fallback.\n{indent}type {attrs} = import('vue').NativeElements;\n"
     );
-    vize_l0::emit_ts!(
+    vize_shared_lib::emit_ts!(
         ts,
         "{indent}type {callback}<__F> = 0 extends (1 & __F) ? any : __F extends (...args: infer __A) => any ? __A extends [] ? {fallback} : __A[0] : never;\n{indent}type {argument}<__F> = __F extends readonly (infer __H)[] ? {callback}<__H> : {callback}<__F>;\n"
     );
-    vize_l0::emit_ts!(
+    vize_shared_lib::emit_ts!(
         ts,
         "{indent}type {lookup}<__M, __T, __K> = [0] extends [1 & __M] ? {fallback} : __T extends keyof __M ? __K extends keyof __M[__T] ? [{argument}<__M[__T][__K]>] extends [never] ? {fallback} : {argument}<__M[__T][__K]> : {fallback} : {fallback};\n"
     );

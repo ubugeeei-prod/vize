@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { loadConfig } from "../../npm/cli/src/config.ts";
+import { loadConfig } from "../../cli/npm/vize/src/config.ts";
 
 type JsonConfigResult = Awaited<ReturnType<typeof loadConfig>>;
 
@@ -164,18 +164,21 @@ const configSections = [
 
 test("config keys stay exhaustive across Rust, Pkl, JSON Schema and generated TypeScript", () => {
   const schema = JSON.parse(
-    fs.readFileSync(path.join("npm", "cli", "schemas", "vize.config.schema.json"), "utf8"),
+    fs.readFileSync(path.join("cli", "npm", "vize", "schemas", "vize.config.schema.json"), "utf8"),
   ) as {
     definitions: Record<string, { properties: Record<string, unknown> }>;
   };
   const generatedTypes = fs.readFileSync(
-    path.join("npm", "cli", "src", "types", "generated.ts"),
+    path.join("cli", "npm", "vize", "src", "types", "generated.ts"),
     "utf8",
   );
-  const compatPkl = path.join("npm", "cli", "pkl", "vize.pkl");
+  const compatPkl = path.join("cli", "npm", "vize", "pkl", "vize.pkl");
 
   for (const section of configSections) {
-    const primaryKeys = pklClassKeys(path.join("npm", "cli", "pkl", section.pkl), section.name);
+    const primaryKeys = pklClassKeys(
+      path.join("cli", "npm", "vize", "pkl", section.pkl),
+      section.name,
+    );
     const artifactKeys = {
       primaryPkl: primaryKeys,
       compatPkl: pklClassKeys(compatPkl, section.name),
@@ -191,7 +194,7 @@ test("config keys stay exhaustive across Rust, Pkl, JSON Schema and generated Ty
     const rustKeys = section.rust
       .flatMap(({ file, structs }) =>
         rustStructKeys(
-          path.join("davinci", "vize_l0", "src", "config", "model", file),
+          path.join("shared", "shared_lib", "src", "config", "model", file),
           [...structs],
           section.rust.flatMap(({ structs }) => [...structs]),
         ),

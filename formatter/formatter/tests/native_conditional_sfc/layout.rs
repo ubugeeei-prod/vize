@@ -1,6 +1,6 @@
 use super::{assert_output, options};
-use vize_glyph::native_doc::LineEnding;
-use vize_l0::Allocator;
+use vize_formatter::native_doc::LineEnding;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn outer_suffix_and_closing_quote_lookahead_choose_the_complete_width_boundary() {

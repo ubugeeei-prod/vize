@@ -4,7 +4,7 @@ use std::num::NonZeroUsize;
 
 use lasso::{Capacity, MemoryLimits, Rodeo, Spur};
 use rustc_hash::FxBuildHasher;
-use vize_croquis::provide::ProvideKey;
+use vize_semantic::provide::ProvideKey;
 
 type Pool = Rodeo<Spur, FxBuildHasher>;
 
@@ -46,7 +46,7 @@ pub(super) fn build_pool<'a>(keys: impl Iterator<Item = &'a ProvideKey>) -> Opti
 #[cfg(test)]
 mod tests {
     use super::{build_pool, key_parts};
-    use vize_croquis::provide::ProvideKey;
+    use vize_semantic::provide::ProvideKey;
 
     #[test]
     fn repeated_unicode_names_share_a_symbol_and_keep_namespaces_distinct() {

@@ -1,4 +1,4 @@
-use vize_glyph::{FormatOptions, format_template};
+use vize_formatter::{FormatOptions, format_template};
 
 #[test]
 fn literal_less_than_text_is_preserved_without_hanging() {

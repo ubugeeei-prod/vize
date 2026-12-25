@@ -14,7 +14,7 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/ubugeeei-prod/vize",
-    "directory": "editors/vscode-art"
+    "directory": "gallery/adapters/vscode-art"
   },
   "publisher": "vize",
   "contributes": {

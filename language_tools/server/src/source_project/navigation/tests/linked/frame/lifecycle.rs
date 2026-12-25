@@ -44,7 +44,7 @@ fn original_frame_configuration_change_refuses_and_retires_the_live_owner() {
     let mut context = Context::from_waker(futures::task::noop_waker_ref());
     assert!(pending.as_mut().poll(&mut context).is_pending());
     assert!(pending.as_mut().poll(&mut context).is_pending());
-    state.set_dialect_config(Some(vize_l0::config::VueDialect::PetiteVue));
+    state.set_dialect_config(Some(vize_shared_lib::config::VueDialect::PetiteVue));
     resume.send(()).unwrap();
     assert_eq!(
         block_on(pending),

@@ -10,8 +10,8 @@
 )]
 
 use tower_lsp::lsp_types::Hover;
-use vize_croquis::{Drawer, DrawerOptions};
-use vize_relief::BindingType;
+use vize_ast::BindingType;
+use vize_semantic::{Drawer, DrawerOptions};
 
 #[cfg(feature = "native")]
 use std::sync::Arc;
@@ -19,10 +19,10 @@ use std::sync::Arc;
 #[cfg(feature = "native")]
 use tower_lsp::lsp_types::{Position, Range};
 #[cfg(feature = "native")]
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 #[cfg(feature = "native")]
-use vize_canon::CorsaBridge;
+use vize_typechecker::CorsaBridge;
 
 use super::{HoverBuilder, HoverService};
 use crate::ide::{IdeContext, script_identifier};
@@ -210,7 +210,7 @@ impl HoverService {
             .unwrap_or_else(|| Self::binding_type_to_ts_display(binding_type).into());
 
         let kind_desc = Self::binding_type_to_description(binding_type);
-        let signature = vize_l0::cstr!("{word}: {inferred_type}");
+        let signature = vize_shared_lib::cstr!("{word}: {inferred_type}");
 
         let mut builder = HoverBuilder::new()
             .title(word)
@@ -219,7 +219,8 @@ impl HoverService {
             .description(kind_desc);
 
         if summary.needs_value_in_script(word) {
-            let tip = vize_l0::cstr!("Use `{}.value` to read or write this ref in script.", word);
+            let tip =
+                vize_shared_lib::cstr!("Use `{}.value` to read or write this ref in script.", word);
             builder = builder.section("Tip", &tip);
         }
 

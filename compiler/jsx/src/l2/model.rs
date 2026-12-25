@@ -1,10 +1,10 @@
-use vize_l0::{Allocator, Box, Vec};
-use vize_l2::artifact::{LoweringFeatures, OpFamily};
-use vize_l2::{
+use vize_ast::{DirectiveNode, ElementType, ExpressionNode};
+use vize_ir_l2::artifact::{LoweringFeatures, OpFamily};
+use vize_ir_l2::{
     expr::ExprRef,
     op::{Attribute, BindingContract, BindingOp, DynamicName, ModelOp},
 };
-use vize_relief::{DirectiveNode, ElementType, ExpressionNode};
+use vize_shared_lib::{Allocator, Box, Vec};
 
 use super::{L2Refusal, lower_dynamic_name, lower_expression};
 

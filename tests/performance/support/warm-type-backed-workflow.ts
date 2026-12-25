@@ -10,7 +10,7 @@ import {
   sha256,
   sourceIdentity,
 } from "./warm-type-backed-source.ts";
-import { productRoots } from "../../../tools/support/repository-layout.ts";
+import { productRoots } from "../../../.x/support/repository-layout.ts";
 const output = path.join(process.env.RUNNER_TEMP!, "warm-pair");
 const before = path.join(process.env.RUNNER_TEMP!, "warm-before");
 assert.equal(process.platform, "linux");

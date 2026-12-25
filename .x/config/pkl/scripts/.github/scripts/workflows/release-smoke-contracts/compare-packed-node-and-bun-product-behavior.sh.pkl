@@ -4,9 +4,9 @@ interpreter = "bash"
 
 commands {
   #"""
-  node tools/commands/release/npm/smoke-release-install.ts \
+  node .x/commands/release/npm/smoke-release-install.ts \
     --prepare-manifests \
     --runtime-checks \
-    --bun-runtime-checks npm/native npm/native/npm/* npm/cli npm/builder/vite npm/builder/unplugin npm/linter/oxlint
+    --bun-runtime-checks ffi/node ffi/node/npm/* cli/npm/vize builders/vite builders/unplugin linter/adapters/oxlint
   """#
 }

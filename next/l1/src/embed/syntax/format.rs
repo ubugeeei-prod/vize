@@ -50,7 +50,7 @@ pub fn format_source_type(source_type: SourceType) -> SourceType {
 /// another owner, because printers call this once per embedded expression.
 ///
 /// The arena is the printer's own: a formatter prints into the arena it parsed
-/// into, and a `vize_l0::Allocator` dereferences to it. File and container
+/// into, and a `vize_shared_lib::Allocator` dereferences to it. File and container
 /// language resolution remain the caller's: the source type is taken as given,
 /// apart from the JSX rule of [`format_source_type`].
 #[must_use]

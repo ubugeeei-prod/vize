@@ -25,7 +25,7 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::markup::{MarkupBinding, MarkupBindingKind, MarkupContext, MarkupElement, MarkupRule};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::{ElementNode, ElementType, PropNode};
+use vize_ast::{ElementNode, ElementType, PropNode};
 
 use super::helpers::{deprecated_attr_suggestion, deprecated_attr_suggestion_by_tag};
 

@@ -2,9 +2,9 @@
 
 use super::{BindingRef, DeclarationKind, L2Ir, Namespace, ScopeId, ScriptProfile, ScriptUnitId};
 use oxc_parser::{AdmittedProgram, ParseOptions};
-use vize_l0::Span;
-use vize_l1::container::vue::{ScriptRole, ScriptView};
-use vize_l1::embed::Lang;
+use vize_ir_l1::container::vue::{ScriptRole, ScriptView};
+use vize_ir_l1::embed::Lang;
+use vize_shared_lib::Span;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExposureIssueKind {
@@ -36,11 +36,11 @@ pub struct ExposureIssue {
 /// purity, ref classification, runtime spelling or finished SFC admission.
 ///
 /// ```compile_fail
-/// use vize_l2::file::vue::VueExposure;
+/// use vize_ir_l2::file::vue::VueExposure;
 /// fn copy(view: VueExposure<'_, '_, '_, '_>) { let _ = view.clone(); }
 /// ```
 /// ```compile_fail
-/// use vize_l2::file::{L2Ir, vue::VueExposure};
+/// use vize_ir_l2::file::{L2Ir, vue::VueExposure};
 /// fn forge(l2ir: &L2Ir<'_>) { let _ = VueExposure { l2ir }; }
 /// ```
 pub struct VueExposure<'f, 'd, 'p, 'a> {

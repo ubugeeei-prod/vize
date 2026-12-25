@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import ts from "../../../npm/cli/node_modules/typescript/lib/typescript.js";
+import ts from "../../../cli/npm/vize/node_modules/typescript/lib/typescript.js";
 import {
   assertPublicSlotExportSurface,
   publicSlotExportSurface,
@@ -47,7 +47,7 @@ function stage(
   const pkg = path.join(directory, "node_modules/vize");
   const manifest = before
     ? oldManifest
-    : fs.readFileSync(path.join(root, "npm/cli/package.json"), "utf8");
+    : fs.readFileSync(path.join(root, "cli/npm/vize/package.json"), "utf8");
   fs.mkdirSync(pkg, { recursive: true });
   fs.writeFileSync(path.join(directory, "package.json"), '{"private":true,"type":"module"}\n');
   fs.writeFileSync(path.join(pkg, "package.json"), manifest);
@@ -59,7 +59,7 @@ function stage(
         .filter((file) => /\.d\.(?:ts|mts|cts)$/u.test(file))
         .map((file) => ({
           path: "npm/cli/" + file,
-          afterWholeUtf8: fs.readFileSync(path.join(root, "npm/cli", file), "utf8"),
+          afterWholeUtf8: fs.readFileSync(path.join(root, "cli/npm/vize", file), "utf8"),
         }));
   for (const file of files) {
     const target = path.join(pkg, file.path.slice("npm/cli/".length));
@@ -189,7 +189,7 @@ export type SdkModuleMode = "esm" | "commonjs" | "direct";
 export function verifyEmitExportSurface(
   root: string,
   mode: SdkModuleMode,
-  consumerDependencies = path.join(root, "npm/cli/node_modules"),
+  consumerDependencies = path.join(root, "cli/npm/vize/node_modules"),
 ) {
   const dependencyRoot = fs.realpathSync(consumerDependencies);
   const extension = { esm: "mts", commonjs: "cts", direct: "ts" }[mode];

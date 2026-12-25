@@ -13,7 +13,7 @@ use corsa::{
     api::{ApiMode, ApiSpawnConfig, ProjectSession},
     runtime::block_on,
 };
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 /// A global mixin's members, declared the way a plugin declares them.
 const AUGMENTATION: &str = "import 'vue';\n\

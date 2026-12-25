@@ -225,7 +225,7 @@ fn binding_binds(mut pattern: &BindingPattern<'_>, name: &str) -> bool {
 
 #[inline(never)]
 fn branching_pattern_binds(pattern: &BindingPattern<'_>, name: &str) -> bool {
-    vize_l0::ensure_sufficient_stack(|| binding_binds(pattern, name))
+    vize_shared_lib::ensure_sufficient_stack(|| binding_binds(pattern, name))
 }
 
 #[derive(Clone, Copy)]
@@ -442,7 +442,7 @@ fn branching_statement_binds<const TRACK: bool>(
     name: &str,
     selection_unproven: &mut bool,
 ) -> bool {
-    vize_l0::ensure_sufficient_stack(|| {
+    vize_shared_lib::ensure_sufficient_stack(|| {
         hoisted_var_binds::<TRACK>(statement, name, selection_unproven)
     })
 }

@@ -12,8 +12,8 @@ mod render_exports;
 mod tests;
 
 use vize_atelier_core::lane::ScriptTables;
-use vize_croquis::Croquis;
-use vize_l0::{Allocator, String};
+use vize_semantic::Croquis;
+use vize_shared_lib::{Allocator, String};
 
 use crate::compat::{JsxCompatMode, unsupported_with_vapor};
 use crate::diagnostics::JsxDiagnostic;
@@ -200,12 +200,12 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
             resolve_mode(root.lowered().mode, config.default_mode) == JsxOutputMode::Vapor
         }))
     .then(|| {
-        vize_l0::profile!(
+        vize_shared_lib::profile!(
             "atelier.jsx.module.binding_metadata",
             crate::emission::bindings(analysis)
         )
     });
-    let mut ssr_options = vize_atelier_ssr::SsrCompilerOptions {
+    let mut ssr_options = vize_compiler_ssr::SsrCompilerOptions {
         binding_metadata: if config.ssr || config.vapor.ssr {
             bindings.take()
         } else {
@@ -223,7 +223,9 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
             Ok(calls) => calls,
             Err(error) => {
                 diagnostics.push(JsxDiagnostic::error_at(
-                    vize_l0::cstr!("The original callback call could not be emitted: {error}"),
+                    vize_shared_lib::cstr!(
+                        "The original callback call could not be emitted: {error}"
+                    ),
                     &lowered_root.root.loc,
                 ));
                 call_emission_failed = true;
@@ -340,7 +342,7 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
     }
     if let Err(error) = calls.ensure_consumed() {
         diagnostics.push(JsxDiagnostic::error(
-            vize_l0::cstr!("The original callback call could not be emitted: {error}"),
+            vize_shared_lib::cstr!("The original callback call could not be emitted: {error}"),
             0,
             0,
         ));
@@ -359,7 +361,7 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
     {
         (String::default(), None)
     } else {
-        match vize_l0::profile!(
+        match vize_shared_lib::profile!(
             "atelier.jsx.module.assemble",
             authored_module::emit(
                 &components,

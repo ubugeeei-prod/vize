@@ -20,7 +20,7 @@ use std::{
     thread,
     time::Duration,
 };
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 const DOCUMENTS: usize = 534;
 

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_canon/src/sfc_typecheck/tests.rs
+source: typechecker/typechecker/src/sfc_typecheck/tests.rs
 expression: virtual_ts.as_str()
 ---
 /// <reference lib="es2022" />

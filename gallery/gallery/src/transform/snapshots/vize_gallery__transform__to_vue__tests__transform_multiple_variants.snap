@@ -1,5 +1,5 @@
 ---
-source: crates/vize_musea/src/transform/to_vue.rs
+source: gallery/gallery/src/transform/to_vue.rs
 expression: output
 ---
 VueOutput {

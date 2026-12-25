@@ -3,11 +3,11 @@
 //! Handles attribute names, directive names/arguments/modifiers,
 //! attribute data (values), and finalization of attribute and directive nodes.
 
-use vize_l0::{Box, ErrorCode, String, Vec, appends};
-use vize_relief::{
+use vize_ast::{
     AttributeNode, ConstantType, DirectiveNode, ExpressionNode, PropNode, SimpleExpressionNode,
     TextNode, errors::CompilerError,
 };
+use vize_shared_lib::{Box, ErrorCode, String, Vec, appends};
 
 use crate::tokenizer::QuoteType;
 
@@ -239,7 +239,7 @@ impl<'a> Parser<'a> {
         ) {
             // alt="", alt='', or parse-recovered id= before `>` all produce
             // empty string values (not boolean "true").
-            let empty_loc: vize_relief::SourceLocation = self.create_loc(end, end);
+            let empty_loc: vize_ast::SourceLocation = self.create_loc(end, end);
             attr_node.value = Some(TextNode::new("", empty_loc));
         }
 
@@ -316,7 +316,7 @@ impl<'a> Parser<'a> {
                 // Camelization computes a new name that recurs across a file
                 // (`:foo-bar` on many elements), so it interns rather than
                 // copying per occurrence.
-                let camelized = vize_l0::camelize(arg_content);
+                let camelized = vize_shared_lib::camelize(arg_content);
                 Some((self.interner.intern(&camelized), arg_start, arg_end))
             } else {
                 None

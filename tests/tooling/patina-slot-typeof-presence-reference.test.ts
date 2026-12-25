@@ -5,13 +5,8 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import {
-  asArray,
-  asNumber,
-  asRecord,
-  asString,
-  parseJson,
-} from "../../tools/support/json-value.ts";
+import { beforeRoleNames } from "../../.x/support/role-move-source.ts";
+import { asArray, asNumber, asRecord, asString, parseJson } from "../../.x/support/json-value.ts";
 
 interface Host {
   verify(
@@ -150,9 +145,11 @@ test("named Typeof-v1 successors preserve exact two old rows, SHA pins and whole
       );
     }
   }
-  const current = readFileSync(
-    join(root, "crates/vize_patina/src/rules/script/require_slots_as_functions.rs"),
-    "utf8",
+  const current = beforeRoleNames(
+    readFileSync(
+      join(root, "linter/linter/src/rules/script/require_slots_as_functions.rs"),
+      "utf8",
+    ),
   );
   const publicApiDoc = "/// Implements the `script/require-slots-as-functions` lint rule.\n";
   assert.equal(current.split(publicApiDoc).length, 2);
@@ -256,7 +253,7 @@ test("named ConditionalArms-v1 retains the exact old alternate and original CLI 
 
 test("the pinned Vue rule retains complete immediate presence originals and boundaries", () => {
   assert.equal(process.env.GITHUB_ACTIONS, "true", "reference execution is Actions-only");
-  const require = createRequire(join(root, "npm/linter/oxlint/package.json"));
+  const require = createRequire(join(root, "linter/adapters/oxlint/package.json"));
   const providers = Object.fromEntries(
     Object.entries({
       eslint: "10.14.0",
@@ -298,7 +295,7 @@ test("the pinned Vue rule retains complete immediate presence originals and boun
     inlineConfig:
       "disabled for this isolated-rule host; original non-target directives remain literal input",
     currentRuleSha256: hash(
-      readFileSync(join(root, "crates/vize_patina/src/rules/script/require_slots_as_functions.rs")),
+      readFileSync(join(root, "linter/linter/src/rules/script/require_slots_as_functions.rs")),
     ),
     scope:
       "Historical matrix ESLint10.4.1 is distinct from current explicit-rule ESLint10.14.0. Current semantics include immediate Typeof and conditional arms only. Typeof provenance remains historical; nested/other-operator and existing native value-use differences remain explicit.",

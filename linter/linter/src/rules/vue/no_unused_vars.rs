@@ -41,9 +41,9 @@ use crate::rule::{Rule, RuleCategory, RuleMeta};
 use oxc_ast::ast::{ArrowFunctionExpression, BindingPattern, IdentifierReference};
 use oxc_ast_visit::{Visit, walk::walk_arrow_function_expression};
 use regex::Regex;
-use vize_croquis::UnusedVarContext;
-use vize_l0::cstr;
-use vize_relief::{ElementNode, ExpressionNode, PropNode, RootNode, TemplateChildNode};
+use vize_ast::{ElementNode, ExpressionNode, PropNode, RootNode, TemplateChildNode};
+use vize_semantic::UnusedVarContext;
+use vize_shared_lib::cstr;
 
 mod recovery;
 

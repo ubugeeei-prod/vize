@@ -8,7 +8,7 @@ use super::super::super::{
 };
 use super::create_key_project;
 use crate::batch::TypeChecker;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 /// Component keys now have their own VNodeProps check (#14226), independently
 /// of the child's own props and event inference.

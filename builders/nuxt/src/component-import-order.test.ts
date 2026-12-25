@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { injectNuxtComponentImports, type NuxtComponentImport } from "./components.ts";
 
 const directory = new URL(
-  "../../../../tests/_fixtures/differential/compiler/vuefes-app-component-order/",
+  "../../../tests/_fixtures/differential/compiler/vuefes-app-component-order/",
   import.meta.url,
 );
 const corpus = JSON.parse(fs.readFileSync(new URL("corpus.json", directory), "utf8"));

@@ -9,9 +9,9 @@ use oxc_ast_visit::Visit;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use serde_json::json;
-use vize_atelier_sfc::SfcDescriptor;
-use vize_l0::{String, config::StrictBooleanExpressionsOptions};
-use vize_l1::markup::SurfaceTree;
+use vize_compiler_sfc::SfcDescriptor;
+use vize_ir_l1::markup::SurfaceTree;
+use vize_shared_lib::{String, config::StrictBooleanExpressionsOptions};
 
 mod queries;
 mod template;
@@ -102,7 +102,7 @@ pub(super) fn plan(
         .iter()
         .enumerate()
         {
-            let name = vize_l0::cstr!("__vize_boolean_target_{suffix}_{index}");
+            let name = vize_shared_lib::cstr!("__vize_boolean_target_{suffix}_{index}");
             document.content.push_str("declare const ");
             targets.push(document.content.len() as u32);
             document.content.push_str(&name);

@@ -36,7 +36,7 @@ use crate::markup::{
     MarkupBinding, MarkupContext, MarkupElement, MarkupRule, MarkupTraversal, SameNameSpelling,
 };
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
 
 use super::v_bind_style::{self, same_name_shorthand_fix};
 
@@ -177,7 +177,7 @@ mod tests {
     use super::PreferPropsShorthand;
     use crate::linter::Linter;
     use crate::rule::RuleRegistry;
-    use vize_l0::config::VueVersion;
+    use vize_shared_lib::config::VueVersion;
 
     fn create_linter() -> Linter {
         let mut registry = RuleRegistry::new();
@@ -297,7 +297,7 @@ mod tests {
         let source = include_str!("../../../../tests/fixtures/same-name-native.vue");
         let result = linter.lint_sfc(source, "SameName.vue");
         assert_eq!(result.warning_count, 3);
-        let mut fixed = vize_l0::String::from(source);
+        let mut fixed = vize_shared_lib::String::from(source);
         for diagnostic in result.diagnostics.iter().rev() {
             fixed = diagnostic
                 .fix
@@ -317,8 +317,8 @@ mod tests {
 
     #[test]
     fn test_camelize() {
-        // Test via vize_l0::camelize (used internally by names_match)
-        use vize_l0::camelize;
+        // Test via vize_shared_lib::camelize (used internally by names_match)
+        use vize_shared_lib::camelize;
         assert_eq!(camelize("user-name").as_str(), "userName");
         assert_eq!(camelize("foo-bar-baz").as_str(), "fooBarBaz");
         assert_eq!(camelize("simple").as_str(), "simple");

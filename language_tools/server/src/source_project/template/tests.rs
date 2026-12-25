@@ -1,13 +1,13 @@
 use super::*;
 use crate::{runtime::block_on, source_project::SourceSnapshotCache};
 use tower_lsp::lsp_types::{Position, Range, TextDocumentContentChangeEvent, Url};
-use vize_l0::{
+use vize_ir_l1::container::{Vue, vue::DescriptorOptions};
+use vize_ir_l1_to_l2::pass::template::OriginalTemplate;
+use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},
     pass::NoObserver,
 };
-use vize_l1::container::{Vue, vue::DescriptorOptions};
-use vize_l1_to_l2::pass::template::OriginalTemplate;
 
 #[cfg(feature = "micro-profiling")]
 mod profile;

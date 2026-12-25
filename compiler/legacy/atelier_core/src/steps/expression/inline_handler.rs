@@ -3,7 +3,7 @@
 //! Transforms inline event handler expressions (e.g., `@click="count++"`)
 //! by prefixing identifiers and wrapping in arrow functions when needed.
 
-use vize_l0::{Box, String};
+use vize_shared_lib::{Box, String};
 
 use crate::{ConstantType, ExpressionNode, SimpleExpressionNode, lane::TransformContext};
 
@@ -15,7 +15,7 @@ use super::{
     typescript::erase_typescript,
 };
 
-use vize_relief::JsExpression;
+use vize_ast::JsExpression;
 
 /// Process inline handler expression
 pub fn process_inline_handler<'a>(
@@ -205,7 +205,7 @@ fn process_inline_handler_role<'a>(
     let rewritten: String = if ctx.options.prefix_identifiers {
         // Only this branch introduces the implicit callback parameter. Method
         // references and authored functions retain their ordinary lexical scope.
-        ctx.enter_scope(vize_croquis::ScopeKind::EventHandler);
+        ctx.enter_scope(vize_semantic::ScopeKind::EventHandler);
         ctx.add_identifier("$event");
         let result = rewrite_expression(
             content,
@@ -272,7 +272,7 @@ mod tests {
         lane::TransformContext,
         options::{BindingMetadata, BindingType, TransformOptions},
     };
-    use vize_l0::{Allocator, Box, FxHashMap};
+    use vize_shared_lib::{Allocator, Box, FxHashMap};
 
     fn test_context<'a>(allocator: &'a Allocator, source: &'a str) -> TransformContext<'a> {
         let mut bindings = FxHashMap::default();

@@ -8,8 +8,8 @@
 )]
 
 use tower_lsp::lsp_types::Hover;
-use vize_croquis::{Drawer, DrawerOptions};
-use vize_relief::BindingType;
+use vize_ast::BindingType;
+use vize_semantic::{Drawer, DrawerOptions};
 
 use super::{HoverBuilder, HoverService};
 use crate::ide::{IdeContext, template_scope};
@@ -52,7 +52,7 @@ impl HoverService {
         }
 
         if let Some(type_info) = super::backend::heuristic_type_at(ctx) {
-            let signature = vize_l0::cstr!("{word}: {}", type_info.display);
+            let signature = vize_shared_lib::cstr!("{word}: {}", type_info.display);
             let mut builder = HoverBuilder::new()
                 .title(&word)
                 .meta("Template expression type")
@@ -200,8 +200,8 @@ impl HoverService {
 
         // Analyze template if present
         if let Some(ref template) = descriptor.template {
-            let allocator = vize_l0::Allocator::new();
-            let (root, _) = vize_armature::parse(&allocator, &template.content);
+            let allocator = vize_shared_lib::Allocator::new();
+            let (root, _) = vize_parser::parse(&allocator, &template.content);
             drawer.analyze_template(&root);
         }
 
@@ -237,7 +237,7 @@ impl HoverService {
             "The binding is resolved from `<script>` analysis."
         };
 
-        let signature = vize_l0::cstr!("{word}: {inferred_type}");
+        let signature = vize_shared_lib::cstr!("{word}: {inferred_type}");
 
         Some(
             HoverBuilder::new()

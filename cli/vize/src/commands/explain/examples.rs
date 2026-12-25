@@ -2,14 +2,14 @@
 //!
 //! The first `### Invalid` fence and the first `### Valid` fence (a
 //! parenthetical such as `### Invalid (Vue 3)` counts) are the examples the
-//! page shows. The files under `vize_patina/src/rules` are the source; nothing
+//! page shows. The files under `vize_linter/src/rules` are the source; nothing
 //! is copied per rule.
 
 use std::fs;
 use std::path::Path;
 use std::sync::OnceLock;
 
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
 
 pub(crate) struct Fixtures {
     pub(crate) invalid: Option<String>,
@@ -27,7 +27,7 @@ fn fixtures() -> &'static FxHashMap<String, Fixtures> {
 
 fn load() -> FxHashMap<String, Fixtures> {
     let mut found = FxHashMap::default();
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vize_patina/src/rules");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../linter/linter/src/rules");
     walk(&root, &mut found);
     found
 }

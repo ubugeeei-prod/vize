@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import { validateJsxDispatch } from "../../tools/support/compat/davinci/lib/rule-parity-dispatch.ts";
-import { matchBraceBlock } from "../../tools/support/compat/davinci/lib/rule-parity-rust-text.ts";
-import { stripRust } from "../../tools/support/compat/davinci/lib/rust-source.ts";
+import { validateJsxDispatch } from "../../.x/support/compat/next/lib/rule-parity-dispatch.ts";
+import { matchBraceBlock } from "../../.x/support/compat/next/lib/rule-parity-rust-text.ts";
+import { stripRust } from "../../.x/support/compat/next/lib/rust-source.ts";
 
 const engine = fs.readFileSync(
-  new URL("../../crates/vize_patina/src/linter/engine.rs", import.meta.url),
+  new URL("../../linter/linter/src/linter/engine.rs", import.meta.url),
   "utf8",
 );
 

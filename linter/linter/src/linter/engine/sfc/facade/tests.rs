@@ -3,7 +3,7 @@
 use crate::diagnostic::Severity;
 use crate::linter::Linter;
 use crate::linter::engine::offset_result;
-use vize_l0::ToCompactString;
+use vize_shared_lib::ToCompactString;
 
 fn linter() -> Linter {
     let mut linter = Linter {
@@ -260,7 +260,7 @@ impl crate::rule::Rule for FacadeOnly {
     fn enter_element<'a>(
         &self,
         _: &mut crate::context::LintContext<'a>,
-        _: &vize_relief::ElementNode<'a>,
+        _: &vize_ast::ElementNode<'a>,
     ) {
         panic!("an admitted SFC rule reached the legacy element visitor");
     }

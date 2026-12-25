@@ -1,8 +1,8 @@
-use vize_l0::{
-    Allocator, Span,
-    config::{VueDialect, VueVersion},
+use vize_compiler_emitter::{
+    module::{ordinary::emit_ordinary_empty, setup::COMPONENT_BINDING},
+    write::{NoLinks, Recorded},
 };
-use vize_l1::{
+use vize_ir_l1::{
     container::{
         Vue,
         vue::{DescriptorOptions, L1Ir, ScriptView},
@@ -13,13 +13,13 @@ use vize_l1::{
     },
     markup::SurfaceParseOptions,
 };
-use vize_l2::{
+use vize_ir_l2::{
     file::L2Ir,
     lang::js::{L2IrProducer, ProgramInput, ProgramScope, VueOrdinaryEmpty},
 };
-use vize_l4::{
-    module::{ordinary::emit_ordinary_empty, setup::COMPONENT_BINDING},
-    write::{NoLinks, Recorded},
+use vize_shared_lib::{
+    Allocator, Span,
+    config::{VueDialect, VueVersion},
 };
 
 mod module_ordinary_cases;

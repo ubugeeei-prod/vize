@@ -46,7 +46,7 @@ pub fn is_self_bound_js_constant(expr: &js::Expression<'_>, source: &str) -> boo
 }
 
 struct ConstWalk {
-    locals: StdVec<StdVec<vize_l0::String>>,
+    locals: StdVec<StdVec<vize_shared_lib::String>>,
     dynamic: bool,
 }
 
@@ -61,7 +61,7 @@ impl ConstWalk {
         match pattern {
             js::BindingPattern::BindingIdentifier(ident) => {
                 if let Some(frame) = self.locals.last_mut() {
-                    frame.push(vize_l0::String::from(ident.name.as_str()));
+                    frame.push(vize_shared_lib::String::from(ident.name.as_str()));
                 }
             }
             js::BindingPattern::ObjectPattern(object) => {
@@ -147,7 +147,7 @@ impl<'a> Visit<'a> for ConstWalk {
 
 #[cfg(test)]
 mod tests {
-    use vize_l0::{Allocator, Span};
+    use vize_shared_lib::{Allocator, Span};
 
     use super::is_self_bound_constant;
     use crate::expr::ExprRef;

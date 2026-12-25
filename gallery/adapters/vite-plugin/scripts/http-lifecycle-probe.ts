@@ -8,8 +8,8 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
-const project = path.join(root, "npm/builder/vite-musea");
-const relative = "npm/builder/vite-musea/src/variant-bindings-http.test.ts";
+const project = path.join(root, "gallery/adapters/vite-plugin");
+const relative = "gallery/adapters/vite-plugin/src/variant-bindings-http.test.ts";
 const baseline = process.argv[2];
 assert.match(baseline, /^[a-f0-9]{40}$/);
 const output = path.resolve(process.argv[3]);

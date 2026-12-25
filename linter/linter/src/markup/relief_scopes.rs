@@ -3,7 +3,7 @@
 //! A raw parse keeps `v-if` / `v-else-if` / `v-else` / `v-for` as directive
 //! attributes on sibling elements. The facade's contract is L2's: control
 //! flow is scopes, not attributes. This module groups a raw sibling list the
-//! way the L1→L2 lowering does (`vize_l1_to_l2::lower::structural`) — the
+//! way the L1→L2 lowering does (`vize_ir_l1_to_l2::lower::structural`) — the
 //! same chain scan, the same gap rule (whitespace-only text and comments
 //! between branches are consumed; the facade visits kept text *after* the
 //! scope), the same `v-for` admission (a blank value builds no list) — so a
@@ -12,7 +12,7 @@
 use super::loc_to_range;
 use super::node::MarkupText;
 use crate::ir::ByteRange;
-use vize_relief::{DirectiveNode, ElementNode, ExpressionNode, PropNode, TemplateChildNode};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, PropNode, TemplateChildNode};
 
 /// Whether a Relief directive is structural (consumed into a scope).
 pub(super) fn is_structural_directive(directive: &DirectiveNode<'_>) -> bool {

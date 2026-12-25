@@ -38,7 +38,7 @@ const sourceRun = {
   created_at: "2026-12-02T00:00:00Z",
 };
 const policyBytes = fs.readFileSync(
-  new URL("../../docs/davinci/plan/deletion-readiness-policy.json", import.meta.url),
+  new URL("../../docs/next/plan/deletion-readiness-policy.json", import.meta.url),
 );
 const registryBytes = fs.readFileSync(
   new URL("../_fixtures/vue-ecosystem-fixtures.json", import.meta.url),

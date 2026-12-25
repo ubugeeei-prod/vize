@@ -3,12 +3,12 @@ import { isEntrypoint } from "../../support/command-runtime.ts";
 
 const pending: readonly string[] = [];
 const upstreamMembers = new Set([
-  "upstream/forks/oxc_parser",
-  "upstream/forks/oxc_formatter",
-  "upstream/forks/oxc_formatter_core",
-  "upstream/forks/oxlint_html_renderer186",
-  "upstream/forks/lightningcss",
-  "upstream/forks/parcel_sourcemap",
+  ".x/upstream/forks/oxc_parser",
+  ".x/upstream/forks/oxc_formatter",
+  ".x/upstream/forks/oxc_formatter_core",
+  ".x/upstream/forks/oxlint_html_renderer186",
+  ".x/upstream/forks/lightningcss",
+  ".x/upstream/forks/parcel_sourcemap",
 ]);
 
 export function workspaceMembers(source: string): string[] {

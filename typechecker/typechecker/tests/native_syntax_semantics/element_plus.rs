@@ -29,11 +29,11 @@ fn full_pinned_element_plus_projections_parse_through_their_original_import_grap
             source,
             fs::read_to_string(corpus.join(format!("{name}.vue.txt"))).unwrap()
         );
-        let generated = vize_canon::batch::generate_vue_document_virtual_ts(
+        let generated = vize_typechecker::batch::generate_vue_document_virtual_ts(
             &original_path,
             &source,
-            &vize_canon::virtual_ts::VirtualTsOptions::default(),
-            &vize_canon::batch::ImportRewriter::new(),
+            &vize_typechecker::virtual_ts::VirtualTsOptions::default(),
+            &vize_typechecker::batch::ImportRewriter::new(),
             false,
         )
         .unwrap();

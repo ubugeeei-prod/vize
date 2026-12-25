@@ -20,7 +20,7 @@ README 与所有语言页面均由同一个已提交的产物生成。文件数�
 | ---------------------------------------- | ------------------------ | -------- | -------- |
 | `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-24T04:23:48.540Z | 5        | 1        |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/tool-benchmark-latest.json)
 
 下方本地 Linter、Formatter 和实现分析属于历史测量，并非此快照的结果。记录的环境为 MacBook Pro M2 Max（12 核、96 GB RAM）、macOS 15.3.2、Node v24.14.0、Vite v8.0.0 和 Vue v3.6.0-beta.10。
 
@@ -56,7 +56,7 @@ README 与所有语言页面均由同一个已提交的产物生成。文件数�
 | Prettier                 | <code>3.9.10</code>                                                        | <code>fae650a932b8b2d526c2fa52584945576c9d1c7f7ced65dac4e5061c4ec575ec</code> |
 | Node.js                  | <code>v24.14.0</code>                                                      | n/a                                                                           |
 
-Backend: native TypeScript engine ready at <code>/home/runner/&#95;work/vize/vize/node&#95;modules/@typescript/typescript-linux-x64/lib/tsc</code>. Planted-diagnostic gating for the type-check rows lives in tools/benchmarks/scripts/check-gate.mjs (.github/workflows/03-check-gate.yml).
+Backend: native TypeScript engine ready at <code>/home/runner/&#95;work/vize/vize/node&#95;modules/@typescript/typescript-linux-x64/lib/tsc</code>. Planted-diagnostic gating for the type-check rows lives in .x/benchmarks/scripts/check-gate.mjs (.github/workflows/03-check-gate.yml).
 
 </details>
 
@@ -66,7 +66,7 @@ Backend: native TypeScript engine ready at <code>/home/runner/&#95;work/vize/viz
 
 ### 零成本抽象
 
-Rust 的所有权模型消除了垃圾回收暂停。模板 AST 节点存放在每次编译一个的 arena（`vize_carton`）中，并从模板源码借用文本，因此节点是纯数据，自身不持有任何堆分配（`crates/vize_relief/src/relief/elements.rs`）。这意味着：
+Rust 的所有权模型消除了垃圾回收暂停。模板 AST 节点存放在每次编译一个的 arena（`vize_carton`）中，并从模板源码借用文本，因此节点是纯数据，自身不持有任何堆分配（`compiler/ast/src/relief/elements.rs`）。这意味着：
 
 - **无 GC 暂停** — 在基于 V8 的编译器中，垃圾回收可能导致不可预测的延迟尖峰。Vize 没有 GC 开销。
 - **无 JIT 预热** — V8 的 JIT 编译器需要时间来优化热路径。Vize 从第一条指令开始就全速运行。
@@ -74,20 +74,20 @@ Rust 的所有权模型消除了垃圾回收暂停。模板 AST 节点存放在�
 
 ### 原生多线程
 
-Vize 使用 [Rayon](https://docs.rs/rayon) 进行数据并行编译。每个 SFC 文件都独立编译，使工作负载天然并行；`crates/vize/src/commands/build/runner.rs` 中的批处理驱动器将输入分发到线程池：
+Vize 使用 [Rayon](https://docs.rs/rayon) 进行数据并行编译。每个 SFC 文件都独立编译，使工作负载天然并行；`cli/vize/src/commands/build/runner.rs` 中的批处理驱动器将输入分发到线程池：
 
 ```rust
-// crates/vize/src/commands/build/runner.rs — 批处理驱动器
+// cli/vize/src/commands/build/runner.rs — 批处理驱动器
 planned_inputs
     .par_iter()
     .map(|input| compile_file_with_profile(&input.source, compile_settings, &stats))
     .collect()
 ```
 
-arena 并不在这里创建。它在诞生之处获取 —— `vize_atelier_sfc` 内部的模板、脚本和样式入口 —— 来自每个工作线程各自的池：
+arena 并不在这里创建。它在诞生之处获取 —— `vize_compiler_sfc` 内部的模板、脚本和样式入口 —— 来自每个工作线程各自的池：
 
 ```rust
-// 例如 crates/vize_atelier_sfc/src/compile.rs
+// 例如 compiler/sfc/src/compile.rs
 let allocator = vize_carton::pool::acquire();
 ```
 
@@ -95,33 +95,33 @@ let allocator = vize_carton::pool::acquire();
 
 ### 高效内存布局
 
-Rust 的结构体布局和枚举判别值都很紧凑。`vize_relief` 中的 AST 表示对缓存友好，减少了内存带宽瓶颈：
+Rust 的结构体布局和枚举判别值都很紧凑。`vize_ast` 中的 AST 表示对缓存友好，减少了内存带宽瓶颈：
 
-- **单字节判别值** — `NodeType` 是带 27 个变体的 `#[repr(u8)]`（`crates/vize_relief/src/relief/core.rs`），因此节点的类别只占一个字节，而非堆分配的字符串。
-- **固定的节点大小** — 每个模板节点都带有 `const` 大小断言，因此让节点变大的字段会让构建失败，而不是让预算失守。`ElementNode` 为 104 字节，`SimpleExpressionNode` 为 88，`AttributeNode` 为 56，`TextNode` 为 24，`SourceLocation` 为 8（`crates/vize_relief/src/relief/{elements,expressions,control_flow,nodes}.rs`）。
+- **单字节判别值** — `NodeType` 是带 27 个变体的 `#[repr(u8)]`（`compiler/ast/src/relief/core.rs`），因此节点的类别只占一个字节，而非堆分配的字符串。
+- **固定的节点大小** — 每个模板节点都带有 `const` 大小断言，因此让节点变大的字段会让构建失败，而不是让预算失守。`ElementNode` 为 104 字节，`SimpleExpressionNode` 为 88，`AttributeNode` 为 56，`TextNode` 为 24，`SourceLocation` 为 8（`compiler/ast/src/relief/{elements,expressions,control_flow,nodes}.rs`）。
 - **无对象头** — 与携带原型链、属性映射和隐藏类指针的 JavaScript 对象不同，Rust 结构体是零开销的纯数据。
 
 ### 无运行时开销
 
-与运行在 V8 上的基于 JavaScript 的编译器不同，Vize 直接编译为原生代码。没有 JIT 预热，没有垃圾回收器，也没有事件循环争用。CLI 按平台以自包含的原生可执行文件分发：在 musl Linux 目标上是完全静态链接的，并由 CI 验证（`tools/ci/commands/github/verify-musl-cli-binary.ts`）；在 glibc、macOS 和 Windows 目标上则动态链接到系统 C 库。Vite 插件把同一个编译器作为原生 Node 插件（`@vizejs/native`）加载，而不是作为独立进程。
+与运行在 V8 上的基于 JavaScript 的编译器不同，Vize 直接编译为原生代码。没有 JIT 预热，没有垃圾回收器，也没有事件循环争用。CLI 按平台以自包含的原生可执行文件分发：在 musl Linux 目标上是完全静态链接的，并由 CI 验证（`.x/ci/commands/github/verify-musl-cli-binary.ts`）；在 glibc、macOS 和 Windows 目标上则动态链接到系统 C 库。Vite 插件把同一个编译器作为原生 Node 插件（`@vizejs/native`）加载，而不是作为独立进程。
 
 ## 性能架构选择
 
 ### Arena 分配
 
-`vize_carton::Allocator` 是用于 AST 节点的 bump 分配器，它封装了 [`oxc_allocator`](https://docs.rs/oxc_allocator)，使模板节点与保留的 JavaScript 表达式共享同一个 arena 和同一个生命周期（`davinci/vize_l0/src/allocator.rs`）。这意味着：
+`vize_carton::Allocator` 是用于 AST 节点的 bump 分配器，它封装了 [`oxc_allocator`](https://docs.rs/oxc_allocator)，使模板节点与保留的 JavaScript 表达式共享同一个 arena 和同一个生命周期（`shared/shared_lib/src/allocator.rs`）。这意味着：
 
 - **分配是 O(1)** — 只需把指针向前推进。没有空闲链表遍历，没有碎片管理。
-- **回收是 O(1) 并且被复用** — 编译结束时 arena 是被 `reset()` 而不是被丢弃：bump 指针回到块的起点，arena 回到每个工作线程各自的空闲列表（`davinci/vize_l0/src/pool.rs`，每个工作线程最多保留 4 个空闲 arena）。下一个文件复用同一块内存，而不是向操作系统再要一份。
+- **回收是 O(1) 并且被复用** — 编译结束时 arena 是被 `reset()` 而不是被丢弃：bump 指针回到块的起点，arena 回到每个工作线程各自的空闲列表（`shared/shared_lib/src/pool.rs`，每个工作线程最多保留 4 个空闲 arena）。下一个文件复用同一块内存，而不是向操作系统再要一份。
 - **内存局部性极佳** — 节点在内存中连续排布，最大化树遍历时的 L1/L2 缓存命中率。
 
-arena 中的值不得比它所属的那次编译活得更久。该契约由编译器强制（`reset` 接受 `&mut self`，池的守卫拥有自己的 arena），并且在调试构建中还有一个代际标记：若某个值在其 arena 被回收后仍被读取，就会 panic（`davinci/vize_l0/src/allocator/generation.rs`）。
+arena 中的值不得比它所属的那次编译活得更久。该契约由编译器强制（`reset` 接受 `&mut self`，池的守卫拥有自己的 arena），并且在调试构建中还有一个代际标记：若某个值在其 arena 被回收后仍被读取，就会 panic（`shared/shared_lib/src/allocator/generation.rs`）。
 
 AST 中没有任何类型实现 `Drop` —— arena 的容器类型会拒绝需要析构的载荷，因此这是编译错误，而不是一条约定。
 
 ### 单遍分词器
 
-`vize_armature` 的分词器是作用于 `&[u8]` 的面向字节的状态机（`crates/vize_armature/src/tokenizer.rs`）。它从不实体化 token：整个编译器里既没有 `Token` 类型，也没有 token 向量。相反，`tokenize()` 一次扫描到输入末尾，并把事件推送给由解析器实现的 `Callbacks` 接收器 —— 每个事件在产生时同步处理，两阶段设计所需的中间数组根本不存在。
+`vize_parser` 的分词器是作用于 `&[u8]` 的面向字节的状态机（`compiler/parser/src/tokenizer.rs`）。它从不实体化 token：整个编译器里既没有 `Token` 类型，也没有 token 向量。相反，`tokenize()` 一次扫描到输入末尾，并把事件推送给由解析器实现的 `Callbacks` 接收器 —— 每个事件在产生时同步处理，两阶段设计所需的中间数组根本不存在。
 
 请注意这是推送式的，而非惰性拉取：解析器不会请求 token，也无法中途停止该循环。
 
@@ -132,7 +132,7 @@ AST 中没有任何类型实现 `Drop` —— arena 的容器类型会拒绝需�
 - 重复出现的计算名称共享一次 arena 分配
 - 对已知名称的查找是编译期完美哈希，不涉及分配
 
-内联是回退路径，而不是常见情况。大多数名称根本不会被复制：标签名、属性名以及大部分表达式内容都是直接从模板源码借用的 `&'a str` 切片，因此常见路径不做任何分配（逐字段的策略记录在 `davinci/vize_l0/src/interner.rs`）。
+内联是回退路径，而不是常见情况。大多数名称根本不会被复制：标签名、属性名以及大部分表达式内容都是直接从模板源码借用的 `&'a str` 切片，因此常见路径不做任何分配（逐字段的策略记录在 `shared/shared_lib/src/interner.rs`）。
 
 原子就是普通的 `&'a str`，因此名称比较是内容比较，而非指针同一性比较。内联换来的是分配的节省和缓存局部性，它并不是 `==` 的快速路径。
 
@@ -140,16 +140,16 @@ AST 中没有任何类型实现 `Drop` —— arena 的容器类型会拒绝需�
 
 Vite 插件（`@vizejs/vite-plugin`）按文件级缓存，分为键不同的两层：
 
-- **内存中，用于开发和 HMR** — 以解析后的文件路径为键（`npm/builder/vite/src/plugin/compiled-module-cache.ts`）。条目在热更新时被显式逐出，而不是重新计算键，因此被改动的文件会重新编译，而它的邻居不会。
-- **预编译变更检测** — 以 `mtime` 加大小为键，比较在 Rust 中进行（`crates/vize_atelier_sfc/src/vite_plugin/precompile.rs`）。决定一个批次重新编译哪些文件的正是这道闸门。
-- **磁盘上，跨进程** — 位于 `node_modules/.vize/vite-precompile`，以源码的 SHA-256 哈希，加上涵盖编译器二进制标识与解析后选项的清单键为键（`npm/builder/vite/src/plugin/precompile-cache-key.ts`）。这里使用内容哈希，正是因为 `mtime` 跨机器和跨检出并不可信。
+- **内存中，用于开发和 HMR** — 以解析后的文件路径为键（`builders/vite/src/plugin/compiled-module-cache.ts`）。条目在热更新时被显式逐出，而不是重新计算键，因此被改动的文件会重新编译，而它的邻居不会。
+- **预编译变更检测** — 以 `mtime` 加大小为键，比较在 Rust 中进行（`compiler/sfc/src/vite_plugin/precompile.rs`）。决定一个批次重新编译哪些文件的正是这道闸门。
+- **磁盘上，跨进程** — 位于 `node_modules/.vize/vite-precompile`，以源码的 SHA-256 哈希，加上涵盖编译器二进制标识与解析后选项的清单键为键（`builders/vite/src/plugin/precompile-cache-key.ts`）。这里使用内容哈希，正是因为 `mtime` 跨机器和跨检出并不可信。
 
 ## 实测：Arena 与表达式工作
 
 上述编译器内部工作由按 crate 的微基准框架（`cargo bench --bench davinci`）在固定的六个夹具阶梯
-`tools/benchmarks/crates/davinci_harness/fixtures/{small,medium,large,stress-deep,stress-wide,stress-interp}.vue` 上测量。
+`.x/benchmarks/crates/davinci_harness/fixtures/{small,medium,large,stress-deep,stress-wide,stress-interp}.vue` 上测量。
 
-**如何阅读这些数字。** 分配次数是确定性的且与机器无关，因此是精确事实，并被用作回归棘轮。墙钟时间是在共享的开发机上以 `--quick` 采样测得的，**仅具方向性** —— 参考运行器（Blacksmith）的记录仍待完成，这也是 `docs/davinci/plan/budgets.toml` 中每一项 `wall_p50_ns` 和 `allocs` 仍为 `0`（意为“尚未记录，仅供参考”）的原因。每次运行的结果文件落在 `tools/benchmarks/results/davinci/`，属于本地产物，而非已提交的基线。
+**如何阅读这些数字。** 分配次数是确定性的且与机器无关，因此是精确事实，并被用作回归棘轮。墙钟时间是在共享的开发机上以 `--quick` 采样测得的，**仅具方向性** —— 参考运行器（Blacksmith）的记录仍待完成，这也是 `docs/next/plan/budgets.toml` 中每一项 `wall_p50_ns` 和 `allocs` 仍为 `0`（意为“尚未记录，仅供参考”）的原因。每次运行的结果文件落在 `.x/benchmarks/results/next/`，属于本地产物，而非已提交的基线。
 
 字符串与 arena 工作前后，每次编译的分配调用次数（精确值，同一批夹具）：
 
@@ -220,7 +220,7 @@ README 与所有语言页面均由同一个已提交的产物生成。文件数�
 | ---------------------------------------- | ------------------------ | -------- | -------- |
 | `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-24T04:23:48.540Z | 5        | 1        |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/tool-benchmark-latest.json)
 
 | 项目              | 文件数 | 比较工具 | 比较工具中位数 | Vize 1T | Vize max | 速度比    |
 | ----------------- | ------ | -------- | -------------- | ------- | -------- | --------- |
@@ -256,7 +256,7 @@ Rust侧的 `virtual project` 阶段——每文件的 SFC 解析，Croquis 分�
 
 ### 重诊断的 e2e 灯具
 
-当灯具存在时，`tools/benchmarks/scripts/check.ts`还会测量`tests/_fixtures/_git/npmx.dev`应用。这会捕捉真实应用夹具上的诊断映射路径：
+当灯具存在时，`.x/benchmarks/scripts/check.ts`还会测量`tests/_fixtures/_git/npmx.dev`应用。这会捕捉真实应用夹具上的诊断映射路径：
 
 | 固定装置      | 来源SFC文件 | 虚拟文件 | 诊断  | 维兹正史 |
 | ------------- | ----------- | -------- | ----- | -------- |
@@ -274,7 +274,7 @@ README 与所有语言页面均由同一个已提交的产物生成。文件数�
 | ---------------------------------------- | ------------------------ | -------- | -------- |
 | `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-24T04:23:48.540Z | 5        | 1        |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/51506495382) · [8465548a486a](https://github.com/ubugeeei-prod/vize/commit/8465548a486ad6fdee1bf53b596616346b893600) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/tool-benchmark-latest.json)
 
 文件数: **5,000**.
 
@@ -293,4 +293,4 @@ README 与所有语言页面均由同一个已提交的产物生成。文件数�
 
 <!-- benchmark:vite:end -->
 
-在此之前发布的数字 —— `957ms` / `479ms` / `2.0x` —— 来自 #3392 之前的 `tools/benchmarks/scripts/vite.ts`：它让 Vize 带着自身预热留下的持久预编译缓存运行，而 `@vitejs/plugin-vue` 从零开始编译。该测试工具现在会在其运行的机器上分别报告冷启动和热启动两行，因此它的输出是本地诊断值，而不是可发布的加速比。请使用 `vp run --workspace-root bench:vite` 来比较改动前后的自身表现。
+在此之前发布的数字 —— `957ms` / `479ms` / `2.0x` —— 来自 #3392 之前的 `.x/benchmarks/scripts/vite.ts`：它让 Vize 带着自身预热留下的持久预编译缓存运行，而 `@vitejs/plugin-vue` 从零开始编译。该测试工具现在会在其运行的机器上分别报告冷启动和热启动两行，因此它的输出是本地诊断值，而不是可发布的加速比。请使用 `vp run --workspace-root bench:vite` 来比较改动前后的自身表现。

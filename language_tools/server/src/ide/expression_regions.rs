@@ -28,7 +28,7 @@ fn scan_regions(expr: &str, html: bool, mut visit: impl FnMut(Range<usize>, Regi
     let mut operand = true;
     let mut member = false;
     let mut control = false;
-    let mut parentheses = vize_l0::SmallVec::<[bool; 4]>::new();
+    let mut parentheses = vize_shared_lib::SmallVec::<[bool; 4]>::new();
     while let Some(&byte) = bytes.get(cursor) {
         if template {
             if byte == b'\\' {
@@ -296,7 +296,7 @@ fn html_quote(expr: &str, cursor: usize) -> Option<(u8, usize)> {
     if bytes.first() != Some(&b'&') {
         return None;
     }
-    let (ch, width) = vize_armature::tokenizer::entity_decode::try_decode_entity(
+    let (ch, width) = vize_parser::tokenizer::entity_decode::try_decode_entity(
         bytes,
         htmlize::Context::Attribute,
     )?;

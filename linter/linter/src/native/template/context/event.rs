@@ -7,12 +7,12 @@ use crate::native::{
     attribute,
     template::{NativeTemplateAttribute, NativeTemplateAttributeKind, NativeTemplateLintRefusal},
 };
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 /// A borrowed modifier of one actual checked event attribute. No raw-parts mint.
 ///
 /// ```compile_fail
-/// use vize_patina::native::template::NativeTemplateEventModifier;
+/// use vize_linter::native::template::NativeTemplateEventModifier;
 /// let token = NativeTemplateEventModifier {};
 /// ```
 pub struct NativeTemplateEventModifier<'s, 'e, 'a> {

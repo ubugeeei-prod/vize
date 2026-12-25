@@ -5,23 +5,20 @@ import {
   UNPINNED_FAST_LANE_THRESHOLD_PERCENT,
   laneThresholdPercent,
   makeTasks,
-} from "../../tools/benchmarks/scripts/compare-pr-lanes.ts";
+} from "../../.x/benchmarks/scripts/compare-pr-lanes.ts";
 import {
   confirmRegressions,
   summarizeBenchmarkRuns,
-} from "../../tools/benchmarks/scripts/compare-pr-results.ts";
-import {
-  createBenchmarkBudget,
-  renderMarkdown,
-} from "../../tools/benchmarks/scripts/compare-pr.ts";
-import { enforceBenchmarkBudget } from "../../tools/benchmarks/scripts/enforce-pr-budget.ts";
+} from "../../.x/benchmarks/scripts/compare-pr-results.ts";
+import { createBenchmarkBudget, renderMarkdown } from "../../.x/benchmarks/scripts/compare-pr.ts";
+import { enforceBenchmarkBudget } from "../../.x/benchmarks/scripts/enforce-pr-budget.ts";
 import { readRepoFile } from "./support/github-workflows.ts";
 
 const DEFAULT_THRESHOLD_PERCENT = 5;
 
 /**
  * Real samples from the `Benchmark` gate of a release commit, whose diff is
- * version strings in manifests, `Cargo.lock`, `editors/*` and READMEs. Nothing
+ * version strings in manifests, `Cargo.lock`, `language_tools/editors/*` and READMEs. Nothing
  * in it reaches the measured binary's throughput, so every point of the rate it
  * produces is runner noise.
  *

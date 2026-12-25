@@ -1373,20 +1373,20 @@
   ],
   "sources": {
     "glyph-src-tests-rs-current": {
-      "path": "crates/vize_glyph/src/tests.rs",
+      "path": "formatter/formatter/src/tests.rs",
       "sourceSha256": "e03d7aae76a9bef39a89d760f6940cfab157071809c5ac39eeb67d88b7e05ac2"
     },
     "glyph-src-tests-rs-26e85e98": {
-      "path": "crates/vize_glyph/src/tests.rs",
+      "path": "formatter/formatter/src/tests.rs",
       "commit": "26e85e98df3f4922bc947d9630e35a0e23bd28af",
       "sourceSha256": "9db072dd9dd4b5fc27ba6e3379b7fccd1f6c253bdeb7b69e16538ad46d14b8be"
     },
     "glyph-src-style-rs-current": {
-      "path": "crates/vize_glyph/src/style.rs",
+      "path": "formatter/formatter/src/style.rs",
       "sourceSha256": "8e13635eab09e08a32282d372ef5379c22210cc4117fbccf05d164df76233a61"
     },
     "glyph-src-style-rs-26e85e98": {
-      "path": "crates/vize_glyph/src/style.rs",
+      "path": "formatter/formatter/src/style.rs",
       "commit": "26e85e98df3f4922bc947d9630e35a0e23bd28af",
       "sourceSha256": "2e938bc16003e789c926fd7f21615daa9912350a580ef7d5affba0866c24279a"
     },
@@ -1400,42 +1400,42 @@
       "sourceSha256": "3735201dff2c7e1d41451d3e0b1e47b8d9da63c269ac5fb8fee27f5512e7f7f1"
     },
     "glyph-src-template-tests-rs-0e2a5bc2": {
-      "path": "crates/vize_glyph/src/template/tests.rs",
+      "path": "formatter/formatter/src/template/tests.rs",
       "commit": "0e2a5bc223bc730ecc70ad71eb064d76e92f781c",
       "sourceSha256": "dfa431dc7459ef0487cd618a1219c97ac66930f43b19d63f920d8b3aec4048ed"
     },
     "glyph-src-style-rs-bfb7c96b": {
-      "path": "crates/vize_glyph/src/style.rs",
+      "path": "formatter/formatter/src/style.rs",
       "commit": "bfb7c96b81041903f4feb3164433fde717fc45b9",
       "sourceSha256": "8e13635eab09e08a32282d372ef5379c22210cc4117fbccf05d164df76233a61"
     },
     "glyph-src-formatter-raw-mask-tests-rs-current": {
-      "path": "crates/vize_glyph/src/formatter/raw_mask/tests.rs",
+      "path": "formatter/formatter/src/formatter/raw_mask/tests.rs",
       "sourceSha256": "b1c245d06a4cf6238766a29c08b32484c9069af570ec5b67fbbac071c7df758a"
     },
     "glyph-src-formatter-raw-mask-tests-rs-b963c08c": {
-      "path": "crates/vize_glyph/src/formatter/raw_mask/tests.rs",
+      "path": "formatter/formatter/src/formatter/raw_mask/tests.rs",
       "commit": "b963c08c70f501fd15905f69bfdc3ded6ccbfd3a",
       "sourceSha256": "2d70b9fd2e2a29332cb4a2230c8493972c258d27aa407ef6e0cf51f2c0b14396"
     },
     "glyph-src-formatter-raw-mask-tests-rs-d66853e2": {
-      "path": "crates/vize_glyph/src/formatter/raw_mask/tests.rs",
+      "path": "formatter/formatter/src/formatter/raw_mask/tests.rs",
       "commit": "d66853e2aa31ac9636a945ab56088300e8aadbe9",
       "sourceSha256": "987677b568dce45f80bd2cd69636378869a2e6cfc14b270ac6f974faa8ae17b5"
     },
     "glyph-src-formatter-raw-mask-tests-rs-fb462fac": {
-      "path": "crates/vize_glyph/src/formatter/raw_mask/tests.rs",
+      "path": "formatter/formatter/src/formatter/raw_mask/tests.rs",
       "commit": "fb462face5f1d1827b70cd0a0167ce25f661e50a",
       "sourceSha256": "b1c245d06a4cf6238766a29c08b32484c9069af570ec5b67fbbac071c7df758a"
     },
     "glyph-tests-sfc-check-mode-rs-current": {
-      "path": "crates/vize_glyph/tests/sfc_check_mode.rs",
-      "sourceSha256": "7ac7a50f5dfc8cf41ff19a7a00c1d7bf14f7532a9731fa2f67c00c780c2600e3"
+      "path": "formatter/formatter/tests/sfc_check_mode.rs",
+      "sourceSha256": "85c58c00260c311467b31d720e0fed1847ab0ab34ad2a6c01785316ad00ee070"
     },
     "glyph-tests-sfc-check-mode-rs-d25a270f": {
-      "path": "crates/vize_glyph/tests/sfc_check_mode.rs",
+      "path": "formatter/formatter/tests/sfc_check_mode.rs",
       "commit": "d25a270fe1d8e8ce8d15b345d6874caa63079374",
-      "sourceSha256": "7ac7a50f5dfc8cf41ff19a7a00c1d7bf14f7532a9731fa2f67c00c780c2600e3"
+      "sourceSha256": "85c58c00260c311467b31d720e0fed1847ab0ab34ad2a6c01785316ad00ee070"
     }
   }
 }

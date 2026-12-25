@@ -2,13 +2,13 @@
 
 use serde_json::{Value, json};
 use vize_atelier_core::parser::parse;
-use vize_atelier_vapor::{
+use vize_carton::Allocator;
+use vize_compiler_vapor::{
     VaporCompilerExperimentalOptions, VaporCompilerOptions,
     compile_vapor_with_experimental_options,
     ir::{BlockIRNode, IRSlotControl, InsertionAnchor, NegativeBranch, OperationNode},
     lower::transform_to_ir,
 };
-use vize_carton::Allocator;
 
 mod branch;
 

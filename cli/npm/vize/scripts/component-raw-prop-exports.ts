@@ -19,7 +19,7 @@ const leaf = "./virtual-ts-raw-props.js";
 export async function componentRawPropExports(root: string, pending: ReadonlyMap<string, string>) {
   const read = (file: string) => pending.get(file) ?? readFileSync(path.join(root, file), "utf8");
   const canonical = read(
-    "crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+    "typechecker/typechecker/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
   );
   const parsed = ts.createSourceFile("canonical.d.ts", canonical, ts.ScriptTarget.Latest, true);
   const declarations = new Map<string, ts.TypeAliasDeclaration>();
@@ -43,9 +43,9 @@ export async function componentRawPropExports(root: string, pending: ReadonlyMap
   ].join("\n");
   const generated = await format("virtual-ts-raw-props.d.ts", body, { printWidth: 100 });
   assert.deepEqual(generated.errors, []);
-  const outputs = new Map([["npm/cli/virtual-ts-raw-props.d.ts", generated.code]]);
+  const outputs = new Map([["cli/npm/vize/virtual-ts-raw-props.d.ts", generated.code]]);
   for (const extension of ["ts", "mts", "cts"]) {
-    const file = `npm/cli/virtual-ts.d.${extension}`;
+    const file = `cli/npm/vize/virtual-ts.d.${extension}`;
     let original = read(file);
     // Preserve the entry point's existing implicit SDK exports.
     for (const name of ["$HasInstanceRawProps", "$HasStaticRawProps"]) {

@@ -21,15 +21,15 @@ export function controlledWorkspaceSuites(
   });
   return {
     "rust-suites": {
-      "vize_canon::fix_history_diagnostics": suite(
-        "vize_canon::fix_history_diagnostics",
-        "vize_canon",
+      "vize_typechecker::fix_history_diagnostics": suite(
+        "vize_typechecker::fix_history_diagnostics",
+        "vize_typechecker",
         "fix_history_diagnostics",
         names,
       ),
-      "vize_maestro::davinci_ts40_projection": suite(
-        "vize_maestro::davinci_ts40_projection",
-        "vize_maestro",
+      "vize_language_server::davinci_ts40_projection": suite(
+        "vize_language_server::davinci_ts40_projection",
+        "vize_language_server",
         "davinci_ts40_projection",
         projectionTests,
       ),

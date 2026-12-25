@@ -176,7 +176,7 @@ fn transparent_fragments_match_full_semantics_ranges_and_every_mounted_boundary(
 fn malformed_fragment_never_mints_a_completed_or_partial_owner() -> Law {
     use oxc_parser::Parser;
     use oxc_span::SourceType;
-    use vize_l0::SourceRoot;
+    use vize_shared_lib::SourceRoot;
     for source in [
         "const view = <><p/>;",
         "const view = <><p/></div>;",

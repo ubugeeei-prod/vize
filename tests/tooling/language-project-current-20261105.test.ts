@@ -4,15 +4,16 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
-import { DEMANDED_SFC_CUSTODY } from "../../tools/support/compat/github/language-project-demanded-sfc-20261105.ts";
-import { DIAGNOSTIC_PACKETS_CUSTODY } from "../../tools/support/compat/github/language-project-diagnostic-packets-20261110.ts";
-import { SNAPSHOT_WALK_CUSTODY } from "../../tools/support/compat/github/language-project-snapshot-walk-20261109.ts";
-import { newLanguageProjectCases } from "../../tools/support/compat/github/language-project-fixtures.ts";
+import { DEMANDED_SFC_CUSTODY } from "../../.x/support/compat/github/language-project-demanded-sfc-20261105.ts";
+import { DIAGNOSTIC_PACKETS_CUSTODY } from "../../.x/support/compat/github/language-project-diagnostic-packets-20261110.ts";
+import { SNAPSHOT_WALK_CUSTODY } from "../../.x/support/compat/github/language-project-snapshot-walk-20261109.ts";
+import { newLanguageProjectCases } from "../../.x/support/compat/github/language-project-fixtures.ts";
 import {
   CURRENT_LANGUAGE_PROJECT_ROOT,
   historicalClassificationRegistration,
   historicalCurrentLanguageProjectSources,
-} from "../../tools/support/compat/github/language-project-current-20261105.ts";
+} from "../../.x/support/compat/github/language-project-current-20261105.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 // These registered producers changed after admission, so the registration
@@ -27,7 +28,7 @@ const read = (_side: "base" | "head", source: string): Buffer | null => {
     return readFileSync(
       frozenProducers.has(source)
         ? path.join(root, "tests/_fixtures/byte-custody", source)
-        : path.join(root, source),
+        : recordedSource(source),
     );
   } catch {
     return null;

@@ -2,7 +2,7 @@
 
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use vize_l0::{CompactString, cstr};
+use vize_shared_lib::{CompactString, cstr};
 
 pub(super) const URI: &str = "file:///artifact-definition-acceptance.vue";
 pub(super) const OTHER: &str = "file:///lottie.vue";

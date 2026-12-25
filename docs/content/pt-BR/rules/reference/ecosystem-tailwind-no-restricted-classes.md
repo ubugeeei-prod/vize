@@ -74,4 +74,4 @@ Execute a tarefa gerada: `vp run lint`, ou `vp run vize:lint` quando `package.js
 - [Regras do ecossistema e Nuxt](../ecosystem.md)
 - [Opções das regras](/rules/options.md)
 - [Todas as regras](../all.md)
-- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/rules/ecosystem/tailwind/no_restricted_classes.rs)
+- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/ecosystem/tailwind/no_restricted_classes.rs)

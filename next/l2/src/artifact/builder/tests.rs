@@ -6,7 +6,7 @@ use crate::expr::{ExprRef, JsExpr};
 use crate::op::{Attribute, Namespace, Op};
 use crate::provenance::ProvenanceRecord;
 use crate::walk::{NodeEvent, NodeRef};
-use vize_l0::{Allocator, Span, String, Vec, id::NodeId};
+use vize_shared_lib::{Allocator, Span, String, Vec, id::NodeId};
 
 #[test]
 fn construction_mints_exact_preorder_and_seals_without_a_second_walk() {
@@ -412,7 +412,7 @@ fn host_loop<'a>(a: &'a Allocator, source: &'a str) -> super::HostForHead<'a> {
 #[test]
 fn host_loops_keep_the_authored_head_and_mint_empty_after_body() {
     use crate::dump::Page;
-    use vize_l0::dump::{Dump, Mode};
+    use vize_shared_lib::dump::{Dump, Mode};
     let a = Allocator::default();
     let source = "for (const { id, label } of rows); let i; row; none;";
     let mut builder = Builder::new(&a, source).unwrap();

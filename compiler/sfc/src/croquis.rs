@@ -37,7 +37,7 @@ pub use resolved::{
 pub use script_parses::SfcScriptParses;
 use vize_atelier_core::RootNode;
 use vize_carton::{String, ToCompactString, cstr};
-use vize_croquis::{Croquis, DrawerOptions, drawer::LintTemplate};
+use vize_semantic::{Croquis, DrawerOptions, drawer::LintTemplate};
 
 /// Options for descriptor-level Croquis analysis.
 #[derive(Debug, Clone, Copy)]
@@ -146,7 +146,7 @@ impl SfcCroquisOptions {
     }
 
     /// Demand the template-side reads of script names
-    /// ([`vize_croquis::croquis::TemplateBindingReads`]).
+    /// ([`vize_semantic::croquis::TemplateBindingReads`]).
     pub const fn with_template_binding_reads(mut self) -> Self {
         self.template_binding_reads = true;
         self
@@ -198,7 +198,7 @@ pub fn analyze_sfc_descriptor_with_template_reuse(
     scripts: &SfcScriptParses<'_, '_>,
     template_ast: Option<&RootNode<'_>>,
     options: SfcCroquisOptions,
-    reuse: Option<vize_croquis::drawer::TemplateSemanticReuse>,
+    reuse: Option<vize_semantic::drawer::TemplateSemanticReuse>,
 ) -> Croquis {
     analyze_sfc_descriptor_resolved_impl::<false>(
         scripts,

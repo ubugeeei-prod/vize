@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { nativeLoaderProgram } from "../../../tools/support/release/human_reports_11252_11253_public/native-loader-program.ts";
+import { nativeLoaderProgram } from "../../../.x/support/release/human_reports_11252_11253_public/native-loader-program.ts";
 
 const addedExports =
   "module.exports.typeProjectInputs = nativeBinding.typeProjectInputs;\n" +
@@ -90,6 +90,8 @@ const originalBuildLoadError = `function buildLoadError() {
 `;
 
 function originalNativeBinding(text: string): string {
+  // The comment names the glibc source as before the tools folder moved.
+  text = text.replace("(.x/support/github/glibc-floor.ts", "(tools/support/github/glibc-floor.ts");
   for (const [piece, label] of [
     [attemptedTargetsDeclaration, "attempted target declaration"],
     [attemptedTargetsLoop, "attempted target loop"],

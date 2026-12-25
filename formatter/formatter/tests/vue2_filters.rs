@@ -1,6 +1,6 @@
 //! Issue #6845: Vue 2 filters must not become Vue 3 bitwise-OR expressions.
 
-use vize_glyph::{
+use vize_formatter::{
     Allocator, EndOfLine, FormatOptions, VueVersion, format_sfc,
     format_sfc_with_allocator_and_vue_version, format_sfc_with_vue_version, format_template,
     format_template_with_vue_version,

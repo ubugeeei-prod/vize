@@ -1,6 +1,6 @@
 //! Keys of the SFC's own `components` option, looked up as Vue's registry does.
 
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 /// Vue tries the authored tag, its camelCase, then its PascalCase spelling
 /// (`[tag, camel, pascal]`). A later duplicate key overrides an earlier one.

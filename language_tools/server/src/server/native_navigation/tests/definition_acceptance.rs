@@ -96,7 +96,7 @@ async fn drive(
             let actual_ready = entered.await.ok()?;
             details["heldNativeReady"] = match actual_ready {
                 Ok(value) => json!({"result":value}),
-                Err(error) => json!({"actualRefusalDebug":vize_l0::cstr!("{error:?}")}),
+                Err(error) => json!({"actualRefusalDebug":vize_shared_lib::cstr!("{error:?}")}),
             };
             peer.send(json!({"jsonrpc":"2.0","method":"textDocument/didChange",
                 "params":{"textDocument":{"uri":URI,"version":2},

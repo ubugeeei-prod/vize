@@ -18,16 +18,16 @@
 mod authored;
 mod dump_spans;
 
-use vize_l0::diag::Diagnostic;
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::side_table::SideTable;
-use vize_l0::{Allocator, String};
-use vize_l1::markup::parse;
-use vize_l1_to_l2::{LegacyCaps, Lowered, lower_with_caps};
-use vize_l2::dump::Page as L2Page;
-use vize_l2::provenance::ProvenanceRecord;
-use vize_l2::scope::ScopeAnalysis;
-use vize_l2::verify::{Rigor, Violation, verify, verify_table};
+use vize_ir_l1::markup::parse;
+use vize_ir_l1_to_l2::{LegacyCaps, Lowered, lower_with_caps};
+use vize_ir_l2::dump::Page as L2Page;
+use vize_ir_l2::provenance::ProvenanceRecord;
+use vize_ir_l2::scope::ScopeAnalysis;
+use vize_ir_l2::verify::{Rigor, Violation, verify, verify_table};
+use vize_shared_lib::diag::Diagnostic;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::side_table::SideTable;
+use vize_shared_lib::{Allocator, String};
 
 pub use authored::assert_authored_artifact;
 pub use dump_spans::assert_folio_spans_resolve;
@@ -95,8 +95,8 @@ pub fn with_transformed<R>(
     f: impl FnOnce(
         &Lowered<'_>,
         &L2Page,
-        &vize_l2::analysis::pass_facts::L2Analyses,
-        &vize_l0::pass::BudgetObserver,
+        &vize_ir_l2::analysis::pass_facts::L2Analyses,
+        &vize_shared_lib::pass::BudgetObserver,
     ) -> R,
 ) -> R {
     with_transformed_caps(source, LegacyCaps::VUE3, f)
@@ -105,7 +105,7 @@ pub fn with_transformed<R>(
 /// The assembled DOM render module for `source` after the L2 transform.
 pub fn assembled_dom(source: &str) -> String {
     with_transformed(source, |lowered, _folio, facts, _budget| {
-        match vize_l4::targets::dom::artifact::emit_dom(lowered, facts) {
+        match vize_compiler_emitter::targets::dom::artifact::emit_dom(lowered, facts) {
             Ok(emitted) => emitted.assembled(),
             Err(error) => panic!("emit refused {source:?}: {error:?}"),
         }
@@ -119,15 +119,15 @@ pub fn with_transformed_caps<R>(
     f: impl FnOnce(
         &Lowered<'_>,
         &L2Page,
-        &vize_l2::analysis::pass_facts::L2Analyses,
-        &vize_l0::pass::BudgetObserver,
+        &vize_ir_l2::analysis::pass_facts::L2Analyses,
+        &vize_shared_lib::pass::BudgetObserver,
     ) -> R,
 ) -> R {
     let allocator = Allocator::new();
     let (tree, errors) = parse(&allocator, source);
     let mut lowered = lower_with_caps(&allocator, &tree, &errors, caps);
-    let mut budget = vize_l0::pass::BudgetObserver::new();
-    let facts = vize_l1_to_l2::pass::run_transform(&mut lowered, &mut budget);
+    let mut budget = vize_shared_lib::pass::BudgetObserver::new();
+    let facts = vize_ir_l1_to_l2::pass::run_transform(&mut lowered, &mut budget);
     let folio = L2Page::of(&lowered.artifact.root.ops);
     f(&lowered, &folio, &facts, &budget)
 }

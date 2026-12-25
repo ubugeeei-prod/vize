@@ -12,8 +12,8 @@ use std::path::Path;
 use napi::bindgen_prelude::{Error, Result, Status};
 use napi_derive::napi;
 use serde_json::{Value, json};
-use vize_patina::plugin_batch::lint::host::{PluginLintHost, PluginLintOutcome};
-use vize_patina::{LintResult, LspEmitter, Severity};
+use vize_linter::plugin_batch::lint::host::{PluginLintHost, PluginLintOutcome};
+use vize_linter::{LintResult, LspEmitter, Severity};
 
 /// The plugin lint rules of one `vite.config.*`, linted one file at a time.
 #[napi(js_name = "PluginLintSession")]
@@ -58,7 +58,7 @@ impl PluginLintSessionNapi {
     }
 }
 
-fn result(filename: &str, source: &str, diagnostics: Vec<vize_patina::LintDiagnostic>) -> Value {
+fn result(filename: &str, source: &str, diagnostics: Vec<vize_linter::LintDiagnostic>) -> Value {
     let error_count = diagnostics
         .iter()
         .filter(|diagnostic| diagnostic.severity == Severity::Error)

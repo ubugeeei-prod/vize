@@ -4,7 +4,7 @@
 use std::{fs, path::Path, process::Command};
 
 use serde::Serialize;
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcCompileResult, SfcParseOptions, compile_sfc, parse_sfc,
 };
 
@@ -181,7 +181,7 @@ fn compiler_result(
     name: &str,
     source: &str,
     vapor: bool,
-) -> Result<SfcCompileResult, vize_atelier_sfc::SfcError> {
+) -> Result<SfcCompileResult, vize_compiler_sfc::SfcError> {
     let descriptor = parse_sfc(
         source,
         SfcParseOptions {

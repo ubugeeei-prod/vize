@@ -11,7 +11,7 @@ use crate::markup::{AttributeModelExpression, AttributeOperandError, TemplateGra
 use alloc::vec::Vec;
 use oxc_ast::ast::{CommentKind, Expression, TSType};
 use oxc_span::GetSpan;
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn actual_js_and_ts_module_heads_keep_original_unicode_profiles_and_ast_coordinates() {
@@ -229,7 +229,7 @@ fn sibling_ordinal_same_buffer_and_equal_byte_owners_cannot_join_the_original_mo
             .is_none()
     );
     let independently_parsed = selected(&arena, source);
-    let copy = vize_l0::String::from(source);
+    let copy = vize_shared_lib::String::from(source);
     let copied = selected(&arena, copy.as_str());
     assert!(!core::ptr::eq(copy.as_str(), source));
     for foreign in [&independently_parsed, &copied] {

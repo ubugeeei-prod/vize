@@ -97,7 +97,7 @@ pub(super) fn collect_specifier_spans(
     let allocator = Allocator::default();
     let result = vize_carton::micro_span!(
         "canon.import_facts.collect_spans.parse",
-        vize_croquis::script_parser::parse_program_for_analysis(&allocator, source, source_type)
+        vize_semantic::script_parser::parse_program_for_analysis(&allocator, source, source_type)
     );
     let mut collector = ModuleSpecifierCollector::new();
     collector.visit_program(&result.program);

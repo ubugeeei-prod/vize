@@ -7,7 +7,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const fixture = path.join(repo, "tools/support/compat/vitest/fixtures/fs-module-cache");
+const fixture = path.join(repo, ".x/support/compat/vitest/fixtures/fs-module-cache");
 const args = process.argv.slice(2);
 assert.equal(
   args.length,
@@ -83,21 +83,21 @@ function executions(file: string): Execution[] {
 // The existing preparation wrapper records the source build. Preserve and
 // authenticate its actual addon bytes without changing the child environment;
 // the published baseline still loads its own separate installed native package.
-const preparationFile = path.join(repo, "npm/native/.artifacts/native/js-test-preparation.json");
+const preparationFile = path.join(repo, "ffi/node/.artifacts/native/js-test-preparation.json");
 if (fs.existsSync(preparationFile)) {
   const bytes = fs.readFileSync(preparationFile);
   const preparation = JSON.parse(bytes.toString("utf8"));
-  const binding = fs.realpathSync(path.join(repo, "npm/native", preparation.binding));
+  const binding = fs.realpathSync(path.join(repo, "ffi/node", preparation.binding));
   assert.equal(
     crypto.createHash("sha256").update(fs.readFileSync(binding)).digest("hex"),
     preparation.sha256,
   );
-  assert.equal(preparation.nativeDir, fs.realpathSync(path.join(repo, "npm/native")));
+  assert.equal(preparation.nativeDir, fs.realpathSync(path.join(repo, "ffi/node")));
   const sourceSha = process.env.SOURCE_SHA ?? process.env.GITHUB_SHA;
   if (sourceSha) assert.equal(preparation.head, sourceSha);
-  const requireCandidate = createRequire(path.join(repo, "npm/builder/vite/package.json"));
+  const requireCandidate = createRequire(path.join(repo, "builders/vite/package.json"));
   const nativeEntry = fs.realpathSync(requireCandidate.resolve("@vizejs/native"));
-  assert.equal(nativeEntry, fs.realpathSync(path.join(repo, "npm/native/index.js")));
+  assert.equal(nativeEntry, fs.realpathSync(path.join(repo, "ffi/node/index.js")));
   requireCandidate("@vizejs/native");
   assert.ok(
     Object.keys(requireCandidate.cache).some((file) => file === binding),

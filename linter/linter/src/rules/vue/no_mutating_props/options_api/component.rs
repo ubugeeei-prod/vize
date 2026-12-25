@@ -4,7 +4,7 @@ use oxc_ast::ast::{
     Expression, FormalParameters, Function, FunctionBody, ObjectExpression, ObjectProperty,
     ObjectPropertyKind, PropertyKind,
 };
-use vize_l0::{FxHashSet, String};
+use vize_shared_lib::{FxHashSet, String};
 
 /// An unknown later spread/computed option cannot prove an earlier definition.
 fn option<'a>(object: &'a ObjectExpression<'a>, name: &str) -> Option<&'a ObjectProperty<'a>> {

@@ -9,7 +9,7 @@ import { test } from "node:test";
 const repository = path.resolve(import.meta.dirname, "../..");
 const fixturePath = path.join(
   repository,
-  "crates/vize_patina/tests/fixtures/slot-fallback-key/cases.json",
+  "linter/linter/tests/fixtures/slot-fallback-key/cases.json",
 );
 const fixture = JSON.parse(fs.readFileSync(fixturePath, "utf8"));
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -54,7 +54,7 @@ async function capture() {
   try {
     const requireProvider = createRequire(
       process.env.VIZE_SLOT_KEY_BENCHMARK_MANIFEST ??
-        path.join(repository, "tools/benchmarks/scripts/package.json"),
+        path.join(repository, ".x/benchmarks/scripts/package.json"),
     );
     for (const name of Object.keys(fixture.providers)) {
       raw.providers[name] = providerInformation(requireProvider, name);

@@ -1,5 +1,5 @@
 use super::capture_pack;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 #[test]
 fn three_whole_ts_primitive_setup_modules_and_maps_match_actual_source_bound_pinned_fixtures()
@@ -20,7 +20,7 @@ fn three_whole_ts_primitive_setup_modules_and_maps_match_actual_source_bound_pin
 fn ts_type_bearing_and_strict_invalid_bodies_keep_actual_owners_and_refuse_output()
 -> Result<(), String> {
     use crate::{NativeSfcCompileOptions, compile_native_sfc};
-    use vize_l0::Allocator;
+    use vize_shared_lib::Allocator;
     let arena = Allocator::default();
     for body in [
         "const value: number | string = 1;",

@@ -49,16 +49,16 @@ jobs {
         }
       }
       ci.command("Install mounted runtime dependencies", "vp install --frozen-lockfile --prefer-offline")
-      ci.command("Run P3-15 reactivity lattice differential", "cargo test -p vize_l3 --test lattice_reference_fixture")
+      ci.command("Run P3-15 reactivity lattice differential", "cargo test -p vize_ir_l3 --test lattice_reference_fixture")
       new Dynamic {
         name = "Run TS-28 reference, P3-15 schedule and C-23 checker differentials"
-        run = "cargo test -p vize_l2_to_l3 --test l3_reference_fixture"
+        run = "cargo test -p vize_ir_l2_to_l3 --test l3_reference_fixture"
       }
-      ci.command("Run TS-28 compiled backend trace", "cargo test -p vize_atelier_vapor --test davinci_l3_compiled_trace")
-      ci.command("Run TS-30 mounted backend behavior", "cargo test -p vize_atelier_vapor --test davinci_mounted_behavior")
+      ci.command("Run TS-28 compiled backend trace", "cargo test -p vize_compiler_vapor --test davinci_l3_compiled_trace")
+      ci.command("Run TS-30 mounted backend behavior", "cargo test -p vize_compiler_vapor --test davinci_mounted_behavior")
       new Dynamic {
         name = "Run TS-33 upstream Vapor behavioral parity"
-        run = "cargo test -p vize_atelier_vapor --test davinci_vapor_upstream_parity --test davinci_keep_alive_parity --test davinci_suspense_parity --test davinci_structural_slots_parity --test davinci_transition_parity"
+        run = "cargo test -p vize_compiler_vapor --test davinci_vapor_upstream_parity --test davinci_keep_alive_parity --test davinci_suspense_parity --test davinci_structural_slots_parity --test davinci_transition_parity"
       }
       ci.use("./.github/actions/setup-ubuntu-archive")
       new Dynamic {
@@ -68,7 +68,7 @@ jobs {
       }
       new Dynamic {
         name = "Run TS-30 event scope and delivery in Chromium"
-        run = "cargo test -p vize_atelier_vapor --test davinci_event_handlers -- --ignored --nocapture"
+        run = "cargo test -p vize_compiler_vapor --test davinci_event_handlers -- --ignored --nocapture"
       }
     }
   }

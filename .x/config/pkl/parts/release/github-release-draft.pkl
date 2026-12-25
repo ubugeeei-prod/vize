@@ -127,7 +127,7 @@ steps = new Listing {
       CRATES_PUBLICATION = "${{ needs.publication-quota.outputs.crates }}"
       CRATES_PUBLICATION_REASON = "${{ needs.publication-quota.outputs.crates_reason }}"
     }
-    run = #"node tools/support/release/github_release_notes.ts "$RELEASE_TAG" "$RELEASE_SHA" "$RUNNER_TEMP/release-notes.md""#
+    run = #"node .x/support/release/github_release_notes.ts "$RELEASE_TAG" "$RELEASE_SHA" "$RUNNER_TEMP/release-notes.md""#
   }
   new Dynamic {
     name = "Upload assets to draft release"
@@ -140,7 +140,7 @@ steps = new Listing {
       RELEASE_ASSET_FILES = """
       cli-artifacts/*.tar.gz
       cli-artifacts/*.zip
-      editor-extension-artifacts/editors/vscode/dist/*.vsix
+      editor-extension-artifacts/language_tools/editors/vscode/dist/*.vsix
       editor-extension-artifacts/platform/*.vsix
       editor-extension-artifacts/platform/*.receipt.json
       editor-extension-artifacts/*.tar.gz

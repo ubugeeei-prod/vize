@@ -5,9 +5,9 @@ use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 use std::borrow::Cow;
 use vize_carton::{FxHashSet, String, append, cstr};
-use vize_croquis::script_parser::{ScriptParses, with_shared_parse};
+use vize_semantic::script_parser::{ScriptParses, with_shared_parse};
 
-use vize_croquis::{Croquis, ScopeKind};
+use vize_semantic::{Croquis, ScopeKind};
 
 use crate::virtual_ts::types::{VirtualTsOptions, VizeMapping};
 

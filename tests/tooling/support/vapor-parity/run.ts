@@ -1,7 +1,7 @@
 // Vapor parity runner (#8859). Reads `{ corpora: [{ name, cases }] }` on stdin,
 // where each case carries Vize's compiled output, and prints which cases mount
 // or hydrate differently from `@vue/compiler-vapor` under the same runtime.
-// `crates/vize_atelier_vapor/tests/vapor_parity.rs` drives it.
+// `compiler/vapor/tests/vapor_parity.rs` drives it.
 import { stdoutLog } from "./quiet.ts";
 import { readFileSync, writeSync } from "node:fs";
 import { hydrateDiffers } from "./hydrate.ts";

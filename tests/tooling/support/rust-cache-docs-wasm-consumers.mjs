@@ -1,3 +1,4 @@
+import { beforeRoleNames } from "../../../.x/support/role-move-source.ts";
 import { restoreVpVersionPin } from "./github-workflows.ts";
 import { packageCommands } from "./package-task-source.ts";
 import { stagedWorkflowAction, verifyWorkflowStage } from "./workflow-stage.ts";
@@ -56,72 +57,72 @@ const dynamicPrefixes = new Set([
 const producerHashes = {
   "examples/vite-musea/scripts/package-tasks.cjs": [
     "238c4edc5a633bece09a0f0cad5858e574cb2b2874a3eb2594b785e17e1c26ef",
-    "899b639ce694ec20edfaa11e01336ee587f86372defad64d4428ba220a0478a8",
+    "e82310b7b3a1a9209430fbce1569def8c052796751f7d4c649495c933df4e10e",
   ],
   ".github/actions/stage-workflow-scripts/action.yml": [
     "3964722bfe0474b2a026449850af68bae0eab7f6a7f94b2ae597dac941fdf58c",
-    "631bc9b08a4a78c996b40ca2245079bcc61d5df435285d6a0d3fd5f517b118d1",
+    "680528cab053232984ff371e413149303cb5146bbe5dc4e15bcb9a9ee5b2e20e",
   ],
   ".github/actions/stage-workflow-scripts/stage.ts": [
     "25af079b7060133e9261d1c99d60dd8aade5298e85fe68cf604ceacc4f0654de",
-    "3b36f28aad148dbb68b194206bc08a7d3fed275c1dc019a28d41ab96590b5bde",
+    "0302cc8f51086016f62b43affd73695c61690c9b42349e7d0e81495b0ebfc17a",
   ],
-  "tools/ci/workflows/10-app-e2e/scripts/plan-full-rows.sh": [
+  ".x/ci/workflows/10-app-e2e/scripts/plan-full-rows.sh": [
     "48db48b3259ddf195d7b41563c396ef9c6058ee1ccd7123dcc8488e60d645a66",
     "fb74e8bacfa630535f68514899ac0fd7ee714c03c22c4b7e1369b3702be741c6",
     "d97dd5b74540264b9eec7c3674b378a0c0144d3520c6e7ab604abb29f6e737f6",
-    "415afde008a3d7ad6f5867b87e7c2d1db01f3b03df7144caf03c91e35a6852d9",
+    "088235088139d615995bb8b62cdb94838d68222a90d99868531cd73ad5d1eb3e",
   ],
-  "tools/ci/workflows/10-app-e2e/scripts/plan-readiness-rows.sh": [
+  ".x/ci/workflows/10-app-e2e/scripts/plan-readiness-rows.sh": [
     "1bdf100557be3c0d25eb0217a122750aedf04887daee0e34db294807665a834d",
     "0cd915f52568251954116c9b5e0a20071218df9be50f41e4a9fdb3f583ebb104",
     "dec2510c81d47bc70efd1c1d6591a98bfbf667cf453d07be146ed7b222b3eada",
-    "bc254fc2fd481e35e89d949f6f554ea5739a22bb80c775147979263e0eef3cd1",
+    "d508b751b5be8048aa8453135ccc023c27eb3168210031d4ca9771c76aad69ac",
   ],
-  "tools/ci/workflows/10-app-e2e/scripts/validate-target-sha.sh": [
+  ".x/ci/workflows/10-app-e2e/scripts/validate-target-sha.sh": [
     "0a8e0b4584b88fd1712b97387a3b554c1fa8d642c932bb590758159a144420fa",
     "a1c84e218ce74cd77e8e687687cfb3850e8cb9068315aa5a2788275ff1795fbe",
-    "a3001d2f40bd202a802d53e2cda49b0edf96f5729f55ab6361c3fa3b469450cd",
+    "3a942049862d6c3a12ed046356592bc6d8fb24fde65d85667de7b92ee274f89a",
   ],
-  "tools/ci/workflows/10-app-e2e/scripts/verify-producer-sha.sh": [
+  ".x/ci/workflows/10-app-e2e/scripts/verify-producer-sha.sh": [
     "79b2cd2e878ca1d71373872ded348d38d7bcdd3ddc622d0fec32523cf6c56ef2",
     "cdd052be7763e1a399336f2a55af189a92ec9702bb92cc7898c061ccbb32afff",
-    "665e560c2ba249dfba54dabc311ced52a00f64ebf6d6e383a25ff05125eb3124",
+    "b83095cb2f6321f5755c3da8333c42ec0194821cbe5a9bdaa44a63139ed16429",
   ],
-  "tools/ci/workflows/10-app-e2e/scripts/verify-readiness-merge-sha.sh": [
+  ".x/ci/workflows/10-app-e2e/scripts/verify-readiness-merge-sha.sh": [
     "e1845eaf90a99bf275e2be08fcffbf7cd5a1d052678dc427d43de4d839cf4f37",
     "37bed01d35ddc40baa321dd7c8844878c44a31bc4b01187564f0b51d19c0baa4",
-    "f98eefeeef4d8f6f97545124db089aba61f445896e7244cfe475ceba032acb16",
+    "09d4038a262e1305d1cb4fe51c3d17ae076e3e10d592c4a1264c8e2a88dfaa8f",
   ],
-  "tools/ci/workflows/10-app-e2e/scripts/write-full-plan-evidence.sh": [
+  ".x/ci/workflows/10-app-e2e/scripts/write-full-plan-evidence.sh": [
     "007613ed91016c66a320038841944ab5225390d7461438093af557646c11d991",
     "3e9f329999396fcf93f9d66163abd21c7dacdc10067cb42aee15cd403050ac26",
     "b0e7bc04e2d4740371c263d6661efb38fb1a00e75f5fd86f52cc5206aa5ed49e",
-    "0303f6e9676b5188b6ae29a7c1032536368bf0567b04ad40da84b61b0ecdb186",
+    "3f41475523d6555e355f0d7fa239a2bdbc1e6887eaeaa15b2e3a94a6c0ee22f2",
   ],
-  "tools/ci/workflows/10-app-e2e/scripts/write-readiness-plan-evidence.sh": [
+  ".x/ci/workflows/10-app-e2e/scripts/write-readiness-plan-evidence.sh": [
     "e7110ceaa0266e4a479b2de79660834f82ace685e217be9a8967d14a56b206d6",
     "b2c01a84ad82128243d5302201ee01d62921bc4012f0cf7915c2b0e0c8bea8af",
     "84bad58cff17649cef276be7bfac7583b47733ffc8704bf99ee04eebd6f067ad",
-    "e6a2ae6264bec09454583e87a6d0af41167d44c1b73f8f9361d19977860dcf93",
+    "d6e10ab55b9d80ea7a0f4b670455dc7567280a1f440759d506dd4531b0d30ca2",
   ],
-  "tools/ci/commands/github/app-e2e-plan.ts":
+  ".x/ci/commands/github/app-e2e-plan.ts":
     "ca7682cc8f0834fa48a325954fbcc10765241ee1f9e29a0ebef9b60048cbc7d2",
-  "tools/support/compat/github/app-e2e-plan.ts":
+  ".x/support/compat/github/app-e2e-plan.ts":
     "67799c81a7a38031b96e5a0f1cd1ea5bd2ae77a30eaf750a389f33f26e290ad7",
-  "tools/support/github/build-vitrine-wasm.ts":
-    "1cdcb19eb0e60ad688a965fbdaa2dc7de90f306c910461c25a11f2ad651c61f7",
-  "tools/support/tasks/build-vitrine-wasm.ts":
-    "ca6d0627ce29ca69b46f5189fd2a42055e4733dd0e416e3370348d22c8c869a2",
-  "tools/support/command-runtime.ts":
-    "d92427dbdd6a892734532745828d90c8f378a143a9fc0e85ef1693fc76466921",
-  "npm/native/scripts/build-ci.mjs":
+  ".x/support/github/build-vitrine-wasm.ts":
+    "712ccbd12c1aacc8a67eae5eeaadb2725f9c0fdea661d50549cd48aeb4de14d3",
+  ".x/support/tasks/build-vitrine-wasm.ts":
+    "313e4451e6e2bebe11abd0728d1b190a16c56ceb72567e5d83343fd7663d2682",
+  ".x/support/command-runtime.ts":
+    "76ede3114301147df89cfe58ea1454d8a26245731e002ddcb0f49830a949e4fb",
+  "ffi/node/scripts/build-ci.mjs":
     "5e9bf50544adbd1e225f7864bb76ebf73f477eeae19000c74de15edcf3e0ada4",
 };
 export const docsWasmRecipeFiles = [
   ...Object.keys(producerHashes),
-  "npm/native/package.json",
-  "npm/native/scripts/formatter-history-ci-build.mjs",
+  "ffi/node/package.json",
+  "ffi/node/scripts/formatter-history-ci-build.mjs",
   "examples/vite-musea/package.json",
 ];
 
@@ -232,7 +233,7 @@ function verifyRecipes(root, docs, e2e) {
   assert.equal(restoreVpVersionPin(producer.steps), 1, "Docs WASM producer Vite+ pin");
   assert.equal(
     hash(JSON.stringify(producer)),
-    "8039a8eba4e5a56c1a668ada91829b33f27c9a94450b34cc4a608a6762a330f0",
+    "8e441f007a3a930be53e83a30fb2e986a3dd8ea9ec2a80aa64a20d53aa603a80",
     "reviewed whole Docs WASM producer changed",
   );
   for (const [file, expected] of Object.entries(producerHashes)) {
@@ -252,17 +253,19 @@ function verifyRecipes(root, docs, e2e) {
     anchor,
     anchor + "  - '.github/actions/setup-moonbit/**'\n",
   );
-  // Re-reviewed for the CI moves: only the tools/ci paths and the 10-app-e2e file name changed.
+  // Re-reviewed for the CI moves: only the .x/ci paths and the 10-app-e2e file name changed.
   for (const [job, expected] of [
-    ["app-readiness-plan", "a57074f33fd9843d50ecfec54cf60bf9a4639ab9a840aa073cad6d3e325cf0f5"],
+    ["app-readiness-plan", "ba82290578d5a74423a1695702ccf84f7d0f97082bfa8ebbabe16196ff2849b7"],
     ["app-e2e-plan", "40363b39c9652dc32c1f5f6208cfeee24943ffd929be4363f925062a2af8527e"],
   ])
     assert.equal(
-      hash(JSON.stringify(job === "app-readiness-plan" ? readiness : e2e.jobs[job])),
+      hash(
+        beforeRoleNames(JSON.stringify(job === "app-readiness-plan" ? readiness : e2e.jobs[job])),
+      ),
       expected,
       `${job}: reviewed matrix producer changed`,
     );
-  const native = JSON.parse(read(root, "npm/native/package.json"));
+  const native = JSON.parse(read(root, "ffi/node/package.json"));
   assert.equal(native.scripts["build:ci"], "node ./scripts/build-ci.mjs");
   const example = JSON.parse(read(root, "examples/vite-musea/package.json"));
   assert.equal(
@@ -273,7 +276,7 @@ function verifyRecipes(root, docs, e2e) {
     packageCommands(root, "examples/vite-musea", example.scripts.check, "check").join(" && "),
     "cargo run --quiet --target-dir ../../.docs-example-target --manifest-path ../../Cargo.toml -p vize -- check && vp check src vite.config.ts vite.app.config.ts vite.ui-gallery.config.ts vite.globals.config.ts musea.preview.ts playwright.config.ts",
   );
-  const source = read(root, "npm/native/scripts/formatter-history-ci-build.mjs");
+  const source = read(root, "ffi/node/scripts/formatter-history-ci-build.mjs");
   const commands = [...source.matchAll(/export const ciBuildCommand = (\[[\s\S]*?\]);/g)];
   assert.equal(commands.length, 1, "one literal original native command authority");
   assert.deepEqual(JSON.parse(commands[0][1].replace(/,\s*]/g, "]")), [
@@ -283,9 +286,9 @@ function verifyRecipes(root, docs, e2e) {
     "--profile",
     "ci",
     "--manifest-path",
-    "../../crates/vize_vitrine/Cargo.toml",
+    "../ffi/Cargo.toml",
     "-p",
-    "vize_vitrine",
+    "vize_ffi",
     "--features",
     "napi,legacy",
     "--output-dir",

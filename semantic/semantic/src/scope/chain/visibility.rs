@@ -80,8 +80,8 @@ impl ScopeChain {
 mod tests {
     use super::*;
     use crate::scope::{Span, VueGlobalScopeData};
+    use vize_ast::BindingType;
     use vize_carton::smallvec;
-    use vize_relief::BindingType;
 
     #[test]
     fn lexical_parents_precede_additional_globals_and_children_shadow_both() {

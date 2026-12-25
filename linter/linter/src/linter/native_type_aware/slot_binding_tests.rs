@@ -1,12 +1,12 @@
 //! Binding patterns keep their evaluated callee and Promise query vectors.
 
 use serde_json::{Value, json};
-use vize_canon::virtual_ts::{ProjectionMapping, VizeMapping};
-use vize_l0::String;
+use vize_shared_lib::String;
+use vize_typechecker::virtual_ts::{ProjectionMapping, VizeMapping};
 
 use super::{document::TypeAwareDocument, template_queries::collect_template_query_sets};
 
-pub(super) fn whole_parser_errors(errors: &[vize_relief::CompilerError]) -> Value {
+pub(super) fn whole_parser_errors(errors: &[vize_ast::CompilerError]) -> Value {
     let rows: Vec<_> = errors
         .iter()
         .map(|error| {
@@ -62,8 +62,8 @@ fn complete_slot_query_and_promise_vectors_preserve_evaluated_values() {
                 .remove(old_field);
         }
         assert_eq!(&historical, case, "all original case fields remain exact");
-        let allocator = vize_l0::Allocator::new();
-        let (_, errors) = vize_armature::parse(
+        let allocator = vize_shared_lib::Allocator::new();
+        let (_, errors) = vize_parser::parse(
             &allocator,
             case["templateSource"].as_str().expect("whole template"),
         );

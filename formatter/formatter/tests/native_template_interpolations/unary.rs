@@ -1,11 +1,11 @@
 //! Whole selected-template unary output through genuine original operands.
 
 use super::{format, operands, selected};
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     ExpressionRefusal, LineEnding, NativeTemplateRefusal, PrintOptions, native_template_document,
     print,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn genuine_selected_unary_operators_keep_complete_output_and_token_boundaries() {
@@ -30,17 +30,18 @@ fn genuine_selected_unary_operators_keep_complete_output_and_token_boundaries() 
         ("!&#9;ready", "!&#9;ready"),
     ] {
         for script in ["", "<script setup lang=ts>let a=1</script>"] {
-            let source =
-                vize_l0::cstr!("<!--前--><template><p>{{{{{content}}}}}</p></template>{script}");
+            let source = vize_shared_lib::cstr!(
+                "<!--前--><template><p>{{{{{content}}}}}</p></template>{script}"
+            );
             assert_eq!(
                 format(&source, PrintOptions::default()),
-                vize_l0::cstr!("<p>{{{{ {expected} }}}}</p>"),
+                vize_shared_lib::cstr!("<p>{{{{ {expected} }}}}</p>"),
                 "{source}"
             );
         }
     }
     for script in ["", "<script setup lang=ts>let a=1</script>"] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<!--前--><template><p>{{{{! /*kept\r\n*/ ready}}}}</p></template>{script}"
         );
         assert_eq!(
@@ -132,7 +133,7 @@ fn update_await_and_unsupported_unary_operands_refuse_the_whole_selected_documen
         "-obj.call(...x)",
     ] {
         let arena = Allocator::default();
-        let source = vize_l0::cstr!("<template>{{{{/*kept*/ {content}}}}}</template>");
+        let source = vize_shared_lib::cstr!("<template>{{{{/*kept*/ {content}}}}}</template>");
         let owner = selected(&arena, &source);
         let original = operands(&owner);
         let syntax = original.first().unwrap().syntax();
@@ -171,14 +172,14 @@ fn update_await_and_unsupported_unary_operands_refuse_the_whole_selected_documen
 #[test]
 fn admitted_unary_depth_keeps_the_existing_whole_document_limit() {
     let supported = "!".repeat(16);
-    let source = vize_l0::cstr!("<template>{}{}a{}</template>", "{{", supported, "}}");
+    let source = vize_shared_lib::cstr!("<template>{}{}a{}</template>", "{{", supported, "}}");
     assert_eq!(
         format(&source, PrintOptions::default()),
-        vize_l0::cstr!("{{{{ {}a }}}}", "! ".repeat(16))
+        vize_shared_lib::cstr!("{{{{ {}a }}}}", "! ".repeat(16))
     );
     let arena = Allocator::default();
     let prefixes = "!".repeat(17);
-    let source = vize_l0::cstr!("<template>{}{}a{}</template>", "{{", prefixes, "}}");
+    let source = vize_shared_lib::cstr!("<template>{}{}a{}</template>", "{{", prefixes, "}}");
     let owner = selected(&arena, &source);
     let original = operands(&owner);
     let operand = original.first().unwrap();

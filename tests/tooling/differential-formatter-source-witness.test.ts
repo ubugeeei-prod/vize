@@ -15,9 +15,9 @@ void test("assertion-only source witness rejects owner, archived source and snap
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const authority = PRESERVED_FORMATTER_SOURCE;
   const snapshots = fs
-    .readdirSync(path.join(root, "crates/vize_glyph/tests/snapshots"))
+    .readdirSync(path.join(root, "formatter/formatter/tests/snapshots"))
     .filter((name) => name.startsWith("preserve_authored_content__"))
-    .map((name) => `crates/vize_glyph/tests/snapshots/${name}`);
+    .map((name) => `formatter/formatter/tests/snapshots/${name}`);
   assert.equal(snapshots.length, 8);
   const rootAuthority =
     "tests/_fixtures/differential/formatter-history/current-references-7877.json";

@@ -14,7 +14,7 @@ runs {
     new Dynamic {
       name = "Merge job test cases"
       shell = "bash"
-      run = "node tools/support/compat/github/job-test-cases.ts finalize"
+      run = "node .x/support/compat/github/job-test-cases.ts finalize"
     }
     new Dynamic {
       name = "Upload job test cases"

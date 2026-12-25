@@ -26,7 +26,7 @@ use crate::docs::{CatalogEntry, DocOptions, generate_component_doc};
 use crate::palette::{PaletteOptions, generate_palette};
 use crate::types::{ArtParseOptions, ArtParseResult};
 use crate::{transform_to_csf, transform_to_vue};
-use vize_l0::{Allocator, String, append};
+use vize_shared_lib::{Allocator, String, append};
 
 /// Committed corpus size (`tests/fixtures/differential`, excluding the
 /// manifests). Changing the corpus means changing this number.
@@ -236,7 +236,7 @@ fn example_gallery_components_keep_their_variants() {
 }
 
 /// Print one fixture's fingerprint (triage aid for a failing run):
-/// `VIZE_MUSEA_GOLDEN_SHOW=<fixture> cargo test -p vize_musea show_`.
+/// `VIZE_MUSEA_GOLDEN_SHOW=<fixture> cargo test -p vize_gallery show_`.
 #[test]
 fn show_fixture_fingerprint() {
     let Some(name) = std::env::var_os("VIZE_MUSEA_GOLDEN_SHOW") else {

@@ -5,8 +5,8 @@ mod fixture;
 mod root_profile;
 use crate::{JsxCompatMode, JsxLang, JsxOutputMode};
 use fixture::{assert_same_root, children, lower, retained};
-use vize_l0::Allocator;
-use vize_relief::TemplateChildNode;
+use vize_ast::TemplateChildNode;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn owner_sensitive_callbacks_keep_the_original_receiver_function_and_exact_source_chunks() {
@@ -20,9 +20,9 @@ fn owner_sensitive_callbacks_keep_the_original_receiver_function_and_exact_sourc
         r#"function(value) { return <i title="<b/>">{arguments[1]}<b>{value}</b></i>; }"#,
         r#"function(value) { return <i title={"&amp;"}>{arguments[1]}</i>; }"#,
     ] {
-        let call = vize_l0::cstr!("(getRows()).map(/* 前置 */ {callback} /* 尾 */)");
+        let call = vize_shared_lib::cstr!("(getRows()).map(/* 前置 */ {callback} /* 尾 */)");
         for (tag, before, after) in [("ul", "", ""), ("Local", "<b>before</b>", "<b>after</b>")] {
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "const callback = 'outer'; const App = () => <{tag}>{before}{{{call}}}{after}</{tag}>;"
             );
             let arena = Allocator::default();
@@ -64,7 +64,7 @@ fn owner_sensitive_callbacks_keep_the_original_receiver_function_and_exact_sourc
             assert!(actual.payload.ensure_consumed().is_ok());
             let element = retained(&actual);
             let start = source.find(call.as_str()).unwrap();
-            let span = vize_l0::Span::new(start as u32, (start + call.len()) as u32);
+            let span = vize_shared_lib::Span::new(start as u32, (start + call.len()) as u32);
             let prefix = source.get(start..element.loc.span.start as usize).unwrap();
             let suffix = source
                 .get(element.loc.span.end as usize..start + call.len())
@@ -72,7 +72,7 @@ fn owner_sensitive_callbacks_keep_the_original_receiver_function_and_exact_sourc
             let authored = source
                 .get(element.loc.span.start as usize..element.loc.span.end as usize)
                 .unwrap();
-            assert_eq!(vize_l0::cstr!("{prefix}{authored}{suffix}"), call);
+            assert_eq!(vize_shared_lib::cstr!("{prefix}{authored}{suffix}"), call);
             let mut fresh = vize_atelier_core::codegen::AuthoredElementCalls::new(&source);
             assert!(fresh.attach(element, span).is_ok());
             assert!(
@@ -83,7 +83,7 @@ fn owner_sensitive_callbacks_keep_the_original_receiver_function_and_exact_sourc
             broken.attach(
                 &source,
                 element,
-                vize_l0::Span::new(span.end + 1, span.end + 2),
+                vize_shared_lib::Span::new(span.end + 1, span.end + 2),
             );
             assert!(matches!(
                 broken.take_root(0),
@@ -115,7 +115,7 @@ fn ordinary_classic_arrows_independent_owners_and_equal_spelling_shadows_keep_ol
         "function callback(value) { return <i data-shadow={(callback => callback.name)({name:'shadow'})}>{value}</i>; }",
         "(value,index) => <i data-outer={arguments[0]}>{value}:{index}</i>",
     ] {
-        let source = vize_l0::cstr!("const App = () => <ul>{{rows.map({callback})}}</ul>;");
+        let source = vize_shared_lib::cstr!("const App = () => <ul>{{rows.map({callback})}}</ul>;");
         let arena = Allocator::default();
         let old = lower(
             &arena,
@@ -151,7 +151,7 @@ fn root_structural_and_any_nested_cache_directive_remain_on_the_old_route() {
         "<i>{arguments[1]}<b v-once/></i>",
         "<i>{arguments[1]}<b v-memo={[value]}/></i>",
     ] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "const App = () => <ul>{{rows.map(function(value) {{ return {returned}; }})}}</ul>;"
         );
         let arena = Allocator::default();
@@ -208,7 +208,7 @@ fn components_fragments_slots_custom_directives_and_styles_keep_the_old_route() 
         "<i>{arguments[1]}left\r\nright</i>",
         "<i>{arguments[1]}<style scoped>{'b{}'}</style></i>",
     ] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "const App = () => <ul>{{rows.map(function(value) {{ return {returned}; }})}}</ul>;"
         );
         let arena = Allocator::default();
@@ -237,7 +237,7 @@ fn components_fragments_slots_custom_directives_and_styles_keep_the_old_route() 
         "function(value,index,all) { if (value) return <b/>; return <i>{all.length}</i>; }",
         "function(value,...rest) { const other = <b/>; return <i>{other}</i>; }",
     ] {
-        let source = vize_l0::cstr!("const App = () => <ul>{{rows.map({callback})}}</ul>;");
+        let source = vize_shared_lib::cstr!("const App = () => <ul>{{rows.map({callback})}}</ul>;");
         let arena = Allocator::default();
         let old = lower(
             &arena,
@@ -264,7 +264,7 @@ fn components_fragments_slots_custom_directives_and_styles_keep_the_old_route() 
         "rows.map(function(value = <b/>) { return <i>{arguments[1]}</i>; })",
         "(choose(<b/>)).map(function(value) { return <i>{arguments[1]}</i>; })",
     ] {
-        let source = vize_l0::cstr!("const App = () => <ul>{{{call}}}</ul>;");
+        let source = vize_shared_lib::cstr!("const App = () => <ul>{{{call}}}</ul>;");
         let arena = Allocator::default();
         let old = lower(
             &arena,
@@ -304,7 +304,7 @@ fn original_private_parameter_and_nested_bindings_cannot_shadow_canonical_helper
         "function callback(value) { return <i data-local={(class Local { static { let _createVNode = 1; void _createVNode; } })}>{callback.name}</i>; }",
         "function callback(value) { return <i data-local={(() => { try { throw value; } catch ({_toDisplayString}) { return _toDisplayString; } })()}>{callback.name}</i>; }",
     ] {
-        let source = vize_l0::cstr!("const App = () => <ul>{{rows.map({callback})}}</ul>;");
+        let source = vize_shared_lib::cstr!("const App = () => <ul>{{rows.map({callback})}}</ul>;");
         let arena = Allocator::default();
         let old = lower(
             &arena,
@@ -334,7 +334,7 @@ fn original_private_parameter_and_nested_bindings_cannot_shadow_canonical_helper
         "const probe = () => eval('typeof _createElementVNode');",
         "const probe = () => (eval)('typeof _createElementVNode');",
     ] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "{prefix} const App = () => <ul>{{rows.map(function(value) {{ return <li title={{this.x}}/>; }})}}</ul>; const Next = () => <ul>{{rows.map(function(value) {{ return <li title={{this.y}}/>; }})}}</ul>;"
         );
         let arena = Allocator::default();
@@ -375,7 +375,7 @@ fn original_private_parameter_and_nested_bindings_cannot_shadow_canonical_helper
             "({ _createVNode: value, label: '_Fragment' })",
             "(class Local { _createVNode() { return '_Fragment'; } })",
         ] {
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "{prefix} const App = () => <ul>{{rows.map(function callback(value) {{ return <i data-local={{{value}}}>{{callback.name}}</i>; }})}}</ul>;"
             );
             let arena = Allocator::default();

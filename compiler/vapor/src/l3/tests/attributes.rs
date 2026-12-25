@@ -3,7 +3,7 @@ use crate::l3::{
     LegacyReason, VaporL3BridgeStatus, admit, lower_source_for_vapor, retained::Retained,
 };
 use vize_carton::Allocator;
-use vize_l3::operand::OperandRole;
+use vize_ir_l3::operand::OperandRole;
 
 /// A concatenation that starts and ends with a quote is not one string
 /// literal: its references still resolve (the generator once passed it
@@ -343,9 +343,9 @@ fn retained_asts_never_describe_stale_operand_text() {
     let source = r#"<div :title="a + b">{{ c * d }}</div>"#;
     let lower = |allocator: &Allocator, text: Option<&'static str>| {
         let scratch = Allocator::new();
-        let (tree, errors) = vize_l1::markup::parse(&scratch, source);
-        let s2 = vize_l1_to_l2::lower(&scratch, &tree, &errors);
-        let mut s3 = vize_l2_to_l3::lower(allocator, &s2.artifact.root);
+        let (tree, errors) = vize_ir_l1::markup::parse(&scratch, source);
+        let s2 = vize_ir_l1_to_l2::lower(&scratch, &tree, &errors);
+        let mut s3 = vize_ir_l2_to_l3::lower(allocator, &s2.artifact.root);
         let retained = Retained::collect(allocator, &s2.artifact.root);
         if let Some(text) = text {
             let value = s3

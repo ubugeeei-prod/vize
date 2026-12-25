@@ -13,9 +13,9 @@ use std::{
     sync::Mutex,
     time::{Duration, Instant},
 };
-use vize_curator::profile::ProfileFileRow;
-use vize_l0::{String, ToCompactString, cstr, profile};
-use vize_patina::{LintResult, Linter, PreparedLint};
+use vize_inspector::profile::ProfileFileRow;
+use vize_linter::{LintResult, Linter, PreparedLint};
+use vize_shared_lib::{String, ToCompactString, cstr, profile};
 
 struct File {
     path: PathBuf,

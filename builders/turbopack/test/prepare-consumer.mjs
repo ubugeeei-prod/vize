@@ -8,14 +8,14 @@ import { fileURLToPath } from "node:url";
 import { sourceNativeResolutions } from "./consumer-lock.mjs";
 
 export const packageRoot = fileURLToPath(new URL("../", import.meta.url));
-export const repoRoot = path.resolve(packageRoot, "../../..");
+export const repoRoot = path.resolve(packageRoot, "../..");
 export const output = path.resolve(
   repoRoot,
   process.env.VIZE_TURBOPACK_ARTIFACTS ??
     `target/turbopack-consumers/${process.env.GITHUB_RUN_ID ?? "local"}-${process.env.GITHUB_RUN_ATTEMPT ?? "1"}`,
 );
 export const consumer = path.join(output, "consumer");
-const requireNative = createRequire(path.join(repoRoot, "npm/native/package.json"));
+const requireNative = createRequire(path.join(repoRoot, "ffi/node/package.json"));
 export const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 export async function assertBundledHelpers(directory) {
@@ -71,7 +71,7 @@ export async function prepareConsumer() {
     .toString()
     .trim();
   assert.equal(revision, process.env.GITHUB_SHA);
-  const nativeRoot = path.join(repoRoot, "npm/native");
+  const nativeRoot = path.join(repoRoot, "ffi/node");
   const sourceReceipt = JSON.parse(
     await fs.readFile(path.join(nativeRoot, ".artifacts/native/build-token-receipt.json"), "utf8"),
   );

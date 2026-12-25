@@ -11,7 +11,7 @@ import { compileFile, registerPluginPlan } from "./compiler.ts";
 const fixture = JSON.parse(
   fs.readFileSync(
     new URL(
-      "../../../../tests/_fixtures/plugin-plan/resolve/lint-rule-complete.json",
+      "../../../tests/_fixtures/plugin-plan/resolve/lint-rule-complete.json",
       import.meta.url,
     ),
     "utf8",

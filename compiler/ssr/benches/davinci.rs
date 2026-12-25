@@ -1,6 +1,6 @@
 //! Davinci microbenches: SSR codegen over the P0-2 fixture ladder.
 //!
-//! Run with: cargo bench -p vize_atelier_ssr --bench davinci
+//! Run with: cargo bench -p vize_compiler_ssr --bench davinci
 //!
 //! `SsrCodegenContext` borrows the compile arena (production shares one
 //! arena across parse/transform/codegen), so the iteration rebuilds arena +
@@ -19,8 +19,8 @@ use vize_atelier_core::expr_parse_probe;
 use vize_atelier_core::lane::transform;
 use vize_atelier_core::options::TransformOptions;
 use vize_atelier_core::parser::Parser;
-use vize_atelier_ssr::{SsrCodegenContext, SsrCompilerOptions, compile_ssr};
-use vize_l0::{Allocator, cstr};
+use vize_compiler_ssr::{SsrCodegenContext, SsrCompilerOptions, compile_ssr};
+use vize_shared_lib::{Allocator, cstr};
 
 fn ssr_transform_options() -> TransformOptions {
     TransformOptions {

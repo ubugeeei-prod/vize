@@ -1,7 +1,7 @@
 mod exports;
 
 use vize_carton::{CompactString, FxHashSet, String, append, cstr, profile};
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 use super::setup_scope::define_props_type_requires_setup_scope;
 use crate::virtual_ts::generic_parameters::GenericParameters;

@@ -1,7 +1,7 @@
 //! Stable prop completion anchors, independent of partially authored names.
 
 use super::CanonicalVirtualDocument;
-use vize_canon::virtual_ts::VizeSemanticLinkKind;
+use vize_typechecker::virtual_ts::VizeSemanticLinkKind;
 
 pub(crate) fn canonical_component_prop_position(
     document: &CanonicalVirtualDocument,

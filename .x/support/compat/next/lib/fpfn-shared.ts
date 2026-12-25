@@ -3,7 +3,7 @@
 // corpus-shard definition, `vize lint` invocation, and the text-coordinate
 // utilities both tools need to talk about diagnostic locations exactly.
 //
-// Coordinate conventions (must match vize_patina/src/output/shared.rs):
+// Coordinate conventions (must match vize_linter/src/output/shared.rs):
 //   - lines are 1-based, split on "\n";
 //   - columns are 1-based and count Unicode code points, not UTF-16 units
 //     and not bytes;

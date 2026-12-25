@@ -13,7 +13,7 @@ import {
   readWorkspaceInventory,
   requireFullWorkspaceJobs,
   verifyWorkspaceExecution,
-} from "../../tools/support/compat/github/rust-workspace-inventory.ts";
+} from "../../.x/support/compat/github/rust-workspace-inventory.ts";
 
 const list = {
   "rust-suites": {
@@ -289,7 +289,7 @@ void test("an unchanged required case identity cannot be reported as skipped exe
 });
 
 const workspaceScript = fileURLToPath(
-  new URL("../../tools/support/compat/github/rust-workspace-inventory.ts", import.meta.url),
+  new URL("../../.x/support/compat/github/rust-workspace-inventory.ts", import.meta.url),
 );
 function retainedExecution(t: TestContext) {
   const cwd = mkdtempSync(join(tmpdir(), "vize-retained-workspace-"));

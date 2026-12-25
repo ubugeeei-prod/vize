@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { differentialSteps } from "../../tools/support/compat/github/rust-differential-lanes.ts";
+import { differentialSteps } from "../../.x/support/compat/github/rust-differential-lanes.ts";
 
 import {
   checkWorkflowJobSources,
@@ -20,8 +20,8 @@ test("the TS-32 remarks-diff lane is wired and documented", () => {
     "test-rust-workspace-differential",
     "action.yml",
   );
-  const manifest = readRepoFile("davinci", "vize_l1_to_l2", "Cargo.toml");
-  const suites = readRepoFile("docs/davinci", "plan", "test-suites.md");
+  const manifest = readRepoFile("next", "l1_to_l2", "Cargo.toml");
+  const suites = readRepoFile("docs/next", "plan", "test-suites.md");
   const baseline = readRepoFile("tests", "_fixtures", "davinci-remarks-baseline.folio");
 
   assert.match(
@@ -29,11 +29,8 @@ test("the TS-32 remarks-diff lane is wired and documented", () => {
     /^\[\[test\]\]\nname = "davinci_remarks_corpus"\nrequired-features = \["legacy-differential"\]$/m,
   );
   assert.match(nativeJob, /uses: \.\/\.github\/actions\/test-rust-workspace-differential/);
-  assert.match(
-    recipe,
-    /run: node tools\/support\/compat\/github\/rust-differential-lanes\.ts --all/,
-  );
-  const lowering = differentialSteps("lowering", ["vize_l1_to_l2"]);
+  assert.match(recipe, /run: node \.x\/support\/compat\/github\/rust-differential-lanes\.ts --all/);
+  const lowering = differentialSteps("lowering", ["vize_ir_l1_to_l2"]);
   assert.ok(
     lowering.some(
       (step) =>
@@ -43,7 +40,7 @@ test("the TS-32 remarks-diff lane is wired and documented", () => {
   );
   assert.match(
     suites,
-    /^\| TS-32 \| Remarks diff\s+\| `cargo test -p vize_l1_to_l2 --features legacy-differential --test davinci_remarks_corpus`: /m,
+    /^\| TS-32 \| Remarks diff\s+\| `cargo test -p vize_ir_l1_to_l2 --features legacy-differential --test davinci_remarks_corpus`: /m,
   );
   assert.match(suites, /`tests\/_fixtures\/davinci-remarks-baseline\.folio`/u);
   assert.match(baseline, /^\[remarks-corpus\]\n\n\[remarks-corpus\.files\]\n/u);

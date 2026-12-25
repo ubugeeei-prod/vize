@@ -31,7 +31,7 @@ for (const key of [
 ])
   (globalThis as Record<string, unknown>)[key] =
     key === "window" ? window : (window as unknown as Record<string, unknown>)[key];
-const fromUi = createRequire(new URL("../../../npm/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
 const Vue = fromUi("vue");
 const workspace = mkdtempSync(join(tmpdir(), "vize-jsx-opaque-slots-"));
 

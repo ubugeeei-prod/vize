@@ -1,20 +1,20 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/08-turbopack/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/08-turbopack/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Turbopack consumers
 
 on:
   workflow_dispatch:
   pull_request:
     paths:
-      - "npm/builder/turbopack/**"
-      - "npm/builder/shared/**"
-      - "npm/builder/rspack/**"
-      - "npm/native/**"
-      - "crates/vize_atelier_sfc/**"
-      - "crates/vize_vitrine/**"
+      - "builders/turbopack/**"
+      - "builders/shared/**"
+      - "builders/rspack/**"
+      - "ffi/node/**"
+      - "compiler/sfc/**"
+      - "ffi/ffi/**"
       - "tests/tooling/turbopack-workflow.test.ts"
       - ".github/workflows/08-turbopack.yml"
-      - "tools/ci/workflows/08-turbopack/scripts/**"
+      - ".x/ci/workflows/08-turbopack/scripts/**"
 
 permissions: { contents: read }
 
@@ -27,7 +27,7 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 30
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/08-turbopack/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/08-turbopack/scripts"
       VIZE_TURBOPACK_ARTIFACTS: target/turbopack-consumers/${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -44,16 +44,16 @@ jobs:
       - name: Build the actual source native image
         run: vp run --filter @vizejs/native build:ci
       - name: Seal native image and source identity
-        run: node npm/native/scripts/native-build-receipt.mjs
+        run: node ffi/node/scripts/native-build-receipt.mjs
       - name: Check authored positions and existing Rspack behavior
         run: . "${{ env.VIZE_CI_FILES }}/check-authored-positions-and-existing-rspack-behavior.sh"
       - name: Build both public adapters with bundled shared code
         run: . "${{ env.VIZE_CI_FILES }}/build-both-public-adapters-with-bundled-shared-code.sh"
       - name: Prepare the actual browser
-        working-directory: npm/builder/turbopack
+        working-directory: builders/turbopack
         run: vp exec playwright install --with-deps chromium
       - name: Check fresh packed consumer, SSR, hydration, updates and production
-        run: node npm/builder/turbopack/test/run-host.mjs
+        run: node builders/turbopack/test/run-host.mjs
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         if: always()
         with:
@@ -75,4 +75,4 @@ jobs:
             target/turbopack-consumers/${{ github.run_id }}-${{ github.run_attempt }}/strict-consumer/package.json
             target/turbopack-consumers/${{ github.run_id }}-${{ github.run_attempt }}/strict-consumer/pnpm-workspace.yaml
             target/turbopack-consumers/${{ github.run_id }}-${{ github.run_attempt }}/strict-consumer/pnpm-lock.yaml
-            npm/native/.artifacts/native/build-token-receipt.json
+            ffi/node/.artifacts/native/build-token-receipt.json

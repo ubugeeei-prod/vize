@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { planPrChecks, prCheckOutputs } from "../../tools/support/compat/github/plan-pr-checks.ts";
+import { planPrChecks, prCheckOutputs } from "../../.x/support/compat/github/plan-pr-checks.ts";
 
 // An oracle-only edit still gets the mandatory compiler baseline; that baseline
 // cannot supply or replace the actual LSP or Vue runtime observations.
 const cargoMetadata = {
   workspace_root: "/repo",
-  workspace_members: ["vize_relief"],
+  workspace_members: ["vize_ast"],
   packages: [
     {
-      id: "vize_relief",
-      name: "vize_relief",
-      manifest_path: "/repo/crates/vize_relief/Cargo.toml",
+      id: "vize_ast",
+      name: "vize_ast",
+      manifest_path: "/repo/compiler/ast/Cargo.toml",
       dependencies: [],
     },
   ],
@@ -34,7 +34,7 @@ test("ordinary and hotfix PRs execute affected native oracles without a future m
       assert.deepEqual(selected.native.matrix.lane, lanes, `${path}: ${labels.join(",")}`);
       assert.deepEqual(JSON.parse(outputs["native-runtime-matrix"]), { lane: lanes });
       assert.equal(outputs.rust, "true");
-      assert.deepEqual(selected.rust.packages, ["vize_relief"]);
+      assert.deepEqual(selected.rust.packages, ["vize_ast"]);
       assert.equal(outputs.heavy, String(labels.includes("full-ci")));
     }
   }
@@ -65,6 +65,6 @@ test("unrelated prose and reporting tests keep the compiler baseline without add
       const selected = plan([path], labels);
       assert.equal(selected.native.run, false);
       assert.deepEqual(selected.native.matrix, { lane: ["none"] });
-      assert.deepEqual(selected.rust.packages, ["vize_relief"]);
+      assert.deepEqual(selected.rust.packages, ["vize_ast"]);
     }
 });

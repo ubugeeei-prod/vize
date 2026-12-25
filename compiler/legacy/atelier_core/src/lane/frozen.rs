@@ -2,8 +2,8 @@
 
 use super::{ScriptTables, TransformContext, TransformLaneOptions, transform_inner};
 use crate::{CompilerError, ErrorCode, RootNode, TransformOptions, options::CustomElementMatcher};
-use vize_armature::FrozenElements;
-use vize_l0::{Allocator, Span, String};
+use vize_parser::FrozenElements;
+use vize_shared_lib::{Allocator, Span, String};
 
 /// Join an original parser bundle before any transform/context mutation.
 ///
@@ -63,7 +63,7 @@ mod tests {
         transform_with_frozen_elements,
     };
     use crate::{ElementType, PropNode, TemplateChildNode, parser::Parser};
-    use vize_l0::Allocator;
+    use vize_shared_lib::Allocator;
 
     #[test]
     fn foreign_root_or_caller_is_fatal_before_any_root_mutation() {
@@ -85,7 +85,7 @@ mod tests {
             } else {
                 (root_b, source_a.as_str())
             };
-            let before = vize_l0::cstr!("{root:?}");
+            let before = vize_shared_lib::cstr!("{root:?}");
             let errors = transform_with_frozen_elements(
                 &arena,
                 caller,
@@ -104,7 +104,11 @@ mod tests {
                 "Frozen element provenance belongs to a different template source."
             );
             assert!(!errors[0].is_recoverable());
-            assert_eq!(vize_l0::cstr!("{root:?}"), before, "foreign case {case}");
+            assert_eq!(
+                vize_shared_lib::cstr!("{root:?}"),
+                before,
+                "foreign case {case}"
+            );
         }
     }
 
@@ -116,7 +120,7 @@ mod tests {
             &arena,
             source,
             crate::options::ParserOptions {
-                is_native_tag: Some(vize_l0::is_platform_tag),
+                is_native_tag: Some(vize_shared_lib::is_platform_tag),
                 ..Default::default()
             },
         )

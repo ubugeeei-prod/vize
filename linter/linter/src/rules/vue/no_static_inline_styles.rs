@@ -16,7 +16,7 @@ use crate::markup::{
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use oxc_ast::ast::{Expression, ObjectPropertyKind, PropertyKey};
 use oxc_span::GetSpan;
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-static-inline-styles",
@@ -322,7 +322,7 @@ mod tests {
     #[test]
     fn reports_static_jsx_style_binding_from_the_retained_ast() {
         let source = r#"const view = <div style={{ color: 'red', width: 10 }}>text</div>;"#;
-        let result = create_linter().lint_jsx(source, "test.tsx", vize_atelier_jsx::JsxLang::Tsx);
+        let result = create_linter().lint_jsx(source, "test.tsx", vize_compiler_jsx::JsxLang::Tsx);
         assert_eq!(result.warning_count, 1, "{:?}", result.diagnostics);
         assert_eq!(
             result.diagnostics[0].rule_name,

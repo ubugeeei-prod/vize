@@ -11,9 +11,9 @@ commands {
   export VIZE_MOLD="${VIZE_MOLD-@MOLD@}"
   # Replace or drop a launcher inherited from another worktree; keep any other linker.
   case "${CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER:-}" in
-    '' | */tools/support/launchers/mold-clang.sh)
+    '' | */.x/support/launchers/mold-clang.sh)
       if [ -n "$VIZE_MOLD" ]; then
-        export CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER="$VIZE_WORKSPACE_ROOT/tools/support/launchers/mold-clang.sh"
+        export CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER="$VIZE_WORKSPACE_ROOT/.x/support/launchers/mold-clang.sh"
       else
         unset CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER
       fi ;;

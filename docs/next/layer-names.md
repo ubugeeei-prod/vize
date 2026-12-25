@@ -4,49 +4,49 @@ Davinci uses **L0–L4** for its numbered layers. The previous S0–S4 spellings
 remain in historical implementation and measurement records, and in specific
 versioned wire identities described below.
 
-| Layer | Role                                                  | Workspace package |
-| ----- | ----------------------------------------------------- | ----------------- |
-| L0    | Source text, spans, arena and storage                 | `vize_l0`         |
-| L1    | Lossless syntax, container segments and recovery      | `vize_l1`         |
-| L2    | File-local bindings, references and component regions | `vize_l2`         |
-| L3    | Scheduled operations and directed dependency edges    | `vize_l3`         |
-| L4    | Target writers, emission documents and source maps    | `vize_l4`         |
+| Layer | Role                                                  | Workspace package       |
+| ----- | ----------------------------------------------------- | ----------------------- |
+| L0    | Source text, spans, arena and storage                 | `vize_shared_lib`       |
+| L1    | Lossless syntax, container segments and recovery      | `vize_ir_l1`            |
+| L2    | File-local bindings, references and component regions | `vize_ir_l2`            |
+| L3    | Scheduled operations and directed dependency edges    | `vize_ir_l3`            |
+| L4    | Target writers, emission documents and source maps    | `vize_compiler_emitter` |
 
-The conversion packages are `vize_l1_to_l2` and `vize_l2_to_l3`. The compatibility
-crate `vize_carton` depends on `vize_l0`. L4 has writers for DOM, SSR, Vapor and
+The conversion packages are `vize_ir_l1_to_l2` and `vize_ir_l2_to_l3`. The compatibility
+crate `vize_carton` depends on `vize_shared_lib`. L4 has writers for DOM, SSR, Vapor and
 virtual TypeScript. Each target has its own admission and parity requirements.
-[Workspace dependencies](../../Cargo.toml) · [L4 targets](../../davinci/vize_l4/src/targets.rs)
+[Workspace dependencies](../../Cargo.toml) · [L4 targets](../../next/emitter/src/targets.rs)
 
 ## Rust views of an original Vue file
 
-With `vize_l1_to_l2/ir-views`, `lower_sfc_native` returns an observation whose
+With `vize_ir_l1_to_l2/ir-views`, `lower_sfc_native` returns an observation whose
 `l1ir()` borrows the original syntax. A formatter or editor can read its ordered
 segments and diagnostics even for a half-written tag. Biome's recoverable CST uses
 missing and bogus syntax to keep incomplete input available to its consumers.
-[Biome parser and CST](https://biomejs.dev/internals/architecture/#parser-and-cst) · [Davinci source and recovery test](../../davinci/vize_l2_to_l3/tests/ir_queries.rs)
+[Biome parser and CST](https://biomejs.dev/internals/architecture/#parser-and-cst) · [Davinci source and recovery test](../../next/l2_to_l3/tests/ir_queries.rs)
 
 When `admitted()` succeeds, `l2ir()` borrows the file's semantics. Its `source()`
 returns the input buffer that its byte ranges address, and `root_region()` borrows
-the region used for lowering. With `vize_l2_to_l3/graph-queries`, `lower_ir`
+the region used for lowering. With `vize_ir_l2_to_l3/graph-queries`, `lower_ir`
 reads that region and `l3ir()` exposes the resulting operations and edges. A
 single query can scan the edges. Repeated queries can share an `OpGraph` index.
-[IR views](../../davinci/vize_l1_to_l2/src/native_file/ir_views.rs) · [Graph queries and their verification](./decisions/2026-11-22-ir-graph-queries.md)
+[IR views](../../next/l1_to_l2/src/native_file/ir_views.rs) · [Graph queries and their verification](./decisions/2026-11-22-ir-graph-queries.md)
 
 ## Rust package migration
 
 The four S-named packages at `0.428.1` remain published under their original
 names. The renamed packages first publish at `0.429.0`:
 
-| Previous package | Current package |
-| ---------------- | --------------- |
-| `vize_s1`        | `vize_l1`       |
-| `vize_s2`        | `vize_l2`       |
-| `vize_s1_to_s2`  | `vize_l1_to_l2` |
-| `vize_s2_to_s3`  | `vize_l2_to_l3` |
+| Previous package | Current package    |
+| ---------------- | ------------------ |
+| `vize_s1`        | `vize_ir_l1`       |
+| `vize_s2`        | `vize_ir_l2`       |
+| `vize_s1_to_s2`  | `vize_ir_l1_to_l2` |
+| `vize_s2_to_s3`  | `vize_ir_l2_to_l3` |
 
 Update Cargo dependencies, Rust imports and stage-specific module/type names
 when moving to these packages. The previous L3 package `vize_impeto` remains
-published under its original name; the current workspace uses `vize_l3`. This
+published under its original name; the current workspace uses `vize_ir_l3`. This
 physical L3 rename preserves dump formats and product output, while its first
 publication must use the exact validated release candidate.
 

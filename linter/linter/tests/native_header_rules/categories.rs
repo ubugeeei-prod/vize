@@ -1,6 +1,6 @@
 use super::support::{HeaderRule, LOCALES, expected, parity, span, warning};
-use vize_l0::cstr;
-use vize_patina::Locale;
+use vize_linter::Locale;
+use vize_shared_lib::cstr;
 
 #[test]
 fn original_intrinsic_categories_keep_components_custom_tags_and_opaque_is_controls() {

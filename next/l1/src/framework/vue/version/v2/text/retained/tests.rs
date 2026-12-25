@@ -4,10 +4,10 @@ use crate::embed::{Embed, Lang, Shape};
 use crate::framework::vue::version::v2::surface;
 use alloc::vec::Vec;
 use oxc_span::GetSpan;
-use vize_l0::{Allocator, String};
+use vize_shared_lib::{Allocator, String};
 
 fn source_facts(source: EmbedSource<'_>) -> String {
-    vize_l0::cstr!(
+    vize_shared_lib::cstr!(
         "{:p}|{:p}|{:?}|{:?}",
         source.authored_root().as_ptr(),
         source.text().as_ptr(),
@@ -48,7 +48,7 @@ fn syntax_facts<'o, 'a: 'o>(
                     )
                 })
                 .collect();
-            vize_l0::cstr!(
+            vize_shared_lib::cstr!(
                 "{:p}|{}|{:?}|{:?}|{:?}|{:?}|{:?}|{:?}",
                 diagnostic.message().as_ptr(),
                 diagnostic.message(),
@@ -61,16 +61,19 @@ fn syntax_facts<'o, 'a: 'o>(
             )
         })
         .collect();
-    vize_l0::cstr!(
+    vize_shared_lib::cstr!(
         "{grammar:?}|{profile:?}|{}|{hole:?}|{expression:?}|{comments:?}|{diagnostics:?}",
         source_facts(source)
     )
 }
 
 fn original_syntax(syntax: &EmbedSyntax<'_>) -> String {
-    let admission = syntax
-        .borrow_expression()
-        .map(|view| (view.parser_prefix(), vize_l0::cstr!("{:?}", view.options())));
+    let admission = syntax.borrow_expression().map(|view| {
+        (
+            view.parser_prefix(),
+            vize_shared_lib::cstr!("{:?}", view.options()),
+        )
+    });
     let facts = syntax_facts(
         syntax.grammar(),
         syntax.source_type(),
@@ -80,7 +83,7 @@ fn original_syntax(syntax: &EmbedSyntax<'_>) -> String {
         syntax.comments(),
         syntax.diagnostics(),
     );
-    vize_l0::cstr!("{admission:?}|{facts}")
+    vize_shared_lib::cstr!("{admission:?}|{facts}")
 }
 
 fn retained_syntax(syntax: &TextExpression<'_>) -> String {
@@ -88,7 +91,7 @@ fn retained_syntax(syntax: &TextExpression<'_>) -> String {
         owner.admitted_expression().map(|view| {
             (
                 owner.parser_prefix(),
-                vize_l0::cstr!("{:?}", view.options()),
+                vize_shared_lib::cstr!("{:?}", view.options()),
             )
         })
     });
@@ -101,7 +104,7 @@ fn retained_syntax(syntax: &TextExpression<'_>) -> String {
         syntax.comments(),
         syntax.diagnostics(),
     );
-    vize_l0::cstr!("{admission:?}|{facts}")
+    vize_shared_lib::cstr!("{admission:?}|{facts}")
 }
 
 fn original_binding(binding: &TextBinding<'_>) -> String {
@@ -116,7 +119,7 @@ fn original_binding(binding: &TextBinding<'_>) -> String {
             .collect();
         (original_syntax(chain.base()), filters)
     });
-    vize_l0::cstr!(
+    vize_shared_lib::cstr!(
         "{:?}|{:p}|{}|{}|{:?}|{chain:?}|{}",
         binding.span(),
         binding.raw_content().as_ptr(),
@@ -139,7 +142,7 @@ fn retained_binding(binding: &RetainedTextBinding<'_>) -> String {
             .collect();
         (retained_syntax(chain.base()), filters)
     });
-    vize_l0::cstr!(
+    vize_shared_lib::cstr!(
         "{:?}|{:p}|{}|{}|{:?}|{chain:?}|{}",
         binding.span(),
         binding.raw_content().as_ptr(),

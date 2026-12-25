@@ -162,7 +162,7 @@ void test("shared formatter API history observes complete source-built output an
   runCssGroupingRegressions(
     { repoRoot: root, ...built, evidenceDir },
     {
-      path: "crates/vize_glyph/tests/fixtures/style_multi_value_declarations_7968.json",
+      path: "formatter/formatter/tests/fixtures/style_multi_value_declarations_7968.json",
       schema: "vize.formatter-css-multi-value-regressions",
       executionSchema: "vize.formatter-css-multi-value-execution",
       issue: 7968,
@@ -173,7 +173,7 @@ void test("shared formatter API history observes complete source-built output an
   runCssGroupingRegressions(
     { repoRoot: root, ...built, evidenceDir },
     {
-      path: "crates/vize_glyph/tests/fixtures/style_authored_declarations_7866.json",
+      path: "formatter/formatter/tests/fixtures/style_authored_declarations_7866.json",
       schema: "vize.formatter-css-declaration-regressions",
       executionSchema: "vize.formatter-css-declaration-execution",
       issue: 7866,

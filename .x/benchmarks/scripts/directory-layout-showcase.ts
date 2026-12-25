@@ -36,7 +36,7 @@ type RecordData = {
 };
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const record = JSON.parse(
-  fs.readFileSync(path.join(root, "tools/benchmarks/results/linux-directory-layouts.json"), "utf8"),
+  fs.readFileSync(path.join(root, ".x/benchmarks/results/linux-directory-layouts.json"), "utf8"),
 ) as RecordData;
 const merged = record.phases.find((phase) => phase.id === "merged-source")!;
 assert.equal(merged.source, record.mergedSource);
@@ -178,7 +178,7 @@ function render(ja: boolean) {
       ? "通常計測は Linux x64・Rust 1.100.0・ci-opt・CPU 0・Rayon 1、同一依存と入力、分離した Cargo target、profiling feature 無効です。関数はスレッド CPU、CLI は校正済み wait4 user+system と子プロセスのピーク RSSです。ファイルシステムは warm で、CLI は毎回新規プロセス。ジョブをプールせず、表の範囲は信頼区間ではありません。アプリ全体・LSP・mapper throughput の改善率は示していません。"
       : "Normal observations use Linux x64, Rust 1.100.0, ci-opt, CPU 0, Rayon 1, identical locked inputs, separate Cargo targets and disabled profiling features. Functions use thread CPU; CLI uses calibrated wait4 user+system CPU and peak child RSS. The filesystem is warm and each CLI observation starts a fresh process. Jobs are not pooled; ranges are not confidence intervals. These observations do not establish whole-application, LSP or mapper-throughput gains.",
     "",
-    `[Merged-source run and raw observations](https://github.com/ubugeeei-prod/vize/actions/runs/${merged.run}) · [Separate trace and models](https://github.com/ubugeeei-prod/vize/actions/runs/${record.trace.run}) · [All campaigns and paired results](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/linux-directory-layouts.json)`,
+    `[Merged-source run and raw observations](https://github.com/ubugeeei-prod/vize/actions/runs/${merged.run}) · [Separate trace and models](https://github.com/ubugeeei-prod/vize/actions/runs/${record.trace.run}) · [All campaigns and paired results](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/linux-directory-layouts.json)`,
     "",
   );
   return lines.join("\n");

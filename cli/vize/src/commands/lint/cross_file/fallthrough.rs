@@ -4,9 +4,9 @@ use std::path::PathBuf;
 
 use super::super::routes::config::{CrossFileRuleSettings, configure};
 use super::sfc::{CrossFileSourceOffsets, FallthroughRoot};
-use vize_croquis_cf::{CrossFileAnalyzer, CrossFileResult, FileId};
-use vize_l0::{FxHashMap, cstr};
-use vize_patina::{HelpLevel, LintDiagnostic, LintResult};
+use vize_linter::{HelpLevel, LintDiagnostic, LintResult};
+use vize_semantic_project::{CrossFileAnalyzer, CrossFileResult, FileId};
+use vize_shared_lib::{FxHashMap, cstr};
 
 pub(in crate::commands::lint) const RULE: &str = "vue/cross-file-attrs-fallthrough";
 
@@ -25,7 +25,7 @@ pub(super) fn apply<S: AsRef<str>>(
         };
         // A same-named component elsewhere in the project is not evidence for
         // this call site. Only trust the parent's resolved import.
-        if vize_croquis_cf::facts::imported_render_target(
+        if vize_semantic_project::facts::imported_render_target(
             analyzer.registry(),
             usage.parent_file_id,
             usage.component_name.as_str(),
@@ -104,9 +104,9 @@ pub(super) fn apply<S: AsRef<str>>(
 mod tests {
     use super::{super::build_cross_file_lint_output, RULE};
     use std::{fs, path::Path};
-    use vize_patina::HelpLevel;
+    use vize_linter::HelpLevel;
 
-    fn diagnostics(parent: &str, child: &str) -> Vec<(vize_l0::String, u32, u32)> {
+    fn diagnostics(parent: &str, child: &str) -> Vec<(vize_shared_lib::String, u32, u32)> {
         let dir = tempfile::tempdir().unwrap();
         let parent_path = dir.path().join("Parent.vue");
         let child_path = dir.path().join("Dialog.vue");
@@ -141,7 +141,7 @@ defineEmits(['close'])
         let class = parent.find("class=\"overlay\"").unwrap() as u32;
         let style = parent.find(":style=\"styling\"").unwrap() as u32;
         let teleport = |attr: &str| {
-            vize_l0::cstr!(
+            vize_shared_lib::cstr!(
                 "{attr} passed to <Dialog> cannot fall through because the component has a Teleport root"
             )
         };
@@ -207,7 +207,7 @@ defineEmits(['close'])
             r"import * as Vue from 'vue'; Vue.\u0075seAttrs()",
             "Vue.useAttrs(); import * as Vue from 'vue'",
         ] {
-            let child = vize_l0::cstr!(
+            let child = vize_shared_lib::cstr!(
                 "<script setup>{call}</script><template><Teleport to=\"body\"><div /></Teleport></template>"
             );
             assert!(diagnostics(parent, &child).is_empty(), "{child}");

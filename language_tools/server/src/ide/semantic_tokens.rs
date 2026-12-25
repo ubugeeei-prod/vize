@@ -114,7 +114,7 @@ impl SemanticTokensService {
 
     fn tokens_from_descriptor(
         content: &str,
-        descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+        descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
     ) -> Vec<AbsoluteToken> {
         let mut tokens: Vec<AbsoluteToken> = Vec::new();
 

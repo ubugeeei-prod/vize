@@ -12,12 +12,12 @@ import {
   isNewerVersionOnSameChannel,
   npmTarballIsVisible,
   type RegistryProbeObservation,
-} from "../../tools/support/release/publish_npm_package/registry.ts";
-import { parseJson } from "../../tools/support/release/ordered_json.ts";
+} from "../../.x/support/release/publish_npm_package/registry.ts";
+import { parseJson } from "../../.x/support/release/ordered_json.ts";
 import { writeFakeCommand } from "./support/fake-command.ts";
 import { releaseCommandPath, repoRoot } from "./support/release-command.ts";
 import { readRepoFile, workflowJobBody } from "./support/github-workflows.ts";
-import { planSourceChecks } from "../../tools/support/compat/github/plan-source-checks.ts";
+import { planSourceChecks } from "../../.x/support/compat/github/plan-source-checks.ts";
 
 const payload = Buffer.alloc(2 * 1024 * 1024 + 17);
 for (let index = 0; index < payload.length; index++) payload[index] = index % 251;
@@ -387,7 +387,7 @@ await test("ordinary PR and merge-group source plans execute the complete publis
   }
   for (const event of ["pull_request", "merge_group"]) {
     for (const input of [
-      "tools/support/release/publish_npm_package/registry.ts",
+      ".x/support/release/publish_npm_package/registry.ts",
       "tests/tooling/support/fake-npm-registry.ts",
       ...suites,
     ]) {

@@ -88,7 +88,7 @@ mod tests {
     use serde_json::{Map, Value, json};
 
     fn manifest() -> Value {
-        serde_json::from_str(include_str!("../../../editors/vscode/package.json"))
+        serde_json::from_str(include_str!("../../../language_tools/editors/vscode/package.json"))
             .expect("the actual extension manifest must parse")
     }
 

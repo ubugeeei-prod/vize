@@ -1,8 +1,8 @@
 use std::path::{Path, PathBuf};
 
 use vize_carton::{FxHashMap, FxHashSet};
-pub(super) use vize_l0::typescript_ownership::OwnershipSpec;
-use vize_l0::typescript_ownership::extends_entries;
+pub(super) use vize_shared_lib::typescript_ownership::OwnershipSpec;
+use vize_shared_lib::typescript_ownership::extends_entries;
 
 use super::super::super::tsconfig_paths::resolve_extended_tsconfig_path_with_inputs;
 use super::super::compiler_inputs::CompilerInputs;

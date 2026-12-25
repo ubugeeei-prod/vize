@@ -1,13 +1,13 @@
 //! Optional product capture beside the exact SFC adapter result.
 
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileExperimentalOptions, SfcCompileOptions, SfcCompileResult, SfcDescriptor, SfcError,
     SfcScriptOutputMode, compile_sfc_for_adapter_with_experimental_options as compile_ordinary,
     compile_sfc_for_adapter_with_stage_capture_and_clock as compile_captured,
 };
-use vize_curator::inspector::{ProductCaptureSource, product_capture_value};
-use vize_l0::Span;
+use vize_inspector::inspector::{ProductCaptureSource, product_capture_value};
+use vize_shared_lib::Span;
 use wasm_bindgen::prelude::wasm_bindgen;
 
 #[wasm_bindgen]
@@ -54,7 +54,7 @@ pub(super) fn compile_sfc_product(
         host_clock_ns,
     )?;
     let template = descriptor.template.as_ref();
-    let authored_syntax = vize_curator::inspector::sfc_authored_syntax(
+    let authored_syntax = vize_inspector::inspector::sfc_authored_syntax(
         template.and_then(|block| block.lang.as_deref()),
     );
     let template_span = template.and_then(|block| {

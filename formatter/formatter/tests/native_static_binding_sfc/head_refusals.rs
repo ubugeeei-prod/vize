@@ -2,10 +2,10 @@ use super::{
     failure_support::{document, prefix},
     options,
 };
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     LineEnding, NativeTemplateRefusal, TemplateRefusal, UnsupportedSyntax, observe_native_sfc_in,
 };
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn shorthand_dynamic_tail_preserves_earlier_original_name_doc_geometry_refusal_and_prefix_custody()

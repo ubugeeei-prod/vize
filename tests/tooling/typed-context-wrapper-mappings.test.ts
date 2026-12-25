@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { createHash } from "node:crypto";
-import { reviewedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
-import { assertTypedContextWrapperMappings } from "../../tools/support/github/typed-context-wrapper-mappings.ts";
+import { reviewedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
+import { assertTypedContextWrapperMappings } from "../../.x/support/github/typed-context-wrapper-mappings.ts";
 
 const family = "tests/_fixtures/differential/typechecker/template-context-undefined-10667";
 const capture = JSON.parse(readFileSync(`${family}/wrapper-successor/capture.json.txt`, "utf8"));

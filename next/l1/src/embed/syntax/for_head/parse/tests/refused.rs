@@ -91,7 +91,7 @@ fn strict_context_and_real_errors_keep_typed_holes_and_original_observations() {
 #[test]
 fn whole_head_and_sparse_refusals_do_not_manufacture_joint_parts() {
     let arena = Allocator::default();
-    let long = vize_l0::cstr!("{} in items", ";".repeat(32));
+    let long = vize_shared_lib::cstr!("{} in items", ";".repeat(32));
     let head = observe(&arena, &long, Lang::Js);
     assert_eq!(
         head.for_refusal(),

@@ -7,7 +7,7 @@ import {
   isReviewedTranslation,
 } from "../../docs/scripts/i18n/reviewed.ts";
 import { defaultNavigationRenderRoutes } from "../../docs/scripts/navigation-render-routes.ts";
-import { updatePerformance } from "../../tools/benchmarks/scripts/published-snapshot-sections.mjs";
+import { updatePerformance } from "../../.x/benchmarks/scripts/published-snapshot-sections.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const path = "architecture/performance.md";
@@ -25,7 +25,7 @@ void test("Japanese performance review survives both translation and benchmark r
     "a generated translation is not protected from regeneration",
   );
   const data = JSON.parse(
-    readFileSync(resolve(root, "tools/benchmarks/results/tool-benchmark-latest.json"), "utf8"),
+    readFileSync(resolve(root, ".x/benchmarks/results/tool-benchmark-latest.json"), "utf8"),
   );
   assert.ok(japanese.match(benchmarks)?.length, "the article has benchmark blocks to publish");
   assert.equal(

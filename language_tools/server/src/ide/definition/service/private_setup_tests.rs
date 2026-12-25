@@ -4,7 +4,7 @@ use std::{fs, path::Path, sync::Arc};
 use tower_lsp::lsp_types::{
     GotoDefinitionResponse, Location, Position, Range, TextDocumentContentChangeEvent, Url,
 };
-use vize_canon::{CorsaBridge, CorsaBridgeConfig};
+use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
 
 use crate::{
     ide::{DefinitionService, IdeContext},
@@ -249,7 +249,7 @@ fn cases() -> Vec<Case> {
             "message }}</template>",
         ),
     ] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<script setup lang=\"ts\">{script}</script><template>{template}</template>{suffix}"
         );
         cases.push(case(id, &source, query, 2, false));

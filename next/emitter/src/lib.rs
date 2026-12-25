@@ -24,7 +24,7 @@
 //! the rules above until the native DOM target replaces it: it reads the
 //! canonical L2 artifact and pass facts, re-parses retained expressions it
 //! cannot reuse, and erases TypeScript through oxc. Its source-level entry
-//! points parse and lower through `vize_l1` and `vize_l1_to_l2`'s public API.
+//! points parse and lower through `vize_ir_l1` and `vize_ir_l1_to_l2`'s public API.
 //!
 //! Dependencies are level crates (L0, L1, L1→L2, L2, L3), oxc for that DOM
 //! emitter, and `serde_json` for Source Map v3 serialization. The production

@@ -85,7 +85,7 @@ fn completed_clean_and_positive_native_vectors_are_unchanged() {
 
 #[test]
 fn an_answered_native_error_is_not_reclassified_as_an_outer_timeout() {
-    let error = vize_canon::CorsaBridgeError::ResponseError {
+    let error = vize_typechecker::CorsaBridgeError::ResponseError {
         code: -32602,
         message: "authored complete backend refusal".into(),
     };
@@ -95,7 +95,7 @@ fn an_answered_native_error_is_not_reclassified_as_an_outer_timeout() {
         || async { panic!("an answered error must not announce pending diagnostics") },
     ));
     match result {
-        Err(vize_canon::CorsaBridgeError::ResponseError { code, message }) => {
+        Err(vize_typechecker::CorsaBridgeError::ResponseError { code, message }) => {
             assert_eq!(code, -32602);
             assert_eq!(message, "authored complete backend refusal");
         }

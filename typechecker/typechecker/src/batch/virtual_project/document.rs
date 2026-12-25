@@ -4,8 +4,8 @@ use std::path::Path;
 
 use oxc_span::SourceType;
 use vize_atelier_core::TemplateSyntaxMode;
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
 use vize_carton::{String as CompactString, ToCompactString};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 
 use crate::batch::error::{CorsaError, CorsaResult};
 use crate::batch::import_rewriter::{ImportRewriter, ImportSourceMap};

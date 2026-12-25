@@ -1,11 +1,11 @@
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot};
-use vize_l2::file::{Namespace, ReferenceTarget};
-use vize_l2::lang::js::JsxL2IrProducer;
-use vize_l3::jsx::{JsxAnalysis, JsxDecisionKind as Kind, build_jsx_decisions};
-use vize_l4::jsx::{JsxEmitErrorKind as Error, emit_js_module};
-use vize_l4::write::{NoLinks, Recorded};
+use vize_compiler_emitter::jsx::{JsxEmitErrorKind as Error, emit_js_module};
+use vize_compiler_emitter::write::{NoLinks, Recorded};
+use vize_ir_l2::file::{Namespace, ReferenceTarget};
+use vize_ir_l2::lang::js::JsxL2IrProducer;
+use vize_ir_l3::jsx::{JsxAnalysis, JsxDecisionKind as Kind, build_jsx_decisions};
+use vize_shared_lib::{Allocator, SourceRoot};
 
 fn analyze<'a>(
     arena: &'a Allocator,

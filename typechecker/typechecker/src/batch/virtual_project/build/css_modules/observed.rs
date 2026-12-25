@@ -5,9 +5,9 @@ use super::{
     virtual_ts_options_for_descriptor,
 };
 use std::collections::BTreeMap;
-use vize_atelier_sfc::{SfcDescriptor, SfcStyleBlock};
-use vize_l0::{SourceFrameError, SourceRoot};
-use vize_l1::css::lang::{OriginalStyleStructure, StyleObservation};
+use vize_ir_l1::css::lang::{OriginalStyleStructure, StyleObservation};
+use vize_compiler_sfc::{SfcDescriptor, SfcStyleBlock};
+use vize_shared_lib::{SourceFrameError, SourceRoot};
 
 impl VirtualTsOptions {
     /// The ordinary checker-only projection, including all source and project options.
@@ -91,7 +91,7 @@ impl VirtualTsOptions {
                 structure(style, None);
                 continue;
             };
-            let original = match vize_l1::container::lang::style_lang(style.lang.as_deref()) {
+            let original = match vize_ir_l1::container::lang::style_lang(style.lang.as_deref()) {
                 Ok(language) => Some(StyleObservation::read_with_structure(
                     language,
                     block,

@@ -3,9 +3,9 @@ use super::{
     quote::{property, quoted},
 };
 use crate::write::{LinkSink, Writer};
-use vize_l0::id::NodeId;
-use vize_l2::op::ElementOp;
-use vize_l3::decision::dom::DomChildren;
+use vize_ir_l2::op::ElementOp;
+use vize_ir_l3::decision::dom::DomChildren;
+use vize_shared_lib::id::NodeId;
 
 impl<L: LinkSink> Emitter<'_, '_, '_, L> {
     pub(super) fn element(

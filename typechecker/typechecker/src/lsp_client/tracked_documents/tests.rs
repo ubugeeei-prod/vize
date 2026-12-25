@@ -139,7 +139,7 @@ fn unbounded_uri_churn_discards_the_journal_for_a_full_sync() {
     let mut source = source();
     let checkpoint = source.acknowledge();
     for index in 0..8 {
-        let uri = vize_l0::cstr!("file:///temporary-{index}.ts");
+        let uri = vize_shared_lib::cstr!("file:///temporary-{index}.ts");
         source.insert(uri.clone(), "temporary".into());
         source.remove(uri.as_str());
     }

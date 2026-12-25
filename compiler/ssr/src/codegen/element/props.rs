@@ -3,7 +3,7 @@
 use super::{
     DirectiveNode, ElementNode, ExpressionNode, PropNode, String, ToCompactString, VNodePropEntry,
 };
-use vize_l0::{FxHashMap, FxHashSet, SmallVec, is_on};
+use vize_shared_lib::{FxHashMap, FxHashSet, SmallVec, is_on};
 
 /// Build an object literal from normalized prop entries.
 pub(crate) fn component_props_object(entries: &[VNodePropEntry]) -> String {
@@ -29,12 +29,12 @@ impl crate::codegen::SsrCodegenContext<'_> {
             .as_ref()
             .map(crate::bindings::binding_table);
         let mut expressions = if self.jsx_closure {
-            vize_l4::targets::dom::artifact::TransformExpressions::unprefixed(
+            vize_compiler_emitter::targets::dom::artifact::TransformExpressions::unprefixed(
                 self.source,
                 self.options.is_ts,
             )
         } else {
-            vize_l4::targets::dom::artifact::TransformExpressions::new(
+            vize_compiler_emitter::targets::dom::artifact::TransformExpressions::new(
                 self.source,
                 table.as_ref(),
                 self.options.is_ts,
@@ -195,7 +195,7 @@ pub(crate) fn merge_prop_values(values: std::vec::Vec<String>) -> String {
 /// Apply `v-bind` key modifiers before emitting the JavaScript object key.
 pub(super) fn transform_bound_prop_key(key: &str, dir: &DirectiveNode) -> String {
     if dir.modifiers.iter().any(|m| m.content == "camel") {
-        return vize_l0::camelize(key);
+        return vize_shared_lib::camelize(key);
     }
     if dir.modifiers.iter().any(|m| m.content == "prop") {
         let mut out = String::from(".");
@@ -211,11 +211,11 @@ pub(super) fn transform_bound_prop_key(key: &str, dir: &DirectiveNode) -> String
 }
 
 pub(super) fn static_slot_outlet_prop_key(key: &str) -> String {
-    vize_l0::camelize(key)
+    vize_shared_lib::camelize(key)
 }
 
 pub(super) fn transform_slot_outlet_bound_prop_key(key: &str, dir: &DirectiveNode) -> String {
-    let base = vize_l0::camelize(key);
+    let base = vize_shared_lib::camelize(key);
     if dir.modifiers.iter().any(|m| m.content == "prop") {
         let mut out = String::from(".");
         out.push_str(&base);
@@ -259,7 +259,7 @@ pub(crate) fn is_simple_identifier(value: &str) -> bool {
 
 pub(super) fn is_dynamic_component_tag(el: &ElementNode<'_>, source: &str) -> bool {
     matches!(el.tag, "component" | "Component")
-        && (vize_l0::general::is_authored_tag(source, el.loc.span, el.tag)
+        && (vize_shared_lib::general::is_authored_tag(source, el.loc.span, el.tag)
             || el.props.iter().any(|prop| {
                 is_static_named_prop(prop, "is")
                     && prop.loc().span.start == el.loc.span.start.saturating_add(1)

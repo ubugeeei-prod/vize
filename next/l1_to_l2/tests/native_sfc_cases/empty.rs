@@ -1,6 +1,6 @@
 use super::support::options;
-use vize_l0::Allocator;
-use vize_l1_to_l2::native_file::{NativeSfcIssueKind, lower_sfc_native};
+use vize_ir_l1_to_l2::native_file::{NativeSfcIssueKind, lower_sfc_native};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn empty_ordinary_and_setup_are_retained_typed_refusals_without_units() {

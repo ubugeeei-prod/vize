@@ -14,11 +14,11 @@
 use std::path::Path;
 
 use davinci_harness::fixtures::{LADDER, template_block};
-use vize_l0::Allocator;
-use vize_l4::targets::dom::artifact::{
+use vize_compiler_emitter::targets::dom::artifact::{
     DomEmitOptions, emit_dom_source, emit_dom_source_observed,
     emit_dom_source_observed_with_options, emit_dom_source_with_options,
 };
+use vize_shared_lib::Allocator;
 
 #[derive(Debug, Clone, Copy)]
 struct TraversalBudget {
@@ -176,14 +176,14 @@ fn disabled_static_hoist_skips_the_optional_analysis_walk() {
     let observed = emit_dom_source_observed_with_options(
         &observed_allocator,
         source,
-        vize_l1_to_l2::LegacyCaps::VUE3,
+        vize_ir_l1_to_l2::LegacyCaps::VUE3,
         &options,
     )
     .expect("observed emit succeeds without static hoist");
     let plain = emit_dom_source_with_options(
         &plain_allocator,
         source,
-        vize_l1_to_l2::LegacyCaps::VUE3,
+        vize_ir_l1_to_l2::LegacyCaps::VUE3,
         &options,
     )
     .expect("plain emit succeeds without static hoist");
@@ -213,7 +213,7 @@ fn disabled_static_hoist_keeps_model_diagnostics_when_models_exist() {
     let observed = emit_dom_source_observed_with_options(
         &observed_allocator,
         source,
-        vize_l1_to_l2::LegacyCaps::VUE3,
+        vize_ir_l1_to_l2::LegacyCaps::VUE3,
         &options,
     )
     .expect("observed model emit succeeds without static hoist");
@@ -249,11 +249,10 @@ fn s2_dom_emit_count(fixture: &str) -> EmitCount {
 
 fn traversal_budget(fixture: &str) -> TraversalBudget {
     let repo = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .expect("crate directory")
-        .parent()
+        .ancestors()
+        .nth(3)
         .expect("repo root");
-    let text = std::fs::read_to_string(repo.join("docs/davinci/plan/budgets.toml"))
+    let text = std::fs::read_to_string(repo.join("docs/next/plan/budgets.toml"))
         .expect("budgets.toml reads");
     let value: toml::Value = toml::from_str(&text).expect("budgets.toml parses");
     let id = format!("dom_{fixture}");
@@ -269,11 +268,10 @@ fn traversal_budget(fixture: &str) -> TraversalBudget {
 
 fn phase_2_dom_walk_target() -> u32 {
     let repo = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .expect("crate directory")
-        .parent()
+        .ancestors()
+        .nth(3)
         .expect("repo root");
-    let text = std::fs::read_to_string(repo.join("docs/davinci/plan/budgets.toml"))
+    let text = std::fs::read_to_string(repo.join("docs/next/plan/budgets.toml"))
         .expect("budgets.toml reads");
     let value: toml::Value = toml::from_str(&text).expect("budgets.toml parses");
     let entry = value

@@ -35,7 +35,7 @@ fn original_unknown_template_options_have_complete_true_false_and_absent_vectors
         .iter()
         .zip(TEMPLATE_CONTEXT)
         .map(|(message, (code, line, column, source))| {
-            vize_l0::cstr!("error:{line}:{column} [TS{code}] {message}{source}")
+            vize_shared_lib::cstr!("error:{line}:{column} [TS{code}] {message}{source}")
         })
         .collect();
     let strict_messages = fixture::strict_messages(&corsa).unwrap();
@@ -43,7 +43,7 @@ fn original_unknown_template_options_have_complete_true_false_and_absent_vectors
         .iter()
         .zip(TEMPLATE_CONTEXT)
         .map(|(message, (code, line, column, source))| {
-            vize_l0::cstr!("error:{line}:{column} [TS{code}] {message}{source}")
+            vize_shared_lib::cstr!("error:{line}:{column} [TS{code}] {message}{source}")
         })
         .collect();
     let executable = Path::new(env!("CARGO_BIN_EXE_vize"));
@@ -85,7 +85,7 @@ fn original_unknown_template_options_have_complete_true_false_and_absent_vectors
         );
         assert_eq!(
             output.stderr,
-            vize_l0::cstr!(
+            vize_shared_lib::cstr!(
                 "Building Corsa virtual project for 2 files under {}...\nRunning Corsa diagnostics for 2 files...\n",
                 root.display()
             )

@@ -20,8 +20,8 @@ use crate::VueVersion;
 use crate::error::FormatError;
 use crate::options::{BlockSpacing, FormatOptions};
 use blocks::{BlockAttrs, BlockKind, BlockLocation, SfcBlock};
-use vize_l0::string_builder::TextBuf;
-use vize_l0::{Allocator, FxHashMap, String};
+use vize_shared_lib::string_builder::TextBuf;
+use vize_shared_lib::{Allocator, FxHashMap, String};
 
 /// Result of formatting a Vue SFC
 #[derive(Debug, Clone)]

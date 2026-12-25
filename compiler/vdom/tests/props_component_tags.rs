@@ -9,10 +9,10 @@
 //! Expected tags are `@vue/compiler-sfc` 3.6.0-rc.17 `compileScript` bytes.
 
 use vize_atelier_core::options::{BindingMetadata, BindingType, CodegenMode};
-use vize_atelier_dom::{
+use vize_compiler_vdom::{
     DomCompilerOptions, compile_template_legacy_with_options, compile_template_with_options,
 };
-use vize_l0::{Allocator, FxHashMap};
+use vize_shared_lib::{Allocator, FxHashMap};
 
 fn options(inline: bool, entries: &[(&str, BindingType)]) -> DomCompilerOptions {
     let mut bindings = FxHashMap::default();

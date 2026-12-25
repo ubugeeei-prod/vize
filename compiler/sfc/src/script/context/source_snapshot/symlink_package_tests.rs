@@ -2,7 +2,7 @@ use super::{TypeSourceSnapshot, source_path};
 use crate::script::ScriptCompileContext;
 use crate::script::context::external_types::resolution::resolve_import_path;
 use std::fs;
-use vize_croquis::types::{ResolvedTypeWorld, TypeLookup};
+use vize_semantic::types::{ResolvedTypeWorld, TypeLookup};
 
 fn exported_signature(world: &ResolvedTypeWorld) -> String {
     let mut modules: Vec<_> = world

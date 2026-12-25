@@ -14,13 +14,13 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 
-import { changedPaths } from "../../tools/support/compat/github/plan-source-checks.ts";
+import { changedPaths } from "../../.x/support/compat/github/plan-source-checks.ts";
 import {
   planAffectedRust,
   readCargoMetadata,
   type CargoMetadata,
-} from "../../tools/support/compat/github/plan-affected-rust.ts";
-import { rustCommand } from "../../tools/support/compat/github/run-affected-rust.ts";
+} from "../../.x/support/compat/github/plan-affected-rust.ts";
+import { rustCommand } from "../../.x/support/compat/github/run-affected-rust.ts";
 
 import { fixture } from "./_helpers/rust-workspace-fixture.ts";
 
@@ -80,7 +80,7 @@ void test("global inputs, shared corpora, deleted crates and unknown paths valid
     "crates/syntax-other/src/lib.rs",
     "new-runtime/source.rs",
     "docs/fixture.rs",
-    "docs/davinci/plan/corpus.json",
+    "docs/next/plan/corpus.json",
     "../crates/syntax/src/lib.rs",
     "/repo/crates/syntax/src/lib.rs",
     "crates\\syntax\\lib.rs",
@@ -99,11 +99,11 @@ void test("documentation is empty while the independent Zed workspace is explici
     "docs/design.md",
     ".changeset/note.md",
     "README.md",
-    "editors/zed/src/lib.rs",
+    "language_tools/editors/zed/src/lib.rs",
   ]);
   assert.equal(plan.scope, "none");
   assert.deepEqual(plan.packages, []);
-  assert.deepEqual(plan.excludedPaths, ["editors/zed/src/lib.rs"]);
+  assert.deepEqual(plan.excludedPaths, ["language_tools/editors/zed/src/lib.rs"]);
   assert.throws(() => planAffectedRust(fixture(), [], "push"), /context/);
 });
 
@@ -201,21 +201,21 @@ void test("real Cargo metadata supplies the current workspace aliases and revers
   const all = planAffectedRust(metadata, ["Cargo.lock"]);
   assert.deepEqual(all.packages, workspace.map((pkg) => pkg.name).sort());
   assert.equal(all.packages.includes("vize-zed-extension"), false);
-  const leaf = workspace.find((pkg) => pkg.name === "vize_l0_derive");
+  const leaf = workspace.find((pkg) => pkg.name === "vize_shared_lib_derive");
   assert.ok(leaf);
   const leafPath = leaf.manifest_path.slice(metadata.workspace_root.length + 1);
   const selected = planAffectedRust(metadata, [leafPath]);
-  assert.ok(selected.packages.includes("vize_l0_derive"));
+  assert.ok(selected.packages.includes("vize_shared_lib_derive"));
   assert.ok(selected.packages.length < all.packages.length);
-  const foundation = workspace.find((pkg) => pkg.name === "vize_l0");
+  const foundation = workspace.find((pkg) => pkg.name === "vize_shared_lib");
   assert.ok(foundation);
   const foundationPath = foundation.manifest_path.slice(metadata.workspace_root.length + 1);
-  assert.ok(planAffectedRust(metadata, [foundationPath]).packages.includes("vize_l1"));
+  assert.ok(planAffectedRust(metadata, [foundationPath]).packages.includes("vize_ir_l1"));
 });
 
 void test("runner preserves literal arguments and the child process failure status", () => {
   const cwd = mkdtempSync(join(tmpdir(), "vize-rust-runner-"));
-  const script = new URL("../../tools/support/compat/github/run-affected-rust.ts", import.meta.url);
+  const script = new URL("../../.x/support/compat/github/run-affected-rust.ts", import.meta.url);
   try {
     const output = join(cwd, "args.json");
     const planPath = join(cwd, "plan.json");
@@ -267,10 +267,7 @@ void test("runner preserves literal arguments and the child process failure stat
 
 void test("CLI writes the same JSON plan to disk and Actions outputs and rejects bad identity", () => {
   const cwd = mkdtempSync(join(tmpdir(), "vize-rust-plan-"));
-  const script = new URL(
-    "../../tools/support/compat/github/plan-affected-rust.ts",
-    import.meta.url,
-  );
+  const script = new URL("../../.x/support/compat/github/plan-affected-rust.ts", import.meta.url);
   try {
     const output = join(cwd, "plan.json");
     const actions = join(cwd, "actions.txt");

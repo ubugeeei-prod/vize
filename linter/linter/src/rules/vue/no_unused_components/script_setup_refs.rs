@@ -2,7 +2,7 @@ use super::NoUnusedComponents;
 use crate::context::LintContext;
 use oxc_ast::ast::{IdentifierReference, ImportDeclaration, ImportDeclarationSpecifier};
 use oxc_ast_visit::Visit;
-use vize_l0::{CompactString, FxHashSet};
+use vize_shared_lib::{CompactString, FxHashSet};
 
 pub(super) fn script_setup_component_import_references(
     ctx: &LintContext<'_>,

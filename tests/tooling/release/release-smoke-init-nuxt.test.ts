@@ -8,11 +8,11 @@ import {
   canRunFreshProjectShape,
   freshProjectLspShape,
   writePostBootstrapFiles,
-} from "../../../tools/support/compat/npm/smoke-release-init-fresh.mjs";
-import { PACKAGE_MANAGERS } from "../../../tools/support/compat/npm/smoke-release-init-managers.ts";
-import { NUXT_VUE_TS_SHAPE } from "../../../tools/support/compat/npm/smoke-release-init-nuxt-shape.ts";
-import { expectedInitOutput } from "../../../tools/support/compat/npm/smoke-release-init-project.ts";
-import { FRESH_INIT_MATRIX } from "../../../tools/support/compat/npm/smoke-release-init-shapes.ts";
+} from "../../../.x/support/compat/npm/smoke-release-init-fresh.mjs";
+import { PACKAGE_MANAGERS } from "../../../.x/support/compat/npm/smoke-release-init-managers.ts";
+import { NUXT_VUE_TS_SHAPE } from "../../../.x/support/compat/npm/smoke-release-init-nuxt-shape.ts";
+import { expectedInitOutput } from "../../../.x/support/compat/npm/smoke-release-init-project.ts";
+import { FRESH_INIT_MATRIX } from "../../../.x/support/compat/npm/smoke-release-init-shapes.ts";
 import { readRepoFile } from "../support/github-workflows.ts";
 
 const manager = PACKAGE_MANAGERS.npm;
@@ -30,11 +30,11 @@ const detection = [
 const editors = [
   "[vize init] editor integrations shipped with Vize:",
   "  VS Code: ubugeeei.vize (recommended in .vscode/extensions.json)",
-  "  Zed: editors/zed",
-  "  Neovim: editors/nvim",
-  "  Vim: editors/vim",
-  "  Helix: editors/helix",
-  "  Emacs: editors/emacs",
+  "  Zed: language_tools/editors/zed",
+  "  Neovim: language_tools/editors/nvim",
+  "  Vim: language_tools/editors/vim",
+  "  Helix: language_tools/editors/helix",
+  "  Emacs: language_tools/editors/emacs",
 ];
 
 function output(lines: string[]): string {
@@ -123,8 +123,8 @@ test("the Nuxt consumer owns a complete current project and diagnostic triple", 
 });
 
 test("the Nuxt LSP oracle checks the authored title binding, not hover alone", () => {
-  const source = readRepoFile("tools/support/compat/npm/smoke-release-lsp-session.ts");
-  const refresh = readRepoFile("tools/support/compat/npm/smoke-release-lsp-file-refresh.ts");
+  const source = readRepoFile(".x/support/compat/npm/smoke-release-lsp-session.ts");
+  const refresh = readRepoFile(".x/support/compat/npm/smoke-release-lsp-file-refresh.ts");
   const viteOnly = source.slice(
     source.indexOf('if (projectShape === "vite")'),
     source.indexOf("template completion offers title"),

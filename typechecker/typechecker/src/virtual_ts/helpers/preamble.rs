@@ -1,4 +1,4 @@
-use vize_croquis::macros::{
+use vize_semantic::macros::{
     DEFINE_EMITS, DEFINE_EXPOSE, DEFINE_MODEL, DEFINE_PROPS, DEFINE_SLOTS, WITH_DEFAULTS,
 };
 

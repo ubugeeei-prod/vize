@@ -10,12 +10,12 @@ use super::{
     parse, parse_document, parse_document_with_options, parse_with_options,
     parse_with_options_and_template_syntax,
 };
-use vize_l0::{Allocator, ErrorCode, String, ToCompactString};
-use vize_relief::{
+use vize_ast::{
     ElementType, ExpressionNode, Namespace, PropNode, TemplateChildNode,
     errors::CompilerError,
     options::{ParserOptions, TemplateSyntaxMode, WhitespaceStrategy},
 };
+use vize_shared_lib::{Allocator, ErrorCode, String, ToCompactString};
 
 fn recovery_snapshot(src: &str, errors: &[CompilerError]) -> Vec<(ErrorCode, String, String)> {
     errors
@@ -650,7 +650,7 @@ fn test_vue2_migration_line_break_after_interpolation() {
         errors.iter().all(CompilerError::is_recoverable),
         "{errors:?}"
     );
-    let text_after_interpolation = |root: &vize_relief::RootNode<'_>| {
+    let text_after_interpolation = |root: &vize_ast::RootNode<'_>| {
         let TemplateChildNode::Element(p) = &root.children[0] else {
             panic!("expected p");
         };
@@ -693,7 +693,7 @@ fn test_vue2_migration_line_break_inside_static_text_before_element() {
             errors.iter().all(CompilerError::is_recoverable),
             "{source}: {errors:?}"
         );
-        let first_text = |root: &vize_relief::RootNode<'_>| {
+        let first_text = |root: &vize_ast::RootNode<'_>| {
             let TemplateChildNode::Element(element) = &root.children[0] else {
                 panic!("expected element");
             };
@@ -1713,7 +1713,7 @@ fn test_parse_directive_value_entity_is_decoded() {
 /// Regression (#1065/#1090): a self-closing SVG child such as `<path d="…" />`
 /// inside `<svg>` must NOT be flagged as an invalid self-closing non-void HTML
 /// element. This holds even with the default, namespace-unaware
-/// `get_namespace` callback used by the `vize_canon` virtual-TS path — the
+/// `get_namespace` callback used by the `vize_typechecker` virtual-TS path — the
 /// parser inherits the foreign (SVG) namespace from the open `<svg>` ancestor.
 #[test]
 fn test_parse_self_closing_svg_path_inside_svg_is_not_flagged() {
@@ -1832,7 +1832,7 @@ fn test_parse_nested_p_without_boundary_still_auto_closes() {
 fn find_element<'a, 'b>(
     children: &'b [TemplateChildNode<'a>],
     tag: &str,
-) -> Option<&'b vize_relief::ElementNode<'a>> {
+) -> Option<&'b vize_ast::ElementNode<'a>> {
     for child in children {
         if let TemplateChildNode::Element(el) = child {
             if el.tag == tag {

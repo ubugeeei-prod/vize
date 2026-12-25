@@ -94,7 +94,7 @@ mod lint {
     reason = "the N-API callers are not linked in this test configuration"
 )]
 mod plugin_sdk {
-    use vize_patina::plugin_batch::{batch, document, error, facts};
+    use vize_linter::plugin_batch::{batch, document, error, facts};
 
     mod plugin_cache;
     mod providers;

@@ -4,7 +4,7 @@ use super::{MarkupBinding, MarkupBindingInner};
 use crate::ir::ByteRange;
 use crate::markup::l2::surface::SurfaceDirective;
 use oxc_span::GetSpan;
-use vize_relief::ExpressionNode;
+use vize_ast::ExpressionNode;
 
 impl MarkupBinding<'_> {
     /// Staticness of the argument, retaining qualified JSX attribute names.

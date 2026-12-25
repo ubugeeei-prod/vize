@@ -9,7 +9,7 @@ export const NESTED_POLICY_UNIT_REASON =
 export const NESTED_POLICY_UNIT_SESSION = {
   kind: "reported-nested-tsconfig-policy-source-unit-v1",
   state: "source-inspected",
-  executor: "crates/vize/tests/project_config_cli/nested_lsp/tsconfig_policy.rs",
+  executor: "cli/vize/tests/project_config_cli/nested_lsp/tsconfig_policy.rs",
   test: "project_config_cli::nested_lsp::tsconfig_policy::nested_tsconfig_preserves_complete_cli_and_editor_lint_reports",
   sourceVariants: 2,
   plannedClientRpcCount: 0,
@@ -45,8 +45,8 @@ const expectedReference = {
   sha256: "653db56b313c319a7b19948a5224b20a5bc97d33fb8a35612f46d78d7b6f51db",
 };
 const witness = {
-  path: "crates/vize/tests/project_config_cli/nested_lsp/tsconfig_policy.rs",
-  sha256: "8e560e9b6813ab8f92e95be270149c957f845abdc058834bef3b674868bec63b",
+  path: "cli/vize/tests/project_config_cli/nested_lsp/tsconfig_policy.rs",
+  sha256: "c274c676d496f638b15df33feb6291b967779894931937ed73ee0e81487169a4",
 };
 
 export function validateNestedPolicySourceUnit(

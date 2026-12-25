@@ -1,10 +1,10 @@
 use super::*;
 use oxc_ast::ast::{Declaration, Statement};
 use oxc_parser::ParseOptions;
-use vize_l0::{Span, String};
-use vize_l2::file::L2IrIssueKind;
-use vize_l2::lang::js::{JsxL2IrProducer, ProgramInput};
-use vize_l2::query::Model;
+use vize_ir_l2::file::L2IrIssueKind;
+use vize_ir_l2::lang::js::{JsxL2IrProducer, ProgramInput};
+use vize_ir_l2::query::Model;
+use vize_shared_lib::{Span, String};
 
 #[test]
 fn original_named_export_nonzero_unicode_crlf_keeps_exact_declaration_and_name_scope() {

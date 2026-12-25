@@ -2,7 +2,7 @@ import { requiredEnv } from "../../../lib/scripts/files.ts";
 import assert from "node:assert/strict";
 import { copyFileSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
-const root = "npm/native";
+const root = "ffi/node";
 const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const nativeImages = readdirSync(root).filter(
   (file) => file.startsWith("vize-vitrine.") && file.endsWith(".node"),

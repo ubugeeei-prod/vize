@@ -249,7 +249,7 @@ function typecheckTable(data: BenchmarkSnapshot, locale: ShowcaseLocale): string
       .map(([name, version]) => name + ": `" + version + "`")
       .join(" · ") + ".",
     "",
-    `[${SHOWCASE_LOCALES[locale].versions}](https://github.com/ubugeeei-prod/vize/tree/${data.commit.sha}/tools/benchmarks) · [${SHOWCASE_LOCALES[locale].evidence}](./architecture/performance-blacksmith.md)`,
+    `[${SHOWCASE_LOCALES[locale].versions}](https://github.com/ubugeeei-prod/vize/tree/${data.commit.sha}/${data.commit.benchmarks ?? "tools/benchmarks"}) · [${SHOWCASE_LOCALES[locale].evidence}](./architecture/performance-blacksmith.md)`,
     "",
   ];
 }
@@ -313,7 +313,7 @@ export function showcasePage(
   ];
   lines.push(...typecheckTable(data, locale));
   for (const result of portable) {
-    const rawPath = `tools/benchmarks/results/portable-public-${result.runner.platform}.json`;
+    const rawPath = `.x/benchmarks/results/portable-public-${result.runner.platform}.json`;
     const lockPath = rawPath.replace(/\.json$/, "/package-lock.json");
     const platform = { linux: "Linux", darwin: "macOS", win32: "Windows" }[result.runner.platform];
     lines.push(
@@ -389,7 +389,7 @@ export function updateReadmeTypecheck(readme: string, data: BenchmarkSnapshot): 
       .filter(Boolean)
       .join(" "),
     "",
-    `[All worker settings, CPU, memory and conditions](https://vizejs.dev/benchmarks) · [Exact source and dependency locks](https://github.com/ubugeeei-prod/vize/tree/${data.commit.sha}/tools/benchmarks) · [Actions](${data.commit.runUrl}).`,
+    `[All worker settings, CPU, memory and conditions](https://vizejs.dev/benchmarks) · [Exact source and dependency locks](https://github.com/ubugeeei-prod/vize/tree/${data.commit.sha}/${data.commit.benchmarks ?? "tools/benchmarks"}) · [Actions](${data.commit.runUrl}).`,
   ].join("\n");
   return readme.replace(
     new RegExp(`${start}[\\s\\S]*?${end}`, "u"),

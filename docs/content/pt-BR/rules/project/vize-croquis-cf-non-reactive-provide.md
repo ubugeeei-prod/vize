@@ -125,8 +125,8 @@ vp run lint
 
 ## Páginas relacionadas
 
-[Explicação pública](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/src/commands/explain/snapshots/en.txt)
+[Explicação pública](https://github.com/ubugeeei-prod/vize/blob/main/cli/vize/src/commands/explain/snapshots/en.txt)
 
-[Produtor](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_croquis_cf/src/rules/cross_file_reactivity/diagnostics.rs)
+[Produtor](https://github.com/ubugeeei-prod/vize/blob/main/semantic/project/src/rules/cross_file_reactivity/diagnostics.rs)
 
 [Índice de verificações entre arquivos](../cross-file.md)

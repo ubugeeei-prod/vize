@@ -232,10 +232,10 @@ fn audited_cache_hits_and_declared_identity_changes_are_misses() {
 
 #[test]
 fn invalid_late_edit_does_not_mutate_the_native_artifact() {
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let (tree, errors) =
-        vize_l1::markup::parse(&allocator, "<button class=\"legacy-btn\"></button>");
-    let mut lowered = vize_l1_to_l2::lower(&allocator, &tree, &errors);
+        vize_ir_l1::markup::parse(&allocator, "<button class=\"legacy-btn\"></button>");
+    let mut lowered = vize_ir_l1_to_l2::lower(&allocator, &tree, &errors);
     let reply = edits::decode(r#"{"schema":1,"edits":[{"kind":"replace-static-attribute","node":0,"name":"class","value":"changed"},{"kind":"replace-static-attribute","node":0,"name":"missing","value":"x"}]}"#).expect("typed reply");
     let nodes = walk::nodes(&mut lowered.artifact.root);
     assert!(edits::validate(&reply, &nodes).is_err());
@@ -254,10 +254,10 @@ fn invalid_late_edit_does_not_mutate_the_native_artifact() {
 
 #[test]
 fn recorded_edits_keep_the_original_and_encoded_attribute_spelling() {
-    let arena = vize_l0::Allocator::new();
+    let arena = vize_shared_lib::Allocator::new();
     let source = r#"<button class="old"></button>"#;
-    let (tree, errors) = vize_l1::markup::parse(&arena, source);
-    let mut lowered = vize_l1_to_l2::lower(&arena, &tree, &errors);
+    let (tree, errors) = vize_ir_l1::markup::parse(&arena, source);
+    let mut lowered = vize_ir_l1_to_l2::lower(&arena, &tree, &errors);
     let before = lowered.artifact.provenance.len();
     let reply = edits::decode(r#"{"schema":1,"edits":[{"kind":"replace-static-attribute","node":0,"name":"class","value":"a&b"}]}"#).unwrap();
     edits::validate(&reply, &walk::nodes(&mut lowered.artifact.root)).unwrap();
@@ -266,7 +266,7 @@ fn recorded_edits_keep_the_original_and_encoded_attribute_spelling() {
     assert_eq!(records.len(), 1);
     let record = &records[0];
     assert_eq!(record.rule, "plugin.transform:theme");
-    assert_eq!(record.node, Some(vize_l0::id::NodeId::FIRST));
+    assert_eq!(record.node, Some(vize_shared_lib::id::NodeId::FIRST));
     assert_eq!(record.before, r#"class=Some("old")"#);
     assert_eq!(record.after, r#"class=Some("a&amp;b")"#);
     assert_eq!(

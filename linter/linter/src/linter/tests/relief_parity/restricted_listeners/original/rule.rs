@@ -3,9 +3,9 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::config::{RestrictedVOn, RestrictedVOnSpec};
-use vize_l0::{String, cstr};
-use vize_relief::{DirectiveNode, ElementNode, ExpressionNode, PropNode, RootNode};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, PropNode, RootNode};
+use vize_shared_lib::config::{RestrictedVOn, RestrictedVOnSpec};
+use vize_shared_lib::{String, cstr};
 
 use super::report_template;
 use super::template_walk::walk;

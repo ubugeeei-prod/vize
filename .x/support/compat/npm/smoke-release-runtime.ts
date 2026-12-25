@@ -163,7 +163,7 @@ export function runInstalledContentMapperChecks(
 
   assertInstalledMapperContract(installDir);
   const projectDir = path.join(installDir, "content mapper project with spaces");
-  fs.cpSync(path.join(repoRoot, "crates/vize/tests/fixtures/content_mapper_project"), projectDir, {
+  fs.cpSync(path.join(repoRoot, "cli/vize/tests/fixtures/content_mapper_project"), projectDir, {
     recursive: true,
   });
   const common = ["--runExternalCode", "--pretty", "false"];

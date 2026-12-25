@@ -7,15 +7,14 @@
 use super::super::analyze_sfc_descriptor_with_context;
 use super::analyze_sfc_descriptor_with_occurrences;
 use crate::{SfcParseOptions, croquis::SfcCroquisOptions, parse_sfc};
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 fn refused(script: &str, expression: &str) {
     let source =
         format!("<script setup>{script}</script><template>{{{{ {expression} }}}}</template>");
     let descriptor = parse_sfc(&source, SfcParseOptions::default()).unwrap();
     let allocator = Allocator::default();
-    let (root, _) =
-        vize_armature::parse(&allocator, &descriptor.template.as_ref().unwrap().content);
+    let (root, _) = vize_parser::parse(&allocator, &descriptor.template.as_ref().unwrap().content);
     let options = SfcCroquisOptions::lint_demand();
     let ordinary = analyze_sfc_descriptor_with_context(&descriptor, Some(&root), options);
     let (captured, packet) =
@@ -102,7 +101,7 @@ fn setup_generic_metadata_refuses_without_an_original_script_identifier_ast() {
     let descriptor = parse_sfc(source, SfcParseOptions::default()).unwrap();
     let allocator = Allocator::default();
     let (root, errors) =
-        vize_armature::parse(&allocator, &descriptor.template.as_ref().unwrap().content);
+        vize_parser::parse(&allocator, &descriptor.template.as_ref().unwrap().content);
     assert!(errors.is_empty());
     let options = SfcCroquisOptions::lint_demand();
     let ordinary = analyze_sfc_descriptor_with_context(&descriptor, Some(&root), options);
@@ -122,7 +121,7 @@ fn escaped_style_names_refuse_only_the_packet_and_preserve_ordinary_unused() {
     let descriptor = parse_sfc(source, SfcParseOptions::default()).unwrap();
     let allocator = Allocator::default();
     let (root, errors) =
-        vize_armature::parse(&allocator, &descriptor.template.as_ref().unwrap().content);
+        vize_parser::parse(&allocator, &descriptor.template.as_ref().unwrap().content);
     assert!(errors.is_empty());
     let options = SfcCroquisOptions::lint_demand().with_unused_bindings();
     let ordinary = analyze_sfc_descriptor_with_context(&descriptor, Some(&root), options);
@@ -162,7 +161,7 @@ fn template_capture_requires_the_actual_source_and_binding_read_demand() {
     let source = "<script setup>const id=1</script><template>{{ id }}</template>";
     let descriptor = parse_sfc(source, SfcParseOptions::default()).unwrap();
     let allocator = Allocator::default();
-    let (root, errors) = vize_armature::parse(&allocator, "{{ other }}");
+    let (root, errors) = vize_parser::parse(&allocator, "{{ other }}");
     assert!(errors.is_empty());
     let (_, packet) = analyze_sfc_descriptor_with_occurrences(
         &descriptor,
@@ -171,7 +170,7 @@ fn template_capture_requires_the_actual_source_and_binding_read_demand() {
     );
     assert!(packet.is_none());
     let (original, errors) =
-        vize_armature::parse(&allocator, &descriptor.template.as_ref().unwrap().content);
+        vize_parser::parse(&allocator, &descriptor.template.as_ref().unwrap().content);
     assert!(errors.is_empty());
     for options in [
         SfcCroquisOptions::for_compile(),

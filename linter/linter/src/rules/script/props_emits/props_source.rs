@@ -25,7 +25,7 @@ use oxc_ast::ast::{
 
 use oxc_span::{GetSpan, Span};
 
-use vize_l0::{FxHashMap, FxHashSet};
+use vize_shared_lib::{FxHashMap, FxHashSet};
 
 use super::super::component_options::for_each_component_definition;
 

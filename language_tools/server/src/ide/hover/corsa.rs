@@ -11,7 +11,7 @@
 use std::sync::Arc;
 
 use tower_lsp::lsp_types::{Hover, HoverContents, MarkupContent, MarkupKind, Range};
-use vize_canon::{CorsaBridge, LspHover, LspHoverContents, LspMarkedString};
+use vize_typechecker::{CorsaBridge, LspHover, LspHoverContents, LspMarkedString};
 
 use super::HoverService;
 use crate::ide::IdeContext;

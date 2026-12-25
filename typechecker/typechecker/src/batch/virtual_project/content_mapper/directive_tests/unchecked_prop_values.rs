@@ -144,7 +144,7 @@ fn split_values_stay_one_owned_expression() {
         let source = APP
             .replace(
                 ":maxlength=\"{}\"",
-                vize_l0::cstr!(":maxlength=\"{value}\"").as_str(),
+                vize_shared_lib::cstr!(":maxlength=\"{value}\"").as_str(),
             )
             .replace("'./Field.vue'", "'./Field.vue'\nconst cond = true");
         let result = generate_vue_content_mapper_transform(Path::new("/project/App.vue"), &source)
@@ -159,7 +159,7 @@ fn split_values_stay_one_owned_expression() {
             .expect("statement end");
         assert_eq!(
             statement.get(opening.len()..),
-            Some(vize_l0::cstr!("{value}) satisfies __Field_0_prop_maxlength").as_str()),
+            Some(vize_shared_lib::cstr!("{value}) satisfies __Field_0_prop_maxlength").as_str()),
             "{statement}"
         );
     }

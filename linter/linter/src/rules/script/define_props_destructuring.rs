@@ -26,7 +26,7 @@ use oxc_ast_visit::{
     walk::{walk_expression_statement, walk_variable_declarator},
 };
 use oxc_span::{GetSpan, Span};
-use vize_l0::config::PropsDestructureMode;
+use vize_shared_lib::config::PropsDestructureMode;
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/define-props-destructuring",
@@ -279,7 +279,7 @@ fn call_is_named(call: &CallExpression<'_>, name: &str) -> bool {
 mod tests {
     use super::DefinePropsDestructuring;
     use crate::rules::script::ScriptLinter;
-    use vize_l0::config::PropsDestructureMode;
+    use vize_shared_lib::config::PropsDestructureMode;
 
     fn create_linter() -> ScriptLinter {
         let mut linter = ScriptLinter::new();

@@ -1,5 +1,5 @@
 use vize_carton::{String, append, profile};
-use vize_croquis::{Scope, ScopeData, ScopeKind};
+use vize_semantic::{Scope, ScopeData, ScopeKind};
 
 use crate::virtual_ts::types::VizeMapping;
 

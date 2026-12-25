@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { mergeToolBenchmarkParts } from "../../tools/benchmarks/scripts/merge-tool-benchmark-parts.ts";
-import { validatePublishedSnapshot } from "../../tools/benchmarks/scripts/published-snapshot-validation.mjs";
+import { mergeToolBenchmarkParts } from "../../.x/benchmarks/scripts/merge-tool-benchmark-parts.ts";
+import { validatePublishedSnapshot } from "../../.x/benchmarks/scripts/published-snapshot-validation.mjs";
 
 const snapshot = JSON.parse(
   readFileSync(
-    new URL("../../tools/benchmarks/results/tool-benchmark-latest.json", import.meta.url),
+    new URL("../../.x/benchmarks/results/tool-benchmark-latest.json", import.meta.url),
     "utf8",
   ),
 );

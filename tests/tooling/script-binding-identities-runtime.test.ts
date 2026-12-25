@@ -23,7 +23,7 @@ const after = JSON.parse(afterBytes.toString("utf8"));
 assert.equal(after.code, read("module.expected.txt").toString("utf8"));
 
 for (const oracle of [
-  { manifest: new URL("../../npm/cli/package.json", import.meta.url), version: "3.5.35" },
+  { manifest: new URL("../../cli/npm/vize/package.json", import.meta.url), version: "3.5.35" },
   { manifest: new URL("../package.json", import.meta.url), version: "3.6.0-beta.10" },
 ]) {
   test(`original escaped-binding modules render through Vue ${oracle.version}`, async (t) => {

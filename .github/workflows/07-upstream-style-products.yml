@@ -1,23 +1,23 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/07-upstream-style-products/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/07-upstream-style-products/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Upstream style products
 on:
   pull_request:
     paths:
       - .github/workflows/07-upstream-style-products.yml
-      - tools/ci/workflows/07-upstream-style-products/**
-      - crates/vize/Cargo.toml
-      - crates/vize/src/lib.rs
-      - crates/vize/src/upstream_style.rs
-      - crates/vize/src/upstream_style/**
-      - crates/vize/examples/upstream_style_capture.rs
-      - crates/vize/tests/fixtures/upstream_style/**
-      - davinci/vize_l1/src/container/vue/descriptor.rs
-      - davinci/vize_l1_to_l2/src/style.rs
-      - davinci/vize_l1_to_l2/src/style/**
+      - .x/ci/workflows/07-upstream-style-products/**
+      - cli/vize/Cargo.toml
+      - cli/vize/src/lib.rs
+      - cli/vize/src/upstream_style.rs
+      - cli/vize/src/upstream_style/**
+      - cli/vize/examples/upstream_style_capture.rs
+      - cli/vize/tests/fixtures/upstream_style/**
+      - next/l1/src/container/vue/descriptor.rs
+      - next/l1_to_l2/src/style.rs
+      - next/l1_to_l2/src/style/**
       - Cargo.lock
-      - crates/vize_incremental/providers/graph/Cargo.lock
-      - editors/zed/Cargo.lock
+      - shared/incremental/providers/graph/Cargo.lock
+      - language_tools/editors/zed/Cargo.lock
       - tests/formal/creusot/Cargo.lock
 permissions:
   contents: read
@@ -48,8 +48,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/07-upstream-style-products/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/07-upstream-style-products/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
         timeout-minutes: 1

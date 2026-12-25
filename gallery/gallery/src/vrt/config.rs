@@ -1,7 +1,7 @@
 //! VRT configuration types.
 
 use serde::{Deserialize, Serialize};
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 use super::preset::ViewportPreset;
 use crate::types::ViewportConfig;

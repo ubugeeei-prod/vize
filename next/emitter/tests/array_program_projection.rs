@@ -5,16 +5,16 @@ mod cases {
     use oxc_span::SourceType;
     use std::io::Write;
     use std::process::{Command, Stdio};
-    use vize_l0::{Allocator, SourceRoot, Span, cstr};
-    use vize_l1::embed::{
+    use vize_compiler_emitter::targets::ts::{
+        ProgramProjection, SourceKind, project_jsx_program, project_program,
+    };
+    use vize_ir_l1::embed::{
         EmbedSource, Lang,
         syntax::{ProgramOptions, parse_program_once},
     };
-    use vize_l2::lang::js::{JsxL2IrProducer, L2IrProducer, ProgramInput, ProgramScope};
-    use vize_l2::query::Model;
-    use vize_l4::targets::ts::{
-        ProgramProjection, SourceKind, project_jsx_program, project_program,
-    };
+    use vize_ir_l2::lang::js::{JsxL2IrProducer, L2IrProducer, ProgramInput, ProgramScope};
+    use vize_ir_l2::query::Model;
+    use vize_shared_lib::{Allocator, SourceRoot, Span, cstr};
 
     fn packet(
         case: &serde_json::Value,

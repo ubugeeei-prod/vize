@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dedentEdits } from "../../tools/support/compat/content-mapper/setup-dedent.ts";
+import { dedentEdits } from "../../.x/support/compat/content-mapper/setup-dedent.ts";
 
 const region = (body: string[], comment: string) =>
   Buffer.from(

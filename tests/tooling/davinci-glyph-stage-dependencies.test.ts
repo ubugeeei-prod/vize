@@ -5,8 +5,8 @@ import { assertL0AliasConsumer, repoRoot } from "./support/davinci-stage-depende
 
 test("Glyph formatter imports L0 storage through the stage alias", () => {
   assertL0AliasConsumer({
-    packageName: "vize_glyph",
+    packageName: "vize_formatter",
     label: "Glyph formatter",
-    directory: path.join(repoRoot, "crates", "vize_glyph"),
+    directory: path.join(repoRoot, "formatter", "formatter"),
   });
 });

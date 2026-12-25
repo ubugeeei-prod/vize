@@ -2,7 +2,7 @@
 //!
 //! A JS manifest declares its demands as a static list of group **names**
 //! (`demands: ["templateScopes"]`). The host resolves each name against this
-//! registry's [`GroupDesc`](vize_l0::analysis::GroupDesc) names into one
+//! registry's [`GroupDesc`](vize_shared_lib::analysis::GroupDesc) names into one
 //! [`Demand`], computes exactly its closure with a [`AnalysisManager`] (each
 //! group at most once per document, however many plugins demand it), and
 //! serializes only the declared groups into the plugin's batch. The host is
@@ -21,12 +21,12 @@
 )]
 
 use serde::Serialize;
-use vize_l0::analysis::ids::FIXTURE_BASE;
-use vize_l0::analysis::{
+use vize_shared_lib::analysis::ids::FIXTURE_BASE;
+use vize_shared_lib::analysis::{
     Analysis, AnalysisConsumer, AnalysisManager, AnalysisProducer, AnalysisRegistry, AnalysisTable,
     AnalysisView, Demand, ProducerEntry,
 };
-use vize_l0::pass::AnalysisId;
+use vize_shared_lib::pass::AnalysisId;
 
 use super::document::{PluginDocument, PluginNode};
 use super::error::HostError;

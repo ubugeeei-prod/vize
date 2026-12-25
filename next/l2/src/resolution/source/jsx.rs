@@ -14,7 +14,7 @@ use alloc::vec::Vec;
 use oxc_ast::ast::{CallExpression, Expression, JSXAttributeItem, Statement};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 type LawResult<T = ()> = Result<T, &'static str>;
 trait Required<T> {
@@ -277,7 +277,7 @@ fn raw_expression_route_does_not_acquire_program_jsx_or_target_authority() -> La
 #[test]
 fn actual_fragment_container_work_is_bounded_by_the_existing_resolver_budget() -> LawResult {
     let arena = Allocator::default();
-    let mut file = vize_l0::String::from("<>");
+    let mut file = vize_shared_lib::String::from("<>");
     for _ in 0..1100 {
         file.push_str("{value}");
     }

@@ -197,7 +197,7 @@ fn utf16_offsets_clamp_to_line_boundaries() {
 #[test]
 fn native_query_offsets_follow_lsp_line_terminators() {
     for newline in ["\n", "\r", "\r\n"] {
-        let text = vize_l0::cstr!("\u{1f600}{newline}x");
+        let text = vize_shared_lib::cstr!("\u{1f600}{newline}x");
         let next = 2 + newline.encode_utf16().count() as u32;
         assert_eq!(line_character_to_utf16_offset(&text, 0, 99), 2);
         assert_eq!(line_character_to_utf16_offset(&text, 1, 0), next);
@@ -268,7 +268,7 @@ fn canon_batch_preserves_physical_identity_only_for_a_complete_existing_project(
         let consumer = root.path().join(files[1]["path"].as_str().unwrap());
         let source_uri = path_to_file_uri(&source);
         let missing_uri = path_to_file_uri(&root.path().join("src/Missing.ts"));
-        let edited = vize_l0::cstr!("// unsaved\n{}", files[0]["source"].as_str().unwrap());
+        let edited = vize_shared_lib::cstr!("// unsaved\n{}", files[0]["source"].as_str().unwrap());
         let mut documents = vec![(source_uri.as_str(), edited.as_str())];
         if missing_member {
             documents.push((missing_uri.as_str(), files[1]["source"].as_str().unwrap()));

@@ -5,12 +5,12 @@ mod current_type_documentation;
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-use vize_l0::ToCompactString;
-use vize_patina::{
+use vize_linter::{
     LintPreset, LintResult, Linter,
     output::{OutputFormat, format_results},
     rules::type_aware::NoUnsafeTemplateBinding,
 };
+use vize_shared_lib::ToCompactString;
 
 fn fixture_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))

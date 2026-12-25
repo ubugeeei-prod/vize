@@ -45,7 +45,7 @@ steps = new Listing {
       RELEASE_JS_PACKAGES = "${{ env.RELEASE_JS_PACKAGES }}"
       RELEASE_LOCALE_PACKAGES = "${{ env.RELEASE_LOCALE_PACKAGES }}"
     }
-    run = #"node tools/support/release/npm_resume/main.ts "$RESUME_VERSION" "$RESUME_RUN""#
+    run = #"node .x/support/release/npm_resume/main.ts "$RESUME_VERSION" "$RESUME_RUN""#
   }
   new Dynamic {
     name = "Check out the requested main commit"
@@ -84,7 +84,7 @@ steps = new Listing {
       RELEASE_VERSION = "${{ steps.cut.outputs.version }}"
       RELEASE_SHA = "${{ steps.cut.outputs.sha }}"
     }
-    run = #"node "$RUNNER_TEMP/release-quota-tooling/tools/support/release/release/producer_identity.ts" "$RELEASE_VERSION" "$RELEASE_SHA" "$RUNNER_TEMP/release-producer-source/producer-candidate.json""#
+    run = #"node "$RUNNER_TEMP/release-quota-tooling/.x/support/release/release/producer_identity.ts" "$RELEASE_VERSION" "$RELEASE_SHA" "$RUNNER_TEMP/release-producer-source/producer-candidate.json""#
   }
   new Dynamic {
     name = "Retain the original producer candidate artifact"
@@ -106,6 +106,6 @@ steps = new Listing {
       RELEASE_TAG = "${{ steps.cut.outputs.tag }}"
       VIZE_RELEASE_MACOS_RUNNER = "${{ vars.VIZE_RELEASE_MACOS_RUNNER }}"
     }
-    run = #"node tools/support/github/release-platforms.ts github-output "$RELEASE_TAG""#
+    run = #"node .x/support/github/release-platforms.ts github-output "$RELEASE_TAG""#
   }
 }

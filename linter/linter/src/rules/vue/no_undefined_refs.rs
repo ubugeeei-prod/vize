@@ -6,9 +6,9 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::rules::options_scope;
-use vize_croquis::facts::{Analysis, AnalysisConsumer, Demand, UndefinedRefs};
-use vize_l0::{FxHashSet, String, cstr};
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_semantic::facts::{Analysis, AnalysisConsumer, Demand, UndefinedRefs};
+use vize_shared_lib::{FxHashSet, String, cstr};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-undefined-refs",

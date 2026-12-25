@@ -1,3 +1,4 @@
+import { beforeRoleNames } from "../../.x/support/role-move-source.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -16,7 +17,7 @@ function replaceOnce(source: string, current: string, historical: string): strin
 void test("the original archives remain pinned while active package cases follow the fluent API", () => {
   const config = read(archive + "original-vite-plus-config.test.ts.fixture");
   assert.equal(hash(config), "82570d354aa7cfb9300bca05be49e7bd451694beea019b635cac1ccb7c8056a4");
-  const currentConfig = read("npm/builder/vite/src/vite-plus/config.test.ts");
+  const currentConfig = beforeRoleNames(read("builders/vite/src/vite-plus/config.test.ts"));
   for (const title of [
     "defineConfig composes async Vite+ and native config without mutating either input",
     "tool ownership and conflict defaults can be disabled independently",
@@ -36,7 +37,7 @@ void test("the original archives remain pinned while active package cases follow
     '      path.join(path.dirname(require.resolve("typescript/package.json")), "bin/tsc"),\n' +
     '      path.dirname(require.resolve("vite/package.json")),\n' +
     "    );\n";
-  const current = read("tests/tooling/vite-plus-fast-path.test.ts");
+  const current = beforeRoleNames(read("tests/tooling/vite-plus-fast-path.test.ts"));
   const nativeSetup =
     '    fs.mkdirSync(path.join(directory, "node_modules/@typescript"), { recursive: true });\n' +
     "    const nativePackageName = `@typescript/typescript-${process.platform}-${process.arch}`;\n" +
@@ -124,7 +125,7 @@ void test("the original archives remain pinned while active package cases follow
     "  assert.equal(removeHostVueSfcCompilers(plugins, {}), 1);\n" +
     '  assert.deepEqual(plugins, [vizeShim, pages], "only the compiling plugin-vue is removed");\n' +
     "}\n\n";
-  const liveDialect = read("npm/builder/vite/src/plugin/index.test.ts");
+  const liveDialect = beforeRoleNames(read("builders/vite/src/plugin/index.test.ts"));
   for (const added of [addedDialect, addedHostImport, addedHostCase])
     assert.equal(liveDialect.split(added).length, 2);
   assert.equal(

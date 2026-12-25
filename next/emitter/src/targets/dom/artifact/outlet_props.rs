@@ -4,8 +4,8 @@
 //! first object `v-bind`, then first object `v-on`, then entry props.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::camelize;
-use vize_l2::op::{BindOp, BindingOp, DynamicName, OnOp, SlotOp};
+use vize_ir_l2::op::{BindOp, BindingOp, DynamicName, OnOp, SlotOp};
+use vize_shared_lib::camelize;
 
 use super::buf::Buf;
 use super::js::{escape_js_string, is_valid_js_identifier};

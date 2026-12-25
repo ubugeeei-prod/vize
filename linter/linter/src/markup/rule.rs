@@ -57,7 +57,7 @@ pub enum MarkupTraversal {
 ///
 /// External implementations can start from the default before setting fields:
 /// ```
-/// use vize_patina::markup::MarkupRuleRequirements;
+/// use vize_linter::markup::MarkupRuleRequirements;
 /// let mut requirements = MarkupRuleRequirements::default();
 /// requirements.original_listener_syntax = true;
 /// assert!(requirements.original_listener_syntax);

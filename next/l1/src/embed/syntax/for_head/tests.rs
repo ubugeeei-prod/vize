@@ -1,6 +1,6 @@
 use oxc_ast::ast::{BindingPattern, Expression};
 use oxc_span::GetSpan;
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 use super::super::{Embed, EmbedHole, EmbedSource, Grammar, Lang, Shape, parse_once};
 use super::{ForHead, ForHeadHole, ForHeadPart, ForKeyword, parse_vue_for_head_once};

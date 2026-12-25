@@ -75,7 +75,7 @@ fn try_compile(source: &str, shape: Shape, map: bool) -> Result<SfcCompileResult
                 id: Some(FILENAME.into()),
                 ssr: shape.ssr,
                 // Template maps are opt-in.
-                compiler_options: Some(vize_atelier_dom::DomCompilerOptions {
+                compiler_options: Some(vize_compiler_vdom::DomCompilerOptions {
                     source_map: true,
                     ..Default::default()
                 }),
@@ -129,7 +129,9 @@ fn offset(text: &str, line: u32, column: u32) -> usize {
         .map(str::len)
         .sum();
     let content = text.split('\n').nth(line as usize).expect("mapped line");
-    start + vize_l0::line_index::utf16_offset(content, column).expect("mapped character boundary")
+    start
+        + vize_shared_lib::line_index::utf16_offset(content, column)
+            .expect("mapped character boundary")
 }
 
 /// Every segment authored inside `<template>`, in generated order.

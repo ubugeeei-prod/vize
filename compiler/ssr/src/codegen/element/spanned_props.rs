@@ -10,7 +10,7 @@
 use vize_atelier_core::{
     AttributeNode, DirectiveNode, ExpressionNode, codegen::document::EmitDocument,
 };
-use vize_l0::{Span, String};
+use vize_shared_lib::{Span, String};
 
 use super::props::{component_prop_entry, push_component_prop_entry, push_js_object_key};
 use super::{SsrCodegenContext, VNodePropEntry};

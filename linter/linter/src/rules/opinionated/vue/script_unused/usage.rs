@@ -16,7 +16,7 @@ use oxc_ast::{
 use oxc_semantic::{AstNodes, Scoping};
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::{node::NodeId, operator::AssignmentOperator, scope::ScopeId, symbol::SymbolId};
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 use super::classify::BindingInfo;
 

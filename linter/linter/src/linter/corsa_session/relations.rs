@@ -6,7 +6,7 @@ mod asks;
 use super::checker_memo::CheckerMemo;
 use asks::{assertion, non_null, returns};
 use corsa::api::{NodeHandle, TypeResponse};
-use vize_l0::{FxHashMap, FxHashSet, String as CompactString};
+use vize_shared_lib::{FxHashMap, FxHashSet, String as CompactString};
 
 mod checker;
 mod contextual;

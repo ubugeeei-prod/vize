@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { asArray, asRecord, parseJson } from "../../tools/support/json-value.ts";
+import { asArray, asRecord, parseJson } from "../../.x/support/json-value.ts";
 import {
   INITIALIZE_CAPABILITIES,
   initializeCapabilities,

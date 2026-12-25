@@ -8,8 +8,8 @@
 use super::{GeneratedVueFile, VueCodegenOptions, generate_vue_virtual_ts};
 use crate::virtual_ts::{VirtualTsGenerationOptions, VirtualTsOptions};
 use std::path::Path;
-use vize_atelier_sfc::{SfcParseOptions, croquis::SfcCroquisOptions, parse_sfc};
-use vize_croquis::ScopeKind;
+use vize_semantic::ScopeKind;
+use vize_compiler_sfc::{SfcParseOptions, croquis::SfcCroquisOptions, parse_sfc};
 
 mod parser_authority;
 use parser_authority::packet;
@@ -62,7 +62,7 @@ fn options() -> VueCodegenOptions<'static> {
 fn project(source: &str) -> (GeneratedVueFile, GeneratedVueFile, serde_json::Value) {
     let path = Path::new("App.vue");
     let descriptor = parse_sfc(source, SfcParseOptions::default()).unwrap();
-    let analysis = vize_atelier_sfc::croquis::analyze_sfc_descriptor_with_context(
+    let analysis = vize_compiler_sfc::croquis::analyze_sfc_descriptor_with_context(
         &descriptor,
         None,
         SfcCroquisOptions::full(),

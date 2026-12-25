@@ -12,7 +12,7 @@ import {
   acquireMuseaWorkspaceLock,
   museaWorkspaceLockPath,
   withMuseaWorkspaceLock,
-} from "../../tools/benchmarks/scripts/musea-lock.mjs";
+} from "../../.x/benchmarks/scripts/musea-lock.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -56,9 +56,9 @@ async function waitForFile(file: string, process: ChildProcess): Promise<void> {
 }
 
 function writeFixtureBuild(directory: string): void {
-  const pluginDist = path.join(directory, "npm", "builder", "vite-musea", "dist");
-  const nuxtDist = path.join(directory, "npm", "framework", "musea-nuxt", "dist");
-  const nativeDir = path.join(directory, "npm", "native");
+  const pluginDist = path.join(directory, "gallery", "adapters", "vite-plugin", "dist");
+  const nuxtDist = path.join(directory, "gallery", "adapters", "nuxt", "dist");
+  const nativeDir = path.join(directory, "ffi", "node");
   fs.mkdirSync(pluginDist, { recursive: true });
   fs.mkdirSync(nuxtDist, { recursive: true });
   fs.mkdirSync(nativeDir, { recursive: true });
@@ -163,9 +163,9 @@ test("a second process cannot delete or perturb a running lane's pinned artifact
       await waitForFile(ready, holder.process);
       const pinRoot = path.join(
         directory,
-        "npm",
-        "builder",
-        "vite-musea",
+        "gallery",
+        "adapters",
+        "vite-plugin",
         "node_modules",
         ".cache",
         "vize-musea-benchmark",

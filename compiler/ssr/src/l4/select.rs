@@ -1,12 +1,12 @@
 //! The L2 -> L3 -> string plan -> emission half of the SSR L4 lane, shared by
 //! the template compile path and callers that build L2 themselves (JSX).
 
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::{Allocator, String, cstr};
-use vize_l0::{dump::capture::CaptureSink, level::Level};
-use vize_l2::op::Region;
-use vize_l3::verify::verify;
-use vize_l4::targets::dom::artifact::TransformExpressions;
+use vize_compiler_emitter::targets::dom::artifact::TransformExpressions;
+use vize_ir_l2::op::Region;
+use vize_ir_l3::verify::verify;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::{Allocator, String, cstr};
+use vize_shared_lib::{dump::capture::CaptureSink, level::Level};
 
 use super::emit::{self, PlanFacts};
 use super::string_plan::lower_l2_to_string_plan;
@@ -20,7 +20,7 @@ pub(super) struct L2Artifact<'s, 'a> {
     pub(super) root: &'s Region<'a>,
     /// A caller-built root's actual producer location inside the complete
     /// source. Template parser callers keep their established section origin.
-    pub(super) root_origin: Option<vize_l0::Span>,
+    pub(super) root_origin: Option<vize_shared_lib::Span>,
     pub(super) facts: PlanFacts<'s, 'a>,
     pub(super) diagnostics: u64,
 }
@@ -47,15 +47,15 @@ pub(super) fn select_from_l2<'a, 'e, C: CaptureSink>(
     {
         return SsrL4Selection::Rejected(std::vec![cstr!("{message}")]);
     }
-    let s3 = vize_l2_to_l3::lower(allocator, artifact.root);
+    let s3 = vize_ir_l2_to_l3::lower(allocator, artifact.root);
     capture.page(Level::L3, "lower", || {
-        vize_l3::dump::Page::of(&s3.l3ir).print_to_string(DumpMode::Full)
+        vize_ir_l3::dump::Page::of(&s3.l3ir).print_to_string(DumpMode::Full)
     });
     capture.page(Level::L3, "partition", || {
-        vize_l2_to_l3::PartitionPage::of(&s3.partition).print_to_string(DumpMode::Full)
+        vize_ir_l2_to_l3::PartitionPage::of(&s3.partition).print_to_string(DumpMode::Full)
     });
     capture.page(Level::L3, "values", || {
-        vize_l3::values_dump::Page::of(&s3.l3ir).print_to_string(DumpMode::Full)
+        vize_ir_l3::values_dump::Page::of(&s3.l3ir).print_to_string(DumpMode::Full)
     });
     let violations = verify(&s3.l3ir);
     if !violations.is_empty() {
@@ -130,7 +130,7 @@ pub(super) fn select_from_l2_plain<'a, 'e>(
     {
         return SsrL4Selection::Rejected(std::vec![cstr!("{message}")]);
     }
-    let s3 = vize_l2_to_l3::lower(allocator, artifact.root);
+    let s3 = vize_ir_l2_to_l3::lower(allocator, artifact.root);
     let violations = verify(&s3.l3ir);
     if !violations.is_empty() {
         return SsrL4Selection::Rejected(

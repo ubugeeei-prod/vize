@@ -33,7 +33,7 @@ steps = new Listing {
     name = "Decide crate publication from a fresh rolling budget for the original producer"
     id = "admission"
     env { RELEASE_QUOTA_EVIDENCE = "${{ runner.temp }}/publication-quota/report.json" }
-    run = #"node tools/support/release/release/main.ts quota-publication "$RELEASE_VERSION""#
+    run = #"node .x/support/release/release/main.ts quota-publication "$RELEASE_VERSION""#
   }
   new Dynamic {
     name = "Retain the publication admission receipt"

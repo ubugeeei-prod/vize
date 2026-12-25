@@ -1,16 +1,16 @@
 use super::support::*;
-use vize_patina::{HelpLevel, Rule, RuleCategory, RuleMeta, Severity};
+use vize_linter::{HelpLevel, Rule, RuleCategory, RuleMeta, Severity};
 
 #[test]
 fn actual_concrete_metadata_and_original_eight_complete_outputs_are_preserved() {
     for (rule, name, description) in [
         (
-            &vize_patina::rules::a11y::NoAutofocus as &dyn Rule,
+            &vize_linter::rules::a11y::NoAutofocus as &dyn Rule,
             AUTO,
             "Disallow the use of the autofocus attribute",
         ),
         (
-            &vize_patina::rules::a11y::NoAccessKey as &dyn Rule,
+            &vize_linter::rules::a11y::NoAccessKey as &dyn Rule,
             KEY,
             "Disallow the use of the accesskey attribute",
         ),
@@ -68,7 +68,7 @@ fn actual_concrete_metadata_and_original_eight_complete_outputs_are_preserved() 
                             rule,
                             locale,
                             help,
-                            vize_l0::Span::new(start, end),
+                            vize_shared_lib::Span::new(start, end),
                             Severity::Warning,
                         )
                     })

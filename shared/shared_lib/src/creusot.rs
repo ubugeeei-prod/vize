@@ -1,6 +1,6 @@
 //! Creusot proves the span, range and mapping laws of the shipped L0 source
 //! coordinates for every `u32` and `i32` value. This file is the library root
-//! of `tests/formal/creusot/coordinates` and is not part of `vize_l0`'s module
+//! of `tests/formal/creusot/coordinates` and is not part of `vize_shared_lib`'s module
 //! tree: the modules below are the ones the product compiles, found by
 //! ordinary module discovery.
 //!
@@ -14,7 +14,7 @@
 //! shipped functions and assert each law over their contracts, for every
 //! input. They replace the Kani harnesses of the same names, which checked
 //! the same statements one SAT query at a time. See
-//! docs/davinci/decisions/2026-11-17-creusot-inventory.md.
+//! docs/next/decisions/2026-11-17-creusot-inventory.md.
 
 mod source_range;
 mod span;

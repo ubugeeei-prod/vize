@@ -1,4 +1,4 @@
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 /// Hardcoded `any`-typed value stubs. Skipped whenever the project ships a
 /// generated `.nuxt` import manifest, which covers all of these names with

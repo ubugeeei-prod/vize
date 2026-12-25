@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { asRecord, asString } from "../../../tools/support/json-value.ts";
+import { asRecord, asString } from "../../../.x/support/json-value.ts";
 
 // Only these authored histories enter the current CLI expectation readers.
 const pages = new Map<string, readonly [string, string]>([

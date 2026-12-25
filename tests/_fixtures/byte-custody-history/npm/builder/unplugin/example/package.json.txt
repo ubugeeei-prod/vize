@@ -1,0 +1,24 @@
+{
+  "name": "@vizejs/example-builder-matrix",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ./scripts/package-tasks.cjs build",
+    "build:bun": "node ./scripts/package-tasks.cjs build:bun",
+    "check": "vp check src build test",
+    "check:fix": "vp check --fix src build test",
+    "fmt": "vp fmt --write src build test",
+    "test": "node ./scripts/package-tasks.cjs test"
+  },
+  "dependencies": {
+    "vue": "catalog:vue-production"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:typescript",
+    "@vizejs/unplugin": "workspace:*",
+    "esbuild": "catalog:bundlers",
+    "typescript": "catalog:typescript",
+    "vite-plus": "catalog:vite-stack",
+    "webpack": "catalog:bundlers"
+  }
+}

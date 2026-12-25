@@ -1,6 +1,9 @@
-# vize_l3
+# vize_ir_l3
 
-`vize_l3` is Davinci's L3 reactivity IR. It records backend-oriented UI
+> **Experimental.** This package can change in any release. See the
+> [support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#rust-crate-support-tiers).
+
+`vize_ir_l3` is Davinci's L3 reactivity IR. It records backend-oriented UI
 work as flat, id-addressed operations with explicit state and effect edges.
 
 `decision::build_decisions` separately computes conservative native decisions

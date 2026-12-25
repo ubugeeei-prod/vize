@@ -1,12 +1,12 @@
-use vize_l0::Allocator;
-use vize_l2_to_l3::{Lowered, PartitionKind, lower};
-use vize_l3::op::{EdgeKind, OpKind, RegionId};
-use vize_l3::verify::verify;
+use vize_ir_l2_to_l3::{Lowered, PartitionKind, lower};
+use vize_ir_l3::op::{EdgeKind, OpKind, RegionId};
+use vize_ir_l3::verify::verify;
+use vize_shared_lib::Allocator;
 
 fn with_lowered(source: &str, check: impl FnOnce(Lowered<'_>)) {
     let allocator = Allocator::default();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, source);
-    let s2 = vize_l1_to_l2::lower(&allocator, &tree, &errors);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, source);
+    let s2 = vize_ir_l1_to_l2::lower(&allocator, &tree, &errors);
     let s3 = lower(&allocator, &s2.artifact.root);
     assert_eq!(verify(&s3.l3ir), []);
     check(s3);

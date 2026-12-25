@@ -4,12 +4,12 @@
 //! in the canonical walk. L4 appends JavaScript and records original spans.
 //! An unsupported whole view returns no writer or partial render function.
 
-use vize_l0::{Span, id::NodeId};
-use vize_l3::decision::ssr::{
+use vize_ir_l3::decision::ssr::{
     SelectedSetupSsrAnalysis, SsrAnalysis, SsrL2IrAnalysis, SsrPart, SsrUnsupported,
     TemplateScopedSsrAnalysis, TemplateSsrAnalysis,
 };
-use vize_l3::decision::{DecisionAnalysis, policy::TargetPolicy};
+use vize_ir_l3::decision::{DecisionAnalysis, policy::TargetPolicy};
+use vize_shared_lib::{Span, id::NodeId};
 
 use crate::module::ScopeId;
 use crate::runtime::{Runtime, vocabulary};
@@ -63,8 +63,8 @@ pub fn emit_file<L: LinkSink>(analysis: &SsrL2IrAnalysis<'_, '_>) -> Result<Writ
 ///
 /// Diagnostic File completion cannot be promoted at this entry:
 /// ```compile_fail
-/// use vize_l3::decision::ssr::SsrL2IrAnalysis;
-/// use vize_l4::{targets::ssr::emit_template, write::NoLinks};
+/// use vize_ir_l3::decision::ssr::SsrL2IrAnalysis;
+/// use vize_compiler_emitter::{targets::ssr::emit_template, write::NoLinks};
 /// fn promote(analysis: &SsrL2IrAnalysis<'_, '_>) {
 ///     let _ = emit_template::<NoLinks>(analysis);
 /// }
@@ -80,8 +80,8 @@ pub fn emit_template<L: LinkSink>(
 /// or second op walk occurs. Generated scope bytes have no authored links.
 ///
 /// ```compile_fail
-/// use vize_l3::decision::ssr::TemplateSsrAnalysis;
-/// use vize_l4::{module::ScopeId, targets::ssr::emit_scoped_template, write::NoLinks};
+/// use vize_ir_l3::decision::ssr::TemplateSsrAnalysis;
+/// use vize_compiler_emitter::{module::ScopeId, targets::ssr::emit_scoped_template, write::NoLinks};
 /// fn promote(receipt: &TemplateSsrAnalysis<'_, '_>, scope: ScopeId<'_>) {
 ///     let _ = emit_scoped_template::<NoLinks>(receipt, scope);
 /// }
@@ -248,7 +248,7 @@ fn encode<'owner, 'arena, L: LinkSink>(
 /// Emit the ordinary server render fragment from its exact selected-owner facts.
 #[cfg(feature = "client-server-decisions")]
 pub fn emit_render_analysis<L: LinkSink>(
-    receipt: &vize_l3::decision::ServerRenderAnalysis<'_, '_>,
+    receipt: &vize_ir_l3::decision::ServerRenderAnalysis<'_, '_>,
 ) -> Result<Writer<L>, SsrError> {
     encode(
         receipt.l2ir().artifact().source(),

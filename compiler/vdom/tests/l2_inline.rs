@@ -13,8 +13,8 @@
 use crate::support;
 
 use vize_atelier_core::options::{BindingMetadata, BindingType, CodegenMode, CodegenOptions};
-use vize_atelier_dom::DomCompilerOptions;
-use vize_l4::targets::dom::artifact::{DomEmitMode, DomEmitOptions};
+use vize_compiler_emitter::targets::dom::artifact::{DomEmitMode, DomEmitOptions};
+use vize_compiler_vdom::DomCompilerOptions;
 
 const BATTERY: &[(&str, &str)] = &[
     ("setup_ref_read", "<div>{{ count }}</div>"),
@@ -158,7 +158,7 @@ fn inline_mode_matches_the_shipped_dom_lane() {
 fn inline_spellings_are_pinned() {
     let metadata = metadata();
     let table = support::bindings::binding_table(&metadata);
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let options = DomEmitOptions {
         mode: DomEmitMode::Module,
         prefix_identifiers: true,
@@ -167,10 +167,10 @@ fn inline_spellings_are_pinned() {
         ..DomEmitOptions::DEFAULT
     };
     let body = |src: &str| {
-        vize_l4::targets::dom::artifact::emit_dom_source_with_options(
+        vize_compiler_emitter::targets::dom::artifact::emit_dom_source_with_options(
             &allocator,
             src,
-            vize_l1_to_l2::LegacyCaps::VUE3,
+            vize_ir_l1_to_l2::LegacyCaps::VUE3,
             &options,
         )
         .expect("inline witness must emit")

@@ -2,7 +2,7 @@
 
 use alloc::boxed::Box;
 use oxc_parser::AdmittedExpression;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::{ChildView, SelectedTemplateComponent, TemplateGrammar};
 use crate::embed::syntax::{EmbedSyntax, RetainedExpression, parse_once};
@@ -50,7 +50,7 @@ impl<'a> From<InterpolationError> for InterpolationFailure<'a> {
 /// No raw interpolation, AST, language, source pair or allocator can mint it.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::InterpolationOperand;
+/// use vize_ir_l1::markup::InterpolationOperand;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<InterpolationOperand<'static>>();
 /// ```

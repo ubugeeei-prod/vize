@@ -10,10 +10,10 @@ import { isDeepStrictEqual } from "node:util";
 import {
   nativeBuildMatrix,
   nativeReleasePlatforms,
-} from "../../../tools/support/github/release-platforms.ts";
+} from "../../../.x/support/github/release-platforms.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const toolPath = path.join(root, "tools", "support", "github", "release-platforms.ts");
+const toolPath = path.join(root, ".x", "support", "github", "release-platforms.ts");
 
 function releasePlatformPlan(refName: string, env: NodeJS.ProcessEnv = process.env) {
   const result = spawnSync(process.execPath, [toolPath, "print", refName], {
@@ -111,7 +111,7 @@ test("the release builds every native target whole, on two runners for ARM Linux
 
 test("release platform cadence preserves native manifest entries when all platforms are included", () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "vize-release-platforms-"));
-  const packageDir = path.join(tempDir, "npm", "native");
+  const packageDir = path.join(tempDir, "ffi", "node");
   const packageJsonPath = path.join(packageDir, "package.json");
   const skippedDir = path.join(packageDir, "npm", "darwin-x64");
   const keptDir = path.join(packageDir, "npm", "darwin-arm64");

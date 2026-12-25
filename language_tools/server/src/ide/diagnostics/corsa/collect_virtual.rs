@@ -2,25 +2,25 @@
 //!
 //! Corsa's answers for every virtual document projecting one SFC are decoded
 //! into finished diagnostics and handed to
-//! [`vize_canon::projection::assemble_diagnostics`] once; this module only
+//! [`vize_typechecker::projection::assemble_diagnostics`] once; this module only
 //! decodes LSP positions and renders the assembled result as LSP diagnostics.
 
 use tower_lsp::lsp_types::{Diagnostic, DiagnosticSeverity, NumberOrString, Position, Range};
-use vize_canon::ImportSourceMap;
-use vize_canon::corsa_bridge::{DiagnosticPhase, PhasedLspDiagnostic};
-use vize_canon::projection::{
+use vize_shared_lib::line_index::LineBreaks;
+use vize_typechecker::ImportSourceMap;
+use vize_typechecker::corsa_bridge::{DiagnosticPhase, PhasedLspDiagnostic};
+use vize_typechecker::projection::{
     AssembledOrigin, AssemblyPolicy, AuthoredSource, FinishedDiagnostic, ProjectedDocument,
     assemble_diagnostics,
 };
-use vize_canon::virtual_ts::{ProjectionFeatures, ProjectionMapping, ProjectionMeta};
-use vize_l0::line_index::LineBreaks;
+use vize_typechecker::virtual_ts::{ProjectionFeatures, ProjectionMapping, ProjectionMeta};
 
 use super::super::{NativeDiagnostic, VirtualTsResult, sources};
 use super::message::present_corsa_message;
 
 /// One virtual document synced to Corsa, ready for assembly.
 pub(super) struct CorsaDocument {
-    pub(super) code: vize_l0::String,
+    pub(super) code: vize_shared_lib::String,
     pub(super) mapping: ProjectionMapping,
     pub(super) import_source_map: ImportSourceMap,
 }
@@ -56,11 +56,11 @@ pub(super) struct CorsaPayload {
 
 /// Ask Corsa for one synced document's diagnostics, in generated coordinates.
 pub(super) async fn fetch_finished_diagnostics(
-    bridge: &std::sync::Arc<vize_canon::CorsaBridge>,
+    bridge: &std::sync::Arc<vize_typechecker::CorsaBridge>,
     virtual_uri: &str,
     document: &CorsaDocument,
     index: usize,
-) -> Result<Vec<CorsaFinished>, vize_canon::CorsaBridgeError> {
+) -> Result<Vec<CorsaFinished>, vize_typechecker::CorsaBridgeError> {
     tracing::info!(
         "generated virtual ts ({} bytes), mappings_count={}",
         document.code.len(),
@@ -70,7 +70,7 @@ pub(super) async fn fetch_finished_diagnostics(
     super::super::assembly_parity_custody::native(
         virtual_uri,
         "native_query_started",
-        || serde_json::json!({"generated":document.code,"mapping":vize_l0::cstr!("{:?}",document.mapping)}),
+        || serde_json::json!({"generated":document.code,"mapping":vize_shared_lib::cstr!("{:?}",document.mapping)}),
     );
     let result = bridge.get_diagnostics_with_provenance(virtual_uri).await;
     #[cfg(test)]
@@ -79,7 +79,7 @@ pub(super) async fn fetch_finished_diagnostics(
             Ok(diagnostics) => {
                 serde_json::json!({"Ok":diagnostics.iter().map(|record| &record.diagnostic).collect::<Vec<_>>()})
             }
-            Err(error) => serde_json::json!({"Err":vize_l0::cstr!("{error:?}")}),
+            Err(error) => serde_json::json!({"Err":vize_shared_lib::cstr!("{error:?}")}),
         }
     });
     let corsa_diags = result?;
@@ -105,7 +105,7 @@ pub(super) async fn fetch_finished_diagnostics(
 #[cfg(test)]
 fn finished_from_lsp(
     code: &str,
-    diagnostic: vize_canon::corsa_bridge::LspDiagnostic,
+    diagnostic: vize_typechecker::corsa_bridge::LspDiagnostic,
     document: usize,
 ) -> Option<CorsaFinished> {
     finished_from_phased_lsp(
@@ -283,9 +283,9 @@ mod tests {
         CorsaDocument, assemble_corsa_diagnostics, corsa_diagnostic_code, finished_from_lsp,
     };
     use tower_lsp::lsp_types::{Diagnostic, DiagnosticSeverity, NumberOrString, Position, Range};
-    use vize_canon::ImportSourceMap;
-    use vize_canon::corsa_bridge::{LspDiagnostic, LspPosition, LspRange};
-    use vize_canon::virtual_ts::{ProjectionMapping, VizeMapping};
+    use vize_typechecker::ImportSourceMap;
+    use vize_typechecker::corsa_bridge::{LspDiagnostic, LspPosition, LspRange};
+    use vize_typechecker::virtual_ts::{ProjectionMapping, VizeMapping};
 
     const CONTENT: &str = "<script setup lang=\"ts\">\nimport Child from './Child.vue'\nconst count: string = 1\n</script>\n";
     const GENERATED: &str = "import Child from './Child.vue.ts';\nconst count: string = 1\n";
@@ -459,7 +459,7 @@ mod tests {
     #[test]
     fn inference_witnesses_keep_diagnostics_without_claiming_editor_navigation() {
         use crate::ide::diagnostics::VirtualTsResult;
-        use vize_canon::virtual_ts::{ProjectionFeatures, ProjectionMeta, VizeSubSpan};
+        use vize_typechecker::virtual_ts::{ProjectionFeatures, ProjectionMeta, VizeSubSpan};
 
         let owner = VizeMapping::new(0..8, 20..28);
         let inference = VizeMapping {

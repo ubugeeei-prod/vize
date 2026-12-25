@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/tests/compile_history/css_v_bind.rs
+source: compiler/sfc/tests/compile_history/css_v_bind.rs
 expression: first_bytes
 ---
 Case {

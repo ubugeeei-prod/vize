@@ -2,7 +2,7 @@
 // row is a *protocol replay*: the initialize parameters are transcribed from
 // Zed 1.16.1's own client (`clients/zed-1.16.1.json` names the source), the
 // launch command and initialization options follow the packaged Vize Zed
-// extension (`editors/zed/src/lib.rs`: `vize-lsp` on PATH with no arguments, user
+// extension (`language_tools/editors/zed/src/lib.rs`: `vize-lsp` on PATH with no arguments, user
 // `lsp.vize.initialization_options` replacing the recommended ones), and every
 // request uses the parameter shapes Zed sends. The results table labels the
 // row `replay`, never `editor`.

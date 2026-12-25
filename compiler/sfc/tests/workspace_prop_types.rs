@@ -6,15 +6,15 @@
 
 use std::path::PathBuf;
 
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
-use vize_l0::ToCompactString;
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_shared_lib::ToCompactString;
 
 fn temp_project_dir() -> PathBuf {
     let nonce = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_nanos();
-    let name = vize_l0::cstr!("vize-sfc-workspace-props-{}-{nonce}", std::process::id());
+    let name = vize_shared_lib::cstr!("vize-sfc-workspace-props-{}-{nonce}", std::process::id());
     std::env::temp_dir().join(name.as_str())
 }
 

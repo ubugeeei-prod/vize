@@ -12,7 +12,7 @@
 //! Run:
 //!
 //! ```text
-//! cargo test -p vize_atelier_sfc --features legacy-differential \
+//! cargo test -p vize_compiler_sfc --features legacy-differential \
 //!     --test davinci_differential -- --nocapture
 //! ```
 //!
@@ -34,7 +34,7 @@
 use std::fs;
 
 use vize_atelier_core::retained::differential;
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
 
 /// Complex-expression battery: every migrated consumption lane the P1-7
 /// gates cover, plus fallback-class plants (TS-only syntax, comments,

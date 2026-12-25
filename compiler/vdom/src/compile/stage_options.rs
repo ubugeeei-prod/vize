@@ -7,13 +7,13 @@ use vize_atelier_core::options::{
     TemplateSyntaxMode, TransformOptions, WhitespaceStrategy,
 };
 use vize_atelier_core::walk_probe::WalkCounts;
-use vize_l0::dump::capture::NoCapture;
-use vize_l0::profiler::{active_profiler_is_enabled, with_active_profiler};
-use vize_l0::{Allocator, profile};
-use vize_l1_to_l2::LegacyCaps;
-use vize_l4::targets::dom::artifact::{
+use vize_compiler_emitter::targets::dom::artifact::{
     BindingKind, BindingTable, DomEmitMode, DomEmitOptions, DomEmitSections, EmitError,
 };
+use vize_ir_l1_to_l2::LegacyCaps;
+use vize_shared_lib::dump::capture::NoCapture;
+use vize_shared_lib::profiler::{active_profiler_is_enabled, with_active_profiler};
+use vize_shared_lib::{Allocator, profile};
 
 use super::pipeline::L2EmitSelection;
 use super::selection::{DomLegacyReason, noting_refusal};
@@ -25,8 +25,8 @@ pub(super) use capture::{SlotEmitPolicy, emit_l2_captured, try_emit_l2_captured}
 /// Parser options with DOM-specific settings.
 pub(super) fn parser_options(options: &DomCompilerOptions) -> ParserOptions {
     ParserOptions {
-        is_void_tag: vize_l0::is_void_tag,
-        is_native_tag: Some(vize_l0::is_platform_tag),
+        is_void_tag: vize_shared_lib::is_void_tag,
+        is_native_tag: Some(vize_shared_lib::is_platform_tag),
         custom_renderer: options.custom_renderer,
         is_pre_tag: |tag| tag == "pre",
         get_namespace,
@@ -147,7 +147,7 @@ pub(super) fn source_may_contain_patterned_template_syntax(source: &str) -> bool
 /// table. This superset scan never runs without a plugin plan.
 pub(super) fn source_may_bind_declared_directive(
     source: &str,
-    contracts: &vize_l0::config::DirectiveContracts,
+    contracts: &vize_shared_lib::config::DirectiveContracts,
 ) -> bool {
     let bytes = source.as_bytes();
     source.match_indices("v-").any(|(at, _)| {
@@ -270,7 +270,7 @@ pub(super) fn try_emit_l2(
 pub(super) fn emit_l2(
     allocator: &Allocator,
     source: &str,
-    dialect: vize_l0::config::VueVersion,
+    dialect: vize_shared_lib::config::VueVersion,
     template_syntax: TemplateSyntaxMode,
     options: &DomEmitOptions<'_>,
     pre_s2_walks: Option<WalkCounts>,
@@ -280,7 +280,7 @@ pub(super) fn emit_l2(
 ) -> Result<CodegenResultWithSections, EmitError> {
     let caps = dom_compat_caps(dialect, options.prefix_identifiers);
     let emit = if active_profiler_is_enabled() {
-        let observed = vize_l4::targets::dom::artifact::emit_dom_source_observed_with_options_captured_slot_scope_environment_and_syntax(
+        let observed = vize_compiler_emitter::targets::dom::artifact::emit_dom_source_observed_with_options_captured_slot_scope_environment_and_syntax(
             allocator,
             source,
             caps,
@@ -294,7 +294,7 @@ pub(super) fn emit_l2(
         record_l2_budget(observed.budget, pre_s2_walks);
         observed.emit
     } else {
-        vize_l4::targets::dom::artifact::emit_dom_source_with_options_captured_slot_scope_environment_and_syntax(
+        vize_compiler_emitter::targets::dom::artifact::emit_dom_source_with_options_captured_slot_scope_environment_and_syntax(
             allocator,
             source,
             caps,
@@ -324,7 +324,7 @@ pub(super) fn emit_l2(
 /// dialect table intact for SSR and direct Davinci consumers while projecting
 /// that shipped DOM behavior at this product boundary.
 pub(super) fn dom_compat_caps(
-    dialect: vize_l0::config::VueVersion,
+    dialect: vize_shared_lib::config::VueVersion,
     prefix_identifiers: bool,
 ) -> LegacyCaps {
     let mut caps = LegacyCaps::for_version(dialect);
@@ -367,7 +367,7 @@ const fn l2_binding_kind(kind: BindingType) -> BindingKind {
 }
 
 pub(super) fn record_l2_budget(
-    budget: vize_l4::targets::dom::artifact::DomEmitBudget,
+    budget: vize_compiler_emitter::targets::dom::artifact::DomEmitBudget,
     pre_s2_walks: Option<WalkCounts>,
 ) {
     with_active_profiler(|profiler| {

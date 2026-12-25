@@ -2,7 +2,7 @@ use super::{
     Tokenizer,
     tests::{TestCallbacks, TokenEvent},
 };
-use vize_l0::ErrorCode;
+use vize_shared_lib::ErrorCode;
 
 fn tokenize(input: &str, open: &[u8], close: &[u8]) -> TestCallbacks {
     let callbacks = TestCallbacks::default();

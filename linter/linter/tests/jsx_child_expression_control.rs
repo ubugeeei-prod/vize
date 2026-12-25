@@ -1,5 +1,5 @@
 //! A new compiler child role must not change ordinary template reference discovery.
-use vize_patina::Linter;
+use vize_linter::Linter;
 #[test]
 fn ordinary_template_and_v_text_keep_the_complete_undefined_reference_diagnostic() {
     let source = include_str!(

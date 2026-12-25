@@ -1,7 +1,7 @@
 //! Consumer policy over explicit script and template execution ownership.
 
 use crate::diagnostics::DiagnosticSource;
-use vize_croquis::{Croquis, TemplateExpressionKind};
+use vize_semantic::{Croquis, TemplateExpressionKind};
 
 pub(super) fn is_client_usage(
     analysis: &Croquis,

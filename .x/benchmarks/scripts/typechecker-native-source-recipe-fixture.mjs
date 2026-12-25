@@ -31,7 +31,7 @@ export const currentOriginalRun = readFileSync(
 );
 assert.equal(
   hash(currentOriginalRun),
-  "397a7119bdeab7cecdb7e1f7c5ed62b8df1232005fcd3d538ac6f20bf761fb13",
+  "90f4645525e3dac69c86fd915eefb267106e9b25a17645d13c0d4e9d0fee642c",
 );
 export const bomRequiredRun = readFileSync(
   new URL("../../../tests/_fixtures/tooling/native-current-recipe-8253.sh", import.meta.url),
@@ -39,7 +39,7 @@ export const bomRequiredRun = readFileSync(
 );
 assert.equal(
   hash(bomRequiredRun),
-  "b2bd7c08e90ca1625044d09cbe221c22f8a8344be8c4347854acb73a66dfc05f",
+  "c561b3892c69ebd168558c84e3cb2796bd57d9efb198986735a0f751d009f90e",
 );
 assert.equal(
   bomRequiredRun,
@@ -54,7 +54,7 @@ export const ignoreRequiredRun = readFileSync(
 );
 assert.equal(
   hash(ignoreRequiredRun),
-  "8a2b3e2ffc52c4a80a3c02ae15cede5d8c15fd3415a2368aa1974135703e9c56",
+  "89e399cc551baacc2429126842e8a52a44fb598c780f067e32f2528aaac1c0f7",
 );
 assert.equal(
   ignoreRequiredRun,
@@ -73,7 +73,7 @@ export const jsxRequiredRun = readFileSync(
 );
 assert.equal(
   hash(jsxRequiredRun),
-  "3e1cbab6ccc79028c9de0d086801c140b0e99f1876dc9b7002acb74144b600e7",
+  "c88bd8f3666e7973436bc2441fc1719e5a4d93b7746d7ff37955c7c0630dc845",
 );
 assert.equal(
   jsxRequiredRun,
@@ -92,12 +92,12 @@ export const selectedAliasRequiredRun = readFileSync(
 );
 assert.equal(
   hash(selectedAliasRequiredRun),
-  "ae22cd812c7def2272acf9596ba7c9fe0e94d2c590b5f9d3411fad73b84b14a2",
+  "09a8fb29e30a281990e5a3957569ded71506ce9b15a5a5bb78c389d29bf03d61",
 );
 const receiptCommands = [
-  "node tools/benchmarks/scripts/typechecker-template-emit-projection-receipt.mjs",
-  "node tools/benchmarks/scripts/typechecker-native-template-emit-receipt.mjs",
-  "node tools/benchmarks/scripts/typechecker-native-vue-helper-receipt.mjs",
+  "node .x/benchmarks/scripts/typechecker-template-emit-projection-receipt.mjs",
+  "node .x/benchmarks/scripts/typechecker-native-template-emit-receipt.mjs",
+  "node .x/benchmarks/scripts/typechecker-native-vue-helper-receipt.mjs",
 ];
 assert.equal(
   selectedAliasRequiredRun,
@@ -118,7 +118,7 @@ export const passiveRequiredRun = readFileSync(
 );
 assert.equal(
   hash(passiveRequiredRun),
-  "9a6c630b68910f0c48f45040eb166ae7fa7fa4b0df798d34c74154eb1742d518",
+  "d9b9ddee8bd27acac2bfdc2cc20aea13736b62476009c880f20cce535f955d26",
 );
 const selectedAliasFirstCargo = selectedAliasRequiredRun.split("\n")[3];
 const passiveCargo =
@@ -158,7 +158,7 @@ export const currentRequiredRun = readFileSync(
 );
 assert.equal(
   hash(currentRequiredRun),
-  "880218d69b963ec2feb279bc818922dc58192a46b17b2f2b8fddaab98c943c71",
+  "bc8205127bf614578210455018591bab58932eabe32f34318051ce5074cd2626",
 );
 assert.equal(currentRequiredRun, integrationBinaryRun(passiveRequiredRun));
 
@@ -204,7 +204,7 @@ export function fixture(run, { workflow } = {}) {
       assert.equal(hash(row.after), row.afterSha256);
       put(root, row.path, row.before);
     }
-    put(root, "crates/vize/src/recipe-control.rs", "// unchanged production control\n");
+    put(root, "cli/vize/src/recipe-control.rs", "// unchanged production control\n");
     if (workflow !== undefined) {
       put(root, WORKFLOW, workflow);
       if (workflow === currentBytes)

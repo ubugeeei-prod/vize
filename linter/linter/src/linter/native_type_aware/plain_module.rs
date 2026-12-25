@@ -3,9 +3,9 @@
 //! SFC-only rules stay on the descriptor path. `type/no-floating-promises` and
 //! `type/no-reactivity-loss` also run here, because composables live in `.ts`.
 
-use vize_canon::virtual_ts::ProjectionMapping;
-use vize_croquis::script_parser::{self, ScriptParseResult, ScriptParserOptions};
-use vize_l0::{FxHashSet, String, ToCompactString, profile};
+use vize_semantic::script_parser::{self, ScriptParseResult, ScriptParserOptions};
+use vize_shared_lib::{FxHashSet, String, ToCompactString, profile};
+use vize_typechecker::virtual_ts::ProjectionMapping;
 
 use super::document::TypeAwareDocument;
 use super::parsing::collect_floating_candidates_from;

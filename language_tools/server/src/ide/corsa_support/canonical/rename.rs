@@ -5,7 +5,7 @@ use tower_lsp::lsp_types::{
     OptionalVersionedTextDocumentIdentifier, PrepareRenameResponse, ResourceOp, TextDocumentEdit,
     TextEdit, Url, WorkspaceEdit,
 };
-use vize_canon::{LspLocation, LspPosition, LspRange};
+use vize_typechecker::{LspLocation, LspPosition, LspRange};
 
 use super::{CanonicalVirtualDocument, is_canonical_vue_virtual_uri};
 use crate::ide::IdeContext;

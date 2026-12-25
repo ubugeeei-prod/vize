@@ -1,12 +1,12 @@
 /**
  * Builds the WebAssembly package used for npm publication.
  *
- * Usage: node tools/support/tasks/build-vize-wasm-package.ts [--check]
+ * Usage: node .x/support/tasks/build-vize-wasm-package.ts [--check]
  *
  * `--check` type-checks exactly the release crate configuration and stops, so
  * PR and queue checks catch a broken WASM build before a release does.
  *
- * The release workflow treats `npm/wasm` as a generated artifact. This command
+ * The release workflow treats `ffi/wasm` as a generated artifact. This command
  * builds the Rust crate for `wasm32-unknown-unknown`, runs `wasm-bindgen`, and
  * then restores the checked-in `package.json` from `HEAD` so build tools do not
  * overwrite package metadata that must stay version-controlled.
@@ -21,7 +21,7 @@ import {
   runCommand,
   runEntrypoint,
 } from "../command-runtime.ts";
-import { wasmRustflags } from "./build-vitrine-wasm.ts";
+import { publishedWasmName, wasmRustflags } from "./build-vitrine-wasm.ts";
 
 /** Returns the complete Cargo environment for the browser WASM release build. */
 export function wasmPackageCargoEnvironment(
@@ -36,7 +36,7 @@ export function wasmPackageCargoArgs(command: "build" | "check"): string[] {
     command,
     "--release",
     "-p",
-    "vize_vitrine",
+    "vize_ffi",
     "--no-default-features",
     "--features",
     "wasm",
@@ -48,7 +48,7 @@ export function wasmPackageCargoArgs(command: "build" | "check"): string[] {
 export function main(args: readonly string[] = process.argv.slice(2)): number {
   const check = args.length === 1 && args[0] === "--check";
   if (args.length > 0 && !check) {
-    printLine("Usage: node tools/support/tasks/build-vize-wasm-package.ts [--check]");
+    printLine("Usage: node .x/support/tasks/build-vize-wasm-package.ts [--check]");
     return 1;
   }
   const cargoExit = runCommand("cargo", wasmPackageCargoArgs(check ? "check" : "build"), {
@@ -61,9 +61,11 @@ export function main(args: readonly string[] = process.argv.slice(2)): number {
   }
 
   const bindgenExit = runCommand("wasm-bindgen", [
-    "target/wasm32-unknown-unknown/release/vize_vitrine.wasm",
+    "target/wasm32-unknown-unknown/release/vize_ffi.wasm",
     "--out-dir",
-    "npm/wasm",
+    "ffi/wasm",
+    "--out-name",
+    publishedWasmName,
     "--target",
     "web",
   ]);
@@ -72,12 +74,12 @@ export function main(args: readonly string[] = process.argv.slice(2)): number {
     return 1;
   }
 
-  const restore = collectStdout("git", ["show", "HEAD:npm/wasm/package.json"]);
+  const restore = collectStdout("git", ["show", "HEAD:ffi/wasm/package.json"]);
   if (restore.exitCode !== 0) {
-    printLine("Failed to restore npm/wasm/package.json from HEAD");
+    printLine("Failed to restore ffi/wasm/package.json from HEAD");
     return 1;
   }
-  fs.writeFileSync("npm/wasm/package.json", restore.stdout);
+  fs.writeFileSync("ffi/wasm/package.json", restore.stdout);
   return 0;
 }
 

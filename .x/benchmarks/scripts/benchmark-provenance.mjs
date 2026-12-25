@@ -3,8 +3,8 @@
  * (#3283: "Record the exact Vize and native TypeScript runtime versions, entry point, file count,
  * byte count, diagnostic count, and backend readiness with every artifact").
  *
- * tools/benchmarks/scripts/check-gate.mjs already records this for the gated timing artifact.
- * This module supplies the same facts to tools/benchmarks/scripts/compare-tools.mjs, whose
+ * .x/benchmarks/scripts/check-gate.mjs already records this for the gated timing artifact.
+ * This module supplies the same facts to .x/benchmarks/scripts/compare-tools.mjs, whose
  * tool-comparison artifact feeds the published performance snapshot, so a
  * reader can reproduce a number without guessing which binaries produced it.
  *
@@ -145,7 +145,7 @@ export function collectVersions({
 }
 
 export const UNRECORDED_PROVENANCE_LINE =
-  "Versions and backend readiness: not recorded — this artifact predates tools/benchmarks/scripts/benchmark-provenance.mjs and cannot be reproduced from itself.";
+  "Versions and backend readiness: not recorded — this artifact predates .x/benchmarks/scripts/benchmark-provenance.mjs and cannot be reproduced from itself.";
 
 const TOOL_LABELS = {
   vize: "Vize",
@@ -212,8 +212,8 @@ export function renderProvenanceLines(data, locale = "en") {
   ];
   const readyLine =
     locale === "ja"
-      ? `バックエンド: ネイティブ TypeScript エンジンのパスは ${code(backend.corsaPath)} です。型検査の計測では、意図的に追加した診断が検出されることを tools/benchmarks/scripts/check-gate.mjs（.github/workflows/03-check-gate.yml）で検証します。`
-      : `Backend: native TypeScript engine ready at ${code(backend.corsaPath)}. Planted-diagnostic gating for the type-check rows lives in tools/benchmarks/scripts/check-gate.mjs (.github/workflows/03-check-gate.yml).`;
+      ? `バックエンド: ネイティブ TypeScript エンジンのパスは ${code(backend.corsaPath)} です。型検査の計測では、意図的に追加した診断が検出されることを .x/benchmarks/scripts/check-gate.mjs（.github/workflows/03-check-gate.yml）で検証します。`
+      : `Backend: native TypeScript engine ready at ${code(backend.corsaPath)}. Planted-diagnostic gating for the type-check rows lives in .x/benchmarks/scripts/check-gate.mjs (.github/workflows/03-check-gate.yml).`;
   const unavailableLine =
     locale === "ja"
       ? `バックエンド: ネイティブ TypeScript エンジンを利用できません（${code(backend.reason)}）。この成果物から型検査の計測時間を公開することはできません。`

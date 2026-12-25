@@ -1,7 +1,7 @@
 use super::{Allocator, NativeInterpolationInput, State, SurfaceChild, Test, check, owner, same};
 use crate::expr::ExprRef;
 use crate::op::Op;
-use vize_l0::{Span, id::NodeId};
+use vize_shared_lib::{Span, id::NodeId};
 
 #[test]
 fn original_root_literals_keep_whole_inputs_file_resolution_and_dense_actual_nodes() -> Test {

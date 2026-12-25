@@ -9,22 +9,22 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { maskRustSource } from "./davinci-storage-rust-syntax.ts";
-import { rustPackageDirectory } from "../../tools/support/repository-layout.ts";
+import { rustPackageDirectory } from "../../.x/support/repository-layout.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const crates = ["vize_l1_to_l2", "vize_l2", "vize_l2_to_l3", "vize_l3", "vize_l4"];
+const crates = ["l1_to_l2", "l2", "l2_to_l3", "l3", "emitter"];
 const registryCrates = [
-  "vize_l0",
-  "vize_l1",
-  "vize_l1_to_l2",
-  "vize_l2",
-  "vize_l2_to_l3",
-  "vize_l3",
-  "vize_l4",
+  "vize_shared_lib",
+  "vize_ir_l1",
+  "vize_ir_l1_to_l2",
+  "vize_ir_l2",
+  "vize_ir_l2_to_l3",
+  "vize_ir_l3",
+  "vize_compiler_emitter",
 ];
 const dialectModules = new Set(["dialect", "markup", "lang", "framework", "registry"]);
 // #6829: L4 keeps one target per framework runtime.
-const frameworkTargets = new Set(["vize_l4/src/targets/vue2.rs", "vize_l4/src/targets/vue2"]);
+const frameworkTargets = new Set(["emitter/src/targets/vue2.rs", "emitter/src/targets/vue2"]);
 const policy =
   /\b(?:dialect|vue[0-3]|petite|quirks|LegacyCaps|LegacyDialectCapabilities|LegacyVueVersion|VueVersion|VueDialect)\b/u;
 const moduleDeclaration = /^\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+\w+\s*;/gmu;
@@ -67,7 +67,7 @@ function offenders(root: string): string[] {
 }
 
 test("no core module outside the owed list references dialect policy", () => {
-  const found = offenders(path.join(repoRoot, "davinci"));
+  const found = offenders(path.join(repoRoot, "next"));
   assert.deepEqual(
     found.filter((file) => !owed.includes(file)),
     [],
@@ -76,7 +76,7 @@ test("no core module outside the owed list references dialect policy", () => {
 });
 
 test("the owed list only shrinks", () => {
-  const found = new Set(offenders(path.join(repoRoot, "davinci")));
+  const found = new Set(offenders(path.join(repoRoot, "next")));
   assert.deepEqual(
     owed.filter((file) => !found.has(file)),
     [],
@@ -86,15 +86,15 @@ test("the owed list only shrinks", () => {
 });
 
 test("dialect modules, test code and module declarations are exempt; code is not", () => {
-  assert.equal(isCoreFile("vize_l2/src/lang/js.rs"), false);
-  assert.equal(isCoreFile("vize_l2/src/registry.rs"), false);
-  assert.equal(isCoreFile("vize_l3/src/dialect/vue2.rs"), false);
-  assert.equal(isCoreFile("vize_l4/src/targets/vue2/emit.rs"), false);
-  assert.equal(isCoreFile("vize_l3/src/decision/tests.rs"), false);
-  assert.equal(isCoreFile("vize_l2/src/file/region/native/for_tests.rs"), false);
-  assert.equal(isCoreFile("vize_l2/src/file/tests/scope.rs"), false);
-  assert.equal(isCoreFile("vize_l3/src/decision.rs"), true);
-  assert.equal(isCoreFile("vize_l4/src/targets/ts/vue.rs"), true);
+  assert.equal(isCoreFile("vize_ir_l2/src/lang/js.rs"), false);
+  assert.equal(isCoreFile("vize_ir_l2/src/registry.rs"), false);
+  assert.equal(isCoreFile("vize_ir_l3/src/dialect/vue2.rs"), false);
+  assert.equal(isCoreFile("emitter/src/targets/vue2/emit.rs"), false);
+  assert.equal(isCoreFile("vize_ir_l3/src/decision/tests.rs"), false);
+  assert.equal(isCoreFile("vize_ir_l2/src/file/region/native/for_tests.rs"), false);
+  assert.equal(isCoreFile("vize_ir_l2/src/file/tests/scope.rs"), false);
+  assert.equal(isCoreFile("vize_ir_l3/src/decision.rs"), true);
+  assert.equal(isCoreFile("emitter/src/targets/ts/vue.rs"), true);
   assert.equal(referencesDialect("pub mod dialect;\nmod lang;\n"), false);
   assert.equal(referencesDialect('// vue2\nconst NAME: &str = "quirks";\n'), false);
   assert.equal(referencesDialect("#[cfg(test)]\nmod tests { use crate::dialect::vue2; }\n"), false);
@@ -118,31 +118,31 @@ test("dialect variant rematches include direct, glob and selected imports", () =
 });
 
 test("one L0 file descriptor owns every input axis and legacy types only re-export it", () => {
-  const owner = fs.readFileSync(path.join(repoRoot, "davinci/vize_l0/src/dialect/file.rs"), "utf8");
+  const owner = fs.readFileSync(
+    path.join(repoRoot, "shared/shared_lib/src/dialect/file.rs"),
+    "utf8",
+  );
   for (const field of ["version", "framework", "syntax", "profile", "lang"])
     assert.match(owner, new RegExp(`\\b${field}:`, "u"), `missing FileDialect.${field}`);
 
-  const relief = fs.readFileSync(path.join(repoRoot, "crates/vize_relief/src/options.rs"), "utf8");
-  assert.match(relief, /pub use vize_l0::dialect::TemplateSyntaxMode;/u);
+  const relief = fs.readFileSync(path.join(repoRoot, "compiler/ast/src/options.rs"), "utf8");
+  assert.match(relief, /pub use vize_shared_lib::dialect::TemplateSyntaxMode;/u);
   assert.doesNotMatch(relief, /pub enum TemplateSyntaxMode/u);
 
   const descriptor = fs.readFileSync(
-    path.join(repoRoot, "davinci/vize_l1/src/container/vue/descriptor.rs"),
+    path.join(repoRoot, "next/l1/src/container/vue/descriptor.rs"),
     "utf8",
   );
   assert.match(descriptor, /dialect: FileDialect/u);
   assert.match(descriptor, /options\.resolve\(state\.lang\(\)\)/u);
 
   const document = fs.readFileSync(
-    path.join(repoRoot, "davinci/vize_l1/src/markup/htmlish/document.rs"),
+    path.join(repoRoot, "next/l1/src/markup/htmlish/document.rs"),
     "utf8",
   );
   assert.match(document, /FileDialect::document\(configured, root\.source\(\), syntax, lang\)/u);
 
-  const target = fs.readFileSync(
-    path.join(repoRoot, "davinci/vize_l4/src/framework/vue.rs"),
-    "utf8",
-  );
+  const target = fs.readFileSync(path.join(repoRoot, "next/emitter/src/framework/vue.rs"), "utf8");
   assert.match(target, /registry::TargetOptions::for_file\(/u);
   assert.match(target, /\.l1ir\(\)\.dialect\(\)/u);
   assert.doesNotMatch(target, /options\.(?:version|dialect)/u);
@@ -160,12 +160,12 @@ test("each level has one registry and policy consumers do not rematch variants",
   }
 
   const consumers = [
-    "davinci/vize_l1/src/container/vue/descriptor/policy.rs",
-    "davinci/vize_l1/src/container/vue/descriptor/vue1/view.rs",
-    "davinci/vize_l1/src/container/vue/descriptor/vue2/view.rs",
-    "davinci/vize_l1_to_l2/src/dialect/vue3/native_file/selected_scoped.rs",
-    "davinci/vize_l2/src/lang/js/file/native/scoped.rs",
-    "davinci/vize_l4/src/framework/vue.rs",
+    "next/l1/src/container/vue/descriptor/policy.rs",
+    "next/l1/src/container/vue/descriptor/vue1/view.rs",
+    "next/l1/src/container/vue/descriptor/vue2/view.rs",
+    "next/l1_to_l2/src/dialect/vue3/native_file/selected_scoped.rs",
+    "next/l2/src/lang/js/file/native/scoped.rs",
+    "next/emitter/src/framework/vue.rs",
   ];
   for (const relative of consumers) {
     const source = maskRustSource(fs.readFileSync(path.join(repoRoot, relative), "utf8"));
@@ -177,7 +177,7 @@ test("each level has one registry and policy consumers do not rematch variants",
     );
   }
 
-  const featureRoot = path.join(repoRoot, "davinci/vize_l1/src/framework/vue/feature");
+  const featureRoot = path.join(repoRoot, "next/l1/src/framework/vue/feature");
   const featureModule = fs.readFileSync(path.join(featureRoot, "mod.rs"), "utf8");
   for (const feature of [
     "attribute",
@@ -203,7 +203,7 @@ test("each level has one registry and policy consumers do not rematch variants",
 
   for (const version of ["v0.rs", "v1.rs", "v2.rs", "v3.rs"])
     assert.ok(
-      fs.existsSync(path.join(repoRoot, "davinci/vize_l1/src/framework/vue/version", version)),
+      fs.existsSync(path.join(repoRoot, "next/l1/src/framework/vue/version", version)),
       `missing Vue version table ${version}`,
     );
 });
@@ -213,7 +213,7 @@ test("each level has one registry and policy consumers do not rematch variants",
 const proofOfConceptInputs =
   /\b(?:solid|svelte|astro|angular|coffee(?:script)?|moonbit|python|poc_support)\b/iu;
 const publicLevelDependency =
-  /^(?:vize_l[0-4](?:_to_l[0-4])?|oxc_\w+|ruff_python_(?:ast|parser)|ruff_text_size|poc-support)$/u;
+  /^(?:vize_shared_lib|vize_ir_l[1-3](?:_to_l[1-3])?|vize_compiler_emitter|oxc_\w+|ruff_python_(?:ast|parser)|ruff_text_size|poc-support)$/u;
 
 function workspaceMembers(): string[] {
   const workspace = fs.readFileSync(path.join(repoRoot, "Cargo.toml"), "utf8");
@@ -235,7 +235,9 @@ test("proof-of-concept inputs stay in examples on public level APIs", () => {
       `${crate} reaches past the level crates`,
     );
   }
-  const levels = workspaceMembers().filter((member) => /\/vize_l\d/u.test(member));
+  const levels = workspaceMembers().filter((member) =>
+    /^(?:next|shared\/shared_lib(?:_derive)?)(?:\/|$)/u.test(member),
+  );
   assert.ok(levels.length >= 8, "the workspace lists the level crates");
   const named = levels
     .flatMap((crate) => rustFiles(path.join(repoRoot, crate, "src")))

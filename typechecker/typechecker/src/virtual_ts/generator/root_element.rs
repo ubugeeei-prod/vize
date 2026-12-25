@@ -1,8 +1,8 @@
 //! The DOM type of every possible single template root.
 
+use vize_ast::{ElementNode, Namespace, PropNode, RootNode, TemplateChildNode};
 use vize_carton::{CompactString, FxHashSet, append, cstr, is_native_tag};
-use vize_croquis::Croquis;
-use vize_relief::{ElementNode, Namespace, PropNode, RootNode, TemplateChildNode};
+use vize_semantic::Croquis;
 
 use crate::virtual_ts::{
     component_reference::component_binding_reference,

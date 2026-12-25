@@ -3,7 +3,7 @@
   "id": "lsp/regression/workspace-tsconfig-inheritance-9842",
   "provenance": {
     "fixCommit": "e615c9a4e471e6e14e0f8169c182e97cbdf2923b",
-    "witnessPath": "crates/vize_maestro/src/server/state/project_contexts/tests.rs",
+    "witnessPath": "language_tools/server/src/server/state/project_contexts/tests.rs",
     "witnessTest": "package_without_a_local_config_inherits_the_workspace_tsconfig",
     "issue": "https://github.com/ubugeeei-prod/vize/issues/9842",
     "inputOrigin": "exact root manifest, root tsconfig, ambient declaration, package manifest and SFC from issue #9842",

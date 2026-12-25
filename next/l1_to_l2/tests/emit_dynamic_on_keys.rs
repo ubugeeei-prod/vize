@@ -14,7 +14,9 @@
 use crate::support;
 
 use support::with_transformed;
-use vize_l4::targets::dom::artifact::{EmitError, UnsupportedReason as Reason, emit_dom};
+use vize_compiler_emitter::targets::dom::artifact::{
+    EmitError, UnsupportedReason as Reason, emit_dom,
+};
 
 fn assembled(source: &str) -> String {
     with_transformed(source, |lowered, _folio, facts, _budget| {

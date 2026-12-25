@@ -183,9 +183,9 @@ impl ReadDemand {
 use crate::context::TemplateDocumentKind;
 use crate::linter::sfc_scripts::SfcScripts;
 use crate::markup::LintInput;
-use vize_atelier_sfc::croquis::SfcCroquisOptions;
-use vize_croquis::Croquis;
-use vize_l0::dialect::VueDialect;
+use vize_compiler_sfc::croquis::SfcCroquisOptions;
+use vize_semantic::Croquis;
+use vize_shared_lib::dialect::VueDialect;
 
 /// Document-level inputs shared by the template-rule passes.
 ///
@@ -194,11 +194,11 @@ use vize_l0::dialect::VueDialect;
 /// `v-for`) without growing the already-wide pass signatures.
 #[derive(Clone, Copy)]
 pub(crate) struct TemplateRuleEnv<'a> {
-    pub sfc_descriptor: Option<&'a vize_atelier_sfc::SfcDescriptor<'a>>,
+    pub sfc_descriptor: Option<&'a vize_compiler_sfc::SfcDescriptor<'a>>,
     pub sfc_scripts: Option<&'a dyn crate::linter::sfc_scripts::ScriptParses>,
     pub art_script_analysis: Option<&'a Croquis>,
     /// Completed Davinci petite-vue meaning for standalone HTML, when admitted.
-    pub petite_document: Option<&'a vize_l2::dialect::petite::PetiteDocument<'a, 'a>>,
+    pub petite_document: Option<&'a vize_ir_l2::dialect::petite::PetiteDocument<'a, 'a>>,
     /// Exact-node pragmas are applied after all complete-SFC producers join.
     pub defer_exact_suppressions: bool,
     pub dialect: VueDialect,
@@ -214,7 +214,7 @@ pub(crate) struct TemplateRuleEnv<'a> {
 #[derive(Clone)]
 pub(crate) struct MacroTypeResolution<'a> {
     pub filename: std::borrow::Cow<'a, str>,
-    pub sources: Option<&'a vize_atelier_sfc::script::TypeSourceSnapshot>,
+    pub sources: Option<&'a vize_compiler_sfc::script::TypeSourceSnapshot>,
 }
 
 impl<'a> MacroTypeResolution<'a> {
@@ -253,7 +253,7 @@ pub(crate) fn analyze_descriptor_for_lint_with_template(
     let template = template.map(crate::markup::LintInput::lint_template);
     match resolve {
         Some(resolve) => {
-            vize_atelier_sfc::croquis::analyze_sfc_descriptor_with_lint_template_resolved(
+            vize_compiler_sfc::croquis::analyze_sfc_descriptor_with_lint_template_resolved(
                 scripts,
                 template,
                 options,
@@ -261,7 +261,7 @@ pub(crate) fn analyze_descriptor_for_lint_with_template(
                 resolve.sources,
             )
         }
-        None => vize_atelier_sfc::croquis::analyze_sfc_descriptor_with_lint_template(
+        None => vize_compiler_sfc::croquis::analyze_sfc_descriptor_with_lint_template(
             scripts, template, options,
         ),
     }
@@ -295,7 +295,7 @@ pub(super) fn analyze_descriptor_for_component_reads(
     let template = template.map(crate::markup::LintInput::lint_template);
     let (mut analysis, packet) = match resolve {
         Some(resolve) => {
-            vize_atelier_sfc::croquis::analyze_sfc_descriptor_with_lint_template_and_occurrences_resolved(
+            vize_compiler_sfc::croquis::analyze_sfc_descriptor_with_lint_template_and_occurrences_resolved(
                 scripts,
                 template,
                 options,
@@ -304,7 +304,7 @@ pub(super) fn analyze_descriptor_for_component_reads(
             )
         }
         None => {
-            vize_atelier_sfc::croquis::analyze_sfc_descriptor_with_lint_template_and_occurrences(
+            vize_compiler_sfc::croquis::analyze_sfc_descriptor_with_lint_template_and_occurrences(
                 scripts, template, options,
             )
         }

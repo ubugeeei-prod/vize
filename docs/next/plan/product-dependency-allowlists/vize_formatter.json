@@ -2,6 +2,6 @@
   "schema": "vize.product-dependency-allowlist",
   "version": 1,
   "baselineRevision": "d9bab8d2708f66e53606b5ad29e42f2a471de51d",
-  "root": "vize_glyph",
+  "root": "vize_formatter",
   "entries": []
 }

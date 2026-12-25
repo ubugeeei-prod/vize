@@ -6,9 +6,9 @@
 
 use core::fmt;
 
-use vize_l0::Span;
-use vize_l0::id::NodeId;
-use vize_l2::op::{BindingOp, Op, OriginalForOp};
+use vize_ir_l2::op::{BindingOp, Op, OriginalForOp};
+use vize_shared_lib::Span;
+use vize_shared_lib::id::NodeId;
 
 /// Stable census bucket for an L2 DOM emission refusal.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

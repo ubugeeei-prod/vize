@@ -12,7 +12,7 @@ export const INIT_LINT_PRESET = "happy-path";
 /** `settings.vize.helpLevel` both Oxlint entry points run with. */
 export const INIT_LINT_HELP_LEVEL = "short";
 
-/** VS Code extension id published from `editors/vscode`. */
+/** VS Code extension id published from `language_tools/editors/vscode`. */
 export const VSCODE_EXTENSION_ID = "ubugeeei.vize";
 
 /** Minimum project config written only when typechecking is selected and no config exists. */
@@ -147,9 +147,9 @@ export function renderVscodeExtensions(indent: string | number): string {
 /** Editor integrations shipped from this repo, reported alongside the VS Code one. */
 export const EDITOR_INTEGRATIONS = [
   "VS Code: ubugeeei.vize (recommended in .vscode/extensions.json)",
-  "Zed: editors/zed",
-  "Neovim: editors/nvim",
-  "Vim: editors/vim",
-  "Helix: editors/helix",
-  "Emacs: editors/emacs",
+  "Zed: language_tools/editors/zed",
+  "Neovim: language_tools/editors/nvim",
+  "Vim: language_tools/editors/vim",
+  "Helix: language_tools/editors/helix",
+  "Emacs: language_tools/editors/emacs",
 ] as const;

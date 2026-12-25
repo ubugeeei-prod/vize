@@ -9,12 +9,12 @@ use crate::virtual_ts::scope::{
 };
 use crate::virtual_ts::{VirtualTsOptions, VizeMapping, VizeSemanticLink, VizeSemanticLinkKind};
 use vize_carton::{FxHashSet, String, append};
-use vize_croquis::{BindingType, Croquis};
+use vize_semantic::{BindingType, Croquis};
 
 /// Emit the profiled Options API variables without growing the root generator.
 #[expect(clippy::too_many_arguments, reason = "independent emitter inputs")]
 pub(in crate::virtual_ts::generator) fn emit_options_api_variables(
-    parses: Option<&vize_croquis::script_parser::ScriptParses<'_>>,
+    parses: Option<&vize_semantic::script_parser::ScriptParses<'_>>,
     enabled: bool,
     output: (
         &mut crate::virtual_ts::TextBuf,
@@ -61,7 +61,7 @@ pub(in crate::virtual_ts::generator) fn emit_options_api_variables(
 // (`TS2451`) and win with `any`.
 #[expect(clippy::too_many_arguments, reason = "independent emitter inputs")]
 fn generate_options_api_variables(
-    parses: Option<&vize_croquis::script_parser::ScriptParses<'_>>,
+    parses: Option<&vize_semantic::script_parser::ScriptParses<'_>>,
     mut ts: &mut crate::virtual_ts::TextBuf,
     summary: &Croquis,
     options: &VirtualTsOptions,

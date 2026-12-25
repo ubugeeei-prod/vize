@@ -18,7 +18,7 @@ use crate::ide::{IdeContext, offset_to_position, position_to_offset};
 
 pub(super) struct ImportProjection {
     /// Overlay path beside the SFC, so relative specifiers read the same.
-    pub(super) path: vize_l0::String,
+    pub(super) path: vize_shared_lib::String,
     pub(super) text: String,
     /// Byte offset of the script content in the SFC.
     script_start: usize,
@@ -51,7 +51,7 @@ impl ImportProjection {
             return None;
         }
         let source_path = ctx.uri.to_file_path().ok()?;
-        let path = vize_l0::cstr!("{}.__vize_imports__.{extension}", source_path.to_str()?);
+        let path = vize_shared_lib::cstr!("{}.__vize_imports__.{extension}", source_path.to_str()?);
 
         let used = template_used_imports(ctx, descriptor, content, extension)?;
         let mut text = content.to_string();
@@ -93,47 +93,47 @@ fn template_used_imports(
     extension: &str,
 ) -> Option<Vec<String>> {
     let patterned = ctx.state.patterned_template_enabled();
-    let descriptor = vize_atelier_sfc::prepare_root_patterned_template(
+    let descriptor = vize_compiler_sfc::prepare_root_patterned_template(
         descriptor,
         patterned,
         false,
         Default::default(),
     )
     .ok()?;
-    let template_allocator = vize_l0::Allocator::new();
+    let template_allocator = vize_shared_lib::Allocator::new();
     let parsed = descriptor
         .template
         .as_ref()
-        .map(|template| vize_armature::parse(&template_allocator, &template.content));
+        .map(|template| vize_parser::parse(&template_allocator, &template.content));
     // Extension notices (such as a rewritten self-closing tag) lose no reads;
     // any other parse error can hide one.
     let template_ok = parsed.as_ref().is_none_or(|(_, errors)| {
         errors
             .iter()
-            .all(|error| error.code == vize_relief::ErrorCode::ExtendPoint)
+            .all(|error| error.code == vize_ast::ErrorCode::ExtendPoint)
     });
-    let mut options = vize_atelier_sfc::croquis::SfcCroquisOptions::full();
+    let mut options = vize_compiler_sfc::croquis::SfcCroquisOptions::full();
     options.analyzer_options.experimental_patterned_template = patterned;
     options.unused_bindings = true;
     let ast = parsed.as_ref().map(|(root, _)| root);
     let croquis = if ctx.state.legacy_vue2_enabled() {
-        vize_atelier_sfc::croquis::analyze_sfc_descriptor_with_context_legacy_vue2(
+        vize_compiler_sfc::croquis::analyze_sfc_descriptor_with_context_legacy_vue2(
             &descriptor,
             ast,
             options,
         )
         .croquis
     } else if ctx.state.options_api_enabled() {
-        vize_atelier_sfc::croquis::analyze_sfc_descriptor_with_context_options_api(
+        vize_compiler_sfc::croquis::analyze_sfc_descriptor_with_context_options_api(
             &descriptor,
             ast,
             options,
         )
         .croquis
     } else {
-        vize_atelier_sfc::croquis::analyze_sfc_descriptor(&descriptor, ast, options)
+        vize_compiler_sfc::croquis::analyze_sfc_descriptor(&descriptor, ast, options)
     };
-    let unused: &[vize_l0::CompactString] = if template_ok {
+    let unused: &[vize_shared_lib::CompactString] = if template_ok {
         &croquis.unused_bindings
     } else {
         &[]

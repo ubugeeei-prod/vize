@@ -17,7 +17,7 @@ use super::super::options_api::{
 use super::inherited::collect_inherited_components;
 use super::{BridgeSpans, MappedType, OptionsApiBridge, OptionsFunction, OptionsFunctionKind};
 use vize_carton::{CompactString, FxHashSet, String, append};
-use vize_l0::ts;
+use vize_shared_lib::ts;
 
 /// Generated prefix that wraps a concise arrow body into a statement body.
 const ARROW_BODY_PREFIX: &str = "{ return ";

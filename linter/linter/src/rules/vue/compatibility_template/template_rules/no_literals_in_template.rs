@@ -8,8 +8,8 @@ use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::visitor::has_free_reference;
 use oxc_ast::ast::Expression;
 use oxc_span::GetSpan;
-use vize_armature::patterns::attribute_source_span;
-use vize_relief::{DirectiveNode, ElementNode, ExpressionNode};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode};
+use vize_parser::patterns::attribute_source_span;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-literals-in-template",

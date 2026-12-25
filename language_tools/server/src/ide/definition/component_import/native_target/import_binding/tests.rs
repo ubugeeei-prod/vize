@@ -5,12 +5,12 @@ use tower_lsp::lsp_types::Url;
 const IMPORT: &str = "import Child from '@scope/ui/Level11.vue';";
 
 fn admitted(script: &str, template: &str, tag: &str) -> (Option<usize>, usize) {
-    let source = vize_l0::cstr!(
+    let source = vize_shared_lib::cstr!(
         "<script setup lang=\"ts\">\n{script}\n</script>\n<template>{template}</template>"
     );
     let state = ServerState::new();
     let uri = Url::parse("file:///native-binding-proof/App.vue").unwrap();
-    let needle = vize_l0::cstr!("<{tag}");
+    let needle = vize_shared_lib::cstr!("<{tag}");
     let cursor = source.rfind(needle.as_str()).unwrap() + 1;
     let expected = source.find("@scope/ui/Level11.vue").unwrap();
     let ctx = IdeContext::testing(&state, &uri, cursor, source.into());
@@ -42,7 +42,7 @@ fn ordinary_default_alias_and_kebab_imports_keep_original_specifier_offsets() {
             "child-card",
         ),
     ] {
-        let template = vize_l0::cstr!("<{tag} :depth=\"1\" />");
+        let template = vize_shared_lib::cstr!("<{tag} :depth=\"1\" />");
         let (actual, expected) = admitted(script, &template, tag);
         assert_eq!(actual, Some(expected), "{script}");
     }
@@ -54,7 +54,7 @@ fn multiline_and_commented_imports_return_the_parsed_specifier() {
         "import Child from\n  '@scope/ui/Level11.vue';",
         "import Child from /* ui */ '@scope/ui/Level11.vue';",
     ] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<script setup lang=\"ts\">\n{script}\n</script>\n<template><Child :depth=\"1\" /></template>"
         );
         let state = ServerState::new();
@@ -127,8 +127,8 @@ fn builtin_components_keep_their_runtime_identity() {
         "Suspense",
         "Component",
     ] {
-        let script = vize_l0::cstr!("import {tag} from '@scope/ui/Level11.vue';");
-        let template = vize_l0::cstr!("<{tag} :depth=\"1\" />");
+        let script = vize_shared_lib::cstr!("import {tag} from '@scope/ui/Level11.vue';");
+        let template = vize_shared_lib::cstr!("<{tag} :depth=\"1\" />");
         assert_eq!(admitted(&script, &template, tag).0, None, "{tag}");
     }
 }
@@ -153,7 +153,7 @@ fn derived_pug_scopes_authenticate_only_the_mapped_component_use() {
         ),
         ("Host(v-slot=\"{ Child }\")\n  Child(:depth=\"1\")", false),
     ] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<script setup lang=\"ts\">\n{IMPORT}\n</script>\n<template lang=\"pug\">\n{template}\n</template>"
         );
         let state = ServerState::new();
@@ -180,7 +180,7 @@ fn patterned_arm_component_alias_blocks_the_unrelated_script_import() {
     let state = ServerState::new();
     state.load_workspace_config(project.path());
     let uri = Url::from_file_path(project.path().join("App.vue")).unwrap();
-    let source = vize_l0::cstr!(
+    let source = vize_shared_lib::cstr!(
         "<script setup lang=\"ts\">\n{IMPORT}\nconst subject = {{ component: Child }};\n</script>\n<template v-match=\"subject\"><section v-when=\"{{ component: const Child }}\"><Child :depth=\"1\" /></section></template>"
     );
     let cursor = source.rfind("<Child").unwrap() + 1;
@@ -200,7 +200,7 @@ fn art_variant_component_scopes_do_not_inherit_a_siblings_loop_alias() {
         ("<section v-for=\"Child in []\"><Child /></section>", false),
         ("<Child :depth=\"1\" />", true),
     ] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<script setup lang=\"ts\">\n{IMPORT}\n</script>\n<art title=\"Scope\" component=\"./Child.vue\"><variant name=\"First\" default><section v-for=\"Child in []\"><Child /></section></variant><variant name=\"Second\">{template}</variant></art>"
         );
         let state = ServerState::new();
@@ -237,7 +237,7 @@ fn attribute_values_cannot_impersonate_parsed_component_tags_or_props() {
         ("<Child :depth=\"1\"><!-- <Child/> --></Child>", "<Child"),
         ("<Child :depth=\"1\"></Child>", "</Child"),
     ] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<script setup lang=\"ts\">\n{IMPORT}\n</script>\n<template>{template}</template>"
         );
         let state = ServerState::new();
@@ -252,7 +252,7 @@ fn attribute_values_cannot_impersonate_parsed_component_tags_or_props() {
 fn genuine_tag_and_prop_tokens_survive_neighboring_attribute_strings() {
     let template = "<Child :depth=\"1\" :title=\"'<Child/>'\" />";
     for needle in ["<Child", ":depth"] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<script setup lang=\"ts\">\n{IMPORT}\n</script>\n<template>{template}</template>"
         );
         let state = ServerState::new();
@@ -285,7 +285,7 @@ fn pug_attribute_values_cannot_impersonate_component_tokens() {
         ("Child(:depth=\"1\")", "\nChild", true),
         ("Child(:depth=\"1\")", ":depth", true),
     ] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<script setup lang=\"ts\">\n{IMPORT}\n</script>\n<template lang=\"pug\">\n{template}\n</template>"
         );
         let state = ServerState::new();

@@ -9,7 +9,7 @@ import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { toolingProgram } from "./support/program-path.ts";
 import { parse } from "yaml";
-import { localImportInputs } from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+import { localImportInputs } from "../../.x/support/compat/github/plan-tooling-tests.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 type Step = { uses?: string; run?: string; with?: Record<string, unknown> };
@@ -23,13 +23,13 @@ for (const [file, id] of reports) {
     assert.equal(checkout?.with?.["fetch-depth"], 1);
     const sparse = String(checkout?.with?.["sparse-checkout"]).trim().split("\n");
     const scripts = steps.flatMap((step) =>
-      [...(step.run ?? "").matchAll(/\bnode (tools\/\S+\.(?:ts|mjs))/g)].map((match) => match[1]),
+      [...(step.run ?? "").matchAll(/\bnode (\.x\/\S+\.(?:ts|mjs))/g)].map((match) => match[1]),
     );
     assert.deepEqual(
       scripts,
       [
-        "tools/support/compat/github/composed-check-report.ts",
-        "tools/support/compat/github/comment-test-report.ts",
+        ".x/support/compat/github/composed-check-report.ts",
+        ".x/support/compat/github/comment-test-report.ts",
       ],
       "one authoritative composed gate plus the existing advisory reporter",
     );

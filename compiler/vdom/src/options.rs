@@ -3,8 +3,8 @@
 use serde::{Deserialize, Serialize};
 use vize_atelier_core::lane::ScriptTables;
 use vize_atelier_core::options::{BindingMetadata, CodegenMode};
-use vize_l0::String;
-use vize_l0::config::VueVersion;
+use vize_shared_lib::String;
+use vize_shared_lib::config::VueVersion;
 
 /// VDOM compiler options
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -87,7 +87,7 @@ pub struct DomCompilerOptions {
 
     /// Directive contracts from `vue.plugins` (#13074). Internal-only.
     #[serde(skip)]
-    pub directive_contracts: vize_l0::config::DirectiveContracts,
+    pub directive_contracts: vize_shared_lib::config::DirectiveContracts,
 }
 
 impl Default for DomCompilerOptions {
@@ -110,7 +110,7 @@ impl Default for DomCompilerOptions {
             is_ts: false,
             dialect: VueVersion::V3,
             script_tables: None,
-            directive_contracts: vize_l0::config::DirectiveContracts::EMPTY,
+            directive_contracts: vize_shared_lib::config::DirectiveContracts::EMPTY,
         }
     }
 }

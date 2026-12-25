@@ -10,7 +10,7 @@ for await (const chunk of process.stdin) chunks.push(chunk);
 const input = JSON.parse(Buffer.concat(chunks).toString("utf8"));
 assert.equal(input.backend, "vapor");
 assert.equal(vueVaporVersion, "3.6.0-rc.9");
-const fromUi = createRequire(new URL("../../../npm/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
 const fromVue = createRequire(fromUi.resolve("vue-vapor-runtime/package.json"));
 const compiler = fromVue("@vue/compiler-sfc");
 assert.equal(compiler.version, vueVaporVersion);

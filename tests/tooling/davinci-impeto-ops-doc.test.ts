@@ -11,7 +11,7 @@ function readRepoFile(...segments: string[]): string {
 }
 
 function rustMnemonics(): string[] {
-  const rust = readRepoFile("davinci", "vize_l3", "src", "op", "kind.rs");
+  const rust = readRepoFile("next", "l3", "src", "op", "kind.rs");
   return [
     ...new Set([...rust.matchAll(/Self::[A-Za-z]+ => "(l3\.[^"]+)"/gu)].map((match) => match[1])),
   ];
@@ -25,7 +25,7 @@ function referenceParserMnemonics(): string[] {
 }
 
 function tableRows(): Map<string, { vapor: string; vdom: string }> {
-  const doc = readRepoFile("docs/davinci", "plan", "impeto-ops.md");
+  const doc = readRepoFile("docs/next", "plan", "impeto-ops.md");
   const rows = new Map<string, { vapor: string; vdom: string }>();
 
   for (const line of doc.split("\n")) {
@@ -76,12 +76,12 @@ test("P3-5 Impeto op reference records the executable reference trace labels", (
 });
 
 test("P3-5 Impeto op reference is cross-linked from Folio docs and rustdoc", () => {
-  const folio = readRepoFile("docs/davinci", "plan", "folio-format-impeto.md");
-  const lib = readRepoFile("davinci", "vize_l3", "src", "lib.rs");
-  const phase = readRepoFile("docs/davinci", "plan", "phase-3.md");
+  const folio = readRepoFile("docs/next", "plan", "folio-format-impeto.md");
+  const lib = readRepoFile("next", "l3", "src", "lib.rs");
+  const phase = readRepoFile("docs/next", "plan", "phase-3.md");
 
   assert.match(folio, /\[`impeto-ops\.md`\]\(\.\/impeto-ops\.md\)/u);
-  assert.match(lib, /\[`docs\/davinci\/plan\/impeto-ops\.md`\]/u);
+  assert.match(lib, /\[`docs\/next\/plan\/impeto-ops\.md`\]/u);
   assert.match(phase, /P3-5 Impeto op reference doc/u);
   assert.match(phase, /\[P3-5 record\]\(\.\/phase-3-records\/p3-5\.md\)/u);
 });

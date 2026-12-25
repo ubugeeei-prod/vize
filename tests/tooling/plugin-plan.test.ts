@@ -1,6 +1,6 @@
 // Plugin API v2 contract (#13074): manifests lower to one canonical plan that
 // the native verifier re-reads byte for byte. The resolve fixtures are shared
-// with `crates/vize_carton/src/config/plugin_plan/tests.rs`. Regenerate with:
+// with `shared/carton/src/config/plugin_plan/tests.rs`. Regenerate with:
 //   VIZE_PLUGIN_PLAN_FIXTURES=write node --test tests/tooling/plugin-plan.test.ts
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -11,20 +11,20 @@ import {
   inspectPluginPlan,
   pluginPlanRefusals,
   verifyPluginPlan,
-} from "../../crates/vize_carton/src/config/loader/plugin-inspect.js";
+} from "../../shared/carton/src/config/loader/plugin-inspect.js";
 import {
   PLUGIN_ENTRY,
   PLUGIN_REGISTRY,
   VizePluginPlanError,
   callbackKey,
   resolvePluginPlan,
-} from "../../crates/vize_carton/src/config/loader/plugin-plan.js";
-import { definePlugin } from "../../npm/plugin-sdk/index.js";
+} from "../../shared/carton/src/config/loader/plugin-plan.js";
+import { definePlugin } from "../../linter/plugin-sdk/index.js";
 import {
   PLUGIN_ENTRY as SDK_ENTRY,
   defineRule,
   defineVizePlugin,
-} from "../../npm/plugin-sdk/v2.js";
+} from "../../linter/plugin-sdk/v2.js";
 
 type Manifest = { capabilities: { id: string }[] } & Record<string, unknown>;
 type FixtureEntry = {

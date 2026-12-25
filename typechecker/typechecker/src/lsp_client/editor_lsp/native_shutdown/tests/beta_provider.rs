@@ -2,7 +2,7 @@ use super::super::{BETA_DARWIN_ARM64, BETA_LINUX_X64, image_digest};
 use crate::{file_uri::path_to_file_uri, lsp_client::editor_lsp::EditorLspSession};
 use serde_json::{Value, json};
 use std::{fs, path::Path, process::Command};
-use vize_l0::{FxHashMap, cstr};
+use vize_shared_lib::{FxHashMap, cstr};
 
 const TEST: &str = "lsp_client::editor_lsp::native_shutdown::tests::beta_provider::exact_beta_editor_owner_keeps_whole_diagnostics_and_clean_eof_shutdown";
 const PROVIDER: &str = "VIZE_TEST_NATIVE_BETA_TSGO";
@@ -20,7 +20,7 @@ fn exact_beta_editor_owner_keeps_whole_diagnostics_and_clean_eof_shutdown() {
     let native = std::env::var_os(PROVIDER).expect("exact beta provider is required");
     let native = Path::new(&native).canonicalize().unwrap();
     let digest = image_digest(fs::File::open(&native).unwrap()).unwrap();
-    let digest: vize_l0::String = digest.iter().map(|byte| cstr!("{byte:02x}")).collect();
+    let digest: vize_shared_lib::String = digest.iter().map(|byte| cstr!("{byte:02x}")).collect();
     assert!(matches!(
         digest.as_str(),
         BETA_LINUX_X64 | BETA_DARWIN_ARM64

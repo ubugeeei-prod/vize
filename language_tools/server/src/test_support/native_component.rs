@@ -11,7 +11,7 @@ use std::{
     sync::Arc,
 };
 use tower_lsp::lsp_types::Url;
-use vize_canon::{CorsaBridge, CorsaBridgeConfig};
+use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
 
 pub(crate) struct Workspace {
     pub(crate) directory: tempfile::TempDir,
@@ -82,12 +82,12 @@ impl Workspace {
             } else {
                 ""
             };
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<script setup lang=\"ts\"{parameters}>\ndefineProps<{{ depth: {ty};{items} }}>();\n</script>\n<template><div /></template>\n"
             );
             write(
                 root,
-                vize_l0::cstr!("node_modules/@scope/ui/src/{name}.vue").as_str(),
+                vize_shared_lib::cstr!("node_modules/@scope/ui/src/{name}.vue").as_str(),
                 &source,
             );
         }
@@ -98,13 +98,13 @@ impl Workspace {
     pub(crate) fn target(&self, name: &str) -> PathBuf {
         self.directory
             .path()
-            .join(vize_l0::cstr!("node_modules/@scope/ui/src/{name}.vue").as_str())
+            .join(vize_shared_lib::cstr!("node_modules/@scope/ui/src/{name}.vue").as_str())
             .canonicalize()
             .expect("target exists")
     }
 
     pub(crate) fn source(name: &str) -> String {
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "<script setup lang=\"ts\">\nconst unicode = '雪🌸';\nimport Child from '@scope/ui/{name}.vue';\n</script>\n<template><Child :depth=\"1\" /></template>\n"
         ).into()
     }

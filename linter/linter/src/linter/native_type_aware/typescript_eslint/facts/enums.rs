@@ -5,7 +5,7 @@
 use super::super::tree;
 use corsa::lint::LintNode;
 use serde_json::Value;
-use vize_l0::{FxHashMap, String as CompactString, cstr};
+use vize_shared_lib::{FxHashMap, String as CompactString, cstr};
 
 /// Attaches `__previousEnumFirstMember` to every enum declaration that merges
 /// with an earlier one that has members.

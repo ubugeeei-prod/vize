@@ -93,7 +93,7 @@ fn art_variant_hover_resolves_imports_after_diagnostics() {
             };
             assert_eq!(
                 markup.value,
-                vize_l0::cstr!("```typescript\n{expected}\n```").as_str(),
+                vize_shared_lib::cstr!("```typescript\n{expected}\n```").as_str(),
                 "{word}"
             );
             let range = hover.range.expect("art hover range");

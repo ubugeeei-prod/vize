@@ -5,7 +5,7 @@ mod static_expr;
 mod ts_view;
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l2::op::{Attribute, BindingOp};
+use vize_ir_l2::op::{Attribute, BindingOp};
 
 use super::EmitCx;
 use super::EmitError;

@@ -8,7 +8,7 @@
     reason = "the test compares whole compiled modules"
 )]
 
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, TemplateCompileOptions, compile_sfc, parse_sfc,
 };
 

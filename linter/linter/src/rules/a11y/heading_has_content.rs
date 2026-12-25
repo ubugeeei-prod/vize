@@ -10,7 +10,7 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::markup::{MarkupBindingKind, MarkupContext, MarkupElement, MarkupNode, MarkupRule};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
 
 use super::content_options::ContentOptions;
 use super::markup_helpers::get_static_or_bound_literal_markup_value;
@@ -48,7 +48,9 @@ impl Default for HeadingHasContent {
 
 impl HeadingHasContent {
     /// Build the rule from `linter.ruleOptions["a11y/heading-has-content"]`.
-    pub(crate) fn from_options(options: &vize_l0::config::HeadingHasContentOptions) -> Self {
+    pub(crate) fn from_options(
+        options: &vize_shared_lib::config::HeadingHasContentOptions,
+    ) -> Self {
         Self {
             options: ContentOptions::from_config(options),
         }

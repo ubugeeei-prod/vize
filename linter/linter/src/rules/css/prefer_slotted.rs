@@ -24,8 +24,8 @@
 //! ```
 
 use cssparser::{Parser, ParserInput, Token};
-use vize_l0::Span;
-use vize_l1::css::StyleSheet;
+use vize_ir_l1::css::StyleSheet;
+use vize_shared_lib::Span;
 
 use crate::diagnostic::Severity;
 
@@ -327,7 +327,7 @@ mod tests {
 
     #[test]
     fn test_reads_preprocessor_selectors() {
-        use vize_l1::css::lang::StyleLanguage;
+        use vize_ir_l1::css::lang::StyleLanguage;
         let linter = create_linter();
         let scss = ".a {\n  // slot is fine in a comment\n  slot > .b { color: red; }\n  .c >>> .d { color: red; }\n}";
         let result = linter.lint_block(scss, 0, StyleLanguage::Scss, true);
@@ -411,7 +411,7 @@ slot-label { color: red; }
 
     #[test]
     fn test_only_actual_slotted_selector_suppresses_slot_warning() {
-        use vize_l1::css::lang::StyleLanguage;
+        use vize_ir_l1::css::lang::StyleLanguage;
 
         let linter = create_linter();
         let declarations_only = "slot { color: red; } .demo::before { content: \":slotted\"; }";

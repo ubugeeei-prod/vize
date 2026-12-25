@@ -79,13 +79,13 @@ jobs {
             - 'Cargo.lock'
             - 'Cargo.toml'
             \(layout.rustSources.map((sources) -> "- '\(sources)'").join("\n  "))
-            - 'npm/native/**'
-            - 'npm/cli/**'
-            - 'npm/builder/vite/**'
-            - 'npm/framework/nuxt/**'
-            - 'npm/framework/nuxt-lint-config/**'
-            - 'npm/builder/vite-musea/**'
-            - 'npm/framework/musea-nuxt/**'
+            - 'ffi/node/**'
+            - 'cli/npm/vize/**'
+            - 'builders/vite/**'
+            - 'builders/nuxt/**'
+            - 'linter/adapters/nuxt-lint-config/**'
+            - 'gallery/adapters/vite-plugin/**'
+            - 'gallery/adapters/nuxt/**'
             - 'pnpm-lock.yaml'
             - 'pnpm-workspace.yaml'
             - 'rust-toolchain.toml'
@@ -108,8 +108,8 @@ jobs {
             - 'tests/snapshots/build/generic.ts'
             - 'tests/snapshots/build/__snapshots__/generic-*.snap'
             - 'tests/tooling/cli-lint-contract.test.ts'
-            - 'tools/ci/commands/github/app-e2e-*.ts'
-            - 'tools/support/**'
+            - '.x/ci/commands/github/app-e2e-*.ts'
+            - '.x/support/**'
             - 'tools/moon/**'
             - 'config/vite-plus/**'
             - 'tsconfig.json'
@@ -179,7 +179,7 @@ jobs {
       matrix = "${{ fromJSON(needs.app-readiness-plan.outputs.matrix) }}"
     }
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/10-app-e2e/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/10-app-e2e/scripts"
     }
     steps = new Listing {
       ci.checkoutAt("${{ github.sha }}")
@@ -229,7 +229,7 @@ jobs {
           PRODUCER_RESULT = "${{ needs.app-readiness-producer.result }}"
           PLANNED_COUNT = "${{ needs.app-readiness-plan.outputs.count }}"
         }
-        run = #"node tools/ci/commands/github/app-e2e-aggregate.ts readiness all "$RUN_REQUIRED" "$PLAN_RESULT" "$PRODUCER_RESULT" "$PLANNED_COUNT""#
+        run = #"node .x/ci/commands/github/app-e2e-aggregate.ts readiness all "$RUN_REQUIRED" "$PLAN_RESULT" "$PRODUCER_RESULT" "$PLANNED_COUNT""#
       }
     }
   }
@@ -402,7 +402,7 @@ jobs {
           PLANNED_COUNT = "${{ needs.app-e2e-plan.outputs.count }}"
           PLANNED_SUITE = "${{ needs.app-e2e-plan.outputs.suite }}"
         }
-        run = #"node tools/ci/commands/github/app-e2e-aggregate.ts full "$PLANNED_SUITE" true "$PLAN_RESULT" "$PRODUCER_RESULT" "$PLANNED_COUNT""#
+        run = #"node .x/ci/commands/github/app-e2e-aggregate.ts full "$PLANNED_SUITE" true "$PLAN_RESULT" "$PRODUCER_RESULT" "$PLANNED_COUNT""#
       }
     }
   }

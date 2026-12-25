@@ -3,7 +3,7 @@
 use serde_json::{Value, json};
 use tempfile::{TempDir, tempdir};
 use tower_lsp::lsp_types::Url;
-use vize_canon::{LspLocation, LspPosition, LspRange};
+use vize_typechecker::{LspLocation, LspPosition, LspRange};
 
 use super::super::{ModuleLocationMapping, module_definition_from_native};
 use crate::ide::corsa_support::{CanonicalMaterializedSource, CanonicalVirtualDocument};
@@ -25,7 +25,7 @@ fn empty_projection() -> VirtualTsResult {
         semantic_links: Vec::new(),
         prop_default_key_links: Vec::new(),
         diagnostic_mappings: Vec::new(),
-        import_source_map: vize_canon::ImportSourceMap::empty(),
+        import_source_map: vize_typechecker::ImportSourceMap::empty(),
     }
 }
 
@@ -45,7 +45,7 @@ impl Fixture {
         );
         let document = CanonicalVirtualDocument {
             source_uri: importer.clone(),
-            request_uri: vize_l0::cstr!("{importer}.ts"),
+            request_uri: vize_shared_lib::cstr!("{importer}.ts"),
             virtual_result: empty_projection(),
             dependencies: Vec::new(),
             materialized_sources: Vec::new(),
@@ -169,9 +169,9 @@ fn complete_module_mapping_keeps_synthetic_materialized_aliases_and_deduplicates
         .push(CanonicalMaterializedSource {
             source_uri: fixture.selected.clone(),
             source: "<template />\n".into(),
-            request_uri: vize_l0::cstr!("{shadow}"),
+            request_uri: vize_shared_lib::cstr!("{shadow}"),
             virtual_result: empty_projection(),
-            mapping_kind: vize_canon::CorsaMaterializedMappingKind::Synthetic,
+            mapping_kind: vize_typechecker::CorsaMaterializedMappingKind::Synthetic,
         });
     let context = fixture.context();
     assert!(

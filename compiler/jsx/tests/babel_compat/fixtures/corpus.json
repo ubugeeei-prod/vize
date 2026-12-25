@@ -5,8 +5,8 @@
     "plugin": "@vue/babel-plugin-jsx",
     "pluginVersion": "2.0.1",
     "babelCore": "7.29.0",
-    "regenerate": "node crates/vize_atelier_jsx/tests/babel_compat/oracle.ts --write",
-    "verify": "node crates/vize_atelier_jsx/tests/babel_compat/oracle.ts --check"
+    "regenerate": "node compiler/jsx/tests/babel_compat/oracle.ts --write",
+    "verify": "node compiler/jsx/tests/babel_compat/oracle.ts --check"
   },
   "dialectCoverage": {
     "state": "source-inspected",

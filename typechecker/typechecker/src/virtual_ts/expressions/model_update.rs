@@ -8,7 +8,7 @@
 use std::ops::Range;
 
 use vize_carton::{String, append, camelize};
-use vize_croquis::croquis::{ComponentUsage, PassedProp};
+use vize_semantic::croquis::{ComponentUsage, PassedProp};
 
 use crate::virtual_ts::helpers::{push_ts_string_literal, to_safe_identifier_fragment};
 use crate::virtual_ts::types::{VizeMapping, VizeSubSpan};
@@ -148,10 +148,10 @@ mod tests {
     fn model_projection(hoisted: bool, generic: Option<&str>) -> vize_carton::String {
         let script = "import Child from './Child.vue'; let value = 'a';";
         let allocator = vize_carton::Allocator::new();
-        let (root, errors) = vize_armature::parse(&allocator, "<Child v-model=\"value\" />");
+        let (root, errors) = vize_parser::parse(&allocator, "<Child v-model=\"value\" />");
         assert_eq!(errors.len(), 0);
         let mut analyzer =
-            vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+            vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full());
         analyzer.analyze_script_setup(script);
         analyzer.analyze_template(&root);
         let summary = analyzer.finish();

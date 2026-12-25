@@ -12,8 +12,8 @@ mod tests;
 
 use crate::markup::htmlish::lex::compat::Callbacks;
 use crate::markup::token::QuoteType;
-use vize_l0::ErrorCode;
-use vize_l0::Vec;
+use vize_shared_lib::ErrorCode;
+use vize_shared_lib::Vec;
 
 use crate::markup::htmlish::parse::SurfaceError;
 use crate::markup::htmlish::surface::{HeaderAnalysis, TagKindInfo};

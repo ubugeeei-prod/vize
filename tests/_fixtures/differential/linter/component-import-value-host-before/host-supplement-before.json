@@ -4,7 +4,7 @@
   "sourceTree": "4171ca983af96da63f7d51d60184ca8bf817a403",
   "entries": [
     {
-      "path": "crates/vize/tests/lint_component_value_reads_cli.rs",
+      "path": "cli/vize/tests/lint_component_value_reads_cli.rs",
       "gitEntryHex": ""
     },
     {

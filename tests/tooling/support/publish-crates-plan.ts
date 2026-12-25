@@ -4,7 +4,7 @@ import {
   blockedByManualPublishCrates,
   manualPublishCrates,
   publishedCrates,
-} from "../../../tools/support/release/publish_crates/main.ts";
+} from "../../../.x/support/release/publish_crates/main.ts";
 import { repoRoot } from "./release-command.ts";
 
 export type CargoMetadata = {

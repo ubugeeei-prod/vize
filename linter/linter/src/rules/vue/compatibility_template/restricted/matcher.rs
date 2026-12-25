@@ -4,10 +4,10 @@ use oxc_syntax::number::ToJsString;
 use regex::Regex;
 use serde_json::Value;
 use std::borrow::Cow;
-use vize_l0::config::esquery::{
+use vize_shared_lib::config::esquery::{
     Combinator, HasArgument, Operator, Selector, Simple, Value as Expected,
 };
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
 
 /// Every node of the tree in pre-order with its parent, field and position
 /// among siblings.

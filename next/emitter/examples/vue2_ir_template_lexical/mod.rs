@@ -2,8 +2,8 @@
 //! Original source and explicit caller-owned binding identities are preserved.
 
 use alloc::vec::Vec;
-use vize_l2::resolution::{BindingId, BindingLookup};
-use vize_l4::expr::vue::{Access, Binding};
+use vize_compiler_emitter::expr::vue::{Access, Binding};
+use vize_ir_l2::resolution::{BindingId, BindingLookup};
 
 const NAMES: &[&str] = &[
     "a",
@@ -67,7 +67,7 @@ pub(super) fn capture_rows() -> Vec<serde_json::Value> {
             })
             .collect::<Vec<_>>();
         for (expression, constructor) in expressions {
-            let source = vize_l0::cstr!("<div>{{{{ {expression} }}}}</div>");
+            let source = vize_shared_lib::cstr!("<div>{{{{ {expression} }}}}</div>");
             let mut row = super::capture(&source, &Lookup, &bindings);
             row["role"] = role.into();
             row["expression"] = expression.into();

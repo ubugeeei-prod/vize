@@ -89,14 +89,9 @@ fn recovered_verbatim_boolean_and_missing_values_keep_exact_origin_failure() {
                 ));
             }
             "<template><div title= ></div></template>" => {
-                assert!(
-                    selected
-                        .component()
-                        .carrier()
-                        .errors
-                        .iter()
-                        .any(|error| { error.code == vize_l0::ErrorCode::MissingAttributeValue })
-                );
+                assert!(selected.component().carrier().errors.iter().any(|error| {
+                    error.code == vize_shared_lib::ErrorCode::MissingAttributeValue
+                }));
                 assert!(
                     attribute
                         .surface()

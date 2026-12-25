@@ -2,11 +2,11 @@
 
 use super::{Context, Directive, NativeHoleKind, PreparedAttribute};
 use crate::native::ConstructionFactory;
-use vize_l0::Span;
-use vize_l1::framework::vue::directive::DirectivePrefix;
-use vize_l1::framework::vue::version::v3::directive::DirectiveKind;
-use vize_l1::markup::{Element, ElementClose};
-use vize_l2::op::{Attribute, Namespace};
+use vize_shared_lib::Span;
+use vize_ir_l1::framework::vue::directive::DirectivePrefix;
+use vize_ir_l1::framework::vue::version::v3::directive::DirectiveKind;
+use vize_ir_l1::markup::{Element, ElementClose};
+use vize_ir_l2::op::{Attribute, Namespace};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(in crate::native) enum HeaderAdmission {
@@ -25,8 +25,8 @@ pub(in crate::native) struct PreparedElement<'surface, 'a> {
     pub namespace: Namespace,
     pub children_namespace: Namespace,
     pub native: bool,
-    pub attributes: vize_l0::Vec<'a, Attribute<'a>>,
-    pub directives: vize_l0::Vec<'a, Directive>,
+    pub attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
+    pub directives: vize_shared_lib::Vec<'a, Directive>,
 }
 
 /// Validated source ordinals, bound to their original carrier, consumed once.
@@ -68,8 +68,8 @@ impl<'a> Context<'_, 'a> {
         if end.is_none() {
             self.hole(region, NativeHoleKind::MissingMarkup, opening);
         }
-        let mut attributes = vize_l0::Vec::new_in(&self.allocator);
-        let mut directives = vize_l0::Vec::new_in(&self.allocator);
+        let mut attributes = vize_shared_lib::Vec::new_in(&self.allocator);
+        let mut directives = vize_shared_lib::Vec::new_in(&self.allocator);
         let pre = carrier.open.is_verbatim();
         let mut component_name = None;
         let mut selector = None;
@@ -157,9 +157,9 @@ impl<'a> Context<'_, 'a> {
             namespace,
             children_namespace,
             native: component_name.is_none()
-                && (vize_l0::is_html_tag(tag)
-                    || vize_l0::is_svg_tag(tag)
-                    || vize_l0::is_math_ml_tag(tag)),
+                && (vize_shared_lib::is_html_tag(tag)
+                    || vize_shared_lib::is_svg_tag(tag)
+                    || vize_shared_lib::is_math_ml_tag(tag)),
             attributes,
             directives,
         }
@@ -217,11 +217,11 @@ mod tests {
     use crate::native::construction::Diagnostic;
     use crate::native::{NativeComponent, NativeObservations};
     use alloc::vec::Vec;
-    use vize_l0::{Allocator, SourceRoot, cstr};
-    use vize_l1::embed::Lang;
-    use vize_l1::markup::SurfaceChild;
-    use vize_l2::artifact::Builder;
-    use vize_l2::op::{Namespace, Op};
+    use vize_shared_lib::{Allocator, SourceRoot, cstr};
+    use vize_ir_l1::embed::Lang;
+    use vize_ir_l1::markup::SurfaceChild;
+    use vize_ir_l2::artifact::Builder;
+    use vize_ir_l2::op::{Namespace, Op};
 
     fn context<'component, 'a>(
         a: &'a Allocator,

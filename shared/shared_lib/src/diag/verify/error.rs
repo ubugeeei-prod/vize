@@ -3,7 +3,7 @@
 use crate::analysis::AnalysisError;
 use crate::diag::{Verdict, WitnessKey};
 use crate::pass::AnalysisId;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 /// Why a witness chain does not verify: the first failing link, by index in
 /// proof order, with the values that disagree — every variant is an exact

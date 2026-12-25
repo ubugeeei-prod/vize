@@ -5,9 +5,9 @@ use std::collections::BTreeSet;
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
 use vize_carton::{CompactString, FxHashSet};
-use vize_croquis::{Analyzer, AnalyzerOptions, Croquis};
+use vize_semantic::{Analyzer, AnalyzerOptions, Croquis};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 
 use super::super::{
     global_components::GlobalComponentPlan,

@@ -1,9 +1,9 @@
 //! `v-text` lowering into the Vue dialect text-content op.
 
-use vize_l0::{Box, String};
-use vize_l1::markup::Attribute;
-use vize_l2::op::{BindingOp, VueTextOp};
-use vize_l2::provenance::ProvenanceSink;
+use vize_ir_l1::markup::Attribute;
+use vize_ir_l2::op::{BindingOp, VueTextOp};
+use vize_ir_l2::provenance::ProvenanceSink;
+use vize_shared_lib::{Box, String};
 
 use super::binding::defer;
 use super::cx::{Cx, attr_slice, attr_span};

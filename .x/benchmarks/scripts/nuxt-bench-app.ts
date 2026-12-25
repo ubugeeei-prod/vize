@@ -1,6 +1,6 @@
 /**
  * Dependencies of the tool benchmark's Nuxt build surface. Nuxt and Vue come
- * from the pinned npm lockfile in tools/benchmarks/nuxt-app, resolved the way
+ * from the pinned npm lockfile in .x/benchmarks/nuxt-app, resolved the way
  * a user's app resolves them (no workspace overrides). `@vizejs/nuxt` is this
  * commit's build, installed beside them as package files.
  */
@@ -15,7 +15,7 @@ const benchDir = dirname(fileURLToPath(import.meta.url));
 const rootDir = resolve(benchDir, "..", "..", "..");
 
 export const NUXT_APP_DIR = resolve(benchDir, "..", "nuxt-app");
-export const VIZE_NUXT_PACKAGE_DIR = join(rootDir, "npm", "framework", "nuxt");
+export const VIZE_NUXT_PACKAGE_DIR = join(rootDir, "builders", "nuxt");
 
 export type NuxtBenchInstall = {
   modules: string;
@@ -35,7 +35,7 @@ export function prepareNuxtBenchInstall(
   const nuxtBin = join(modules, ".bin", "nuxt");
   if (!existsSync(nuxtBin)) {
     throw new Error(
-      `Nuxt benchmark app is not installed (${nuxtBin} missing). Run \`npm ci --prefix tools/benchmarks/nuxt-app\` first.`,
+      `Nuxt benchmark app is not installed (${nuxtBin} missing). Run \`npm ci --prefix .x/benchmarks/nuxt-app\` first.`,
     );
   }
   installPackageFiles(moduleDir, modules, "@vizejs/nuxt");

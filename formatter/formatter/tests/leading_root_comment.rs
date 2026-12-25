@@ -1,7 +1,7 @@
 //! Complete public original and independently authored first-root attachment laws.
 
 use serde::Deserialize;
-use vize_glyph::{EndOfLine, FormatOptions, format_sfc};
+use vize_formatter::{EndOfLine, FormatOptions, format_sfc};
 
 #[derive(Deserialize)]
 struct Case {

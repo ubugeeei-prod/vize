@@ -7,13 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const scratchRoot = path.join(repoRoot, "target", "vize-tests", "tooling-tests");
-const sourceCoverageScriptPath = path.join(
-  repoRoot,
-  "tools",
-  "ci",
-  "commands",
-  "source-coverage.ts",
-);
+const sourceCoverageScriptPath = path.join(repoRoot, ".x", "ci", "commands", "source-coverage.ts");
 
 function createReport(totals: unknown): string {
   fs.mkdirSync(scratchRoot, { recursive: true });

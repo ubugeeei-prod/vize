@@ -10,7 +10,7 @@ use crate::embed::{
 };
 use alloc::boxed::Box;
 use oxc_parser::{EmbeddingGoal, EmbeddingInput, EmbeddingInputError, EmbeddingObservation};
-use vize_l0::{Allocator, expression_guard::expression_is_safe_to_parse};
+use vize_shared_lib::{Allocator, expression_guard::expression_is_safe_to_parse};
 
 pub struct RetainedExpressionParser<'a> {
     allocator: &'a Allocator,

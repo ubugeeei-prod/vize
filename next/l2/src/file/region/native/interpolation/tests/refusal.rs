@@ -1,5 +1,5 @@
 use super::{Allocator, Kind, NativeInterpolationInput, State, Test, check, owner, same, selected};
-use vize_l0::id::NodeId;
+use vize_shared_lib::id::NodeId;
 
 #[test]
 fn repeated_root_event_retains_original_prefix_and_refused_input_without_duplicate_node() -> Test {

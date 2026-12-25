@@ -11,7 +11,7 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 use super::eval::Refusal;
 use super::value::Value;

@@ -11,9 +11,9 @@ use std::io::{self, BufRead, BufReader, BufWriter, Read};
 use clap::Args;
 use serde::Deserialize;
 use serde_json::Value;
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 #[cfg(test)]
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 mod dispatch;
 mod file_digest;
@@ -134,12 +134,12 @@ impl io::Write for ReplyStdout {
 
 /// `--features profiling` builds count every allocation of a session and
 /// write the totals to `$VIZE_CONTENT_MAPPER_ALLOC_REPORT` at EOF, for
-/// tools/benchmarks/scripts/content-mapper-replay.ts.
+/// .x/benchmarks/scripts/content-mapper-replay.ts.
 #[cfg(feature = "profiling")]
 mod allocation_report {
     use std::ffi::OsString;
 
-    use vize_l0::profiler::{
+    use vize_shared_lib::profiler::{
         allocation_snapshot, reset_allocation_counters, set_allocation_tracking_enabled,
     };
 

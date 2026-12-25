@@ -5,8 +5,8 @@
 
 use super::*;
 use crate::{SfcParseOptions, parse_sfc};
-use vize_croquis::binding_occurrences::{BindingIdentity, OccurrenceBlock};
-use vize_l0::Allocator;
+use vize_semantic::binding_occurrences::{BindingIdentity, OccurrenceBlock};
+use vize_shared_lib::Allocator;
 
 const ORIGINAL: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -20,7 +20,7 @@ fn analyze(
     let descriptor = parse_sfc(source, SfcParseOptions::default()).unwrap();
     let allocator = Allocator::default();
     let root = descriptor.template.as_ref().map(|template| {
-        let (root, errors) = vize_armature::parse(&allocator, &template.content);
+        let (root, errors) = vize_parser::parse(&allocator, &template.content);
         assert!(errors.is_empty());
         root
     });
@@ -260,7 +260,7 @@ fn unprovided_blocks_or_patterns_refuse_the_whole_packet_without_new_diagnostics
         let descriptor = parse_sfc(source, SfcParseOptions::default()).unwrap();
         let allocator = Allocator::default();
         let (root, errors) =
-            vize_armature::parse(&allocator, &descriptor.template.as_ref().unwrap().content);
+            vize_parser::parse(&allocator, &descriptor.template.as_ref().unwrap().content);
         assert!(errors.is_empty());
         let options = SfcCroquisOptions::lint_demand();
         let ordinary =

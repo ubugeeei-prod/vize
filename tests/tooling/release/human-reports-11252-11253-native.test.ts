@@ -1,21 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { observeLoader } from "../../../tools/support/release/human_reports_11252_11253_public/loader-law.ts";
-import { nativeActors } from "../../../tools/support/release/human_reports_11252_11253_public/native-law.ts";
-import { authenticateFixCustody } from "../../../tools/support/release/human_reports_11252_11253_public/fix-custody.ts";
-import { publicArchive } from "../../../tools/support/release/human_reports_11252_11253_public/network.ts";
-import { mainManualContext } from "../../../tools/support/release/human_reports_11252_11253_public/context.ts";
-import { gitBlob } from "../../../tools/support/release/human_reports_11252_11253_public/value.ts";
+import { observeLoader } from "../../../.x/support/release/human_reports_11252_11253_public/loader-law.ts";
+import { nativeActors } from "../../../.x/support/release/human_reports_11252_11253_public/native-law.ts";
+import { authenticateFixCustody } from "../../../.x/support/release/human_reports_11252_11253_public/fix-custody.ts";
+import { publicArchive } from "../../../.x/support/release/human_reports_11252_11253_public/network.ts";
+import { mainManualContext } from "../../../.x/support/release/human_reports_11252_11253_public/context.ts";
+import { gitBlob } from "../../../.x/support/release/human_reports_11252_11253_public/value.ts";
 import {
   observedFetch,
   requestUrl,
-} from "../../../tools/support/release/human_reports_11252_11253_public/evidence.ts";
-import { compareOutcome } from "../../../tools/support/release/human_reports_11252_11253_public/processes.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/evidence.ts";
+import { compareOutcome } from "../../../.x/support/release/human_reports_11252_11253_public/processes.ts";
 import type {
   Oracle,
   Observation,
-} from "../../../tools/support/release/human_reports_11252_11253_public/model.ts";
-import type { NativeEvent } from "../../../tools/support/release/human_reports_11252_11253_public/model.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/model.ts";
+import type { NativeEvent } from "../../../.x/support/release/human_reports_11252_11253_public/model.ts";
 test("pure loader conserves all arguments, this, returned identity and thrown identity", () => {
   const receiver = { synthetic: true },
     args = [{}, "synthetic.node", { third: true }, 42],

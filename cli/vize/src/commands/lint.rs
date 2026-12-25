@@ -40,9 +40,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
-use vize_curator::profile::ProfileFileRow;
-use vize_l0::{String, ToCompactString, cstr, profile, profiler::global_profiler};
-use vize_patina::{HelpLevel, LintPreset, OutputFormat};
+use vize_inspector::profile::ProfileFileRow;
+use vize_linter::{HelpLevel, LintPreset, OutputFormat};
+use vize_shared_lib::{String, ToCompactString, cstr, profile, profiler::global_profiler};
 
 #[derive(Clone, Copy)]
 pub(super) enum ResolvedLintPreset {
@@ -51,7 +51,7 @@ pub(super) enum ResolvedLintPreset {
 }
 
 pub fn run(mut args: LintArgs) {
-    vize_patina::use_public_rule_docs();
+    vize_linter::use_public_rule_docs();
     let start = Instant::now();
     let (format, rich) = rich::parse_format(args.format.as_str());
     let locale = rich::parse_locale(args.locale.as_str());
@@ -176,7 +176,7 @@ pub fn run(mut args: LintArgs) {
     let lint_run = if !args.fix
         && linters
             .iter()
-            .any(vize_patina::Linter::has_type_aware_rules)
+            .any(vize_linter::Linter::has_type_aware_rules)
     {
         batch::run(
             &files,
@@ -273,7 +273,7 @@ pub fn run(mut args: LintArgs) {
             .run(&mut results)
             .unwrap_or_else(|error| fail(error));
         if args.fix {
-            let config_by_path: vize_l0::FxHashMap<&Path, usize> = files
+            let config_by_path: vize_shared_lib::FxHashMap<&Path, usize> = files
                 .iter()
                 .map(PathBuf::as_path)
                 .zip(resolved_rules.file_config_indices.iter().copied())
@@ -386,7 +386,7 @@ pub fn run(mut args: LintArgs) {
     // `process::exit` below bypasses normal stdout teardown, so flush report output first.
     // Closing sessions here also covers that exit: `Drop` would not run, and a
     // successful return used to leave `.vize/patina/session-*` behind.
-    vize_patina::Linter::finish_type_aware_lint(&linters, &files);
+    vize_linter::Linter::finish_type_aware_lint(&linters, &files);
     let _ = std::io::stdout().flush();
 
     if total_errors > 0 {

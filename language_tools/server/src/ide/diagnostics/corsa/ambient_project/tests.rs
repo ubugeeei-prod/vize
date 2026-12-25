@@ -11,7 +11,7 @@ use std::{
     sync::Arc,
 };
 use tower_lsp::lsp_types::{TextDocumentContentChangeEvent, Url};
-use vize_canon::CorsaBridgeConfig;
+use vize_typechecker::CorsaBridgeConfig;
 
 mod cost;
 mod repeated;
@@ -169,7 +169,7 @@ fn expected_slot_response(entry: &Value, name: &str, snapshot: &SourceSnapshot) 
     let line = u32::try_from(entry["line"].as_u64().unwrap() - 1).unwrap();
     let character = u32::try_from(entry["column"].as_u64().unwrap() - 1).unwrap();
     let end = character + 7;
-    let positions = vize_l0::line_index::LineBreaks::Lsp;
+    let positions = vize_shared_lib::line_index::LineBreaks::Lsp;
     let start_byte = positions
         .position_to_offset(snapshot.source(), line, character)
         .unwrap();

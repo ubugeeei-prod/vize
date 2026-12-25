@@ -6,7 +6,7 @@ mod tests {
     use crate::codegen::context::CodegenContext;
     use crate::options::CodegenOptions;
     use crate::{ExpressionNode, SimpleExpressionNode, SourceLocation};
-    use vize_l0::{Allocator, Box, Span};
+    use vize_shared_lib::{Allocator, Box, Span};
 
     #[test]
     fn whole_handler_reference_and_non_reference_outputs_keep_cache_semantics() {

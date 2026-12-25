@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 const rust = fs.readFileSync(
   new URL(
-    "../../crates/vize/tests/check_jsx_slot_parameter_types_cli/attribute_expressions.rs",
+    "../../cli/vize/tests/check_jsx_slot_parameter_types_cli/attribute_expressions.rs",
     import.meta.url,
   ),
   "utf8",

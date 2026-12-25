@@ -9,7 +9,7 @@ import {
   catalogSource,
   generateLocalePackages,
   OPT_IN_LOCALES,
-} from "../../tools/commands/generate/locale-packages.ts";
+} from "../../.x/commands/generate/locale-packages.ts";
 
 // The opt-in locale packages ship the exact catalog the Rust crate owns: only
 // English is built into the binaries, and @vizejs/locale-<code> carries the rest.
@@ -80,7 +80,7 @@ test("each locale package publishes exactly its entry, types and catalog", () =>
 test("the native package resolves the workspace catalogs it loads at runtime", () => {
   for (const code of OPT_IN_LOCALES) {
     const resolved = require.resolve(`@vizejs/locale-${code}/messages.json`, {
-      paths: [path.join(root, "npm", "native")],
+      paths: [path.join(root, "ffi", "node")],
     });
     assert.equal(fs.realpathSync(resolved), path.join(root, catalogPackageCopy(code)));
   }

@@ -10,7 +10,7 @@ for await (const chunk of process.stdin) chunks.push(chunk);
 const input = JSON.parse(Buffer.concat(chunks).toString("utf8"));
 assert.equal(input.retainedLane, true);
 assert.equal(typeof input.code, "string");
-const fromUi = createRequire(new URL("../../../npm/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
 const { Window } = await import(fromUi.resolve("happy-dom"));
 const window = new Window();
 for (const name of [

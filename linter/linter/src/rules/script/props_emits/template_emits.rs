@@ -19,7 +19,7 @@
 //! (`emit(name)`) records nothing but escapes the analysis, matching the
 //! script-side treatment.
 
-use vize_l0::{CompactString, FxHashSet};
+use vize_shared_lib::{CompactString, FxHashSet};
 
 /// Record into `used` every event name emitted from `template` through a call
 /// of `binding` (the captured `defineEmits` function, template-visible as a

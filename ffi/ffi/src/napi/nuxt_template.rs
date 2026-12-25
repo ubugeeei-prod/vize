@@ -59,7 +59,8 @@ pub struct NuxtTemplateFindingNapi {
 #[cfg(feature = "napi")]
 impl From<Finding> for NuxtTemplateFindingNapi {
     fn from(finding: Finding) -> Self {
-        let owned = |value: Option<vize_l0::String>| value.map(|value| value.as_str().into());
+        let owned =
+            |value: Option<vize_shared_lib::String>| value.map(|value| value.as_str().into());
         Self {
             kind: finding.kind.as_str().into(),
             tag: finding.tag.as_str().into(),

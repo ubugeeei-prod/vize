@@ -6,7 +6,7 @@
 use crate::container::vue::StyleView;
 use alloc::vec::Vec;
 use cssparser::{CowRcStr, ParseError, ParseErrorKind, Token};
-use vize_l0::{SourceBlock, Span};
+use vize_shared_lib::{SourceBlock, Span};
 
 pub mod bind;
 mod classes;
@@ -101,7 +101,7 @@ impl<'a> CssRule<'a> {
 /// Private construction requires a genuine original descriptor StyleView.
 ///
 /// ```compile_fail
-/// use vize_l1::css::StyleSyntax;
+/// use vize_ir_l1::css::StyleSyntax;
 /// let _ = StyleSyntax { source: "replacement", container_index: 0 };
 /// ```
 #[derive(Debug)]

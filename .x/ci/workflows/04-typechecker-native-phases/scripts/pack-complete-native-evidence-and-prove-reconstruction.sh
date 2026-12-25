@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/ci/workflows/04-typechecker-native-phases/scripts/pack-complete-native-evidence-and-prove-reconstruction.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/04-typechecker-native-phases/scripts/pack-complete-native-evidence-and-prove-reconstruction.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set -euo pipefail
 # Retain original raw custody even when immutable helper authority is unavailable.
 raw_paths=(outside-import-types/ typechecker-native-source-custody.json 'native-source-recipe*' reference-path-module/ typechecker-native-phases.json typechecker-native-phases.json.samples/provenance.json template-dollar-emit/ config-scoped-vue-helpers/)
@@ -14,6 +14,6 @@ git cat-file -e "$GITHUB_WORKFLOW_SHA^{commit}" || git fetch --no-tags origin "$
 helper_root="$(mktemp -d "$RUNNER_TEMP/native-phase-artifact-helper-XXXXXX")"
 helper_root="$(cd "$helper_root" && pwd -P)"
 for helper in native-phase-artifact.mjs native-phase-artifact-files.mjs native-phase-artifact-paths.json; do
-  git show "$GITHUB_WORKFLOW_SHA:tools/support/compat/github/$helper" > "$helper_root/$helper"
+  git show "$GITHUB_WORKFLOW_SHA:.x/support/compat/github/$helper" > "$helper_root/$helper"
 done
 node "$helper_root/native-phase-artifact.mjs" pack "$RUNNER_TEMP" "$RUNNER_TEMP/native-phase-artifact"

@@ -102,9 +102,9 @@ fn generated_model_prop_and_event_rows_retain_authored_ast_contents() {
         "defineModel<string>(\"saveItem\", { default: '' });",
     ] {
         let allocator = vize_carton::Allocator::new();
-        let (root, _) = vize_armature::parse(&allocator, "<span />");
+        let (root, _) = vize_parser::parse(&allocator, "<span />");
         let mut analyzer =
-            vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+            vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full());
         analyzer.analyze_script_setup(script);
         analyzer.analyze_template(&root);
         let summary = analyzer.finish();
@@ -159,8 +159,9 @@ const props = defineProps({ nameplate: String })
 const name = defineModel<string>('name')
 "#;
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, "<span />");
-    let mut analyzer = vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+    let (root, _) = vize_parser::parse(&allocator, "<span />");
+    let mut analyzer =
+        vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
     let output = generate_virtual_ts_with_offsets_and_checks(
@@ -207,9 +208,9 @@ fn parenthesized_union_props_keep_their_authored_bytes_mapped() {
             .replace('\n', newline);
         let authored = "\n  | { kind: 'a'; a: string }\n  | { kind: 'b' }\n".replace('\n', newline);
         let allocator = vize_carton::Allocator::new();
-        let (root, _) = vize_armature::parse(&allocator, "<span />");
+        let (root, _) = vize_parser::parse(&allocator, "<span />");
         let mut analyzer =
-            vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+            vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full());
         analyzer.analyze_script_setup(&script);
         analyzer.analyze_template(&root);
         let output = generate_virtual_ts_with_offsets_and_checks(

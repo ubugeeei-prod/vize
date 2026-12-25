@@ -1,7 +1,7 @@
 import { readToolingProgram } from "../support/program-path.ts";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { PublishedRelease } from "../../../tools/support/release/github_release_notes.ts";
+import type { PublishedRelease } from "../../../.x/support/release/github_release_notes.ts";
 
 const repository = "owner/repo";
 const tag = "v0.457.0";

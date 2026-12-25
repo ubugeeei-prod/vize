@@ -1,4 +1,4 @@
-use vize_l1::css::lang::StyleLanguage;
+use vize_ir_l1::css::lang::StyleLanguage;
 
 use super::super::{
     CssLinter, NoIdSelectors, NoImportant, PreferLogicalProperties, RequireFontDisplay, StyleRule,
