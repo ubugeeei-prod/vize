@@ -6,6 +6,8 @@ commands {
   #"""
   npm_tag="$(node .x/commands/release/npm/tag.ts "$RELEASE_VERSION")"
   echo "npm_tag=$npm_tag" >> "$GITHUB_OUTPUT"
+  channel="$(node .x/commands/release/npm/tag.ts "$RELEASE_VERSION" --channel)"
+  echo "channel=$channel" >> "$GITHUB_OUTPUT"
   if [[ "$npm_tag" == "latest" ]]; then
     echo "prerelease=false" >> "$GITHUB_OUTPUT"
     echo "make_latest=true" >> "$GITHUB_OUTPUT"

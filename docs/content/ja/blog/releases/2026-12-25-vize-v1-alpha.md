@@ -32,7 +32,7 @@ Vize の最初のコミットは去年の 12 月 27 日なので，あさって�
 試して，不具合を報告してくださったみなさんのおかげです．ありがとうございます．
 
 ```bash
-npm install -D vize@alpha @vizejs/vite-plugin@alpha
+npm install -D vize @vizejs/vite-plugin
 ```
 
 この記事では，alpha の対応範囲，使ってくださっているみなさんの紹介，この 1 年の数字，これからの予定を書きます．

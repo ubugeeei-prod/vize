@@ -451,7 +451,7 @@ By default, `vize upgrade` updates the npm package through Vite+, which uses you
 vp install -D vize@latest
 ```
 
-An alpha, beta or rc CLI follows its own npm tag instead, for example `vize@alpha`. Use `--source cargo` only for explicit local Cargo installs.
+Until v1 is out, its alphas are the `latest` release. Use `--source cargo` only for explicit local Cargo installs.
 
 ## Musea
 

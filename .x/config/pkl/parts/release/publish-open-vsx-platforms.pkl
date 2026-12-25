@@ -11,7 +11,7 @@ strategy {
   matrix { settings = "${{ fromJSON(needs.version.outputs.editor_matrix) }}" }
 }
 env {
-  NPM_TAG = "${{ needs.version.outputs.npm_tag }}"
+  NPM_TAG = "${{ needs.version.outputs.channel }}"
   VIZE_EXTENSION_TARGET = "${{ matrix.settings.target }}"
   VSIX_SOURCE_PATH = "${{ matrix.settings.sourcePath }}"
   // The publisher runs ovsx through `vp dlx`, whose deps have build scripts.
