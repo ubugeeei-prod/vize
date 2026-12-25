@@ -210,7 +210,7 @@ fn skip_type_angle_trivia(s: &str) -> usize {
 /// ECMAScript WhiteSpace plus LineTerminator: the Unicode White_Space set minus
 /// NEL (U+0085, which ECMAScript does not treat as whitespace) plus ZWNBSP
 /// (U+FEFF, which is ECMAScript whitespace but lacks the White_Space property).
-fn is_ecmascript_whitespace(c: char) -> bool {
+pub fn is_ecmascript_whitespace(c: char) -> bool {
     c == '\u{feff}' || (c.is_whitespace() && c != '\u{0085}')
 }
 

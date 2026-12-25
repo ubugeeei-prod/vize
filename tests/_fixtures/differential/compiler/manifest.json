@@ -3013,6 +3013,59 @@
       }
     },
     {
+      "id": "compiler/sfc/malformed-bind-valid-control",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "malformed-bind-valid-control",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "ce3da453c273968cf0949b7a3638c3e2d86d214f39f2cb291fe01f16fadad6db",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "malformed-bind-valid-control/module.expected.txt",
+        "sha256": "ad6bd32bac38b0a1ea5541b46621c7028f2af209b092a8c75194f6354fbf163b",
+        "source": "Source-built Vize baseline CLI (pre-fix #15183), canonical SSR argv, exact complete module bytes for valid static shorthand, dynamic bind, and v-pre literal control. Vue 3.5.35 independently accepts this template; malformed binding diagnostics are separately pinned and tested."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native SFC parity is not claimed; the valid control pins the legacy compatibility adapter while the official diagnostic vector exercises production DOM and SSR compiler entrypoints."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/macro-type-world-parity",
       "state": "active",
       "targets": ["ssr"],

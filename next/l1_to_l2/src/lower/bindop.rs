@@ -12,13 +12,11 @@
 //! - **the `.` dot shorthand** synthesizes a leading `prop` modifier
 //!   when the authored modifiers do not already carry one.
 //!
-//! The legacy lane emits **no** grammar diagnostic for a valueless
-//! `v-bind`/`v-on` (relief's `VBindNoExpression`/`VOnNoExpression` have
-//! zero live call sites - measured for this installment), so the
-//! lowering emits none either: a bare `@click` is a bare listener, a
-//! bare `v-bind` an empty spread, both kept as authored.
+//! A missing binding value that cannot expand a static shorthand is
+//! rejected. The fallback compiler retains the authored diagnostic spans.
 
 use vize_ir_l1::markup::Attribute;
+use vize_shared_lib::expression_guard::scan::is_ecmascript_whitespace;
 use vize_shared_lib::{Allocator, Box, String, Vec, cstr};
 
 use vize_ir_l2::expr::OpaqueReason;
@@ -96,6 +94,7 @@ pub(crate) fn lower_bind<'a>(
     cx: &mut Cx<'a, impl ProvenanceSink>,
     attr: &Attribute<'a>,
     directive: &Directive<'a>,
+    selector: bool,
 ) -> BindingOp<'a> {
     let span = attr_span(cx, attr);
     let node = cx.mint_op();
@@ -134,6 +133,27 @@ pub(crate) fn lower_bind<'a>(
             Some(expr)
         }
     };
+
+    // Object spreads with an explicitly present value (even empty) are
+    // accepted by Vue. Only a missing spread or a blank named binding
+    // is invalid. Read the same decoded value as the expression parser.
+    let invalid = match &attr.value {
+        None => static_arg.is_none(),
+        Some(raw) if directive.arg.is_some() => {
+            raw.content.text.chars().all(is_ecmascript_whitespace)
+                || (raw.content.text.contains('&')
+                    && vize_ir_l1::embed::prepare_attribute_value(
+                        cx.allocator,
+                        cx.source,
+                        cx.token_span(&raw.content),
+                    )
+                    .is_ok_and(|value| value.text().chars().all(is_ecmascript_whitespace)))
+        }
+        _ => false,
+    };
+    if invalid && !selector {
+        cx.error(span, String::from("v-bind is missing expression."));
+    }
 
     // Vue 2's bounded `.sync` subset: static name, a value, the
     // `sync` modifier. Dynamic `:[foo].sync` stays `ui.bind`, matching

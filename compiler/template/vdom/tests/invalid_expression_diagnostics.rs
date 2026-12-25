@@ -128,3 +128,69 @@ fn success_path_output_is_unchanged() {
     assert!(errors.is_empty(), "unexpected diagnostics: {errors:?}");
     insta::assert_snapshot!(result.code.as_str());
 }
+
+#[test]
+fn malformed_bindings_match_official_messages_and_spans() {
+    let fixtures: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../tests/_fixtures/differential/compiler/malformed-bind-15183/cases.json"
+    ))
+    .expect("pinned Vue fixture");
+    for fixture in fixtures["cases"].as_array().expect("cases") {
+        let source = fixture["source"].as_str().expect("source");
+        let (errors, _) = compile(source);
+        let allocator = Allocator::new();
+        use vize_atelier_core::options::{
+            CodegenOptions, CustomElementMatcher, TemplateSyntaxMode,
+        };
+        let (sfc_errors, _) = vize_compiler_vdom::compile_sfc_template_with_custom_elements_and_template_syntax_and_hoisted_scope_id_with_sections_and_codegen_options(
+            &allocator,
+            source,
+            analyzed_options(),
+            TemplateSyntaxMode::Standard,
+            None,
+            CustomElementMatcher::default(),
+            CodegenOptions::default(),
+        );
+        for errors in [&errors, &sfc_errors] {
+            if fixture["knownVizeExpressionError"].is_object() {
+                // This independently reproduced baseline parser error is
+                // outside missing-bind validation. Preserve the exact
+                // diagnostic, not just an absence of the new error.
+                assert_eq!(errors.len(), 1, "{source}: {errors:?}");
+                let error = &errors[0];
+                assert_eq!(error.code, ErrorCode::InvalidExpression);
+                let loc = error.loc.as_ref().expect("diagnostic span");
+                assert_eq!(
+                    serde_json::json!({
+                        "start": loc.span.start,
+                        "end": loc.span.end,
+                        "message": error.message.as_str(),
+                    }),
+                    fixture["knownVizeExpressionError"],
+                    "{source}",
+                );
+                continue;
+            }
+            let actual: Vec<_> = errors
+                .iter()
+                .map(|error| {
+                    let loc = error.loc.as_ref().expect("diagnostic span");
+                    // Vize's established numeric codes differ from Vue's, but
+                    // these are the corresponding public diagnostic kinds.
+                    let code = match error.code {
+                        ErrorCode::VBindNoExpression => 34,
+                        ErrorCode::VBindSameNameShorthand => 53,
+                        other => panic!("unexpected error {other:?} for {source}: {error:?}"),
+                    };
+                    serde_json::json!({
+                        "code": code,
+                        "start": loc.span.start,
+                        "end": loc.span.end,
+                        "message": error.message.as_str(),
+                    })
+                })
+                .collect();
+            assert_eq!(serde_json::json!(actual), fixture["dom"], "{source}");
+        }
+    }
+}

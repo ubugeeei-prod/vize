@@ -115,3 +115,78 @@ fn both_ssr_lanes_keep_empty_slot_parameters_as_the_whole_no_value_function() {
         }
     }
 }
+
+#[test]
+fn malformed_bindings_match_official_ssr_on_both_lanes() {
+    use vize_atelier_core::ErrorCode;
+    let cases: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../tests/_fixtures/differential/compiler/malformed-bind-15183/cases.json"
+    ))
+    .expect("pinned Vue fixture");
+    for fixture in cases["cases"].as_array().expect("cases") {
+        let source = fixture["source"].as_str().expect("source");
+        for lane in [SsrLane::Selected, SsrLane::LegacyOnly] {
+            let allocator = Allocator::new();
+            let (_, errors, _) = compile_ssr_on_lane(
+                &allocator,
+                source,
+                SsrCompilerOptions::default(),
+                TemplateSyntaxMode::Standard,
+                CustomElementMatcher::default(),
+                SsrCompilerExperimentalOptions::default(),
+                true,
+                lane,
+            );
+            let (direct_errors, _) = crate::compile_ssr_sfc_template(
+                &allocator,
+                source,
+                SsrCompilerOptions::default(),
+                TemplateSyntaxMode::Standard,
+                CustomElementMatcher::default(),
+                SsrCompilerExperimentalOptions::default(),
+                crate::SsrSfcContext::new(true),
+                &vize_atelier_core::CodegenOptions::default(),
+                true,
+            );
+            for errors in [&errors, &direct_errors] {
+                if fixture["knownVizeExpressionError"].is_object() {
+                    // This independently reproduced baseline parser error is
+                    // outside missing-bind validation. Preserve the exact
+                    // diagnostic, not just an absence of the new error.
+                    assert_eq!(errors.len(), 1, "{source}: {errors:?}");
+                    let error = &errors[0];
+                    assert_eq!(error.code, ErrorCode::InvalidExpression);
+                    let loc = error.loc.as_ref().expect("diagnostic span");
+                    assert_eq!(
+                        serde_json::json!({
+                            "start": loc.span.start,
+                            "end": loc.span.end,
+                            "message": error.message.as_str(),
+                        }),
+                        fixture["knownVizeExpressionError"],
+                        "{source}",
+                    );
+                    continue;
+                }
+                let actual: std::vec::Vec<_> = errors
+                    .iter()
+                    .map(|error| {
+                        let loc = error.loc.as_ref().expect("diagnostic span");
+                        let code = match error.code {
+                            ErrorCode::VBindNoExpression => 34,
+                            ErrorCode::VBindSameNameShorthand => 53,
+                            other => panic!("unexpected error {other:?}"),
+                        };
+                        serde_json::json!({
+                            "code": code,
+                            "start": loc.span.start,
+                            "end": loc.span.end,
+                            "message": error.message.as_str(),
+                        })
+                    })
+                    .collect();
+                assert_eq!(serde_json::json!(actual), fixture["ssr"], "{source}");
+            }
+        }
+    }
+}

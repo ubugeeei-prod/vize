@@ -16,7 +16,11 @@ fn fixture(name: &str, file: &str) -> std::path::PathBuf {
 #[test]
 fn setup_asset_fixtures_compile_to_their_pinned_modules() {
     let bless = std::env::var_os("VIZE_BLESS_SSR_SETUP_ASSET_FIXTURES").is_some();
-    for name in ["ssr-declared-directives", "ssr-setup-dynamic-attributes"] {
+    for name in [
+        "ssr-declared-directives",
+        "ssr-setup-dynamic-attributes",
+        "malformed-bind-valid-control",
+    ] {
         let source = std::fs::read_to_string(fixture(name, "Layout.vue.txt")).expect("input");
         let descriptor = parse_sfc(&source, SfcParseOptions::default()).expect("SFC");
         let result = compile_sfc(

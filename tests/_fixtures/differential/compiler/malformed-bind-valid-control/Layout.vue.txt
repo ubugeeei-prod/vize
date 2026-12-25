@@ -1,0 +1,11 @@
+<script setup>
+const id = 'control'
+const key = 'title'
+const value = 'bound'
+</script>
+
+<template>
+  <section :id :[key]="value">
+    <span :id="" v-pre>literal</span>
+  </section>
+</template>

@@ -18,19 +18,19 @@ use super::{ExitFns, TransformContext};
 
 mod custom_directive;
 mod directive_expressions;
+mod directive_validation;
 mod frozen;
 mod vapor_runtime_props;
 mod vapor_static_style;
 mod vue_is;
 use directive_expressions::process_directive_expressions;
-/// Transform element node
 pub fn transform_element<'a>(
     ctx: &mut TransformContext<'a>,
     el: &mut Box<'a, ElementNode<'a>>,
 ) -> Option<ExitFns<'a>> {
     frozen::resolve_identity(ctx, el);
     validate_v_slot_usage(ctx, el);
-    // Process props and directives
+    directive_validation::validate_bind_values(ctx, el);
     process_element_props(ctx, el);
 
     // Determine helpers based on element type
