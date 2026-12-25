@@ -3,16 +3,20 @@
 //! WAI-ARIA 1.2 marks the `img` role as requiring an accessible name.
 //! An empty `alt` removes the implicit image role, so `role="img"` puts it back
 //! without a name. `a11y/no-redundant-roles` keeps that attribute on purpose.
+//!
+//! An SVG element also takes its name from a direct `<title>` child.
 
 use vize_ast::ElementNode;
 use vize_linter_rule::context::LintContext;
 use vize_linter_rule::diagnostic::Severity;
 use vize_linter_rule::markup::{
-    MarkupBindingKind, MarkupContext, MarkupElement, MarkupRule, MarkupTraversal,
+    MarkupBindingKind, MarkupContext, MarkupElement, MarkupNode, MarkupRule, MarkupTraversal,
 };
 use vize_linter_rule::rule::{Rule, RuleCategory, RuleMeta};
 
 use vize_linter_rule::a11y_helpers::string_literal_value;
+use vize_linter_rule::a11y_values::has_accessible_child;
+use vize_shared_lib::is_svg_tag;
 
 static META: RuleMeta = RuleMeta {
     name: "a11y/role-img-has-name",
@@ -23,8 +27,7 @@ static META: RuleMeta = RuleMeta {
 };
 
 const MESSAGE: &str = "Elements with role=\"img\" require an accessible name";
-const HELP: &str =
-    "Add aria-label, aria-labelledby, or title. An img can also use a non-empty alt.";
+const HELP: &str = "Add aria-label, aria-labelledby, or title. An img can also use a non-empty alt, and an svg a <title> child.";
 
 /// Report `role="img"` when the element has no accessible name.
 #[derive(Default)]
@@ -72,6 +75,34 @@ fn supplies_name(attr: Attr<'_>) -> bool {
     }
 }
 
+/// Whether an SVG element has a direct `<title>` child that renders text.
+fn has_svg_title(source: &str, element: &MarkupElement<'_>) -> bool {
+    if !is_svg_tag(element.tag()) {
+        return false;
+    }
+    let mut found = false;
+    element.walk_children(&mut |child| {
+        if !found
+            && let MarkupNode::Element(child) = child
+            && child.is_unqualified_tag_exact("title")
+        {
+            found = has_accessible_child(source, &child) || has_text_directive(&child);
+        }
+    });
+    found
+}
+
+fn has_text_directive(element: &MarkupElement<'_>) -> bool {
+    let mut found = false;
+    element.walk_bindings(&mut |binding| {
+        found |= binding.kind() == MarkupBindingKind::Custom
+            && (binding.is_static_unqualified_arg_exact("text")
+                || binding.is_static_unqualified_arg_exact("html"))
+            && binding.has_value();
+    });
+    found
+}
+
 fn has_accessible_name(element: &MarkupElement<'_>) -> bool {
     supplies_name(attribute(element, "aria-label"))
         || supplies_name(attribute(element, "aria-labelledby"))
@@ -83,7 +114,7 @@ fn check(ctx: &mut LintContext<'_>, element: &MarkupElement<'_>) {
     let Attr::Static(role) = attribute(element, "role") else {
         return;
     };
-    if role_is_img(role) && !has_accessible_name(element) {
+    if role_is_img(role) && !has_accessible_name(element) && !has_svg_title(ctx.source, element) {
         ctx.warn_at_with_help(MESSAGE, element.range(), HELP);
     }
 }
@@ -175,5 +206,20 @@ const source = "/a.png";
     fn a_span_with_role_img_and_no_name_is_reported() {
         let source = "<template>\n  <span role=\"img\"></span>\n</template>\n";
         assert_eq!(lines(source), vec![2]);
+    }
+
+    #[test]
+    fn a_direct_svg_title_with_text_names_the_image() {
+        let source = include_str!(
+            "../../../../tests/_fixtures/differential/linter/role-img-svg-title/Case.vue.txt"
+        );
+        let expected: Vec<u32> = source
+            .lines()
+            .zip(1..)
+            .filter(|(line, _)| line.contains("data-unnamed"))
+            .map(|(_, line)| line)
+            .collect();
+        assert_eq!(expected.len(), 5);
+        assert_eq!(lines(source), expected);
     }
 }
