@@ -92,3 +92,15 @@ fn interpolation_nested_past_the_parser_guard_stays_as_authored() {
     );
     assert_formats_to(&source, &source);
 }
+
+#[test]
+fn deeply_nested_calls_take_time_in_proportion_to_their_depth() {
+    // Compiled code nests like this. At this depth, visiting each level twice never ends.
+    let calls = (0..48).fold(String::from("{}"), |inner, _| format!("s({inner}, a)"));
+    let source = format!("<script setup>\nconst x = {calls};\n</script>\n");
+    let options = FormatOptions::default();
+    let first = format_sfc(&source, &options).unwrap();
+    assert_eq!(first.code.matches("s(").count(), 48);
+    let second = format_sfc(first.code.as_str(), &options).unwrap();
+    assert_eq!(second.code, first.code);
+}
