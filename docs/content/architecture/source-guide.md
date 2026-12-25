@@ -18,25 +18,25 @@ editor response starts in `vize_language_server`. After finding the owner, follo
 Vize keeps most product behavior in the Rust workspace, with JavaScript packages acting as
 distribution and integration layers.
 
-| Path      | What lives there                                                                                                  |
-| --------- | ----------------------------------------------------------------------------------------------------------------- |
-| `compiler/` | Parser, semantic analysis, SFC, VDOM, Vapor, SSR and JSX compilers; `next/` holds the experimental level crates |
-| `typechecker/` | Type checker, Volar plugin and TypeScript plugin |
-| `linter/` | Linter, its plugin SDK, and the ESLint, Oxlint and Nuxt packages |
-| `formatter/` | Formatter and the Prettier package |
-| `language_server/` | Language server and the editor extensions |
-| `gallery/` | Musea component gallery and its packages |
-| `inspector/` | Inspector, doctor and devtools |
-| `tui/` | Fresco terminal UI |
-| `ui/` | Vue UI and Compose libraries |
-| `integrations/` | Vite, Nuxt, Rspack, unplugin and other integrations |
-| `cli/` | The `vize` command and its npm package |
-| `ffi/` | Native and WebAssembly bindings |
-| `shared/` | Storage, strings, incremental engine and i18n used by the other folders |
-| `docs/`   | User documentation, architecture notes, release notes, and the docs site theme                                    |
-| `tests/`  | Cross-package fixtures, real-world projects, tooling tests, and snapshot governance                               |
-| `.x/benchmarks/scripts/`  | Performance comparison scripts and PR benchmark budget enforcement                                                |
-| `.x/`  | Repository automation that is not part of the shipped product                                                     |
+| Path                     | What lives there                                                                                                |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `compiler/`              | Parser, semantic analysis, SFC, VDOM, Vapor, SSR and JSX compilers; `next/` holds the experimental level crates |
+| `typechecker/`           | Type checker, Volar plugin and TypeScript plugin                                                                |
+| `linter/`                | Linter, its plugin SDK, and the ESLint, Oxlint and Nuxt packages                                                |
+| `formatter/`             | Formatter and the Prettier package                                                                              |
+| `language_server/`       | Language server and the editor extensions                                                                       |
+| `gallery/`               | Musea component gallery and its packages                                                                        |
+| `inspector/`             | Inspector, doctor and devtools                                                                                  |
+| `tui/`                   | Fresco terminal UI                                                                                              |
+| `ui/`                    | Vue UI and Compose libraries                                                                                    |
+| `builders/`              | Vite, Nuxt, Rspack, unplugin and other build tool plugins                                                       |
+| `cli/`                   | The `vize` command and its npm package                                                                          |
+| `ffi/`                   | Native and WebAssembly bindings                                                                                 |
+| `shared/`                | Storage, strings, incremental engine and i18n used by the other folders                                         |
+| `docs/`                  | User documentation, architecture notes, release notes, and the docs site theme                                  |
+| `tests/`                 | Cross-package fixtures, real-world projects, tooling tests, and snapshot governance                             |
+| `.x/benchmarks/scripts/` | Performance comparison scripts and PR benchmark budget enforcement                                              |
+| `.x/`                    | Repository automation that is not part of the shipped product                                                   |
 
 When a change crosses directories, the owner is usually the layer that creates the user-visible
 behavior. For example, a compiler output change belongs in `compiler/`, even when the repro comes from
@@ -52,7 +52,7 @@ graph LR
     Armature --> Relief["vize_ast<br/>AST and options"]
     Relief --> Croquis["vize_semantic<br/>semantic analysis"]
     Croquis --> Atelier["atelier crates<br/>compile output"]
-    Croquis --> Tools["patina / canon / maestro<br/>tool features"]
+    Croquis --> Tools["linter / type checker / language server<br/>tool features"]
     Atelier --> Vitrine["vize_ffi<br/>NAPI and WASM"]
     Vitrine --> Packages["npm packages"]
 ```
@@ -62,35 +62,35 @@ add only the behavior it owns.
 
 ## Crate Entry Points
 
-| Change area                    | Start here                             | Then check                                                         |
-| ------------------------------ | -------------------------------------- | ------------------------------------------------------------------ |
-| Template parsing               | `compiler/parser/src/lib.rs`      | parser fixtures and expected AST snapshots                         |
-| AST shape and compiler options | `compiler/ast/src/lib.rs`        | downstream compiler, lint, and formatter callers                   |
-| Template semantics             | `semantic/semantic/src/lib.rs`       | scope, binding, reactivity, and virtual TypeScript helpers         |
-| Shared compiler behavior       | `compiler/legacy/atelier_core/src/lib.rs`  | backend-specific atelier crates                                    |
-| Client template output         | `compiler/vdom/src/lib.rs`   | generated code snapshots and runtime fixture tests                 |
-| Vapor output                   | `compiler/vapor/src/lib.rs` | Vapor-specific rules and real-world fixture output                 |
-| SSR output                     | `compiler/ssr/src/lib.rs`   | SSR snapshots, escaping, and hydration behavior                    |
-| SFC orchestration              | `compiler/sfc/src/lib.rs`   | script, template, style, HMR, and source-map paths                 |
-| Lint rules                     | `linter/linter/src/lib.rs`        | rule snapshots and localized diagnostics                           |
-| Type checking                  | `typechecker/typechecker/src/lib.rs`         | generated virtual TS and `corsa-bind` diagnostics                  |
-| LSP behavior                   | `language_tools/server/src/lib.rs`       | server handlers, virtual documents, and editor smoke tests         |
-| Formatting                     | `formatter/formatter/src/lib.rs`         | golden formatting snapshots                                        |
-| Native and WASM bindings       | `ffi/ffi/src/lib.rs`       | npm package wrappers and generated type declarations               |
-| CLI behavior                   | `cli/vize/src/main.rs`              | command modules, snapshots, and build/check/lint integration tests |
+| Change area                    | Start here                                | Then check                                                         |
+| ------------------------------ | ----------------------------------------- | ------------------------------------------------------------------ |
+| Template parsing               | `compiler/parser/src/lib.rs`              | parser fixtures and expected AST snapshots                         |
+| AST shape and compiler options | `compiler/ast/src/lib.rs`                 | downstream compiler, lint, and formatter callers                   |
+| Template semantics             | `semantic/semantic/src/lib.rs`            | scope, binding, reactivity, and virtual TypeScript helpers         |
+| Shared compiler behavior       | `compiler/legacy/atelier_core/src/lib.rs` | backend-specific atelier crates                                    |
+| Client template output         | `compiler/vdom/src/lib.rs`                | generated code snapshots and runtime fixture tests                 |
+| Vapor output                   | `compiler/vapor/src/lib.rs`               | Vapor-specific rules and real-world fixture output                 |
+| SSR output                     | `compiler/ssr/src/lib.rs`                 | SSR snapshots, escaping, and hydration behavior                    |
+| SFC orchestration              | `compiler/sfc/src/lib.rs`                 | script, template, style, HMR, and source-map paths                 |
+| Lint rules                     | `linter/linter/src/lib.rs`                | rule snapshots and localized diagnostics                           |
+| Type checking                  | `typechecker/typechecker/src/lib.rs`      | generated virtual TS and `corsa-bind` diagnostics                  |
+| LSP behavior                   | `language_tools/server/src/lib.rs`        | server handlers, virtual documents, and editor smoke tests         |
+| Formatting                     | `formatter/formatter/src/lib.rs`          | golden formatting snapshots                                        |
+| Native and WASM bindings       | `ffi/ffi/src/lib.rs`                      | npm package wrappers and generated type declarations               |
+| CLI behavior                   | `cli/vize/src/main.rs`                    | command modules, snapshots, and build/check/lint integration tests |
 
 Prefer following the public crate entry point first. Many crates have compact `lib.rs` modules that
 re-export the internal modules a contributor is expected to touch.
 
 ## JavaScript Package Entry Points
 
-| Package                     | Source entry                                                   | Rust boundary                                 |
-| --------------------------- | -------------------------------------------------------------- | --------------------------------------------- |
-| `@vizejs/vite-plugin`       | `builders/vite/src/index.ts`                                | `@vizejs/native` through `vize_ffi`       |
-| `@vizejs/nuxt`              | `builders/nuxt/src/index.ts`                              | Vite plugin options and component integration |
-| `@vizejs/wasm`              | generated package around `vize_ffi` WASM exports           | `ffi/ffi/src/wasm`                |
-| `@vizejs/vite-plugin-musea` | `gallery/adapters/vite-plugin/src/index.ts` and related package code | `vize_gallery` APIs exposed through bindings    |
-| `oxlint-plugin-vize`        | `linter/adapters/oxlint/src/index.ts`                                       | `vize_linter` diagnostics through bindings    |
+| Package                     | Source entry                                                         | Rust boundary                                 |
+| --------------------------- | -------------------------------------------------------------------- | --------------------------------------------- |
+| `@vizejs/vite-plugin`       | `builders/vite/src/index.ts`                                         | `@vizejs/native` through `vize_ffi`           |
+| `@vizejs/nuxt`              | `builders/nuxt/src/index.ts`                                         | Vite plugin options and component integration |
+| `@vizejs/wasm`              | generated package around `vize_ffi` WASM exports                     | `ffi/ffi/src/wasm`                            |
+| `@vizejs/vite-plugin-musea` | `gallery/adapters/vite-plugin/src/index.ts` and related package code | `vize_gallery` APIs exposed through bindings  |
+| `oxlint-plugin-vize`        | `linter/adapters/oxlint/src/index.ts`                                | `vize_linter` diagnostics through bindings    |
 
 Use package tests for integration wiring, but keep language semantics in Rust tests. The package
 layer should mostly prove that options, virtual modules, HMR, and native calls are connected.
