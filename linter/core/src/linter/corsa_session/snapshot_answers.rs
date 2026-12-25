@@ -124,6 +124,7 @@ macro_rules! shared_answers {
             $($name: Answers<($($kind,)+), $answer>,)*
             property_of_type: Answers<(TypeHandle, CompactString), Option<SymbolResponse>>,
             texts: Answers<TypeHandle, Vec<CompactString>>,
+            default_type_text: Answers<TypeHandle, CompactString>,
             properties: Answers<TypeHandle, PropertySummary>,
             symbol_types: Answers<SymbolHandle, Option<TypeResponse>>,
             sources: Answers<CompactString, SourceSlot>,
@@ -235,6 +236,14 @@ impl<'a> CheckerClient<'a> {
 }
 
 impl SnapshotAnswers {
+    pub(in crate::linter) async fn default_type_text(
+        &self,
+        ty: &TypeHandle,
+        ask: impl Future<Output = corsa::Result<CompactString>>,
+    ) -> corsa::Result<CompactString> {
+        self.default_type_text.answer(ty.clone(), ask).await
+    }
+
     pub(in crate::linter) async fn texts(
         &self,
         ty: &TypeHandle,
