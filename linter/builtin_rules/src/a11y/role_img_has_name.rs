@@ -98,7 +98,11 @@ fn has_text_directive(element: &MarkupElement<'_>) -> bool {
         found |= binding.kind() == MarkupBindingKind::Custom
             && (binding.is_static_unqualified_arg_exact("text")
                 || binding.is_static_unqualified_arg_exact("html"))
-            && binding.has_value();
+            && binding.has_value()
+            && binding
+                .expression()
+                .and_then(string_literal_value)
+                .is_none_or(|text| !text.trim().is_empty());
     });
     found
 }
@@ -219,7 +223,7 @@ const source = "/a.png";
             .filter(|(line, _)| line.contains("data-unnamed"))
             .map(|(_, line)| line)
             .collect();
-        assert_eq!(expected.len(), 5);
+        assert_eq!(expected.len(), 7);
         assert_eq!(lines(source), expected);
     }
 }
