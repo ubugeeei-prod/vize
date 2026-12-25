@@ -8,6 +8,8 @@ import { pathToFileURL } from "node:url";
 import { LspWire } from "../differential/lsp-wire.ts";
 import { VIZE_BIN, requireVizeAndCorsaBins, CORSA_BIN } from "../_helpers/apps.ts";
 import { root } from "./support/lsp/paths.ts";
+import { resolveVizeLaunchCommand } from "./support/lsp/launch.ts";
+import { sourceLspRuntimeEnvironment } from "./support/lsp/runtime-environment.ts";
 
 const fixture = path.join(root, "tests/_fixtures/differential/lsp/jsdoc-twin-watch");
 const source = fs.readFileSync(path.join(fixture, "App.vue.txt"), "utf8");
@@ -30,10 +32,16 @@ async function scenario(extension: string, initiallyPresent: boolean): Promise<v
     fs.copyFileSync(path.join(fixture, `${name}.txt`), path.join(workspace, name));
   }
   if (present) createTwin();
-  const wire = new LspWire(VIZE_BIN, ["lsp"], workspace, {
+  const [command, ...args] = resolveVizeLaunchCommand(
+    undefined,
+    process.env.VIZE_LSP_BIN ?? VIZE_BIN,
+    { repoRoot: root },
+  );
+  assert.ok(command);
+  const wire = new LspWire(command, args, workspace, sourceLspRuntimeEnvironment(root, {
     ...process.env,
     CORSA_PATH: process.env.CORSA_PATH ?? CORSA_BIN,
-  });
+  }));
   try {
     const workspaceUri = pathToFileURL(workspace).href;
     await wire.request("initialize", {
