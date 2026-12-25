@@ -13,7 +13,7 @@ outputs {
   tag = "${{ steps.resume.outputs.tag || steps.cut.outputs.tag }}"
   sha = "${{ steps.resume.outputs.sha || steps.cut.outputs.sha }}"
   ref = "${{ steps.cut.outputs.ref }}"
-  npm_tag = "${{ steps.channel.outputs.npm_tag }}"
+  channel = "${{ steps.channel.outputs.channel }}"
   prerelease = "${{ steps.channel.outputs.prerelease }}"
   make_latest = "${{ steps.channel.outputs.make_latest }}"
   publish_tag = "${{ steps.resume.outputs.publish_tag }}"

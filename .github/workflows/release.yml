@@ -66,7 +66,7 @@ jobs:
       tag: ${{ steps.resume.outputs.tag || steps.cut.outputs.tag }}
       sha: ${{ steps.resume.outputs.sha || steps.cut.outputs.sha }}
       ref: ${{ steps.cut.outputs.ref }}
-      npm_tag: ${{ steps.channel.outputs.npm_tag }}
+      channel: ${{ steps.channel.outputs.channel }}
       prerelease: ${{ steps.channel.outputs.prerelease }}
       make_latest: ${{ steps.channel.outputs.make_latest }}
       publish_tag: ${{ steps.resume.outputs.publish_tag }}
@@ -719,7 +719,7 @@ jobs:
     timeout-minutes: 15
     environment: vscode-marketplace
     env:
-      NPM_TAG: ${{ needs.version.outputs.npm_tag }}
+      NPM_TAG: ${{ needs.version.outputs.channel }}
       VSCE_DLX_BIN: npx
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -740,7 +740,7 @@ jobs:
     timeout-minutes: 35
     environment: open-vsx-registry
     env:
-      NPM_TAG: ${{ needs.version.outputs.npm_tag }}
+      NPM_TAG: ${{ needs.version.outputs.channel }}
       # The publisher runs ovsx through `vp dlx`, whose deps have build scripts.
       PNPM_CONFIG_STRICT_DEP_BUILDS: "false"
       # Release 0.598.0 took over 12 min to expose every target after upload.
@@ -772,7 +772,7 @@ jobs:
       matrix:
         settings: ${{ fromJSON(needs.version.outputs.editor_matrix) }}
     env:
-      NPM_TAG: ${{ needs.version.outputs.npm_tag }}
+      NPM_TAG: ${{ needs.version.outputs.channel }}
       VIZE_EXTENSION_TARGET: ${{ matrix.settings.target }}
       VSIX_SOURCE_PATH: ${{ matrix.settings.sourcePath }}
       VSCE_DLX_BIN: npx
@@ -803,7 +803,7 @@ jobs:
       matrix:
         settings: ${{ fromJSON(needs.version.outputs.editor_matrix) }}
     env:
-      NPM_TAG: ${{ needs.version.outputs.npm_tag }}
+      NPM_TAG: ${{ needs.version.outputs.channel }}
       VIZE_EXTENSION_TARGET: ${{ matrix.settings.target }}
       VSIX_SOURCE_PATH: ${{ matrix.settings.sourcePath }}
       # The publisher runs ovsx through `vp dlx`, whose deps have build scripts.

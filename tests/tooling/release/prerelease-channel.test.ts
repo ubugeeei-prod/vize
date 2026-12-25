@@ -26,7 +26,7 @@ const verify = parse(readAutomationPrograms(".github", "workflows", "release-ver
 
 test("release derives prerelease metadata from the stamped version", () => {
   const version = release.jobs.version;
-  assert.equal(version.outputs?.npm_tag, "${{ steps.channel.outputs.npm_tag }}");
+  assert.equal(version.outputs?.channel, "${{ steps.channel.outputs.channel }}");
   assert.equal(version.outputs?.prerelease, "${{ steps.channel.outputs.prerelease }}");
   assert.equal(version.outputs?.make_latest, "${{ steps.channel.outputs.make_latest }}");
 
@@ -37,6 +37,7 @@ test("release derives prerelease metadata from the stamped version", () => {
   );
   assert.match(String(channel?.run), /\.x\/commands\/release\/npm\/tag\.ts/u);
   assert.match(String(channel?.run), /npm_tag=\$npm_tag/u);
+  assert.match(String(channel?.run), /channel=\$channel/u);
   assert.match(String(channel?.run), /prerelease=(?:true|false)/u);
   assert.match(String(channel?.run), /make_latest=(?:true|false)/u);
 });
@@ -60,7 +61,7 @@ test("the prerelease channel reaches editors and GitHub Release", () => {
     "publish-vscode-platforms",
     "publish-open-vsx-platforms",
   ]) {
-    assert.equal(release.jobs[name].env?.NPM_TAG, "${{ needs.version.outputs.npm_tag }}", name);
+    assert.equal(release.jobs[name].env?.NPM_TAG, "${{ needs.version.outputs.channel }}", name);
   }
 
   const create = release.jobs["github-release-draft"].steps?.find(

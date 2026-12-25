@@ -32,7 +32,7 @@ and a year later companies run it in their CI. That is thanks to everyone who tr
 went wrong. Thank you.
 
 ```bash
-npm install -D vize@alpha @vizejs/vite-plugin@alpha
+npm install -D vize @vizejs/vite-plugin
 ```
 
 This post covers what the alpha supports, who is using Vize, the past year in numbers, and what comes next.

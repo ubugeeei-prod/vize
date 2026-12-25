@@ -445,7 +445,7 @@ vize upgrade --dry-run
 vp install -D vize@latest
 ```
 
-alpha、beta、rc の CLI は、`vize@alpha` のように自身の npm タグの最新版へ更新します。
+v1 が出るまでは、v1 の alpha が `latest` になります。
 
 `--source cargo` は、ローカルで明示的に Cargo を使ってインストールした場合にだけ指定してください。
 

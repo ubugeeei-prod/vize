@@ -6,7 +6,7 @@ needs = List("version", "tag", "publication-quota")
 `timeout-minutes` = 15
 environment = "vscode-marketplace"
 env {
-  NPM_TAG = "${{ needs.version.outputs.npm_tag }}"
+  NPM_TAG = "${{ needs.version.outputs.channel }}"
   VSCE_DLX_BIN = "npx"
 }
 steps = new Listing {

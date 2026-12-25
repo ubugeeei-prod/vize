@@ -6,7 +6,7 @@ needs = List("version", "tag", "publication-quota")
 `timeout-minutes` = 35
 environment = "open-vsx-registry"
 env {
-  NPM_TAG = "${{ needs.version.outputs.npm_tag }}"
+  NPM_TAG = "${{ needs.version.outputs.channel }}"
   // The publisher runs ovsx through `vp dlx`, whose deps have build scripts.
   PNPM_CONFIG_STRICT_DEP_BUILDS = "false"
   // Release 0.598.0 took over 12 min to expose every target after upload.
